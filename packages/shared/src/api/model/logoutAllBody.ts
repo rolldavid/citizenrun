@@ -4,4 +4,5 @@
 
 export interface LogoutAllBody {
   keepThis?: boolean;
+  store?: string;
 }

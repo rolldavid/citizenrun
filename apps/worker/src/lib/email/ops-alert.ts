@@ -57,7 +57,11 @@ type OpsAlertName =
   | 'keyLogStopped'
   | 'keyLogLate'
   | 'keyLogRefused'
-  | 'keyLogDumpStale';
+  | 'keyLogDumpStale'
+  | 'databasePutBack'
+  | 'restoreMarkStuck'
+  | 'workerAwayAtStart'
+  | 'storeKeyChanged';
 type CostLineBody =
   | 'bodyStorage'
   | 'bodyUploadGrowth'
@@ -278,6 +282,26 @@ function subjectAndBody(
       return {
         subject: t('notifications:opsAlert.keyLogDumpStale.subject', options),
         body: t('notifications:opsAlert.keyLogDumpStale.body', options),
+      };
+    case 'database_put_back':
+      return {
+        subject: t('notifications:opsAlert.databasePutBack.subject', options),
+        body: t('notifications:opsAlert.databasePutBack.body', options),
+      };
+    case 'restore_mark_stuck':
+      return {
+        subject: t('notifications:opsAlert.restoreMarkStuck.subject', options),
+        body: t('notifications:opsAlert.restoreMarkStuck.body', options),
+      };
+    case 'worker_away_at_start':
+      return {
+        subject: t('notifications:opsAlert.workerAwayAtStart.subject', options),
+        body: t('notifications:opsAlert.workerAwayAtStart.body', options),
+      };
+    case 'store_key_changed':
+      return {
+        subject: t('notifications:opsAlert.storeKeyChanged.subject', options),
+        body: t('notifications:opsAlert.storeKeyChanged.body', options),
       };
     default:
       return assertNever(kind);

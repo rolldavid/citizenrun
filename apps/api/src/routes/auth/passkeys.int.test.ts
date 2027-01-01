@@ -1,7 +1,7 @@
 import { authChallenges, authIdentities, users } from '@citizenrun/db';
 import { BRAND } from '@citizenrun/shared';
 import type { Confirms, SessionInfo } from '@citizenrun/shared';
-import { newEmailCode } from '@citizenrun/shared/crypto';
+import { newEmailCode, sha256Hex } from '@citizenrun/shared/crypto';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
@@ -61,7 +61,7 @@ describe('the other sessions of an account whose way in goes', () => {
   const read = async (auth: TestAuth) =>
     (await testApp.request.get('/v1/me', { auth, ip: passkeyIp() })).status;
 
-  it('end with a passkey, whatever they were opened with', async () => {
+  it('end with a passkey, whatever they were opened with, and stay ended after a restore', async () => {
     const { auth, key } = await passkeyAccount(testApp);
     const lost = newKey();
     await expectStatus(await touchToAdd(testApp, auth, lost), 204);
@@ -71,6 +71,19 @@ describe('the other sessions of an account whose way in goes', () => {
     expect(await read(byLost)).toBe(401);
     expect(await read(byOwn)).toBe(401);
     expect(await read(removed.auth)).toBe(200);
+    // The log a restore of the database reads names them, and the one that the sign-in replaced.
+    const ends = (await queuedJobs(testApp.deps.db, 'replay.log'))
+      .map(({ data }) => data as { kind: string })
+      .filter(({ kind }) => kind === 'session_ended');
+    const endOf = (ended: TestAuth, isClosed: boolean) => ({
+      kind: 'session_ended',
+      tokenHash: sha256Hex(ended.token),
+      isClosed,
+    });
+    expect(ends).toHaveLength(3);
+    expect(ends).toEqual(
+      expect.arrayContaining([endOf(byLost, true), endOf(byOwn, true), endOf(auth, false)]),
+    );
   });
 
   for (const method of ['email', 'google'] as const) {

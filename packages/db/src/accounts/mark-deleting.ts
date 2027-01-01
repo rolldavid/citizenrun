@@ -28,7 +28,7 @@ export async function markAccountDeleting(
     .where(and(eq(users.id, userId), ne(users.status, 'deleting')))
     .returning({ id: users.id });
   // ws_ticket challenges go with their sessions by the cascade.
-  const ended = await endSessions(tx, { userId }, { isClosed: isByOwner });
+  const ended = await endSessions(tx, { userId }, { isClosed: isByOwner, enqueue });
   await emitEvent(tx, { u: userId, t: 'session_ended' });
   await notifyCounterparts(tx, userId, enqueue);
   return { marked: marked.length > 0, sessionsEnded: ended.length };

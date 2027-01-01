@@ -1,6 +1,7 @@
 import type { Handler } from 'hono';
 import { ErrorEnvelopeSchema, LogoutBodySchema, LogoutResultSchema } from '@citizenrun/shared';
 import type { LogoutBody, LogoutResult } from '@citizenrun/shared';
+import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { clearSessionCookie } from '../../middleware/session-cookie.ts';
 import { publicSessionOptions } from '../../middleware/session.ts';
@@ -75,6 +76,7 @@ export function logoutHandler(deps: Deps): Handler<RouterEnv, string, LogoutInpu
           ? null
           : { sessionId: session.id, userId: viewer.userId },
         isAgain ? null : (body.pushToken ?? null),
+        enqueueOf(deps),
       );
     }
     if (isAgain) {

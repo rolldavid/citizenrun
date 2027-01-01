@@ -1,5 +1,8 @@
+import { setStoresAside } from '@citizenrun/messaging/server/protected';
+import { STORES_PER_ENTRY } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
+import type { Enqueue } from '../queue/enqueue.ts';
 
 export type EndedSession = { id: string; userId: string };
 
@@ -10,18 +13,29 @@ export type ClosedReason = 'way_in_removed';
  * Deletes one session, or every session of a user. `isClosed`: somebody ended it on purpose, so the
  * hash of its token stays in `closed_sessions` until the session would have run out, and whoever still
  * has the token learns it. Nothing there names the account.
+ *
+ * A backup still has the session, so its end is written beside the backups too, in the same transaction
+ * (D-1200): a restore ends it again, and tells nobody it was closed who was not told it here.
+ *
+ * The browser of a session that was closed keeps its private chats, and the part of the server for their key is
+ * set aside (D-1232): for one session that of the browser it was in, and for all of them that of every
+ * browser but `keptStore`.
  */
 export async function endSessions(
   tx: Tx,
-  which: { sessionId: string } | { userId: string },
-  { isClosed, reason = null }: { isClosed: boolean; reason?: ClosedReason | null },
+  which: { sessionId: string } | { userId: string; keptStore?: string | null },
+  {
+    isClosed,
+    reason = null,
+    enqueue,
+  }: { isClosed: boolean; reason?: ClosedReason | null; enqueue: Enqueue },
 ): Promise<EndedSession[]> {
   const mine =
     'sessionId' in which
       ? sql`id = ${which.sessionId}::uuid`
       : sql`user_id = ${which.userId}::uuid`;
   // index: sessions_pkey, sessions_user, closed_sessions_pkey
-  return tx.execute<EndedSession>(
+  const ended = await tx.execute<EndedSession & { tokenHash: string; at: Date | string }>(
     sql`with ended as (
           delete from sessions where ${mine} returning id, user_id, token_hash, expires_at
         ), closed as (
@@ -29,9 +43,73 @@ export async function endSessions(
           select token_hash, expires_at, ${reason}::text from ended where ${isClosed}::boolean
           on conflict (token_hash) do nothing
         )
-        select id, user_id as "userId" from ended order by id`,
+        select id, user_id as "userId", token_hash as "tokenHash", now() as at from ended order by id`,
     'objects',
   );
+  for (const { tokenHash } of ended) {
+    await enqueue('replay.log', { kind: 'session_ended', tokenHash, isClosed }, { tx });
+  }
+  const [first] = ended;
+  if (isClosed && first !== undefined) {
+    const stores = 'sessionId' in which ? which : { keep: which.keptStore ?? null };
+    await setAside(
+      tx,
+      { accountId: first.userId, which: stores, now: new Date(first.at) },
+      enqueue,
+    );
+  }
+  return ended.map(({ id, userId }) => ({ id, userId }));
+}
+
+async function setAside(
+  tx: Tx,
+  input: Parameters<typeof setStoresAside>[1],
+  enqueue: Enqueue,
+): Promise<void> {
+  const { accountId } = input;
+  const { stores, identity } = await setStoresAside(tx, input);
+  const list = identity === null ? null : Buffer.from(identity).toString('hex');
+  // In groups: however many there are, nothing may keep somebody from signing out.
+  for (let from = 0; from < stores.length; from += STORES_PER_ENTRY) {
+    const some = stores.slice(from, from + STORES_PER_ENTRY);
+    const entry = { kind: 'stores_aside', accountId, stores: some } as const;
+    await enqueue('replay.log', { ...entry, identity: list }, { tx });
+  }
+}
+
+/**
+ * Sets the private chats of every browser but `keptStore` aside, also of one that no session is in any
+ * more: for who signs out everywhere else and stays signed in here. After the sessions are gone.
+ */
+export async function setOtherStoresAside(
+  tx: Tx,
+  { userId, keptStore, enqueue }: { userId: string; keptStore: string; enqueue: Enqueue },
+): Promise<void> {
+  const [row] = await tx.execute<{ at: Date | string }>(sql`select now() as at`, 'objects');
+  if (row === undefined) {
+    throw new Error('The database did not say what time it is.');
+  }
+  const now = new Date(row.at);
+  await setAside(tx, { accountId: userId, which: { keep: keptStore }, now }, enqueue);
+}
+
+/**
+ * Whether this session is still there, and holds it until the transaction is over: who signs out everywhere
+ * or deletes the account meanwhile waits. No session of an account that is being deleted counts, also not one that a
+ * backup brought back.
+ */
+export async function holdLiveSession(
+  tx: Tx,
+  { sessionId, userId }: { sessionId: string; userId: string },
+): Promise<boolean> {
+  // index: sessions_pkey, users_pkey
+  const [row] = await tx.execute<{ one: number }>(
+    sql`select 1 as one from sessions s join users u on u.id = s.user_id
+        where s.id = ${sessionId}::uuid and s.user_id = ${userId}::uuid and u.status <> 'deleting'
+        for key share of s`,
+    'objects',
+  );
+  return row !== undefined;
 }
 
 /** The session of this token where it was ended on purpose and would still run, with why; else null. */

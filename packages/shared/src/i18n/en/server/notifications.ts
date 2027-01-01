@@ -193,6 +193,20 @@ export const notifications = {
       "If this wasn't you, someone else can sign in to your account. Secure your email account first, then log out everywhere in Settings.",
     cta: 'Open account settings',
   },
+  emailChatsCopyAside: {
+    subject: "Your private chats' backup was changed",
+    when: 'This was on {{date}} at {{time}} UTC.',
+    notYou:
+      "If this wasn't you, someone else can use one of your devices. Log out everywhere in Settings.",
+    cta: 'Open account settings',
+  },
+  emailChatsReturned: {
+    subject: 'Your private chats were opened with a passkey',
+    when: 'This was on {{date}} at {{time}} UTC.',
+    notYou:
+      "If this wasn't you, someone else can use one of your passkeys. Remove it, then log out everywhere in Settings.",
+    cta: 'Open account settings',
+  },
   emailAccountDeleted: {
     subject: 'Your {{appName}} account has been deleted',
     retained:
@@ -436,6 +450,22 @@ export const notifications = {
     keyLogDumpStale: {
       subject: '[{{appName}} {{env}}] No recent backup of the key log',
       body: 'The newest dump of the key log is older than 36 hours or missing. Age in hours: {{hoursSinceNewest}}. Until there is one, no page of its journal is deleted, so nothing is lost. The line backup.failed with of key_log in the log of the backup service says which step failed.',
+    },
+    databasePutBack: {
+      subject: '[{{appName}} {{env}}] Private chats are closed: the database is an older one',
+      body: 'The database is older than the mark beside the backups, as after a restore. Private chats stay closed until reconcile.js has run with --apply, and nothing on a device is deleted for it. The runbook for a restore has the steps.',
+    },
+    restoreMarkStuck: {
+      subject: '[{{appName}} {{env}}] A restored database would not be noticed',
+      body: 'For more than 15 minutes the worker could not compare the database with restore/mark.json in the bucket of the backups. Private chats that are open stay open. If the database starts again meanwhile, they are closed until the two are compared. Look at restore.mark_failed in the logs of the worker, and whether the bucket answers.',
+    },
+    workerAwayAtStart: {
+      subject: '[{{appName}} {{env}}] The database started again while the worker was away',
+      body: 'The worker last counted the mark of the database at {{lastCounted}}, and the database has started again since. If it was put back from a backup, private chats may be open all the same: close them, and run reconcile.js with --since no later than that time, as the runbook for a restore says. If it only started again, there is nothing to do.',
+    },
+    storeKeyChanged: {
+      subject: '[{{appName}} {{env}}] A key of the private chats in browsers was changed',
+      body: 'In CHAT_STORE_KEYS the key with the number {{version}} is not the one the server had before. Browsers that keep private chats under it get no answer until the former key is back; nothing in them is deleted. Put the former key back. A new key always gets a number of its own, after the others.',
     },
   },
 } as const;

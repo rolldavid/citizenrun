@@ -172,6 +172,7 @@ export async function providerSignIn(
         adminEmails,
         way: { kind: input.method },
         confirms: madeFor(input),
+        enqueue: enqueueOf(deps),
       });
       return {
         done: { userId, created, session: finished.session, promoted: finished.promoted },

@@ -14,6 +14,7 @@ import {
   getTestDb,
 } from './worker.ts';
 import type { Db } from '../client.ts';
+import { writeRestoreMark } from '../restore-mark.ts';
 
 // The per-file setup of the database harness (TEST-harness-db).
 
@@ -152,7 +153,8 @@ async function restoreScopeRules(db: Db): Promise<void> {
  * deletes every pg-boss job, restarts the factory sequence and the district ordinal of the
  * fixture geometry, clears the log capture, forgets the registered scan values and sources, and
  * restores `app_flags` to the migration's rows, `state_rules` to the migration's rows plus the
- * fixture state `ZZ`, and `record_scope_rules` to the migration's rows.
+ * fixture state `ZZ`, and `record_scope_rules` to the migration's rows. The worker counts as having
+ * compared the mark of the database, so that the switches of private chats say what their rows hold.
  */
 export async function resetDb(): Promise<void> {
   const db = getTestDb();
@@ -218,6 +220,8 @@ export async function resetDb(): Promise<void> {
   await restoreAppFlags(db);
   await restoreStateRules(db);
   await restoreScopeRules(db);
+  await db.execute(sql`delete from restore_mark`);
+  await writeRestoreMark(db, 0);
 }
 
 beforeAll(async () => {

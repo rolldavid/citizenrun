@@ -1,6 +1,7 @@
 import type { Handler } from 'hono';
 import { ErrorEnvelopeSchema, LogoutAllBodySchema } from '@citizenrun/shared';
 import type { LogoutAllBody } from '@citizenrun/shared';
+import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { clearSessionCookie } from '../../middleware/session-cookie.ts';
 import { publicSessionOptions } from '../../middleware/session.ts';
@@ -13,7 +14,8 @@ const ERROR_RESPONSE = { 'application/json': { schema: ErrorEnvelopeSchema } };
 
 /**
  * E-AUTH-10 `POST /v1/auth/logout-all`: ends every session of the user, and with them every push
- * token; on the web the cookie is cleared. `keepThis`: every one but that of the request.
+ * token; on the web the cookie is cleared. `keepThis`: every one but that of the request. The other
+ * browsers get no part of the key of their private chats until a device of the person gives it back.
  */
 export const logoutAllRoute = defineRoute({
   method: 'post',
@@ -60,8 +62,12 @@ type LogoutAllInput = {
 export function logoutAllHandler(deps: Deps): Handler<RouterEnv, string, LogoutAllInput> {
   return async (c) => {
     const { userId, sessionId, platform } = signedInOf(c);
-    const { keepThis } = c.req.valid('json');
-    await logoutAll(deps.db, { userId, sessionId, keepThis, now: deps.clock.now() });
+    const { keepThis, store } = c.req.valid('json');
+    await logoutAll(
+      deps.db,
+      { userId, sessionId, keepThis, keptStore: store ?? null, now: deps.clock.now() },
+      enqueueOf(deps),
+    );
     if (platform === 'web' && !keepThis) {
       clearSessionCookie(c, publicSessionOptions(deps.env.PUBLIC_URL));
     }

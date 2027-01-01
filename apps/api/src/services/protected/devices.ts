@@ -1,4 +1,5 @@
-import type { Tx } from '@citizenrun/db';
+import { chatIdentities, passkeys } from '@citizenrun/db';
+import type { Db, Tx } from '@citizenrun/db';
 import {
   countPackages,
   holdDeviceOfSession,
@@ -8,26 +9,28 @@ import {
   readDevices,
   readPairing,
 } from '@citizenrun/messaging/server/protected';
-import type { ActiveDevice, StoredList } from '@citizenrun/messaging/server/protected';
+import type { ActiveDevice, CopyIn, StoredList } from '@citizenrun/messaging/server/protected';
 import { ApiError } from '@citizenrun/shared';
-import { sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
-import { bytesOf, changeIn, idOf, textOf } from './bytes.ts';
-import { protectedOf } from './host.ts';
-import { countEntry } from './limits.ts';
+import { bytesOf, changeIn, copyIn, idOf, textOf } from './bytes.ts';
+import { protectedOf, requirePart } from './host.ts';
+import { countCopyVersion, countEntry, isFirstReturn } from './limits.ts';
 import type { Signed } from './limits.ts';
 import { deviceIdOf, isNamed } from './own-device.ts';
-import { refused, refusedInChat, writeProtected } from './refusals.ts';
+import { refused, refusedInChat, refusedOnList, writeProtected } from './refusals.ts';
 import type {
   ProtectedDeviceList,
   ProtectedDevices,
+  ProtectedEntryBody,
   ProtectedPackagesBody,
   ProtectedPairing,
   ProtectedPairingAnswerBody,
   ProtectedProofBody,
   ProtectedProofValue,
+  ProtectedResetBody,
 } from './wire.ts';
 
 // The devices of an account: their signed list, their sign-ins, their packages and how a new one is let
@@ -108,36 +111,80 @@ export async function signInDevice(
   }
 }
 
+const isNewVersion = (copy: CopyIn): boolean => copy !== null && copy.version > copy.from;
+
+/** Whoever signed an entry has made as many versions of the key as a day allows. */
+class TooManyVersions extends Error {}
+
+async function countVersionOf(tx: Tx, viewer: Viewer, { by }: Signed, now: Date): Promise<void> {
+  try {
+    await countCopyVersion(tx, viewer.userId, by, now);
+  } catch (error) {
+    throw error instanceof ApiError ? new TooManyVersions() : error;
+  }
+}
+
+/**
+ * The entry that was just stored is written beside the backups too, in the same transaction (D-1200): a
+ * restore from before it would bring a device back that was taken off.
+ */
+async function keepForRestore(deps: Deps, tx: Tx, accountId: string): Promise<void> {
+  // index: chat_identities_current
+  const [current] = await tx
+    .select({ identity: chatIdentities.identity, number: chatIdentities.listNumber })
+    .from(chatIdentities)
+    .where(and(eq(chatIdentities.accountId, accountId), eq(chatIdentities.state, 'current')));
+  if (current === undefined) {
+    throw new Error('A list of devices was changed and is not there.');
+  }
+  const { number } = current;
+  const identity = Buffer.from(current.identity).toString('hex');
+  const entry = { kind: 'device_list', accountId, identity, number } as const;
+  await enqueueOf(deps)('replay.log', entry, { tx });
+}
+
 /**
  * A write that hands in an entry of the own list. It counts for the device that signed it once the
- * signature held, also when it is refused for something else after that; `isReset`: for the session.
+ * signature held, also when it is refused for something else after that; `isReset`: for the session. It never
+ * waits for a key of the copy: after too many of them it is taken without, and the copy is due for one.
  */
 async function writeEntry<T>(
   deps: Deps,
   viewer: Viewer,
-  isReset: boolean,
-  run: (store: ReturnType<typeof protectedOf>, tx: Tx, now: Date) => Promise<T>,
+  { isReset = false, copy }: { isReset?: boolean; copy: CopyIn },
+  run: (store: ReturnType<typeof protectedOf>, tx: Tx, now: Date, copy: CopyIn) => Promise<T>,
   written?: Parameters<typeof writeProtected>[2],
 ): Promise<T> {
   const heard: { entry: Signed | 'reset' | null } = { entry: null };
-  const store = protectedOf(deps, viewer.userId, ({ newest: { by, action } }) => {
+  const store = protectedOf(deps, viewer.userId, ({ devices, newest: { by, action } }) => {
     const isRemoval = action === 'remove' || action === 'recovery_remove';
-    heard.entry = isReset ? 'reset' : { by, isRemoval };
+    const signer = devices.find(({ device }) => device === by);
+    const isByPasskey = signer?.deviceClass === 'recovery';
+    heard.entry = isReset ? 'reset' : { by, isRemoval, isByPasskey };
   });
   try {
     return await writeProtected(
       deps,
       async (tx, now) => {
-        const done = await run(store, tx, now);
+        const done = await run(store, tx, now, copy);
+        await keepForRestore(deps, tx, viewer.userId);
         if (heard.entry !== null) {
           await countEntry(tx, viewer, heard.entry, now);
+        }
+        if (heard.entry !== null && heard.entry !== 'reset' && isNewVersion(copy)) {
+          await countVersionOf(tx, viewer, heard.entry, now);
         }
         return done;
       },
       written,
     );
   } catch (error) {
-    if (heard.entry !== null) {
+    if (error instanceof TooManyVersions) {
+      return writeEntry(deps, viewer, { isReset, copy: null }, run, written);
+    }
+    // Whoever only waits for the hour after a return uses up nothing, of theirs or of the account's.
+    const isWaiting = error instanceof ApiError && error.code === 'wait_after_return';
+    if (heard.entry !== null && !isWaiting) {
       // The refusal took the count with it.
       await countEntry(deps.db, viewer, heard.entry, deps.clock.now()).catch((over: unknown) => {
         if (!(over instanceof ApiError)) {
@@ -149,16 +196,42 @@ async function writeEntry<T>(
   }
 }
 
+/** Whether this is a passkey of the account, for another one could never be proved here. */
+async function hasPasskey(db: Db, userId: string, credentialId: string): Promise<boolean> {
+  // index: passkeys_pkey
+  const [row] = await db
+    .select({ removedAt: passkeys.removedAt })
+    .from(passkeys)
+    .where(and(eq(passkeys.credentialId, credentialId), eq(passkeys.userId, userId)));
+  return row?.removedAt === null;
+}
+
 export async function addEntry(
   deps: Deps,
   viewer: Viewer,
-  body: { entry: string; expected: number },
+  { entry, expected, copy, passkey }: ProtectedEntryBody,
 ): Promise<number> {
-  const input = { ...personOf(viewer), entry: bytesOf(body.entry), expected: body.expected };
-  return writeEntry(deps, viewer, false, async (store, tx, now) => {
-    const added = await store.addEntry(tx, { ...input, now });
+  if (passkey !== undefined && !(await hasPasskey(deps.db, viewer.userId, passkey.credential))) {
+    throw new ApiError('invalid_request');
+  }
+  const input = {
+    ...personOf(viewer),
+    entry: bytesOf(entry),
+    expected,
+    passkey:
+      passkey === undefined
+        ? null
+        : { credential: bytesOf(passkey.credential), sealed: bytesOf(passkey.sealed) },
+  };
+  return writeEntry(deps, viewer, { copy: copyIn(copy) }, async (store, tx, now, keys) => {
+    const added = await store.addEntry(tx, { ...input, copy: keys, now });
     if (!added.ok) {
-      throw refused(added.code, now);
+      throw refusedOnList(added, now);
+    }
+    if ((await hasReturnedAt(tx, viewer.userId, now)) && (await isFirstReturn(tx, viewer, now))) {
+      await tellByEmail(deps, tx, 'chats_returned', viewer.userId);
+    } else if (await hasSetAsideAt(tx, viewer.userId, now)) {
+      await tellByEmail(deps, tx, 'chats_copy_aside', viewer.userId);
     }
     return added.number;
   });
@@ -180,22 +253,69 @@ async function hasRemovedAt(tx: Tx, accountId: string, now: Date): Promise<boole
   return gone.length > 0;
 }
 
+/** Whether a device came back with a passkey at `now`, the time of the running transaction. */
+async function hasReturnedAt(tx: Tx, accountId: string, now: Date): Promise<boolean> {
+  // index: chat_identities_current
+  const returned = await tx.execute<{ one: number }>(
+    sql`select 1 as one from chat_identities
+        where account_id = ${accountId}::uuid and state = 'current'
+          and returned_at = ${now.toISOString()}::timestamptz`,
+    'objects',
+  );
+  return returned.length > 0;
+}
+
+/** Whether the sealed copy was set aside at `now`, the time of the running transaction. */
+async function hasSetAsideAt(tx: Tx, accountId: string, now: Date): Promise<boolean> {
+  // index: chat_copies_aside
+  const aside = await tx.execute<{ one: number }>(
+    sql`select 1 as one from chat_copies
+        where account_id = ${accountId}::uuid and state = 'aside'
+          and aside_at = ${now.toISOString()}::timestamptz
+        limit 1`,
+    'objects',
+  );
+  return aside.length > 0;
+}
+
+const tellByEmail = (
+  deps: Deps,
+  tx: Tx,
+  template: 'chats_fresh_start' | 'chats_copy_aside' | 'chats_returned',
+  userId: string,
+): Promise<unknown> => enqueueOf(deps)('notify.email', { template, userId }, { tx });
+
 /**
  * A new identity, for somebody who has no device left. It needs a recent sign-in. Whoever had a device is
  * told by email (D-1208): those devices are signed out by now, so no screen could say it.
  */
-export async function resetIdentity(deps: Deps, viewer: Viewer, entry: string): Promise<void> {
-  const input = { ...personOf(viewer), entry: bytesOf(entry), signedInAt: viewer.authenticatedAt };
-  await writeEntry(deps, viewer, true, async (store, tx, now) => {
-    const done = await store.resetIdentity(tx, { ...input, now });
-    if (!done.ok) {
-      throw refused(done.code, now);
-    }
-    const { userId } = viewer;
-    if (await hasRemovedAt(tx, userId, now)) {
-      await enqueueOf(deps)('notify.email', { template: 'chats_fresh_start', userId }, { tx });
-    }
-  });
+export async function resetIdentity(
+  deps: Deps,
+  viewer: Viewer,
+  { entry, copy }: ProtectedResetBody,
+): Promise<void> {
+  const input = {
+    ...personOf(viewer),
+    entry: bytesOf(entry),
+    signedInAt: viewer.authenticatedAt,
+  };
+  await writeEntry(
+    deps,
+    viewer,
+    { isReset: true, copy: copyIn(copy) },
+    async (store, tx, now, keys) => {
+      const done = await store.resetIdentity(tx, { ...input, copy: keys, now });
+      if (!done.ok) {
+        throw refusedOnList(done, now);
+      }
+      const { userId } = viewer;
+      if (await hasRemovedAt(tx, userId, now)) {
+        await tellByEmail(deps, tx, 'chats_fresh_start', userId);
+      } else if (await hasSetAsideAt(tx, userId, now)) {
+        await tellByEmail(deps, tx, 'chats_copy_aside', userId);
+      }
+    },
+  );
 }
 
 export async function givePackages(
@@ -208,10 +328,10 @@ export async function givePackages(
     async (tx, now) => {
       const stored = await protectedOf(deps).storePackages(tx, {
         device: await requireDevice(tx, viewer),
-        packages: packages.map(({ package: bytes, lastResort, expiresAt }) => ({
+        // How long one is good stands in the package itself, whatever is said beside it.
+        packages: packages.map(({ package: bytes, lastResort }) => ({
           package: bytesOf(bytes),
           lastResort,
-          expiresAt: new Date(expiresAt * 1000),
         })),
         now,
       });
@@ -229,6 +349,7 @@ export async function openPairing(
   viewer: Viewer,
   body: { request: string; offer: string },
 ): Promise<{ expiresAt: string }> {
+  await requirePart(deps, 'protected_linking');
   const input = { ...personOf(viewer), request: body.request, offer: bytesOf(body.offer) };
   return writeProtected(
     deps,
@@ -248,6 +369,7 @@ export async function readOwnPairing(
   viewer: Viewer,
   request: string,
 ): Promise<ProtectedPairing> {
+  await requirePart(deps, 'protected_linking');
   const now = deps.clock.now();
   const found = await readPairing(deps.db, { ...personOf(viewer), request: idOf(request), now });
   if (found === null) {
@@ -268,12 +390,13 @@ export async function answerPairing(
   request: string,
   body: ProtectedPairingAnswerBody,
 ): Promise<{ place: number }> {
+  await requirePart(deps, 'protected_linking');
   const id = idOf(request);
   return writeEntry(
     deps,
     viewer,
-    false,
-    async (store, tx, now) => {
+    { copy: copyIn(body.copy) },
+    async (store, tx, now, copy) => {
       // Before anything is stored that it brings.
       await deviceIdOf(tx, viewer);
       const change = await changeIn(tx, deps, body.ownChange, now);
@@ -298,10 +421,11 @@ export async function answerPairing(
         answer: bytesOf(body.answer),
         lists: change.lists,
         alongside,
+        copy,
         now,
       });
       if (!done.ok) {
-        throw refused(done.code, now);
+        throw refusedOnList(done, now);
       }
       return { place: done.place };
     },

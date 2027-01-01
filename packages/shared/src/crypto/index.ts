@@ -22,4 +22,5 @@ export {
   wayRef,
 } from './not-me.ts';
 export type { NotMeLink } from './not-me.ts';
+export { openBytes, sealBytes } from './aead.ts';
 export { exportGroupId, exportGroupKey } from './export-group.ts';

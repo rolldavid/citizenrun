@@ -66,6 +66,14 @@ export const SentInvitationsSchema = z
 
 export type SentInvitations = z.infer<typeof SentInvitationsSchema>;
 
+const CursorSchema = z.string().max(512);
+
+export const SentInvitationsPageSchema = z
+  .object({ invitations: z.array(SentInvitationSchema), nextCursor: CursorSchema.nullable() })
+  .meta({ id: 'SentInvitationsPage' });
+
+export type SentInvitationsPage = z.infer<typeof SentInvitationsPageSchema>;
+
 export const CreateGroupResponseSchema = z
   .object({ room: RoomViewSchema, invitations: z.array(SentInvitationSchema) })
   .meta({ id: 'CreateGroupResponse' });
@@ -84,8 +92,6 @@ export const InvitationViewSchema = z
   .meta({ id: 'InvitationView' });
 
 export type InvitationView = z.infer<typeof InvitationViewSchema>;
-
-const CursorSchema = z.string().max(512);
 
 export const InvitationsPageSchema = z
   .object({ invitations: z.array(InvitationViewSchema), nextCursor: CursorSchema.nullable() })

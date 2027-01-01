@@ -39,6 +39,9 @@ const TIME_OF_DAY = /^\d{2}:\d{2}$/.source;
 const PATTERN_KEYS: ReadonlySet<string> = new Set([
   /^\d{8}T\d{6}Z$/.source,
   /^[a-z0-9:_-]{1,80}$/.source,
+  // J-replay.log: the hash of a session's token, and the hash an identity goes by.
+  /^[0-9a-f]{64}$/.source,
+  /^[0-9a-f]{96}$/.source,
   // A money scope of the new_money event: federal, a state's code or a local scope.
   /^(federal|[A-Z]{2}(-[A-Z0-9]{2,8})?)$/.source,
   // What a passkey is named by in the email about it: half a hash of its id.
@@ -46,6 +49,7 @@ const PATTERN_KEYS: ReadonlySet<string> = new Set([
 ]);
 // Leaves whose pattern allows more than 64 characters, with the bound their schema keeps.
 const LONGER_BOUND: Readonly<Record<string, number>> = {
+  'replay.log|2.identity': 96,
   'record-notices.send.bodyKey': 80,
   // The body key of the new_votes event.
   'notify.event|14.bodyKey': 80,
@@ -400,7 +404,7 @@ describe('the job list', () => {
     const at = kinds.indexOf('push_credentials');
     expect(at).toBeGreaterThanOrEqual(0);
     expect(kinds[at + 1]).toBe('cost_projection');
-    expect(kinds.slice(-10)).toEqual([
+    expect(kinds.slice(-14)).toEqual([
       'moderation_digest',
       'stuck_items',
       'data_digest',
@@ -411,6 +415,10 @@ describe('the job list', () => {
       'key_log_late',
       'key_log_refused',
       'key_log_dump_stale',
+      'database_put_back',
+      'restore_mark_stuck',
+      'worker_away_at_start',
+      'store_key_changed',
     ]);
     expect(
       JOB_PAYLOADS['ops.alert'].safeParse({ kind: 'push_credentials', values: {} }).success,
@@ -460,6 +468,21 @@ describe('the job list', () => {
     expect(schema.parse(payload)).toEqual(payload);
     expect(schema.safeParse({ template: 'chats_fresh_start' }).success).toBe(false);
     expect(schema.safeParse({ ...payload, device: SAMPLE_ID }).success).toBe(false);
+  });
+
+  it('a chats_copy_aside payload names the account and nothing else', () => {
+    const schema = JOB_PAYLOADS['notify.email'];
+    const payload = { template: 'chats_copy_aside', userId: SAMPLE_ID };
+    expect(schema.parse(payload)).toEqual(payload);
+    expect(schema.safeParse({ ...payload, copy: SAMPLE_ID }).success).toBe(false);
+  });
+
+  it('a chats_returned payload names the account and nothing else', () => {
+    const schema = JOB_PAYLOADS['notify.email'];
+    const payload = { template: 'chats_returned', userId: SAMPLE_ID };
+    expect(schema.parse(payload)).toEqual(payload);
+    expect(schema.safeParse({ ...payload, device: SAMPLE_ID }).success).toBe(false);
+    expect(schema.safeParse({ ...payload, passkey: 'x' }).success).toBe(false);
   });
 
   it('an account.delete payload parses without skipDeferral as false', () => {
@@ -1519,11 +1542,20 @@ describe('the moderation and compliance payloads', () => {
     expect(
       walkSchema('replay.log', ReplayLogPayloadSchema).leaves.map((leaf) => leaf.path),
     ).toEqual([
-      'replay.log.kind',
-      'replay.log.targetId',
-      'replay.log.adminActionId',
-      'replay.log.reason',
-      'replay.log.under13',
+      'replay.log|0.kind',
+      'replay.log|0.targetId',
+      'replay.log|0.adminActionId',
+      'replay.log|0.reason',
+      'replay.log|0.under13',
+      'replay.log|1.kind',
+      'replay.log|1.tokenHash',
+      'replay.log|2.kind',
+      'replay.log|2.accountId',
+      'replay.log|2.identity',
+      'replay.log|3.kind',
+      'replay.log|3.accountId',
+      'replay.log|3.stores[]',
+      'replay.log|3.identity',
     ]);
   });
 
@@ -1653,6 +1685,22 @@ describe('the moderation and compliance payloads', () => {
     // Absent is the only way to say no.
     expect(ReplayLogPayloadSchema.safeParse({ ...replay, under13: true }).success).toBe(true);
     expect(ReplayLogPayloadSchema.safeParse({ ...replay, under13: false }).success).toBe(false);
+    const ended = { kind: 'session_ended', tokenHash: 'a'.repeat(64), isClosed: false };
+    expect(ReplayLogPayloadSchema.safeParse(ended).success).toBe(true);
+    // Nothing that says whose session it was.
+    expect(ReplayLogPayloadSchema.safeParse({ ...ended, userId: SAMPLE_ID }).success).toBe(false);
+    expect(ReplayLogPayloadSchema.safeParse({ ...ended, isClosed: undefined }).success).toBe(false);
+    const list = { kind: 'device_list', accountId: SAMPLE_ID, identity: 'b'.repeat(96), number: 1 };
+    expect(ReplayLogPayloadSchema.safeParse(list).success).toBe(true);
+    expect(ReplayLogPayloadSchema.safeParse({ ...list, number: 0 }).success).toBe(false);
+    const aside = {
+      kind: 'stores_aside',
+      accountId: SAMPLE_ID,
+      stores: [SAMPLE_ID],
+      identity: null,
+    };
+    expect(ReplayLogPayloadSchema.safeParse(aside).success).toBe(true);
+    expect(ReplayLogPayloadSchema.safeParse({ ...aside, stores: [] }).success).toBe(false);
     const photo = { target: 'post_media', mediaId: SAMPLE_ID };
     expect(ModeratePhotoPayloadSchema.safeParse(photo).success).toBe(true);
     expect(

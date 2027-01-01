@@ -4,6 +4,7 @@ import { WAY_IN_WAIT_MS, newId } from '@citizenrun/shared';
 import { addressRef, readNotMe, wayRef } from '@citizenrun/shared/crypto';
 import type { KeyRing, NotMeLink } from '@citizenrun/shared/crypto';
 import { and, eq, inArray, min, ne, or } from 'drizzle-orm';
+import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { onPasskeyRemoved } from '../protected/on-passkey-removed.ts';
 import { ofUser } from './passkeys.ts';
@@ -220,7 +221,11 @@ export async function pressNotMe(
       .update(users)
       .set({ emailStatus: 'ok', linksProviders: false })
       .where(eq(users.id, userId));
-    await deleteAllSessions(tx, userId, { isClosed: true, reason: 'way_in_removed' });
+    await deleteAllSessions(tx, userId, {
+      isClosed: true,
+      reason: 'way_in_removed',
+      enqueue: enqueueOf(deps),
+    });
     return { ...DONE, removed: going.length };
   });
   if ('removed' in result) {

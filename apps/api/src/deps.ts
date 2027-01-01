@@ -1,5 +1,5 @@
 import { createFlagReader, waitForDatabase, withEmailCounters } from '@citizenrun/db';
-import type { Db, Enqueue, FlagReader } from '@citizenrun/db';
+import type { Db, Enqueue, EnqueueEach, FlagReader } from '@citizenrun/db';
 import { BRAND, brandVariant, createI18n, variantForAppEnv } from '@citizenrun/shared';
 import type { CHATS_CLIENT_MIN, Clock, Logger, Mailer } from '@citizenrun/shared';
 import { loadKeyRing } from '@citizenrun/shared/crypto';
@@ -38,7 +38,7 @@ export const systemClock: Clock = { now: () => new Date() };
 export type Deps = {
   env: ApiEnv;
   db: Db;
-  queue: { enqueue: Enqueue };
+  queue: { enqueue: Enqueue; enqueueEach: EnqueueEach };
   storage: { media: BucketHandle };
   mailer: Mailer;
   clock: Clock;
@@ -185,7 +185,7 @@ export async function createDeps(
   return {
     env,
     db,
-    queue: { enqueue: queue.enqueue },
+    queue: { enqueue: queue.enqueue, enqueueEach: queue.enqueueEach },
     storage: { media: createMediaBucket(env) },
     mailer: countedMailer(createMailer(env, logger), db, systemClock, logger),
     clock: systemClock,

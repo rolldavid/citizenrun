@@ -157,6 +157,7 @@ export default defineRailway((ctx) => {
         : {}), // D-574
       APP_SECRET_PREVIOUS: preserve(), // sealed; absent until the first APP_SECRET rotation
       KEY_LOG_NAME_SECRET: preserve(), // sealed; absent until the environment has a key log
+      CHAT_STORE_KEYS: preserve(), // sealed; api only. A version in it is never taken out again
       REVIEW_SIGNIN_EMAILS: preserve(),
       REVIEW_SIGNIN_CODE: preserve(), // sealed; present exactly when REVIEW_SIGNIN_EMAILS is
       GEO_API_KEY: preserve(), // D-057

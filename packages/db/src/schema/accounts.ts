@@ -251,6 +251,8 @@ export const sessions = pgTable(
     /** The one thing this sign-in was made for, until it is done; and since when the account has the way it used. */
     confirms: text('confirms'),
     waySince: timestamp('way_since', { withTimezone: true, mode: 'date' }),
+    /** When that touch gave the key of the sealed copy of the chats, which it does once (D-1232). */
+    passkeyCopyReadAt: timestamp('passkey_copy_read_at', { withTimezone: true, mode: 'date' }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
   },
   (table) => [

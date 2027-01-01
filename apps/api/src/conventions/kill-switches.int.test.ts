@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { users } from '@citizenrun/db';
 import {
   idAt,
@@ -60,6 +61,9 @@ type FlagKey =
   | 'web_video_open'
   | 'protected_chats'
   | 'protected_files'
+  | 'protected_groups'
+  | 'protected_linking'
+  | 'protected_recovery'
   | 'ai_screening_on';
 
 // Each request comes from an address of its own (TEST-NET-3), so no per-address window is shared.
@@ -149,6 +153,28 @@ function askForFile(testApp: TestApp, viewer: Member): Promise<TestResponse> {
     ip: freshIp(),
     body: { chat: null, sealedBytes: 20 },
   });
+}
+
+function sendTreePiece(testApp: TestApp, viewer: Member): Promise<TestResponse> {
+  return testApp.request.post('/v1/chat-trees', {
+    auth: viewer.auth,
+    client: IOS,
+    ip: freshIp(),
+    body: { pieces: ['AAAA'] },
+  });
+}
+
+function askToLink(testApp: TestApp, viewer: Member): Promise<TestResponse> {
+  return testApp.request.post('/v1/chat-devices/pairings', {
+    auth: viewer.auth,
+    client: IOS,
+    ip: freshIp(),
+    body: { request: randomUUID(), offer: 'AAAA' },
+  });
+}
+
+function readCopy(testApp: TestApp, viewer: Member): Promise<TestResponse> {
+  return testApp.request.get('/v1/chat-copy', { auth: viewer.auth, client: IOS, ip: freshIp() });
 }
 
 async function createComment(
@@ -312,6 +338,37 @@ function switchCases(testApp: TestApp, postId: string): SwitchCase[] {
       },
     },
     {
+      key: 'protected_groups',
+      meKey: 'protectedGroups',
+      whileOff: async (viewer) => {
+        await expectRefused(await sendTreePiece(testApp, viewer), 'protected_paused');
+      },
+      whenOn: async (viewer) => {
+        await expectRefused(await sendTreePiece(testApp, viewer), 'device_not_active');
+      },
+    },
+    {
+      key: 'protected_linking',
+      meKey: 'protectedLinking',
+      whileOff: async (viewer) => {
+        await expectRefused(await askToLink(testApp, viewer), 'protected_paused');
+      },
+      whenOn: async (viewer) => {
+        // Open: there is only no device yet that could let this one in.
+        await expectRefused(await askToLink(testApp, viewer), 'list_changed');
+      },
+    },
+    {
+      key: 'protected_recovery',
+      meKey: 'protectedRecovery',
+      whileOff: async (viewer) => {
+        await expectRefused(await readCopy(testApp, viewer), 'protected_paused');
+      },
+      whenOn: async (viewer) => {
+        await expectRefused(await readCopy(testApp, viewer), 'device_not_active');
+      },
+    },
+    {
       key: 'uploads_open',
       meKey: 'uploadsOpen',
       whileOff: async (viewer) => {
@@ -375,7 +432,10 @@ const ME_KEYS = [
   'postingOpen',
   'protectedChats',
   'protectedFiles',
+  'protectedGroups',
+  'protectedLinking',
   'protectedOnly',
+  'protectedRecovery',
   'sharesOpen',
   'signupsOpen',
   'uploadsOpen',
@@ -389,10 +449,13 @@ describe('the kill switches', () => {
     const admin = await insertUser(db, { role: 'admin' });
     const viewer = await member(testApp);
     const post = await insertPost(db, { caption: 'Fixture post.' });
-    // The three switches the database starts with off.
+    // The switches the database starts with off.
     await setFlag(testApp, admin.id, 'shares_open', true, null);
     await setFlag(testApp, admin.id, 'protected_chats', true, null);
     await setFlag(testApp, admin.id, 'protected_files', true, null);
+    await setFlag(testApp, admin.id, 'protected_groups', true, null);
+    await setFlag(testApp, admin.id, 'protected_linking', true, null);
+    await setFlag(testApp, admin.id, 'protected_recovery', true, null);
 
     for (const entry of switchCases(testApp, post.id)) {
       const message = `Fixture pause of ${entry.key}.`;

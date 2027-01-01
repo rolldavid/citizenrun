@@ -14,6 +14,7 @@ import type { WorkerRuntime } from './context.ts';
 import { loadEnv, logMissingOwnerInputs } from './env.ts';
 import type { WorkerEnv } from './env.ts';
 import { processStartedAt, writeHeartbeat } from './jobs/ops/heartbeat.ts';
+import { keepRestoreMark } from './jobs/ops/restore-mark.ts';
 import { errorClassOf } from './jobs/types.ts';
 import { createWorkerAi } from './lib/ai.ts';
 import { createWorkerDb, createWorkerPool } from './lib/db.ts';
@@ -125,6 +126,8 @@ async function start(env: WorkerEnv, logger: Logger): Promise<void> {
     startedAt: processStartedAt(),
     version: env.RAILWAY_GIT_COMMIT_SHA,
   });
+  // And the mark at once, so private chats open with the worker and not a minute later.
+  await keepRestoreMark({ db, storage, enqueue: runtime.enqueue, log: logger });
   await registerSchedules(boss, logger);
 
   installShutdown(

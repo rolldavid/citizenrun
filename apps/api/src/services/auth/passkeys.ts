@@ -212,6 +212,7 @@ export async function signUpWithPasskey(
       adminEmails: parseAdminEmails(env.ADMIN_EMAILS),
       way: { kind: 'passkey', credentialId: made.credentialId },
       confirms: null,
+      enqueue: enqueueOf(deps),
     });
     await notePasskeyProof(tx, {
       sessionId: session.sessionId,
@@ -332,6 +333,7 @@ export async function signInWithPasskey(
       adminEmails: parseAdminEmails(env.ADMIN_EMAILS),
       way: { kind: 'passkey', credentialId: credential.id },
       confirms: madeFor(body),
+      enqueue: enqueueOf(deps),
     });
     await notePasskeyProof(tx, { sessionId: session.sessionId, credentialId: credential.id, now });
     return { userId, created: false, session, promoted };
@@ -369,7 +371,7 @@ export async function provePasskey(
     }
     await notePasskeyProof(tx, { sessionId, credentialId: credential.id, now });
     if (stored.removedAt === null) {
-      await answerWaitingWayIn(tx, viewer);
+      await answerWaitingWayIn(tx, viewer, enqueueOf(deps));
     }
   });
 }
@@ -507,6 +509,7 @@ export async function removePasskey(
       userId,
       keptSessionId: sessionId,
       reason: 'way_in_removed',
+      enqueue: enqueueOf(deps),
     });
     await tellOfPasskey(deps, tx, { userId, added: null });
   });
@@ -688,6 +691,7 @@ export async function removeSignInMethod(
       userId,
       keptSessionId: sessionId,
       reason: 'way_in_removed',
+      enqueue: enqueueOf(deps),
     });
     await tellDevices(deps, tx, { userId, change: 'way_in_removed' });
   });

@@ -91,7 +91,12 @@ describe('sessions and gates', () => {
     const testApp = await createTestApp();
     const user = await insertUser(testApp.deps.db);
     const created = await testApp.deps.db.transaction((tx) =>
-      createSession(tx, { userId: user.id, platform: 'ios', now: testApp.deps.clock.now() }),
+      createSession(tx, {
+        userId: user.id,
+        platform: 'ios',
+        now: testApp.deps.clock.now(),
+        enqueue: noJobs,
+      }),
     );
     const row = await sessionRow(testApp, created.sessionId);
     expect(row?.tokenHash).toBe(sha256Hex(created.token));
@@ -262,12 +267,17 @@ describe('sessions and gates', () => {
     const other = await insertUser(testApp.deps.db);
     const base = testApp.deps.clock.now();
     const otherSession = await testApp.deps.db.transaction((tx) =>
-      createSession(tx, { userId: other.id, platform: 'web', now: base }),
+      createSession(tx, { userId: other.id, platform: 'web', now: base, enqueue: noJobs }),
     );
     const created: string[] = [];
     for (let n = 0; n < 21; n += 1) {
       const made = await testApp.deps.db.transaction((tx) =>
-        createSession(tx, { userId: user.id, platform: 'ios', now: shift(base, n * MINUTE_MS) }),
+        createSession(tx, {
+          userId: user.id,
+          platform: 'ios',
+          now: shift(base, n * MINUTE_MS),
+          enqueue: noJobs,
+        }),
       );
       created.push(made.sessionId);
     }
@@ -402,7 +412,9 @@ describe('sessions and gates', () => {
         held.push(row.id);
       }
       await settle();
-      await db.transaction((tx) => createSession(tx, { userId: busy.id, platform: 'ios', now }));
+      await db.transaction((tx) =>
+        createSession(tx, { userId: busy.id, platform: 'ios', now, enqueue: noJobs }),
+      );
       await capture.flush();
       expect(capture.events).toStrictEqual([{ u: busy.id, t: 'session_ended', s: held.at(-1) }]);
 

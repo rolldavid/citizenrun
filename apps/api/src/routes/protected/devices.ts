@@ -21,7 +21,12 @@ import {
   IdentitiesBodySchema,
   IdentitiesSchema,
 } from '../../services/protected/wire.ts';
-import { CHANGE_BODY_BYTES, openTo, protectedRoute } from '../protected-route.ts';
+import {
+  CHANGE_BODY_BYTES,
+  COPY_KEYS_BODY_BYTES,
+  openTo,
+  protectedRoute,
+} from '../protected-route.ts';
 
 // The devices of protected chats: the own ones, and what others need of them.
 
@@ -97,6 +102,7 @@ const addChatDeviceEntryRoute = protectedRoute({
   operationId: 'addChatDeviceEntry',
   says: 'The entry is the newest of the list.',
   rateLimit: 'protected.entries',
+  bodyLimitBytes: COPY_KEYS_BODY_BYTES,
   body: wire.ProtectedEntryBodySchema,
   answer: wire.ProtectedEntryTakenSchema,
   errors: [
@@ -106,7 +112,12 @@ const addChatDeviceEntryRoute = protectedRoute({
     'list_full',
     'device_not_active',
     'id_conflict',
+    'passkey_touch_required',
+    'wait_after_return',
     'daily_limit_reached',
+    'copy_moved',
+    'copy_invalid',
+    'copy_full',
   ],
 });
 
@@ -244,9 +255,13 @@ const answerChatPairingRoute = protectedRoute({
     'state_old',
     'tree_missing',
     'too_many_changes',
+    'wait_after_return',
     'later',
     'daily_limit_reached',
     'id_conflict',
+    'copy_moved',
+    'copy_invalid',
+    'copy_full',
   ],
 });
 
@@ -275,6 +290,7 @@ const resetChatIdentityRoute = protectedRoute({
   operationId: 'resetChatIdentity',
   says: 'A new list begins, and the old devices are out.',
   rateLimit: 'protected.entries',
+  bodyLimitBytes: COPY_KEYS_BODY_BYTES,
   body: wire.ProtectedResetBodySchema,
   errors: [
     'recent_sign_in_required',
@@ -282,7 +298,11 @@ const resetChatIdentityRoute = protectedRoute({
     'list_ahead',
     'list_changed',
     'id_conflict',
+    'wait_after_return',
     'daily_limit_reached',
+    'copy_moved',
+    'copy_invalid',
+    'copy_full',
   ],
 });
 
@@ -300,7 +320,7 @@ const resetChatIdentityHandler =
   async (c) => {
     const viewer = await openTo(deps, c);
     const body = c.req.valid('json');
-    await resetIdentity(deps, viewer, body.entry);
+    await resetIdentity(deps, viewer, body);
     return c.body(null, 204);
   };
 

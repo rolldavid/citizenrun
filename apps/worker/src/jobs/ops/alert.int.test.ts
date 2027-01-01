@@ -113,6 +113,10 @@ const SAMPLES = {
   key_log_late: { waiting: 1200, minutes: 75, signedMinutes: 12 },
   key_log_refused: { count: 2 },
   key_log_dump_stale: { hoursSinceNewest: 40 },
+  database_put_back: {},
+  restore_mark_stuck: {},
+  worker_away_at_start: { lastCounted: '2027-01-01T10:00:00.123Z' },
+  store_key_changed: { version: 2 },
 } as const satisfies Record<OpsAlertKind, Readonly<Record<string, string | number | null>>>;
 
 class RejectingMailer extends CaptureMailer {

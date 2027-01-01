@@ -1,4 +1,9 @@
-export { endSessions, closedSession } from './end-sessions.ts';
+export {
+  closedSession,
+  endSessions,
+  holdLiveSession,
+  setOtherStoresAside,
+} from './end-sessions.ts';
 export type { ClosedReason, EndedSession } from './end-sessions.ts';
 export { heldIdentity, isHeldIdentity, isHeldIdentitySql, plainIdentity } from './held-identity.ts';
 export { lockIdentityHashes } from './identity-lock.ts';

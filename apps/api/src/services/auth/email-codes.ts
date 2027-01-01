@@ -591,6 +591,7 @@ export async function verifyEmailSignIn(
         adminEmails,
         way: { kind: 'email', address: email },
         confirms: madeFor(input),
+        enqueue: enqueueOf(deps),
       });
       return {
         done: {

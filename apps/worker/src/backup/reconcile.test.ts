@@ -1,10 +1,18 @@
+import { randomUUID } from 'node:crypto';
 import { createLogger } from '@citizenrun/shared';
-import { keyedHash, loadKeyRing } from '@citizenrun/shared/crypto';
+import { keyedHash, loadKeyRing, sealBytes } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
 import { describe, expect, it } from 'vitest';
-import type { DeletionReplayEntry, ModerationReplayEntry } from '../lib/replay.ts';
+import { DEVICE_LIST_SEAL, STORES_ASIDE_SEAL } from '../lib/replay.ts';
+import type {
+  DeletionReplayEntry,
+  ModerationReplayEntry,
+  SessionReplayEntry,
+} from '../lib/replay.ts';
 import {
   REPLAY_KEEP_DAYS,
+  SinceTooLateError,
+  noLists,
   parseReconcileArgs,
   parseScratchUrl,
   runReconcile,
@@ -104,7 +112,7 @@ function emptyWorld(): World {
   };
 }
 
-function harness(world: World, ring: KeyRing = RING) {
+function harness(world: World, ring: KeyRing = RING, lastCounted: Date | null = null) {
   const calls: Call[] = [];
   const lines: string[] = [];
   const record = (fn: string, ...args: unknown[]): void => {
@@ -132,6 +140,26 @@ function harness(world: World, ring: KeyRing = RING) {
     applyModeration(entry, userId, apply): Promise<ModerationOutcome> {
       record('applyModeration', entry, userId, apply);
       return Promise.resolve('applied');
+    },
+    endSession(entry, apply) {
+      record('endSession', entry, apply);
+      return Promise.resolve('applied');
+    },
+    setStoresAside(entry, apply) {
+      record('setStoresAside', entry, apply);
+      return Promise.resolve(entry.stores.length);
+    },
+    renewStoresAside(since, apply) {
+      record('renewStoresAside', since, apply);
+      return Promise.resolve(7);
+    },
+    replayDeviceLists(entries, apply) {
+      record('replayDeviceLists', entries, apply);
+      return Promise.resolve({ ...noLists(), applied: entries.length });
+    },
+    settleChats(since, apply) {
+      record('settleChats', since, apply);
+      return Promise.resolve({ packages: 1, pairings: 2, proofs: 3, marked: 4, copies: 5 });
     },
     scanLiveMedia(after, limit) {
       record('scanLiveMedia', after, limit);
@@ -186,13 +214,22 @@ function harness(world: World, ring: KeyRing = RING) {
     record('compareNames', options);
     return Promise.resolve({ changed: 3, caughtUp: 1, behind: 1, refused: 0 });
   };
+  // How many calls there had been each time the database was accepted.
+  const accepted: number[] = [];
+  const acceptDatabase = (): Promise<void> => {
+    accepted.push(calls.length);
+    return Promise.resolve();
+  };
   const run = (options: Partial<ReconcileOptions> = {}) =>
     runReconcile(
-      { store, objects, keys: ring, compareNames, log, now: () => NOW },
+      {
+        ...{ store, objects, keys: ring, compareNames, acceptDatabase, log, now: () => NOW },
+        lastCounted: () => Promise.resolve(lastCounted),
+      },
       { since: SINCE, target: 'live', apply: true, ...options },
     );
   const named = (fn: string): Call[] => calls.filter((call) => call.fn === fn);
-  return { calls, lines, run, named };
+  return { calls, lines, accepted, store, run, named };
 }
 
 function argsOf(argv: string[]) {
@@ -263,6 +300,32 @@ describe('parseScratchUrl', () => {
   });
 });
 
+describe('a restore point after the backup', () => {
+  it('is refused before anything is read or changed, and the last count is named', async () => {
+    for (const [apply, target] of [
+      [false, 'live'],
+      [true, 'live'],
+      [true, 'scratch'],
+    ] as const) {
+      const last = new Date(SINCE.getTime() - 1);
+      const { calls, accepted, run } = harness(emptyWorld(), RING, last);
+      const refused = await run({ apply, target }).catch((error: unknown) => error);
+      expect(refused).toBeInstanceOf(SinceTooLateError);
+      expect(refused).toMatchObject({ lastCounted: last });
+      expect(calls).toEqual([]);
+      expect(accepted).toEqual([]);
+    }
+  });
+
+  it('is not one at the last count or before it, or where nothing was counted', async () => {
+    for (const last of [SINCE, new Date(SINCE.getTime() + MINUTE_MS), null]) {
+      const { accepted, run } = harness(emptyWorld(), RING, last);
+      await run();
+      expect(accepted).toHaveLength(1);
+    }
+  });
+});
+
 describe('runReconcile', () => {
   it('runs the steps in order', async () => {
     const world = emptyWorld();
@@ -291,7 +354,134 @@ describe('runReconcile', () => {
     expect(first('scanLiveMedia')).toBeGreaterThan(first('listTrashDates'));
     expect(
       calls.filter((call) => call.fn === 'listReplayKeys').map((call) => call.args[0]),
-    ).toEqual(['replay/deletions/', 'replay/moderation/']);
+    ).toEqual([
+      'replay/deletions/',
+      'replay/moderation/',
+      'replay/sessions/',
+      'replay/stores/',
+      'replay/devices/',
+    ]);
+  });
+
+  it('ends sessions again, and reads no day from before the restore point', async () => {
+    const world = emptyWorld();
+    const ended = (sign: string, when: string): SessionReplayEntry => ({
+      v: 1,
+      kind: 'session_ended',
+      tokenHash: sign.repeat(64),
+      isClosed: true,
+      at: when,
+    });
+    const [early, late] = [ended('a', at(0)), ended('b', at(HOUR_MS))];
+    world.replay.set('replay/sessions/2027-03-10/late.json', late);
+    world.replay.set('replay/sessions/2027-03-09/early.json', early);
+    world.replay.set('replay/sessions/2027-03-09/before.json', ended('c', at(-MINUTE_MS)));
+    world.replay.set('replay/sessions/2027-03-08/old.json', ended('d', at(-DAY_MS)));
+    world.replay.set('replay/sessions/2027-03-10/wrong.json', { v: 1, kind: 'session_ended' });
+    const { lines, named, run } = harness(world);
+
+    const report = await run();
+
+    expect(named('endSession').map((call) => call.args)).toEqual([
+      [early, true],
+      [late, true],
+    ]);
+    expect(report.sessions).toEqual({ entries: 2, applied: 2, unchanged: 0 });
+    expect(report.invalidEntries).toBe(1);
+    // A folder from before the restore point is not even read.
+    expect(named('readReplayObject').map((call) => call.args[0])).not.toContain(
+      'replay/sessions/2027-03-08/old.json',
+    );
+    expect(lines.some((line) => line.includes('a'.repeat(64)))).toBe(false);
+  });
+
+  it('opens the entries of the lists and gives them by account, in the order they were made', async () => {
+    const world = emptyWorld();
+    const identity = '7'.repeat(96);
+    const entry = (accountId: string, number: number, when: string, label = DEVICE_LIST_SEAL) => ({
+      v: 1,
+      kind: 'device_list',
+      sealed: Buffer.from(
+        sealBytes(
+          RING,
+          'replay-seal',
+          Buffer.from(JSON.stringify({ accountId, identity, number, entry: 'AQI=' })),
+          label,
+        ),
+      ).toString('base64'),
+      at: when,
+    });
+    const put = (name: string, value: unknown) => world.replay.set(`replay/devices/${name}`, value);
+    put('2027-03-09/1.json', entry(USER_A, 3, at(MINUTE_MS)));
+    put('2027-03-09/2.json', entry(USER_A, 2, at(MINUTE_MS)));
+    put('2027-03-09/3.json', entry(USER_B, 1, at(0)));
+    put('2027-03-09/4.json', entry(USER_B, 9, at(-MINUTE_MS)));
+    put('2027-03-09/5.json', entry(USER_A, 4, at(MINUTE_MS), 'another'));
+    const { calls, lines, named, run } = harness(world);
+
+    const report = await run();
+
+    const given = (accountId: string, number: number, when: string) => ({
+      accountId,
+      identity,
+      number,
+      entry: Buffer.from([1, 2]),
+      at: new Date(when),
+    });
+    expect(named('replayDeviceLists').map((call) => call.args)).toEqual([
+      [[given(USER_B, 1, at(0))], true],
+      [[given(USER_A, 2, at(MINUTE_MS)), given(USER_A, 3, at(MINUTE_MS))], true],
+    ]);
+    expect(report.deviceLists).toEqual({ ...noLists(), entries: 3, applied: 3 });
+    expect(report.invalidEntries).toBe(1);
+    // The chats come after the lists: what is emptied and marked is what those have left. Only the names
+    // of the key log are compared later.
+    expect(calls.slice(-2)).toMatchObject([
+      { fn: 'settleChats', args: [SINCE, true] },
+      { fn: 'compareNames' },
+    ]);
+    expect(report.chats).toEqual({ packages: 1, pairings: 2, proofs: 3, marked: 4, copies: 5 });
+    expect([...lines, JSON.stringify(report)].some((line) => line.includes(identity))).toBe(false);
+  });
+
+  it('sets the stores of browsers aside again that were since, the last entry first', async () => {
+    const world = emptyWorld();
+    const [one, two] = [randomUUID(), randomUUID()];
+    const entry = (
+      accountId: string,
+      stores: string[],
+      when: string,
+      label = STORES_ASIDE_SEAL,
+    ) => {
+      const said = Buffer.from(JSON.stringify({ accountId, stores, identity: null }));
+      const sealed = Buffer.from(sealBytes(RING, 'replay-seal', said, label)).toString('base64');
+      return { v: 1, kind: 'stores_aside', sealed, at: when };
+    };
+    const put = (name: string, value: unknown) => world.replay.set(`replay/stores/${name}`, value);
+    put('2027-03-09/1.json', entry(USER_A, [one], at(0)));
+    put('2027-03-09/2.json', entry(USER_A, [one, two], at(MINUTE_MS)));
+    put('2027-03-09/3.json', entry(USER_B, [two], at(-MINUTE_MS)));
+    put('2027-03-09/4.json', entry(USER_B, [two], at(MINUTE_MS), DEVICE_LIST_SEAL));
+    const { lines, named, run } = harness(world);
+
+    const report = await run();
+
+    expect(named('setStoresAside').map(({ args }) => args)).toMatchObject([
+      [{ accountId: USER_A, stores: [one, two], identity: null }, true],
+      [{ accountId: USER_A, stores: [one] }, true],
+    ]);
+    expect(report.stores).toEqual({ entries: 2, renewed: 7, aside: 3 });
+    expect(report.invalidEntries).toBe(1);
+    const said = [...lines, JSON.stringify(report)].join('\n');
+    for (const secret of [USER_A, one]) {
+      expect(said).not.toContain(secret);
+    }
+  });
+
+  it('says when the restore point is older than what is kept of sessions and lists', async () => {
+    const old = { since: new Date(NOW.getTime() - 29 * DAY_MS) };
+    expect((await harness(emptyWorld()).run(old)).shortLogComplete).toBe(false);
+    expect((await harness(emptyWorld()).run()).shortLogComplete).toBe(true);
   });
 
   it('cancels queued push and email notices from before since', async () => {
@@ -590,7 +780,11 @@ describe('runReconcile', () => {
       ['reconcile.step', 2],
       ['reconcile.step', 3],
       ['reconcile.step', 4],
+      ['reconcile.step', 5],
+      ['reconcile.step', 6],
+      ['reconcile.step', 7],
       ['reconcile.step', 8],
+      ['reconcile.step', 9],
       ['reconcile.done', null],
     ]);
   });
@@ -602,6 +796,62 @@ describe('runReconcile', () => {
     expect(calls.at(-1)).toEqual({ fn: 'compareNames', args: [options] });
     const counts = { changed: 3, caughtUp: 1, behind: 1, refused: 0 };
     expect(report.keyLog).toEqual(counts);
-    expect(JSON.parse(lines.at(-2) ?? '')).toMatchObject({ step: 8, hasKeyLog: true, ...counts });
+    expect(JSON.parse(lines.at(-3) ?? '')).toMatchObject({ step: 8, hasKeyLog: true, ...counts });
+  });
+
+  describe('private chats may open again', () => {
+    const withUnreadable = (): World => {
+      const world = emptyWorld();
+      world.replay.set(`replay/sessions/${at(HOUR_MS).slice(0, 10)}/one.json`, { v: 2 });
+      return world;
+    };
+
+    it('after everything else, once it was all applied', async () => {
+      const { calls, accepted, lines, run } = harness(emptyWorld());
+      await run();
+      expect(accepted).toEqual([calls.length]);
+      expect(JSON.parse(lines.at(-2) ?? '')).toMatchObject({ step: 9, chatsMayOpen: true });
+    });
+
+    it.each([
+      ['a report only', { apply: false }],
+      ['a scratch database', { target: 'scratch' }],
+      ['a report, whatever the owner accepts', { apply: false, acceptMissing: true }],
+    ] as const)('never by %s', async (_, options) => {
+      const { accepted, lines, run } = harness(emptyWorld());
+      await run(options);
+      expect(accepted).toEqual([]);
+      expect(JSON.parse(lines.at(-2) ?? '')).toMatchObject({ step: 9, chatsMayOpen: false });
+    });
+
+    it('not while entries are missing, unless the owner accepts that', async () => {
+      const old = { since: new Date(NOW.getTime() - 30 * DAY_MS) };
+      for (const [world, options] of [
+        [withUnreadable(), {}],
+        [emptyWorld(), old],
+      ] as const) {
+        const closed = harness(world);
+        await closed.run(options);
+        expect(closed.accepted).toEqual([]);
+        const open = harness(world);
+        await open.run({ ...options, acceptMissing: true });
+        expect(open.accepted).toHaveLength(1);
+      }
+    });
+
+    it('not when a step failed, whatever the owner accepts', async () => {
+      const { accepted, store, run } = harness(emptyWorld());
+      store.settleChats = () => Promise.reject(new Error('no'));
+      await expect(run({ acceptMissing: true })).rejects.toMatchObject({ step: 7 });
+      expect(accepted).toEqual([]);
+    });
+
+    it('takes the word of the owner from a flag of its own', () => {
+      const since = ['--since', '2027-03-09T11:50:00Z'];
+      expect(argsOf([...since, '--apply', '--accept-missing'])).toMatchObject({
+        options: { acceptMissing: true },
+      });
+      expect(argsOf([...since, '--accept-missing', '--accept-missing']).ok).toBe(false);
+    });
   });
 });

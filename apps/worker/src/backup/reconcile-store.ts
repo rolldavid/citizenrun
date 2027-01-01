@@ -14,6 +14,10 @@ import {
   users,
 } from '@citizenrun/db';
 import type { Db, Enqueue, Tx } from '@citizenrun/db';
+import { PROTECTED_LIMITS } from '@citizenrun/messaging/protected';
+import { renewStoresAside, replayStoresAside } from '@citizenrun/messaging/server/protected';
+import type { SignatureChecks } from '@citizenrun/messaging/server/protected';
+import { SESSION_TTL_MS } from '@citizenrun/shared';
 import type { JobPayload } from '@citizenrun/shared';
 import { and, asc, eq, gt, inArray, ne, sql } from 'drizzle-orm';
 import { fromDrizzle } from 'pg-boss';
@@ -21,9 +25,10 @@ import type { PgBoss } from 'pg-boss';
 import { getObjectBytes, headObject, listKeys, listPrefixes } from '../lib/bucket-ops.ts';
 import { MEDIA_TRASH_PREFIX } from '../lib/media-delete.ts';
 import { OUTBOUND_TIMEOUT_MS } from '../lib/outbound-fetch.ts';
-import type { ModerationReplayEntry } from '../lib/replay.ts';
+import type { ModerationReplayEntry, SessionReplayEntry } from '../lib/replay.ts';
 import type { Bucket } from '../lib/storage.ts';
 import { isUnderThirteen } from '../lib/under-thirteen.ts';
+import { replayLists, settleChats } from './reconcile-chats.ts';
 import { applyRoomEntry } from './reconcile-rooms.ts';
 import { NIL_ADMIN_ID } from './reconcile-run.ts';
 import type {
@@ -33,6 +38,7 @@ import type {
   ReconcileObjects,
   ReconcileStore,
   ReplayListPrefix,
+  SessionOutcome,
 } from './reconcile-run.ts';
 
 // The Postgres side of OPS-restore-reconcile. One transaction per entry, its row locked first;
@@ -103,9 +109,10 @@ export function createReconcileStore(deps: {
   db: Db;
   boss: PgBoss;
   enqueue: Enqueue;
+  checks: SignatureChecks;
   now?: () => Date;
 }): ReconcileStore {
-  const { db, boss, enqueue, now = () => new Date() } = deps;
+  const { db, boss, enqueue, checks, now = () => new Date() } = deps;
 
   // Runs `work` in one transaction; without `apply` the transaction is rolled back.
   async function inTransaction<T>(apply: boolean, work: (tx: Tx) => Promise<T>): Promise<T> {
@@ -567,6 +574,56 @@ export function createReconcileStore(deps: {
         }
       });
     },
+
+    endSession(entry: SessionReplayEntry, apply: boolean): Promise<SessionOutcome> {
+      const { tokenHash, isClosed, at } = entry;
+      // What a session has left to run is unknown when it began after the backup: this much at most.
+      const latest = new Date(Date.parse(at) + SESSION_TTL_MS).toISOString();
+      return inTransaction(apply, async (tx) => {
+        // index: sessions_token_hash_key, closed_sessions_pkey
+        const [done] = await tx.execute<{ n: number }>(
+          sql`with ended as (
+                delete from sessions where token_hash = ${tokenHash} returning expires_at
+              ), closed as (
+                insert into closed_sessions (token_hash, expires_at)
+                select ${tokenHash}, until.at
+                from (select coalesce((select expires_at from ended),
+                                      ${latest}::timestamptz) as at) until
+                where ${isClosed}::boolean and until.at > ${now().toISOString()}::timestamptz
+                on conflict (token_hash) do nothing returning 1
+              )
+              select ((select count(*) from ended) + (select count(*) from closed))::int as n`,
+          'objects',
+        );
+        return (done?.n ?? 0) > 0 ? 'applied' : 'unchanged';
+      });
+    },
+
+    setStoresAside: ({ accountId, stores, identity }, apply) =>
+      inTransaction(apply, async (tx) => {
+        // index: users_pkey
+        const there = await tx.execute<{ one: number }>(
+          sql`select 1 as one from users where id = ${accountId}::uuid for key share`,
+          'objects',
+        );
+        return there.length === 0
+          ? 0
+          : replayStoresAside(tx, {
+              ...{ accountId, stores, now: now() },
+              identity: identity === null ? null : Buffer.from(identity, 'hex'),
+            });
+      }),
+
+    renewStoresAside: (since, apply) =>
+      inTransaction(apply, (tx) => {
+        const asideAfter = new Date(since.getTime() - PROTECTED_LIMITS.storeAsideSeconds * 1000);
+        return renewStoresAside(tx, { asideAfter, now: now() });
+      }),
+
+    replayDeviceLists: (entries, apply) =>
+      inTransaction(apply, (tx) => replayLists(tx, checks, entries, now())),
+
+    settleChats: (since, apply) => inTransaction(apply, (tx) => settleChats(tx, since, now())),
 
     async scanLiveMedia(
       after: string | null,

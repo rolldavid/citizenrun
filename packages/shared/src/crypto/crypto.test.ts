@@ -37,6 +37,7 @@ const LABELS: readonly KeyLabel[] = [
   'refresh-token-enc',
   'export-hash',
   'calendar-token',
+  'replay-seal',
 ];
 
 function keyHex(keys: KeyRing['current'], label: KeyLabel): string {
@@ -79,6 +80,10 @@ describe('L-keys', () => {
       'calendar-token': [
         'a6267f6908de6ff09bb0f278c9cac316645691eafe5ebe018fb6c8cbc600ff62',
         '44404411',
+      ],
+      'replay-seal': [
+        '9b9d937302ba9ceb747d572781f592542ff937c68fe0321c25f8caa62656dac0',
+        '3cb6b093',
       ],
     };
     for (const label of LABELS) {

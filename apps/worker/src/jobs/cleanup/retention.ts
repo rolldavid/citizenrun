@@ -41,12 +41,15 @@ import { HOLD_TODAY_ZONE } from '@citizenrun/db/bundle';
 import { NoticeRunIdSchema } from '@citizenrun/shared/kinds';
 import {
   CHAT_OBJECTS_PREFIX,
+  COPY_OBJECTS_PREFIX,
+  TREE_OBJECTS_PREFIX,
   INCOMING_PREFIX,
   exportKey,
   postPrefix,
   uploadIdOfAvatarKey,
 } from '@citizenrun/shared/storage';
 import {
+  dropCopies,
   dropExpired,
   dropLeftCursors,
   dropPieces,
@@ -2198,6 +2201,20 @@ async function dropSealedFiles(ctx: JobContext, now: Date): Promise<number> {
   }, ctx);
 }
 
+/**
+ * Copies of private chats whose thirty days aside are over, places nobody uploaded to, and pieces that were
+ * replaced, taken away or belong to nobody any more, with their objects.
+ */
+async function dropSealedCopies(ctx: JobContext, now: Date): Promise<number> {
+  return runBatches(async () => {
+    const { rows, objectKeys } = await ctx.db.transaction((tx) =>
+      dropCopies(tx, { now, limit: PROTECTED_ROWS_BATCH }),
+    );
+    await deleteMediaObjects(ctx.storage.media, objectKeys, 'restricted', mediaOptions(ctx, now));
+    return rows;
+  }, ctx);
+}
+
 // T-chat_envelopes: what every device of the people in a protected chat has fetched, and what nobody
 // fetched for sixty days. T-chat_device_proofs, T-chat_pairings, T-chat_key_packages, T-chat_key_claims,
 // T-chat_invitations: what has run out; T-chat_queues: a request that nobody answered for thirty days. T-chat_sealed_files:
@@ -2214,6 +2231,10 @@ const H14: RetentionRule = {
     'chat_invitations',
     'chat_queues',
     'chat_sealed_files',
+    'chat_copies',
+    'chat_copy_keys',
+    'chat_copy_pieces',
+    'chat_passkey_keys',
   ],
   run: async (ctx, now) => {
     let after: string | null = null;
@@ -2248,7 +2269,13 @@ const H14: RetentionRule = {
         ),
       ctx,
     );
-    return ended + dropped + answers + (await dropSealedFiles(ctx, now));
+    return (
+      ended +
+      dropped +
+      answers +
+      (await dropSealedFiles(ctx, now)) +
+      (await dropSealedCopies(ctx, now))
+    );
   },
 };
 
@@ -2331,6 +2358,36 @@ const SWEEPS: readonly Sweep[] = [
         held: await idsBeingHeld(ctx),
         removedKeepDays: REMOVED_POST_MEDIA_WINDOW_DAYS,
       }),
+  },
+  {
+    // Pieces of trees that no row names: the request failed after they were put there, or somebody else
+    // had brought the same piece meanwhile.
+    place: 'trees',
+    prefix: TREE_OBJECTS_PREFIX,
+    find: async (ctx, keys) => {
+      // index: chat_tree_pieces_object_key_key
+      const rows = await ctx.db.execute<{ key: string }>(
+        sql`select k.key from unnest(${sql.param([...keys])}::text[]) k (key)
+            where not exists (select 1 from chat_tree_pieces p where p.object_key = k.key)`,
+        'objects',
+      );
+      return rows.map(({ key }) => ({ key, uploadId: null, noCopy: true }));
+    },
+  },
+  {
+    // Large pieces of sealed copies that no row names: an upload that came when its place was given to
+    // another one, or the job was cut off after the row was gone.
+    place: 'copies',
+    prefix: COPY_OBJECTS_PREFIX,
+    find: async (ctx, keys) => {
+      // index: chat_copy_pieces_object_key_key
+      const rows = await ctx.db.execute<{ key: string }>(
+        sql`select k.key from unnest(${sql.param([...keys])}::text[]) k (key)
+            where not exists (select 1 from chat_copy_pieces p where p.object_key = k.key)`,
+        'objects',
+      );
+      return rows.map(({ key }) => ({ key, uploadId: null, noCopy: true }));
+    },
   },
 ];
 

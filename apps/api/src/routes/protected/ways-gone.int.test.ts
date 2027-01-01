@@ -1,0 +1,187 @@
+import { createHash, randomUUID } from 'node:crypto';
+import {
+  chatCopyKeys,
+  chatPasskeyKeys,
+  chatStores,
+  closedSessions,
+  sessions,
+  users,
+} from '@citizenrun/db';
+import { fakeHash, fakeSealed, getTestDb } from '@citizenrun/db/testing';
+import { sha256Hex, signNotMe } from '@citizenrun/shared/crypto';
+import { eq } from 'drizzle-orm';
+import { beforeEach, describe, expect, it } from 'vitest';
+import type { ProtectedStorePart } from '../../services/protected/wire.ts';
+import { pressNotMe } from '../../services/auth/not-me.ts';
+import { createTestApp } from '../../testing/app.ts';
+import type { TestApp } from '../../testing/app.ts';
+import { FakePasskey } from '../../testing/fakes/passkey.ts';
+import { queuedJobs } from '../../testing/jobs.ts';
+import { expectStatus, removeAfterTouch, touchToAdd } from '../../testing/passkeys.ts';
+import { openProtected } from '../../testing/protected-chats.ts';
+import { TestPhone, hashOfText, some, wire } from '../../testing/protected-phone.ts';
+import type { TestAuth } from '../../testing/request.ts';
+
+// A way to sign in goes, and private chats with it: the sealed copy no longer opens for that passkey, the
+// browsers that are signed out get no part of their key, and the log of a restore knows all of it. Nothing
+// here is replaced by a stand-in.
+
+const MINUTE_MS = 60_000;
+const CHAT_STORE_KEYS = `1:${Buffer.alloc(32, 1).toString('base64')}`;
+let testApp: TestApp;
+
+beforeEach(async () => {
+  await openProtected(true);
+  testApp = await createTestApp({ env: { CHAT_STORE_KEYS } });
+});
+
+type Job = { kind: string; tokenHash?: string; isClosed?: boolean; stores?: string[] };
+const logOf = async (kind: string): Promise<Job[]> =>
+  (await queuedJobs(testApp.deps.db, 'replay.log'))
+    .map(({ data }) => data as Job)
+    .filter((job) => job.kind === kind);
+
+const asks = async (phone: TestPhone, store: string): Promise<ProtectedStorePart['state']> => {
+  const body = { store, version: null, isFirst: true };
+  const given = await phone.took<ProtectedStorePart>(
+    await phone.post('/protected-stores/part', body),
+  );
+  return given.state;
+};
+const isAside = async (store: string): Promise<boolean> => {
+  const [row] = await getTestDb().select().from(chatStores).where(eq(chatStores.id, store));
+  return row?.asideAt instanceof Date;
+};
+const closedFor = async ({ token }: TestAuth) => {
+  const [row] = await getTestDb()
+    .select({ reason: closedSessions.reason })
+    .from(closedSessions)
+    .where(eq(closedSessions.tokenHash, sha256Hex(token)));
+  return row;
+};
+/** Whether the key that is sealed to this one of the list still counts, by the copy and by the passkey. */
+const keysOf = async (id: string) => {
+  const db = getTestDb();
+  const [ofCopy] = await db.select().from(chatCopyKeys).where(eq(chatCopyKeys.toId, id));
+  const [ofPasskey] = await db.select().from(chatPasskeyKeys).where(eq(chatPasskeyKeys.keyId, id));
+  return { copy: ofCopy?.goneAt ?? null, passkey: ofPasskey?.goneAt ?? null };
+};
+
+/** Somebody whose chats two passkeys open, in three browsers, of which one has signed out by itself. */
+async function person() {
+  const ann = await TestPhone.ready(testApp, { email: `${randomUUID()}@example.test` });
+  let last = ann.firstEntry().entry;
+  testApp.deps.clock.advance(MINUTE_MS);
+  const [kept, lost] = [1, 2].map(() => new FakePasskey(testApp.deps.env.PUBLIC_URL));
+  if (kept === undefined || lost === undefined) throw new Error('There are two passkeys.');
+  const ids = { kept: randomUUID(), lost: randomUUID() };
+  const copy = createHash('sha256').update(ann.account).digest('hex');
+  const copyId = copy.replace(/^(.{8})(.{4}).(.{3}).(.{3})(.{12}).*$/u, '$1-$2-4$3-8$4-$5');
+  const sealedTo = (to: string) => {
+    const keyHash = fakeHash(`${copyId} 1`);
+    const key = { is: 'key', copy: copyId, version: 1, by: ann.device, keyHash, front: null };
+    return { to, sealed: wire(fakeSealed({ ...key, to } as Parameters<typeof fakeSealed>[0])) };
+  };
+  for (const [number, passkey, id] of [
+    [2, kept, ids.kept],
+    [3, lost, ids.lost],
+  ] as const) {
+    await expectStatus(await touchToAdd(testApp, ann.auth, passkey), 204);
+    const entry = ann.entry({
+      ...{ number, previous: hashOfText(last), action: 'recovery_add' },
+      ...{ device: id, deviceClass: 'recovery' },
+    });
+    const isNew = number === 2;
+    await ann.took(
+      await ann.post('/chat-devices/entries', {
+        ...{ entry, expected: number - 1, device: null },
+        copy: {
+          ...{ version: 1, from: isNew ? 0 : 1 },
+          keys: (isNew ? [ann.device, id] : [id]).map(sealedTo),
+        },
+        passkey: { credential: passkey.id, sealed: some() },
+      }),
+    );
+    last = entry;
+  }
+  const [tablet, left] = [await ann.another(), await ann.another()];
+  const stores = { mine: randomUUID(), tablets: randomUUID(), lefts: randomUUID() };
+  expect(await asks(ann, stores.mine)).toBe('open');
+  expect(await asks(tablet, stores.tablets)).toBe('open');
+  expect(await asks(left, stores.lefts)).toBe('open');
+  expect((await left.post('/auth/logout', {})).status).toBe(204);
+  return { ann, kept, lost, ids, tablet, stores };
+}
+
+describe('a passkey that is taken off the account', () => {
+  it('opens no new chats, and signs out and closes the other browsers, for a restore too', async () => {
+    const { ann, kept, lost, ids, tablet, stores } = await person();
+    const { response, auth } = await removeAfterTouch(testApp, ann.auth, kept, lost.id);
+    await expectStatus(response, 204);
+
+    const now = testApp.deps.clock.now();
+    expect(await keysOf(ids.lost)).toEqual({ copy: now, passkey: now });
+    expect(await keysOf(ids.kept)).toEqual({ copy: null, passkey: null });
+
+    expect(await closedFor(tablet.auth)).toEqual({ reason: 'way_in_removed' });
+    expect(await closedFor(auth)).toBeUndefined();
+    const left = await getTestDb().select().from(sessions).where(eq(sessions.userId, ann.account));
+    expect(left.map(({ tokenHash }) => tokenHash)).toEqual([sha256Hex(auth.token)]);
+    expect(await isAside(stores.tablets)).toBe(true);
+    expect(await isAside(stores.mine)).toBe(false);
+    expect(await asks(await ann.another(), stores.tablets)).toBe('aside');
+    expect(await asks(await ann.another(), stores.mine)).toBe('open');
+
+    expect(await logOf('session_ended')).toContainEqual({
+      ...{ kind: 'session_ended', isClosed: true, tokenHash: sha256Hex(tablet.auth.token) },
+    });
+    expect(await logOf('stores_aside')).toMatchObject([{ stores: [stores.tablets] }]);
+  });
+
+  it('by "This wasn’t me" does so for every browser', async () => {
+    const { ann, ids, lost, tablet, stores } = await person();
+    const { keyRing, clock, db } = testApp.deps;
+    const [own] = await db.select().from(users).where(eq(users.id, ann.account));
+    const link = { userId: ann.account, way: lost.id, address: own?.email ?? '' };
+    const now = clock.now();
+    const token = signNotMe(keyRing, { ...link, addedAt: now }, now);
+    expect(await pressNotMe(testApp.deps, { token, now })).toEqual({ state: 'done' });
+
+    for (const id of Object.values(ids)) {
+      expect(await keysOf(id)).toEqual({ copy: now, passkey: now });
+    }
+    for (const { auth } of [ann, tablet]) {
+      expect(await closedFor(auth)).toEqual({ reason: 'way_in_removed' });
+      expect(await logOf('session_ended')).toContainEqual({
+        ...{ kind: 'session_ended', isClosed: true, tokenHash: sha256Hex(auth.token) },
+      });
+    }
+    for (const store of Object.values(stores)) expect(await isAside(store)).toBe(true);
+    const [logged] = await logOf('stores_aside');
+    expect(logged?.stores?.toSorted()).toEqual(Object.values(stores).toSorted());
+  });
+});
+
+describe('a log-out of every other device', () => {
+  const others = async (phone: TestPhone, body: object) =>
+    expectStatus(await phone.post('/auth/logout-all', { keepThis: true, ...body }), 204);
+
+  it('closes every browser but the one that asks and names its own', async () => {
+    const { ann, tablet, stores } = await person();
+    await others(ann, { store: stores.mine });
+    expect(await closedFor(tablet.auth)).toEqual({ reason: null });
+    expect(await asks(ann, stores.mine)).toBe('open');
+    expect(await isAside(stores.tablets)).toBe(true);
+    expect(await isAside(stores.lefts)).toBe(true);
+    const logged = (await logOf('stores_aside')).flatMap((job) => job.stores ?? []);
+    expect(logged.toSorted()).toEqual([stores.tablets, stores.lefts].toSorted());
+  });
+
+  it('closes those it signs out where no store is named, and never its own', async () => {
+    const { ann, stores } = await person();
+    await others(ann, {});
+    expect(await asks(ann, stores.mine)).toBe('open');
+    expect(await isAside(stores.tablets)).toBe(true);
+    expect(await isAside(stores.lefts)).toBe(false);
+  });
+});
