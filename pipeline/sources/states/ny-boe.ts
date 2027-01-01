@@ -33,6 +33,7 @@ import {
 } from '../../money/state/rows-individuals.ts';
 import type { IndividualPart } from '../../money/state/rows-individuals.ts';
 import { STATE_MONEY_FIRST_YEAR, windowDates } from '../../money/state/scope.ts';
+import { matchCandidateCommittees } from '../../money/state/join.ts';
 import type {
   AdapterReport,
   Chamber,
@@ -460,15 +461,15 @@ export class NyBoeError extends Error {
 // The profile
 
 /**
- * The join reads full names only: the committees that file New York's reports carry no office or
- * district in the filer list, and a candidate's own record names them but rarely files
- * (PIPE-money-state). A statewide candidate's own record names its office, which the run's
- * office_full_name tier reads before full_name. Every proposal waits for the owner's review
- * (D-583 item 2).
+ * Candidate records name the office and district while authorised committees file the gifts
+ * without naming an office. `readFilers` propagates office and district onto committees that carry
+ * an unambiguous unique candidate's full name (first + last), enabling exact seat + full-name
+ * matching (`chamber_district_family` / `office_full_name`) while unmatched committees fall back to
+ * `full_name` and wait for review.
  */
 export const nyBoeProfile: StateAdapterProfile = {
   classes: CLASSES,
-  tiers: ['full_name'],
+  tiers: ['chamber_district_family', 'full_name'],
   chamberOf(officeText) {
     return officeText === null ? null : (NY_OFFICES[officeText.trim().toUpperCase()] ?? null);
   },
@@ -689,6 +690,7 @@ export function parseFilerRows(rows: readonly unknown[]): {
       district: candidate ? text(row, 'district') : null,
       candidateName,
       electionYear: null,
+      filerKind: candidate ? 'candidate' : 'committee',
     });
   }
   const filers = [...byId.values()].sort((a, b) => byteOrder(a.filerId, b.filerId));
@@ -1307,13 +1309,16 @@ export function createNyBoeAdapter(options: NyBoeAdapterOptions = {}): NyBoeAdap
       );
       for (const id of parseActivity(rows)) active.add(id);
     }
-    const filers = listed.filers.filter((filer) => active.has(filer.filerId));
+    const resolved = matchCandidateCommittees(listed.filers, active, nyBoeProfile.nameFormat);
+    const { filers } = resolved;
     bump(dropped, 'filer_inactive', listed.filers.length - filers.length);
     ctx.log.info('ny_boe.filers', {
       listed: listed.filers.length,
       filers: filers.length,
       variants: listed.variants,
       dropped: listed.dropped,
+      candidate_committee_matched: resolved.matched,
+      candidate_committee_ambiguous: resolved.rejectedAmbiguous,
     });
     return filers;
   };

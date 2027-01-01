@@ -87,8 +87,19 @@ function bump(counts: Record<string, number>, key: string, by = 1): void {
   counts[key] = (counts[key] ?? 0) + by;
 }
 
-function alphaTokens(name: string): string[] {
+/** Removes quoted, bracketed, or parenthesised nicknames before comparing names. */
+export function stripNicknames(name: string): string {
   return name
+    .replace(/"[^"]*"/gu, ' ')
+    .replace(/“[^”]*”/gu, ' ')
+    .replace(/\[[^\]]*\]/gu, ' ')
+    .replace(/\([^)]*\)/gu, ' ')
+    .replace(/(?<=^|\s)'[^']*'(?=\s|$)/gu, ' ')
+    .replace(/(?<=^|\s)‘[^’]*’(?=\s|$)/gu, ' ');
+}
+
+function alphaTokens(name: string): string[] {
+  return stripNicknames(name)
     .normalize('NFKD')
     .replace(/\p{M}/gu, '')
     .toUpperCase()
@@ -160,7 +171,7 @@ function matchCurrentHolder(
   today: string | undefined,
 ): string | null {
   if (holders.length === 0) return null;
-  const printed = printedNameParts(rawName);
+  const printed = printedNameParts(stripNicknames(rawName));
   if (printed === null) return null;
 
   const byFamily = new Map<string, ParsedHolder>();
@@ -316,11 +327,11 @@ export function proposeLocalMatches(input: {
 }): PersonMatchProposalRow[] {
   const holders = input.holders
     .filter((holder) => holder.name !== null)
-    .map((holder) => ({ ...holder, tokens: nameTokens(holder.name ?? '') }));
+    .map((holder) => ({ ...holder, tokens: nameTokens(stripNicknames(holder.name ?? '')) }));
   return input.unlinked
     .filter((entry) => entry.votes > 0)
     .map((entry) => {
-      const tokens = nameTokens(entry.name);
+      const tokens = nameTokens(stripNicknames(entry.name));
       const seen = new Set<string>();
       const candidates = holders
         .filter((holder) => tokensAgree(tokens, holder.tokens))

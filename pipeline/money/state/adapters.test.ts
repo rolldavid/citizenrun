@@ -63,9 +63,11 @@ import {
   stateAdapterFor,
 } from './adapters.ts';
 import { runMoneyStateDraft } from './draft.ts';
+import { loadStateDonorTable } from './inputs.ts';
 import type { StatePerson } from './inputs.ts';
 import { LOCAL_SCOPE_PATTERN } from './local.ts';
-import { runMoneyState } from './run.ts';
+import { donorIndex } from './rows.ts';
+import { reviewedStates, runMoneyState } from './run.ts';
 import { buildStatePersonCycles, stateScopeRow } from './scope.ts';
 import { STATE_ADAPTER_ID_PATTERN } from './types.ts';
 import type { StateAdapterEntry, StateScopeEntry, StateWindowRule } from './types.ts';
@@ -845,4 +847,38 @@ describe('the state funding registry', () => {
     expect(readdirSync(out)).toEqual([]);
     expect(draft.fetcher.calls).toEqual([]);
   });
+
+  it('reviewedStates and precondition pass for MI, NC, VT, NY-NYC and TX-DAL while VA, SC and CO stay unreviewed, and every donors.yaml builds a conflict-free donor index', async () => {
+    const root = repoRoot();
+    const reviewed = reviewedStates({ repoRoot: root, adapters: STATE_ADAPTERS });
+    for (const scope of ['MI', 'NC', 'VT', 'NY-NYC', 'TX-DAL']) {
+      expect(reviewed, scope).toContain(scope);
+      const { ctx, fetcher } = context();
+      const result = await runMoneyState(ctx, scope, { repoRoot: root });
+      expect(fetcher.calls, scope).toEqual([]);
+      expect(result.outcome, scope).toBe('failed');
+      expect(result.result?.checks, scope).toContainEqual(
+        expect.objectContaining({ name: 'donor_table', passed: true }),
+      );
+    }
+    for (const deferred of ['CO', 'SC', 'VA']) {
+      expect(reviewed, deferred).not.toContain(deferred);
+      const { ctx, fetcher } = context();
+      expect(await runMoneyState(ctx, deferred, { repoRoot: root }), deferred).toEqual({
+        outcome: 'refused',
+        reason: 'no_reviewed_table',
+        result: null,
+      });
+      expect(fetcher.calls, deferred).toEqual([]);
+    }
+    const funding = loadFundingFiles(root);
+    for (const [scope, file] of funding.stateDonors) {
+      expect(file.reviewed_on, scope).not.toBeNull();
+      const table = loadStateDonorTable(root, scope);
+      expect(table, scope).not.toBeNull();
+      if (table !== null) {
+        expect(() => donorIndex(table), scope).not.toThrow();
+      }
+    }
+  }, 60_000);
 });

@@ -49,6 +49,7 @@
   itemisation_threshold_cents: 5000
   itemisation_rule_url: https://www.ncsbe.gov/campaign-finance/reporting-schedules
   statewide: true
+  auto_link: true
 - scope: LA
   topic_lines_live: false
   window_rule: election_cycle_by_chamber
@@ -219,6 +220,7 @@
   itemisation_threshold_cents: 0
   itemisation_rule_url: https://www.michigan.gov/sos/elections/disclosure/cfr
   statewide: true
+  auto_link: true
 - scope: MN
   topic_lines_live: false
   window_rule: two_year_dated
@@ -261,6 +263,7 @@
   itemisation_threshold_cents: 9900
   itemisation_rule_url: https://elections.ny.gov/campaign-finance
   statewide: true
+  auto_link: true
 - scope: PA
   topic_lines_live: false
   window_rule: two_year_dated
@@ -367,6 +370,7 @@
   state_site_url: https://www.nyccfb.info/FTMSearch/Home/FTMSearch
   itemisation_threshold_cents: 0
   itemisation_rule_url: https://www.nyccfb.info/candidate-services/
+  auto_link: true
   local:
     jurisdictions: [census:194805]
 - scope: TX-AUS
@@ -389,5 +393,6 @@
   state_site_url: https://www.dallasopendata.com/Services/Campaign-Finance/ndxz-gccx
   itemisation_threshold_cents: 11000
   itemisation_rule_url: https://citysecretary2.dallascityhall.com/
+  auto_link: true
   local:
     jurisdictions: [census:187649]
