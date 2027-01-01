@@ -50,6 +50,7 @@ const REFRESHING_CODES: ReadonlySet<string> = new Set([
 const SILENT_CODES: ReadonlySet<string> = new Set([
   'unauthenticated',
   'session_closed',
+  'session_closed_way_removed',
   'upgrade_required',
 ]);
 /** Codes the same press cannot get past, now or in a minute. */

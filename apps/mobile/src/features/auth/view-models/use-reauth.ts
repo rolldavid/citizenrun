@@ -1,4 +1,4 @@
-import type { ErrorCode, SessionInfo } from '@citizenrun/shared';
+import type { SessionInfo } from '@citizenrun/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 
@@ -8,7 +8,7 @@ import { currentPath, navigateTo } from '@/lib/navigation';
 
 import { startSession } from '../data/session-start';
 
-import type { ReauthViewModel } from './reauth.types';
+import type { OlderWayRefusal, ReauthViewModel } from './reauth.types';
 import { useEmailCodeFlow } from './use-email-code-flow';
 import { useLostPasskey } from './use-lost-passkey';
 import { usePasskey } from './use-passkey';
@@ -17,7 +17,10 @@ import type { ProviderAttempt } from './use-providers';
 
 const NO_METHODS: ReauthViewModel['methods'] = [];
 
-export type ReauthOptions = { confirms?: string | undefined; refusal?: ErrorCode | null };
+export type ReauthOptions = {
+  confirms?: string | undefined;
+  refusal?: OlderWayRefusal | null;
+};
 
 export type Reauth = {
   vm: ReauthViewModel;
@@ -124,8 +127,7 @@ export function useReauth(): Reauth {
     setConfirms(options.confirms ?? null);
     flow.close();
     lost.stop();
-    const refusal = options.refusal ?? null;
-    setProviderNotice(refusal === null ? null : { code: refusal, retryAfterSeconds: null });
+    setProviderNotice(options.refusal ?? null);
     setOpen(true);
   };
 

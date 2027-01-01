@@ -49,8 +49,8 @@ export async function finishSignIn(
     now: input.now,
   });
   await answerWaitingWayIn(tx, { userId: input.userId, sessionId: session.sessionId });
-  const { userId, way, confirms } = input;
-  await noteWay(tx, { userId, sessionId: session.sessionId, way, confirms });
+  const { userId, way, confirms, now } = input;
+  await noteWay(tx, { userId, sessionId: session.sessionId, way, confirms, now });
   return { session, promoted };
 }
 

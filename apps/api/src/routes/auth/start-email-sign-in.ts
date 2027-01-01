@@ -10,6 +10,7 @@ import { respond } from '../../respond.ts';
 import { defineRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv } from '../../router.ts';
 import { startEmailSignIn } from '../../services/auth/email-codes.ts';
+import { readPressedLink } from '../../web/not-me.ts';
 
 const ERROR_RESPONSE = { 'application/json': { schema: ErrorEnvelopeSchema } };
 
@@ -68,6 +69,7 @@ export function startEmailSignInHandler(
       email: body.email,
       pendingToken: body.pendingToken ?? null,
       viewer: c.get('viewer'),
+      pressed: readPressedLink(c, deps.env.PUBLIC_URL),
       now: deps.clock.now(),
     });
     return respond(c, EmailStartResultSchema, result);

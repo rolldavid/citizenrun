@@ -350,8 +350,8 @@ async function start(): Promise<void> {
     markStorageHydrated();
     noteStorageHydrated();
     session.configure({
-      onUnauthorized: () => {
-        void handleUnauthorized();
+      onUnauthorized: (code) => {
+        void handleUnauthorized(code);
       },
       onUpgradeRequired: handleUpgradeRequired,
     });

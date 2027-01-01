@@ -73,10 +73,10 @@ describe('a session that was ended on purpose', () => {
       .select({ tokenHash: sessions.tokenHash, expiresAt: sessions.expiresAt })
       .from(sessions);
     expect((await logoutAll(phone)).status).toBe(204);
-    // Its hash and its end, and nothing else.
+    // Its hash and its end, and nothing else: this end has no reason to tell.
     const rows = await remembered();
     expect(rows).toHaveLength(2);
-    expect(rows).toEqual(expect.arrayContaining(kept));
+    expect(rows).toEqual(expect.arrayContaining(kept.map((row) => ({ ...row, reason: null }))));
     await refused(await me(phone), 'session_closed');
     await refused(await logoutAll(phone), 'session_closed');
     const answer = await me(browser);
@@ -159,7 +159,7 @@ describe('what the answer tells', () => {
           where table_schema = 'public' and table_name = 'closed_sessions' order by 1`,
       'objects',
     );
-    expect(columns).toEqual([{ name: 'expires_at' }, { name: 'token_hash' }]);
+    expect(columns).toEqual([{ name: 'expires_at' }, { name: 'reason' }, { name: 'token_hash' }]);
     const keys = await db.execute<{ name: string }>(
       sql`select conname as name from pg_constraint
           where conrelid = 'closed_sessions'::regclass and contype = 'f'`,

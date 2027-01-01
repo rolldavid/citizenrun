@@ -1,11 +1,13 @@
 import {
   accountNoticeRow,
   adminAlertRow,
+  authIdentities,
   deadlineChangedRow,
   deadlineReminderRow,
   governmentEndsRow,
   filingTracks,
   declarations,
+  passkeys,
   rateLimits,
   removalRequests,
   usageCounters,
@@ -21,6 +23,7 @@ import {
   insertJurisdiction,
   insertNotification,
   insertOffice,
+  insertPasskey,
   insertRateCounter,
   insertRemovalRequest,
   insertUser,
@@ -29,7 +32,7 @@ import type { UserOverrides } from '@citizenrun/db/testing';
 import { BRAND, createLogger, newId } from '@citizenrun/shared';
 import type * as Shared from '@citizenrun/shared';
 import type { DeadlineChangeField } from '@citizenrun/shared';
-import { loadKeyRing, verifyToken } from '@citizenrun/shared/crypto';
+import { loadKeyRing, readNotMe, verifyToken, wayRef } from '@citizenrun/shared/crypto';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -231,6 +234,67 @@ describe('J-notify.email', () => {
     expect(mailer.sent).toHaveLength(0);
     expect(lines('email.sent')).toEqual([]);
     expect(lines('email.failed')).toEqual([]);
+  });
+
+  it('gives the link to whoever did not add the way, the same one in a second try', async () => {
+    const user = await insertUser(getTestDb());
+    const key = await insertPasskey(getTestDb(), { userId: user.id, createdAt: CREATED_ON });
+    const { credentialId } = key;
+    const passkeyRef = wayRef(credentialId);
+    const payload = { ...payloadFor(user.id), provider: 'passkey', passkeyRef } as const;
+    const jobId = newId();
+    const first = await runJob(notifyEmail, payload, runOptions(jobId));
+    const second = await runJob(notifyEmail, payload, {
+      ...runOptions(jobId),
+      clock: new FakeClock('2027-03-06T09:00:00.000Z'),
+    });
+    expect(second.mailer.sent).toEqual(first.mailer.sent);
+    const env = testWorkerEnv();
+    const text = first.mailer.sent[0]?.text ?? '';
+    const [, secret] = text.split(`${env.PUBLIC_URL}/not-me#`);
+    const token = secret?.split('\n')[0] ?? '';
+    const keys = loadKeyRing(env.APP_SECRET, env.APP_SECRET_PREVIOUS);
+    expect(readNotMe(keys, token, new Date(RUNS_AT))).toMatchObject({
+      userId: user.id,
+      way: wayRef(credentialId),
+    });
+    expect(anyLineHolds(token)).toBe(false);
+    // An address that was added is the one the email goes to.
+    const own = await runJob(notifyEmail, payloadFor(user.id, 'email'), runOptions(newId()));
+    expect(own.mailer.sent[0]?.text).not.toContain('/not-me');
+  });
+
+  it('begins the seven days of a way once its email was taken, or none can come', async () => {
+    const db = getTestDb();
+    const agesFrom = null;
+    const user = await insertUser(db);
+    const key = await insertPasskey(db, { userId: user.id, createdAt: CREATED_ON, agesFrom });
+    await db.insert(authIdentities).values({
+      userId: user.id,
+      provider: 'google',
+      subject: 'google-subject',
+      agesFrom,
+    });
+    const ages = async () => {
+      const keys = await db.select({ at: passkeys.agesFrom }).from(passkeys);
+      const google = await db
+        .select({ at: authIdentities.agesFrom })
+        .from(authIdentities)
+        .where(eq(authIdentities.provider, 'google'));
+      return [...keys, ...google].map(({ at }) => at?.toISOString() ?? null);
+    };
+    const { credentialId } = key;
+    const passkeyRef = wayRef(credentialId);
+    const payload = { ...payloadFor(user.id), provider: 'passkey', passkeyRef } as const;
+    const mailer = new CaptureMailer();
+    mailer.failNext('5xx');
+    await runJob(notifyEmail, payload, runOptions(newId(), mailer));
+    expect(await ages()).toEqual([null, null]);
+    await runJob(notifyEmail, payload, runOptions(newId(), mailer));
+    expect(await ages()).toEqual([RUNS_AT, null]);
+    await db.update(users).set({ emailStatus: 'bounced' }).where(eq(users.id, user.id));
+    await runJob(notifyEmail, payloadFor(user.id), runOptions(newId(), mailer));
+    expect(await ages()).toEqual([RUNS_AT, RUNS_AT]);
   });
 
   it('completes on a refused message', async () => {

@@ -13,4 +13,13 @@ export {
 } from './refresh-token.ts';
 export { signToken, verifyToken } from './tokens.ts';
 export type { SignedPurpose } from './tokens.ts';
+export {
+  NOT_ME_PATH,
+  NOT_ME_TTL_SECONDS,
+  addressRef,
+  readNotMe,
+  signNotMe,
+  wayRef,
+} from './not-me.ts';
+export type { NotMeLink } from './not-me.ts';
 export { exportGroupId, exportGroupKey } from './export-group.ts';

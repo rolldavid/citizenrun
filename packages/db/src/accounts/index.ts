@@ -1,5 +1,5 @@
-export { endSessions, isSessionClosed } from './end-sessions.ts';
-export type { EndedSession } from './end-sessions.ts';
+export { endSessions, closedSession } from './end-sessions.ts';
+export type { ClosedReason, EndedSession } from './end-sessions.ts';
 export { heldIdentity, isHeldIdentity, isHeldIdentitySql, plainIdentity } from './held-identity.ts';
 export { lockIdentityHashes } from './identity-lock.ts';
 export { isLateBan, outlastsAgeFinding, recordLateBan } from './late-ban.ts';

@@ -227,7 +227,11 @@ describe('useSettingsAccountViewModel', () => {
   it('starts with log out everywhere idle', () => {
     const hook = mount();
 
-    expect(dataOf(hook.result.current).logoutAll).toEqual({ status: 'idle', errorCode: null });
+    expect(dataOf(hook.result.current).logoutAll).toEqual({
+      status: 'idle',
+      errorCode: null,
+      othersOut: false,
+    });
   });
 
   it('logs out everywhere after the server answers', async () => {
@@ -262,6 +266,7 @@ describe('useSettingsAccountViewModel', () => {
       expect(dataOf(hook.result.current).logoutAll).toEqual({
         status: 'idle',
         errorCode: 'internal',
+        othersOut: false,
       });
     });
     expect(sessionFake.calls.filter((call) => call.op === 'endLocal')).toEqual([]);
@@ -378,6 +383,39 @@ describe('the ways in', () => {
     expect(requestsTo('POST', '/v1/auth/passkey/challenge')).toEqual([]);
   });
 
+  it('asks for the passkey before every device is logged out, or logs out only the others', async () => {
+    const me = person({ email: null, signInMethods: [], passkeyCount: 1 });
+    const path = '/v1/auth/logout-all';
+    let answer: StubReply = apiError(403, 'recent_sign_in_required');
+    const hook = open(me, me, [{ method: 'POST', path, reply: () => answer }]);
+    await waitFor(() => {
+      expect(hook.result.current.status).toBe('ready');
+    });
+    expect(dataOf(hook.result.current).reauth.onLogoutOthers).toBeNull();
+    act(() => {
+      dataOf(hook.result.current).onLogoutAll();
+    });
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).reauth).toMatchObject({
+        open: true,
+        confirms: 'sessions',
+      });
+    });
+    expect(dataOf(hook.result.current).logoutAll.errorCode).toBeNull();
+    expect(dataOf(hook.result.current).reauth.onLost).not.toBeNull();
+
+    answer = done;
+    act(() => {
+      dataOf(hook.result.current).reauth.onLogoutOthers?.();
+    });
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).logoutAll.othersOut).toBe(true);
+    });
+    expect(dataOf(hook.result.current).reauth.open).toBe(false);
+    expect(requestsTo('POST', path).at(-1)?.body).toEqual({ keepThis: true });
+    expect(sessionFake.calls.filter((call) => call.op === 'endLocal')).toEqual([]);
+  });
+
   it('makes no passkey after a sign-in with a way that is too new, and says so in the sheet', async () => {
     const me = person({ signInMethods: ['email'] });
     const hook = open(me, me, []);
@@ -385,7 +423,7 @@ describe('the ways in', () => {
       {
         method: 'POST',
         path: '/v1/auth/passkey/challenge',
-        reply: apiError(403, 'older_way_in_required'),
+        reply: apiError(403, 'older_way_in_required', { retryAfterSeconds: 86_400 }),
       },
     ]);
     act(() => {
@@ -394,7 +432,10 @@ describe('the ways in', () => {
     await waitFor(() => {
       expect(dataOf(hook.result.current).reauth.open).toBe(true);
     });
-    expect(dataOf(hook.result.current).reauth.notice?.code).toBe('older_way_in_required');
+    expect(dataOf(hook.result.current).reauth.notice).toEqual({
+      code: 'older_way_in_required',
+      retryAfterSeconds: 86_400,
+    });
     expect(dataOf(hook.result.current).ways.error).toBeNull();
     expect(passkeyFake.calls).toEqual([]);
   });

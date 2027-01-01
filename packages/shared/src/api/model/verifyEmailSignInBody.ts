@@ -11,6 +11,6 @@ export interface VerifyEmailSignInBody {
   code: string;
   intent?: VerifyEmailSignInBodyIntent;
   signup?: SignupDetails;
-  /** @pattern ^(?:account|email|google|passkey:[A-Za-z0-9_-]{1,1364})$ */
+  /** @pattern ^(?:account|sessions|email|google|passkey:[A-Za-z0-9_-]{1,1364})$ */
   confirms?: string;
 }

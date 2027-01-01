@@ -1,5 +1,5 @@
 import { emitEvent, endSessions, sessions, users } from '@citizenrun/db';
-import type { Tx } from '@citizenrun/db';
+import type { ClosedReason, Tx } from '@citizenrun/db';
 import {
   SESSIONS_PER_USER_MAX,
   SESSION_ABSOLUTE_MAX_MS,
@@ -70,14 +70,14 @@ export async function createSession(
  * Replace and End one (L-session): deletes one session row and, when it existed, sends
  * `session_ended` to the row's own user, who may not be the one signing in (E-15). True when a
  * row was deleted. `isClosed`: it was ended from another device, and the one that has its token is to
- * learn it (T-closed_sessions).
+ * learn it (T-closed_sessions), with the reason where there is one.
  */
 export async function deleteSession(
   tx: Tx,
   sessionId: string,
-  { isClosed = false }: { isClosed?: boolean } = {},
+  { isClosed = false, reason = null }: { isClosed?: boolean; reason?: ClosedReason | null } = {},
 ): Promise<boolean> {
-  const deleted = await endSessions(tx, { sessionId }, { isClosed });
+  const deleted = await endSessions(tx, { sessionId }, { isClosed, reason });
   for (const row of deleted) {
     await emitEvent(tx, { u: row.userId, t: 'session_ended', s: row.id });
   }
@@ -100,19 +100,21 @@ export async function answerWaitingWayIn(
 
 /**
  * Ends every session of the user but the one at hand (D-1248): with a way in that is gone go those who
- * came in by it. The caller holds the lock of the user's row, for which a sign-in under way waits.
+ * came in by it, and the person may log their other devices out. The caller holds the lock of the user's
+ * row, for which a sign-in under way waits.
  */
 export async function deleteOtherSessions(
   tx: Tx,
-  { userId, keptSessionId }: { userId: string; keptSessionId: string },
+  input: { userId: string; keptSessionId: string; reason: ClosedReason | null },
 ): Promise<void> {
+  const { userId, keptSessionId, reason } = input;
   // index: sessions_user
   const others = await tx
     .select({ id: sessions.id })
     .from(sessions)
     .where(and(eq(sessions.userId, userId), ne(sessions.id, keptSessionId)));
   for (const { id } of others) {
-    await deleteSession(tx, id, { isClosed: true });
+    await deleteSession(tx, id, { isClosed: true, reason });
   }
 }
 
@@ -125,11 +127,11 @@ export async function deleteOtherSessions(
 export async function deleteAllSessions(
   tx: Tx,
   userId: string,
-  { isClosed = false }: { isClosed?: boolean } = {},
+  { isClosed = false, reason = null }: { isClosed?: boolean; reason?: ClosedReason | null } = {},
 ): Promise<number> {
   await tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for('no key update');
   await endWaitingWayIn(tx, userId);
-  const deleted = await endSessions(tx, { userId }, { isClosed });
+  const deleted = await endSessions(tx, { userId }, { isClosed, reason });
   await emitEvent(tx, { u: userId, t: 'session_ended' });
   return deleted.length;
 }

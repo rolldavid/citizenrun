@@ -61,6 +61,7 @@ function removedName(removed: NonNullable<Ways['removed']>, t: SettingsT): strin
 
 /** What the sign-in again is for: the question that "Remove" asks (D-1235). */
 function sheetTitle(confirms: string | null, ways: Ways, t: SettingsT): { title?: string } {
+  if (confirms === 'sessions') return { title: t('settings:account.logoutAllTitle') };
   const passkey = ways.passkeys.find(({ id }) => confirms === `passkey:${id}`);
   const name =
     passkey !== undefined
@@ -87,6 +88,9 @@ export function SettingsAccountScreenView({ vm }: { vm: SettingsAccountViewModel
     kind: 'error',
     text: errorText(logoutAllError ?? 'generic', t),
   });
+
+  const othersOut = vm.status === 'ready' && vm.data.logoutAll.othersOut;
+  useToastOn(othersOut, { kind: 'success', text: t('settings:account.othersOut') });
 
   const ask = useCallback(() => {
     setAsking(true);

@@ -1,6 +1,7 @@
 import { passkeys, sessions, users } from '@citizenrun/db';
 import { PASSKEYS_MAX, WAY_IN_WAIT_MS } from '@citizenrun/shared';
 import type { SessionInfo } from '@citizenrun/shared';
+import { wayRef } from '@citizenrun/shared/crypto';
 import { eq, isNull } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
@@ -60,7 +61,7 @@ describe('the passkeys of an account', () => {
     });
     const { db } = testApp.deps;
     expect((await queuedJobs(db, 'notify.email')).map((job) => job.data)).toEqual([
-      { template: 'signin_method_added', userId, provider: 'passkey' },
+      { template: 'signin_method_added', userId, provider: 'passkey', passkeyRef: wayRef(key.id) },
     ]);
     expect((await queuedJobs(db, 'notify.event')).map((job) => job.data)).toEqual([
       expect.objectContaining({ event: 'account_notice', userId, kind: 'way_in_added' }),
@@ -130,7 +131,8 @@ describe('the passkeys of an account', () => {
     const removed = await removeWith(auth, key, theirs.id);
     await expectStatus(removed.response, 204);
     // Nor can the passkey that is gone open anything, and the session it did not open ends by hand.
-    const all = await postAs(testApp, '/v1/auth/logout-all', removed.auth, {});
+    const forAll = await touchToConfirm(testApp, removed.auth, key, 'sessions');
+    const all = await postAs(testApp, '/v1/auth/logout-all', forAll, {});
     await expectStatus(all, 204);
     expect(await db.select().from(sessions).where(eq(sessions.userId, userId))).toHaveLength(0);
   });

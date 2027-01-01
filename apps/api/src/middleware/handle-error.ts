@@ -82,7 +82,11 @@ function mapError(deps: Deps, error: Error, c: Context<RouterEnv>): Mapped {
 }
 
 // The refusals that end by themselves on a day their Retry-After gives (D-1241).
-const WAITS_FOR_A_DAY: ReadonlySet<ErrorCode> = new Set(['way_in_too_new', 'way_in_waiting']);
+const WAITS_FOR_A_DAY: ReadonlySet<ErrorCode> = new Set([
+  'way_in_too_new',
+  'way_in_waiting',
+  'older_way_in_required',
+]);
 
 // How long to wait: the error's own word, else the one the chain put on the context for a 429.
 function retryAfterOf(error: Error, c: Context<RouterEnv>): number | null {
@@ -106,7 +110,7 @@ function answer(
       'Content-Type': JSON_CONTENT_TYPE,
       'Cache-Control': NO_STORE,
     };
-    // Of a 503 only when the service itself said how long: a busy room does. The two others name a day.
+    // Of a 503 only when the service itself said how long: a busy room does. The others name a day.
     const isWait = status === 429 || status === 503 || WAITS_FOR_A_DAY.has(code);
     if (isWait && retryAfterSeconds !== null) {
       headers['Retry-After'] = String(retryAfterSeconds);

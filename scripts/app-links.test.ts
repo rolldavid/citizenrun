@@ -127,7 +127,7 @@ describe('the app links', () => {
   });
 
   it('no document page opens the app', () => {
-    for (const path of [...DOCUMENT_PATHS, '/unsubscribe', '/r/public_page']) {
+    for (const path of [...DOCUMENT_PATHS, '/unsubscribe', '/not-me', '/r/public_page']) {
       expect(appleMatches(path), path).toBe(false);
     }
   });

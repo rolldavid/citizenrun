@@ -15,6 +15,7 @@ export const ERROR_STATUSES = {
   signature_invalid: 400,
   unauthenticated: 401,
   session_closed: 401,
+  session_closed_way_removed: 401,
   forbidden: 403,
   origin_rejected: 403,
   account_suspended: 403,
@@ -37,6 +38,7 @@ export const ERROR_STATUSES = {
   reauth_mismatch: 409,
   email_already_set: 409,
   email_in_use: 409,
+  provider_not_linked: 409,
   passkey_unknown: 422,
   passkey_removed: 422,
   passkey_limit_reached: 409,
@@ -202,7 +204,12 @@ export type ErrorCode = keyof typeof ERROR_STATUSES;
 
 /** Whether an answer says that there is no session any more, ended on purpose or not. */
 export function isSignedOutCode(code: string): boolean {
-  return code === 'unauthenticated' || code === 'session_closed';
+  return code === 'unauthenticated' || isClosedCode(code);
+}
+
+/** Whether an answer says that somebody ended the session on purpose, from elsewhere. */
+export function isClosedCode(code: string): boolean {
+  return code === 'session_closed' || code === 'session_closed_way_removed';
 }
 
 /** Field-level codes in the `fields` map of an error envelope (ErrorEnvelope). */

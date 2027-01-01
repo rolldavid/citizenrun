@@ -41,6 +41,8 @@ const PATTERN_KEYS: ReadonlySet<string> = new Set([
   /^[a-z0-9:_-]{1,80}$/.source,
   // A money scope of the new_money event: federal, a state's code or a local scope.
   /^(federal|[A-Z]{2}(-[A-Z0-9]{2,8})?)$/.source,
+  // What a passkey is named by in the email about it: half a hash of its id.
+  /^[0-9a-f]{32}$/.source,
 ]);
 // Leaves whose pattern allows more than 64 characters, with the bound their schema keeps.
 const LONGER_BOUND: Readonly<Record<string, number>> = {
@@ -429,6 +431,12 @@ describe('the job list', () => {
         provider: 'github',
       }).success,
     ).toBe(false);
+    const passkey = { template: 'signin_method_added', userId: SAMPLE_ID, provider: 'passkey' };
+    const schema = JOB_PAYLOADS['notify.email'];
+    expect(schema.safeParse({ ...passkey, passkeyRef: 'a'.repeat(32) }).success).toBe(true);
+    expect(schema.safeParse({ ...passkey, passkeyRef: 'bmV3' }).success).toBe(false);
+    // A job from before the id was there.
+    expect(schema.safeParse(passkey).success).toBe(true);
     expect(
       JOB_PAYLOADS['notify.email'].safeParse({
         template: 'signin_method_added',

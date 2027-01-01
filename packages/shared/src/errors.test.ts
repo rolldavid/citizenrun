@@ -23,6 +23,7 @@ const ACCOUNT_CODE_STATUSES: Record<string, number> = {
   signature_invalid: 400,
   unauthenticated: 401,
   session_closed: 401,
+  session_closed_way_removed: 401,
   forbidden: 403,
   origin_rejected: 403,
   account_suspended: 403,
@@ -51,6 +52,7 @@ const ACCOUNT_CODE_STATUSES: Record<string, number> = {
   passkey_touch_required: 403,
   last_sign_in_method: 409,
   way_in_too_new: 403,
+  provider_not_linked: 409,
   older_way_in_required: 403,
   way_in_waiting: 409,
   handle_taken: 409,
@@ -748,7 +750,7 @@ describe('error registry', () => {
       ]),
     );
     expect(registered).toEqual(ACCOUNT_CODE_STATUSES);
-    expect(Object.keys(ACCOUNT_CODE_STATUSES)).toHaveLength(43);
+    expect(Object.keys(ACCOUNT_CODE_STATUSES)).toHaveLength(45);
   });
 
   it('the candidate, claim and help codes have their statuses and messages', () => {

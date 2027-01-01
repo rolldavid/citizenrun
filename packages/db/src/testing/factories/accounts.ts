@@ -96,6 +96,7 @@ export async function insertUser(
         email: row.email,
         emailVerified: true,
         createdAt: row.createdAt,
+        agesFrom: row.createdAt,
       });
     }
     return row;
@@ -322,6 +323,8 @@ export async function insertPasskey(
       transports: ['internal'],
       backupEligible: true,
       backedUp: true,
+      // The day its email was taken, unless a case says otherwise.
+      ...(overrides.createdAt === undefined ? {} : { agesFrom: overrides.createdAt }),
       ...overrides,
       userId,
     })

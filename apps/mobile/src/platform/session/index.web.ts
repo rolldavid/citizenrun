@@ -1,4 +1,4 @@
-import { acrossSessionsInit, configureApiClient, WS_PATH } from '@citizenrun/shared';
+import { acrossSessionsInit, configureApiClient, isClosedCode, WS_PATH } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import Constants from 'expo-constants';
 
@@ -204,8 +204,8 @@ function endRefused(code: ErrorCode): void {
   // Of a page that has just started nobody knows yet who was here, but the browser.
   const person = whoIsHere();
   const isOwn = person !== null && (hasRunOut(person) || isEndAsked(person) || isEndedHere(person));
-  const isClosed = code === 'session_closed' && !isOwn;
-  callbacks?.onUnauthorized();
+  const isClosed = isClosedCode(code) && !isOwn;
+  callbacks?.onUnauthorized(isOwn ? undefined : code);
   try {
     // A page that had not seen the session does not end it: the others here hear of it all the same.
     if (isClosed && person !== null) storage.announceSession(null);

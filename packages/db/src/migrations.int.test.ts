@@ -642,6 +642,7 @@ const EXPECTED_OBJECTS = {
     'users_age_unset',
     'auth_identities_pkey',
     'auth_identities_user',
+    'auth_identities_untold',
     'email_codes_pkey',
     'email_codes_pending_token_hash_key',
     'email_codes_email',
@@ -653,6 +654,7 @@ const EXPECTED_OBJECTS = {
     'passkeys_pkey',
     'passkeys_user',
     'passkeys_removed',
+    'passkeys_untold',
     'waiting_ways_in_pkey',
     'waiting_ways_in_credential_id_key',
     'waiting_ways_in_session',
@@ -1002,6 +1004,7 @@ const EXPECTED_OBJECTS = {
     'sessions_platform_check',
     'sessions_confirms_check',
     'waiting_ways_in_kind_check',
+    'closed_sessions_reason_check',
     'auth_challenges_kind_check',
     'auth_challenges_platform_check',
     'auth_challenges_session_id_check',
@@ -6168,6 +6171,73 @@ describe('the migration of new ways in that wait', () => {
         expect(left.rows).toEqual([{ session_id: null }]);
         await client.query('delete from users where id = $1::uuid', [userId]);
         expect((await client.query('select 1 from waiting_ways_in')).rowCount).toBe(0);
+      } finally {
+        await client.end();
+      }
+    },
+  );
+});
+
+describe('the migration of the age of a way in', () => {
+  it(
+    'takes every way that is there as old as it was, and the previous code still writes',
+    { timeout: 60_000 },
+    async () => {
+      const source = harnessSettings().migrationsDir;
+      const names = readdirSync(source).filter((name) => /^[0-9]{14}_/.test(name));
+      const ours = names.filter((name) => name.endsWith('_add_way_ages'));
+      expect(ours).toHaveLength(1);
+      const own = ours[0] ?? '';
+      const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+      scratchFolders.push(folder);
+      cpSync(source, folder, { recursive: true });
+      for (const name of names.filter((other) => other >= own)) {
+        rmSync(join(folder, name), { recursive: true, force: true });
+      }
+      const url = await createScratchDatabase();
+      await runMigrations(url, { migrationsFolder: folder });
+      const client = await connectHarnessClient(url, 'os-test-migrations');
+      const userId = newId();
+      // The previous code's inserts; none of them names a new column.
+      const insertWays = async (subject: string, key: string, age: string): Promise<void> => {
+        await client.query(
+          `insert into auth_identities (user_id, provider, subject, created_at)
+           values ($1::uuid, 'google', $2, now() - $3::interval)`,
+          [userId, subject, age],
+        );
+        await client.query(
+          `insert into passkeys
+             (credential_id, user_id, user_handle, public_key, algorithm, transports,
+              backup_eligible, backed_up, created_at)
+           values ($1, $2::uuid, decode(repeat('01', 32), 'hex'), decode('01', 'hex'), -7, '{}',
+                   true, true, now() - $3::interval)`,
+          [key, userId, age],
+        );
+      };
+      try {
+        await client.query('insert into users (id) values ($1::uuid)', [userId]);
+        await insertWays('before', 'YmVmb3Jl', '30 days');
+        cpSync(join(source, own), join(folder, own), { recursive: true });
+        await expect(runMigrations(url, { migrationsFolder: folder })).resolves.toMatchObject({
+          applied: 1,
+        });
+        await insertWays('after', 'YWZ0ZXI', '0 days');
+        const { rows } = await client.query(
+          `select count(*)::int as ways,
+                  count(*) filter (where ages_from = created_at)::int as as_old,
+                  count(*) filter (where ages_from is null)::int as untold
+           from (select ages_from, created_at from auth_identities
+                 union all select ages_from, created_at from passkeys) ways`,
+        );
+        expect(rows).toEqual([{ ways: 4, as_old: 4, untold: 0 }]);
+        const { rows: people } = await client.query('select links_providers from users');
+        expect(people).toEqual([{ links_providers: true }]);
+        await client.query(
+          `insert into closed_sessions (token_hash, expires_at) values (repeat('a', 64), now())`,
+        );
+        await expect(
+          client.query(`update closed_sessions set reason = 'other'`),
+        ).rejects.toMatchObject({ constraint: 'closed_sessions_reason_check' });
       } finally {
         await client.end();
       }

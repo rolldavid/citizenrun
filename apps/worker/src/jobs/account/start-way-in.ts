@@ -8,7 +8,7 @@ import {
 } from '@citizenrun/db';
 import type { Tx, WaitingWayInRow } from '@citizenrun/db';
 import { newId } from '@citizenrun/shared';
-import { keyedHashCandidates } from '@citizenrun/shared/crypto';
+import { keyedHashCandidates, wayRef } from '@citizenrun/shared/crypto';
 import { and, eq, inArray, lte } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 
@@ -35,6 +35,7 @@ async function addAddress(
       email,
       emailVerified: true,
       createdAt: now,
+      agesFrom: now,
     })
     .onConflictDoNothing({ target: [authIdentities.provider, authIdentities.subject] })
     .returning({ userId: authIdentities.userId });
@@ -45,7 +46,11 @@ async function addAddress(
   return true;
 }
 
-async function addPasskey(tx: Tx, way: WaitingWayInRow, now: Date): Promise<boolean> {
+async function addPasskey(
+  tx: Tx,
+  way: WaitingWayInRow,
+  { now, agesFrom }: { now: Date; agesFrom: Date | null },
+): Promise<boolean> {
   const { userId, credentialId, userHandle, publicKey, algorithm, counter, transports } = way;
   const { backupEligible, backedUp, aaguid, givesSecret } = way;
   if (
@@ -76,6 +81,7 @@ async function addPasskey(tx: Tx, way: WaitingWayInRow, now: Date): Promise<bool
       aaguid,
       givesSecret,
       createdAt: now,
+      agesFrom,
     })
     .onConflictDoNothing({ target: passkeys.credentialId })
     .returning({ id: passkeys.credentialId });
@@ -93,7 +99,7 @@ function banHashes(ctx: JobContext, email: string): string[] {
 /**
  * Moves a new way in that has waited long enough to its account, whose devices and address are told as
  * of any other. Where another account has it by now, the devices are told that. Its age counts from now
- * (D-1241). True when the row is gone; false where a sign-in or a person ended it before.
+ * (D-1241), or from its email (D-1251). True when the row is gone; false where a sign-in or a person ended it before.
  */
 export function startWayIn(ctx: JobContext, userId: string, now: Date): Promise<boolean> {
   return ctx.db.transaction(async (tx) => {
@@ -111,7 +117,7 @@ export function startWayIn(ctx: JobContext, userId: string, now: Date): Promise<
     await lockIdentityHashes(tx, hashes);
     // index: users_pkey
     const [user] = await tx
-      .select({ status: users.status })
+      .select({ status: users.status, email: users.email, emailStatus: users.emailStatus })
       .from(users)
       .where(eq(users.id, userId))
       .for('update');
@@ -124,14 +130,22 @@ export function startWayIn(ctx: JobContext, userId: string, now: Date): Promise<
     if (user.status === 'deleting') {
       return true;
     }
+    // Its seven days begin once the email about it was taken, where the account has an address (D-1251).
+    const isReachable = user.email !== null && user.emailStatus === 'ok';
     const isAdded =
       email === null
-        ? await addPasskey(tx, way, now)
+        ? await addPasskey(tx, way, { now, agesFrom: isReachable ? null : now })
         : await addAddress(tx, { userId, email, hashes, now });
     if (isAdded) {
       await ctx.enqueue(
         'notify.email',
-        { template: 'signin_method_added', userId, provider: email === null ? 'passkey' : 'email' },
+        {
+          template: 'signin_method_added',
+          userId,
+          ...(way.credentialId === null
+            ? { provider: 'email' }
+            : { provider: 'passkey', passkeyRef: wayRef(way.credentialId) }),
+        },
         { tx },
       );
     }

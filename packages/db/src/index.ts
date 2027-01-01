@@ -58,7 +58,7 @@ export {
   isHeldIdentity,
   isHeldIdentitySql,
   isLateBan,
-  isSessionClosed,
+  closedSession,
   lockIdentityHashes,
   markAccountDeleting,
   outlastsAgeFinding,
@@ -134,7 +134,7 @@ export type {
 } from './data-ops.ts';
 export { countsAsMissed, engineQuiet, readDataEngine, saveDataEngineState } from './data-engine.ts';
 export type { DataEngine } from './data-engine.ts';
-export type { EndedSession, MarkDeletingResult } from './accounts/index.ts';
+export type { ClosedReason, EndedSession, MarkDeletingResult } from './accounts/index.ts';
 export { allowSweep } from './allow-sweep.ts';
 export { SLOW_FILES_PER_DAY, areFilesStopped, countSlowFile } from './slow-files.ts';
 export * from './notifications/index.ts';

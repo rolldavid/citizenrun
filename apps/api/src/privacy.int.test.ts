@@ -32,6 +32,7 @@ import {
   insertMessage,
   insertMoneySurfaceFixture,
   insertOffice,
+  insertPasskey,
   insertPerson,
   insertPost,
   insertRecordSurfaceFixture,
@@ -109,7 +110,7 @@ import {
   variantForAppEnv,
 } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
-import { loadKeyRing, randomToken, signToken } from '@citizenrun/shared/crypto';
+import { loadKeyRing, randomToken, signNotMe, signToken } from '@citizenrun/shared/crypto';
 import { itemUrl as recordItemUrl } from '@citizenrun/shared/record';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
@@ -3952,6 +3953,25 @@ describe('the API privacy suite', () => {
     expect(loggedOut.status).toBe(204);
     expect(await pushTokenZones(pushToken)).toEqual([]);
 
+    // The secret of the link in the email about a new way in is posted to the page's two paths.
+    const now = testApp.deps.clock.now();
+    const added = await insertPasskey(testApp.deps.db, { userId: user.id, createdAt: now });
+    const notMeToken = signNotMe(
+      testApp.deps.keyRing,
+      { userId: user.id, way: added.credentialId, address, addedAt: added.createdAt },
+      now,
+    );
+    registerScanValue(notMeToken);
+    for (const path of ['/not-me/view', '/not-me']) {
+      const said = await testApp.app.request(new URL(path, testApp.deps.env.PUBLIC_URL), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-real-ip': freshIp() },
+        body: JSON.stringify({ token: notMeToken }),
+      });
+      expect(said.status, path).toBe(200);
+      expect(await said.text(), path).not.toContain(address);
+    }
+
     // A bounce listing the marked address changes its status.
     const bounced = await deliverWebhook(testApp, secret, {
       type: 'email.bounced',
@@ -3965,6 +3985,7 @@ describe('the API privacy suite', () => {
       PUSH_ZONE,
       feedToken,
       unsubscribeToken,
+      notMeToken,
       address,
       auth.token,
       secret,
@@ -3978,7 +3999,7 @@ describe('the API privacy suite', () => {
     for (const value of secrets) {
       expect(events[0]?.text ?? '').not.toContain(value);
     }
-    for (const value of [pushToken, feedToken, unsubscribeToken]) {
+    for (const value of [pushToken, feedToken, unsubscribeToken, notMeToken]) {
       expect(await findTextInTables(getTestDb(), value)).toEqual([]);
     }
     expect(await findTextInTables(getTestDb(), address)).toEqual([
