@@ -57,10 +57,13 @@ const seconds = (date: Date): number => Math.floor(date.getTime() / 1000);
 
 let since: Date;
 let boss: PgBoss | undefined;
+/** The browsers set aside at the moment in which private chats may open again; null before it. */
+let asideAsChatsOpened: string[] | null;
 
 beforeEach(async () => {
   await resetStorage();
   since = ago(30);
+  asideAsChatsOpened = null;
 });
 
 const lists = deviceLists({
@@ -87,7 +90,10 @@ async function reconcile(apply = true): Promise<ReconcileReport> {
       }),
       keys: RING,
       compareNames: () => Promise.resolve(null),
-      acceptDatabase: () => Promise.resolve(),
+      acceptDatabase: async () => {
+        const stores = await getTestDb().select().from(chatStores);
+        asideAsChatsOpened = stores.flatMap(({ id, asideAt }) => (asideAt === null ? [] : [id]));
+      },
       log: createLogger({ service: 'worker', level: 'debug', sink: captureLogs().sink }),
       now: () => new Date(),
     },
@@ -450,7 +456,10 @@ describe('the browsers that were set aside', () => {
 
     expect((await reconcile(false)).stores).toEqual({ entries: 2, aside: 2 });
     expect(await storesOf()).toEqual(new Map([here, there].map((id) => [id, null])));
+    expect(asideAsChatsOpened).toBeNull();
     expect((await reconcile()).stores).toEqual({ entries: 2, aside: 2 });
+    // The server gives nobody a part before this.
+    expect(asideAsChatsOpened?.sort()).toEqual([there, lost].sort());
     const after = new Map([
       [here, null],
       [there, ann.identity()],

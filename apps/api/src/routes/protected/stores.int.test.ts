@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { chatStores, endSessions, holdLiveSession, sessions, users } from '@citizenrun/db';
 import { captureLogs, getTestDb } from '@citizenrun/db/testing';
 import { sha256Hex } from '@citizenrun/shared/crypto';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { enqueueOf } from '../../deps.ts';
 import type { ProtectedStorePart, ProtectedStoresAside } from '../../services/protected/wire.ts';
@@ -76,6 +76,18 @@ describe('the part of the server', () => {
     expect(await asks(ann, store, { version: 3 })).toEqual({ state: 'none' });
   });
 
+  it('is this one for these numbers, which no later version of the server may change', async () => {
+    const key = Buffer.from(Array.from({ length: 32 }, (_, n) => n));
+    testApp = await createTestApp({ env: { CHAT_STORE_KEYS: `1:${key.toString('base64')}` } });
+    const ann = await TestPhone.signedIn(testApp, { id: '0f1e2d3c-4b5a-4978-8695-a4b3c2d1e0f1' });
+    const given = await asks(ann, '12345678-9abc-4def-8123-456789abcdef', { isFirst: true });
+    const part = Buffer.from(
+      '11984321da56aa11791a3256c25ca9b9c1b2e7f705394b1b8a25372e4f7831cc',
+      'hex',
+    ).toString('base64url');
+    expect(given).toEqual({ state: 'open', version: 1, part });
+  });
+
   it('is kept by nobody, and stands in no log and in no row', async () => {
     const ann = await TestPhone.signedIn(testApp);
     const store = randomUUID();
@@ -111,6 +123,27 @@ describe('the part of the server', () => {
     await refused(stranger, 'unauthenticated');
     await openProtected(false);
     await refused(await ann.post('/protected-stores/part', body), 'protected_paused');
+  });
+});
+
+describe('a database that came back from a backup', () => {
+  it('gives no part and opens no store until the reconciliation is through', async () => {
+    const ann = await TestPhone.ready(testApp);
+    const store = randomUUID();
+    await asks(await ann.another(), store, { isFirst: true });
+    await signsOutEverywhere(ann);
+    expect((await rowOf(store))?.asideAt).not.toBeNull();
+    // As the backup has it: from before "Log out everywhere", and written in an earlier start of the database.
+    await getTestDb().update(chatStores).set({ asideAt: null, asideIdentity: null });
+    await getTestDb().execute(sql`update restore_mark set database_start = '1767225600.000000 5'`);
+    const thief = await ann.another();
+    for (const each of [store, randomUUID()]) {
+      const part = { store: each, version: null, isFirst: true };
+      await refused(await thief.post('/protected-stores/part', part), 'protected_paused');
+    }
+    await refused(await thief.get('/protected-stores/aside'), 'protected_paused');
+    await refused(await thief.post(`/protected-stores/${store}/open`), 'protected_paused');
+    expect(await getTestDb().$count(chatStores)).toBe(1);
   });
 });
 
