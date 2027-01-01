@@ -526,8 +526,9 @@ it('no switch of the rooms reaches a private group', async () => {
   const text = { ...body, lists: await listsOf(ann) };
   await ann.took(await ann.post(`/chat-queues/${chat}/texts`, text));
   await ann.took(await change(ann, chat, 1, { isRenewal: true }));
-  const { send } = await ann.took<{ send: unknown }>(await ann.get(`/rooms/${room}`));
-  expect(send).toMatchObject({ can: true });
+  expect(await ann.took(await ann.get(`/rooms/${room}`))).toMatchObject({
+    room: { send: { can: true } },
+  });
   expect(room).not.toBe(await groupWith(testApp, as(cat), [as(ben)]));
 });
 
