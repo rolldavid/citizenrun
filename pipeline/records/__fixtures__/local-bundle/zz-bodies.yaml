@@ -16,7 +16,7 @@
   stage_target: directed
   window_from: 2023-01-09
   minutes_url: null
-  official_hosts: [zz-senate.example.test]
+  official_hosts: [zz-senate.example.test, votes.example.test]
   sort: 10
 - key: legistar:fixture-city
   name: Fixture City Council
@@ -34,5 +34,5 @@
   stage_target: listed
   window_from: 2025-01-01
   minutes_url: null
-  official_hosts: [webapi.legistar.com, fixture-city.legistar.example.test]
+  official_hosts: [webapi.legistar.com, fixture-city.legistar.example.test, fixture-city.example.test]
   sort: 20

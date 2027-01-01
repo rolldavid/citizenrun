@@ -19,6 +19,13 @@ export function voteItems(
   return (pages?.pages ?? []).flatMap((page) => page.items);
 }
 
+/** What the list's last page says of older votes; false until it is loaded. */
+export function olderUnlistedOf(
+  pages: { pages: readonly PersonVoteRowPage[] } | undefined,
+): boolean {
+  return pages?.pages.at(-1)?.olderUnlisted === true;
+}
+
 /**
  * SCR-c-slug-record-votes from the person's state (E-PPL-01, 404 already read as notFound) and the
  * first page's state (E-REC-16). A person with no page, a retired person or one whose Record does
