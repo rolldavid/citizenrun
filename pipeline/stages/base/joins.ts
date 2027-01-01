@@ -10,7 +10,14 @@ export type TigerGeoids = Readonly<Record<JoinLayer, ReadonlySet<string>>>;
 export type JoinUnit = Pick<
   ParsedListingRow,
   'pid6' | 'tab' | 'fips_state' | 'fips_county' | 'fips_place'
-> & { readonly kind: UnitKind };
+> & {
+  readonly kind: UnitKind;
+  /**
+   * True for units added via `unit-overrides.yaml` without a `fips_place` code (which intentionally
+   * fall back to county-approximate geometry and must not skew the Census-to-TIGER `join_rate`).
+   */
+  readonly excludeFromJoinRate?: boolean;
+};
 
 export type FeatureRef = { readonly layer: JoinLayer; readonly geoid: string };
 
@@ -90,7 +97,7 @@ export function joinUnits(
   };
   for (const unit of units) {
     const ref = findFeature(unit, tiger, ncesByPid6);
-    if (unit.kind !== 'special_district') {
+    if (unit.kind !== 'special_district' && unit.excludeFromJoinRate !== true) {
       counts[unit.kind].units += 1;
       if (ref !== null) counts[unit.kind].matched += 1;
     }
