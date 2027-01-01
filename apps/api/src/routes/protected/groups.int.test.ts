@@ -148,10 +148,8 @@ describe('the switch of private groups', () => {
 
     await ann.took(await begin(ann, room, [ben]));
     await turn(testApp, 'protected_groups', false);
-    // Closed again: a pause, and no way back.
-    expect(errorOf(await trySend(testApp, as(ben), room, words))).toEqual([
-      ...[503, 'protected_paused'],
-    ]);
+    // Its switch has opened it once, and closes nothing.
+    expect(errorOf(await trySend(testApp, as(ben), room, words))).toEqual([409, 'chat_protected']);
     expect((await trySend(testApp, as(ben), roomId, words)).status).toBe(201);
   });
 });
@@ -517,12 +515,28 @@ it('the people of a group: on demand only those who moved, and a member hears of
   expect(await ask(ben, `?known=${String(known)}`)).not.toHaveProperty('gone');
 });
 
-it('a switch that stops what is sent in groups stops no change of the keys', async () => {
-  const [ann, ben] = (await phones(2)) as [TestPhone, TestPhone];
-  const { chat } = await group([ann, ben]);
-  await turn(testApp, 'room_sends_open', false);
+it('no switch of the rooms reaches a private group', async () => {
+  const [ann, ben, cat] = (await phones(3)) as [TestPhone, TestPhone, TestPhone];
+  for (const key of ['room_sends_open', 'room_joins_open', 'room_files_open'] as const) {
+    await turn(testApp, key, false);
+  }
+  // Made, entered and begun while all of them are off.
+  const { chat, room } = await group([ann, ben]);
   const { body } = ann.text();
   const text = { ...body, lists: await listsOf(ann) };
-  await refused(await ann.post(`/chat-queues/${chat}/texts`, text), 'room_restricted');
+  await ann.took(await ann.post(`/chat-queues/${chat}/texts`, text));
   await ann.took(await change(ann, chat, 1, { isRenewal: true }));
+  const { send } = await ann.took<{ send: unknown }>(await ann.get(`/rooms/${room}`));
+  expect(send).toMatchObject({ can: true });
+  expect(room).not.toBe(await groupWith(testApp, as(cat), [as(ben)]));
+});
+
+it('private groups stay open from the first one on, whatever their switch says', async () => {
+  const [ann, ben, cat] = (await phones(3)) as [TestPhone, TestPhone, TestPhone];
+  const { chat } = await group([ann, ben]);
+  for (const key of SWITCHES) if (key !== 'protected_chats') await turn(testApp, key, false);
+  const { body } = ann.text();
+  const text = { ...body, lists: await listsOf(ann) };
+  await ann.took(await ann.post(`/chat-queues/${chat}/texts`, text));
+  await group([cat, ben]);
 });

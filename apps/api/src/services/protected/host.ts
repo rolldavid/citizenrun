@@ -1,5 +1,12 @@
 import { randomUUID } from 'node:crypto';
-import { emitEvent, hasComparedMark, settleNewChat, visibleTo } from '@citizenrun/db';
+import {
+  emitEvent,
+  hasComparedMark,
+  isPartOpen,
+  partOpen,
+  settleNewChat,
+  visibleTo,
+} from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import {
   chatPoints,
@@ -29,13 +36,7 @@ const WAKE_ONCE_SECONDS = 10;
 type Part = Parameters<ProtectedHost['isOpen']>[0];
 
 const isOn = (
-  key:
-    | 'protected_chats'
-    | 'protected_files'
-    | 'protected_groups'
-    | 'protected_recovery'
-    | 'dms_open'
-    | 'room_sends_open',
+  key: 'protected_chats' | 'protected_files' | 'protected_recovery' | 'dms_open',
 ): SQL =>
   // index: app_flags_pkey
   sql`exists (select 1 from app_flags where key = ${key} and enabled)`;
@@ -55,9 +56,9 @@ function isOpen(part: Part): SQL {
       return sql`(${isOn('protected_chats')} and ${isOn('dms_open')})`;
     case 'protected_files_open':
       return sql`(${isOn('protected_chats')} and ${isOn('protected_files')} and ${isOn('dms_open')})`;
-    // Like every message of a room, those of a group stop with the switch of the rooms.
+    // No switch of the rooms reaches them.
     case 'protected_groups_open':
-      return sql`(${isOn('protected_chats')} and ${isOn('protected_groups')} and ${isOn('room_sends_open')})`;
+      return partOpen('protected_groups');
     case 'protected_recovery_open':
       return sql`(${isOn('protected_chats')} and ${isOn('protected_recovery')})`;
     case 'protected_reports_open':
@@ -186,8 +187,7 @@ export function protectedOf(
 
 /** Whether private groups are open. While they are not, nothing here is larger than two people need. */
 export async function groupsOpen(deps: Deps): Promise<boolean> {
-  const flags = flagsOf(deps);
-  return (await flags.isOn('protected_chats')) && (await flags.isOn('protected_groups'));
+  return isPartOpen(deps.db, 'protected_groups');
 }
 
 /** 503 protected_paused while the way in for another device, or the sealed copy, is closed. */

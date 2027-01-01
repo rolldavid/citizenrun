@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
+import { isPartBegun } from '../private-parts.ts';
 import { isoInstant } from '../room-body.ts';
 import { emitRoomChange } from './live.ts';
 import { uuidArray } from './subjects.ts';
@@ -62,7 +63,8 @@ export async function readWriteFactsOf(
                r.reset_revision as "resetRevision", me.role, me.epoch,
                me.history_floor as floor, ${isoInstant(sql`me.last_sent_at`)} as "lastSentAt",
                u.status = 'active' as "accountActive",
-               coalesce((select f.enabled from app_flags f where f.key = 'room_sends_open'), false)
+               ((r.kind = 'group' and ${isPartBegun('protected_groups')})
+                 or exists (select 1 from app_flags f where f.key = 'room_sends_open' and f.enabled))
                  as "sendsOpen", x.id is not null as restricted,
                ${isoInstant(sql`x.until`)} as until
         from rooms r

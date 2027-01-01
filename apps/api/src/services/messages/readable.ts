@@ -1,3 +1,4 @@
+import { areGroupsPrivate } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { ApiError } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
@@ -27,18 +28,6 @@ export async function readableState(db: Db | Tx): Promise<ReadableState> {
   return stateOf(row);
 }
 
-/** The same for private groups, which open and close by a switch of their own. */
-async function groupState(db: Db | Tx): Promise<ReadableState> {
-  // index: app_flags_pkey, chat_queues_room
-  const [row] = await db.execute<Found>(
-    sql`select (select count(*) = 2 from app_flags
-                where key in ('protected_chats', 'protected_groups') and enabled) as "isOn",
-               exists (select 1 from chat_queues where room_id is not null) as "hasBegun"`,
-    'objects',
-  );
-  return stateOf(row);
-}
-
 const refuse = (state: ReadableState): void => {
   if (state !== 'taken') {
     throw new ApiError(state === 'protected' ? 'chat_protected' : 'protected_paused');
@@ -53,7 +42,9 @@ export async function refuseReadable(db: Db | Tx): Promise<void> {
   refuse(await readableState(db));
 }
 
-/** The same for a message into a private group. A discussion is public and stays readable. */
+/** 409 chat_protected for a message into a private group. A discussion is public and stays readable. */
 export async function refuseReadableInGroup(db: Db | Tx): Promise<void> {
-  refuse(await groupState(db));
+  if (await areGroupsPrivate(db)) {
+    throw new ApiError('chat_protected');
+  }
 }
