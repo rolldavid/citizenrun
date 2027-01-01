@@ -4405,6 +4405,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'settings-private-chats-places-leaving-here',
+    path: '/dev/screens/settings-private-chats/placesLeavingHere',
+    auth: 'none',
+  },
+  {
     id: 'settings-private-chats-places-leaving-behind',
     path: '/dev/screens/settings-private-chats/placesLeavingBehind',
     auth: 'none',
@@ -8490,6 +8495,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'chats-locked-opening',
     path: '/dev/screens/chats-locked/lockedOpening',
+    auth: 'none',
+  },
+  {
+    id: 'chats-locked-asked',
+    path: '/dev/screens/chats-locked/lockedAsked',
     auth: 'none',
   },
   {
