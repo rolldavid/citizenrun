@@ -929,6 +929,34 @@ export async function personVotePlace(
   return row === undefined ? null : { date: dateText(row.vote_date) ?? '', key: q.rollCallKey };
 }
 
+/**
+ * Whether the bodies hold more recorded votes of the person than `personVotesPage` lists: the
+ * edition carries the newest roll calls of a legislature, not every one.
+ */
+export async function personVotesUnlisted(
+  db: Db | Tx,
+  q: { personId: string; bodyIds: readonly string[] },
+): Promise<boolean> {
+  if (q.bodyIds.length === 0) {
+    return false;
+  }
+  // index: member_votes_person, roll_calls primary key, measures primary key, record_body_members_person
+  const [row] = await db.execute<{ unlisted: boolean }>(
+    sql`with votes as materialized (
+          select v.roll_call_id from member_votes v where v.person_id = ${q.personId}::uuid)
+        select (select count(*) from votes mv
+                join roll_calls rc on rc.id = mv.roll_call_id
+                join (${shownBodiesSql(q)}) on shown.body_id = rc.body_id
+                join measures m on m.id = rc.measure_id
+                where ${WITHIN_MEMBERSHIP} and ${readableTitleSql('m')})
+             < (select coalesce(sum(bm.roll_calls_linked), 0) from record_body_members bm
+                where bm.person_id = ${q.personId}::uuid
+                  and bm.body_id = any(${sql.param([...q.bodyIds])}::uuid[])) as unlisted`,
+    'objects',
+  );
+  return row?.unlisted === true;
+}
+
 /** How many roll calls personLabelledVotes lists for the person, each counted once. */
 export async function personLabelledVoteCount(
   db: Db | Tx,

@@ -19,6 +19,7 @@ import {
   extractCivicClerkSittingRoster,
   extractCivicClerkUpcomingMeetings,
   loadCivicClerkTenants,
+  loadDiscoveredCivicClerkPortalsSync,
   parseCivicclerkMeeting,
 } from './civicclerk.ts';
 import type { CivicClerkTenant } from './civicclerk.ts';
@@ -91,6 +92,10 @@ describe('CivicClerk', () => {
     });
     const tenants = await loadCivicClerkTenants();
     expect(tenants.length).toBeGreaterThanOrEqual(482);
+    const discovered = loadDiscoveredCivicClerkPortalsSync();
+    expect(discovered.length).toBe(445);
+    expect(CIVICCLERK_TENANTS['civicclerk-bethelak']).toBe('bethelak');
+    expect(Object.keys(CIVICCLERK_TENANTS).length).toBeGreaterThanOrEqual(927);
     expect(tenants.map((t) => t.slug)).toEqual([...tenants.map((t) => t.slug)].sort());
     expect(civicClerkTenantBySlug('stjosephmo')).toEqual(SAMPLE_TENANT);
     expect(civicClerkTenantBySlug('penderconc')?.state).toBe('NC');

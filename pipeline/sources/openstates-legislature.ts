@@ -27,6 +27,10 @@ export type LegislatorRole = {
   readonly district: string | null;
   readonly startDate: string | null;
   readonly endDate: string | null;
+  /** Partial ISO start date (`YYYY` or `YYYY-MM`) when the file omits a day; absent on full dates. */
+  readonly partialStartDate?: string;
+  /** Partial ISO end date (`YYYY` or `YYYY-MM`) when the file omits a day; absent on full dates. */
+  readonly partialEndDate?: string;
 };
 
 export type LegislatorRoles = {
@@ -77,17 +81,51 @@ function validIsoCalendarDate(raw: string): boolean {
   );
 }
 
+const FULL_ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const PARTIAL_ISO_DATE = /^\d{4}(?:-(0[1-9]|1[0-2]))?$/;
+
+type ParsedRoleDate = {
+  readonly exact: string | null;
+  readonly partial: string | null;
+};
+
 const DateValue = z
   .union([z.string(), z.date()])
   .transform((value) =>
     typeof value === 'string' ? value.trim() : value.toISOString().slice(0, 10),
   )
-  .pipe(
-    z
-      .string()
-      .regex(/^\d{4}-\d{2}-\d{2}$/)
-      .refine(validIsoCalendarDate, 'invalid calendar date'),
-  );
+  .pipe(z.string().regex(FULL_ISO_DATE).refine(validIsoCalendarDate, 'invalid calendar date'));
+
+// OpenStates person YAML allows partial ISO dates (`YYYY` or `YYYY-MM`) on roles (e.g. historical
+// resignations). Keep exact full dates in `startDate`/`endDate` without fabricating a calendar day,
+// and record valid partial dates separately so `isCurrentRole` recognizes ended roles.
+const RoleDateValue = z
+  .union([z.string(), z.date(), z.number().int(), z.null()])
+  .transform((value, ctx): ParsedRoleDate => {
+    if (value === null) return { exact: null, partial: null };
+    if (value instanceof Date) {
+      const iso = value.toISOString().slice(0, 10);
+      if (!validIsoCalendarDate(iso)) {
+        ctx.addIssue({ code: 'custom', message: 'invalid calendar date' });
+        return z.NEVER;
+      }
+      return { exact: iso, partial: null };
+    }
+    const text = String(value).trim();
+    if (text === '') return { exact: null, partial: null };
+    if (FULL_ISO_DATE.test(text)) {
+      if (!validIsoCalendarDate(text)) {
+        ctx.addIssue({ code: 'custom', message: 'invalid calendar date' });
+        return z.NEVER;
+      }
+      return { exact: text, partial: null };
+    }
+    if (PARTIAL_ISO_DATE.test(text)) {
+      return { exact: null, partial: text };
+    }
+    ctx.addIssue({ code: 'custom', message: 'invalid role date' });
+    return z.NEVER;
+  });
 
 const SettingsVacancySchema = z.object({
   chamber: z
@@ -205,8 +243,8 @@ const LegislatorFileSchema = z.object({
           .union([z.string().max(100), z.int()])
           .transform((value) => String(value).trim())
           .optional(),
-        start_date: DateValue.optional(),
-        end_date: DateValue.optional(),
+        start_date: RoleDateValue.optional(),
+        end_date: RoleDateValue.optional(),
       }),
     )
     .max(100)
@@ -242,8 +280,14 @@ export function parseLegislator(text: string, state: string): LegislatorRoles | 
     roles: (parsed.data.roles ?? []).map((role) => ({
       type: role.type.trim().toLowerCase(),
       district: role.district === undefined || role.district === '' ? null : role.district,
-      startDate: role.start_date ?? null,
-      endDate: role.end_date ?? null,
+      startDate: role.start_date?.exact ?? null,
+      endDate: role.end_date?.exact ?? null,
+      ...(role.start_date?.partial !== undefined && role.start_date.partial !== null
+        ? { partialStartDate: role.start_date.partial }
+        : {}),
+      ...(role.end_date?.partial !== undefined && role.end_date.partial !== null
+        ? { partialEndDate: role.end_date.partial }
+        : {}),
     })),
     otherNames: (parsed.data.other_names ?? [])
       .map((entry) => entry.name.replace(/\s+/g, ' ').trim())
@@ -257,16 +301,16 @@ function dayNumber(date: string): number {
 }
 
 function byChronology(a: LegislatorRole, b: LegislatorRole): number {
-  const leftEnd = a.endDate ?? '9999-12-31';
-  const rightEnd = b.endDate ?? '9999-12-31';
-  if (a.startDate !== null && b.startDate !== null && a.startDate !== b.startDate) {
-    return a.startDate < b.startDate ? -1 : 1;
+  const leftEnd = a.endDate ?? a.partialEndDate ?? '9999-12-31';
+  const rightEnd = b.endDate ?? b.partialEndDate ?? '9999-12-31';
+  const leftStart = a.startDate ?? a.partialStartDate ?? '';
+  const rightStart = b.startDate ?? b.partialStartDate ?? '';
+  if (leftStart !== '' && rightStart !== '' && leftStart !== rightStart) {
+    return leftStart < rightStart ? -1 : 1;
   }
   if (leftEnd !== rightEnd) {
     return leftEnd < rightEnd ? -1 : 1;
   }
-  const leftStart = a.startDate ?? '';
-  const rightStart = b.startDate ?? '';
   return leftStart < rightStart ? -1 : leftStart > rightStart ? 1 : 0;
 }
 

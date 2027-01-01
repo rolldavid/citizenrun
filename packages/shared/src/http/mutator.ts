@@ -4,6 +4,9 @@ import type { ErrorCode, FieldCode } from '../errors.ts';
 // Opt in independently of the binary version. Earlier clients cannot display a daily rate.
 export const DAY_PAY_HEADER = 'X-OS-Pay-Period';
 
+/** The device that a request of private chats comes from. */
+export const CHAT_DEVICE_HEADER = 'X-OS-Chat-Device';
+
 /** How the generated client reaches the API (D-032); the `session` platform module supplies it. */
 export type ApiClientConfig = {
   /** Absolute on phones; '' on the web, which calls its own origin. */

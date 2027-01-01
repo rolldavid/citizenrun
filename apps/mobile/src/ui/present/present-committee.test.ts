@@ -383,9 +383,6 @@ describe('presentCommittee', () => {
       expect(row.cells.house?.text).toMatch(/^\d+$/);
       expect(row.cells.senate?.text).toMatch(/^\d+$/);
     }
-    expect(made.totals.reach.note).toBe(
-      'Counts of officeholders, by chamber. No names are listed here.',
-    );
     // No link of the page leads to a person's page.
     for (const text of all) {
       expect(text.startsWith('/c/'), text).toBe(false);
@@ -544,7 +541,6 @@ describe('the props of the components', () => {
       | keyof CommitteeHeaderProps
       | keyof CommitteeFactsProps
       | keyof CommitteeTotalsProps
-      | keyof CommitteeTotalsProps['reach']
       | keyof CommitteeTotalsProps['partTestIDs']
       | keyof LabelChangeRowProps
       | keyof NonNullable<LabelChangeRowProps['subject']>

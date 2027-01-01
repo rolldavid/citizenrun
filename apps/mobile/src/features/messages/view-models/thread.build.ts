@@ -73,7 +73,7 @@ function modeAndReason(input: {
   return { mode: 'open', closedReason: null };
 }
 
-/** "Not verified as a candidate.": a pair with no conversation is not a help thread. */
+/** The tag "Not verified": a pair with no conversation is not a help thread. */
 export function unverifiedCandidateOf(conversation: ConversationView | null): boolean {
   if (conversation === null) return false;
   return conversation.unverifiedCandidate;

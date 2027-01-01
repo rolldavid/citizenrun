@@ -1,5 +1,5 @@
 import type { Me, RoomView, SharedItem } from '@citizenrun/shared';
-import { act } from '@testing-library/react';
+import { act, cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { writeMeToCache } from '@/features/system';
@@ -154,6 +154,9 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  // A room is watched for a second after it is left. On a clock that stopped before, it would be for good.
+  cleanup();
+  vi.advanceTimersByTime(1_000);
   vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();

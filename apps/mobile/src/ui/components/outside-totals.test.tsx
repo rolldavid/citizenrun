@@ -53,7 +53,7 @@ describe('OutsideTotals', () => {
     expect(said).toEqual(
       STATES.everyKind.kinds.flatMap((kind) => kind.sides.map((side) => side.said)),
     );
-    expect(root.textContent).toContain('it is not part of the money raised');
+    expect(root.textContent).toContain('Not received by the campaign.');
     // The sum and the difference of the two sides are nowhere.
     expect(root.textContent).not.toMatch(/2,224,700|262,300/u);
   });

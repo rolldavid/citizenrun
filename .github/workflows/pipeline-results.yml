@@ -53,7 +53,7 @@ jobs:
     if: vars.RAILWAY_STAGING_READY == 'true'
     runs-on: ubuntu-24.04
     environment: staging
-    timeout-minutes: 15
+    timeout-minutes: 45
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}

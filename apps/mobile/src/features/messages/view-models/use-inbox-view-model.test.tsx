@@ -6,12 +6,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { writeMeToCache } from '@/features/system';
 import { liveRooms } from '@/lib/realtime/live-rooms';
-import { sessionOwner } from '@/lib/session-generation';
 import { peekPendingShare, resetShareHandoff, setPendingShare } from '@/lib/share-handoff';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { fixturePost, fixtureUser } from '@/lib/view-models/__fixtures__/social';
 import { queryClient } from '@/platform/query-client';
-import { storage } from '@/platform/storage';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, RecordedRequest, StubReply } from '@/test/api-stub';
 import { queryClientFake } from '@/test/platform/query-client';
@@ -104,7 +102,6 @@ const GROUP_CHAT = thread(2, 'group', 8);
 function chatsPage(
   threads: ChatThread[],
   nextCursor: string | null = null,
-  addedByFollowsAt: string | null = null,
   joinsOpen = true,
 ): StubReply {
   const page: ChatsPage = {
@@ -113,7 +110,7 @@ function chatsPage(
     asOf: '2026-11-16T12:30:00.000Z',
     headChanged: false,
     joinsOpen,
-    addedByFollowsAt,
+    addedByFollowsAt: null,
     refreshSeconds: 60,
   };
   return json(200, page);
@@ -471,36 +468,6 @@ describe('useInboxViewModel', () => {
     expect(data(hook.result.current).toast).toEqual({ seq: 1, code: 'dms_paused' });
   });
 
-  it('tells once of each time that chats came from what is followed', async () => {
-    let at = '2026-11-16T12:00:00.123456Z';
-    answer({ chats: () => chatsPage([OFFICE_CHAT], null, at) });
-    const first = await render();
-    await run(() => {
-      data(first.result.current).added?.onClose();
-    });
-    expect(data(first.result.current).added).toBeNull();
-    first.unmount();
-    const second = await render();
-    expect(data(second.result.current).added).toBeNull();
-    at = '2026-11-17T12:00:00.000Z';
-    await run(data(second.result.current).onRefresh);
-    expect(data(second.result.current).added).not.toBeNull();
-  });
-
-  it('keeps in mind what was told also where it is known late who is here', async () => {
-    answer({ chats: () => chatsPage([OFFICE_CHAT], null, '2026-11-16T12:00:00.000Z') });
-    storage.set('chats.addedSeen', '2026-11-16T12:00:00.000Z');
-    const read = storage.get.bind(storage);
-    vi.spyOn(storage, 'get').mockImplementation((key) =>
-      sessionOwner() === null ? null : read(key),
-    );
-    const hook = await render(INBOX, null);
-    await run(() => {
-      writeMeToCache(queryClient.get(), fixtureMe());
-    });
-    expect(data(hook.result.current).added).toBeNull();
-  });
-
   it('paging guard', async () => {
     answer({
       list: (request) =>
@@ -538,7 +505,7 @@ describe('useInboxViewModel', () => {
   it('knows whether groups and discussions let anybody in, and for whom that is new', async () => {
     const say = async (threads: ChatThread[], open: boolean) => {
       queryClient.get().clear();
-      answer({ chats: () => chatsPage(threads, null, null, open) });
+      answer({ chats: () => chatsPage(threads, null, open) });
       return data((await render(INBOX)).result.current).rooms;
     };
     expect(await say([DM_CHAT], true)).toBe('open');

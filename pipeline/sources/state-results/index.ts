@@ -754,16 +754,61 @@ export const NO_BORROW_CERTIFICATION_STATES: ReadonlySet<string> = new Set([
 export function latestBallotCertificationDate(
   date: string,
   certification: ReadonlyMap<string, string>,
+  kind?: ResolvedResultContest['kind'],
 ): string | null {
-  const needle = `|${date}|`;
+  const needle = kind === undefined ? `|${date}|` : `|${date}|${kind}|`;
   let latest: string | null = null;
   for (const [key, certifiedOn] of certification.entries()) {
     if (!key.includes(needle)) continue;
+    if (
+      kind === undefined &&
+      (key.includes(`|${date}|primary|`) || key.includes(`|${date}|primary_runoff|`))
+    ) {
+      continue;
+    }
     if (latest === null || certifiedOn > latest) {
       latest = certifiedOn;
     }
   }
   return latest;
+}
+
+/**
+ * Latest statutory certification date that `archivedCertification` computes for any other office
+ * of the same election `date` and `kind` on this ballot, or null when none has one.
+ * Primaries (`primary`, `primary_runoff`) never borrow from this fallback.
+ */
+export function latestArchivedBallotCertificationDate(
+  date: string,
+  kind: ResolvedResultContest['kind'],
+  contests: readonly Pick<ResolvedResultContest, 'officeSlug' | 'kind' | 'party'>[],
+  archivedCertification: ((contest: ArchivedContest) => string | null) | null,
+): string | null {
+  if (archivedCertification === null) return null;
+  if (kind === 'primary' || kind === 'primary_runoff') return null;
+  let latest: string | null = null;
+  const seenSlugs = new Set<string>();
+  for (const contest of contests) {
+    if (contest.kind !== kind) continue;
+    if (seenSlugs.has(contest.officeSlug)) continue;
+    seenSlugs.add(contest.officeSlug);
+    const ruled = archivedCertification({
+      officeSlug: contest.officeSlug,
+      date,
+      kind: contest.kind,
+      party: contest.party,
+    });
+    if (ruled !== null && (latest === null || ruled > latest)) {
+      latest = ruled;
+    }
+  }
+  return latest;
+}
+
+function laterIsoDate(a: string | null, b: string | null): string | null {
+  if (a === null) return b;
+  if (b === null) return a;
+  return a >= b ? a : b;
 }
 
 /**
@@ -777,8 +822,9 @@ export function latestBallotCertificationDate(
  *    after the election is archived — and require both `today` and the fetch/verification date to
  *    be strictly past that statutory day.
  * 4. When no statutory date is returned for the office, except in `NO_BORROW_CERTIFICATION_STATES`
- *    where missing dates stay empty on purpose, fall back to the latest statutory certification
- *    date of the same ballot date.
+ *    where missing dates stay empty on purpose (and never for primaries), fall back to the latest
+ *    statutory certification date of the same ballot date and kind — from stage-4 certifications
+ *    or from `archivedCertification` on other offices in the same export.
  */
 export function certifiedOf(input: {
   readonly today: string;
@@ -790,7 +836,11 @@ export function certifiedOf(input: {
   readonly certification: ReadonlyMap<string, string>;
   readonly archivedCertification: ((contest: ArchivedContest) => string | null) | null;
   readonly state?: string | null;
-  readonly sameBallotCertifiedOn?: string | null;
+  readonly sameBallotCertifiedOn?: string | null | (() => string | null);
+  readonly sameBallotContests?: readonly Pick<
+    ResolvedResultContest,
+    'officeSlug' | 'kind' | 'party'
+  >[];
 }): boolean {
   const { contest, today } = input;
   const effectiveAt =
@@ -840,10 +890,25 @@ export function certifiedOf(input: {
   if (NO_BORROW_CERTIFICATION_STATES.has(stateCode)) {
     return false;
   }
-  const sameBallot =
+  if (contest.kind === 'primary' || contest.kind === 'primary_runoff') {
+    return false;
+  }
+  const stage4SameBallot =
     input.sameBallotCertifiedOn !== undefined
-      ? input.sameBallotCertifiedOn
-      : latestBallotCertificationDate(input.date, input.certification);
+      ? typeof input.sameBallotCertifiedOn === 'function'
+        ? input.sameBallotCertifiedOn()
+        : input.sameBallotCertifiedOn
+      : latestBallotCertificationDate(input.date, input.certification, contest.kind);
+  const archivedSameBallot =
+    input.sameBallotContests !== undefined
+      ? latestArchivedBallotCertificationDate(
+          input.date,
+          contest.kind,
+          input.sameBallotContests,
+          input.archivedCertification,
+        )
+      : null;
+  const sameBallot = laterIsoDate(stage4SameBallot, archivedSameBallot);
   return sameBallot !== null && today > sameBallot && fetchedDate > sameBallot;
 }
 
@@ -1194,7 +1259,23 @@ function rowsOfDate(input: {
     (input.inventory?.units ?? []).map((u) => [u.key, u.countyGeoids]),
   );
 
-  const sameBallotCertifiedOn = latestBallotCertificationDate(date, input.certification);
+  const resolvedContests = resolved.map((entry) => entry.contest);
+  const sameBallotByKind = new Map<ResolvedResultContest['kind'], string | null>();
+  const sameBallotFor = (kind: ResolvedResultContest['kind']): string | null => {
+    if (kind === 'primary' || kind === 'primary_runoff') return null;
+    const cached = sameBallotByKind.get(kind);
+    if (cached !== undefined) return cached;
+    const fromStage4 = latestBallotCertificationDate(date, input.certification, kind);
+    const fromArchived = latestArchivedBallotCertificationDate(
+      date,
+      kind,
+      resolvedContests,
+      input.archivedCertification,
+    );
+    const latest = laterIsoDate(fromStage4, fromArchived);
+    sameBallotByKind.set(kind, latest);
+    return latest;
+  };
   const canCertifyItem = (item: ReadExport, contest: ResolvedResultContest): boolean =>
     input.source.unofficial !== true &&
     input.source.uncertifiedCopy !== true &&
@@ -1209,7 +1290,7 @@ function rowsOfDate(input: {
       certification: input.certification,
       archivedCertification: input.archivedCertification,
       state,
-      sameBallotCertifiedOn,
+      sameBallotCertifiedOn: () => sameBallotFor(contest.kind),
     });
 
   const scopedResolved: typeof resolved = [];

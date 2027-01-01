@@ -70,7 +70,7 @@ export const landing = {
     current: 'Current holder · Lee Park',
     discussion: 'Discussion · Cedar Bend',
     direct: 'Direct message',
-    joinRule: 'Anyone signed in can join. Only send what you want members to see.',
+    public: 'Public',
     day: 'Today, 10:35 AM',
     neighbor: 'Morgan Vale',
     friend: 'Dana Okafor',

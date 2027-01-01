@@ -1,6 +1,7 @@
 import { raceOrderSql, recordedVoteSql } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import { sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
 
 // The sitemap's reader of the record pages (CTL-109, D-949): paths only, in one statement, never an
 // amount, a count, a label, a quote or an individual's name. Funding's paths are listed while
@@ -11,6 +12,40 @@ type PathRow = { path: string };
 
 /** The two method pages, in the order they are listed (E-RWEB-03, E-RWEB-04). */
 const METHOD_PATHS = ['/how-we-count', '/corrections'] as const;
+
+/** `body_offices`: a row for each body that is not retired and each office type it covers. */
+export function bodyOfficesCte(): SQL {
+  return sql`body_offices as (
+          select distinct t.office_type_id, b.state, b.jurisdiction_id,
+                 b.id as body_id, b.scope, b.coverage, b.sort, b.source_key
+          from record_bodies b
+          cross join lateral unnest(b.office_type_ids) as t(office_type_id)
+          where b.retired_at is null
+        )`;
+}
+
+/**
+ * The bodies of every person of a CTE of people and their offices (`person_id`, `office_type_id`,
+ * `state`, `jurisdiction_id`), over `body_offices`. It is the office rule of `bodyOfficesSql`, which
+ * compares each office with each body and is meant for a few people; here both halves join on equal
+ * columns, so the time grows with the people and not with the people times the bodies. A body of one
+ * jurisdiction is found by it, one without a jurisdiction by the office type, and none by both.
+ */
+export function personBodiesSql(people: 'seated' | 'standing'): SQL {
+  const held = sql.identifier(people);
+  return sql`
+          select h.person_id, b.body_id, b.scope, b.coverage, b.sort, b.source_key
+          from ${held} h
+          join body_offices b on b.jurisdiction_id = h.jurisdiction_id
+            and b.office_type_id = h.office_type_id
+            and (b.state is null or b.state = h.state)
+          union all
+          select h.person_id, b.body_id, b.scope, b.coverage, b.sort, b.source_key
+          from ${held} h
+          join body_offices b on b.jurisdiction_id is null
+            and b.office_type_id = h.office_type_id
+            and (b.state is null or b.state = h.state)`;
+}
 
 /**
  * The `record_page` paths that show, in this order: `/c/<slug>/funding` for each person with a
@@ -42,34 +77,32 @@ export async function* recordSitemapPaths(db: Db, now: Date): AsyncIterable<stri
           where b.retired_at is null and b.stage <> 'off'
             and b.scope in (select scope from listed_scopes)
         ),
-        seats as (
-          select oh.person_id, b.id as body_id, b.scope, b.coverage, b.sort, b.source_key
+        ${bodyOfficesCte()},
+        seated as (
+          select oh.person_id, o.office_type_id, o.state, o.jurisdiction_id
           from officeholders oh
           join offices o on o.id = oh.office_id and o.retired_at is null
-          join record_bodies b on o.office_type_id = any(b.office_type_ids)
-            and (b.state is null or b.state = o.state)
-            and (b.jurisdiction_id is null or b.jurisdiction_id = o.jurisdiction_id)
-            and b.retired_at is null
           where oh.until is null and (select records from shown)
         ),
+        seats as (${personBodiesSql('seated')}),
         seat_scopes as (
           select distinct on (s.person_id) s.person_id, s.scope
           from seats s
           order by s.person_id, s.sort, s.source_key
         ),
-        candidacy_scopes as (
-          select distinct on (nc.person_id) nc.person_id, b.scope
+        standing as (
+          select nc.person_id, o.office_type_id, o.state, o.jurisdiction_id
           from (select distinct on (c.person_id) c.person_id, e.office_id
                 from candidacies c join elections e on e.id = c.election_id
                 where c.status <> 'withdrawn' and (select records from shown)
                 order by c.person_id, ${raceOrderSql('c', 'e', now)}) nc
           join offices o on o.id = nc.office_id
-          join record_bodies b on o.office_type_id = any(b.office_type_ids)
-            and (b.state is null or b.state = o.state)
-            and (b.jurisdiction_id is null or b.jurisdiction_id = o.jurisdiction_id)
-            and b.retired_at is null
           where not exists (select 1 from seats s where s.person_id = nc.person_id)
-          order by nc.person_id, b.sort, b.source_key
+        ),
+        candidacy_scopes as (
+          select distinct on (cb.person_id) cb.person_id, cb.scope
+          from (${personBodiesSql('standing')}) cb
+          order by cb.person_id, cb.sort, cb.source_key
         ),
         priors as (
           select m.person_id, m.body_id, m.first_day, m.last_day

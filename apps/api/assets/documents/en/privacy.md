@@ -22,6 +22,7 @@ We collect only what the service needs to work:
 - **Sign-in methods and sessions.** Which sign-in methods your account uses. Session tokens are kept only as hashes, never in readable form. On Android phones that support it, also the public half of a key that signs you in again on a new phone.
 - **Passkeys.** If you sign in with a passkey: its public half, where it is kept (for example Apple, Google or a password manager), whether it can open private chats, when it was made and when it was last used. The secret half never reaches us. A passkey you remove is kept for 30 days, so that we can tell a device that it no longer works.
 - **Age record.** How your age was checked and when, and, when your device's app store gave an age signal, the result and where it came from. We never ask for your birth date and never store the raw age signal.
+- **State or territory.** While the rules for sign-up differ between states, we ask which state or territory you live in. We use the answer once, to check those rules, and do not store it.
 - **Agreements.** Which versions of these documents you agreed to and when.
 - **Issue picks.** The issues you choose in sign-up, in Explore or in settings. They help choose which offices and campaigns come first in Explore, and which votes you are told about.
 - **Districts and location precision.** The districts you live in and how precisely you set your location. If you let the app use your device's location, it is used once to find your districts and then discarded. If you type an address, the text is sent to Geoapify for suggestions and to the US Census Geocoder to find your districts, with no identifier attached, and it is not stored.
@@ -75,7 +76,7 @@ These are the only outside parties that receive data from the service, what they
 - **Resend** delivers our email, so it receives your email address and the content of each email we send you, such as sign-in codes and notices. It keeps them for 30 days.
 - **Geoapify** receives the address text you type, to suggest addresses, with no identifier. The request comes from our server, so Geoapify does not see your network address. It generally keeps a request for up to 24 hours.
 - **The US Census Geocoder** receives an address you type, to find your districts, with no identifier.
-- **Anthropic** provides the AI model we use, for two jobs. First, it screens public captions, comments and bios that our keyword filter holds, that someone reports or that come from an account less than 7 days old, and smaller copies of some photos our automatic check is unsure about. The words placed on a post's pictures go with its caption. A comment goes with the caption of the post it answers. We ask for no separate permission for this. No handle, user id, email or other identifier is attached, and messages in chats are never sent. Second, our data jobs send it public records, with no information about any user: government web pages, documents, bills and meeting minutes; pages that officials, candidates and their campaigns publish; the votes, bills, official acts and statements on a person's public record; and the employer, occupation and organization names written in campaign finance filings, without the donor's name, address or amount. It extracts facts about offices, sorts donations by industry and summarizes public records. Anthropic deletes what we send, and its answers, within 30 days. It may keep content its safety systems flag for up to 2 years, and safety scores for up to 7 years. Its terms do not let it train its models on this content.
+- **Anthropic** provides the AI model we use, for two jobs. First, it screens bios that our keyword filter holds, that someone reports or that come from an account less than 7 days old, and smaller copies of some profile photos and candidate page photos our automatic check is unsure about. When someone reports a comment on an earlier post, in an older version of the app, it gets that comment and the caption of the post. We ask for no separate permission for this. No handle, user id, email or other identifier is attached, and messages in chats are never sent. Second, our data jobs send it public records, with no information about any user: government web pages, documents, bills and meeting minutes; pages that officials, candidates and their campaigns publish; the votes, bills, official acts and statements on a person's public record; and the employer, occupation and organization names written in campaign finance filings, without the donor's name, address or amount. It extracts facts about offices, sorts donations by industry and summarizes public records. Anthropic deletes what we send, and its answers, within 30 days. It may keep content its safety systems flag for up to 2 years, and safety scores for up to 7 years. Its terms do not let it train its models on this content.
 - **The Expo push service**, **Apple's push service** and **Google's push service** deliver notifications to your device. They receive your push token and the notification text. For groups and discussions that includes message previews unless you switch previews off. For a private chat it says only that there is a new message, without a name or a word of it. When your phone registers for notifications, it also sends the Expo push service the app's id and a random identifier kept on your phone, and that service sees your device's network address.
 - **Apple and Google sign-in** handle the sign-in itself when you choose them. If you sign in with Apple, we keep Apple's refresh token, encrypted, so that we can revoke it when you delete your account.
 - **Google's device backup**, on Android phones that support it, can keep a random sign-in key, encrypted, so that you stay signed in when you move to a new phone. The key carries no email, handle or account id. We accept a new key only in the first 24 hours of a session. We keep only its public half, until the session that made it ends. After that the key no longer works.
@@ -95,7 +96,7 @@ A message waits on our servers, encrypted, until each of the devices it is for h
 
 Your chats are kept on your devices. If you lose all of them, we cannot bring your private chats back. After you log out, your private chats stay on that device, encrypted, until you remove them or delete your account.
 
-In a private chat you report the person, not a single message: from the menu of the chat, or under a request. We then learn which account it is about and that you reported it, never what was written, and the person is blocked for you. Private messages are never sent to the AI service and never used for ranking or training. We could not do either.
+In a private chat you report the person, not a single message: from the menu of the chat. We then learn which account it is about and that you reported it, never what was written, and the person is blocked for you. Private messages are never sent to the AI service and never used for ranking or training. We could not do either.
 
 The person you write to can keep, copy or show what you wrote. Encryption does not change that.
 
@@ -177,7 +178,7 @@ Our cleanup runs every hour for some kinds of data and every night for the rest,
 - Claims of a candidate page, with the evidence, website and address: until deletion.
 - Photos for a candidate page: until they are replaced, the claim is withdrawn or, for a photo you uploaded, until deletion.
 - The log of merged and split candidate records: permanently. It holds no user data.
-- Reports about wrong office facts: 1 year after the decision.
+- Reports about wrong office facts, which older versions of the app could send: 1 year after the decision.
 
 ### Running the service
 
@@ -185,7 +186,7 @@ Our cleanup runs every hour for some kinds of data and every night for the rest,
 - Prepared feeds: 24 hours.
 - What you saw and did in the feed: 180 days after the end of the month it was recorded in.
 - The list of items already shown to you: 30 days.
-- Items you hide: until deletion.
+- Items you hid while the app had a feed: until deletion.
 - The numbers used to rank items: 180 days after the end of the month they were recorded in.
 - Suggestions of accounts and offices to follow: until deletion. No new ones are made.
 - Search queries: 90 days, with no user id.
@@ -207,7 +208,6 @@ Our cleanup runs every hour for some kinds of data and every night for the rest,
 - Trained models: permanently. They hold no user data.
 - The register of models: permanently. A retired model's file is cleared from it after 90 days.
 - Candidate lists as officials published them: 400 days for the copies our data jobs download. Lists we saved by hand, and some we collected through a web browser, stay permanently. All of them are in private storage. They can hold a candidate's home address, which we never show.
-- Answers you choose to give about an election's outcome: kept only as totals, permanently.
 - Reports about a wrong vote, amount or label: 1 year after the decision.
 - Items hidden during a dispute, and corrections we apply: 1 year after they end.
 - Replies on a claimed candidate page: until you delete them, the claim ends, or deletion.
@@ -218,7 +218,7 @@ Our cleanup runs every hour for some kinds of data and every night for the rest,
 - The transactions behind a federal campaign finance figure we show: in private storage while that figure is in use. Saved committee pages: 400 days after we last relied on them. Working files made from state records, without individual donors' names, can stay permanently.
 - Samples we keep to check how donations were sorted by industry: 400 days, in private storage. They hold employer, occupation and organization names, never an individual donor's name, address or amount.
 - Public pay registers, which say what offices pay: the file for each year stays permanently, in private storage. A register with no yearly file is replaced by its newer copy. A pay survey we read as a single document stays for 400 days after we last used it. We take positions and amounts from them, never a person's name.
-- On your device: your sign-in session (a cookie on the web), your theme, notices you dismissed, text you have written and not yet posted or sent (up to 30 days), on phones the form details you asked the app to remember, and on Android the sign-in key for a new phone. Logging out clears all of these but the theme and the dismissed notices.
+- On your device: your sign-in session (a cookie on the web), your theme, notices you dismissed, the emojis you used last, text you have written and not yet posted or sent (up to 30 days), on phones the form details you asked the app to remember, and on Android the sign-in key for a new phone. Logging out clears all of these but the theme and the dismissed notices.
 - Calendar events you add from the app on Android: the app keeps each event's id, date and title on your phone, so that it can update the event, until you withdraw from that run or remove the app. Logging out does not clear them.
 - The random identifiers that our update and notification services use, kept on your phone: until you remove the app. An iPhone can keep the notification identifier after that, and a phone's backup can keep the update identifier. Logging out does not clear them.
 
@@ -251,7 +251,7 @@ You can export your data in settings, once a day. The export holds your profile,
 
 ## Your choices
 
-- Turn feed personalization on or off.
+- Turn "Learn from my earlier activity" on or off. While it is off, nothing recorded under your account trains our models.
 - Choose which notifications and emails you receive.
 - Hide message previews in notifications.
 - Choose whether reminders name the office you are running for.

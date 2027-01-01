@@ -3657,6 +3657,25 @@ describe('data/precinct-maps.yaml', () => {
     expect(montana?.expected_count).toBe(728);
     expect(montana?.expected_counties).toBe(56);
     expect(montana?.replaces_2020_vtd).toBe(true);
+    const arizona = precinctMapForState(maps, 'AZ');
+    expect(arizona).not.toBeNull();
+    expect(arizona?.state_fips).toBe('04');
+    expect(arizona?.dataset).toBe('az-nyt-2024-precincts');
+    expect(arizona?.format).toBe('geojson_gz');
+    expect(arizona?.geoid_label_delimiter).toBe('-');
+    expect(arizona?.expected_count).toBe(1694);
+    expect(arizona?.expected_counties).toBe(15);
+    expect(arizona?.replaces_2020_vtd).toBe(true);
+    const newJersey = precinctMapForState(maps, 'NJ');
+    expect(newJersey).not.toBeNull();
+    expect(newJersey?.state_fips).toBe('34');
+    expect(newJersey?.dataset).toBe('nj-nyt-2024-precincts');
+    expect(newJersey?.format).toBe('geojson_gz');
+    expect(newJersey?.geoid_label_delimiter).toBe('-');
+    expect(newJersey?.expected_count).toBe(6266);
+    expect(newJersey?.expected_counties).toBe(20);
+    expect(newJersey?.counties).not.toContain('34037');
+    expect(newJersey?.replaces_2020_vtd).toBe(true);
     expect(DATA_FILE_LOADERS['precinctMaps']).toBe(loadPrecinctMaps);
   });
 

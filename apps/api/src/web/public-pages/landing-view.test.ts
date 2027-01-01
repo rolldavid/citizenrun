@@ -39,8 +39,9 @@ describe('the landing the server writes', () => {
       '2 Know when something changes.',
       '2 Find your campaigns.',
     ]);
+    // Its last two words stay on one line, as the app keeps them.
     expect(html).toContain(
-      `${BRAND.displayName} is the most comprehensive source for public offices.`,
+      `${BRAND.displayName} is the most comprehensive source for public\u00a0offices.`,
     );
   });
 

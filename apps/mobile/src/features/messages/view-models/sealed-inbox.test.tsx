@@ -1,4 +1,4 @@
-import { createI18n } from '@citizenrun/shared';
+import { BRAND, createI18n } from '@citizenrun/shared';
 import type { TFunction, UserSummary } from '@citizenrun/shared';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -109,6 +109,18 @@ describe('the list with private chats', () => {
     const [held] = withSealedRows([row({})], [some], OPTIONS);
     expect(held?.isNotOpened).toBeUndefined();
     expect(held?.thread.preview?.text).toBe('See you there');
+  });
+
+  it('says of a chat with nothing but texts of a newer version that the app is to be updated', () => {
+    const chat = privateChat({ chat: 'c', conversation: 'a', other: 'dana', isTooOld: true });
+    const said = (one: typeof chat) =>
+      asSilent(withSealedRows([row({})], [one], OPTIONS)).map(
+        (entry) => presentChatRow(entry, t, CTX, false).preview,
+      );
+    expect(said(chat)).toEqual([`Update ${BRAND.displayName} to read this.`]);
+    // The words of before, where there are any, stay.
+    const some = { ...chat, last: last('2026-11-16T12:00:00.000Z', 'See you there') };
+    expect(said(some)).toEqual(['See you there']);
   });
 
   it.each([

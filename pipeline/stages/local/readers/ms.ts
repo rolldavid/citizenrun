@@ -35,7 +35,7 @@ export const READERS: readonly DirectoryReader[] = [
   [MS_MSA_SHERIFFS.key, readMsMsaSheriffs],
   [MS_JACKSON_COUNCIL.key, readMsJacksonCouncil],
   [MS_BILOXI_COUNCIL.key, readMsBiloxiCouncil],
-  [MS_MML_TOWN_PAGES.key, (ctx) => readMsMmlTownPages(ctx)],
+  [MS_MML_TOWN_PAGES.key, (ctx, _browser, units) => readMsMmlTownPages(ctx, { units })],
   [MS_LEVEE_BOARDS.key, readMsLeveeBoards],
   [MS_WATER_REGISTER.key, (ctx) => readWaterRegisterState(ctx, 'MS')],
 ];

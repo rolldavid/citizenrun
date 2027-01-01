@@ -273,6 +273,10 @@ import {
   preferWyBudgetFormDirectoryHolders,
   preferWyBudgetFormHoldings,
 } from '../sources/state-local-rosters/wy-budget-forms.ts';
+import {
+  GA_ATLANTA_COUNCIL,
+  atlantaCouncilOfficeTitle,
+} from '../sources/state-local-rosters/ga-atlanta-council.ts';
 import { GA_GMA_CITIES } from '../sources/state-local-rosters/ga-gma-cities.ts';
 import { oklahomaSeats } from './local/oklahoma.ts';
 import {
@@ -656,7 +660,10 @@ import {
   fultonCommissionOfficeTitle,
 } from '../sources/state-local-rosters/ga-fulton-commission.ts';
 import { CT_TOWN_COMMITTEE_CERTIFICATES } from '../sources/state-local-rosters/ct-town-committee-certificates.ts';
-import { MA_WARD_COMMITTEE_SOURCES } from '../sources/state-local-rosters/ma-ward-committees.ts';
+import {
+  MA_WARD_COMMITTEE_SOURCES,
+  maWardCommitteePeriod,
+} from '../sources/state-local-rosters/ma-ward-committees.ts';
 import {
   NJ_SOMERSET_BOARD_DEMOCRATIC_COMMITTEE,
   NJ_SOMERSET_BOARD_SOURCES,
@@ -664,6 +671,7 @@ import {
 import {
   PA_STATE_COMMITTEE,
   PA_STATE_COMMITTEE_SOURCES,
+  paStateCommitteePeriod,
 } from '../sources/state-local-rosters/pa-state-committee.ts';
 import {
   isPublicPartyReader,
@@ -1068,12 +1076,56 @@ import {
   waBatch4Title,
   waBatch4Unit,
 } from '../sources/state-local-rosters/wa-party-batch4.ts';
-import { AZ_PARTY_BATCH14_SOURCES } from '../sources/state-local-rosters/az-party-batch14.ts';
-import { CA_PARTY_BATCH14_SOURCES } from '../sources/state-local-rosters/ca-party-batch14.ts';
-import { IL_PARTY_BATCH14_SOURCES } from '../sources/state-local-rosters/il-party-batch14.ts';
-import { MI_PARTY_BATCH14_SOURCES } from '../sources/state-local-rosters/mi-party-batch14.ts';
+import {
+  AZ_PARTY_BATCH14_SOURCES,
+  azPartyBatch14Period,
+} from '../sources/state-local-rosters/az-party-batch14.ts';
+import {
+  AZ_PRECINCT_COMMITTEEMEN_SOURCES,
+  azPrecinctCommitteemenPeriod,
+} from '../sources/state-local-rosters/az-precinct-committeemen.ts';
+import {
+  CA_DEM_DELEGATES,
+  caDemDelegatesPeriod,
+} from '../sources/state-local-rosters/ca-dem-delegates.ts';
+import {
+  CA_PARTY_BATCH14_SOURCES,
+  caPartyBatch14Period,
+} from '../sources/state-local-rosters/ca-party-batch14.ts';
+import {
+  FL_ENR_PARTY_ROSTERS,
+  flEnrPartyPeriod,
+} from '../sources/state-local-rosters/fl-enr-party-rosters.ts';
+import {
+  IL_PARTY_BATCH14_SOURCES,
+  ilPartyBatch14Period,
+} from '../sources/state-local-rosters/il-party-batch14.ts';
+import { IN_PRECINCT_COMMITTEEMEN } from '../sources/state-local-rosters/in-precinct-committeemen.ts';
+import {
+  LA_PARTY_COMMITTEE_CONFIGS,
+  laPartyCommitteePeriod,
+} from '../sources/state-local-rosters/la-party-committees.ts';
+import {
+  MI_PARTY_BATCH14_SOURCES,
+  miPartyBatch14Period,
+} from '../sources/state-local-rosters/mi-party-batch14.ts';
+import {
+  MT_PRECINCT_COMMITTEE_SOURCES,
+  mtPrecinctCommitteePeriod,
+} from '../sources/state-local-rosters/mt-precinct-committee.ts';
+import {
+  NH_SOS_REPUBLICAN_DELEGATES,
+  nhSosRepDelegatesPeriod,
+} from '../sources/state-local-rosters/nh-sos-republican-delegates.ts';
 import { OH_PARTY_BATCH14_SOURCES } from '../sources/state-local-rosters/oh-party-batch14.ts';
-import { PA_PARTY_BATCH14_SOURCES } from '../sources/state-local-rosters/pa-party-batch14.ts';
+import {
+  PA_PARTY_BATCH14_SOURCES,
+  paPartyBatch14Period,
+} from '../sources/state-local-rosters/pa-party-batch14.ts';
+import {
+  WY_SCANNED_PRIMARY_PARTY_SOURCES,
+  wyScannedPrimaryPeriod,
+} from '../sources/state-local-rosters/wy-scanned-primary-party.ts';
 import { WA_SOS_COUNTY_OFFICES } from '../sources/state-local-rosters/wa.ts';
 import {
   WI_CIRCUIT_CLERKS,
@@ -1156,10 +1208,38 @@ import {
   txOcaAttorneyTitle,
 } from '../sources/state-local-rosters/tx-oca-attorneys.ts';
 import {
+  stripLeadingEmailPrefix,
   stripTrailingOfficeRole,
   validateRosterRead,
 } from '../sources/state-local-rosters/straighten.ts';
 import { readSharedSystemDirectories } from './local/shared-systems.ts';
+import {
+  BOARDBOOK_KEY,
+  DEFAULT_BOARDBOOK_MAX_BOARDS,
+  KEYSTONE_AGENDA_KEY,
+  boardBookBoardsForState,
+  mergeBoardBookRows,
+  readBoardBookStateRosters,
+  readKeystonePaSchoolBoards,
+} from '../sources/boardbook.ts';
+import {
+  DEFAULT_OK_SCHOOL_AUDITS_MAX_REPORTS,
+  OK_SCHOOL_AUDITS,
+  mergeOkSchoolAuditRows,
+  readOkSchoolAudits,
+} from '../sources/audit-rosters/ok-school-audits.ts';
+import {
+  DEFAULT_OK_SAI_TOWN_BUDGETS_MAX_REPORTS,
+  OK_SAI_TOWN_BUDGETS,
+  mergeOkSaiTownBudgetRows,
+  readOkSaiTownBudgets,
+} from '../sources/state-local-rosters/ok-town-budgets.ts';
+import {
+  DEFAULT_PA_LIQUID_FUELS_MAX_REPORTS,
+  PA_LIQUID_FUELS_AUDITS,
+  mergePaLiquidFuelsRows,
+  readPaLiquidFuelsAudits,
+} from '../sources/audit-rosters/pa-liquid-fuels-audits.ts';
 import {
   TX_HOUSTON_COUNCIL,
   txHoustonCouncilTitle,
@@ -2517,6 +2597,7 @@ export type LocalRosterDeps = {
     michigan?: readonly MtaTarget[],
     league?: readonly LeagueTarget[],
     txWaterTargets?: readonly TxTceqWaterDistrictTarget[],
+    seatCountByUnit?: ReadonlyMap<string, number>,
   ) => Promise<readonly DirectoryRead[]>;
   readonly specialDistricts: (ctx: RunContext, state: string) => Promise<StateDistricts | null>;
   readonly bodies: (ctx: RunContext, state: string) => Promise<StateBodies>;
@@ -2929,6 +3010,7 @@ const exactTitles = new Map<
   [NYC_POLICYMAKERS.key, (unit, title) => nycPolicymakersOfficeTitle(unit, title)],
   [CA_LA_OFFICIALS.key, laCityOfficeTitle],
   [GA_FULTON_COMMISSION.key, fultonCommissionOfficeTitle],
+  [GA_ATLANTA_COUNCIL.key, atlantaCouncilOfficeTitle],
   ...ohioCommitteeSources.map((s) => [s.key, ohioCommitteeTitle] as const),
   ...ohioBatch5Sources.map((s) => [s.key, ohioBatch5Title] as const),
   ...ohioBatch4Sources.map((s) => [s.key, ohioBatch4Title] as const),
@@ -3269,6 +3351,69 @@ function exactDirectorySeat(
   if (!only || records.get(only.slug)?.placeholder !== false) return { listed: 'no_office' };
   if (found.length !== 1 || only.seats !== 1) return { listed: 'seat_unknown' };
   return { slug: only.slug, seat: only.label };
+}
+
+/**
+ * True when any period-gated party-committee directory reader for `state` is active on `today`
+ * and has no recorded outcome in `stored` yet. Covers gated party-committee readers whose entries
+ * are excluded from the generic ungated new-reader sweep via `GATED_DIRECTORY_READERS`.
+ */
+export function gatedPartyDirectoryRefreshDue(
+  state: string,
+  today: string,
+  stored: RosterRead<StoredDirectories> | null,
+): boolean {
+  const missing = (key: string): boolean => stored?.payload.outcomes[key] === undefined;
+  switch (state) {
+    case 'AZ':
+      return (
+        (azPrecinctCommitteemenPeriod(today) &&
+          AZ_PRECINCT_COMMITTEEMEN_SOURCES.some((s) => missing(s.key))) ||
+        (azPartyBatch14Period(today) && AZ_PARTY_BATCH14_SOURCES.some((s) => missing(s.key)))
+      );
+    case 'CA':
+      return (
+        (caDemDelegatesPeriod(today) && missing(CA_DEM_DELEGATES.key)) ||
+        (caPartyBatch14Period(today) && CA_PARTY_BATCH14_SOURCES.some((s) => missing(s.key)))
+      );
+    case 'FL':
+      return flEnrPartyPeriod(today) && missing(FL_ENR_PARTY_ROSTERS.key);
+    case 'IL':
+      return ilPartyBatch14Period(today) && IL_PARTY_BATCH14_SOURCES.some((s) => missing(s.key));
+    case 'IN':
+      return today >= '2026-05-06' && today < '2030-06-01' && missing(IN_PRECINCT_COMMITTEEMEN.key);
+    case 'LA':
+      return LA_PARTY_COMMITTEE_CONFIGS.some(
+        (cfg) => laPartyCommitteePeriod(cfg, today) && missing(cfg.key),
+      );
+    case 'MA':
+      return maWardCommitteePeriod(today) && MA_WARD_COMMITTEE_SOURCES.some((s) => missing(s.key));
+    case 'MI':
+      return miPartyBatch14Period(today) && MI_PARTY_BATCH14_SOURCES.some((s) => missing(s.key));
+    case 'MT':
+      return (
+        mtPrecinctCommitteePeriod(today) &&
+        MT_PRECINCT_COMMITTEE_SOURCES.some((s) => missing(s.key))
+      );
+    case 'NH':
+      return nhSosRepDelegatesPeriod(today) && missing(NH_SOS_REPUBLICAN_DELEGATES.key);
+    case 'NJ':
+      return NJ_SOMERSET_BOARD_SOURCES.some((s) => missing(s.key));
+    case 'OH':
+      return OH_PARTY_BATCH14_SOURCES.some((s) => missing(s.key));
+    case 'PA':
+      return (
+        (paPartyBatch14Period(today) && PA_PARTY_BATCH14_SOURCES.some((s) => missing(s.key))) ||
+        (paStateCommitteePeriod(today) && PA_STATE_COMMITTEE_SOURCES.some((s) => missing(s.key)))
+      );
+    case 'WY':
+      return (
+        wyScannedPrimaryPeriod(today) &&
+        WY_SCANNED_PRIMARY_PARTY_SOURCES.some((s) => missing(s.key))
+      );
+    default:
+      return false;
+  }
 }
 
 /** Party committee office types whose unsized placeholders (`seats: 1` stub) hold multi-member rosters. */
@@ -6268,20 +6413,25 @@ export function placeDirectoryRows(input: {
         unit.source_key.endsWith(`:${row.roster_party}`))
         ? row.roster_party
         : null;
+    const freshCarriedParty =
+      carried &&
+      original !== undefined &&
+      Date.parse(input.today) - Date.parse(row.read_on) <= ROSTER_KEEP_DAYS * 86_400_000;
+    const partyStatusOk = status === 'ok' || status === 'ok_partly_refused' || freshCarriedParty;
     const officeRecord = input.records?.get(placement.slug);
     // The Louisiana register states a separate affiliation on the holder's row.
     const parishParty = louisiana?.get(row)?.party ?? carrollParty?.get(row)?.party;
-    if (status === 'ok' && parishParty && officeRecord?.partisan !== false)
+    if ((status === 'ok' || freshCarriedParty) && parishParty && officeRecord?.partisan !== false)
       rosterParty = parishParty;
     const countyParty = singleCounty?.get(row)?.party;
-    if (status === 'ok' && countyParty && officeRecord?.partisan !== false)
+    if ((status === 'ok' || freshCarriedParty) && countyParty && officeRecord?.partisan !== false)
       rosterParty = countyParty;
     if (
       unit?.kind !== 'party' &&
       row.directory !== MD_MANUAL.key &&
       row.directory !== PA_DCED_OFFICIALS.key &&
       isPublicPartyReader(row.directory) &&
-      (status === 'ok' || status === 'ok_partly_refused') &&
+      partyStatusOk &&
       row.roster_party !== undefined &&
       officeRecord?.partisan !== false
     ) {
@@ -6304,7 +6454,7 @@ export function placeDirectoryRows(input: {
           }
         } else {
           affiliationRows.set(identity, holdings.length);
-          if (status === 'ok' || status === 'ok_partly_refused')
+          if (partyStatusOk)
             rosterParty = verifiedOfficialParty(
               row,
               unit?.state,
@@ -11912,6 +12062,55 @@ async function runRosters(
     const checked = stored?.payload.attempted_at?.[UT_UAC_COUNTY_DIRECTORY.key] ?? stored?.read_at;
     return isUtUacDailyRefreshDue(checked, ctx.now);
   };
+  const hasLargeBoardBook =
+    (await boardBookBoardsForState(state).catch(() => [])).length > DEFAULT_BOARDBOOK_MAX_BOARDS;
+  const boardBookRotatingDailyDue = (stored: RosterRead<StoredDirectories> | null): boolean => {
+    if (!hasLargeBoardBook) return false;
+    const tracks =
+      deps.directories === LOCAL_ROSTERS.directories ||
+      stored?.payload.outcomes[BOARDBOOK_KEY] !== undefined;
+    if (!tracks) return false;
+    const status = stored?.payload.outcomes[BOARDBOOK_KEY];
+    if (status === undefined) return true;
+    if (status === 'refused' || status === 'terms_refused') return false;
+    const checked = stored?.payload.attempted_at?.[BOARDBOOK_KEY] ?? stored?.read_at;
+    return checked === undefined || rosterDue(checked.slice(0, 10), ctx.today, 1);
+  };
+  const keystoneRotatingDailyDue = (stored: RosterRead<StoredDirectories> | null): boolean => {
+    if (state !== 'PA') return false;
+    const tracks =
+      deps.directories === LOCAL_ROSTERS.directories ||
+      stored?.payload.outcomes[KEYSTONE_AGENDA_KEY] !== undefined;
+    if (!tracks) return false;
+    const status = stored?.payload.outcomes[KEYSTONE_AGENDA_KEY];
+    if (status === undefined) return true;
+    if (status === 'refused' || status === 'terms_refused') return false;
+    const checked = stored?.payload.attempted_at?.[KEYSTONE_AGENDA_KEY] ?? stored?.read_at;
+    return checked === undefined || rosterDue(checked.slice(0, 10), ctx.today, 1);
+  };
+  const okSaiDailyDue = (stored: RosterRead<StoredDirectories> | null, key: string): boolean => {
+    if (state !== 'OK') return false;
+    const tracks =
+      deps.directories === LOCAL_ROSTERS.directories || stored?.payload.outcomes[key] !== undefined;
+    if (!tracks) return false;
+    const status = stored?.payload.outcomes[key];
+    if (status === undefined) return true;
+    if (status === 'refused' || status === 'terms_refused') return false;
+    const checked = stored?.payload.attempted_at?.[key] ?? stored?.read_at;
+    return checked === undefined || rosterDue(checked.slice(0, 10), ctx.today, 1);
+  };
+  const paLiquidFuelsDailyDue = (stored: RosterRead<StoredDirectories> | null): boolean => {
+    if (state !== 'PA') return false;
+    const tracks =
+      deps.directories === LOCAL_ROSTERS.directories ||
+      stored?.payload.outcomes[PA_LIQUID_FUELS_AUDITS.key] !== undefined;
+    if (!tracks) return false;
+    const status = stored?.payload.outcomes[PA_LIQUID_FUELS_AUDITS.key];
+    if (status === undefined) return true;
+    if (status === 'refused' || status === 'terms_refused') return false;
+    const checked = stored?.payload.attempted_at?.[PA_LIQUID_FUELS_AUDITS.key] ?? stored?.read_at;
+    return checked === undefined || rosterDue(checked.slice(0, 10), ctx.today, 1);
+  };
   const directories = await refreshed(
     ctx,
     state,
@@ -12392,11 +12591,18 @@ async function runRosters(
           [TN_COMPTROLLER, TN_SHERIFFS].some(
             (s) => stored?.payload.outcomes[s.key] === undefined,
           )) ||
+        (deps.directories === LOCAL_ROSTERS.directories &&
+          gatedPartyDirectoryRefreshDue(state, ctx.today, stored)) ||
         txWaterDailyDue(stored) ||
         azMaricopaJusticesDue(stored) ||
         wiMunicipalJudgesDue(stored) ||
         flCddSitesDailyDue(stored) ||
         utUacDailyDue(stored) ||
+        boardBookRotatingDailyDue(stored) ||
+        keystoneRotatingDailyDue(stored) ||
+        paLiquidFuelsDailyDue(stored) ||
+        okSaiDailyDue(stored, OK_SAI_TOWN_BUDGETS.key) ||
+        okSaiDailyDue(stored, OK_SCHOOL_AUDITS.key) ||
         (() => {
           const registered = DIRECTORY_READERS[state] ?? [];
           const tracksRegistered =
@@ -12423,6 +12629,11 @@ async function runRosters(
       if (utUacDailyDue(stored)) skip.delete(UT_UAC_COUNTY_DIRECTORY.key);
       if (state === 'DC' && ancDailyDue(ctx.today, stored)) skip.delete(DC_ANC.key);
       if (flCddSitesDailyDue(stored)) skip.delete(FL_CDD_SITES.key);
+      if (boardBookRotatingDailyDue(stored)) skip.delete(BOARDBOOK_KEY);
+      if (keystoneRotatingDailyDue(stored)) skip.delete(KEYSTONE_AGENDA_KEY);
+      if (paLiquidFuelsDailyDue(stored)) skip.delete(PA_LIQUID_FUELS_AUDITS.key);
+      if (okSaiDailyDue(stored, OK_SAI_TOWN_BUDGETS.key)) skip.delete(OK_SAI_TOWN_BUDGETS.key);
+      if (okSaiDailyDue(stored, OK_SCHOOL_AUDITS.key)) skip.delete(OK_SCHOOL_AUDITS.key);
       for (const key of [...idleWa, ...idleTx]) {
         skip.add(key);
         retry.delete(key);
@@ -12441,6 +12652,38 @@ async function runRosters(
         skip.add(key);
         retry.delete(key);
       }
+      // Run slow rotating readers (large BoardBook states, PA Keystone Agenda, OK SAI PDFs) in
+      // Phase 2 after checkpointing completed Phase 1 directories to S3, so an interruption never
+      // loses completed readers and OK SAI can skip already-read report PDFs.
+      const runPhase2BoardBook =
+        deps.directories === LOCAL_ROSTERS.directories &&
+        hasLargeBoardBook &&
+        units.length > 0 &&
+        !skip.has(BOARDBOOK_KEY);
+      const runPhase2Keystone =
+        deps.directories === LOCAL_ROSTERS.directories &&
+        state === 'PA' &&
+        units.length > 0 &&
+        !skip.has(KEYSTONE_AGENDA_KEY);
+      const runPhase2PaLiquidFuels =
+        deps.directories === LOCAL_ROSTERS.directories &&
+        state === 'PA' &&
+        !skip.has(PA_LIQUID_FUELS_AUDITS.key);
+      const runPhase2OkSaiTowns =
+        deps.directories === LOCAL_ROSTERS.directories &&
+        state === 'OK' &&
+        !skip.has(OK_SAI_TOWN_BUDGETS.key);
+      const runPhase2OkSchoolAudits =
+        deps.directories === LOCAL_ROSTERS.directories &&
+        state === 'OK' &&
+        !skip.has(OK_SCHOOL_AUDITS.key);
+      const deferredPhase2Keys = new Set<string>();
+      if (runPhase2BoardBook) deferredPhase2Keys.add(BOARDBOOK_KEY);
+      if (runPhase2Keystone) deferredPhase2Keys.add(KEYSTONE_AGENDA_KEY);
+      if (runPhase2PaLiquidFuels) deferredPhase2Keys.add(PA_LIQUID_FUELS_AUDITS.key);
+      if (runPhase2OkSaiTowns) deferredPhase2Keys.add(OK_SAI_TOWN_BUDGETS.key);
+      if (runPhase2OkSchoolAudits) deferredPhase2Keys.add(OK_SCHOOL_AUDITS.key);
+      for (const key of deferredPhase2Keys) skip.add(key);
       if (
         state === 'TX' &&
         txWaterTargets.length === 0 &&
@@ -12456,6 +12699,15 @@ async function runRosters(
         txWaterTargets.length > 0 &&
         !skip.has(TX_TCEQ_WATER_REPORTS.key);
       const readerUnits = enrichUnitsWithCountyKey(units, input.refs);
+      const seatCountByUnit = new Map<string, number>();
+      for (const ref of input.refs) {
+        if (!PLACEHOLDER_BODY_OFFICE_TYPES.has(ref.office_type_id)) continue;
+        if (titles.get(ref.slug)?.placeholder === true) continue;
+        seatCountByUnit.set(
+          ref.jurisdiction_key,
+          (seatCountByUnit.get(ref.jurisdiction_key) ?? 0) + ref.seats,
+        );
+      }
       const reads = await deps.directories(
         ctx,
         state,
@@ -12467,6 +12719,7 @@ async function runRosters(
           ? municipalMayorTargets({ units, refs: input.refs, records: titles }, state)
           : [],
         state === 'TX' && !runTxWater ? txWaterTargets : [],
+        seatCountByUnit,
       );
       // A host stop may leave some groups unread. Keep their old receipts,
       // including the original dates, without marking them attempted today.
@@ -12475,6 +12728,7 @@ async function runRosters(
         skip.add(key);
         retry.delete(key);
       }
+      for (const key of deferredPhase2Keys) skip.delete(key);
       const attemptedAt: Record<string, string> = {};
       const retriedOn: Record<string, string> = {};
       const readerChecks: NonNullable<StoredDirectories['reader_checks']> = {};
@@ -12488,6 +12742,12 @@ async function runRosters(
       const txWaterCheckedOn: Record<string, string> = stored?.payload.tx_water_checked_on
         ? { ...stored.payload.tx_water_checked_on }
         : {};
+      const checkedReportUrls: Record<string, string[]> = {};
+      if (stored?.payload.checked_report_urls) {
+        for (const [k, urls] of Object.entries(stored.payload.checked_report_urls)) {
+          checkedReportUrls[k] = [...urls];
+        }
+      }
       const prior = new Map<string, DirectoryHolder[]>();
       for (const row of stored?.payload.rows ?? []) {
         if (idleTx.has(row.directory)) continue;
@@ -12606,8 +12866,9 @@ async function runRosters(
         }
         const cleanedRows = read.rows.map((row) => {
           if (row.holder === null) return row;
-          const stripped = stripTrailingOfficeRole(row.holder.full);
-          if (stripped.role === null) return row;
+          const withoutEmail = stripLeadingEmailPrefix(row.holder.full);
+          const stripped = stripTrailingOfficeRole(withoutEmail);
+          if (withoutEmail === row.holder.full && stripped.role === null) return row;
           const nextHolder = holderName(stripped.name);
           if (nextHolder === null) return row;
           return {
@@ -12727,6 +12988,14 @@ async function runRosters(
             rows,
             mergePaPrecinctOfficerRows(previous, freshHolders, [...read.failed, ...read.refused]),
           );
+        } else if (key === BOARDBOOK_KEY || key === KEYSTONE_AGENDA_KEY) {
+          appendAll(rows, mergeBoardBookRows(previous, freshHolders));
+        } else if (key === PA_LIQUID_FUELS_AUDITS.key) {
+          appendAll(rows, mergePaLiquidFuelsRows(previous, freshHolders));
+        } else if (key === OK_SCHOOL_AUDITS.key) {
+          appendAll(rows, mergeOkSchoolAuditRows(previous, freshHolders));
+        } else if (key === OK_SAI_TOWN_BUDGETS.key) {
+          appendAll(rows, mergeOkSaiTownBudgetRows(previous, freshHolders));
         } else if (isMta(key)) {
           const read = new Set(freshHolders.map((row) => row.source_url));
           const kept = previous.filter((row) => !read.has(row.source_url));
@@ -12809,13 +13078,16 @@ async function runRosters(
           const prevHolderKeys = new Set(
             previous.filter((r) => r.name !== null).map((r) => firstSeenKeyOf(r)),
           );
-          const freshHolderKeys = new Set(
-            freshHolders.filter((r) => r.name !== null).map((r) => firstSeenKeyOf(r)),
+          const mergedHolderKeys = new Set(
+            rows
+              .slice(start)
+              .filter((r) => r.name !== null)
+              .map((r) => firstSeenKeyOf(r)),
           );
           if (
             prevHolderKeys.size > 0 &&
-            (prevHolderKeys.size !== freshHolderKeys.size ||
-              [...prevHolderKeys].some((k) => !freshHolderKeys.has(k)))
+            (prevHolderKeys.size !== mergedHolderKeys.size ||
+              [...prevHolderKeys].some((k) => !mergedHolderKeys.has(k)))
           ) {
             editionChangedOn[key] = ctx.today;
           }
@@ -12848,69 +13120,220 @@ async function runRosters(
       for (const read of reads) {
         await ingestDirectoryRead(read);
       }
+      const pendingPhase2Keys = new Set<string>(deferredPhase2Keys);
+      if (runTxWater) pendingPhase2Keys.add(TX_TCEQ_WATER_REPORTS.key);
+      const writeDirectoryCheckpoint = async (): Promise<void> => {
+        if (dryRun) return;
+        const checkpointRows: DirectoryHolder[] = [];
+        appendAll(checkpointRows, rows);
+        const checkpointOutcomes: Record<string, string> = { ...outcomes };
+        const checkpointAttemptedAt: Record<string, string> = { ...attemptedAt };
+        const checkpointRetriedOn: Record<string, string> = { ...retriedOn };
+        const checkpointReaderChecks: NonNullable<StoredDirectories['reader_checks']> = {
+          ...readerChecks,
+        };
+        const checkpointRetainedChecks: Record<string, string> = { ...retainedChecks };
+        if (stored) {
+          for (const pendingKey of pendingPhase2Keys) {
+            const priorStatus = stored.payload.outcomes[pendingKey];
+            if (priorStatus === undefined) continue;
+            checkpointOutcomes[pendingKey] = priorStatus;
+            const priorCheck = stored.payload.reader_checks?.[pendingKey];
+            if (priorCheck) checkpointReaderChecks[pendingKey] = priorCheck;
+            checkpointAttemptedAt[pendingKey] =
+              stored.payload.attempted_at?.[pendingKey] ?? stored.read_at;
+            const priorRetained = stored.payload.retained_checks?.[pendingKey];
+            if (priorRetained) checkpointRetainedChecks[pendingKey] = priorRetained;
+            if (stored.payload.retried_on?.[pendingKey] === ctx.today) {
+              checkpointRetriedOn[pendingKey] = ctx.today;
+            }
+            appendAll(checkpointRows, prior.get(pendingKey) ?? []);
+          }
+        }
+        await writeRosterState(
+          ctx,
+          {
+            state,
+            source: 'directories',
+            read_on: ctx.today,
+            read_at: ctx.now.toISOString(),
+            payload: {
+              rows: checkpointRows,
+              outcomes: checkpointOutcomes,
+              ...(Object.keys(checkpointAttemptedAt).length
+                ? { attempted_at: checkpointAttemptedAt }
+                : {}),
+              ...(Object.keys(checkpointRetriedOn).length
+                ? { retried_on: checkpointRetriedOn }
+                : {}),
+              ...(Object.keys(checkpointReaderChecks).length
+                ? { reader_checks: checkpointReaderChecks }
+                : {}),
+              ...(Object.keys(checkpointRetainedChecks).length
+                ? { retained_checks: checkpointRetainedChecks }
+                : {}),
+              ...(Object.keys(editionChangedOn).length
+                ? { edition_changed_on: editionChangedOn }
+                : {}),
+              ...(Object.keys(txWaterCheckedOn).length
+                ? { tx_water_checked_on: txWaterCheckedOn }
+                : {}),
+              ...(Object.keys(checkedReportUrls).length
+                ? { checked_report_urls: checkedReportUrls }
+                : {}),
+              ...(Object.keys(personKeyChanges).length
+                ? { person_key_changes: personKeyChanges }
+                : {}),
+            },
+          },
+          StoredDirectoriesSchema,
+        );
+      };
+      const recordCheckedReportUrls = (key: string, newlyRead: ReadonlySet<string>): void => {
+        if (newlyRead.size === 0) return;
+        const merged = new Set<string>(checkedReportUrls[key] ?? []);
+        for (const url of newlyRead) merged.add(url);
+        checkedReportUrls[key] = [...merged].sort().slice(0, 5_000);
+      };
+      const boardBookUnits = units.map((u) => ({
+        source_key: u.source_key,
+        state: u.state,
+        name: u.name,
+      }));
+      if (runPhase2BoardBook) {
+        await writeDirectoryCheckpoint();
+        let boardBookRead: DirectoryRead | null;
+        try {
+          boardBookRead = await readBoardBookStateRosters(ctx, state, boardBookUnits, {
+            maxBoards: DEFAULT_BOARDBOOK_MAX_BOARDS,
+          });
+        } catch (error) {
+          ctx.log.warn('local.directory_failed', {
+            state,
+            directory: BOARDBOOK_KEY,
+            errorClass: errorClassOf(error),
+          });
+          boardBookRead = { kind: 'failed', directory: BOARDBOOK_KEY };
+        }
+        if (boardBookRead !== null) {
+          await ingestDirectoryRead(boardBookRead);
+        }
+        pendingPhase2Keys.delete(BOARDBOOK_KEY);
+      }
+      if (runPhase2Keystone) {
+        await writeDirectoryCheckpoint();
+        let keystoneRead: DirectoryRead | null;
+        try {
+          keystoneRead = await readKeystonePaSchoolBoards(ctx, boardBookUnits, {
+            maxBoards: DEFAULT_BOARDBOOK_MAX_BOARDS,
+          });
+        } catch (error) {
+          ctx.log.warn('local.directory_failed', {
+            state,
+            directory: KEYSTONE_AGENDA_KEY,
+            errorClass: errorClassOf(error),
+          });
+          keystoneRead = { kind: 'failed', directory: KEYSTONE_AGENDA_KEY };
+        }
+        if (keystoneRead !== null) {
+          await ingestDirectoryRead(keystoneRead);
+        }
+        pendingPhase2Keys.delete(KEYSTONE_AGENDA_KEY);
+      }
+      if (runPhase2PaLiquidFuels) {
+        await writeDirectoryCheckpoint();
+        const priorUrls = new Set<string>([
+          ...(checkedReportUrls[PA_LIQUID_FUELS_AUDITS.key] ?? []),
+          ...(prior.get(PA_LIQUID_FUELS_AUDITS.key) ?? []).map((r) => r.source_url),
+        ]);
+        const newlyReadUrls = new Set<string>();
+        let paLiquidFuelsRead: DirectoryRead;
+        try {
+          paLiquidFuelsRead = await readPaLiquidFuelsAudits(ctx, {
+            maxReports: DEFAULT_PA_LIQUID_FUELS_MAX_REPORTS,
+            skipReportUrls: priorUrls,
+            onReportRead: (url) => {
+              newlyReadUrls.add(url);
+            },
+          });
+        } catch (error) {
+          ctx.log.warn('local.directory_failed', {
+            state,
+            directory: PA_LIQUID_FUELS_AUDITS.key,
+            errorClass: errorClassOf(error),
+          });
+          paLiquidFuelsRead = { kind: 'failed', directory: PA_LIQUID_FUELS_AUDITS.key };
+        }
+        await ingestDirectoryRead(paLiquidFuelsRead);
+        if (paLiquidFuelsRead.kind === 'ok' && outcomes[PA_LIQUID_FUELS_AUDITS.key] !== 'format') {
+          recordCheckedReportUrls(PA_LIQUID_FUELS_AUDITS.key, newlyReadUrls);
+        }
+        pendingPhase2Keys.delete(PA_LIQUID_FUELS_AUDITS.key);
+      }
+      if (runPhase2OkSaiTowns) {
+        await writeDirectoryCheckpoint();
+        const priorUrls = new Set<string>([
+          ...(checkedReportUrls[OK_SAI_TOWN_BUDGETS.key] ?? []),
+          ...(prior.get(OK_SAI_TOWN_BUDGETS.key) ?? []).map((r) => r.source_url),
+        ]);
+        const newlyReadUrls = new Set<string>();
+        let okSaiTownsRead: DirectoryRead;
+        try {
+          okSaiTownsRead = await readOkSaiTownBudgets(ctx, {
+            maxReports: DEFAULT_OK_SAI_TOWN_BUDGETS_MAX_REPORTS,
+            skipReportUrls: priorUrls,
+            onReportRead: (url) => {
+              newlyReadUrls.add(url);
+            },
+          });
+        } catch (error) {
+          ctx.log.warn('local.directory_failed', {
+            state,
+            directory: OK_SAI_TOWN_BUDGETS.key,
+            errorClass: errorClassOf(error),
+          });
+          okSaiTownsRead = { kind: 'failed', directory: OK_SAI_TOWN_BUDGETS.key };
+        }
+        await ingestDirectoryRead(okSaiTownsRead);
+        if (okSaiTownsRead.kind === 'ok' && outcomes[OK_SAI_TOWN_BUDGETS.key] !== 'format') {
+          recordCheckedReportUrls(OK_SAI_TOWN_BUDGETS.key, newlyReadUrls);
+        }
+        pendingPhase2Keys.delete(OK_SAI_TOWN_BUDGETS.key);
+      }
+      if (runPhase2OkSchoolAudits) {
+        await writeDirectoryCheckpoint();
+        const priorUrls = new Set<string>([
+          ...(checkedReportUrls[OK_SCHOOL_AUDITS.key] ?? []),
+          ...(prior.get(OK_SCHOOL_AUDITS.key) ?? []).map((r) => r.source_url),
+        ]);
+        const newlyReadUrls = new Set<string>();
+        let okSchoolAuditsRead: DirectoryRead;
+        try {
+          okSchoolAuditsRead = await readOkSchoolAudits(ctx, {
+            maxReports: DEFAULT_OK_SCHOOL_AUDITS_MAX_REPORTS,
+            skipReportUrls: priorUrls,
+            onReportRead: (url) => {
+              newlyReadUrls.add(url);
+            },
+          });
+        } catch (error) {
+          ctx.log.warn('local.directory_failed', {
+            state,
+            directory: OK_SCHOOL_AUDITS.key,
+            errorClass: errorClassOf(error),
+          });
+          okSchoolAuditsRead = { kind: 'failed', directory: OK_SCHOOL_AUDITS.key };
+        }
+        await ingestDirectoryRead(okSchoolAuditsRead);
+        if (okSchoolAuditsRead.kind === 'ok' && outcomes[OK_SCHOOL_AUDITS.key] !== 'format') {
+          recordCheckedReportUrls(OK_SCHOOL_AUDITS.key, newlyReadUrls);
+        }
+        pendingPhase2Keys.delete(OK_SCHOOL_AUDITS.key);
+      }
       if (runTxWater) {
         // Persist all non-TCEQ Texas directories (and any prior water district rows) before
         // starting the per-district water report batch, so an interruption never loses them.
-        if (!dryRun) {
-          const checkpointRows: DirectoryHolder[] = [];
-          appendAll(checkpointRows, rows);
-          const checkpointOutcomes: Record<string, string> = { ...outcomes };
-          const checkpointAttemptedAt: Record<string, string> = { ...attemptedAt };
-          const checkpointRetriedOn: Record<string, string> = { ...retriedOn };
-          const checkpointReaderChecks: NonNullable<StoredDirectories['reader_checks']> = {
-            ...readerChecks,
-          };
-          const checkpointRetainedChecks: Record<string, string> = { ...retainedChecks };
-          const priorTxWaterStatus = stored?.payload.outcomes[TX_TCEQ_WATER_REPORTS.key];
-          if (stored && priorTxWaterStatus !== undefined) {
-            checkpointOutcomes[TX_TCEQ_WATER_REPORTS.key] = priorTxWaterStatus;
-            const priorCheck = stored.payload.reader_checks?.[TX_TCEQ_WATER_REPORTS.key];
-            if (priorCheck) checkpointReaderChecks[TX_TCEQ_WATER_REPORTS.key] = priorCheck;
-            checkpointAttemptedAt[TX_TCEQ_WATER_REPORTS.key] =
-              stored.payload.attempted_at?.[TX_TCEQ_WATER_REPORTS.key] ?? stored.read_at;
-            const priorRetained = stored.payload.retained_checks?.[TX_TCEQ_WATER_REPORTS.key];
-            if (priorRetained) checkpointRetainedChecks[TX_TCEQ_WATER_REPORTS.key] = priorRetained;
-            if (stored.payload.retried_on?.[TX_TCEQ_WATER_REPORTS.key] === ctx.today) {
-              checkpointRetriedOn[TX_TCEQ_WATER_REPORTS.key] = ctx.today;
-            }
-            appendAll(checkpointRows, prior.get(TX_TCEQ_WATER_REPORTS.key) ?? []);
-          }
-          await writeRosterState(
-            ctx,
-            {
-              state,
-              source: 'directories',
-              read_on: ctx.today,
-              read_at: ctx.now.toISOString(),
-              payload: {
-                rows: checkpointRows,
-                outcomes: checkpointOutcomes,
-                ...(Object.keys(checkpointAttemptedAt).length
-                  ? { attempted_at: checkpointAttemptedAt }
-                  : {}),
-                ...(Object.keys(checkpointRetriedOn).length
-                  ? { retried_on: checkpointRetriedOn }
-                  : {}),
-                ...(Object.keys(checkpointReaderChecks).length
-                  ? { reader_checks: checkpointReaderChecks }
-                  : {}),
-                ...(Object.keys(checkpointRetainedChecks).length
-                  ? { retained_checks: checkpointRetainedChecks }
-                  : {}),
-                ...(Object.keys(editionChangedOn).length
-                  ? { edition_changed_on: editionChangedOn }
-                  : {}),
-                ...(Object.keys(txWaterCheckedOn).length
-                  ? { tx_water_checked_on: txWaterCheckedOn }
-                  : {}),
-                ...(Object.keys(personKeyChanges).length
-                  ? { person_key_changes: personKeyChanges }
-                  : {}),
-              },
-            },
-            StoredDirectoriesSchema,
-          );
-        }
+        await writeDirectoryCheckpoint();
         const priorTxWaterRows = prior.get(TX_TCEQ_WATER_REPORTS.key) ?? [];
         const checkedByDistrict = txTceqDistrictLastChecked(priorTxWaterRows, txWaterCheckedOn);
         const succeededDistricts = new Set<string>();
@@ -12935,6 +13358,7 @@ async function runRosters(
           txWaterRead = { kind: 'failed', directory: TX_TCEQ_WATER_REPORTS.key };
         }
         await ingestDirectoryRead(txWaterRead, succeededDistricts);
+        pendingPhase2Keys.delete(TX_TCEQ_WATER_REPORTS.key);
       }
       counts['directory_rows_unkept'] = dropped;
       counts['directory_retries'] = retry.size;
@@ -12958,6 +13382,9 @@ async function runRosters(
         ...(Object.keys(retainedChecks).length ? { retained_checks: retainedChecks } : {}),
         ...(Object.keys(editionChangedOn).length ? { edition_changed_on: editionChangedOn } : {}),
         ...(Object.keys(txWaterCheckedOn).length ? { tx_water_checked_on: txWaterCheckedOn } : {}),
+        ...(Object.keys(checkedReportUrls).length
+          ? { checked_report_urls: checkedReportUrls }
+          : {}),
         ...(Object.keys(personKeyChanges).length ? { person_key_changes: personKeyChanges } : {}),
       };
     },
@@ -15394,6 +15821,7 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
     michigan = [],
     league = [],
     txWaterTargets = [],
+    seatCountByUnit = new Map<string, number>(),
   ) {
     const browser = browsers.get(ctx) ?? null;
     const sourceHosts = await directoryHostsMap();
@@ -15512,7 +15940,9 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
     }
     const registered = await readRegistryRosters(ctx, { states: [state], skip });
     appendAll(reads, registered.reads);
-    const shared = await readSharedSystemDirectories(ctx, state, units, skip);
+    const shared = await readSharedSystemDirectories(ctx, state, units, skip, {
+      seatCountByUnit,
+    });
     appendAll(reads, shared);
     if (state === 'TX' && txWaterTargets.length > 0 && !skip.has(TX_TCEQ_WATER_REPORTS.key)) {
       try {

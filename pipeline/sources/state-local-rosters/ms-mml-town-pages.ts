@@ -7,6 +7,7 @@
 // (`ContactsTable`), drops municipal clerks, police chiefs, and all non-elected staff, and holds any
 // town page whose printed `Next Election` date is in the past.
 import { looksPersonal, nameKey } from '@citizenrun/shared';
+import type { BJurisdiction } from '@citizenrun/shared';
 import { load } from 'cheerio';
 import type { CheerioAPI } from 'cheerio';
 import { z } from 'zod';
@@ -27,6 +28,10 @@ export const SOURCE_IDS = ['ms-mml-town-pages'] as const;
 
 export const MS_MML_INDEX_URL = 'https://www.mmlonline.com/members/municipalities/';
 export const MS_MML_MEMBERS_URL = 'https://www.mmlonline.com/members/';
+export const MS_MML_SEED_TOWN_URL = 'https://www.mmlonline.com/members/municipalities/Amory';
+
+/** Minimum distinct municipalities expected to yield a mayor on a full directory crawl. */
+export const MS_MML_MIN_MAYOR_ALARM = 280;
 
 /** Maximum council/aldermen seats accepted on one page (matches bodies.ts stand-in ceiling). */
 export const MS_MML_MAX_BOARD_SEATS = 45;
@@ -107,13 +112,15 @@ function byteOrder(a: string, b: string): number {
 
 /**
  * Converts a Mississippi municipality name into its MML URL path segment:
- * strips leading `City of`/`Town of`/`Village of`, removes dots and apostrophes,
- * and replaces whitespace with hyphens.
+ * strips leading `City of`/`Town of`/`Village of` and trailing Census LSAD suffixes
+ * (` city`, ` town`, ` village`), removes dots and apostrophes, and replaces whitespace with
+ * hyphens.
  */
 export function mmlMunicipalitySlug(rawName: string): string {
   return words(rawName)
     .replace(/^(?:City|Town|Village)\s+of\s+/iu, '')
     .replace(/,\s*(?:MS|Mississippi)$/iu, '')
+    .replace(/\s+(?:city|town|village)$/u, '')
     .replace(/[.''’`]/gu, '')
     .replace(/\s+/gu, '-')
     .replace(/-+/gu, '-')
@@ -123,6 +130,75 @@ export function mmlMunicipalitySlug(rawName: string): string {
 /** Builds the canonical MML town page URL for a Mississippi municipality name. */
 export function mmlMunicipalityUrl(rawName: string): string {
   return `${MS_MML_INDEX_URL}${encodeURIComponent(mmlMunicipalitySlug(rawName))}`;
+}
+
+/**
+ * Extracts sorted unique MML municipality profile URLs from a town page's `<select>` switcher
+ * when the main `/members/municipalities/` index page fails.
+ */
+export function extractMmlSelectMunicipalityUrls(html: string): readonly string[] {
+  const $ = load(html);
+  const urls = new Set<string>();
+  for (const selectEl of $('select').toArray()) {
+    const $select = $(selectEl);
+    const options = $select.find('option').toArray();
+    const attrHint = `${$select.attr('id') ?? ''} ${$select.attr('name') ?? ''} ${$select.attr('aria-label') ?? ''}`;
+    const firstText = options[0] ? words($(options[0]).text()) : '';
+    const isTownSelect =
+      options.length >= 20 ||
+      /(?:municipalit|city|cities|town|member)/iu.test(`${attrHint} ${firstText}`);
+    if (!isTownSelect) continue;
+    for (const opt of options) {
+      const val = ($(opt).attr('value') ?? '').trim();
+      const label = words($(opt).text());
+      const candidate = label !== '' ? label : val;
+      if (
+        candidate === '' ||
+        /^(?:select|choose|all\s+municipalit|--)/iu.test(candidate) ||
+        /^(?:select|choose|--|0|-1)$/iu.test(val)
+      ) {
+        continue;
+      }
+      if (/^https?:\/\/|^\/members\/municipalities\//iu.test(val)) {
+        try {
+          const resolved = new URL(val, MS_MML_INDEX_URL);
+          if (resolved.hostname.toLowerCase() === 'www.mmlonline.com') {
+            const match = /^\/members\/municipalities\/([^/?#]+)\/?$/iu.exec(resolved.pathname);
+            const slug = match?.[1];
+            if (
+              slug !== undefined &&
+              slug !== '' &&
+              !/^(?:index|default)(?:\.aspx|\.html)?$/iu.test(slug)
+            ) {
+              urls.add(`https://www.mmlonline.com/members/municipalities/${slug}`);
+              continue;
+            }
+          }
+        } catch {
+          // fall through to slug builder
+        }
+      }
+      const slug = mmlMunicipalitySlug(candidate);
+      if (slug !== '') {
+        urls.add(`${MS_MML_INDEX_URL}${encodeURIComponent(slug)}`);
+      }
+    }
+  }
+  return [...urls].sort(byteOrder);
+}
+
+/** Builds sorted unique MML town page URLs from Mississippi city jurisdictions. */
+export function buildMmlUrlsFromUnits(
+  units: readonly Pick<BJurisdiction, 'state' | 'kind' | 'name'>[],
+): readonly string[] {
+  const urls = new Set<string>();
+  for (const unit of units) {
+    if (unit.state !== 'MS' || unit.kind !== 'city') continue;
+    const slug = mmlMunicipalitySlug(unit.name);
+    if (slug === '') continue;
+    urls.add(`${MS_MML_INDEX_URL}${encodeURIComponent(slug)}`);
+  }
+  return [...urls].sort(byteOrder);
 }
 
 /** Extracts sorted unique MML municipality profile URLs from an index HTML page. */
@@ -666,14 +742,28 @@ async function streamHtml(ctx: RunContext, url: string): Promise<StreamHtmlOutco
       return 'done';
     },
   );
-  if (res.kind !== 'streamed') return failureOf(url, res);
-  if (res.aborted || res.status !== 200) return { kind: 'fetch_error', url };
+  if (res.kind !== 'streamed') {
+    if (res.kind === 'error' && res.status === 429) {
+      return { kind: 'refused', url, status: 429 };
+    }
+    return failureOf(url, res);
+  }
+  if (res.aborted || res.status !== 200) {
+    if (res.status === 403 || res.status === 429) {
+      return { kind: 'refused', url, status: res.status };
+    }
+    return { kind: 'fetch_error', url };
+  }
   return { kind: 'ok', url: res.finalUrl, html: Buffer.concat(chunks).toString('utf8') };
 }
 
 export type MsMmlOptions = {
   /** Optional explicit town page URLs (skips index discovery when supplied). */
   readonly urls?: readonly string[];
+  /** Optional MS jurisdiction rows used to synthesize MML URLs when the index and switcher fail. */
+  readonly units?: readonly Pick<BJurisdiction, 'state' | 'kind' | 'name'>[] | undefined;
+  /** Optional seed town page URL probed for the municipality `<select>` list when index fails. */
+  readonly seedTownUrl?: string;
   /** Optional cap on town pages fetched for incremental or test runs. */
   readonly maxPages?: number;
 };
@@ -682,6 +772,10 @@ export type MsMmlOptions = {
  * Streams the Mississippi Municipal League town directory index and per-municipality pages
  * strictly in memory (`transientStream: true`), returning Mayor and governing-board rows while
  * holding pages with past `Next Election` dates and discarding all contact details and staff.
+ *
+ * When the directory index returns HTTP 500 or omits town links (but never on 403/429 refusals),
+ * falls back cleanly to a seed town page's municipality `<select>` list and/or our own MS city
+ * jurisdictions via `mmlMunicipalityUrl`.
  */
 export async function readMsMmlTownPages(
   ctx: RunContext,
@@ -689,15 +783,20 @@ export async function readMsMmlTownPages(
 ): Promise<DirectoryRead> {
   const directory = MS_MML_TOWN_PAGES.key;
   let documents = 0;
-  let urls: readonly string[];
+  let urls: readonly string[] = [];
+  const prefetchedPages = new Map<string, string>();
 
   if (options.urls !== undefined) {
     urls = options.urls;
   } else {
     const indexRes = await streamHtml(ctx, MS_MML_INDEX_URL);
-    if (indexRes.kind !== 'ok') return readFailure(directory, indexRes);
-    documents += 1;
-    urls = extractMmlMunicipalityUrls(indexRes.html);
+    if (indexRes.kind === 'refused') return readFailure(directory, indexRes);
+    if (indexRes.kind === 'deferred') return { kind: 'deferred', directory };
+    if (indexRes.kind === 'ok') {
+      documents += 1;
+      urls = extractMmlMunicipalityUrls(indexRes.html);
+    }
+
     if (urls.length === 0) {
       const membersRes = await streamHtml(ctx, MS_MML_MEMBERS_URL);
       if (membersRes.kind === 'refused') return readFailure(directory, membersRes);
@@ -706,6 +805,23 @@ export async function readMsMmlTownPages(
         documents += 1;
         urls = extractMmlMunicipalityUrls(membersRes.html);
       }
+    }
+
+    if (urls.length === 0) {
+      const seedUrl = options.seedTownUrl ?? MS_MML_SEED_TOWN_URL;
+      const seedRes = await streamHtml(ctx, seedUrl);
+      if (seedRes.kind === 'refused') return readFailure(directory, seedRes);
+      if (seedRes.kind === 'deferred') return { kind: 'deferred', directory };
+      if (seedRes.kind === 'ok') {
+        documents += 1;
+        prefetchedPages.set(seedUrl, seedRes.html);
+        prefetchedPages.set(seedRes.url, seedRes.html);
+        urls = extractMmlSelectMunicipalityUrls(seedRes.html);
+      }
+    }
+
+    if (urls.length === 0 && options.units !== undefined) {
+      urls = buildMmlUrlsFromUnits(options.units);
     }
   }
 
@@ -718,22 +834,27 @@ export async function readMsMmlTownPages(
   const unreadLines: string[] = [];
   const refused: string[] = [];
   const failed: string[] = [];
+  const mayorTowns = new Set<string>();
   let underPopulated = 0;
 
   for (const url of targetUrls) {
-    const pageRes = await streamHtml(ctx, url);
-    if (pageRes.kind === 'refused') {
-      refused.push(url);
-      break;
+    let html = prefetchedPages.get(url);
+    if (html === undefined) {
+      const pageRes = await streamHtml(ctx, url);
+      if (pageRes.kind === 'refused') {
+        refused.push(url);
+        break;
+      }
+      if (pageRes.kind === 'deferred') break;
+      if (pageRes.kind === 'fetch_error') {
+        failed.push(url);
+        continue;
+      }
+      documents += 1;
+      html = pageRes.html;
     }
-    if (pageRes.kind === 'deferred') break;
-    if (pageRes.kind === 'fetch_error') {
-      failed.push(url);
-      continue;
-    }
-    documents += 1;
 
-    const parsed = parseMsMmlTownPageHtml(pageRes.html, {
+    const parsed = parseMsMmlTownPageHtml(html, {
       sourceUrl: url,
       readOn: ctx.today,
     });
@@ -743,6 +864,9 @@ export async function readMsMmlTownPages(
     }
     if (!parsed.heldStale && parsed.rows.length < 4) {
       underPopulated += 1;
+    }
+    if (parsed.rows.some((r) => r.officeTitle === 'Mayor')) {
+      mayorTowns.add(parsed.municipality.toLowerCase());
     }
     rawRows.push(...parsed.rows);
     unreadLines.push(...parsed.unread);
@@ -756,6 +880,12 @@ export async function readMsMmlTownPages(
       total: targetUrls.length,
       failed: failed.length,
       underPopulated,
+    });
+  }
+  if (targetUrls.length >= MS_MML_MIN_MAYOR_ALARM && mayorTowns.size < MS_MML_MIN_MAYOR_ALARM) {
+    ctx.log.warn('ms_mml.low_mayor_count', {
+      total: targetUrls.length,
+      mayors: mayorTowns.size,
     });
   }
 

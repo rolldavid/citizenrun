@@ -144,12 +144,12 @@ describe('GetAppQrPopover', () => {
     expect(within(surface).queryByRole('progressbar')).toBeNull();
   });
 
-  it('the caption and the badge links', async () => {
+  it('the name and the badge links', async () => {
     draw(opened());
     const surface = screen.getByTestId(TEST_ID);
     await within(surface).findByRole('img');
-    // The line under the code is the popover's name as well.
-    expect(within(surface).getByText(t('nudges:qr.text'))).toBeDefined();
+    // What to do with the code is the popover's name, and stands nowhere on it.
+    expect(within(surface).queryByText(t('nudges:qr.text'))).toBeNull();
     expect(screen.getByRole('dialog', { name: t('nudges:qr.text') })).toBe(surface);
     // No store's artwork is committed, so no badge is drawn and nothing stands in for one.
     expect(within(surface).queryByRole('link')).toBeNull();

@@ -9,7 +9,7 @@ import { hapticsFake } from '@/test/platform/haptics';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { Text } from '@/ui/components/text';
-import { color, size } from '@/ui/tokens';
+import { color, size, wordsFrom } from '@/ui/tokens';
 
 import { AppShell, ShellLayout, useShell } from './app-shell';
 import type { AppShellProps, ShellContextValue } from './app-shell';
@@ -266,6 +266,18 @@ describe('AppShell', () => {
     for (const other of [ACCOUNT, UNKNOWN_VIEWER]) {
       drawShell({ viewer: other });
       expect(screen.queryByTestId('shell.visitor-bar')).toBeNull();
+    }
+  });
+
+  it('has the name beside the mark in a visitor bar while both ways in have room, else the mark', () => {
+    for (const [width, drawings] of [
+      [wordsFrom.visitorName, 2],
+      [wordsFrom.visitorName - 1, 1],
+    ] as const) {
+      setViewport(width, 600);
+      drawShell({ ...STATES.signedOut, viewer: VISITOR });
+      const home = screen.getByTestId('shell.visitor-home');
+      expect(home.querySelectorAll('svg'), String(width)).toHaveLength(drawings);
     }
   });
 

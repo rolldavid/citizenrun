@@ -2352,6 +2352,7 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
   }
   const roster = rosterHolders({
     state: input.state,
+    today: input.today,
     holderRows: input.holderRows,
     officeRefs: input.officeRefs,
     statewideHolders,

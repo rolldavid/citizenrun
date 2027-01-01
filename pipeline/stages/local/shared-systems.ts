@@ -4,6 +4,7 @@
 import type { RunContext } from '../../lib/runner.ts';
 import {
   BOARDBOOK_KEY,
+  DEFAULT_BOARDBOOK_MAX_BOARDS,
   KEYSTONE_AGENDA_KEY,
   readBoardBookStateRosters,
   readKeystonePaSchoolBoards,
@@ -153,6 +154,11 @@ function aggregateReads(directory: string, reads: readonly DirectoryRead[]): Dir
   };
 }
 
+export type SharedSystemDirectoryOptions = {
+  /** Optional known non-mayor governing-body seat count per unit key (`census:<PID6>`). */
+  readonly seatCountByUnit?: ReadonlyMap<string, number>;
+};
+
 /**
  * Reads shared-platform directories (CivicPlus, OnBoardGOV, PrimeGov/eScribe) for `state`
  * scoped strictly to units present in `units` and respecting `skip`.
@@ -162,6 +168,7 @@ export async function readSharedSystemDirectories(
   state: string,
   units: readonly UnitRecord[],
   skip: ReadonlySet<string>,
+  options: SharedSystemDirectoryOptions = {},
 ): Promise<DirectoryRead[]> {
   if (units.length === 0) return [];
   const out: DirectoryRead[] = [];
@@ -171,22 +178,22 @@ export async function readSharedSystemDirectories(
   if (!skip.has(CIVICPLUS_DIRECTORY_KEY)) {
     const entries = await loadCivicPlusDirectories().catch(() => []);
     const matched = entries.filter(
-      (entry) =>
-        entry.state === state &&
-        entry.governingBodyMembers > 0 &&
-        bySourceKey.has(`census:${entry.censusPid6}`),
+      (entry) => entry.state === state && bySourceKey.has(`census:${entry.censusPid6}`),
     );
     const reads: DirectoryRead[] = [];
     for (const entry of matched) {
-      const unit = bySourceKey.get(`census:${entry.censusPid6}`);
+      const unitKey = `census:${entry.censusPid6}`;
+      const unit = bySourceKey.get(unitKey);
       if (unit === undefined) continue;
       if (civicPlusUnitMismatchReason({ host: entry.host, unit: unit.name }) !== null) {
         continue;
       }
+      const seatCount = options.seatCountByUnit?.get(unitKey) ?? null;
       try {
         const read = await readCivicPlusDirectory(ctx, {
           host: entry.host,
           unit: toDirectoryUnit(unit),
+          ...(seatCount !== null && seatCount > 0 ? { seatCount } : {}),
         });
         if (read.kind === 'deferred') break;
         reads.push(read);
@@ -283,6 +290,7 @@ export async function readSharedSystemDirectories(
         state: u.state,
         name: u.name,
       })),
+      { maxBoards: DEFAULT_BOARDBOOK_MAX_BOARDS },
     ).catch(() => null);
     if (boardBookRead !== null) out.push(boardBookRead);
   }
@@ -295,6 +303,7 @@ export async function readSharedSystemDirectories(
         state: u.state,
         name: u.name,
       })),
+      { maxBoards: DEFAULT_BOARDBOOK_MAX_BOARDS },
     ).catch(() => null);
     if (keystoneRead !== null) out.push(keystoneRead);
   }

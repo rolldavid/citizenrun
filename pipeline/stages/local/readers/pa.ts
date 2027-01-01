@@ -17,6 +17,7 @@ import {
   readPaClarionTownships,
 } from '../../../sources/state-local-rosters/pa-clarion-townships.ts';
 import {
+  DEFAULT_PA_LIQUID_FUELS_MAX_REPORTS,
   PA_LIQUID_FUELS_AUDITS,
   readPaLiquidFuelsAudits,
 } from '../../../sources/audit-rosters/pa-liquid-fuels-audits.ts';
@@ -294,7 +295,10 @@ export const READERS: readonly DirectoryReader[] = [
   [PA_ERIE_SCHOOL_DIRECTORS.key, (ctx) => readPaErieSchoolDirectors(ctx)],
   [PA_ERIE_ARCGIS_OFFICIALS.key, (ctx) => readPaErieArcgisOfficials(ctx)],
   [PA_CLARION_TOWNSHIPS.key, (ctx) => readPaClarionTownships(ctx)],
-  [PA_LIQUID_FUELS_AUDITS.key, (ctx) => readPaLiquidFuelsAudits(ctx)],
+  [
+    PA_LIQUID_FUELS_AUDITS.key,
+    (ctx) => readPaLiquidFuelsAudits(ctx, { maxReports: DEFAULT_PA_LIQUID_FUELS_MAX_REPORTS }),
+  ],
   [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'PA')],
   ...countyLocalDirectoryReaders('PA'),
 ];

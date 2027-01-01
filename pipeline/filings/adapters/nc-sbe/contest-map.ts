@@ -181,7 +181,12 @@ function numberedLabels(words: string): string[] {
 /** Municipal inventory titles compatible with a matched contest body. */
 function municipalBoardTitles(body: string): readonly string[] {
   if (body.includes('council')) return ['council'];
-  if (body.includes('board of commissioners') || body.includes('board of town commissioners')) {
+  if (
+    body.includes('board of commissioners') ||
+    body.includes('board of town commissioners') ||
+    body.includes('board of city commissioners') ||
+    body.includes('board of village commissioners')
+  ) {
     return ['board of commissioners', 'commissioner'];
   }
   if (body.includes('commissioner')) return ['commissioner', 'board of commissioners'];
@@ -304,7 +309,7 @@ function countyNamed(parse: ParseContext, county: string): ContestJurisdiction[]
 }
 
 const MUNICIPAL_BODY =
-  'board of (?:town )?commissioners|town board of commissioners|board of aldermen|board of trustees|city council|town council|village council|council members?|councilmembers?|council(?:man|men|woman|women)|council|commissioners?|alder(?:man|men|woman|women)|trustees?|mayor';
+  'board of (?:(?:city|town|village) )?(?:commissioners|alder(?:men|persons?)|council(?:men|members|persons?)?|trustees)|(?:city|town|village) board of (?:commissioners|alder(?:men|persons?)|trustees)|city council|town council|village council|council members?|councilmembers?|council(?:man|men|woman|women|person|persons)|council|commissioners?|alder(?:man|men|woman|women|person|persons)|trustees?|mayor';
 
 /** North Carolina's ten Council of State offices from data/templates/nc.yaml. */
 const NC_STATEWIDE: Readonly<
@@ -448,7 +453,7 @@ export const NC_CONTEST_RULES: readonly ContestRule[] = [
   {
     id: 'county-row-office',
     test: rx(
-      String.raw`(?:(?<county>.+?) county )?(?<office>sheriff|clerk of (?:the )?superior court|register of deeds)${NOTE}`,
+      String.raw`(?:(?<county>.+?) county )?(?<office>sheriff|clerk of (?:the )?superior court|clerk superior court|register of deeds|coroner|surveyor)${NOTE}`,
     ),
     resolve: (m, row, parse) => {
       const county =
@@ -458,7 +463,7 @@ export const NC_CONTEST_RULES: readonly ContestRule[] = [
           .trim();
       if (county === '') return null;
       const office = named(m, 'office').replace(
-        /^clerk of the superior court$/u,
+        /^clerk (?:of )?(?:the )?superior court$/u,
         'clerk of superior court',
       );
       const title = `${county} county ${office}`;
@@ -476,10 +481,19 @@ export const NC_CONTEST_RULES: readonly ContestRule[] = [
   {
     id: 'county-commission',
     test: rx(
-      String.raw`(?<county>.+?) county (?<body>board of commissioners|bd of commissioners)${TAIL}${NOTE}`,
+      String.raw`(?:(?<county>.+?) county (?<body>(?:board|bd) of (?:county )?commissioners|county commissioners?|commissioners?|commission)|(?<county2>.+?) (?<body>(?:board|bd) of county commissioners)|(?<body>(?:board|bd) of (?:county )?commissioners|county commissioners?))${TAIL}${NOTE}`,
     ),
     resolve: (m, row, parse) => {
-      const units = countyNamed(parse, named(m, 'county'));
+      const county =
+        named(m, 'county') ||
+        named(m, 'county2') ||
+        normaliseOfficeText(row.jurisdiction_text ?? '')
+          .replace(/ county$/u, '')
+          .trim();
+      if (county === '') {
+        return null;
+      }
+      const units = countyNamed(parse, county);
       if (units.length !== 1) {
         return null;
       }
@@ -494,10 +508,16 @@ export const NC_CONTEST_RULES: readonly ContestRule[] = [
   {
     id: 'school-board',
     test: rx(
-      String.raw`(?<unit>.+?) (?:schools )?(?<body>(?:board|bd) of (?:education|ed))${TAIL}${NOTE}`,
+      String.raw`(?:(?<unit>.+?) (?:schools )?(?<body>(?:board|bd) of (?:education|ed)|school board(?! of (?:education|ed)))|(?<body>(?:board|bd) of (?:education|ed)|school board(?! of (?:education|ed))))${TAIL}${NOTE}`,
     ),
     resolve: (m, row, parse) => {
-      const unit = named(m, 'unit');
+      const rawUnit = named(m, 'unit');
+      const fallbackCounty = normaliseOfficeText(row.jurisdiction_text ?? '')
+        .replace(/ county$/u, '')
+        .trim();
+      const unit =
+        rawUnit !== '' ? rawUnit : fallbackCounty !== '' ? `${fallbackCounty} county` : '';
+      if (unit === '') return null;
       const isBoard = (office: ContestOffice): boolean => office.officeTypeId === 'school-board';
       let units = jurisdictionsNamed(parse, 'school_district', [
         unit,

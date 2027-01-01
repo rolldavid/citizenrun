@@ -33,6 +33,8 @@ export type Viewer = {
   onboardingStep: 'photo' | 'handle' | 'issues' | 'location' | 'done';
   createdAt: Date; // users.created_at
   authenticatedAt: Date;
+  /** The device a request of private chats says it comes from; their routes set it. */
+  namedDevice?: string;
 };
 
 /** A valid session with the columns the extension reads. */
