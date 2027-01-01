@@ -73,12 +73,19 @@ describe('pa-county-directories', () => {
 
     const lines = [
       'Addison Township',
-      'S - Jordan Sample 2029-2027 R',
-      '123 Main St',
-      'Addison, PA 15411',
-      '(814) 555-0100',
+      'Supervisors',
+      'S - Jordan Sample 123 Main St, Addison, PA 15411 2029-2027 R',
       'A - 2027',
-      'A - Taylor Example 2031-2029 D',
+      'YEAR TO BE',
+      'DEPUTY CONSTABLES',
+      'Ignored Deputy 2029 R',
+      'Council',
+      'A - 2027',
+      'Auditors',
+      'A - 2027',
+      'A - Taylor Example, PO Box 42, Berlin, PA 15530 2031-2029 D',
+      'Morgan Fiction 456 Laurel Rd, Somerset, PA 15501 2029-2027 R',
+      'Judge of Election',
       'JE - Riley Fiction 2029 R',
       'MI - Avery Mock 2029 D',
     ];
@@ -104,28 +111,29 @@ describe('pa-county-directories', () => {
       ['Board of Supervisors', 'Jordan Sample', false, '2029-12-31', [2027], 'Republican'],
       ['Auditor', null, true, '2027-12-31', [], null],
       ['Auditor', 'Taylor Example', false, '2031-12-31', [2029], 'Democratic'],
+      ['Auditor', 'Morgan Fiction', false, '2029-12-31', [2027], 'Republican'],
       ['Judge of Election', 'Riley Fiction', false, '2029-12-31', [], 'Republican'],
       ['Inspector of Election', 'Avery Mock', false, '2029-12-31', [], 'Democratic'],
     ]);
-    expect(JSON.stringify(rows)).not.toMatch(/123 Main|555-0100|15411/i);
+    expect(JSON.stringify(rows)).not.toMatch(
+      /123 Main|PO Box|456 Laurel|555-0100|15411|15530|15501|YEAR TO BE|DEPUTY/i,
+    );
   });
 
-  it('parses Huntingdon County and stops immediately at Authority headings while stripping contacts', () => {
+  it('parses Huntingdon County combined municipality-office headings and stops immediately at Authority headings while stripping contacts', () => {
     const lines = [
-      'Alexandria Borough',
-      'Mayor: Robin Sample',
-      '123 Main St',
-      'Alexandria, PA 16611',
-      'Council',
+      'Alexandria Borough Council',
       'Drew Example, President',
       '100 Oak Ave, Alexandria, PA 16611',
       '814-555-0123',
       'Quinn Fiction',
+      'Mayor: Robin Sample',
+      '123 Main St',
+      'Alexandria, PA 16611',
       'Alexandria Water Authority',
       'Sam Authority',
       'Pat Boardmember',
-      'Barree Township',
-      'Supervisors',
+      'Barree Township Supervisors',
       'Jamie Supervisor',
     ];
     const rows = parsePaHuntingdonDirectoryLines(
@@ -138,27 +146,62 @@ describe('pa-county-directories', () => {
       ),
     );
     expect(rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
-      ['Alexandria', 'Mayor', 'Robin Sample'],
       ['Alexandria', 'Council', 'Drew Example'],
       ['Alexandria', 'Council', 'Quinn Fiction'],
+      ['Alexandria', 'Mayor', 'Robin Sample'],
       ['Barree', 'Board of Supervisors', 'Jamie Supervisor'],
     ]);
     expect(JSON.stringify(rows)).not.toMatch(/123 Main|100 Oak|555-0123|Authority/i);
   });
 
-  it('parses Lycoming County, excludes Williamsport and County Treasurer collectors, and emits vacant seats', () => {
+  it('parses Lycoming County name-first order (name -> term -> office including Council (2nd Ward)), excludes Williamsport and County Treasurer, and emits vacant seats', () => {
     const lines = [
+      'Lycoming County Voter Services',
+      'April 22, 2026',
       'Williamsport City',
-      'Council\tIgnored Citymember\t2029',
-      'Armstrong Township',
-      'Supervisors\tRobin Fixture\t2029',
-      'Supervisors\tTaylor Example\t2031',
-      'Tax Collector\tLycoming County Treasurer\t2029',
-      'Auditor\tVacant\t2027',
-      'Auditor\tVacant\t2029',
+      'Ignored Citymember',
+      '2029',
+      'Council',
       'Montoursville Borough',
-      'Tax Collector\tRiley Sample\t2029',
-      '123 Main St, Montoursville, PA 17754',
+      'Alex Sample',
+      '123 Main St',
+      'Montoursville, PA 17754',
+      '(570) 555-0101',
+      '2029',
+      'Mayor',
+      'Morgan Example',
+      '456 Oak Ave',
+      'Montoursville, PA 17754',
+      '2029',
+      'Council (2nd Ward)',
+      'Jordan Fixture',
+      '789 Elm Rd',
+      '2031',
+      'Council (1st Ward)',
+      'Casey Staff',
+      '2029',
+      'Secretary',
+      'Riley Sample',
+      '321 Pine St, Montoursville, PA 17754',
+      '2029',
+      'Tax Collector',
+      'Armstrong Township',
+      'Robin Fixture',
+      '2029',
+      'Supervisor',
+      'Taylor Example',
+      '2031',
+      'Supervisor',
+      'Vacant',
+      '2027',
+      'Auditor',
+      'Vacant',
+      '2029',
+      'Auditor',
+      'Lycoming County Treasurer',
+      '2029',
+      'Tax Collector',
+      'Avery Mock 2029 Auditor',
     ];
     const rows = parsePaLycomingDirectoryLines(
       lines,
@@ -173,19 +216,24 @@ describe('pa-county-directories', () => {
       rows.map((r) => [
         r.unit.name,
         r.officeTitle,
+        r.seat,
         r.holder?.full ?? null,
         r.vacant ?? false,
         r.termEnd,
         r.asOf,
       ]),
     ).toEqual([
-      ['Armstrong', 'Board of Supervisors', 'Robin Fixture', false, '2029', '2026-04-22'],
-      ['Armstrong', 'Board of Supervisors', 'Taylor Example', false, '2031', '2026-04-22'],
-      ['Armstrong', 'Auditor', null, true, '2027', '2026-04-22'],
-      ['Armstrong', 'Auditor', null, true, '2029', '2026-04-22'],
-      ['Montoursville', 'Tax Collector', 'Riley Sample', false, '2029', '2026-04-22'],
+      ['Montoursville', 'Mayor', null, 'Alex Sample', false, '2029', '2026-04-22'],
+      ['Montoursville', 'Council', 'Ward 2', 'Morgan Example', false, '2029', '2026-04-22'],
+      ['Montoursville', 'Council', 'Ward 1', 'Jordan Fixture', false, '2031', '2026-04-22'],
+      ['Montoursville', 'Tax Collector', null, 'Riley Sample', false, '2029', '2026-04-22'],
+      ['Armstrong', 'Board of Supervisors', null, 'Robin Fixture', false, '2029', '2026-04-22'],
+      ['Armstrong', 'Board of Supervisors', null, 'Taylor Example', false, '2031', '2026-04-22'],
+      ['Armstrong', 'Auditor', null, null, true, '2027', '2026-04-22'],
+      ['Armstrong', 'Auditor', null, null, true, '2029', '2026-04-22'],
+      ['Armstrong', 'Auditor', null, 'Avery Mock', false, '2029', '2026-04-22'],
     ]);
-    expect(JSON.stringify(rows)).not.toMatch(/Williamsport|Treasurer|123 Main|17754/i);
+    expect(JSON.stringify(rows)).not.toMatch(/Williamsport|Treasurer|Casey Staff|123 Main|17754/i);
   });
 
   it('parses Indiana County three-column Tax Collectors PDF and skips County Treasurer rows', () => {

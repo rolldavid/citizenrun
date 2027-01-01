@@ -6,6 +6,7 @@
 // columns (home addresses, phones, emails, ZIP codes) are dropped before name parsing, and every
 // emitted row is verified through `cleanRows` / `finalizeDirectoryRead`.
 import { load } from 'cheerio';
+import { nameKey } from '@citizenrun/shared';
 import type { CountyLocalDirectoryEntry } from '../../lib/data-files.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { isTermCurrentForElection } from '../../stages/local/roster-retention.ts';
@@ -19,6 +20,11 @@ import {
   streamTransient,
   type PdfLine,
 } from './batch23-shared.ts';
+import {
+  parsePaCentreAuditorsLines,
+  parsePaDottedAuditorsLines,
+  pdfPagesToTextLines,
+} from './pa-county-directories.ts';
 import {
   directoryRow,
   holderName,
@@ -936,6 +942,42 @@ export function parsePaErieDirectoryPages(
   return rows;
 }
 
+function mergeSupplementalTownshipAuditors(
+  primary: readonly DirectoryRow[],
+  supplemental: readonly DirectoryRow[],
+): readonly DirectoryRow[] {
+  if (supplemental.length === 0) return primary;
+  const seenHolders = new Set<string>();
+  const seenVacants = new Set<string>();
+  for (const row of primary) {
+    if (row.officeTitle?.toLowerCase() !== 'auditor') continue;
+    const unitKey = `${row.unit.name.toLowerCase()}|${row.unit.kind ?? ''}`;
+    if (row.vacant === true) {
+      seenVacants.add(`${unitKey}|${row.termEnd ?? ''}`);
+    } else if (row.holder !== null) {
+      const person = nameKey(row.holder.first, row.holder.last) ?? row.holder.full.toLowerCase();
+      seenHolders.add(`${unitKey}|${person}`);
+    }
+  }
+  const out = [...primary];
+  for (const row of supplemental) {
+    const unitKey = `${row.unit.name.toLowerCase()}|${row.unit.kind ?? ''}`;
+    if (row.vacant === true) {
+      const key = `${unitKey}|${row.termEnd ?? ''}`;
+      if (seenVacants.has(key)) continue;
+      out.push(row);
+      continue;
+    }
+    if (row.holder === null) continue;
+    const person = nameKey(row.holder.first, row.holder.last) ?? row.holder.full.toLowerCase();
+    const key = `${unitKey}|${person}`;
+    if (seenHolders.has(key)) continue;
+    seenHolders.add(key);
+    out.push(row);
+  }
+  return out;
+}
+
 // --- 5. Pennsylvania: Beaver County 2026 Government Directory PDF ---
 
 export function parsePaBeaverDirectoryPages(
@@ -1053,7 +1095,7 @@ export function parsePaBeaverDirectoryPages(
           currentOffice = { officeTitle: 'Controller', bodyName: null };
         } else if (/^Tax\s+Collector$/iu.test(heading)) {
           currentOffice = { officeTitle: 'Tax Collector', bodyName: null };
-        } else if (/^Auditors?$/iu.test(heading)) {
+        } else if (/^(?:Elected\s+|Board\s+of\s+|Township\s+)?Auditors?$/iu.test(heading)) {
           currentOffice = { officeTitle: 'Auditor', bodyName: null };
         } else if (/^Constables?$/iu.test(heading)) {
           currentOffice = { officeTitle: 'Constable', bodyName: null };
@@ -1131,7 +1173,46 @@ export function parsePaBeaverDirectoryPages(
     }
   }
 
-  return rows;
+  const auditorLines: string[] = [];
+  for (const page of pages) {
+    for (const row of page) {
+      // Keep municipality headings (x >= 60 on heading-only lines) and col1/col4-5 while dropping
+      // address & telephone columns (140 <= x < 290) before running the township auditor reader.
+      const fullLine = words(row.map((it) => it.str).join(' '));
+      if (fullLine === '') continue;
+      if (parseMunicipalityHeading(fullLine) !== null) {
+        auditorLines.push(fullLine);
+        continue;
+      }
+      const left = words(
+        row
+          .filter((it) => it.x < 140)
+          .map((it) => it.str)
+          .join(' '),
+      );
+      const right = words(
+        row
+          .filter((it) => it.x >= 290)
+          .map((it) => it.str)
+          .join(' '),
+      );
+      const year = /\b(20\d{2})\b/u.exec(right)?.[1] ?? '';
+      const safe = words(`${left} ${year}`);
+      if (safe !== '') auditorLines.push(safe);
+    }
+  }
+  const supplemental = parsePaDottedAuditorsLines(
+    auditorLines,
+    {
+      directory: entry.directory,
+      county: entry.county,
+      sourceUrl,
+      readOn,
+      asOf: entry.edition_date,
+    },
+    { emitVacancies: true },
+  );
+  return mergeSupplementalTownshipAuditors(rows, supplemental);
 }
 
 // --- 6. Pennsylvania: Centre County 2026 Municipal Directory PDF ---
@@ -1212,7 +1293,14 @@ export function parsePaCentreDirectoryPages(
     }
   }
 
-  return rows;
+  const supplemental = parsePaCentreAuditorsLines(pdfPagesToTextLines(pages), {
+    directory: entry.directory,
+    county: entry.county,
+    sourceUrl,
+    readOn,
+    asOf: entry.edition_date,
+  });
+  return mergeSupplementalTownshipAuditors(rows, supplemental);
 }
 
 // --- 7. Pennsylvania: Pike County 2026 Officials Directory PDF ---
@@ -1398,7 +1486,7 @@ export function parsePaLebanonDirectoryPages(
         currentOffice = { officeTitle: 'Tax Collector', bodyName: null };
         continue;
       }
-      if (/^Auditors?:?$/iu.test(fullLine)) {
+      if (/^(?:Elected\s+|Board\s+of\s+|Township\s+)?Auditors?:?$/iu.test(fullLine)) {
         currentOffice = { officeTitle: 'Auditor', bodyName: null };
         continue;
       }
@@ -1452,7 +1540,18 @@ export function parsePaLebanonDirectoryPages(
     }
   }
 
-  return rows;
+  const supplemental = parsePaDottedAuditorsLines(
+    pdfPagesToTextLines(pages),
+    {
+      directory: entry.directory,
+      county: entry.county,
+      sourceUrl,
+      readOn,
+      asOf: entry.edition_date,
+    },
+    { emitVacancies: false },
+  );
+  return mergeSupplementalTownshipAuditors(rows, supplemental);
 }
 
 // --- 9. Pennsylvania: Juniata County Directory PDF ---

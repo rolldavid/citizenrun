@@ -961,7 +961,14 @@ export async function runState(
     (geoid) => tiger.unsd.has(geoid) || tiger.elsd.has(geoid) || tiger.scsd.has(geoid),
   );
   const joined = joinUnits(
-    units.map((unit) => ({ ...unit.row, kind: unit.kind })),
+    units.map((unit) => ({
+      ...unit.row,
+      kind: unit.kind,
+      excludeFromJoinRate:
+        !listedByPid6.has(unit.row.pid6) &&
+        unit.row.fips_place === null &&
+        (unit.kind === 'city' || unit.kind === 'township'),
+    })),
     tiger,
     schoolIds.ids,
   );
