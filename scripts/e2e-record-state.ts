@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { createDb, createPool } from '@citizenrun/db';
 // Read by itself, since the entry point of the test harness needs a test runner round it.
 import { insertMoneySurfaceFixture } from '../packages/db/src/testing/money-surface-fixture.ts';
+import { nextSequence } from '../packages/db/src/testing/sequence.ts';
 import { insertSampleVotes, SAMPLE_VOTER } from './e2e-sample-votes.ts';
 import { stackDatabaseName, stackEnv } from './e2e-stack.ts';
 
@@ -33,6 +34,7 @@ export type RecordStateCommand =
 
 /** Who has the made-up money: a name and an address that no real person has. */
 const SAMPLE_MONEY_SLUG = 'fixture-moneyholder';
+const SAMPLE_MONEY_AFTER = 1000;
 
 /** The command of the arguments, or null for anything else. */
 export function parseRecordStateArgs(argv: readonly string[]): RecordStateCommand | null {
@@ -195,6 +197,8 @@ async function makeSampleMoney(pool: ReturnType<typeof createPool>, expected: st
   const [row] = rows;
   if (row?.name === expected && !row.made && row.reporter !== null) {
     const reported = { reporterId: row.reporter, note: 'Fixture record report' };
+    // The made-up votes of another run of this script have the first numbers, and so their ids.
+    while (nextSequence() < SAMPLE_MONEY_AFTER);
     await createDb(pool).transaction(async (tx) => {
       await insertMoneySurfaceFixture(tx, reported);
     });
