@@ -32,6 +32,7 @@ export const lockedFailed: LockedChats = { ...LOCKED, state: 'failed' };
 export const lockedCannotThis: LockedChats = { ...LOCKED, state: 'cannotThis' };
 export const lockedCannotHere: LockedChats = { ...LOCKED, state: 'cannotHere' };
 export const lockedOpening: LockedChats = { ...LOCKED, state: 'opening' };
+export const lockedAsked: LockedChats = { ...LOCKED, onNotNow: noop };
 export const lockedFirst: LockedChats = { ...LOCKED, isFirst: true, startOver: null };
 export const lockedStartsOver: LockedChats = {
   ...LOCKED,

@@ -106,6 +106,20 @@ describe('a phone', () => {
     expect(touched.secret?.take()).toBeNull();
   });
 
+  it('knows whether the passkey is on another device, where the system says it', async () => {
+    const where = async (attachment: unknown): Promise<unknown> => {
+      const said = { ...(JSON.parse(TOUCHED) as object), authenticatorAttachment: attachment };
+      const askPasskey = () => Promise.resolve({ answer: JSON.stringify(said), secret: HELD });
+      const touched = await phone({ askPasskey }).passkey.touchForChats(REQUEST);
+      return touched.kind === 'touched' ? touched.secret?.isFromElsewhere : touched.kind;
+    };
+    expect([await where('cross-platform'), await where('platform'), await where(null)]).toEqual([
+      true,
+      false,
+      false,
+    ]);
+  });
+
   it('asks for a secret only for the chats', async () => {
     const { ask, make, passkey } = phone();
     await passkey.touch(REQUEST);

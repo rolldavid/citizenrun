@@ -210,6 +210,15 @@ describe('LockedChatsPart', () => {
     expect(onOpen).toHaveBeenCalledTimes(1);
   });
 
+  it('asks one question where the passkey of another device has signed them in', async () => {
+    const [onOpen, onNotNow] = [vi.fn(), vi.fn()];
+    await draw(<LockedChatsPart vm={{ ...locks.lockedAsked, onOpen, onNotNow }} />);
+    expect(text()).toMatch(/^Open your chats.here\?OpenNot now$/);
+    press('unlock.open');
+    press('unlock.not-now');
+    expect([onOpen, onNotNow].map(({ mock }) => mock.calls.length)).toEqual([1, 1]);
+  });
+
   it('says when they start over in place of the press', async () => {
     await draw(<LockedChatsPart vm={locks.lockedStartsOver} />);
     expect(text()).toMatch(/Open my chatsYour chats start over at \d{1,2}:\d{2}.[AP]M\.$/);

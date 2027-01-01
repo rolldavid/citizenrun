@@ -25,7 +25,7 @@ import { sayBlocked } from '@/lib/block-words';
 import { CHATS_PASSKEY_OPEN } from '@/lib/chats-passkey-open';
 import { asksPasskeys } from '@/lib/chats-questions';
 import { takeForChats } from '@/lib/chats-secret';
-import { openWithSignIn } from '@/lib/chats-unlock';
+import { askWithSignIn, dropOffer, openWithSignIn } from '@/lib/chats-unlock';
 import { reportStaticCode } from '@/lib/client-errors';
 import { getI18n } from '@/lib/i18n';
 import { isMadeHere } from '@/lib/made-here';
@@ -482,6 +482,7 @@ function run(account: string, begins: 'kept' | 'fresh' | 'new' | 'looks'): void 
   /** They are here now, or are not any more. */
   const placeIs = ({ state }: ThisDevice): void => {
     const place = state === 'new' ? 'elsewhere' : 'here';
+    if (place === 'here' && passkey !== null) dropOffer(passkey);
     if (isOver || begins !== 'looks' || open.place === place) return;
     open = { ...open, place };
     noteOnlyLooked(account, place === 'elsewhere');
@@ -516,6 +517,7 @@ function run(account: string, begins: 'kept' | 'fresh' | 'new' | 'looks'): void 
   const stopSession = onSessionEnd(stop);
   end = () => {
     isOver = true;
+    if (passkey !== null) dropOffer(passkey);
     waiting.stop();
     stopFocus();
     stopOnline();
@@ -551,7 +553,9 @@ function run(account: string, begins: 'kept' | 'fresh' | 'new' | 'looks'): void 
     waiting.look();
     show();
     if (secret !== null && passkey !== null && isNew && device?.hasOthers === true) {
-      openWithSignIn(passkey, account, () => passkey.openWith(secret));
+      const openWith = (): ReturnType<typeof passkey.openWith> => passkey.openWith(secret);
+      if (secret.isFromElsewhere) askWithSignIn(passkey, secret, openWith);
+      else openWithSignIn(passkey, account, openWith);
     } else secret?.drop();
     sync();
   })();

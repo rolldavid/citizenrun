@@ -85,8 +85,12 @@ function now(): OpenChats {
   if (chats.status !== 'open') throw new Error(`expected open, got ${chats.status}`);
   return chats.open;
 }
-const secretOf = (): ChatsSecret =>
-  new ChatsSecret({ type: 'prf', credential: 'a-credential', output: new Uint8Array([7, 7]) });
+const secretOf = (isFromElsewhere = false): ChatsSecret =>
+  new ChatsSecret(
+    { type: 'prf', credential: 'a-credential', output: new Uint8Array([7, 7]) },
+    undefined,
+    isFromElsewhere,
+  );
 
 beforeEach(() => {
   privateCoreFake.reset();
@@ -226,6 +230,33 @@ describe('the touch that has signed somebody in', () => {
       expect(chats.comeBack).toHaveBeenCalledTimes(1);
     });
     expect(seen).toEqual([[7, 7]]);
+  });
+
+  it('waits for a yes where the passkey is on another device, and goes with the chats', async () => {
+    const { chats, now } = client({ device: AWAY });
+    const secrets = [secretOf(true), secretOf(true)] as const;
+    holdForChats(FIXTURE_USER_ID, secrets[0]);
+    openPrivateChats(FIXTURE_USER_ID);
+    await opened();
+    await vi.waitFor(() => {
+      expect(takeForChats(FIXTURE_USER_ID)).toBeNull();
+    });
+    expect(secrets[0].leftMs).toBeGreaterThan(0);
+    // Another tab has opened them meanwhile.
+    now.device = { ...now.device, state: 'active' };
+    engine.tell();
+    await vi.waitFor(() => {
+      expect(secrets[0].leftMs).toBe(0);
+    });
+
+    now.device = { ...now.device, ...AWAY };
+    holdForChats(FIXTURE_USER_ID, secrets[1]);
+    openPrivateChats(FIXTURE_USER_ID);
+    await opened();
+    expect(secrets[1].leftMs).toBeGreaterThan(0);
+    endSession();
+    expect(secrets[1].leftMs).toBe(0);
+    expect(chats.comeBack).not.toHaveBeenCalled();
   });
 
   it.each([

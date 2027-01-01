@@ -111,7 +111,7 @@ function useLocked({
   fresh: Fresh;
 }): { locked: LockedChats | null; onLed: () => void } {
   const { hasPasskey } = usePasskeyStanding(way);
-  const { state, onOpen, onArrived } = useOpening(way, person);
+  const { state, isAsked, onOpen, onNotNow, onArrived } = useOpening(way, person);
   const [led, setLed] = useState(0);
   // While the chats are on their way the server may know this place before its own list does.
   const without = withoutChats(device);
@@ -142,6 +142,13 @@ function useLocked({
           : {
               state,
               onOpen,
+              onNotNow: isAsked
+                ? () => {
+                    onNotNow();
+                    // The button that stands there then takes the focus.
+                    onLed();
+                  }
+                : null,
               // The code for another device comes with connecting two of them.
               scan: null,
               startOver: {
@@ -159,7 +166,21 @@ function useLocked({
               },
               led,
             },
-    [isFirst, isLocked, led, onOpen, onSync, starting, startsAt, state, sync, wantsSignIn],
+    [
+      isAsked,
+      isFirst,
+      isLocked,
+      led,
+      onLed,
+      onNotNow,
+      onOpen,
+      onSync,
+      starting,
+      startsAt,
+      state,
+      sync,
+      wantsSignIn,
+    ],
   );
   return { locked, onLed };
 }
