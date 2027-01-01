@@ -758,7 +758,8 @@ function recordsBundleRows(): FinalRows {
     record_body_members: [...US.record_body_members, ...NC.record_body_members],
     position_claims: [...US.position_claims, ...NC.position_claims],
   };
-  return { ...merged, ...applyVisibility(merged) };
+  const recalled = new Set(merged.record_bodies.map((body) => body.source_key));
+  return { ...merged, ...applyVisibility(merged, recalled) };
 }
 
 const KEPT_RECORDS_PEOPLE: ReadonlySet<string> = new Set([FM1, FM2, FM3]);

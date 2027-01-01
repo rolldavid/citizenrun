@@ -273,6 +273,10 @@ import {
   preferWyBudgetFormDirectoryHolders,
   preferWyBudgetFormHoldings,
 } from '../sources/state-local-rosters/wy-budget-forms.ts';
+import {
+  GA_ATLANTA_COUNCIL,
+  atlantaCouncilOfficeTitle,
+} from '../sources/state-local-rosters/ga-atlanta-council.ts';
 import { GA_GMA_CITIES } from '../sources/state-local-rosters/ga-gma-cities.ts';
 import { oklahomaSeats } from './local/oklahoma.ts';
 import {
@@ -656,7 +660,10 @@ import {
   fultonCommissionOfficeTitle,
 } from '../sources/state-local-rosters/ga-fulton-commission.ts';
 import { CT_TOWN_COMMITTEE_CERTIFICATES } from '../sources/state-local-rosters/ct-town-committee-certificates.ts';
-import { MA_WARD_COMMITTEE_SOURCES } from '../sources/state-local-rosters/ma-ward-committees.ts';
+import {
+  MA_WARD_COMMITTEE_SOURCES,
+  maWardCommitteePeriod,
+} from '../sources/state-local-rosters/ma-ward-committees.ts';
 import {
   NJ_SOMERSET_BOARD_DEMOCRATIC_COMMITTEE,
   NJ_SOMERSET_BOARD_SOURCES,
@@ -664,6 +671,7 @@ import {
 import {
   PA_STATE_COMMITTEE,
   PA_STATE_COMMITTEE_SOURCES,
+  paStateCommitteePeriod,
 } from '../sources/state-local-rosters/pa-state-committee.ts';
 import {
   isPublicPartyReader,
@@ -1068,12 +1076,56 @@ import {
   waBatch4Title,
   waBatch4Unit,
 } from '../sources/state-local-rosters/wa-party-batch4.ts';
-import { AZ_PARTY_BATCH14_SOURCES } from '../sources/state-local-rosters/az-party-batch14.ts';
-import { CA_PARTY_BATCH14_SOURCES } from '../sources/state-local-rosters/ca-party-batch14.ts';
-import { IL_PARTY_BATCH14_SOURCES } from '../sources/state-local-rosters/il-party-batch14.ts';
-import { MI_PARTY_BATCH14_SOURCES } from '../sources/state-local-rosters/mi-party-batch14.ts';
+import {
+  AZ_PARTY_BATCH14_SOURCES,
+  azPartyBatch14Period,
+} from '../sources/state-local-rosters/az-party-batch14.ts';
+import {
+  AZ_PRECINCT_COMMITTEEMEN_SOURCES,
+  azPrecinctCommitteemenPeriod,
+} from '../sources/state-local-rosters/az-precinct-committeemen.ts';
+import {
+  CA_DEM_DELEGATES,
+  caDemDelegatesPeriod,
+} from '../sources/state-local-rosters/ca-dem-delegates.ts';
+import {
+  CA_PARTY_BATCH14_SOURCES,
+  caPartyBatch14Period,
+} from '../sources/state-local-rosters/ca-party-batch14.ts';
+import {
+  FL_ENR_PARTY_ROSTERS,
+  flEnrPartyPeriod,
+} from '../sources/state-local-rosters/fl-enr-party-rosters.ts';
+import {
+  IL_PARTY_BATCH14_SOURCES,
+  ilPartyBatch14Period,
+} from '../sources/state-local-rosters/il-party-batch14.ts';
+import { IN_PRECINCT_COMMITTEEMEN } from '../sources/state-local-rosters/in-precinct-committeemen.ts';
+import {
+  LA_PARTY_COMMITTEE_CONFIGS,
+  laPartyCommitteePeriod,
+} from '../sources/state-local-rosters/la-party-committees.ts';
+import {
+  MI_PARTY_BATCH14_SOURCES,
+  miPartyBatch14Period,
+} from '../sources/state-local-rosters/mi-party-batch14.ts';
+import {
+  MT_PRECINCT_COMMITTEE_SOURCES,
+  mtPrecinctCommitteePeriod,
+} from '../sources/state-local-rosters/mt-precinct-committee.ts';
+import {
+  NH_SOS_REPUBLICAN_DELEGATES,
+  nhSosRepDelegatesPeriod,
+} from '../sources/state-local-rosters/nh-sos-republican-delegates.ts';
 import { OH_PARTY_BATCH14_SOURCES } from '../sources/state-local-rosters/oh-party-batch14.ts';
-import { PA_PARTY_BATCH14_SOURCES } from '../sources/state-local-rosters/pa-party-batch14.ts';
+import {
+  PA_PARTY_BATCH14_SOURCES,
+  paPartyBatch14Period,
+} from '../sources/state-local-rosters/pa-party-batch14.ts';
+import {
+  WY_SCANNED_PRIMARY_PARTY_SOURCES,
+  wyScannedPrimaryPeriod,
+} from '../sources/state-local-rosters/wy-scanned-primary-party.ts';
 import { WA_SOS_COUNTY_OFFICES } from '../sources/state-local-rosters/wa.ts';
 import {
   WI_CIRCUIT_CLERKS,
@@ -2544,6 +2596,7 @@ export type LocalRosterDeps = {
     michigan?: readonly MtaTarget[],
     league?: readonly LeagueTarget[],
     txWaterTargets?: readonly TxTceqWaterDistrictTarget[],
+    seatCountByUnit?: ReadonlyMap<string, number>,
   ) => Promise<readonly DirectoryRead[]>;
   readonly specialDistricts: (ctx: RunContext, state: string) => Promise<StateDistricts | null>;
   readonly bodies: (ctx: RunContext, state: string) => Promise<StateBodies>;
@@ -2956,6 +3009,7 @@ const exactTitles = new Map<
   [NYC_POLICYMAKERS.key, (unit, title) => nycPolicymakersOfficeTitle(unit, title)],
   [CA_LA_OFFICIALS.key, laCityOfficeTitle],
   [GA_FULTON_COMMISSION.key, fultonCommissionOfficeTitle],
+  [GA_ATLANTA_COUNCIL.key, atlantaCouncilOfficeTitle],
   ...ohioCommitteeSources.map((s) => [s.key, ohioCommitteeTitle] as const),
   ...ohioBatch5Sources.map((s) => [s.key, ohioBatch5Title] as const),
   ...ohioBatch4Sources.map((s) => [s.key, ohioBatch4Title] as const),
@@ -3298,6 +3352,69 @@ function exactDirectorySeat(
   return { slug: only.slug, seat: only.label };
 }
 
+/**
+ * True when any period-gated party-committee directory reader for `state` is active on `today`
+ * and has no recorded outcome in `stored` yet. Covers gated party-committee readers whose entries
+ * are excluded from the generic ungated new-reader sweep via `GATED_DIRECTORY_READERS`.
+ */
+export function gatedPartyDirectoryRefreshDue(
+  state: string,
+  today: string,
+  stored: RosterRead<StoredDirectories> | null,
+): boolean {
+  const missing = (key: string): boolean => stored?.payload.outcomes[key] === undefined;
+  switch (state) {
+    case 'AZ':
+      return (
+        (azPrecinctCommitteemenPeriod(today) &&
+          AZ_PRECINCT_COMMITTEEMEN_SOURCES.some((s) => missing(s.key))) ||
+        (azPartyBatch14Period(today) && AZ_PARTY_BATCH14_SOURCES.some((s) => missing(s.key)))
+      );
+    case 'CA':
+      return (
+        (caDemDelegatesPeriod(today) && missing(CA_DEM_DELEGATES.key)) ||
+        (caPartyBatch14Period(today) && CA_PARTY_BATCH14_SOURCES.some((s) => missing(s.key)))
+      );
+    case 'FL':
+      return flEnrPartyPeriod(today) && missing(FL_ENR_PARTY_ROSTERS.key);
+    case 'IL':
+      return ilPartyBatch14Period(today) && IL_PARTY_BATCH14_SOURCES.some((s) => missing(s.key));
+    case 'IN':
+      return today >= '2026-05-06' && today < '2030-06-01' && missing(IN_PRECINCT_COMMITTEEMEN.key);
+    case 'LA':
+      return LA_PARTY_COMMITTEE_CONFIGS.some(
+        (cfg) => laPartyCommitteePeriod(cfg, today) && missing(cfg.key),
+      );
+    case 'MA':
+      return maWardCommitteePeriod(today) && MA_WARD_COMMITTEE_SOURCES.some((s) => missing(s.key));
+    case 'MI':
+      return miPartyBatch14Period(today) && MI_PARTY_BATCH14_SOURCES.some((s) => missing(s.key));
+    case 'MT':
+      return (
+        mtPrecinctCommitteePeriod(today) &&
+        MT_PRECINCT_COMMITTEE_SOURCES.some((s) => missing(s.key))
+      );
+    case 'NH':
+      return nhSosRepDelegatesPeriod(today) && missing(NH_SOS_REPUBLICAN_DELEGATES.key);
+    case 'NJ':
+      return NJ_SOMERSET_BOARD_SOURCES.some((s) => missing(s.key));
+    case 'OH':
+      return OH_PARTY_BATCH14_SOURCES.some((s) => missing(s.key));
+    case 'PA':
+      return (
+        (paPartyBatch14Period(today) && PA_PARTY_BATCH14_SOURCES.some((s) => missing(s.key))) ||
+        (paStateCommitteePeriod(today) && PA_STATE_COMMITTEE_SOURCES.some((s) => missing(s.key)))
+      );
+    case 'WY':
+      return (
+        wyScannedPrimaryPeriod(today) &&
+        WY_SCANNED_PRIMARY_PARTY_SOURCES.some((s) => missing(s.key))
+      );
+    default:
+      return false;
+  }
+}
+
 /** Party committee office types whose unsized placeholders (`seats: 1` stub) hold multi-member rosters. */
 const PLACEHOLDER_PARTY_OFFICE_TYPES: ReadonlySet<string> = new Set([
   'party-precinct-committee',
@@ -3633,6 +3750,7 @@ const FALLBACK_ONLY_DIRECTORIES: ReadonlySet<string> = new Set([
   CO_MANAGEMENT_NOTICES.key,
   'va-election-winners',
   'sc-ec-winners',
+  'sc-ethics-local',
   AR_COUNTY_UNOPPOSED_NOTICES.key,
   WI_TYPE_A_SPRING_NOTICES.key,
   MINUTES_ATTENDANCE_SOURCE_ID,
@@ -6294,20 +6412,25 @@ export function placeDirectoryRows(input: {
         unit.source_key.endsWith(`:${row.roster_party}`))
         ? row.roster_party
         : null;
+    const freshCarriedParty =
+      carried &&
+      original !== undefined &&
+      Date.parse(input.today) - Date.parse(row.read_on) <= ROSTER_KEEP_DAYS * 86_400_000;
+    const partyStatusOk = status === 'ok' || status === 'ok_partly_refused' || freshCarriedParty;
     const officeRecord = input.records?.get(placement.slug);
     // The Louisiana register states a separate affiliation on the holder's row.
     const parishParty = louisiana?.get(row)?.party ?? carrollParty?.get(row)?.party;
-    if (status === 'ok' && parishParty && officeRecord?.partisan !== false)
+    if ((status === 'ok' || freshCarriedParty) && parishParty && officeRecord?.partisan !== false)
       rosterParty = parishParty;
     const countyParty = singleCounty?.get(row)?.party;
-    if (status === 'ok' && countyParty && officeRecord?.partisan !== false)
+    if ((status === 'ok' || freshCarriedParty) && countyParty && officeRecord?.partisan !== false)
       rosterParty = countyParty;
     if (
       unit?.kind !== 'party' &&
       row.directory !== MD_MANUAL.key &&
       row.directory !== PA_DCED_OFFICIALS.key &&
       isPublicPartyReader(row.directory) &&
-      (status === 'ok' || status === 'ok_partly_refused') &&
+      partyStatusOk &&
       row.roster_party !== undefined &&
       officeRecord?.partisan !== false
     ) {
@@ -6330,7 +6453,7 @@ export function placeDirectoryRows(input: {
           }
         } else {
           affiliationRows.set(identity, holdings.length);
-          if (status === 'ok' || status === 'ok_partly_refused')
+          if (partyStatusOk)
             rosterParty = verifiedOfficialParty(
               row,
               unit?.state,
@@ -7605,7 +7728,10 @@ export function collectPartyPrecinctOffices(input: {
       office.officeTypeId === 'party-precinct-committee' ||
       (office.officeTypeId === 'party-committee' &&
         isUnsizedBody(row) &&
-        !/\bchair(?:man|woman|person)?\b/iu.test(row.title))
+        !/\bchair(?:man|woman|person)?\b/iu.test(row.title) &&
+        /\b(?:precinct|ward|township|election\s+district|committeeperson|committeeman|committeewoman)\b/iu.test(
+          row.title,
+        ))
     ) {
       out.add(office.slug);
     }
@@ -8942,15 +9068,32 @@ export function mergeRosterHolders(rawInput: RosterMergeInput): RosterMergeOutpu
       pageSourcesByOffice.set(holding.officeKey, bySource);
     }
     const keyJoins = keyJoinsFor(holding.officeKey, key);
-    const same = currentOn(holding.officeKey).filter(
+    let same = currentOn(holding.officeKey).filter(
       (row) =>
         keyOf(holding.officeKey, row.person_key) === key ||
         keyJoins.some((joined) => row.person_key === joined.oldPersonKey),
     );
+    if (
+      same.length === 0 &&
+      (input.seats.get(holding.officeKey) ?? 1) === 1 &&
+      input.placeholderBodies?.has(holding.officeKey) !== true &&
+      input.partyChairOffices?.has(holding.officeKey) !== true &&
+      input.partyPrecinctOffices?.has(holding.officeKey) !== true
+    ) {
+      const spellingMatches = currentOn(holding.officeKey).filter((row) => {
+        const existingPerson = people.get(row.person_key);
+        return existingPerson !== undefined && samePersonSpelling(existingPerson, holding);
+      });
+      if (spellingMatches.length === 1) {
+        same = spellingMatches;
+        bump('roster_spellings_joined');
+      }
+    }
     if (same.length > 0) {
       for (const row of same) {
+        const rowNameKey = keyOf(holding.officeKey, row.person_key);
         const matchedJoin =
-          keyOf(holding.officeKey, row.person_key) === key
+          rowNameKey === key
             ? undefined
             : keyJoins.find((joined) => row.person_key === joined.oldPersonKey);
         if (matchedJoin !== undefined) {
@@ -8968,7 +9111,7 @@ export function mergeRosterHolders(rawInput: RosterMergeInput): RosterMergeOutpu
           );
           recordListMember(holding.officeKey, listKey, listAuthority, {
             sourceKey: row.source_key,
-            nameKey: key,
+            nameKey: rowNameKey ?? key,
             since: holding.since,
             termEnd: holding.termEnd,
             termEndedOn: holding.termEndedOn ?? null,
@@ -12447,6 +12590,8 @@ async function runRosters(
           [TN_COMPTROLLER, TN_SHERIFFS].some(
             (s) => stored?.payload.outcomes[s.key] === undefined,
           )) ||
+        (deps.directories === LOCAL_ROSTERS.directories &&
+          gatedPartyDirectoryRefreshDue(state, ctx.today, stored)) ||
         txWaterDailyDue(stored) ||
         azMaricopaJusticesDue(stored) ||
         wiMunicipalJudgesDue(stored) ||
@@ -12553,6 +12698,15 @@ async function runRosters(
         txWaterTargets.length > 0 &&
         !skip.has(TX_TCEQ_WATER_REPORTS.key);
       const readerUnits = enrichUnitsWithCountyKey(units, input.refs);
+      const seatCountByUnit = new Map<string, number>();
+      for (const ref of input.refs) {
+        if (!PLACEHOLDER_BODY_OFFICE_TYPES.has(ref.office_type_id)) continue;
+        if (titles.get(ref.slug)?.placeholder === true) continue;
+        seatCountByUnit.set(
+          ref.jurisdiction_key,
+          (seatCountByUnit.get(ref.jurisdiction_key) ?? 0) + ref.seats,
+        );
+      }
       const reads = await deps.directories(
         ctx,
         state,
@@ -12564,6 +12718,7 @@ async function runRosters(
           ? municipalMayorTargets({ units, refs: input.refs, records: titles }, state)
           : [],
         state === 'TX' && !runTxWater ? txWaterTargets : [],
+        seatCountByUnit,
       );
       // A host stop may leave some groups unread. Keep their old receipts,
       // including the original dates, without marking them attempted today.
@@ -14441,7 +14596,13 @@ async function runRosters(
         ...officeholders
           .filter((h) => h.until === null || h.until >= ctx.today)
           .map((h) => h.office_key),
-        ...holdings.map((h) => h.officeKey),
+        ...holdings
+          .filter(
+            (h) =>
+              h.kind !== 'directory' ||
+              (h.directory !== 'sc-ethics-local' && h.directory !== 'sc-ec-winners'),
+          )
+          .map((h) => h.officeKey),
       ]),
     });
     counts['sc_conservation_supplemental'] = found.length;
@@ -15658,6 +15819,7 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
     michigan = [],
     league = [],
     txWaterTargets = [],
+    seatCountByUnit = new Map<string, number>(),
   ) {
     const browser = browsers.get(ctx) ?? null;
     const sourceHosts = await directoryHostsMap();
@@ -15776,7 +15938,9 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
     }
     const registered = await readRegistryRosters(ctx, { states: [state], skip });
     appendAll(reads, registered.reads);
-    const shared = await readSharedSystemDirectories(ctx, state, units, skip);
+    const shared = await readSharedSystemDirectories(ctx, state, units, skip, {
+      seatCountByUnit,
+    });
     appendAll(reads, shared);
     if (state === 'TX' && txWaterTargets.length > 0 && !skip.has(TX_TCEQ_WATER_REPORTS.key)) {
       try {

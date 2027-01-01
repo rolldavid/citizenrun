@@ -155,6 +155,38 @@ describe('rosterHolders', () => {
     expect(out.counts['roster_local']).toBe(0);
   });
 
+  it('deduplicates hyphenated and spaced surname spellings of the same person before checking seat capacity', () => {
+    const out = rosterHolders(
+      input({
+        officeRefs: [localRef(COMMISSION, 1)],
+        holderRows: [
+          row(COMMISSION, 'Quinna Talvoro-Brisk', { url: 'https://example.test/zz/roster' }),
+          row(COMMISSION, 'Quinna Talvoro Brisk', { url: 'https://example.test/zz/about' }),
+        ],
+      }),
+    );
+    expect(out.counts['roster_ambiguous']).toBe(0);
+    expect(out.counts['roster_local']).toBe(1);
+    expect(out.people).toHaveLength(1);
+    expect(out.people[0]?.name).toBe('Quinna Talvoro-Brisk');
+  });
+
+  it('drops expired term_end rows when today is supplied so current holders are not dropped as ambiguous', () => {
+    const out = rosterHolders(
+      input({
+        today: '2026-12-31',
+        officeRefs: [localRef(COMMISSION, 1)],
+        holderRows: [
+          row(COMMISSION, 'Fixture Former Holder', { term_end: '2025-12-31' }),
+          row(COMMISSION, 'Fixture Current Holder', { term_end: '2028-12-31' }),
+        ],
+      }),
+    );
+    expect(out.counts['roster_ambiguous']).toBe(0);
+    expect(out.counts['roster_local']).toBe(1);
+    expect(out.people.map((p) => p.name)).toEqual(['Fixture Current Holder']);
+  });
+
   it('a statewide roster name equal to the Open States holder is counted confirmed', () => {
     const out = rosterHolders(
       input({ holderRows: [row('zz-treasurer', 'Fixture Pat Treasurer')] }),

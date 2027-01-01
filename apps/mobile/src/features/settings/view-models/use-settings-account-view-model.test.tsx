@@ -171,6 +171,57 @@ describe('useSettingsAccountViewModel', () => {
     });
   });
 
+  describe('of private chats on other devices', () => {
+    const DEVICES = '/v1/chat-devices';
+    const OPEN = fixtureMe({
+      flags: { ...fixtureMe().flags, protectedChats: { enabled: true, message: null } },
+    });
+    const listed = (...isThis: boolean[]) =>
+      json(200, {
+        ...{ account: 'a', identity: 'b', entries: [], proof: null, handleProof: null },
+        packagesLeft: 0,
+        devices: isThis.map((one, index) => ({
+          ...{ device: String(index), deviceClass: 'web', lastSeenOn: null, isThis: one },
+        })),
+      });
+    const open = (reply: StubReply, me = OPEN) => {
+      stub.use([{ method: 'GET', path: DEVICES, reply }]);
+      writeMeToCache(queryClient.get(), me);
+      return renderHookWithClient(() => useSettingsAccountViewModel());
+    };
+
+    it.each([
+      ['only this device has them', listed(true)],
+      ['no device ever had any', apiError(404, 'not_found')],
+    ])('says nothing where %s', async (_, reply) => {
+      const hook = open(reply);
+      await waitFor(() => {
+        expect(dataOf(hook.result.current).chatsElsewhere).toBeNull();
+      });
+    });
+
+    it('knows of another one', async () => {
+      const hook = open(listed(true, false));
+      await waitFor(() => {
+        expect(requestsTo('GET', DEVICES)).toHaveLength(1);
+      });
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(dataOf(hook.result.current).chatsElsewhere).toBe('removed');
+    });
+
+    it('counts them as there while the server does not answer', () => {
+      expect(dataOf(open({ kind: 'hang' }).result.current).chatsElsewhere).toBe('removed');
+    });
+
+    it('asks nothing where private chats are not open', () => {
+      const hook = open(listed(true, false), NO_EMAIL);
+      expect(dataOf(hook.result.current).chatsElsewhere).toBeNull();
+      expect(requestsTo('GET', DEVICES)).toHaveLength(0);
+    });
+  });
+
   it('starts with log out everywhere idle', () => {
     const hook = mount();
 

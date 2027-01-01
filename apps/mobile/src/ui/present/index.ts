@@ -14,8 +14,6 @@ export { presentPersonRow } from './present-person-row';
 export type { PersonRowInput } from './present-person-row';
 export { presentElectionOffice } from './present-election-office';
 export { presentLastResult } from './present-last-result';
-export { closingAhead } from './office-closing';
-export { officeRowClosing, officeRowLine, officeRowPlace } from './office-row-parts';
 export { presentOfficeRow } from './present-office-row';
 export { presentRowCard } from './present-row-card';
 export { presentMapPlaceOffice } from './present-map-place-office';

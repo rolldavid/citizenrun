@@ -23,6 +23,8 @@ import { post } from './en/post.ts';
 import { safety } from './en/safety.ts';
 import { messages } from './en/messages.ts';
 import { sealed } from './en/sealed.ts';
+import { places } from './en/places.ts';
+import { unlock } from './en/unlock.ts';
 import { nudges } from './en/nudges.ts';
 
 /** The catalogs the app holds from the start. */
@@ -52,5 +54,7 @@ export const CORE = {
   safety,
   messages,
   sealed,
+  unlock,
+  places,
   nudges,
 };

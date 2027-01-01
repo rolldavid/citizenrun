@@ -207,7 +207,10 @@ async function loadRepositoryInputs(): Promise<RecordsBuildInputs> {
   };
 }
 
-/** The repository's records files with the given bodies changed, and no audit or fairness file. */
+/**
+ * The repository's records files with the given bodies changed, and no audit or fairness file. The
+ * fixture votes link to `votes.example.test`, an official host here, and a few of them are enough.
+ */
 export async function fixtureInputs(
   overrides: Partial<RecordsBuildInputs> = {},
   bodies: Readonly<Record<string, Partial<RecordsBodyEntry>>> = {},
@@ -216,7 +219,12 @@ export async function fixtureInputs(
   const base = await repositoryInputs;
   return {
     ...base,
-    bodies: base.bodies.map((body) => ({ ...body, ...(bodies[body.key] ?? {}) })),
+    bodies: base.bodies.map((body) => ({
+      ...body,
+      official_hosts: [...body.official_hosts, 'votes.example.test'],
+      ...(bodies[body.key] ?? {}),
+    })),
+    publishedVotesMin: 1,
     ...overrides,
   };
 }

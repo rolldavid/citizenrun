@@ -2850,14 +2850,64 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
     return /\b(?:appointed|appointment)\b/iu.test(quote) && !/\belected\b/iu.test(quote);
   };
 
+  const voteTermHasBegun = (
+    officeSlug: string,
+    voteDate: string,
+    resultKey: string | null,
+    holderTermEnd: string | null,
+  ): boolean => {
+    if (voteDate > input.today) return false;
+    if (resultKey !== null) {
+      const contestTerm = input.contestTerms?.get(resultKey);
+      if (
+        contestTerm !== undefined &&
+        contestTerm.start !== null &&
+        contestTerm.start >= voteDate &&
+        contestTerm.start > input.today
+      ) {
+        return false;
+      }
+    }
+    const rule = input.termStarts?.get(officeSlug) ?? null;
+    if (rule !== null) {
+      const electionYear = Number(voteDate.slice(0, 4));
+      const evaluated = safeEvaluateTermStart(rule, electionYear, voteDate);
+      if (evaluated !== null) {
+        const start = evaluated.kind === 'exact' ? evaluated.date : evaluated.earliest;
+        if (start >= voteDate && start > input.today) {
+          return false;
+        }
+      }
+    }
+    if (
+      holderTermEnd !== null &&
+      holderTermEnd > input.today &&
+      voteDate < holderTermEnd &&
+      dayNumber(holderTermEnd) - dayNumber(voteDate) <= 120
+    ) {
+      return false;
+    }
+    return true;
+  };
+
   const voteBeganHolderTerm = (
+    officeSlug: string,
     voteDate: string,
     termStart: string | null,
     regularDates: readonly string[],
+    opts: { readonly resultKey?: string | null; readonly holderTermEnd?: string | null } = {},
   ): boolean => {
     if (voteDate > input.today) return false;
+    if (
+      !voteTermHasBegun(officeSlug, voteDate, opts.resultKey ?? null, opts.holderTermEnd ?? null)
+    ) {
+      return false;
+    }
     if (termStart === null) return true;
-    if (voteDate > termStart) return false;
+    // `holder.since` records continuous service start (often 1+ terms ago for a re-elected
+    // incumbent). Allow a certified re-election (`voteDate > termStart`) once its term has begun
+    // on `input.today`, while still rejecting pre-handover next-term votes above.
+    if (voteDate > termStart) return true;
     for (const regDate of regularDates) {
       if (regDate > voteDate && regDate <= termStart) {
         return false;
@@ -2892,7 +2942,8 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       .sort(comparePartyResultsDesc);
     if (partyResults.length === 0) return;
 
-    const regularDates = regularElectionDatesByOffice.get(office.slug) ?? [];
+    const regularDates =
+      office.seats === 1 ? (regularElectionDatesByOffice.get(office.slug) ?? []) : [];
     const certifiedGeneralWinYears = new Map<string, Set<string>>();
     for (const r of partyResults) {
       if (r.kind !== 'general' && r.kind !== 'general_runoff' && r.kind !== 'special') continue;
@@ -2934,8 +2985,15 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       const eligibleContests: MatchedContestLines[] = [];
 
       for (const result of partyResults) {
-        // Rule 2: Vote day must be the vote that began this term.
-        if (!voteBeganHolderTerm(result.election_date, holder.since, regularDates)) continue;
+        // Rule 2: Vote day must be the vote that began this term (or a seated re-election).
+        if (
+          !voteBeganHolderTerm(office.slug, result.election_date, holder.since, regularDates, {
+            resultKey: result.source_key,
+            holderTermEnd: holder.term_end,
+          })
+        ) {
+          continue;
+        }
         const resCheckedAt = result.checked_at ?? input.resultsCheckedAt;
         const isPrimary = result.kind === 'primary' || result.kind === 'primary_runoff';
         const year = result.election_date.slice(0, 4);
@@ -3513,9 +3571,8 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         input.baselinePeriod ??
         `${String(Number(input.today.slice(0, 4)) - 1).padStart(4, '0')}-12-31`;
       const baselineApplies = unresolved.termEndedOn > baselineCutoff;
-      const baselineNames = baselineApplies
-        ? input.baselineHolderNames?.get(office.slug)
-        : undefined;
+      if (!baselineApplies) return;
+      const baselineNames = input.baselineHolderNames?.get(office.slug);
 
       const markedKeys: string[] = [];
       for (const holder of sourced) {
@@ -5748,6 +5805,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       }
 
       const holderSinceByPersonOffice = new Map<string, string | null>();
+      const holderTermEndByPersonOffice = new Map<string, string | null>();
       const targetSuffixByPersonOffice = new Map<string, Suffix | null>();
       for (const t of targets) {
         targetSuffixByPersonOffice.set(`${t.personKey}|${t.officeKey}`, t.suffix ?? null);
@@ -5755,12 +5813,17 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       for (const office of offices) {
         for (const holder of current.get(office.slug) ?? []) {
           holderSinceByPersonOffice.set(`${holder.person_key}|${office.slug}`, holder.since);
+          holderTermEndByPersonOffice.set(`${holder.person_key}|${office.slug}`, holder.term_end);
         }
       }
       for (const derivedHolder of officeholders.values()) {
         holderSinceByPersonOffice.set(
           `${derivedHolder.person_key}|${derivedHolder.office_key}`,
           derivedHolder.since,
+        );
+        holderTermEndByPersonOffice.set(
+          `${derivedHolder.person_key}|${derivedHolder.office_key}`,
+          derivedHolder.term_end,
         );
       }
 
@@ -5783,12 +5846,22 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
           );
           if (!hasExactSuffixRow) continue;
         }
-        // Rule 2: Verify ballot_line vote day began this holder's current term.
+        // Rule 2: Verify ballot_line vote day began this holder's current term (or seated re-election).
         if (fill.provenance.tier === 'ballot_line' && fill.provenance.observed_on !== null) {
           const since =
             holderSinceByPersonOffice.get(`${fill.personKey}|${fill.officeKey}`) ?? null;
-          const regularDates = regularElectionDatesByOffice.get(fill.officeKey) ?? [];
-          if (!voteBeganHolderTerm(fill.provenance.observed_on, since, regularDates)) {
+          const termEnd =
+            holderTermEndByPersonOffice.get(`${fill.personKey}|${fill.officeKey}`) ?? null;
+          const officeForFill = officeBySlugMap.get(fill.officeKey);
+          const regularDates =
+            officeForFill?.seats === 1
+              ? (regularElectionDatesByOffice.get(fill.officeKey) ?? [])
+              : [];
+          if (
+            !voteBeganHolderTerm(fill.officeKey, fill.provenance.observed_on, since, regularDates, {
+              holderTermEnd: termEnd,
+            })
+          ) {
             continue;
           }
         }

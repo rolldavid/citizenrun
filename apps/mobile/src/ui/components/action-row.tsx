@@ -16,11 +16,12 @@ import type { AnimatedStyle } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTight } from '@/ui/shells/use-tight';
 import { useTheme } from '@/ui/theme';
-import { radius, rule, size, space, z } from '@/ui/tokens';
+import { radius, rule, size, space, wordsFrom, z } from '@/ui/tokens';
 
 import { Button } from './button';
 import { useLargerText } from './crowded-beside';
 import { IconButton } from './icon-button';
+import { Text } from './text';
 import { useDoneStamp, WidthLock } from './width-lock';
 
 export type RunSlot =
@@ -250,16 +251,25 @@ const STICKY: ViewStyle = {
   paddingTop: space.x3,
   zIndex: z.sticky,
 };
+// In a window that an enlarged page makes narrower than any phone the bar's own sides give way.
+const STICKY_SMALL: ViewStyle = { gap: space.x1, paddingHorizontal: space.x3 };
+const OVER: ViewStyle = { flex: 1, minWidth: 0, gap: space.x2 };
+const UNDER: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x1 };
 const STACKED: ViewStyle = { gap: space.x2 };
 const STACKED_ROW: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x2 };
 
-type FrameProps = { testID: string; children: ReactNode; sideRoom?: number };
+type FrameProps = { testID: string; children: ReactNode; sideRoom?: number; small?: boolean };
 
 /**
  * The bar of actions under an office's page and a person's: the tab bar's ground under a soft
  * hairline, clear of the bottom inset.
  */
-export function BarGround({ testID, children, sideRoom = 0 }: FrameProps): JSX.Element {
+export function BarGround({
+  testID,
+  children,
+  sideRoom = 0,
+  small = false,
+}: FrameProps): JSX.Element {
   const theme = useTheme();
   const layout = useBreakpoint();
   // The one layout that reads an inset: the bar fills the bottom one with its own ground.
@@ -275,6 +285,7 @@ export function BarGround({ testID, children, sideRoom = 0 }: FrameProps): JSX.E
           paddingBottom: space.x3 + insets.bottom,
           paddingHorizontal: layout.gutter + sideRoom,
         },
+        small ? STICKY_SMALL : null,
       ]}
     >
       {children}
@@ -309,6 +320,7 @@ function OfficeActions({
   partTestIDs,
   testID,
 }: ActionRowProps): JSX.Element {
+  const { width } = useBreakpoint();
   const signAlone = useSignAlone(run);
   const idOf = (part: Part): string => partTestIDs?.[part] ?? `${testID}-${part}`;
 
@@ -330,20 +342,45 @@ function OfficeActions({
     );
 
   switch (layout) {
-    case 'sticky':
-      return (
-        <BarGround testID={testID} sideRoom={sideRoom}>
-          {/* Run takes the free width; Follow keeps its own. */}
-          <View style={SLOT}>{runControl}</View>
-          {follow === null ? null : <View style={SLOT_NATURAL}>{follow}</View>}
+    case 'sticky': {
+      const small = width < wordsFrom.wholeLabels;
+      const says = run.state === 'unavailable' ? run.label : null;
+      // Beside the other two a sentence would stand as a pillar there, and "Running" would break.
+      const over = follow !== null && small && (says !== null || width < wordsFrom.officeRun);
+      const rest = (
+        <>
+          {follow === null ? null : <View style={over ? SLOT : SLOT_NATURAL}>{follow}</View>}
           {discuss === null ? null : (
             <View style={SLOT_NATURAL}>
               {discuss({ look: signAlone ? 'icon' : 'button', size: 'lg', fullWidth: false })}
             </View>
           )}
           {bookmark}
+        </>
+      );
+      return (
+        <BarGround testID={testID} sideRoom={sideRoom} small={small}>
+          {over ? (
+            <View style={OVER}>
+              {says === null ? (
+                runControl
+              ) : (
+                <Text role="bodyStrong" tone="secondary" align="center" testID={idOf('run')}>
+                  {says}
+                </Text>
+              )}
+              <View style={UNDER}>{rest}</View>
+            </View>
+          ) : (
+            <>
+              {/* Run takes the free width; Follow keeps its own. */}
+              <View style={SLOT}>{runControl}</View>
+              {rest}
+            </>
+          )}
         </BarGround>
       );
+    }
     case 'stacked':
       return (
         <View testID={testID} style={STACKED}>

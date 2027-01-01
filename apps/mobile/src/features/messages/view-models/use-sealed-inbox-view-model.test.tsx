@@ -1,6 +1,7 @@
 import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { Keeping } from '@/features/sealed';
 import { writeMeToCache } from '@/features/system';
 import type { DeviceState } from '@/lib/protected-chats';
 import { resetShareHandoff } from '@/lib/share-handoff';
@@ -8,6 +9,7 @@ import { fixtureMe, FIXTURE_USER_ID } from '@/lib/view-models/__fixtures__/commo
 import { queryClient } from '@/platform/query-client';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import { privateChat, privateChats, privatePerson } from '@/test/private-chats';
+import { storageFake } from '@/test/platform/storage';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
@@ -71,14 +73,18 @@ function ready(vm: InboxViewModel): InboxReady {
   if (vm.status !== 'ready') throw new Error(`expected ready, got ${vm.status}`);
   return vm.data;
 }
-async function render(open: ReturnType<typeof privateChats>) {
-  writeMeToCache(queryClient.get(), fixtureMe());
-  const hook = renderHookWithClient(() => useSealedInboxViewModel(INBOX, open, FRESH));
+/** Whoever has one passkey and no other way in. */
+const ONE_PASSKEY = fixtureMe({ email: null, signInMethods: [], passkeyCount: 1 });
+let me = fixtureMe();
+async function render(open: ReturnType<typeof privateChats>, input = INBOX, keeping?: Keeping) {
+  writeMeToCache(queryClient.get(), me);
+  const hook = renderHookWithClient(() => useSealedInboxViewModel(input, open, FRESH, keeping));
   await flush();
   return () => ready(hook.result.current);
 }
 
 beforeEach(() => {
+  me = fixtureMe();
   forgetFilterForTests();
   resetShareHandoff();
   installApiStub([
@@ -216,5 +222,79 @@ describe('the chats with what this device holds', () => {
     });
     await flush();
     expect(later().seal?.card?.kind).toBe('wasReplaced');
+  });
+});
+
+describe('the reminder to keep private chats', () => {
+  const WRITTEN = { ...KNOWN, last: said('Hello') };
+  const onKeep = vi.fn();
+  const without: Keeping = { hasPasskey: false, onKeep };
+  const cardOf = async (
+    chats: Parameters<typeof privateChats>[1],
+    ...more: [InboxRouteInput?, Keeping?]
+  ) => (await render(privateChats(FIXTURE_USER_ID, chats), ...more))().seal?.card ?? null;
+
+  beforeEach(() => {
+    storageFake.reset();
+    onKeep.mockClear();
+  });
+
+  it('stands over the list once there is a private message, until it is closed', async () => {
+    const data = await render(privateChats(FIXTURE_USER_ID, { chats: [WRITTEN] }), INBOX, without);
+    expect(data().seal?.card?.kind).toBe('chats');
+    act(() => {
+      data().seal?.card?.onClose();
+    });
+    expect(data().seal?.card).toBeNull();
+    expect(onKeep).not.toHaveBeenCalled();
+    expect(await cardOf({ chats: [WRITTEN] }, INBOX, without)).toBeNull();
+  });
+
+  it('makes the passkey with its button, and rests as well', async () => {
+    const data = await render(privateChats(FIXTURE_USER_ID, { chats: [WRITTEN] }), INBOX, without);
+    act(() => {
+      data().seal?.card?.onGo();
+    });
+    expect(onKeep).toHaveBeenCalledOnce();
+    expect(data().seal?.card).toBeNull();
+  });
+
+  it('never comes to who has a passkey, nor before that is known, nor while the app offers none', async () => {
+    for (const hasPasskey of [true, null]) {
+      expect(await cardOf({ chats: [WRITTEN] }, INBOX, { hasPasskey, onKeep })).toBeNull();
+    }
+    expect(await cardOf({ chats: [WRITTEN] })).toBeNull();
+  });
+
+  it('reminds of an email with one passkey and no other way in, and leads to the settings', async () => {
+    me = ONE_PASSKEY;
+    const data = await render(privateChats(FIXTURE_USER_ID, { chats: [KNOWN] }));
+    expect(data().seal?.card?.kind).toBe('email');
+    act(() => {
+      data().seal?.card?.onGo();
+    });
+    expect(routerCalls).toContainEqual({ op: 'push', path: '/settings/account' });
+    expect(data().seal?.card).toBeNull();
+    // It rests like the other one, and stands beside no open chat.
+    expect(await cardOf({ chats: [KNOWN] })).toBeNull();
+    storageFake.reset();
+    const beside = { ...INBOX, selectedId: CHAT_ID, selectedKind: 'dm' } as const;
+    expect(await cardOf({ chats: [KNOWN] }, beside)).toBeNull();
+  });
+
+  it('comes for the chats first, and for the email not on the same day', async () => {
+    me = ONE_PASSKEY;
+    const data = await render(privateChats(FIXTURE_USER_ID, { chats: [WRITTEN] }), INBOX, without);
+    expect(data().seal?.card?.kind).toBe('chats');
+    act(() => {
+      data().seal?.card?.onClose();
+    });
+    expect(data().seal?.card).toBeNull();
+  });
+
+  it('is not there without a message, nor beside an open chat', async () => {
+    expect(await cardOf({ chats: [KNOWN] }, INBOX, without)).toBeNull();
+    const beside = { ...INBOX, selectedId: CHAT_ID, selectedKind: 'dm' } as const;
+    expect(await cardOf({ chats: [WRITTEN] }, beside, without)).toBeNull();
   });
 });

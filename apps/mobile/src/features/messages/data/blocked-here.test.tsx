@@ -1,3 +1,4 @@
+import { AskedError } from '@citizenrun/messaging/protected/client';
 import { newId } from '@citizenrun/shared';
 import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -30,6 +31,7 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 
 const DANA = '01890000-0000-7000-8000-0000000067a2';
 const BLOCK = `/v1/users/${DANA}/block`;
+const REPORT = '/v1/protected-reports';
 const DONE: StubReply = { kind: 'empty', status: 204 };
 
 let stub: ApiStub;
@@ -37,6 +39,7 @@ let stub: ApiStub;
 let blocked: Set<string>;
 /** What the next answers to a block and to a question for the list are, before the usual ones. */
 let blockAnswers: StubReply[];
+let unblockAnswers: StubReply[];
 let listAnswers: StubReply[];
 
 const listOf = (people: Iterable<string>): StubReply =>
@@ -50,7 +53,7 @@ const askedFor = (method: string): number =>
 beforeEach(async () => {
   privateCoreFake.reset();
   privateCoreFake.keep(FIXTURE_USER_ID);
-  [blocked, blockAnswers, listAnswers] = [new Set(), [], []];
+  [blocked, blockAnswers, unblockAnswers, listAnswers] = [new Set(), [], [], []];
   stub = installApiStub([
     {
       method: 'POST',
@@ -67,9 +70,10 @@ beforeEach(async () => {
       path: BLOCK,
       reply: () => {
         blocked.delete(DANA);
-        return DONE;
+        return unblockAnswers.shift() ?? DONE;
       },
     },
+    { method: 'POST', path: REPORT, reply: { kind: 'network_error' } },
     { method: 'GET', path: '/v1/me/blocks', reply: () => listAnswers.shift() ?? listOf(blocked) },
   ]);
   configureTestApiClient();
@@ -92,6 +96,19 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+/** An answer that comes when the test says so. */
+function late(reply: StubReply): { held: StubReply; come: () => void } {
+  let come = (): void => undefined;
+  const ready = new Promise<void>((resolve) => {
+    come = resolve;
+  });
+  return {
+    held: { kind: 'held', ready, reply },
+    come: () => {
+      come();
+    },
+  };
+}
 async function settled(): Promise<void> {
   for (let round = 0; round < 20; round += 1) {
     await act(async () => {
@@ -230,6 +247,52 @@ describe('a block outside of the chats', () => {
     await opened().chats.sync(null);
     await settled();
     expect(blocked.has(DANA)).toBe(false);
+    expect(await isShown()).toBe(true);
+  });
+
+  it('stays when it came with a report while an older unblocking was on its way', async () => {
+    const { isShown } = await chatting();
+    const { block, unblock } = elsewhere();
+    await block();
+    const { held, come } = late(DONE);
+    unblockAnswers = [held];
+    const unblocking = unblock();
+    await settled();
+    blockAnswers = [{ kind: 'network_error' }];
+    await opened().chats.report({ id: newId(), person: DANA });
+    await settled();
+    come();
+    await unblocking;
+    await settled();
+    expect(await isShown()).toBe(false);
+    // The server has not heard of it yet. It is still to be told, and counts more than the next list.
+    expect(blocked.has(DANA)).toBe(false);
+    await opened().readBlocked();
+    expect(await isShown()).toBe(false);
+  });
+
+  it('from another device stays when an unblocking here is answered after it', async () => {
+    const { isShown } = await chatting();
+    const { block, unblock } = elsewhere();
+    await block();
+    const { held, come } = late(DONE);
+    unblockAnswers = [held];
+    const unblocking = unblock();
+    await settled();
+    blocked.add(DANA);
+    come();
+    await unblocking;
+    await settled();
+    expect(await isShown()).toBe(false);
+  });
+
+  it('is read from the server where the tab that runs the chats cannot be told', async () => {
+    const { isShown } = await chatting();
+    const { block, unblock } = elsewhere();
+    vi.spyOn(opened().chats, 'heardBlock').mockRejectedValue(new AskedError('unknown_question'));
+    await block();
+    expect(await isShown()).toBe(false);
+    await unblock();
     expect(await isShown()).toBe(true);
   });
 

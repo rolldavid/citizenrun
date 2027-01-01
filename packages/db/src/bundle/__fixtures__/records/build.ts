@@ -68,6 +68,8 @@ export type RecordsFixtureOptions = {
   schemaRevision?: number;
   checks?: KindManifest['checks'];
   bodies?: string[];
+  /** As the records writer lays a bundle out: a body or measure part with no row in any of its files has none, and `manifest.bodies` names the bodies with files. */
+  sparse?: boolean;
   createdAt?: string;
   kind?: string;
   /** With person_documents rows: the manifest's document_publishers (default: the fixture publisher on the fixture host). */
@@ -764,8 +766,15 @@ export function buildRecordsFixture(
   opts: RecordsFixtureOptions = {},
 ): RecordsFixture {
   const version = opts.version ?? FIXTURE_RECORDS_VERSION;
-  const bodies =
+  const everyBody =
     opts.bodies ?? (rows.record_bodies ?? []).map((entry) => String(entry.row.source_key));
+  const withRows = new Set(
+    RECORDS_FILES_R25.filter((file) => RECORDS_FILE_PART[file] === 'body').flatMap((file) =>
+      (rows[file] ?? []).map((entry) => entry.part),
+    ),
+  );
+  const bodies =
+    opts.sparse === true ? everyBody.filter((body) => withRows.has(body)) : everyBody;
   const measureParts = [
     ...new Set(
       RECORDS_FILES_R25.filter((file) => RECORDS_FILE_PART[file] === 'measure').flatMap((file) =>

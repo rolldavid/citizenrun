@@ -91,21 +91,15 @@ describe('CommitteeTotals', () => {
               }
             }
           }
-          // The note stands under the counts, in the secondary caption.
-          const note = inside.getByText(fixture.reach.note);
-          expect(note.style.fontSize, name).toBe('13px');
-          expect(note.style.color, name).toBe(written(color[theme].textSecondary));
-          expect(follows(inside.getByTestId(fixture.partTestIDs.reach), note), name).toBe(true);
           const tables = root.lastElementChild as HTMLElement;
           expect(tables.style.rowGap, name).toBe(`${String(space.x6)}px`);
           expect(tables.children, name).toHaveLength(2);
         }
-        // With no row in any table nothing is drawn, the head and the note included.
+        // With no row in any table nothing is drawn, the head included.
         cleanup();
         renderWithProviders(<CommitteeTotals {...STATES.empty} />, { theme });
         expect(screen.queryByTestId(STATES.empty.testID), theme).toBeNull();
         expect(screen.queryByText(STATES.empty.title), theme).toBeNull();
-        expect(screen.queryByText(STATES.empty.reach.note), theme).toBeNull();
       }
     }
     expect(errors).not.toHaveBeenCalled();
@@ -209,8 +203,8 @@ describe('CommitteeTotals', () => {
       expect(node.style.maxHeight).toBe('');
       expect(node.style.cssText).not.toContain('line-clamp');
     }
-    const note = within(root).getByText(STATES.ready.reach.note);
-    expect(parseFloat(note.style.fontSize)).toBeCloseTo(13 * 1.3);
+    const caption = within(root).getByText(STATES.ready.reach.caption);
+    expect(parseFloat(caption.style.fontSize)).toBeCloseTo(14 * 1.3);
   });
 
   it('shows not known yet', () => {
@@ -273,7 +267,6 @@ describe('CommitteeTotals', () => {
     setViewport(...EXPANDED);
     const partial = draw({ ...STATES.ready, reach: STATES.empty.reach });
     expect(within(partial).queryByText(STATES.ready.reach.caption)).toBeNull();
-    expect(within(partial).queryByText(STATES.ready.reach.note)).toBeNull();
     expect(within(partial).getByTestId(STATES.ready.partTestIDs.reported)).toBeDefined();
   });
 });

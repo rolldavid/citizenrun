@@ -477,9 +477,64 @@ function dropRepeatedWindow(writeIn: TrackWork, ordinary: TrackWork, s: Settler)
   }
 }
 
+const MONTH_NAMES: readonly string[] = [
+  'january',
+  'february',
+  'march',
+  'april',
+  'may',
+  'june',
+  'july',
+  'august',
+  'september',
+  'october',
+  'november',
+  'december',
+];
+const MONTH_ABBREVS: readonly string[] = [
+  'jan',
+  'feb',
+  'mar',
+  'apr',
+  'may',
+  'jun',
+  'jul',
+  'aug',
+  'sep',
+  'oct',
+  'nov',
+  'dec',
+];
+
+/** True when `quote` explicitly names `isoDate` (YYYY-MM-DD, M/D/YYYY, or Month D, YYYY). */
+function quoteMentionsIsoDate(quote: string, isoDate: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(isoDate);
+  if (match === null) return false;
+  const year = match[1] ?? '';
+  const monthIdx = Number(match[2]) - 1;
+  const day = Number(match[3]);
+  const monthName = MONTH_NAMES[monthIdx];
+  const monthAbbr = MONTH_ABBREVS[monthIdx];
+  if (monthName === undefined || monthAbbr === undefined) return false;
+  if (quote.includes(isoDate)) return true;
+  const m = String(monthIdx + 1);
+  const d = String(day);
+  const slashRe = new RegExp(`\\b0?${m}[/-]0?${d}[/-](?:${year}|${year.slice(2)})\\b`, 'u');
+  if (slashRe.test(quote)) return true;
+  const writtenRe = new RegExp(
+    `\\b(?:${monthName}|${monthAbbr}\\.?)\\s+0?${d}(?:st|nd|rd|th)?(?:,?\\s+${year})\\b`,
+    'iu',
+  );
+  return writtenRe.test(quote);
+}
+
 /**
- * A closing time applies only with its own closing date: the same unit and ref gave a
- * `filing_closes` notice whose date is the track's settled closing date (LR-2).
+ * A closing time applies only with its own closing date (LR-2):
+ * - the same unit and ref gave a `filing_closes` notice equal to the track's settled closing date;
+ * - the same unit gave a matching `filing_closes` notice on this track with no conflicting date; or
+ * - the track already has a statutory closing date and statutory closing time (`work.original`),
+ *   the unit emitted no conflicting closing date, and the notice either corroborates that statutory
+ *   time or explicitly quotes the settled closing date.
  */
 function keepTimesWithDate(work: TrackWork, s: Settler): void {
   const settled = work.track.closes_on;
@@ -488,9 +543,28 @@ function keepTimesWithDate(work: TrackWork, s: Settler): void {
       .filter((notice) => notice.value === settled)
       .map((notice) => `${notice.unit_sha256}|${notice.ref_key}`),
   );
+  const withDateUnit = new Set(
+    work.notices.closes_on
+      .filter((notice) => notice.value === settled)
+      .map((notice) => notice.unit_sha256),
+  );
+  const conflictingDateUnits = new Set(
+    work.notices.closes_on
+      .filter((notice) => notice.value !== settled)
+      .map((notice) => notice.unit_sha256),
+  );
   const kept: NoticeRow[] = [];
   for (const notice of work.notices.closes_time) {
-    if (withDate.has(`${notice.unit_sha256}|${notice.ref_key}`)) kept.push(notice);
+    const sameUnitRef = withDate.has(`${notice.unit_sha256}|${notice.ref_key}`);
+    const sameUnitNoConflict =
+      withDateUnit.has(notice.unit_sha256) && !conflictingDateUnits.has(notice.unit_sha256);
+    const statutoryTimeGrounded =
+      settled !== null &&
+      work.original.closes_on === settled &&
+      work.original.closes_time !== null &&
+      !conflictingDateUnits.has(notice.unit_sha256) &&
+      (notice.value === work.original.closes_time || quoteMentionsIsoDate(notice.quote, settled));
+    if (sameUnitRef || sameUnitNoConflict || statutoryTimeGrounded) kept.push(notice);
     else bump(s.counts, 'notice_time_without_date');
   }
   work.notices.closes_time = kept;
