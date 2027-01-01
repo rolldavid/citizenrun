@@ -29,6 +29,7 @@ export const SOLO_SLUGS: ReadonlySet<string> = new Set([
   'root',
   'pipeline',
   'apps-api-apps-worker',
+  'pipeline-stages',
 ]);
 
 /** Metadata file stored inside the cache folder recording the commit SHA that populated it. */
