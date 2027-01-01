@@ -17,6 +17,20 @@ export async function keptAccounts(): Promise<string[]> {
   }
 }
 
+/** From this layout on the chats are sealed a second time, with a part of the key that only the server has. */
+const SEALED_TWICE = 3;
+
+/** Whether nobody can open the chats of that person here without the server, or a passkey of theirs. */
+export async function needsServerToOpen(account: string): Promise<boolean> {
+  try {
+    const all = await globalThis.indexedDB.databases();
+    const own = all.find(({ name }) => name === privateStoreName(account));
+    return (own?.version ?? 0) >= SEALED_TWICE;
+  } catch {
+    return false;
+  }
+}
+
 /** Chats that an earlier version kept for now alone: their database, one for all accounts. */
 export const SESSION_STORE_NAME = 'private-chats-session';
 
