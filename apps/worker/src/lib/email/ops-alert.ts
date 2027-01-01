@@ -61,7 +61,8 @@ type OpsAlertName =
   | 'databasePutBack'
   | 'restoreMarkStuck'
   | 'workerAwayAtStart'
-  | 'storeKeyChanged';
+  | 'storeKeyChanged'
+  | 'keyLogDamaged';
 type CostLineBody =
   | 'bodyStorage'
   | 'bodyUploadGrowth'
@@ -302,6 +303,11 @@ function subjectAndBody(
       return {
         subject: t('notifications:opsAlert.storeKeyChanged.subject', options),
         body: t('notifications:opsAlert.storeKeyChanged.body', options),
+      };
+    case 'key_log_damaged':
+      return {
+        subject: t('notifications:opsAlert.keyLogDamaged.subject', options),
+        body: t('notifications:opsAlert.keyLogDamaged.body', options),
       };
     default:
       return assertNever(kind);

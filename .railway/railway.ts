@@ -213,6 +213,7 @@ export default defineRailway((ctx) => {
       KEY_LOG_NAME_SECRET: preserve(), // sealed; same value as on api
       KEY_LOG_SIGNING_KEY: preserve(), // sealed; worker only
       KEY_LOG_DB_PASSWORD: preserve(), // sealed; worker only: the log's own login
+      KEY_LOG_OLDER_SIGNERS: preserve(), // public keys; absent until the log's signing key is changed
       EMAIL_MONTHLY_QUOTA: '3000', // D-444
       EMAIL_DAILY_QUOTA: '100', // D-444
       ...bucketVars('DATA', data), // D-133

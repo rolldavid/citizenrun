@@ -256,7 +256,7 @@ describe('loadEnv', () => {
     // account.
     expect(loadEnv(infra('local', pair)).keyLog).toEqual({
       databaseUrl: 'postgresql://fixture:fixture@localhost:5432/keylog',
-      ...{ nameSecret: names, signingKey: signing },
+      ...{ nameSecret: names, signingKey: signing, olderSigners: [] },
     });
     for (const make of [infra.bind(null, 'local'), deployed.bind(null, 'staging')]) {
       expect(loadEnv(make()).keyLog).toBeNull();
@@ -296,6 +296,27 @@ describe('loadEnv', () => {
     const error = refusal(deployed('staging', { ...pair, KEY_LOG_DB_PASSWORD: 'p@ss/word' }));
     expect(error.variables).toEqual(['KEY_LOG_DB_PASSWORD']);
     expect(error.message).not.toContain('p@ss');
+  });
+
+  it('knows the public keys that signed the log before, and refuses what is none', () => {
+    const secret = (byte: number): string => Buffer.alloc(32, byte).toString('base64');
+    const pair = { KEY_LOG_NAME_SECRET: secret(1), KEY_LOG_SIGNING_KEY: secret(2) };
+    const key = (byte: number): string => Buffer.alloc(1312, byte).toString('base64');
+    const older = (value: string | undefined) =>
+      loadEnv(infra('local', { ...pair, KEY_LOG_OLDER_SIGNERS: value })).keyLog?.olderSigners;
+    expect(older(undefined)).toEqual([]);
+    expect(older('')).toEqual([]);
+    expect(older(key(3))).toEqual([key(3)]);
+    expect(older(`${key(3)},${key(4)}`)).toEqual([key(3), key(4)]);
+    for (const wrong of [
+      secret(2),
+      `${key(3)},`,
+      `${key(3)} `,
+      key(3).replace(/w==$/, 'x=='),
+    ]) {
+      const error = refusal(infra('local', { ...pair, KEY_LOG_OLDER_SIGNERS: wrong }));
+      expect(error.variables).toEqual(['KEY_LOG_OLDER_SIGNERS']);
+    }
   });
 
   it('stops without APP_SECRET', () => {

@@ -117,6 +117,7 @@ const SAMPLES = {
   restore_mark_stuck: {},
   worker_away_at_start: { lastCounted: '2027-01-01T10:00:00.123Z' },
   store_key_changed: { version: 2 },
+  key_log_damaged: {},
 } as const satisfies Record<OpsAlertKind, Readonly<Record<string, string | number | null>>>;
 
 class RejectingMailer extends CaptureMailer {

@@ -1,7 +1,7 @@
 import { createPool } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import { allowReading, beginLog, migrateLog, NameSecret, StateSigner } from '@citizenrun/key-log';
-import type { LogPool, LogWriter } from '@citizenrun/key-log';
+import type { LogPool, LogWriter, StateKey } from '@citizenrun/key-log';
 import type { WorkerEnv } from '../env.ts';
 import { createLogSource } from './key-log-source.ts';
 import { createLogStore } from './key-log-store.ts';
@@ -15,6 +15,8 @@ export type WorkerKeyLog = {
   pool: LogPool;
   names: NameSecret;
   signer: StateSigner;
+  /** What signed before it. */
+  olderSigners?: readonly StateKey[];
   end(): Promise<void>;
 };
 
@@ -31,6 +33,7 @@ export function createWorkerKeyLog({ keyLog }: Pick<WorkerEnv, 'keyLog'>): Worke
     pool,
     names: new NameSecret(keyLog.nameSecret),
     signer: new StateSigner(keyLog.signingKey),
+    olderSigners: keyLog.olderSigners,
     end: () => pool.end(),
   };
 }
@@ -42,9 +45,9 @@ export async function openKeyLog(
   log: WorkerKeyLog,
   { db, backups, now }: { db: Db; backups: Bucket; now: () => Date },
 ): Promise<LogWriter> {
-  const { pool, names, signer } = log;
+  const { pool, names, signer, olderSigners = [] } = log;
   const writer: LogWriter = {
-    ...{ pool, names, signer },
+    ...{ pool, names, signer, olderSigners },
     store: createLogStore(backups),
     source: createLogSource(db),
     now: () => Math.floor(now().getTime() / 1000),
