@@ -441,28 +441,62 @@ describe('the bodies of every officeholder and candidate', () => {
     await turnRecordsOn(db);
     // A nested loop left in the plan with nested loops made dear is a join the server has no other
     // way to run. The bodies are few here; in use they are thousands, and the officeholders more.
-    const plans: unknown[] = [];
-    await db.transaction(async (tx) => {
-      await tx.execute(sql`set local enable_nestloop = off`);
-      const explaining = {
-        execute: async (query: SQL): Promise<never[]> => {
-          const rows = await tx.execute<{ 'QUERY PLAN': unknown }>(
-            sql`explain (format json) ${query}`,
-            'objects',
-          );
-          plans.push(...rows.map((row) => row['QUERY PLAN']));
-          return [];
-        },
-      } as unknown as Db;
-      for await (const path of recordSitemapPaths(explaining, new Date())) {
-        expect(path).toBeUndefined();
+    const plan = await planOfPaths(db, sql`set local enable_nestloop = off`);
+    const loops = nodesOf(plan).filter((node) => node['Node Type'] === 'Nested Loop');
+    const has = (names: string[], any: string[]) => names.some((name) => any.includes(name));
+    expect(
+      loops
+        .map(reads)
+        .filter((names) => has(names, ['offices', 'seated', 'standing']))
+        .filter((names) => has(names, ['record_bodies', 'body_offices'])),
+    ).toEqual([]);
+  });
+
+  it('meet the votes on a topic, never each roll call of their body', async () => {
+    const db = getTestDb();
+    await insertRecordRows(db);
+    await turnRecordsOn(db);
+    // A seat and a roll call are joined where a vote joins them. By the body alone each person of a
+    // body would be paired with every roll call it ever held. Hash joins off and on, because the
+    // order of the joins is the server's to choose.
+    for (const setting of [sql`select 1`, sql`set local enable_hashjoin = off`]) {
+      const joined = nodesOf(await planOfPaths(db, setting))
+        .map(reads)
+        .filter((names) => names.includes('topic_roll_calls') || names.includes('roll_calls'))
+        .filter((names) => names.includes('seats') && !names.includes('measures'));
+      expect(joined.length).toBeGreaterThan(0);
+      for (const names of joined) {
+        expect(names).toContain('member_votes');
       }
-    });
-    expect(plans).toHaveLength(1);
-    const found = pairedByLoop(plans[0]);
-    expect(found).toEqual([]);
+    }
   });
 });
+
+/** The plan of the one statement, made after `setting` in the same transaction. */
+async function planOfPaths(db: Db, setting: SQL): Promise<PlanNode> {
+  const plans: { Plan: PlanNode }[] = [];
+  await db.transaction(async (tx) => {
+    await tx.execute(setting);
+    const explaining = {
+      execute: async (query: SQL): Promise<never[]> => {
+        const rows = await tx.execute<{ 'QUERY PLAN': { Plan: PlanNode }[] }>(
+          sql`explain (format json) ${query}`,
+          'objects',
+        );
+        plans.push(...rows.flatMap((row) => row['QUERY PLAN']));
+        return [];
+      },
+    } as unknown as Db;
+    for await (const path of recordSitemapPaths(explaining, new Date())) {
+      expect(path).toBeUndefined();
+    }
+  });
+  const [plan] = plans;
+  if (plan === undefined || plans.length !== 1) {
+    throw new Error('the paths are not one statement');
+  }
+  return plan.Plan;
+}
 
 type PlanNode = {
   'Node Type': string;
@@ -479,21 +513,7 @@ function reads(node: PlanNode): string[] {
   return [...own, ...below.flatMap(reads)];
 }
 
-/** The nested loops with people's offices on one side and bodies on the other. */
-function pairedByLoop(plan: unknown): string[] {
-  const [root] = plan as [{ Plan: PlanNode }];
-  const loops: string[] = [];
-  const visit = (node: PlanNode): void => {
-    if (node['Node Type'] === 'Nested Loop') {
-      const names = reads(node);
-      const people = names.some((name) => ['offices', 'seated', 'standing'].includes(name));
-      const bodies = names.some((name) => ['record_bodies', 'body_offices'].includes(name));
-      if (people && bodies) {
-        loops.push(names.join(', '));
-      }
-    }
-    (node.Plans ?? []).forEach(visit);
-  };
-  visit(root.Plan);
-  return loops;
+/** The node and every node under it. */
+function nodesOf(node: PlanNode): PlanNode[] {
+  return [node, ...(node.Plans ?? []).flatMap(nodesOf)];
 }
