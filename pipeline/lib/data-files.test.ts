@@ -518,6 +518,7 @@ describe('the register files', () => {
       'or-sos-results',
       'pa-county-results',
       'pa-dos-results',
+      'pr-cee-results',
       'ri-boe-results',
       'sc-results',
       'sd-sos-results',
@@ -969,6 +970,7 @@ describe('sourceHostRules', () => {
       'detroitmi.gov',
       'drive.google.com',
       'dunncountywi.govoffice2.com',
+      'elecciones2024.ceepur.org',
       'elect.ky.gov',
       'electionarchive.mqtco.org',
       'electionarchive.vermont.gov',
@@ -1090,6 +1092,7 @@ describe('sourceHostRules', () => {
       'waynecountyil.gov',
       'wexfordcounty.org',
       'woodfordcountyil.gov',
+      'ww2.ceepur.org',
       'www.albanycountywy.gov',
       'www.alpenacounty.org',
       'www.alpinecountyca.gov',
@@ -4326,9 +4329,9 @@ describe('data/county-local-directories.yaml', () => {
     const nj = byState('NJ');
     const oh = byState('OH');
     const mo = byState('MO');
-    expect(entries).toHaveLength(588);
+    expect(entries).toHaveLength(589);
     expect(ca).toHaveLength(18);
-    expect(wi).toHaveLength(61);
+    expect(wi).toHaveLength(62);
     expect(ny).toHaveLength(33);
     expect(mi).toHaveLength(31);
     expect(il).toHaveLength(64);
@@ -4362,7 +4365,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(byState('TN')).toHaveLength(23);
     expect(byState('PA')).toHaveLength(25);
     expect(byState('NJ')).toHaveLength(9);
-    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(588);
+    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(589);
     expect(entries.filter((entry) => entry.shape === 'county_town_pages')).toHaveLength(9);
     expect(entries.filter((entry) => entry.shape === 'wi_green_directory_pdf')).toHaveLength(1);
     expect(entries.filter((entry) => entry.shape === 'plains_county_book')).toHaveLength(84);
@@ -4521,7 +4524,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(entries.map((entry) => entry.directory)).toContain('ny-jefferson-councils-directory');
     expect(entries.map((entry) => entry.directory)).toContain('ny-cattaraugus-local-directory');
     const wiMunicipalBooks = wi.filter((entry) => !entry.directory.endsWith('-county-board'));
-    expect(wiMunicipalBooks).toHaveLength(44);
+    expect(wiMunicipalBooks).toHaveLength(45);
     expect(wiMunicipalBooks.every((entry) => entry.turnover_hold_on === '2027-04-20')).toBe(true);
     expect(wiMunicipalBooks.every((entry) => entry.expected_refresh_by === '2027-07-31')).toBe(
       true,

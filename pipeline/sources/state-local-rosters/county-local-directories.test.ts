@@ -41,6 +41,7 @@ import {
   parseOrDp012aLines,
   parseOrDp012aPages,
   parseWasecaDirectoryPages,
+  parseWiManitowocTreasurersPages,
   readCountyLocalDirectory,
   reconcileNySupremeCourtBench,
   resolveCountyBodyAlias,
@@ -144,9 +145,9 @@ describe('county-local-directories register and reader wiring', () => {
     const ohEntries = countyLocalDirectories('OH');
     const moEntries = countyLocalDirectories('MO');
     expect(CountyLocalDirectoriesFileSchema.safeParse(allEntries).success).toBe(true);
-    expect(allEntries).toHaveLength(588);
+    expect(allEntries).toHaveLength(589);
     expect(caEntries).toHaveLength(18);
-    expect(wiEntries).toHaveLength(61);
+    expect(wiEntries).toHaveLength(62);
     expect(nyEntries).toHaveLength(33);
     expect(miEntries).toHaveLength(31);
     expect(ilEntries).toHaveLength(64);
@@ -213,8 +214,8 @@ describe('county-local-directories register and reader wiring', () => {
     expect(ohEntries.map((e) => e.directory)).toEqual(
       SOURCE_IDS.filter((id) => id.startsWith('oh-')),
     );
-    expect(new Set(allEntries.map((e) => e.directory)).size).toBe(588);
-    expect(COUNTY_LOCAL_DIRECTORY_KEYS.size).toBe(588);
+    expect(new Set(allEntries.map((e) => e.directory)).size).toBe(589);
+    expect(COUNTY_LOCAL_DIRECTORY_KEYS.size).toBe(589);
     for (const id of SOURCE_IDS) {
       expect(COUNTY_LOCAL_DIRECTORY_KEYS.has(id)).toBe(true);
     }
@@ -224,7 +225,7 @@ describe('county-local-directories register and reader wiring', () => {
     expect(caReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('ca-')));
 
     const wiReaders = countyLocalDirectoryReaders('WI');
-    expect(wiReaders).toHaveLength(61);
+    expect(wiReaders).toHaveLength(62);
     expect(wiReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('wi-')));
     const paReaders = countyLocalDirectoryReaders('PA');
     expect(paReaders).toHaveLength(25);
@@ -234,7 +235,7 @@ describe('county-local-directories register and reader wiring', () => {
     expect(njReaders).toHaveLength(9);
     expect(njReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('nj-')));
     const wiMunicipalBooks = wiEntries.filter((e) => !e.directory.endsWith('-county-board'));
-    expect(wiMunicipalBooks).toHaveLength(44);
+    expect(wiMunicipalBooks).toHaveLength(45);
     expect(wiMunicipalBooks.every((e) => e.turnover_hold_on === '2027-04-20')).toBe(true);
     expect(wiMunicipalBooks.every((e) => e.expected_refresh_by === '2027-07-31')).toBe(true);
     expect(wiEntries.filter((e) => e.county_board !== null)).toHaveLength(48);
@@ -5201,5 +5202,175 @@ describe('New York county directory layouts, Erie workbook, nightly fixes, Putna
     });
     expect(refusedReconcile.accepted).toBe(false);
     expect(refusedReconcile.endedFrozenHolders).toEqual([]);
+  });
+
+  it('ignores Regular/Special/Annual/Monthly town meeting lines so subsequent Wisconsin towns keep their officers', () => {
+    expect(classifyUnitHeading('Regular Town Meeting: 2nd Tuesday at 6:00 PM')).toBeNull();
+    expect(classifyUnitHeading('Annual Town Meeting: 3rd Tuesday in April')).toBeNull();
+    expect(classifyUnitHeading('Special Town Board Meeting: 1st Monday')).toBeNull();
+    expect(classifyUnitHeading('Monthly Town Meeting: 4th Wednesday')).toBeNull();
+    expect(classifyUnitHeading('Town of Cassian')).toEqual({
+      kind: 'unit',
+      name: 'Cassian',
+      unitKind: 'town',
+    });
+
+    const entry = countyLocalDirectories('WI').find(
+      (d) => d.directory === 'wi-oneida-local-directory',
+    );
+    expect(entry).toBeDefined();
+    if (!entry) return;
+
+    const parsed = parseCountyLocalDirectory({
+      entry,
+      lines: [
+        'Town of Cassian',
+        'Regular Town Meeting: 2nd Tuesday at 6:00 PM',
+        'Chairman: Avery Alder',
+        'Clerk: Blair Birch',
+        'Town of Crescent',
+        'Annual Town Meeting: 3rd Tuesday in April',
+        'Chairman: Casey Cedar',
+        'Treasurer: Dana Elm',
+        'Town of Enterprise',
+        'Special Town Meeting: 1st Monday at 7:00 PM',
+        'Chairman: Ellis Fern',
+        'Clerk: Finley Grove',
+      ],
+      sourceUrl: entry.landing_url,
+      readOn: '2026-12-31',
+    });
+    expect(parsed.rows.some((r) => r.unit.name === 'Regular')).toBe(false);
+    expect(parsed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Cassian', 'Town Board Chair', 'Avery Alder'],
+      ['Cassian', 'Clerk', 'Blair Birch'],
+      ['Crescent', 'Town Board Chair', 'Casey Cedar'],
+      ['Crescent', 'Treasurer', 'Dana Elm'],
+      ['Enterprise', 'Town Board Chair', 'Ellis Fern'],
+      ['Enterprise', 'Clerk', 'Finley Grove'],
+    ]);
+  });
+
+  it('discovers the newest dated Brown County WI directory PDF from the county clerk page', () => {
+    const entry = countyLocalDirectories('WI').find(
+      (d) => d.directory === 'wi-brown-local-directory',
+    );
+    expect(entry).toBeDefined();
+    if (!entry) return;
+    expect(entry.edition_link.pick).toBe('newest_year');
+
+    const landingHtml = `<html><body>
+      <a href="/i/f/files/County-Clerk/Directory/2025-26%20BROWN%20COUNTY%20DIRECTORY%2008-10-25.pdf">2025-26 County Directory</a>
+      <a href="/i/f/files/County-Clerk/Directory/2026-27%20%20BROWN%20COUNTY%20DIRECTORY%2012-30-26%20.pdf">2026-27 Brown County Directory</a>
+    </body></html>`;
+    const discovered = discoverEditionUrl(landingHtml, entry.landing_url, entry.edition_link);
+    expect(discovered).toEqual({
+      url: 'https://www.browncountywi.gov/i/f/files/County-Clerk/Directory/2026-27%20%20BROWN%20COUNTY%20DIRECTORY%2012-30-26%20.pdf',
+      year: 2026,
+      date: '2026-12-30',
+    });
+  });
+
+  it('parses Manitowoc County WI multi-column municipal treasurers PDF, strips nicknames and PII, and holds on April 20, 2027', () => {
+    const entry = countyLocalDirectories('WI').find(
+      (d) => d.directory === 'wi-manitowoc-treasurers',
+    );
+    expect(entry).toBeDefined();
+    if (!entry) return;
+
+    const pages = [
+      [
+        [
+          {
+            str: 'LISTING OF MANITOWOC COUNTY MUNICIPAL TREASURERS 7.21.25',
+            x: 65,
+            y: 755,
+            width: 480,
+          },
+        ],
+        [
+          { str: 'Town of Cato', x: 23, y: 714, width: 83 },
+          { str: 'Village of Cleveland', x: 211, y: 714, width: 120 },
+          { str: 'City of Kiel', x: 393, y: 714, width: 80 },
+        ],
+        [
+          { str: 'Avery Alder', x: 23, y: 700, width: 88 },
+          { str: 'Blair “Bea” Birch', x: 211, y: 700, width: 100 },
+          { str: 'Casey', x: 393, y: 700, width: 40 },
+          { str: 'Cedar', x: 438, y: 700, width: 42 },
+        ],
+        [
+          { str: '100 Sample Rd', x: 23, y: 686, width: 100 },
+          { str: '200 Example Ave', x: 211, y: 686, width: 110 },
+          { str: '300 Fixture St', x: 393, y: 686, width: 100 },
+        ],
+        [
+          { str: 'Phone: 920-555-0101', x: 23, y: 672, width: 120 },
+          { str: 'Email: fixture@example.test', x: 211, y: 672, width: 140 },
+          { str: 'Phone: 920-555-0102', x: 393, y: 672, width: 120 },
+        ],
+      ],
+    ];
+
+    const parsed = parseWiManitowocTreasurersPages(pages, entry, entry.landing_url, '2026-12-31');
+    expect(parsed.heldByTurnover).toBe(false);
+    expect(
+      parsed.rows.map((r) => [r.unit.kind, r.unit.name, r.officeTitle, r.holder?.full]),
+    ).toEqual([
+      ['town', 'Cato', 'Town Treasurer', 'Avery Alder'],
+      ['village', 'Cleveland', 'Village Treasurer', 'Blair Birch'],
+      ['city', 'Kiel', 'City Treasurer', 'Casey Cedar'],
+    ]);
+    const serialized = JSON.stringify(parsed.rows);
+    expect(serialized).not.toContain('Sample Rd');
+    expect(serialized).not.toContain('920-555-0101');
+    expect(serialized).not.toContain('fixture@example.test');
+
+    const held = parseWiManitowocTreasurersPages(pages, entry, entry.landing_url, '2027-04-20');
+    expect(held.heldByTurnover).toBe(true);
+    expect(held.rows).toEqual([]);
+  });
+
+  it('dispatches Wisconsin county board directories to readWiCountyBoard', async () => {
+    const entry = countyLocalDirectories('WI').find(
+      (d) => d.directory === 'wi-barron-county-board',
+    );
+    expect(entry).toBeDefined();
+    if (!entry) return;
+
+    const expected = entry.county_board?.expected_districts ?? 29;
+    const rowsHtml = Array.from({ length: expected }, (_, idx) => {
+      const n = idx + 1;
+      return `<tr><td>District ${String(n)}</td><td>Avery Supervisor${String.fromCharCode(65 + (idx % 26))}</td><td>100 Sample St</td></tr>`;
+    }).join('\n');
+    const html = Buffer.from(`<html><body><table>${rowsHtml}</table></body></html>`, 'utf8');
+
+    const bucket = createMemoryBucket();
+    const fetcher: Fetcher = {
+      ...fakeFetcher(bucket, {}),
+      async stream(req, consume) {
+        const verdict = await consume(Readable.from([html]), {
+          status: 200,
+          contentType: 'text/html; charset=utf-8',
+          etag: null,
+          lastModified: null,
+          contentRange: null,
+          contentLength: html.length,
+        });
+        return {
+          kind: 'streamed',
+          bytes: html.length,
+          finalUrl: req.url,
+          status: 200,
+          aborted: verdict === 'abort',
+        };
+      },
+    };
+    const ctx = fixtureContext({ bucket, fetcher, now: new Date('2026-12-31T12:00:00.000Z') });
+    const res = await readCountyLocalDirectory(ctx, entry);
+    expect(res.kind).toBe('ok');
+    if (res.kind !== 'ok') return;
+    expect(res.rows).toHaveLength(expected);
+    expect(res.rows[0]?.officeTitle).toBe('County Board Supervisor');
   });
 });

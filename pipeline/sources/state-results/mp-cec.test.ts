@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { parseMpCecResultsHtml, resolveMpDecisiveContests } from './mp-cec.ts';
+import { mpCecResults, parseMpCecResultsHtml, resolveMpDecisiveContests } from './mp-cec.ts';
 
 describe('mp-cec', () => {
-  it('parses Northern Mariana Islands CEC results and gives run-off block precedence over general block', () => {
+  it('parses Northern Mariana Islands CEC results and gives run-off block precedence over general block', async () => {
     const html = `
       <html><body>
         <h2>Official Run-Off Election Results</h2>
@@ -37,5 +37,14 @@ describe('mp-cec', () => {
     const gov = decisive.find((c) => c.contestName.includes('Governor'));
     expect(gov?.isRunoff).toBe(true);
     expect(gov?.candidates.find((c) => c.winner)?.name).toBe('Arnold Palacios');
+
+    const tallies = await mpCecResults.parse(Buffer.from(html, 'utf8'), '2026-11-03');
+    expect(tallies).toHaveLength(2);
+    expect(tallies[0]?.electionLabel).toBe('2026 Run-Off Election');
+    expect(tallies[0]?.candidates[0]).toMatchObject({
+      name: 'Arnold Palacios',
+      votes: 7077,
+      isWinner: true,
+    });
   });
 });

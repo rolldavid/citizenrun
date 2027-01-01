@@ -474,12 +474,12 @@
   county: Brown
   county_geoid: '55009'
   publisher: Brown County Clerk
-  landing_url: https://www.browncountywi.gov/i/f/files/County-Clerk/Directory/2026-27%20%20BROWN%20COUNTY%20DIRECTORY%2012-17-26%20.pdf
+  landing_url: https://www.browncountywi.gov/departments/county-clerk/general-information/
   edition_link:
-    href_pattern: null
-    text_pattern: null
-    direct_url: https://www.browncountywi.gov/i/f/files/County-Clerk/Directory/2026-27%20%20BROWN%20COUNTY%20DIRECTORY%2012-17-26%20.pdf
-    pick: direct
+    href_pattern: 'County-Clerk/Directory/.*BROWN.*DIRECTORY.*\.pdf'
+    text_pattern: 'Directory'
+    direct_url: https://www.browncountywi.gov/i/f/files/County-Clerk/Directory/2026-27%20%20BROWN%20COUNTY%20DIRECTORY%2012-30-26%20.pdf
+    pick: newest_year
   format: pdf
   shape: inline
   term_date_order: none
@@ -1004,6 +1004,35 @@
   column_split: false
   name_order: first_last
   notes: Kewaunee County 2026-2027 Official Directory PDF covering towns, villages, cities, and 20 county supervisory districts.
+
+- directory: wi-manitowoc-treasurers
+  state: WI
+  county: Manitowoc
+  county_geoid: '55071'
+  publisher: Manitowoc County Clerk
+  landing_url: https://manitowoccountywi.gov/wp-content/uploads/2025/10/Listing-of-Treasurers-10-25.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://manitowoccountywi.gov/wp-content/uploads/2025/10/Listing-of-Treasurers-10-25.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: '2025-07-21'
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board: null
+  column_split: true
+  name_order: first_last
+  notes: Manitowoc County Municipal Treasurers listing PDF (July 21, 2025) covering towns, villages, and cities by column; drops street addresses, phones, and emails and holds on April 20, 2027 spring turnover.
 
 - directory: wi-marinette-local-directory
   state: WI
@@ -20050,11 +20079,11 @@
   county: Douglas
   county_geoid: '55031'
   publisher: Douglas County
-  landing_url: https://www.douglascountywi.gov/
+  landing_url: https://www.douglascountywi.gov/507/Town-Village-Officials
   edition_link:
     href_pattern: null
     text_pattern: null
-    direct_url: https://www.douglascountywi.gov/
+    direct_url: https://www.douglascountywi.gov/507/Town-Village-Officials
     pick: direct
   format: html
   shape: county_town_pages
@@ -20103,11 +20132,11 @@
   county: Sawyer
   county_geoid: '55113'
   publisher: Sawyer County
-  landing_url: https://www.sawyercounty.gov/
+  landing_url: https://www.sawyercounty.gov/314/Municipal-Govt-Contacts
   edition_link:
     href_pattern: null
     text_pattern: null
-    direct_url: https://www.sawyercounty.gov/
+    direct_url: https://www.sawyercounty.gov/314/Municipal-Govt-Contacts
     pick: direct
   format: html
   shape: county_town_pages
@@ -20129,11 +20158,11 @@
   county: Iron
   county_geoid: '55051'
   publisher: Iron County
-  landing_url: https://www.co.iron.wi.gov/
+  landing_url: https://www.co.iron.wi.gov/170/Municipalities
   edition_link:
     href_pattern: null
     text_pattern: null
-    direct_url: https://www.co.iron.wi.gov/
+    direct_url: https://www.co.iron.wi.gov/170/Municipalities
     pick: direct
   format: html
   shape: county_town_pages
@@ -20211,11 +20240,11 @@
   county: Warren
   county_geoid: '17187'
   publisher: Warren County
-  landing_url: https://warrencountyil.gov/
+  landing_url: https://warrencountyil.gov/townships/
   edition_link:
     href_pattern: null
     text_pattern: null
-    direct_url: https://warrencountyil.gov/
+    direct_url: https://warrencountyil.gov/townships/
     pick: direct
   format: html
   shape: county_town_pages

@@ -61303,6 +61303,26 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: wi-manitowoc-treasurers
+  kind: crawl_host
+  name: 'Manitowoc County Listing of Municipal Treasurers'
+  publisher: 'Manitowoc County Clerk'
+  url: https://manitowoccountywi.gov/wp-content/uploads/2025/10/Listing-of-Treasurers-10-25.pdf
+  terms_url: https://manitowoccountywi.gov/wp-content/uploads/2021/01/2016-is-6b-privacy-disclaimer.pdf
+  terms_read_on: 2026-12-23
+  basis: 'Official Wisconsin county clerk PDF listing sitting town, village, and city treasurers; privacy disclaimer places no restriction on automated reading or public-record reuse.'
+  licence_spdx: null
+  attribution: 'Manitowoc County Clerk'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: WI
+  county_geoid: '55071'
+  hosts: [manitowoccountywi.gov]
+  fetch_class: adapter
+  notes: 'Streamed transiently in memory; reads municipal treasurers by column, drops street addresses, phones, and emails, and holds on April 20, 2027 spring turnover.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: mi-clinton-officials
   kind: crawl_host
   name: 'Clinton County 2025-2026 Directory'
@@ -65425,7 +65445,7 @@
   kind: crawl_host
   name: 'Brown County Directory'
   publisher: 'Brown County Clerk'
-  url: https://www.browncountywi.gov/i/f/files/County-Clerk/Directory/2026-27%20%20BROWN%20COUNTY%20DIRECTORY%2012-17-26%20.pdf
+  url: https://www.browncountywi.gov/departments/county-clerk/general-information/
   terms_url: null
   terms_read_on: 2026-12-26
   basis: 'Official Wisconsin county clerk directory PDF of sitting town, village, and city officials; public record facts only.'
@@ -80186,6 +80206,9 @@
   ci_status: unknown
   state: PR
   hosts: [elecciones2024.ceepur.org, ww2.ceepur.org]
+  results_host: true
+  certified_label: Official
+  fetch_class: adapter
   robots_decisions:
     - {
         url: 'https://elecciones2024.ceepur.org/Escrutinio_General_123/data/navigation.xml',
@@ -81717,7 +81740,7 @@
   kind: crawl_host
   name: 'Douglas County municipal and town official pages'
   publisher: 'Douglas County'
-  url: https://www.douglascountywi.gov/
+  url: https://www.douglascountywi.gov/507/Town-Village-Officials
   terms_url: null
   terms_read_on: 2026-12-29
   basis: 'Official county-hosted municipal directory pages published by Douglas County, Wisconsin (Wis. Stat. 60.30(1)(a)). Streams HTML in memory, strips county site-frame names, and drops street addresses, phones, and emails at parse time.'
@@ -81753,7 +81776,7 @@
   kind: crawl_host
   name: 'Sawyer County town official pages'
   publisher: 'Sawyer County'
-  url: https://www.sawyercounty.gov/
+  url: https://www.sawyercounty.gov/314/Municipal-Govt-Contacts
   terms_url: null
   terms_read_on: 2026-12-29
   basis: 'Official county-hosted town directory pages published by Sawyer County, Wisconsin (Wis. Stat. 60.30(1)(a)). Streams HTML in memory, strips shared site-frame names, and drops contact PII at parse time.'
@@ -81771,7 +81794,7 @@
   kind: crawl_host
   name: 'Iron County town official pages'
   publisher: 'Iron County'
-  url: https://www.co.iron.wi.gov/
+  url: https://www.co.iron.wi.gov/170/Municipalities
   terms_url: null
   terms_read_on: 2026-12-29
   basis: 'Official county-hosted town directory pages published by Iron County, Wisconsin (Wis. Stat. 60.30(1)(a)). Streams HTML in memory, strips shared site-frame names, and drops contact PII at parse time.'
@@ -81825,7 +81848,7 @@
   kind: crawl_host
   name: 'Warren County township official pages'
   publisher: 'Warren County'
-  url: https://warrencountyil.gov/
+  url: https://warrencountyil.gov/townships/
   terms_url: null
   terms_read_on: 2026-12-29
   basis: 'Official county-hosted township directory pages published by Warren County, Illinois (60 ILCS 1/50-5). Streams HTML in memory, strips shared site-frame names, and drops contact PII at parse time.'

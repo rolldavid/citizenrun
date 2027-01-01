@@ -29,13 +29,14 @@ describe('FINANCE_ADAPTERS', () => {
       'ma-ocpf',
       'md-sbe-cf',
       'me-ethics-cf',
+      'ne-nadc-cf',
       'tx-tec',
       'vt-sos-cf',
       'wa-pdc',
       'wv-sos-cf',
     ]);
-    // Nebraska and South Dakota summary adapters stay unregistered until their live readers work.
-    expect(financeAdaptersOf('NE')).toEqual([]);
+    expect(financeAdaptersOf('NE').map((entry) => entry.adapter.id)).toEqual(['ne-nadc-cf']);
+    // South Dakota stays unregistered while sd-sos-cf lacks read-source clearance.
     expect(financeAdaptersOf('SD')).toEqual([]);
     // Illinois's board is never read.
     expect(FINANCE_ADAPTERS.some((entry) => entry.adapter.state === 'IL')).toBe(false);
