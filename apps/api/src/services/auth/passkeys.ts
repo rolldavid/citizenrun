@@ -14,11 +14,11 @@ import type {
   SignInWithPasskeyBody,
   SignUpWithPasskeyBody,
 } from '@citizenrun/shared';
-import { and, asc, desc, eq, gt, isNull, ne } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, isNull } from 'drizzle-orm';
 import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
-import { parseAdminEmails } from '../../middleware/gates.ts';
+import { hasRecentSignIn, parseAdminEmails } from '../../middleware/gates.ts';
 import type { Platform, Viewer } from '../../middleware/session.ts';
 import { onPasskeyRemoved } from '../protected/on-passkey-removed.ts';
 import { finishSignIn } from './complete-sign-in.ts';
@@ -26,6 +26,7 @@ import {
   addressSince,
   madeFor,
   requireConfirmation,
+  requireOlderWay,
   spendConfirmation,
   waySinceOf,
 } from './confirmations.ts';
@@ -40,19 +41,14 @@ import type { NewPasskey } from './passkey-check.ts';
 import { PASSKEY_MANAGERS } from './passkey-managers.ts';
 import { notePasskeyProof } from './passkey-proof.ts';
 import type { ProviderSignInResult } from './provider-sign-in.ts';
-import { deleteSession } from './sessions.ts';
+import { answerWaitingWayIn, deleteOtherSessions } from './sessions.ts';
 import {
   checkCreationPreconditions,
   createUserWithoutIdentity,
   readStateRulesAhead,
 } from './sign-up.ts';
 import { tellDevices } from './tell-devices.ts';
-import {
-  endWaitingWayIn,
-  requireNoneWaiting,
-  stillWaiting,
-  waitingPasskey,
-} from './waiting-way-in.ts';
+import { requireNoneWaiting, stillWaiting, waitingPasskey } from './waiting-way-in.ts';
 
 const HANDLE_BYTES = 32;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -93,6 +89,11 @@ export async function startPasskey(
   const own = purpose === 'add' || purpose === 'prove' ? viewer : null;
   if (own === null && (purpose === 'add' || purpose === 'prove')) {
     throw new ApiError('unauthenticated');
+  }
+  // Refused before a passkey is made that could not be added. After an older sign-in the answer to the
+  // challenge decides: a passkey that waits needs no recent one.
+  if (purpose === 'add' && own !== null && hasRecentSignIn(own, now)) {
+    await requireOlderWay(deps.db, { userId: own.userId, sessionId: own.sessionId, now });
   }
   let userHandle: Uint8Array | null = null;
   if (purpose === 'sign_up') {
@@ -203,6 +204,8 @@ export async function signUpWithPasskey(
       platform,
       now,
       adminEmails: parseAdminEmails(env.ADMIN_EMAILS),
+      way: { kind: 'passkey', credentialId: made.credentialId },
+      confirms: null,
     });
     await notePasskeyProof(tx, {
       sessionId: session.sessionId,
@@ -319,7 +322,8 @@ export async function signInWithPasskey(
       platform,
       now,
       adminEmails: parseAdminEmails(env.ADMIN_EMAILS),
-      made: madeFor(body, { kind: 'passkey', credentialId: credential.id }),
+      way: { kind: 'passkey', credentialId: credential.id },
+      confirms: madeFor(body),
     });
     await notePasskeyProof(tx, { sessionId: session.sessionId, credentialId: credential.id, now });
     return { userId, created: false, session, promoted };
@@ -356,7 +360,7 @@ export async function provePasskey(
     }
     await notePasskeyProof(tx, { sessionId, credentialId: credential.id, now });
     if (stored.removedAt === null) {
-      await endWaitingWayIn(tx, viewer.userId);
+      await answerWaitingWayIn(tx, viewer);
     }
   });
 }
@@ -405,6 +409,7 @@ export async function addPasskey(
   await deps.db.transaction(async (tx) => {
     const userHandle = await consumePasskeyChallenge(tx, answered);
     await lockAccount(tx, userId);
+    await requireOlderWay(tx, { userId, sessionId, now });
     await requireNoneWaiting(tx, userId);
     if ((await tx.$count(passkeys, ofUser(userId))) >= PASSKEYS_MAX) {
       throw new ApiError('passkey_limit_reached');
@@ -444,29 +449,8 @@ export async function identitiesOf(tx: Db | Tx, userId: string): Promise<Set<str
   return new Set(rows.map((row) => row.provider));
 }
 
-// Ends the sessions opened with a passkey that is no longer the account's, but not the one at hand.
-async function endSessionsOf(
-  tx: Tx,
-  input: { userId: string; credentialId: string; keptSessionId: string },
-): Promise<void> {
-  // index: sessions_user
-  const opened = await tx
-    .select({ id: sessions.id })
-    .from(sessions)
-    .where(
-      and(
-        eq(sessions.userId, input.userId),
-        eq(sessions.passkeyCredentialId, input.credentialId),
-        ne(sessions.id, input.keptSessionId),
-      ),
-    );
-  for (const { id } of opened) {
-    await deleteSession(tx, id, { isClosed: true });
-  }
-}
-
 /**
- * Takes a passkey off its account, with the other sessions it opened. It signs in no more, and its row
+ * Takes a passkey off its account, and ends the other sessions. It signs in no more, and its row
  * stays for a while to open what was sealed to it. Needs a sign-in made for it, and another way in
  * (D-1231, D-1235).
  */
@@ -498,7 +482,7 @@ export async function removePasskey(
     if (email === null && others.size === 0 && (await tx.$count(passkeys, ofUser(userId))) === 0) {
       throw new ApiError('last_sign_in_method');
     }
-    await endSessionsOf(tx, { userId, credentialId, keptSessionId: sessionId });
+    await deleteOtherSessions(tx, { userId, keptSessionId: sessionId });
     await onPasskeyRemoved(tx, { userId, credentialId, now });
     await tellOfPasskey(deps, tx, { userId, added: false });
   });
@@ -607,8 +591,9 @@ async function tellRemovedAddress(
 }
 
 /**
- * Takes the address or Google off the account while another way in is left. The address stays while
- * Google or Apple is connected: their next sign-in would bring it back. Needs a sign-in made for it.
+ * Takes the address or Google off the account while another way in is left, and ends the other sessions.
+ * The address stays while Google or Apple is connected: their next sign-in would bring it back. Needs a
+ * sign-in made for it.
  */
 export async function removeSignInMethod(
   deps: Deps,
@@ -650,6 +635,7 @@ export async function removeSignInMethod(
         { tx },
       );
     }
+    await deleteOtherSessions(tx, { userId, keptSessionId: sessionId });
     await tellDevices(deps, tx, { userId, change: 'way_in_removed' });
   });
 }

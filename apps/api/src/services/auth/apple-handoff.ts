@@ -163,7 +163,8 @@ export async function appleHandoff(
       platform: ANDROID,
       now,
       adminEmails,
-      made: madeFor(input, { kind: 'apple' }),
+      way: { kind: 'apple' },
+      confirms: madeFor(input),
     });
     return { ...signedIn, completed };
   });

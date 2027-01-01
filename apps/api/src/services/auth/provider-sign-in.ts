@@ -168,7 +168,8 @@ export async function providerSignIn(
         platform: input.platform,
         now,
         adminEmails,
-        made: madeFor(input, { kind: input.method }),
+        way: { kind: input.method },
+        confirms: madeFor(input),
       });
       return {
         done: { userId, created, session: finished.session, promoted: finished.promoted },

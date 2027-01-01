@@ -4502,6 +4502,7 @@
                   "passkey_touch_required",
                   "last_sign_in_method",
                   "way_in_too_new",
+                  "older_way_in_required",
                   "way_in_waiting",
                   "handle_taken",
                   "handle_reserved",
@@ -12473,7 +12474,8 @@
                   "chat_read_only",
                   "way_in_added",
                   "way_in_requested",
-                  "way_in_removed"
+                  "way_in_removed",
+                  "way_in_not_added"
                 ]
               },
               "subjectType": {
@@ -31598,18 +31600,29 @@
           "auth"
         ],
         "x-route": {
-          "auth": "none",
+          "auth": "optional",
           "rateLimit": "auth.emailStart",
-          "public": true
+          "public": true,
+          "allowWhenSuspended": true
         },
         "x-errors": [
           "invalid_request",
           "client_header_required",
+          "unauthenticated",
           "origin_rejected",
           "email_undeliverable",
           "rate_limited",
           "email_signin_paused",
           "unavailable"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
         ],
         "requestBody": {
           "required": true,
@@ -31634,6 +31647,16 @@
           },
           "400": {
             "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The session named in the request is over.",
             "content": {
               "application/json": {
                 "schema": {
@@ -31702,6 +31725,7 @@
           "unauthenticated",
           "origin_rejected",
           "recent_sign_in_required",
+          "older_way_in_required",
           "account_deleting",
           "account_banned",
           "signups_closed",
@@ -32207,6 +32231,8 @@
           "invalid_request",
           "unauthenticated",
           "origin_rejected",
+          "recent_sign_in_required",
+          "older_way_in_required",
           "rate_limited"
         ],
         "security": [
@@ -32260,7 +32286,7 @@
             }
           },
           "403": {
-            "description": "The request-forgery check failed.",
+            "description": "The request-forgery check failed, or the way that signed in is too new to add another.",
             "content": {
               "application/json": {
                 "schema": {
@@ -44531,7 +44557,7 @@
         ],
         "x-route": {
           "auth": "user",
-          "rateLimit": "me.passkeys",
+          "rateLimit": "me.addWayIn",
           "recentSignIn": "15m"
         },
         "x-errors": [
@@ -44539,6 +44565,7 @@
           "unauthenticated",
           "origin_rejected",
           "recent_sign_in_required",
+          "older_way_in_required",
           "account_suspended",
           "identity_token_invalid",
           "nonce_invalid",
@@ -44588,7 +44615,7 @@
             }
           },
           "403": {
-            "description": "The request-forgery check failed, or the sign-in is not recent enough.",
+            "description": "The request-forgery check failed, or the sign-in is not recent enough or used a way that is too new.",
             "content": {
               "application/json": {
                 "schema": {
@@ -44638,7 +44665,7 @@
         ],
         "x-route": {
           "auth": "user",
-          "rateLimit": "me.passkeys"
+          "rateLimit": "me.removeWayIn"
         },
         "x-errors": [
           "invalid_request",
@@ -44840,7 +44867,7 @@
         ],
         "x-route": {
           "auth": "user",
-          "rateLimit": "me.removeSignInMethod",
+          "rateLimit": "me.removeWayIn",
           "recentSignIn": "15m"
         },
         "x-errors": [
@@ -44962,7 +44989,7 @@
         ],
         "x-route": {
           "auth": "user",
-          "rateLimit": "me.passkeys"
+          "rateLimit": "me.addWayIn"
         },
         "x-errors": [
           "invalid_request",
@@ -45072,7 +45099,7 @@
         ],
         "x-route": {
           "auth": "user",
-          "rateLimit": "me.passkeys",
+          "rateLimit": "me.removeWayIn",
           "allowWhenSuspended": true
         },
         "x-errors": [

@@ -239,7 +239,7 @@ describe('useReauth', () => {
   it('tells the server what the sign-in is for, and forgets it at the next one', async () => {
     const hook = render();
     act(() => {
-      hook.result.current.openFor(action, 'google');
+      hook.result.current.openFor(action, { confirms: 'google' });
     });
     expect(hook.result.current.vm.confirms).toBe('google');
     act(() => {

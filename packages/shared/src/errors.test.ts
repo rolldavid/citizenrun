@@ -51,6 +51,7 @@ const ACCOUNT_CODE_STATUSES: Record<string, number> = {
   passkey_touch_required: 403,
   last_sign_in_method: 409,
   way_in_too_new: 403,
+  older_way_in_required: 403,
   way_in_waiting: 409,
   handle_taken: 409,
   handle_reserved: 409,
@@ -747,7 +748,7 @@ describe('error registry', () => {
       ]),
     );
     expect(registered).toEqual(ACCOUNT_CODE_STATUSES);
-    expect(Object.keys(ACCOUNT_CODE_STATUSES)).toHaveLength(42);
+    expect(Object.keys(ACCOUNT_CODE_STATUSES)).toHaveLength(43);
   });
 
   it('the candidate, claim and help codes have their statuses and messages', () => {

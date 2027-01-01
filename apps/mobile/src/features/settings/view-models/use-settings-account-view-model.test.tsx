@@ -327,6 +327,27 @@ describe('the ways in', () => {
     expect(requestsTo('POST', '/v1/auth/passkey/challenge')).toEqual([]);
   });
 
+  it('makes no passkey after a sign-in with a way that is too new, and says so in the sheet', async () => {
+    const me = person({ signInMethods: ['email'] });
+    const hook = open(me, me, []);
+    stub.use([
+      {
+        method: 'POST',
+        path: '/v1/auth/passkey/challenge',
+        reply: apiError(403, 'older_way_in_required'),
+      },
+    ]);
+    act(() => {
+      dataOf(hook.result.current).ways.onAddPasskey?.();
+    });
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).reauth.open).toBe(true);
+    });
+    expect(dataOf(hook.result.current).reauth.notice?.code).toBe('older_way_in_required');
+    expect(dataOf(hook.result.current).ways.error).toBeNull();
+    expect(passkeyFake.calls).toEqual([]);
+  });
+
   describe('an email for an account with a passkey alone', () => {
     const TOUCH = '/v1/auth/passkey/sign-in';
     const alone: Partial<Me> = { email: null, signInMethods: [], passkeyCount: 1 };
@@ -386,13 +407,17 @@ describe('the ways in', () => {
       expect(requestsTo('POST', '/v1/auth/email/verify')).toHaveLength(1);
     });
 
-    it('sends the same code again after the touch, where the time ran out meanwhile', async () => {
-      const hook = await start(LATE, [apiError(403, 'recent_sign_in_required')]);
+    it.each([
+      ['the time ran out meanwhile', 'recent_sign_in_required', null],
+      ['the way that signed in was too new', 'older_way_in_required', 'older_way_in_required'],
+    ] as const)('sends the same code again after the touch, where %s', async (_why, code, said) => {
+      const hook = await start(LATE, [apiError(403, code)]);
       await toCode(hook);
       submitCode(hook);
       await waitFor(() => {
         expect(dataOf(hook.result.current).reauth.open).toBe(true);
       });
+      expect(dataOf(hook.result.current).reauth.notice?.code ?? null).toBe(said);
       stub.use([
         { method: 'POST', path: TOUCH, reply: answer(person(alone)) },
         { method: 'POST', path: '/v1/auth/passkey/challenge', reply: json(200, CHALLENGE) },

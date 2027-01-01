@@ -4,7 +4,7 @@ import { insertUser } from '@citizenrun/db/testing';
 import type { Confirms } from '@citizenrun/shared';
 import { sha256Hex } from '@citizenrun/shared/crypto';
 import { eq } from 'drizzle-orm';
-import { insertSession } from './factories.ts';
+import { WAY_OF_LONG_AGO, insertSession } from './factories.ts';
 import type { TestAuth } from './request.ts';
 
 // The fixture admin address of the test environment's ADMIN_EMAILS.
@@ -30,15 +30,24 @@ export async function signIn(
   return { kind, token };
 }
 
-// Older than any way in of a test's account.
-const LONG_AGO = new Date('2020-01-01T00:00:00.000Z');
+/** The id of the session `auth` carries: a limit of a session has it in its key. */
+export async function sessionIdOf(db: Db, auth: TestAuth): Promise<string> {
+  const [row] = await db
+    .select({ id: sessions.id })
+    .from(sessions)
+    .where(eq(sessions.tokenHash, sha256Hex(auth.token)));
+  if (row === undefined) {
+    throw new Error('The session is gone.');
+  }
+  return row.id;
+}
 
 /** Makes the sign-in of `auth` one that was made for `confirms`, with a way as old as `waySince`. */
 export async function confirmAs(
   db: Db,
   auth: TestAuth,
   confirms: Confirms,
-  waySince: Date = LONG_AGO,
+  waySince: Date = WAY_OF_LONG_AGO,
 ): Promise<TestAuth> {
   await db
     .update(sessions)

@@ -195,6 +195,25 @@ describe('what ends a new way in that waits', () => {
     });
   }
 
+  it('and the session that asked for it, where the person signs in with an older way', async () => {
+    const { userId, auth, key } = await passkeyAccount(testApp);
+    const { db } = testApp.deps;
+    const read = async (as: TestAuth) =>
+      (await testApp.request.get('/v1/me', { auth: as, ip: passkeyIp() })).status;
+    const [thief, bystander] = [
+      await signIn(db, { id: userId }, 'bearer'),
+      await signIn(db, { id: userId }, 'bearer'),
+    ];
+    await expectStatus(await askWithKey(thief, newKey()), 204);
+    await expectStatus(await touchToSignIn(testApp, key, { auth, intent: 'reauth' }), 200);
+    expect([await read(thief), await read(bystander)]).toEqual([401, 200]);
+    // Taking it back asks for no sign-in, so it ends nobody's session.
+    await expectStatus(await askWithKey(bystander, newKey()), 204);
+    const again = await signIn(db, { id: userId }, 'bearer');
+    await expectStatus(await cancel(again), 204);
+    expect(await read(bystander)).toBe(200);
+  });
+
   it('any device of the person, and nobody else', async () => {
     const { userId, auth } = await passkeyAccount(testApp);
     const stranger = await passkeyAccount(testApp);

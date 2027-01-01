@@ -236,7 +236,7 @@ export const sessions = pgTable(
     /** The passkey last touched in this session, and when. */
     passkeyCredentialId: text('passkey_credential_id'),
     passkeyProvedAt: timestamp('passkey_proved_at', { withTimezone: true, mode: 'date' }),
-    /** The one thing this sign-in was made for, until it is done, and since when the way it used is the account's. */
+    /** The one thing this sign-in was made for, until it is done; and since when the account has the way it used. */
     confirms: text('confirms'),
     waySince: timestamp('way_since', { withTimezone: true, mode: 'date' }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
@@ -258,7 +258,7 @@ export const sessions = pgTable(
     index('sessions_expires').on(table.expiresAt),
     check(
       'sessions_confirms_check',
-      sql`(${table.confirms} is null) = (${table.waySince} is null)`,
+      sql`${table.confirms} is null or ${table.waySince} is not null`,
     ),
     index('sessions_passkey')
       .on(table.passkeyCredentialId)

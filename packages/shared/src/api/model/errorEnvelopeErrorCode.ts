@@ -46,6 +46,7 @@ export const ErrorEnvelopeErrorCode = {
   passkey_touch_required: 'passkey_touch_required',
   last_sign_in_method: 'last_sign_in_method',
   way_in_too_new: 'way_in_too_new',
+  older_way_in_required: 'older_way_in_required',
   way_in_waiting: 'way_in_waiting',
   handle_taken: 'handle_taken',
   handle_reserved: 'handle_reserved',

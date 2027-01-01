@@ -83,7 +83,8 @@ test('a person makes an account with a passkey, and signs in again with one pres
   await page.getByTestId(auth.passkeyButton).click();
   await expect(page.getByTestId(onboarding.photoSkip)).toBeVisible();
   expect(await account(page)).toEqual(made);
-  expect(sent.join('\n')).not.toMatch(/prf|clientExtensionResults/i);
+  // The field's name in quotes: a random key can hold the same three letters.
+  expect(sent.join('\n')).not.toMatch(/"(?:prf|clientExtensionResults)\\?"/i);
 });
 
 test('a passkey that no account knows leads on to a new account', async ({ page }) => {
@@ -130,6 +131,12 @@ test('a way in goes with a sign-in by an older one alone', async ({ context, pag
   await expect(page.getByTestId(auth.reauthSheet)).toBeHidden();
   await expect(page.getByTestId(settings.accountRemoveEmail)).toBeVisible();
   await expectNoA11yViolations(page);
+
+  // Nor does it add another.
+  await page.getByTestId(settings.accountAddPasskey).click();
+  await expect(page.getByTestId(auth.reauthSheet)).toContainText(t('errors:older_way_in_required'));
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId(auth.reauthSheet)).toBeHidden();
 
   await page.getByTestId(settings.accountRemovePasskey).click();
   await page.getByTestId(auth.reauthEmail).click();
@@ -205,9 +212,8 @@ test('a new way in is asked for without the passkey, and ended from another devi
     await other.getByTestId(auth.reauthSheet).getByTestId(auth.passkeyButton).click();
     await expect(other.getByTestId(settings.accountPasskey)).toBeVisible();
     await expect(other.getByTestId(settings.accountWaiting)).toHaveCount(0);
-    await page.reload();
-    await expect(page.getByTestId(settings.accountPasskey)).toBeVisible();
-    await expect(page.getByTestId(settings.accountWaiting)).toHaveCount(0);
+    // The device that asked for it is signed out.
+    await expect(page).toHaveURL(/\/sign-in/);
   } finally {
     await elsewhere.close();
   }

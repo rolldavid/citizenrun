@@ -71,19 +71,21 @@ export const addPasskeyRoute = defineRoute({
     400: { description: 'The request is not valid.', content: ERROR_RESPONSE },
     401: { description: 'No valid session.', content: ERROR_RESPONSE },
     403: {
-      description: 'The request-forgery check failed, or the sign-in is not recent enough.',
+      description:
+        'The request-forgery check failed, or the sign-in is not recent enough or used a way that is too new.',
       content: ERROR_RESPONSE,
     },
     409: { description: 'The account has the most it may have.', content: ERROR_RESPONSE },
     422: { description: 'The challenge or the passkey cannot be used.', content: ERROR_RESPONSE },
     429: { description: 'Too many requests.', content: ERROR_RESPONSE },
   },
-  meta: { auth: 'user', rateLimit: 'me.passkeys', recentSignIn: '15m' },
+  meta: { auth: 'user', rateLimit: 'me.addWayIn', recentSignIn: '15m' },
   errors: [
     'invalid_request',
     'unauthenticated',
     'origin_rejected',
     'recent_sign_in_required',
+    'older_way_in_required',
     'account_suspended',
     'identity_token_invalid',
     'nonce_invalid',
@@ -126,7 +128,7 @@ export const removePasskeyRoute = defineRoute({
     409: { description: 'It is the last way to sign in.', content: ERROR_RESPONSE },
     429: { description: 'Too many requests.', content: ERROR_RESPONSE },
   },
-  meta: { auth: 'user', rateLimit: 'me.passkeys' },
+  meta: { auth: 'user', rateLimit: 'me.removeWayIn' },
   errors: [
     'invalid_request',
     'unauthenticated',
@@ -181,7 +183,7 @@ export const removeSignInMethodRoute = defineRoute({
       content: ERROR_RESPONSE,
     },
   },
-  meta: { auth: 'user', rateLimit: 'me.removeSignInMethod', recentSignIn: '15m' },
+  meta: { auth: 'user', rateLimit: 'me.removeWayIn', recentSignIn: '15m' },
   errors: [
     'invalid_request',
     'unauthenticated',

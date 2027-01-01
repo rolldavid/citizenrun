@@ -9,7 +9,7 @@ import {
   newId,
 } from '@citizenrun/shared';
 import { randomToken, sha256Hex } from '@citizenrun/shared/crypto';
-import { and, desc, eq, notInArray, sql } from 'drizzle-orm';
+import { and, desc, eq, ne, notInArray, sql } from 'drizzle-orm';
 import type { Platform } from '../../middleware/session.ts';
 import { endWaitingWayIn } from './waiting-way-in.ts';
 
@@ -82,6 +82,38 @@ export async function deleteSession(
     await emitEvent(tx, { u: row.userId, t: 'session_ended', s: row.id });
   }
   return deleted.length > 0;
+}
+
+/**
+ * Who shows an older way in has not lost it: ends the new one that waits, and the session that asked for
+ * it unless it is `sessionId`, the one at hand (D-1248).
+ */
+export async function answerWaitingWayIn(
+  tx: Tx,
+  { userId, sessionId }: { userId: string; sessionId: string },
+): Promise<void> {
+  const askedBy = await endWaitingWayIn(tx, userId);
+  if (askedBy !== null && askedBy !== sessionId) {
+    await deleteSession(tx, askedBy, { isClosed: true });
+  }
+}
+
+/**
+ * Ends every session of the user but the one at hand (D-1248): with a way in that is gone go those who
+ * came in by it. The caller holds the lock of the user's row, for which a sign-in under way waits.
+ */
+export async function deleteOtherSessions(
+  tx: Tx,
+  { userId, keptSessionId }: { userId: string; keptSessionId: string },
+): Promise<void> {
+  // index: sessions_user
+  const others = await tx
+    .select({ id: sessions.id })
+    .from(sessions)
+    .where(and(eq(sessions.userId, userId), ne(sessions.id, keptSessionId)));
+  for (const { id } of others) {
+    await deleteSession(tx, id, { isClosed: true });
+  }
 }
 
 /**

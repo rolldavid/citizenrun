@@ -1,10 +1,11 @@
-import { passkeys, users } from '@citizenrun/db';
+import { passkeys, sessions, users } from '@citizenrun/db';
 import { PASSKEYS_MAX, WAY_IN_WAIT_MS } from '@citizenrun/shared';
 import type { SessionInfo } from '@citizenrun/shared';
 import { eq, isNull } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
+import { insertSession } from '../../testing/factories.ts';
 import { FakePasskey } from '../../testing/fakes/passkey.ts';
 import { queuedJobs } from '../../testing/jobs.ts';
 import {
@@ -14,6 +15,8 @@ import {
   listPasskeysAs,
   passkeyAccount,
   passkeyChallenge,
+  passkeyIp,
+  postAs,
   removeAfterTouch,
   removePasskeyAs,
   touchToAdd,
@@ -23,6 +26,8 @@ import {
 import type { TestAuth } from '../../testing/request.ts';
 
 const MINUTE_MS = 60 * 1000;
+const HOUR_MS = 60 * MINUTE_MS;
+const WAYS_OFF_PER_HOUR = 60;
 
 let testApp: TestApp;
 
@@ -35,6 +40,10 @@ const newKey = (options?: ConstructorParameters<typeof FakePasskey>[1]) =>
 const remove = (auth: TestAuth, id: string) => removePasskeyAs(testApp, auth, id);
 const removeWith = (auth: TestAuth, key: FakePasskey, id: string) =>
   removeAfterTouch(testApp, auth, key, id);
+async function signedInWith(key: FakePasskey): Promise<TestAuth> {
+  const { token } = await (await touchToSignIn(testApp, key)).json<SessionInfo>();
+  return { kind: 'bearer', token: token ?? '' };
+}
 const listed = (auth: TestAuth) => listPasskeysAs(testApp, auth);
 const emailAccount = (provider?: 'email' | 'google') => addressAccount(testApp, provider);
 
@@ -62,6 +71,68 @@ describe('the passkeys of an account', () => {
     const { auth } = await passkeyAccount(testApp);
     testApp.deps.clock.advance(16 * MINUTE_MS);
     await expectError(await touchToAdd(testApp, auth, newKey()), 'recent_sign_in_required');
+  });
+
+  it('adds none with a way that is too new, until the person signs in with an older one', async () => {
+    const { auth, key } = await passkeyAccount(testApp);
+    const { clock } = testApp.deps;
+    clock.advance(MINUTE_MS);
+    const added = newKey();
+    await expectStatus(await touchToAdd(testApp, auth, added), 204);
+    const withAdded = await signedInWith(added);
+    const asked = await postAs(testApp, '/v1/auth/passkey/challenge', withAdded, {
+      purpose: 'add',
+    });
+    await expectError(asked, 'older_way_in_required');
+    // Asked for once the sign-in is no longer recent, and answered after another with the same way.
+    clock.advance(16 * MINUTE_MS);
+    const late = await passkeyChallenge(testApp, 'add', withAdded);
+    expect(late.challenge).not.toBe('');
+    await expectStatus(await touchToAdd(testApp, await signedInWith(key), newKey()), 204);
+    clock.advance(WAY_IN_WAIT_MS - 16 * MINUTE_MS);
+    await expectStatus(await touchToAdd(testApp, await signedInWith(added), newKey()), 204);
+  });
+
+  it('adds none in a session that does not know what it signed in with', async () => {
+    const { userId } = await passkeyAccount(testApp);
+    const { token } = await insertSession(testApp.deps.db, {
+      userId,
+      authenticatedAt: testApp.deps.clock.now(),
+      waySince: null,
+    });
+    const auth: TestAuth = { kind: 'bearer', token };
+    const asked = await postAs(testApp, '/v1/auth/passkey/challenge', auth, { purpose: 'add' });
+    await expectError(asked, 'recent_sign_in_required');
+  });
+
+  it('lets the person act whatever another session has asked for', async () => {
+    const { userId, auth, key } = await passkeyAccount(testApp);
+    const { db, clock } = testApp.deps;
+    const thief = await signedInWith(key);
+    const theirs = newKey();
+    await expectStatus(await touchToAdd(testApp, thief, theirs), 204);
+    for (let hour = 0; hour < 2; hour += 1) {
+      for (let tried = 0; tried < WAYS_OFF_PER_HOUR; tried += 1) {
+        await expectError(await remove(thief, key.id), 'recent_sign_in_required');
+      }
+      await expectError(await remove(thief, key.id), 'rate_limited');
+      const off = (path: string) => testApp.request.delete(path, { auth: thief, ip: passkeyIp() });
+      await expectError(await off('/v1/me/waiting-way-in'), 'rate_limited');
+      // An hour on, this one already asks for a sign-in before it counts.
+      const refusal = hour === 0 ? 'rate_limited' : 'recent_sign_in_required';
+      await expectError(await off('/v1/me/sign-in-methods/email'), refusal);
+      clock.advance(HOUR_MS);
+    }
+    for (let tried = 0; tried < WAYS_OFF_PER_HOUR; tried += 1) {
+      await remove(thief, key.id);
+    }
+    expect(await listed(auth)).toHaveLength(2);
+    const removed = await removeWith(auth, key, theirs.id);
+    await expectStatus(removed.response, 204);
+    // Nor can the passkey that is gone open anything, and the session it did not open ends by hand.
+    const all = await postAs(testApp, '/v1/auth/logout-all', removed.auth, {});
+    await expectStatus(all, 204);
+    expect(await db.select().from(sessions).where(eq(sessions.userId, userId))).toHaveLength(0);
   });
 
   it('uses the handle of the account again, but never that of a removed passkey', async () => {

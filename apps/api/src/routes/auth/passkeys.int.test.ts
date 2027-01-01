@@ -6,7 +6,7 @@ import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
-import { confirmAs } from '../../testing/auth.ts';
+import { confirmAs, signIn } from '../../testing/auth.ts';
 import { insertEmailCode } from '../../testing/factories.ts';
 import { FakePasskey } from '../../testing/fakes/passkey.ts';
 import { findTextInTables } from '../../testing/find-in-tables.ts';
@@ -53,7 +53,7 @@ async function removeMethod(auth: TestAuth, method: string): Promise<TestRespons
   return testApp.request.delete(`/v1/me/sign-in-methods/${method}`, { auth, ip: passkeyIp() });
 }
 
-describe('the sessions a removed passkey opened', () => {
+describe('the other sessions of an account whose way in goes', () => {
   async function sessionBy(key: FakePasskey): Promise<TestAuth> {
     const { token } = await (await touchToSignIn(testApp, key)).json<SessionInfo>();
     return { kind: 'bearer', token: token ?? '' };
@@ -61,7 +61,7 @@ describe('the sessions a removed passkey opened', () => {
   const read = async (auth: TestAuth) =>
     (await testApp.request.get('/v1/me', { auth, ip: passkeyIp() })).status;
 
-  it('end with it, and no others', async () => {
+  it('end with a passkey, whatever they were opened with', async () => {
     const { auth, key } = await passkeyAccount(testApp);
     const lost = newKey();
     await expectStatus(await touchToAdd(testApp, auth, lost), 204);
@@ -69,8 +69,30 @@ describe('the sessions a removed passkey opened', () => {
     const removed = await removeAfterTouch(testApp, auth, key, lost.id);
     await expectStatus(removed.response, 204);
     expect(await read(byLost)).toBe(401);
-    expect(await read(byOwn)).toBe(200);
+    expect(await read(byOwn)).toBe(401);
     expect(await read(removed.auth)).toBe(200);
+  });
+
+  for (const method of ['email', 'google'] as const) {
+    it(`end with ${method}`, async () => {
+      const { userId, auth } = await emailAccount(method);
+      await expectStatus(await touchToAdd(testApp, auth, newKey()), 204);
+      const { db } = testApp.deps;
+      const reader = await signIn(db, { id: userId }, 'bearer');
+      const stranger = await passkeyAccount(testApp);
+      expect(await read(reader)).toBe(200);
+      await expectStatus(await removeMethod(auth, method), 204);
+      expect(await read(reader)).toBe(401);
+      expect(await read(auth)).toBe(200);
+      expect(await read(stranger.auth)).toBe(200);
+    });
+  }
+
+  it('stay where nothing is taken off', async () => {
+    const { userId, auth } = await emailAccount('email');
+    const other = await signIn(testApp.deps.db, { id: userId }, 'bearer');
+    await expectError(await removeMethod(auth, 'email'), 'last_sign_in_method');
+    expect(await read(other)).toBe(200);
   });
 
   it('leave out the one that removes it', async () => {

@@ -33,19 +33,20 @@ import { and, eq, gt, isNull, lte, ne, sql } from 'drizzle-orm';
 import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
-import { hasRecentSignIn, parseAdminEmails } from '../../middleware/gates.ts';
+import { parseAdminEmails } from '../../middleware/gates.ts';
 import type { AdminEmails } from '../../middleware/gates.ts';
 import {
   countWindow,
   emailCodeKey,
   keptCodeKey,
   retryAfterSeconds,
+  userKey,
 } from '../../middleware/rate-limit-store.ts';
 import type { Platform, Viewer } from '../../middleware/session.ts';
 import { applyAdminElevation } from './admin-elevation.ts';
 import { sendCodeAfterAnswer, sendCodeEmail } from './code-email.ts';
 import { finishSignIn } from './complete-sign-in.ts';
-import { madeFor } from './confirmations.ts';
+import { madeFor, requireOlderWay } from './confirmations.ts';
 import {
   applyExistingIdentity,
   emailIdentityOf,
@@ -70,6 +71,8 @@ const SIGNIN_ALERT_THROTTLE_SECONDS = 86400; // J-ops.alert
 const MS_PER_SECOND = 1000;
 // The language of an email to an address no user holds (L-email-code).
 const DEFAULT_LOCALE = 'en';
+// How many addresses an account may be given a day.
+const ADDRESSES_ADDED_PER_DAY = 10;
 // How many times a sign-in resolves again after a concurrent sign-up won a race.
 const MAX_RESOLUTIONS = 3;
 
@@ -88,10 +91,10 @@ function addMs(at: Date, ms: number): Date {
 export async function startEmailSignIn(
   deps: Deps,
   env: ApiEnv,
-  input: { email: string; pendingToken: string | null; now: Date },
+  input: { email: string; pendingToken: string | null; viewer: Viewer | null; now: Date },
 ): Promise<EmailStartResult> {
   const { db, keyRing } = deps;
-  const { email, now } = input;
+  const { email, viewer, now } = input;
 
   // index: users_email_key
   const [user] = await db
@@ -127,8 +130,13 @@ export async function startEmailSignIn(
   }
 
   const emailHash = keyedHash(keyRing, { kind: 'email', email });
-  // The per-email limit lives in rate_limits, so a deleted challenge never resets it (D-400).
-  const sends = await countWindow(db, emailCodeKey(emailHash), '1h', now);
+  // The limits live in rate_limits, so a deleted challenge never resets them (D-400). Who is signed in
+  // and asks for a code to the account's own address has a count that nobody else can use up.
+  const isOwn = viewer !== null && viewer.email?.toLowerCase() === email;
+  const codesKey = isOwn
+    ? userKey(viewer.userId, `own_code_${viewer.sessionId}`, '1h')
+    : emailCodeKey(emailHash);
+  const sends = await countWindow(db, codesKey, '1h', now);
   if (sends > EMAIL_CODES_PER_EMAIL_PER_HOUR) {
     throw new ApiError('rate_limited', { retryAfterSeconds: retryAfterSeconds('1h', now) });
   }
@@ -365,9 +373,10 @@ async function addEmail(
     viewer: Viewer;
     session: { id: string; expiresAt: Date } | null;
     adminEmails: AdminEmails;
+    now: Date;
   },
 ): Promise<Outcome> {
-  const { email, viewer } = input;
+  const { email, viewer, now } = input;
   const added = emailIdentityOf(email);
   // Before the account's row (T-banned_identities).
   await lockIdentity(tx, added, deps.keyRing);
@@ -382,6 +391,7 @@ async function addEmail(
   if (own.email !== null) {
     throw new ApiError('email_already_set');
   }
+  await requireOlderWay(tx, { userId: viewer.userId, sessionId: viewer.sessionId, now });
   await requireNoneWaiting(tx, viewer.userId);
   await requireFreeAddress(tx, { userId: viewer.userId, email });
   await deleteChallenge(tx, input.challengeId);
@@ -408,6 +418,11 @@ async function addEmail(
       throw new ApiError('email_in_use');
     }
     throw error;
+  }
+  // The address that goes is sent an email each time, so few a day are added and taken off again.
+  const addedKey = userKey(viewer.userId, 'add_email', '1d');
+  if ((await countWindow(tx, addedKey, '1d', now)) > ADDRESSES_ADDED_PER_DAY) {
+    throw new ApiError('rate_limited', { retryAfterSeconds: retryAfterSeconds('1d', now) });
   }
   const promoted = await applyAdminElevation(tx, {
     userId: viewer.userId,
@@ -457,10 +472,10 @@ export async function verifyEmailSignIn(
   if (intent !== 'sign_in' && viewer === null) {
     throw new ApiError('unauthenticated');
   }
-  // An address is a way in, so it takes the recent sign-in that adding a passkey takes. Before the code
-  // is read, so the same code still works after the user signs in again.
-  if (intent === 'add_email' && viewer !== null && !hasRecentSignIn(viewer, now)) {
-    throw new ApiError('recent_sign_in_required');
+  // An address is a way in, so it takes the sign-in that adding a passkey takes. Before the code is
+  // read, so the same code still works after the user signs in again.
+  if (intent === 'add_email' && viewer !== null) {
+    await requireOlderWay(deps.db, { userId: viewer.userId, sessionId: viewer.sessionId, now });
   }
   const adminEmails = parseAdminEmails(env.ADMIN_EMAILS);
   // Read before the transaction: the creation checks inside it never wait on a second client.
@@ -480,6 +495,7 @@ export async function verifyEmailSignIn(
         viewer,
         session: input.session,
         adminEmails,
+        now,
       });
     }
 
@@ -549,7 +565,8 @@ export async function verifyEmailSignIn(
         platform: input.platform,
         now,
         adminEmails,
-        made: madeFor(input, { kind: 'email', address: email }),
+        way: { kind: 'email', address: email },
+        confirms: madeFor(input),
       });
       return {
         done: {

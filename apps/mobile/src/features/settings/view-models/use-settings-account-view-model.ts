@@ -64,7 +64,9 @@ export function useSettingsAccountViewModel(): SettingsAccountViewModel {
   const flow = useEmailCodeFlow({
     intent: 'add_email',
     onVerified,
-    onRecentSignInRequired: reauth.openFor,
+    onSignInFirst: (again, refusal) => {
+      reauth.openFor(again, { refusal });
+    },
   });
   const logoutAll = useLogoutEverywhere();
   const waysIn = useWaysIn(me, reauth);

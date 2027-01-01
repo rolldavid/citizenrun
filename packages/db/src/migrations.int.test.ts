@@ -6147,6 +6147,8 @@ describe('the migration of new ways in that wait', () => {
         await expect(
           client.query(`update sessions set confirms = 'account' where id = $1::uuid`, [session]),
         ).rejects.toMatchObject({ constraint: 'sessions_confirms_check' });
+        // Every sign-in notes the way it used, most of them for no one thing.
+        await client.query('update sessions set way_since = now() where id = $1::uuid', [session]);
         // Neither an address nor a passkey, or half of one.
         await expect(
           client.query(

@@ -618,7 +618,7 @@
         "schema": "public",
         "table": "sessions",
         "name": "sessions_confirms_check",
-        "value": "(\"confirms\" is null) = (\"way_since\" is null)",
+        "value": "\"confirms\" is null or \"way_since\" is not null",
         "entityType": "checks"
       }
     },

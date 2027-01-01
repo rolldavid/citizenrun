@@ -1,4 +1,4 @@
-import type { SessionInfo } from '@citizenrun/shared';
+import type { ErrorCode, SessionInfo } from '@citizenrun/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 
@@ -17,15 +17,18 @@ import type { ProviderAttempt } from './use-providers';
 
 const NO_METHODS: ReauthViewModel['methods'] = [];
 
+export type ReauthOptions = { confirms?: string | undefined; refusal?: ErrorCode | null };
+
 export type Reauth = {
   vm: ReauthViewModel;
   /** Runs `action` now when `until` (Me.session.sensitiveActionsUntil) is in the future; else opens the sheet first. */
   run: (until: string | null, action: () => void) => void;
   /**
    * Opens the sheet and runs `action` once after a successful sign-in (a 403 recent_sign_in_required).
-   * `confirms` tells the server what the sign-in is for, where only one made for it will do (D-1235).
+   * `confirms` tells the server what the sign-in is for, where only one made for it will do (D-1235);
+   * `refusal` is said in the sheet, where the server wants a sign-in with another way.
    */
-  openFor: (action: () => void, confirms?: string) => void;
+  openFor: (action: () => void, options?: ReauthOptions) => void;
 };
 
 /** The re-authentication sheet: a sign-in with intent 'reauth'. */
@@ -116,12 +119,13 @@ export function useReauth(): Reauth {
     },
   });
 
-  const openFor = (action: () => void, what?: string): void => {
+  const openFor = (action: () => void, options: ReauthOptions = {}): void => {
     held.current = action;
-    setConfirms(what ?? null);
+    setConfirms(options.confirms ?? null);
     flow.close();
     lost.stop();
-    setProviderNotice(null);
+    const refusal = options.refusal ?? null;
+    setProviderNotice(refusal === null ? null : { code: refusal, retryAfterSeconds: null });
     setOpen(true);
   };
 

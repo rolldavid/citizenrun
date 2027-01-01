@@ -61,19 +61,17 @@ export type WaysIn = {
 type Removal = Exclude<WayChange, { kind: 'adding' } | { kind: 'cancelling' }>;
 
 /** Null once it is done, and where the person closed the window. */
-type Ending = WayError | { signInFirst: true } | null;
+type Ending = WayError | { signInFirst: true; refusal: ErrorCode | null } | null;
 
 const NONE: readonly PasskeyView[] = [];
 
 const ACCOUNT_PATH = '/settings/account';
 
-const SIGN_IN_FIRST: Ending = { signInFirst: true };
-
 function endingOf(failure: ApiFailure): Ending {
   const code = failureCode(failure);
-  return code === 'recent_sign_in_required'
-    ? SIGN_IN_FIRST
-    : { code, retryAfterSeconds: retryAfterOf(failure) };
+  if (code === 'recent_sign_in_required') return { signInFirst: true, refusal: null };
+  if (code === 'older_way_in_required') return { signInFirst: true, refusal: code };
+  return { code, retryAfterSeconds: retryAfterOf(failure) };
 }
 
 function errorOf(code: WayError['code']): WayError {
@@ -135,9 +133,12 @@ function createWaysFlow(initial: FlowOptions): WaysFlow {
         options.onEnded(ending);
         return;
       }
-      options.reauth.openFor(() => {
-        run(change, attemptIt, confirms);
-      }, confirms);
+      options.reauth.openFor(
+        () => {
+          run(change, attemptIt, confirms);
+        },
+        { confirms, refusal: ending.refusal },
+      );
     });
   }
 
@@ -187,9 +188,12 @@ function createWaysFlow(initial: FlowOptions): WaysFlow {
   /** Signs in for this one thing, whenever the last sign-in was. */
   function askToRemove(way: Removal): void {
     if (isBusy) return;
-    options.reauth.openFor(() => {
-      remove(way);
-    }, confirmsOf(way));
+    options.reauth.openFor(
+      () => {
+        remove(way);
+      },
+      { confirms: confirmsOf(way) },
+    );
   }
 
   return {

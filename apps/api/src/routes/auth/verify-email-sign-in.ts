@@ -55,6 +55,7 @@ export const verifyEmailSignInRoute = defineRoute({
     'unauthenticated',
     'origin_rejected',
     'recent_sign_in_required',
+    'older_way_in_required',
     'account_deleting',
     'account_banned',
     'signups_closed',

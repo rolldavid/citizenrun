@@ -26,4 +26,4 @@ CREATE INDEX "waiting_ways_in_email" ON "waiting_ways_in" ("email");--> statemen
 CREATE INDEX "waiting_ways_in_starts" ON "waiting_ways_in" ("starts_at");--> statement-breakpoint
 ALTER TABLE "waiting_ways_in" ADD CONSTRAINT "waiting_ways_in_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "waiting_ways_in" ADD CONSTRAINT "waiting_ways_in_session_id_fkey" FOREIGN KEY ("session_id") REFERENCES "sessions"("id") ON DELETE SET NULL;--> statement-breakpoint
-ALTER TABLE "sessions" ADD CONSTRAINT "sessions_confirms_check" CHECK (("confirms" is null) = ("way_since" is null));
+ALTER TABLE "sessions" ADD CONSTRAINT "sessions_confirms_check" CHECK ("confirms" is null or "way_since" is not null);

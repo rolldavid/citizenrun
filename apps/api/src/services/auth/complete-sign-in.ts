@@ -12,16 +12,17 @@ import { respond } from '../../respond.ts';
 import type { ApiEnv as RouterEnv } from '../../router.ts';
 import { loadMe } from '../me/load-me.ts';
 import { applyAdminElevation } from './admin-elevation.ts';
-import { noteConfirmation } from './confirmations.ts';
+import { noteWay } from './confirmations.ts';
 import type { UsedWay } from './confirmations.ts';
-import { createSession, deleteSession } from './sessions.ts';
+import { answerWaitingWayIn, createSession, deleteSession } from './sessions.ts';
 import type { NewSession } from './sessions.ts';
-import { endWaitingWayIn } from './waiting-way-in.ts';
 
 /**
  * The session part of every sign-in, inside its transaction: admin elevation (L-admin-elevation),
  * then Replace (the session the request carried is deleted) and Create (L-session). It ends a new way
- * in that waits: who signs in has not lost the old one (D-1235). `made`: the one thing it was made for.
+ * in that waits, and the session that asked for it: who signs in has not lost the old one (D-1248).
+ * `way`: what it signed in with;
+ * `confirms`: the one thing it was made for.
  */
 export async function finishSignIn(
   tx: Tx,
@@ -31,7 +32,8 @@ export async function finishSignIn(
     platform: Platform;
     now: Date;
     adminEmails: AdminEmails;
-    made?: { confirms: Confirms; way: UsedWay } | null;
+    way: UsedWay;
+    confirms: Confirms | null;
   },
 ): Promise<{ session: NewSession; promoted: boolean }> {
   const promoted = await applyAdminElevation(tx, {
@@ -46,11 +48,9 @@ export async function finishSignIn(
     platform: input.platform,
     now: input.now,
   });
-  await endWaitingWayIn(tx, input.userId);
-  if (input.made !== undefined && input.made !== null) {
-    const { userId, now } = input;
-    await noteConfirmation(tx, { ...input.made, userId, sessionId: session.sessionId, now });
-  }
+  await answerWaitingWayIn(tx, { userId: input.userId, sessionId: session.sessionId });
+  const { userId, way, confirms } = input;
+  await noteWay(tx, { userId, sessionId: session.sessionId, way, confirms });
   return { session, promoted };
 }
 

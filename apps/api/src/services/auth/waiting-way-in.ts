@@ -8,10 +8,14 @@ import { eq } from 'drizzle-orm';
 
 const MS_PER_SECOND = 1000;
 
-/** Forgets the new way in that waits, if one does. */
-export async function endWaitingWayIn(tx: Tx, userId: string): Promise<void> {
+/** Forgets the new way in that waits, if one does. Answers the session that asked, if it is still there. */
+export async function endWaitingWayIn(tx: Tx, userId: string): Promise<string | null> {
   // index: waiting_ways_in_pkey
-  await tx.delete(waitingWaysIn).where(eq(waitingWaysIn.userId, userId));
+  const [ended] = await tx
+    .delete(waitingWaysIn)
+    .where(eq(waitingWaysIn.userId, userId))
+    .returning({ sessionId: waitingWaysIn.sessionId });
+  return ended?.sessionId ?? null;
 }
 
 /**

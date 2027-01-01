@@ -201,11 +201,11 @@ describe('POST /v1/auth/logout-all', () => {
   });
 
   it('rate-limited', async () => {
-    const { user, ios } = await threeSessions();
+    const { user, ios, web } = await threeSessions();
     const now = testApp.deps.clock.now();
     const windowStart = new Date(Math.floor(now.getTime() / MINUTE_MS) * MINUTE_MS);
     await insertRateCounter(testApp.deps.db, {
-      key: `u:${user.id}:logout:1m`,
+      key: `u:${user.id}:logout_${await sessionIdOf(ios)}:1m`,
       windowStart,
       count: PER_USER_MINUTE,
     });
@@ -214,6 +214,8 @@ describe('POST /v1/auth/logout-all', () => {
     const left = Math.ceil((windowStart.getTime() + MINUTE_MS - now.getTime()) / SECOND_MS);
     expect(response.headers.get('retry-after')).toBe(String(left));
     expect(await sessionCountOf(user.id)).toBe(3);
+    // The share of one session holds up no other.
+    expect((await logoutAll({ auth: web })).status).toBe(204);
   });
 
   it('a new session after it is ended by the next call too', async () => {

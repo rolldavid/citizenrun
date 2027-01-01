@@ -44,6 +44,7 @@ export const errors = {
   passkey_touch_required: 'Use one of your passkeys to continue.',
   last_sign_in_method: 'This is your only way to sign in. Add another one first.',
   way_in_too_new: 'You can do this from {{date}}.',
+  older_way_in_required: 'Sign in with an older way.',
   way_in_waiting: 'This works from {{date}}.',
   handle_taken: 'That handle is taken. Try another one.',
   handle_reserved: "That handle isn't available. Try another one.",

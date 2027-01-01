@@ -51,7 +51,7 @@ export function useSettingsDeleteAccountViewModel(): SettingsDeleteViewModel {
       const code = failureCode(outcome.failure);
       if (code === 'recent_sign_in_required') {
         setStatus('confirming');
-        openFor(doDelete, 'account');
+        openFor(doDelete, { confirms: 'account' });
         return;
       }
       setStatus('idle');
@@ -98,7 +98,7 @@ export function useSettingsDeleteAccountViewModel(): SettingsDeleteViewModel {
 
   const onConfirm = (): void => {
     if (!online || busy.current || me === null) return;
-    openFor(doDelete, 'account');
+    openFor(doDelete, { confirms: 'account' });
   };
 
   const live = viewStateOf<Me | null>([source], () => me, online);

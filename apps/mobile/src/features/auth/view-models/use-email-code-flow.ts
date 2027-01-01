@@ -27,6 +27,8 @@ const CODE_REFUSALS: ReadonlySet<string> = new Set([
   'code_expired',
 ]);
 
+export type OnSignInFirst = (again: () => void, refusal: ErrorCode | null) => void;
+
 export type CodeProof = { pendingToken: string; code: string };
 
 type CodeFlowOptions<T> = {
@@ -34,8 +36,11 @@ type CodeFlowOptions<T> = {
   onVerified: (answer: T) => void;
   /** Whether the person types an address here; else it is the account's own. */
   takesAddress: boolean;
-  /** Where the last sign-in is too long ago: `again` sends the same code once more, which is not spent. */
-  onRecentSignInRequired?: (again: () => void) => void;
+  /**
+   * Where the last sign-in is too long ago, or was with a way that is too new: `again` sends the same
+   * code once more, which is not spent.
+   */
+  onSignInFirst?: OnSignInFirst;
 };
 
 /** The email code outside SCR-sign-in: the re-authentication sheet and "Add an email" (D-245). */
@@ -43,7 +48,7 @@ export function useEmailCodeFlow(options: {
   intent: 'reauth' | 'add_email';
   confirms?: Confirms;
   onVerified: (info: SessionInfo) => void;
-  onRecentSignInRequired?: (again: () => void) => void;
+  onSignInFirst?: OnSignInFirst;
 }): EmailCodeFlow {
   const { intent, confirms = null, ...rest } = options;
   return useCodeFlow({
@@ -55,7 +60,7 @@ export function useEmailCodeFlow(options: {
 
 /** An address, the code sent to it, and what takes the two. */
 export function useCodeFlow<T>(options: CodeFlowOptions<T>): EmailCodeFlow {
-  const { verify, takesAddress, onVerified, onRecentSignInRequired } = options;
+  const { verify, takesAddress, onVerified, onSignInFirst } = options;
   const [machine, dispatch] = useReducer(emailCodeReducer, INITIAL_EMAIL_CODE_STATE);
   const [isOpen, setOpen] = useState(false);
   const [refusal, setRefusal] = useState<ErrorCode | null>(null);
@@ -135,10 +140,14 @@ export function useCodeFlow<T>(options: CodeFlowOptions<T>): EmailCodeFlow {
         return;
       }
       dispatch({ type: 'codeRefused', code: refused });
-      if (refused === 'recent_sign_in_required' && onRecentSignInRequired !== undefined) {
-        onRecentSignInRequired(() => {
-          latestSubmit.current(code);
-        });
+      const isTooNew = refused === 'older_way_in_required';
+      if ((isTooNew || refused === 'recent_sign_in_required') && onSignInFirst !== undefined) {
+        onSignInFirst(
+          () => {
+            latestSubmit.current(code);
+          },
+          isTooNew ? refused : null,
+        );
         return;
       }
       setRefusal(refused);

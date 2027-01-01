@@ -49,7 +49,7 @@ export const waitForWayInRoute = defineRoute({
     },
     429: { description: 'Too many requests.', content: ERROR_RESPONSE },
   },
-  meta: { auth: 'user', rateLimit: 'me.passkeys' },
+  meta: { auth: 'user', rateLimit: 'me.addWayIn' },
   errors: [
     'invalid_request',
     'unauthenticated',
@@ -95,7 +95,7 @@ export const cancelWayInRoute = defineRoute({
     403: { description: 'The request-forgery check failed.', content: ERROR_RESPONSE },
     429: { description: 'Too many requests.', content: ERROR_RESPONSE },
   },
-  meta: { auth: 'user', rateLimit: 'me.passkeys', allowWhenSuspended: true },
+  meta: { auth: 'user', rateLimit: 'me.removeWayIn', allowWhenSuspended: true },
   errors: ['unauthenticated', 'origin_rejected', 'rate_limited'],
 });
 
