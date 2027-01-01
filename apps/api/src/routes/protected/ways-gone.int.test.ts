@@ -9,7 +9,7 @@ import {
 } from '@citizenrun/db';
 import { fakeHash, fakeSealed, getTestDb } from '@citizenrun/db/testing';
 import { sha256Hex, signNotMe } from '@citizenrun/shared/crypto';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { ProtectedStorePart } from '../../services/protected/wire.ts';
 import { pressNotMe } from '../../services/auth/not-me.ts';
@@ -22,9 +22,10 @@ import { openProtected } from '../../testing/protected-chats.ts';
 import { TestPhone, hashOfText, some, wire } from '../../testing/protected-phone.ts';
 import type { TestAuth } from '../../testing/request.ts';
 
-// A way to sign in goes, and private chats with it: the sealed copy no longer opens for that passkey, the
-// browsers that are signed out get no part of their key, and the log of a restore knows all of it. Nothing
-// here is replaced by a stand-in.
+// A way to sign in goes: the sealed copy of private chats no longer opens for that passkey, and the other
+// devices are signed out. Their chats stay where they are and open after a sign-in (D-1264). Only a log-out
+// of the other devices closes them, and the log of a restore knows all of it. Nothing here is replaced by a
+// stand-in.
 
 const MINUTE_MS = 60_000;
 const CHAT_STORE_KEYS = `1:${Buffer.alloc(32, 1).toString('base64')}`;
@@ -35,7 +36,7 @@ beforeEach(async () => {
   testApp = await createTestApp({ env: { CHAT_STORE_KEYS } });
 });
 
-type Job = { kind: string; tokenHash?: string; isClosed?: boolean; stores?: string[] };
+type Job = { kind: string; tokenHash?: string; stores?: string[] };
 const logOf = async (kind: string): Promise<Job[]> =>
   (await queuedJobs(testApp.deps.db, 'replay.log'))
     .map(({ data }) => data as Job)
@@ -59,6 +60,19 @@ const closedFor = async ({ token }: TestAuth) => {
     .where(eq(closedSessions.tokenHash, sha256Hex(token)));
   return row;
 };
+/** What the log of a restore keeps of a session that ended with a way to sign in. */
+const endedWithAWay = ({ token }: TestAuth) => ({
+  ...{ kind: 'session_ended', isClosed: true, reason: 'way_in_removed' },
+  tokenHash: sha256Hex(token),
+});
+/** The devices on the list of an account, with a session or without one. */
+const listed = async (account: string): Promise<string[]> =>
+  (
+    await getTestDb().execute<{ id: string }>(
+      sql`select id from chat_devices where account_id = ${account}::uuid and status = 'active' order by id`,
+      'objects',
+    )
+  ).map(({ id }) => id);
 /** Whether the key that is sealed to this one of the list still counts, by the copy and by the passkey. */
 const keysOf = async (id: string) => {
   const db = getTestDb();
@@ -114,8 +128,10 @@ async function person() {
 }
 
 describe('a passkey that is taken off the account', () => {
-  it('opens no new chats, and signs out and closes the other browsers, for a restore too', async () => {
+  it('opens no new chats and signs the other browsers out, whose chats open after a sign-in', async () => {
     const { ann, kept, lost, ids, tablet, stores } = await person();
+    const before = await listed(ann.account);
+    expect(before).toContain(ann.device);
     const { response, auth } = await removeAfterTouch(testApp, ann.auth, kept, lost.id);
     await expectStatus(response, 204);
 
@@ -127,23 +143,23 @@ describe('a passkey that is taken off the account', () => {
     expect(await closedFor(auth)).toBeUndefined();
     const left = await getTestDb().select().from(sessions).where(eq(sessions.userId, ann.account));
     expect(left.map(({ tokenHash }) => tokenHash)).toEqual([sha256Hex(auth.token)]);
-    expect(await isAside(stores.tablets)).toBe(true);
-    expect(await isAside(stores.mine)).toBe(false);
-    expect(await asks(await ann.another(), stores.tablets)).toBe('aside');
-    expect(await asks(await ann.another(), stores.mine)).toBe('open');
+    for (const store of Object.values(stores)) {
+      expect(await isAside(store)).toBe(false);
+      expect(await asks(await ann.another(), store)).toBe('open');
+    }
 
-    expect(await logOf('session_ended')).toContainEqual({
-      ...{ kind: 'session_ended', isClosed: true, tokenHash: sha256Hex(tablet.auth.token) },
-    });
-    expect(await logOf('stores_aside')).toMatchObject([{ stores: [stores.tablets] }]);
+    expect(await logOf('session_ended')).toContainEqual(endedWithAWay(tablet.auth));
+    expect(await logOf('stores_aside')).toEqual([]);
+    expect(await listed(ann.account)).toEqual(before);
   });
 
-  it('by "This wasn’t me" does so for every browser', async () => {
+  it('by "This wasn’t me" does so for every browser, and takes no device off the list', async () => {
     const { ann, ids, lost, tablet, stores } = await person();
     const { keyRing, clock, db } = testApp.deps;
     const [own] = await db.select().from(users).where(eq(users.id, ann.account));
     const link = { userId: ann.account, way: lost.id, address: own?.email ?? '' };
     const now = clock.now();
+    const before = await listed(ann.account);
     const token = signNotMe(keyRing, { ...link, addedAt: now }, now);
     expect(await pressNotMe(testApp.deps, { token, now })).toEqual({ state: 'done' });
 
@@ -152,13 +168,11 @@ describe('a passkey that is taken off the account', () => {
     }
     for (const { auth } of [ann, tablet]) {
       expect(await closedFor(auth)).toEqual({ reason: 'way_in_removed' });
-      expect(await logOf('session_ended')).toContainEqual({
-        ...{ kind: 'session_ended', isClosed: true, tokenHash: sha256Hex(auth.token) },
-      });
+      expect(await logOf('session_ended')).toContainEqual(endedWithAWay(auth));
     }
-    for (const store of Object.values(stores)) expect(await isAside(store)).toBe(true);
-    const [logged] = await logOf('stores_aside');
-    expect(logged?.stores?.toSorted()).toEqual(Object.values(stores).toSorted());
+    for (const store of Object.values(stores)) expect(await isAside(store)).toBe(false);
+    expect(await logOf('stores_aside')).toEqual([]);
+    expect(await listed(ann.account)).toEqual(before);
   });
 });
 

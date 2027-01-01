@@ -95,16 +95,6 @@ const byThePerson: Record<string, Way> = {
     await done(await testApp.request.post('/v1/auth/logout-all', { auth: first, body }));
     return phones.slice(1);
   },
-  'an older way in, for the session that had asked for a new one': async () => {
-    const { userId, key } = await passkeyAccount(testApp);
-    const thief = await signIn(testApp.deps.db, { id: userId }, 'bearer');
-    const asked = await passkeyChallenge(testApp, 'add', thief);
-    const credential = new FakePasskey(testApp.deps.env.PUBLIC_URL).create(asked);
-    const body = { challenge: asked.challenge, credential, givesSecret: true };
-    await done(await postAs(testApp, '/v1/me/waiting-way-in', thief, body));
-    await done(await touchToSignIn(testApp, key));
-    return [thief];
-  },
   'the deletion of the own account': async () => {
     const { phones, first } = await signedIn(2);
     await confirmAs(testApp.deps.db, first, 'account');
@@ -144,6 +134,16 @@ const byThePerson: Record<string, Way> = {
 };
 
 const withAWayIn: Record<string, Way> = {
+  'an older way in, for the session that had asked for a new one': async () => {
+    const { userId, key } = await passkeyAccount(testApp);
+    const thief = await signIn(testApp.deps.db, { id: userId }, 'bearer');
+    const asked = await passkeyChallenge(testApp, 'add', thief);
+    const credential = new FakePasskey(testApp.deps.env.PUBLIC_URL).create(asked);
+    const body = { challenge: asked.challenge, credential, givesSecret: true };
+    await done(await postAs(testApp, '/v1/me/waiting-way-in', thief, body));
+    await done(await touchToSignIn(testApp, key));
+    return [thief];
+  },
   'a passkey that is taken off': async () => {
     const { userId, auth, key } = await passkeyAccount(testApp);
     const lost = new FakePasskey(testApp.deps.env.PUBLIC_URL);
@@ -267,12 +267,14 @@ async function endsOf(ended: TestAuth[]): Promise<void> {
   const left = (await queuedJobs(testApp.deps.db, 'replay.log'))
     .map(({ data }) => data as JobPayload<'replay.log'>)
     .filter((job) => job.kind === 'session_ended');
+  // After a restore a device hears from the log what it hears now, with the reason.
   const isTold = await Promise.all(
-    ended.map(async ({ token }) => ({
-      kind: 'session_ended',
-      tokenHash: sha256Hex(token),
-      isClosed: CLOSED.has(await codeFor({ kind: 'bearer', token })),
-    })),
+    ended.map(async ({ token }) => {
+      const code = await codeFor({ kind: 'bearer', token });
+      const why = code === 'session_closed_way_removed' ? { reason: 'way_in_removed' } : {};
+      const tokenHash = sha256Hex(token);
+      return { kind: 'session_ended', tokenHash, isClosed: CLOSED.has(code), ...why };
+    }),
   );
   expect(left).toHaveLength(ended.length);
   expect(left).toEqual(expect.arrayContaining(isTold));

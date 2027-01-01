@@ -816,6 +816,29 @@ describe('restore reconciliation', () => {
     );
   });
 
+  it('says after a restore too that a way to sign in was taken off, so that the chats stay', async () => {
+    const fixture = await buildFixture();
+    const db = getTestDb();
+    const person = await insertUser(db);
+    const { tokenHash } = await insertSessionRow(db, { userId: person.id });
+    const later = 'd'.repeat(64);
+    const backups = await getTestBucket('backups');
+    for (const [hash, minutes] of [
+      [tokenHash, 1],
+      [later, 2],
+    ] as const) {
+      await writeReplayEntry(backups, 'replay/sessions', newId(), {
+        ...{ v: 1, kind: 'session_ended', tokenHash: hash, isClosed: true },
+        ...{ reason: 'way_in_removed', at: atAfter(fixture, minutes) },
+      });
+    }
+    await reconcile(fixture);
+    const rows = await db.select().from(closedSessions).orderBy(asc(closedSessions.tokenHash));
+    expect(rows.map((row) => [row.tokenHash, row.reason]).sort()).toEqual(
+      [tokenHash, later].sort().map((hash) => [hash, 'way_in_removed']),
+    );
+  });
+
   it('closes no session of its own accord: a deletion that is replayed tells no device', async () => {
     const fixture = await buildFixture();
     await writeAllEntries(fixture);

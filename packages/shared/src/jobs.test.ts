@@ -1550,6 +1550,7 @@ describe('the moderation and compliance payloads', () => {
       'replay.log|0.under13',
       'replay.log|1.kind',
       'replay.log|1.tokenHash',
+      'replay.log|1.reason',
       'replay.log|2.kind',
       'replay.log|2.accountId',
       'replay.log|2.identity',
@@ -1691,6 +1692,9 @@ describe('the moderation and compliance payloads', () => {
     // Nothing that says whose session it was.
     expect(ReplayLogPayloadSchema.safeParse({ ...ended, userId: SAMPLE_ID }).success).toBe(false);
     expect(ReplayLogPayloadSchema.safeParse({ ...ended, isClosed: undefined }).success).toBe(false);
+    const why = { ...ended, isClosed: true, reason: 'way_in_removed' };
+    expect(ReplayLogPayloadSchema.safeParse(why).success).toBe(true);
+    expect(ReplayLogPayloadSchema.safeParse({ ...why, reason: 'lost' }).success).toBe(false);
     const list = { kind: 'device_list', accountId: SAMPLE_ID, identity: 'b'.repeat(96), number: 1 };
     expect(ReplayLogPayloadSchema.safeParse(list).success).toBe(true);
     expect(ReplayLogPayloadSchema.safeParse({ ...list, number: 0 }).success).toBe(false);

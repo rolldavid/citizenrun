@@ -674,6 +674,8 @@ export const ReplayLogPayloadSchema = z.discriminatedUnion('kind', [
       kind: z.literal('session_ended'),
       tokenHash: z.string().regex(/^[0-9a-f]{64}$/),
       isClosed: z.boolean(),
+      // Why, where its device is told: after a restore it has to hear the same (D-1264).
+      reason: z.literal('way_in_removed').optional(),
     })
     .strict(),
   // One signed entry of a list of devices; the job reads it from its row (D-1200).

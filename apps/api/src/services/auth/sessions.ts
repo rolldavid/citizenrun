@@ -97,7 +97,7 @@ export async function deleteSession(
 
 /**
  * Who shows an older way in has not lost it: ends the new one that waits, and the session that asked for
- * it unless it is `sessionId`, the one at hand (D-1248).
+ * it unless it is `sessionId`, the one at hand (D-1248). The chats of its browser stay (D-1264).
  */
 export async function answerWaitingWayIn(
   tx: Tx,
@@ -106,15 +106,16 @@ export async function answerWaitingWayIn(
 ): Promise<void> {
   const askedBy = await endWaitingWayIn(tx, userId);
   if (askedBy !== null && askedBy !== sessionId) {
-    await deleteSession(tx, askedBy, { isClosed: true, enqueue });
+    await deleteSession(tx, askedBy, { isClosed: true, reason: 'way_in_removed', enqueue });
   }
 }
 
 /**
  * Ends every session of the user but the one at hand (D-1248): with a way in that is gone go those who
  * came in by it, and the person may log their other devices out. The caller holds the lock of the user's
- * row, for which a sign-in under way waits. The private chats of the browsers they were in are set aside
- * with them; with `keptStore` also those of every other browser but that one, whether or not it is signed in.
+ * row, for which a sign-in under way waits. Without a `reason` the private chats of the browsers they were in
+ * are set aside with them; with `keptStore` also those of every other browser but that one, whether or not it
+ * is signed in.
  */
 export async function deleteOtherSessions(
   tx: Tx,

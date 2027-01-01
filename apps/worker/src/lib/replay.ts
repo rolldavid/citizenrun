@@ -54,6 +54,8 @@ export const SessionReplayEntrySchema = z
     tokenHash: z.string().regex(/^[0-9a-f]{64}$/),
     // Whether the person asked for the end: only then may a device be told that it was closed.
     isClosed: z.boolean(),
+    // Why, where its device is told (D-1264): with a way to sign in that was taken off its chats stay.
+    reason: z.literal('way_in_removed').optional(),
     at: z.iso.datetime(),
   })
   .strict();
@@ -142,8 +144,8 @@ function bodyOf(prefix: ReplayPrefix, entry: unknown): { at: string; json: strin
     if (!parsed.success) {
       return null;
     }
-    const { v, kind, tokenHash, isClosed, at } = parsed.data;
-    return { at, json: JSON.stringify({ v, kind, tokenHash, isClosed, at }) };
+    const { v, kind, tokenHash, isClosed, reason, at } = parsed.data;
+    return { at, json: JSON.stringify({ v, kind, tokenHash, isClosed, reason, at }) };
   }
   if (prefix === 'replay/devices' || prefix === 'replay/stores') {
     const shape =

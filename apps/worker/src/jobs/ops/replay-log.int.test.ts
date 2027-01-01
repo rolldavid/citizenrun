@@ -213,6 +213,19 @@ describe('J-replay.log', () => {
     }
   });
 
+  it('the end of a session with a way to sign in is written with that reason', async () => {
+    const [jobId, tokenHash] = [newId(), 'c'.repeat(64)];
+    const ended = { kind: 'session_ended', tokenHash, isClosed: true } as const;
+    const result = await runJob(
+      replayLogJob,
+      { ...ended, reason: 'way_in_removed' },
+      { clock: new FakeClock(NOW), job: { id: jobId, createdOn: NOW } },
+    );
+    expect(result.outcome).toBe('completed');
+    const { entry } = await readEntry(`replay/sessions/2027-03-05/${jobId}.json`);
+    expect(entry).toEqual({ v: 1, ...ended, reason: 'way_in_removed', at: NOW.toISOString() });
+  });
+
   it('an ended session gives away neither its token nor whose it was', async () => {
     const db = getTestDb();
     const user = await insertUser(db);

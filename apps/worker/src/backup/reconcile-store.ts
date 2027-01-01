@@ -576,7 +576,7 @@ export function createReconcileStore(deps: {
     },
 
     endSession(entry: SessionReplayEntry, apply: boolean): Promise<SessionOutcome> {
-      const { tokenHash, isClosed, at } = entry;
+      const { tokenHash, isClosed, reason = null, at } = entry;
       // What a session has left to run is unknown when it began after the backup: this much at most.
       const latest = new Date(Date.parse(at) + SESSION_TTL_MS).toISOString();
       return inTransaction(apply, async (tx) => {
@@ -585,8 +585,8 @@ export function createReconcileStore(deps: {
           sql`with ended as (
                 delete from sessions where token_hash = ${tokenHash} returning expires_at
               ), closed as (
-                insert into closed_sessions (token_hash, expires_at)
-                select ${tokenHash}, until.at
+                insert into closed_sessions (token_hash, expires_at, reason)
+                select ${tokenHash}, until.at, ${reason}::text
                 from (select coalesce((select expires_at from ended),
                                       ${latest}::timestamptz) as at) until
                 where ${isClosed}::boolean and until.at > ${now().toISOString()}::timestamptz

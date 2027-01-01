@@ -6,7 +6,10 @@ import type { Enqueue } from '../queue/enqueue.ts';
 
 export type EndedSession = { id: string; userId: string };
 
-/** Why a session was ended, where its device is told: a way to sign in was taken off (D-1251). */
+/**
+ * Why a session was ended, where its device is told: a way to sign in was taken off (D-1251). That says nothing
+ * of a lost computer, so the private chats of its browser stay as they are (D-1264).
+ */
 export type ClosedReason = 'way_in_removed';
 
 /**
@@ -19,7 +22,7 @@ export type ClosedReason = 'way_in_removed';
  *
  * The browser of a session that was closed keeps its private chats, and the part of the server for their key is
  * set aside (D-1232): for one session that of the browser it was in, and for all of them that of every
- * browser but `keptStore`.
+ * browser but `keptStore`. Nothing is set aside where a way to sign in was taken off: signing in is enough there.
  */
 export async function endSessions(
   tx: Tx,
@@ -47,10 +50,11 @@ export async function endSessions(
     'objects',
   );
   for (const { tokenHash } of ended) {
-    await enqueue('replay.log', { kind: 'session_ended', tokenHash, isClosed }, { tx });
+    const why = isClosed && reason !== null ? { reason } : {};
+    await enqueue('replay.log', { kind: 'session_ended', tokenHash, isClosed, ...why }, { tx });
   }
   const [first] = ended;
-  if (isClosed && first !== undefined) {
+  if (isClosed && reason === null && first !== undefined) {
     const stores = 'sessionId' in which ? which : { keep: which.keptStore ?? null };
     await setAside(
       tx,

@@ -123,9 +123,10 @@ export const replayLogJob: JobDefinition<'replay.log'> = {
       return;
     }
     if (payload.kind === 'session_ended') {
-      const { kind, tokenHash, isClosed } = payload;
+      const { kind, tokenHash, isClosed, reason } = payload;
       const at = ctx.job.createdOn.toISOString();
-      const entry = { v: 1, kind, tokenHash, isClosed, at } as const;
+      const why = reason === undefined ? {} : { reason };
+      const entry = { v: 1, kind, tokenHash, isClosed, ...why, at } as const;
       await writeReplayEntry(ctx.storage.backups, 'replay/sessions', ctx.job.id, entry);
       ctx.log.info('replay.logged', { kind });
       return;
