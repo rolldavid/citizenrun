@@ -1821,6 +1821,285 @@ export function summarizeDiscoveredReadFunnel(
     published,
     sameEditionReadback,
     serviceRenewalsFromUrlCheck: 0,
-    rejectedUrlOnlyServiceAttempts,
+    rejectedUrlOnlyServiceAttempts: rejectedUrlOnlyServiceAttempts,
   };
+}
+
+export type DiscoveredPaySourceLane =
+  'city_elected_pay' | 'county_elected_pay' | 'bulk_afr_payroll';
+
+export type DiscoveredPaySource = {
+  readonly state: string;
+  readonly lane: DiscoveredPaySourceLane;
+  readonly format: 'pdf' | 'html';
+  readonly url: string;
+  readonly host: string;
+  readonly isPdf: boolean;
+  readonly unitKey?: string;
+  readonly geoid?: string;
+  readonly name?: string;
+};
+
+export type DiscoveredPaySourceOptions = {
+  readonly state?: string;
+  readonly baseDataDir?: string;
+  readonly excludedHosts?: ReadonlySet<string>;
+  readonly lanes?: ReadonlySet<DiscoveredPaySourceLane>;
+  readonly includePdfs?: boolean;
+  readonly includeHtml?: boolean;
+  readonly includeAfrPortals?: boolean;
+};
+
+/**
+ * Extracts verified, non-forbidden official pay HTML and PDF URLs from `exa-civic-lanes.json`
+ * (`city_elected_pay`, `county_elected_pay`) and `exa-vendor-mirrors-and-portals.json`
+ * (`bulk_afr_payroll`), lifting the HTML-only body-candidate PDF filter for the pay pipeline.
+ */
+export function extractDiscoveredPaySources(
+  registries: Pick<AllDiscoveredRegistries, 'civicLanes' | 'meetingPortals'>,
+  opts: Omit<DiscoveredPaySourceOptions, 'baseDataDir'> = {},
+): readonly DiscoveredPaySource[] {
+  const targetState = opts.state?.toUpperCase();
+  const excludedHosts = opts.excludedHosts ?? new Set<string>();
+  const includePdfs = opts.includePdfs ?? true;
+  const includeHtml = opts.includeHtml ?? true;
+  const includeAfrPortals = opts.includeAfrPortals ?? true;
+  const lanes = opts.lanes;
+
+  const seenUrls = new Set<string>();
+  const out: DiscoveredPaySource[] = [];
+
+  for (const row of registries.civicLanes) {
+    if (targetState !== undefined && row.state !== targetState) continue;
+    if (row.bucket !== 'city_elected_pay' && row.bucket !== 'county_elected_pay') continue;
+    const lane: DiscoveredPaySourceLane = row.bucket;
+    if (lanes !== undefined && !lanes.has(lane)) continue;
+    if (row.isPdf && !includePdfs) continue;
+    if (!row.isPdf && !includeHtml) continue;
+    if (!isOfficialDiscoveredEntry(row)) continue;
+    const lowerHost = row.host.toLowerCase();
+    if (excludedHosts.has(lowerHost) || isForbiddenDiscoveredHost(lowerHost)) continue;
+    if (isBlockedDiscoveredUnitKey(row)) continue;
+    if (seenUrls.has(row.url)) continue;
+    seenUrls.add(row.url);
+
+    const unitKey = canonicalDiscoveredUnitKey(row);
+    out.push({
+      state: row.state,
+      lane,
+      format: row.isPdf ? 'pdf' : 'html',
+      url: row.url,
+      host: lowerHost,
+      isPdf: row.isPdf,
+      ...(unitKey !== null ? { unitKey } : {}),
+      ...(row.geoid !== undefined ? { geoid: row.geoid } : {}),
+      ...(row.name !== undefined ? { name: row.name } : {}),
+    });
+  }
+
+  if (includeAfrPortals && (lanes === undefined || lanes.has('bulk_afr_payroll'))) {
+    for (const row of registries.meetingPortals) {
+      if (row.state === null) continue;
+      if (targetState !== undefined && row.state !== targetState) continue;
+      if (row.bucket !== 'bulk_afr_payroll') continue;
+      if (!row.crawlable) continue;
+      if (row.isPdf && !includePdfs) continue;
+      if (!row.isPdf && !includeHtml) continue;
+      if (!isOfficialDiscoveredEntry(row)) continue;
+      const lowerHost = row.host.toLowerCase();
+      if (excludedHosts.has(lowerHost) || isForbiddenDiscoveredHost(lowerHost)) continue;
+      if (seenUrls.has(row.url)) continue;
+      seenUrls.add(row.url);
+
+      out.push({
+        state: row.state,
+        lane: 'bulk_afr_payroll',
+        format: row.isPdf ? 'pdf' : 'html',
+        url: row.url,
+        host: lowerHost,
+        isPdf: row.isPdf,
+      });
+    }
+  }
+
+  return out;
+}
+
+/** Synchronously loads verified official pay HTML + PDF URLs and bulk AFR payroll portals. */
+export function loadDiscoveredPaySourcesSync(
+  opts: DiscoveredPaySourceOptions = {},
+): readonly DiscoveredPaySource[] {
+  const civicLanes = loadDiscoveredCivicLanesSync(opts.baseDataDir);
+  const meetingPortals =
+    opts.includeAfrPortals === false ? [] : loadDiscoveredMeetingPortalsSync(opts.baseDataDir);
+  return extractDiscoveredPaySources({ civicLanes, meetingPortals }, opts);
+}
+
+/** Asynchronously loads verified official pay HTML + PDF URLs and bulk AFR payroll portals. */
+export async function loadDiscoveredPaySources(
+  opts: DiscoveredPaySourceOptions = {},
+): Promise<readonly DiscoveredPaySource[]> {
+  const [civicLanes, meetingPortals] = await Promise.all([
+    loadDiscoveredCivicLanes(opts.baseDataDir),
+    opts.includeAfrPortals === false
+      ? Promise.resolve([])
+      : loadDiscoveredMeetingPortals(opts.baseDataDir),
+  ]);
+  return extractDiscoveredPaySources({ civicLanes, meetingPortals }, opts);
+}
+
+export type DiscoveredPdfRegistryName =
+  | 'county_directories'
+  | 'election_notices'
+  | 'municipal_councils'
+  | 'school_and_special_districts'
+  | 'civic_lanes'
+  | 'meeting_portals';
+
+export type DiscoveredPdfSource = {
+  readonly state: string;
+  readonly registry: DiscoveredPdfRegistryName;
+  readonly bucket: string;
+  readonly url: string;
+  readonly host: string;
+  readonly isPdf: true;
+  readonly unitKey?: string;
+  readonly geoid?: string;
+  readonly name?: string;
+};
+
+export type DiscoveredPdfSourceOptions = {
+  readonly state?: string;
+  readonly baseDataDir?: string;
+  readonly excludedHosts?: ReadonlySet<string>;
+  readonly registries?: ReadonlySet<DiscoveredPdfRegistryName>;
+  readonly buckets?: ReadonlySet<string>;
+};
+
+/**
+ * Extracts verified, non-forbidden official direct-PDF URLs across discovered registries so
+ * downstream PDF readers (pay schedules, county directories, canvasses, minutes, how-to-run)
+ * can consume them without weakening the HTML-only body-discovery candidate filter.
+ */
+export function extractDiscoveredPdfSources(
+  all: Pick<
+    AllDiscoveredRegistries,
+    | 'countyDirectories'
+    | 'electionNotices'
+    | 'municipalCouncils'
+    | 'schoolAndSpecialDistricts'
+    | 'civicLanes'
+    | 'meetingPortals'
+  >,
+  opts: Omit<DiscoveredPdfSourceOptions, 'baseDataDir'> = {},
+): readonly DiscoveredPdfSource[] {
+  const targetState = opts.state?.toUpperCase();
+  const excludedHosts = opts.excludedHosts ?? new Set<string>();
+  const allowedRegistries = opts.registries;
+  const allowedBuckets = opts.buckets;
+  const seenUrls = new Set<string>();
+  const out: DiscoveredPdfSource[] = [];
+
+  const pushAddressRows = (
+    registry: Exclude<DiscoveredPdfRegistryName, 'meeting_portals'>,
+    rows: readonly {
+      readonly state: string;
+      readonly bucket: string;
+      readonly url: string;
+      readonly host: string;
+      readonly isPdf: boolean;
+      readonly official?: boolean | undefined;
+      readonly unitKey?: string | undefined;
+      readonly unitKeyStatus?: 'resolved' | 'blocked' | undefined;
+      readonly geoid?: string | undefined;
+      readonly name?: string | undefined;
+    }[],
+  ) => {
+    if (allowedRegistries !== undefined && !allowedRegistries.has(registry)) return;
+    for (const row of rows) {
+      if (!row.isPdf) continue;
+      if (targetState !== undefined && row.state !== targetState) continue;
+      if (allowedBuckets !== undefined && !allowedBuckets.has(row.bucket)) continue;
+      if (!isOfficialDiscoveredEntry(row)) continue;
+      const lowerHost = row.host.toLowerCase();
+      const allowParty = row.bucket === 'party_precinct';
+      if (excludedHosts.has(lowerHost) || isForbiddenDiscoveredHost(lowerHost, { allowParty })) {
+        continue;
+      }
+      if (isBlockedDiscoveredUnitKey(row)) continue;
+      if (seenUrls.has(row.url)) continue;
+      seenUrls.add(row.url);
+
+      const unitKey = canonicalDiscoveredUnitKey(row);
+      out.push({
+        state: row.state,
+        registry,
+        bucket: row.bucket,
+        url: row.url,
+        host: lowerHost,
+        isPdf: true,
+        ...(unitKey !== null ? { unitKey } : {}),
+        ...(row.geoid !== undefined ? { geoid: row.geoid } : {}),
+        ...(row.name !== undefined ? { name: row.name } : {}),
+      });
+    }
+  };
+
+  pushAddressRows('county_directories', all.countyDirectories);
+  pushAddressRows('election_notices', all.electionNotices);
+  pushAddressRows('municipal_councils', all.municipalCouncils);
+  pushAddressRows('school_and_special_districts', all.schoolAndSpecialDistricts);
+  pushAddressRows('civic_lanes', all.civicLanes);
+
+  if (allowedRegistries === undefined || allowedRegistries.has('meeting_portals')) {
+    for (const row of all.meetingPortals) {
+      if (!row.isPdf || !row.crawlable || row.state === null) continue;
+      if (targetState !== undefined && row.state !== targetState) continue;
+      if (allowedBuckets !== undefined && !allowedBuckets.has(row.bucket)) continue;
+      if (!isOfficialDiscoveredEntry(row)) continue;
+      const lowerHost = row.host.toLowerCase();
+      const allowParty = row.bucket === 'bulk_party_pamphlet';
+      if (excludedHosts.has(lowerHost) || isForbiddenDiscoveredHost(lowerHost, { allowParty })) {
+        continue;
+      }
+      if (seenUrls.has(row.url)) continue;
+      seenUrls.add(row.url);
+
+      out.push({
+        state: row.state,
+        registry: 'meeting_portals',
+        bucket: row.bucket,
+        url: row.url,
+        host: lowerHost,
+        isPdf: true,
+      });
+    }
+  }
+
+  return out;
+}
+
+/** Synchronously loads verified official direct-PDF URLs across discovered registries. */
+export function loadDiscoveredPdfSourcesSync(
+  opts: DiscoveredPdfSourceOptions = {},
+): readonly DiscoveredPdfSource[] {
+  return extractDiscoveredPdfSources(
+    {
+      countyDirectories: loadDiscoveredCountyDirectoriesSync(opts.baseDataDir),
+      electionNotices: loadDiscoveredElectionNoticesSync(opts.baseDataDir),
+      municipalCouncils: loadDiscoveredMunicipalCouncilsSync(opts.baseDataDir),
+      schoolAndSpecialDistricts: loadDiscoveredSchoolAndSpecialDistrictsSync(opts.baseDataDir),
+      civicLanes: loadDiscoveredCivicLanesSync(opts.baseDataDir),
+      meetingPortals: loadDiscoveredMeetingPortalsSync(opts.baseDataDir),
+    },
+    opts,
+  );
+}
+
+/** Asynchronously loads verified official direct-PDF URLs across discovered registries. */
+export async function loadDiscoveredPdfSources(
+  opts: DiscoveredPdfSourceOptions = {},
+): Promise<readonly DiscoveredPdfSource[]> {
+  const all = await loadAllDiscoveredRegistries(opts.baseDataDir);
+  return extractDiscoveredPdfSources(all, opts);
 }

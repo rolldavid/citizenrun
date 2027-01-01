@@ -433,3 +433,63 @@ entries:
     full_time: null
     hours_per_week: null
     note: null
+  - key: il-fire-protection-district-trustees-max
+    office_types: ['fire-district-board']
+    applies_to:
+      jurisdiction_kind: special_district
+      special_district_functions: ['24 - LOCAL FIRE PROTECTION']
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 200000
+      period: year
+      annual_cap_cents: 200000
+      source_url: https://ilga.gov/Documents/legislation/ilcs/documents/007007050K6.htm
+      quote: 'in a district having fewer than 4 full time paid firemen, a sum not to exceed $1,000 per annum; in a district having more than 3 but less than 10 full time paid firemen, a sum not to exceed $1,500 per annum; in a district having either 10 or more full time paid firemen, a sum not to exceed $2,000 per annum'
+      citation: '70 ILCS 705/6(c)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Illinois Fire Protection District Act annual trustee cap: $1,000/yr (<4 paid firefighters), $1,500/yr (4-9), or $2,000/yr (10+); districts with ambulance service may increase up to 50%.'
+  - key: il-public-water-district-trustees-max
+    office_types: ['water-district-board']
+    applies_to:
+      jurisdiction_kind: special_district
+      special_district_functions: ['91 - WATER SUPPLY UTILITY']
+      name_pattern: '\bpublic\s+water\s+district\b'
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 120000
+      period: year
+      annual_cap_cents: 120000
+      source_url: https://ilga.gov/Documents/legislation/ilcs/documents/007037050K4.htm
+      quote: 'For terms commencing on or after the effective date of this amendatory Act of the 96th General Assembly, the trustees shall be paid a sum of not to exceed $1,200 per annum'
+      citation: '70 ILCS 3705/4'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Illinois Public Water District Act annual trustee cap of $1,200/year for terms commencing after the 96th General Assembly amendment.'
+  - key: il-park-district-board-unpaid
+    office_types: ['special-district-other']
+    applies_to:
+      jurisdiction_kind: special_district
+      special_district_functions: ['61 - PARKS AND RECREATION']
+      name_pattern: '\bpark\s+district\b'
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://ilga.gov/Documents/legislation/ilcs/documents/007012050K4-1.htm
+      quote: 'The members of such governing boards shall act as such without compensation'
+      citation: '70 ILCS 1205/4-1'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Illinois Park District Code: elected park district board commissioners serve without compensation.'

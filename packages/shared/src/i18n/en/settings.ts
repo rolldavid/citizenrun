@@ -24,7 +24,6 @@ export const settings = {
     blocked: 'Blocked accounts',
     privateChats: 'Private chats',
   },
-  logout: 'Log out',
   version: 'Version {{version}}',
   chats: {
     remove: 'Remove private chats from this browser',

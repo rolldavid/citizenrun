@@ -2526,6 +2526,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'system-update-update-on-web',
+    path: '/dev/screens/system-update/updateOnWeb',
+    auth: 'none',
+  },
+  {
     id: 'system-error-system-error',
     path: '/dev/screens/system-error/systemError',
     auth: 'none',

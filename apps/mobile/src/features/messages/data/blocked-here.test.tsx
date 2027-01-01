@@ -1,4 +1,4 @@
-import { AskedError } from '@citizenrun/messaging/protected/client';
+import { AskedError, chatsThrough, oneOfMany } from '@citizenrun/messaging/protected/client';
 import { newId } from '@citizenrun/shared';
 import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -41,6 +41,9 @@ let blocked: Set<string>;
 let blockAnswers: StubReply[];
 let unblockAnswers: StubReply[];
 let listAnswers: StubReply[];
+let reportAnswers: StubReply[];
+/** What a second tab of this browser shares with this one. */
+let browser: ReturnType<typeof privateCoreFake.asTab>;
 
 const listOf = (people: Iterable<string>): StubReply =>
   json(200, {
@@ -53,7 +56,9 @@ const askedFor = (method: string): number =>
 beforeEach(async () => {
   privateCoreFake.reset();
   privateCoreFake.keep(FIXTURE_USER_ID);
+  browser = privateCoreFake.asTab();
   [blocked, blockAnswers, unblockAnswers, listAnswers] = [new Set(), [], [], []];
+  reportAnswers = [];
   stub = installApiStub([
     {
       method: 'POST',
@@ -73,7 +78,11 @@ beforeEach(async () => {
         return unblockAnswers.shift() ?? DONE;
       },
     },
-    { method: 'POST', path: REPORT, reply: { kind: 'network_error' } },
+    {
+      method: 'POST',
+      path: REPORT,
+      reply: () => reportAnswers.shift() ?? { kind: 'network_error' },
+    },
     { method: 'GET', path: '/v1/me/blocks', reply: () => listAnswers.shift() ?? listOf(blocked) },
   ]);
   configureTestApiClient();
@@ -258,7 +267,8 @@ describe('a block outside of the chats', () => {
     unblockAnswers = [held];
     const unblocking = unblock();
     await settled();
-    blockAnswers = [{ kind: 'network_error' }];
+    // The second one is for the word that is said once more as the older answer comes.
+    blockAnswers = [{ kind: 'network_error' }, { kind: 'network_error' }];
     await opened().chats.report({ id: newId(), person: DANA });
     await settled();
     come();
@@ -268,6 +278,55 @@ describe('a block outside of the chats', () => {
     // The server has not heard of it yet. It is still to be told, and counts more than the next list.
     expect(blocked.has(DANA)).toBe(false);
     await opened().readBlocked();
+    expect(await isShown()).toBe(false);
+  });
+
+  it('stays when it came with a report in another tab meanwhile, and the server hears it again', async () => {
+    const { isShown } = await chatting();
+    const { block, unblock } = elsewhere();
+    await block();
+    const { held, come } = late(DONE);
+    unblockAnswers = [held];
+    const unblocking = unblock();
+    await settled();
+    const pages = oneOfMany({
+      host: { ...browser, newId },
+      name: FIXTURE_USER_ID,
+      open: () => Promise.reject(new Error('the first tab runs them')),
+      onNews: () => undefined,
+    });
+    reportAnswers = [DONE];
+    // The server takes the block first and the older unblocking after it.
+    await chatsThrough(pages).report({ id: newId(), person: DANA });
+    await settled();
+    blocked.delete(DANA);
+    come();
+    await unblocking;
+    await settled();
+    expect(await isShown()).toBe(false);
+    expect(blocked.has(DANA)).toBe(true);
+    // One that is pressed after it counts.
+    await unblock();
+    expect(await isShown()).toBe(true);
+    // It has gone once the first one is over.
+    void pages.close();
+  });
+
+  it('is told to the server at once, whatever the tab that runs the chats does', async () => {
+    const { isShown } = await chatting();
+    let answer = (): void => undefined;
+    vi.spyOn(opened().chats, 'beforeBlock').mockReturnValue(
+      new Promise((_resolve, reject) => {
+        answer = () => {
+          reject(new AskedError('unknown_question'));
+        };
+      }),
+    );
+    await elsewhere().block();
+    expect(blocked.has(DANA)).toBe(true);
+    // A tab of an earlier version does not know the question, and is told as before.
+    answer();
+    await settled();
     expect(await isShown()).toBe(false);
   });
 

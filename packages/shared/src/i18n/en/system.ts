@@ -6,6 +6,7 @@ export const system = {
   update: {
     title: 'Update {{appName}} to keep going.',
     bodyNoStore: 'Close {{appName}} and open it again in a few minutes.',
+    bodyWeb: 'If this page comes back, try again in a few minutes.',
     action: 'Update',
   },
   error: {

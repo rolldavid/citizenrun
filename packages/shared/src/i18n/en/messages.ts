@@ -13,7 +13,12 @@ export const messages = {
     campaigns: 'Campaigns',
   },
   share: { title: 'Send to', send: 'Send in a message' },
-  sharedPage: { office: 'An office', person: 'A person', open: 'Open the page' },
+  sharedPage: {
+    office: 'An office',
+    person: 'A person',
+    user: 'A profile',
+    open: 'Open the page',
+  },
   thread: {
     seen: 'Seen',
     waiting: 'Waiting for them to accept.',

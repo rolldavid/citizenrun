@@ -13,6 +13,7 @@ import Constants from 'expo-constants';
 import { contactTargetUrl } from '@/lib/contact-target';
 import { isEmailAddress } from '@/lib/email-address';
 import { getAppEnv } from '@/lib/env';
+import { webClientInfo } from '@/platform/session/origin';
 import { storage } from '@/platform/storage';
 
 import { isIssuedUrlAllowed } from './issued-url';
@@ -38,6 +39,38 @@ const RELOAD_KEYS = {
   upgrade_required: 'reload.upgradeReloaded',
   person_changed: 'reload.personReloaded',
 } as const satisfies Record<ReloadReason, string>;
+
+/** Whether one version of the app, as it tells it, comes after another. */
+function isNewer(version: string, than: string): boolean {
+  const before = than.split('.').map(Number);
+  for (const [part, value] of version.split('.').map(Number).entries()) {
+    const other = before[part] ?? 0;
+    if (value !== other) return value > other;
+  }
+  return false;
+}
+
+/** Notes that this visit reloads for the reason. False where it did so already, or cannot remember it. */
+function noteReload(reason: ReloadReason): boolean {
+  const key = RELOAD_KEYS[reason];
+  try {
+    if (key === 'reload.upgradeReloaded') {
+      // The version and not the fact: the next raise of the smallest version finds this page newer, and
+      // a new page that is refused as well stays where it is.
+      const own = webClientInfo(Constants.expoConfig?.version).appVersion;
+      const last = storage.get(key);
+      if (last !== null && !isNewer(own, last)) return false;
+      storage.set(key, own);
+    } else {
+      if (storage.get(key) === true) return false;
+      storage.set(key, true);
+    }
+  } catch {
+    return false; // storage not hydrated: never risk a reload loop
+  }
+  // A note that would not outlive the reload would let the next load reload again (D-821).
+  return storage.isPersisted(key);
+}
 
 /** Opens a URL that passed its check in a new tab; called inside the caller's press handler. */
 function openTab(url: string): Promise<OpenOutcome> {
@@ -446,20 +479,7 @@ export const links: Links = {
   // The website reloads instead.
   openStoreListing: () => Promise.resolve(false),
   reloadOnce: (reason) => {
-    const key = RELOAD_KEYS[reason];
-    let done: true | null;
-    try {
-      done = storage.get(key);
-    } catch {
-      return false; // storage not hydrated: never risk a reload loop
-    }
-    if (done === true) {
-      return false;
-    }
-    storage.set(key, true);
-    if (!storage.isPersisted(key)) {
-      return false; // the flag would not outlive the reload, so the next load would reload again (D-821)
-    }
+    if (!noteReload(reason)) return false;
     window.location.reload();
     return true;
   },
@@ -467,6 +487,7 @@ export const links: Links = {
     window.location.replace(path);
     return true;
   },
+  loadAgainSupported: true,
   hasFinePointer: () => window.matchMedia('(hover: hover) and (pointer: fine)').matches,
   keysSupported: true,
   subscribeKeyDown: (listener) => {

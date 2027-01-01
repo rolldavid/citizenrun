@@ -277,6 +277,8 @@ describe('a chat of two people', () => {
     await refused(await tablet.post(`/chat-queues/${chat}/texts`, text), 'device_not_in_chat');
     await refused(await ask(tablet, chat), 'device_not_in_chat');
     expect((await ask(ann, chat)).status).toBe(204);
+    const over = { package: ann.packages(0, -1).packages[0]?.package };
+    await refused(await ann.post(`/chat-queues/${chat}/rejoin`, over), 'clock_wrong');
     const cat = await TestPhone.ready(testApp);
     for (const [phone, id] of [
       [cat, chat],

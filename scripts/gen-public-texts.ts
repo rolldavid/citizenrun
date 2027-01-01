@@ -19,14 +19,14 @@ export const ENCRYPTION_NOTICES = 'vendor/messaging-notices.txt';
 /** The file of the messaging package that holds them, from the first version on that has it. */
 const PACKED_NOTICES = 'THIRD_PARTY_NOTICES.txt';
 /**
- * The encryption files for which ENCRYPTION_NOTICES was written by hand, out of the lockfiles they were
- * built with: their package did not carry the text yet.
+ * The encryption files ENCRYPTION_NOTICES was written for. It counts for these alone, where the package
+ * does not carry the text itself.
  */
 const WRITTEN_FOR: readonly string[] = [
   'citizenrun-key-log-0.1.4.tgz',
-  'citizenrun-messaging-0.2.0-preview.6.4.tgz',
-  'citizenrun-messaging-checks-0.2.2.tgz',
-  'protected-core-web 37c43fa86ece',
+  'citizenrun-messaging-0.3.0-preview.8.tgz',
+  'citizenrun-messaging-checks-0.2.10.tgz',
+  'protected-core-web 5555bc7d866b',
 ];
 
 /** A licence file as the notices name it: `text in` and its path in backticks. */

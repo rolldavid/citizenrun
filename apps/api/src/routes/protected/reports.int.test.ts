@@ -33,7 +33,14 @@ describe('a report', () => {
         targetId: ann.account,
         reason: 'other',
         note: null,
-        context: null,
+        // The profile as it was then, and nothing besides.
+        context: {
+          avatar_key: null,
+          bio: null,
+          handle: ann.handle,
+          link: null,
+          name: expect.any(String),
+        },
         reporterAddrHash: null,
         status: 'open',
       },

@@ -173,7 +173,7 @@ export function presentMessage(m: ThreadMessage, ctx: BubbleCtx): MessageBubbleP
           ctx.sharedWords,
         )
       : whole && m.sharedPage !== undefined
-        ? presentSharedPage(m.sharedPage.kind, m.sharedHref, t)
+        ? presentSharedPage(m.sharedPage, m.sharedHref, t)
         : null;
   const post = card !== null && message.shared?.type === 'post' ? message.shared.post : null;
   const shared = post === null ? null : sharedOf(post);

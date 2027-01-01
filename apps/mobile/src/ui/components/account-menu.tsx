@@ -214,7 +214,7 @@ export function AccountMenu({
               value: themeWord,
               onSelect: onAppearance,
             },
-            { id: 'log-out', label: t('settings:logout'), icon: 'logOut', onSelect: onLogOut },
+            { id: 'log-out', label: t('common:logOut'), icon: 'logOut', onSelect: onLogOut },
           ]}
           testID={`${testID}-menu`}
         />

@@ -1353,10 +1353,11 @@ export const SOURCE: StateResultsSource = {
       const settingsPage = await fetchPage(ctx, SOURCE, feed.settingsUrl);
       if (settingsPage === null) continue;
 
-      // Strict Certified === 'T' and matching election date gate: never store or parse
-      // uncertified exports (for example `Certified: "F"` on an ongoing canvass).
+      // Accept Certified === 'T', or Certified === 'F' after county canvass (IC 3-12-4-9) so
+      // county-declared local contests can be stored while state-certified offices (IC 3-12-5)
+      // stay strictly gated during parsing and certifiedStored stays false for daily re-checks.
       try {
-        validateInSettings(settingsPage.bytes, date);
+        validateInSettings(settingsPage.bytes, date, { allowCountyDeclaredLocal: true });
       } catch (error) {
         if (error instanceof ResultsFormatError) continue;
         throw error;

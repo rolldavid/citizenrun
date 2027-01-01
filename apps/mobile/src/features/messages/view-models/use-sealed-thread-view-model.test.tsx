@@ -23,7 +23,7 @@ import {
 } from '@/lib/share-handoff';
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { fixtureMe, FIXTURE_USER_ID } from '@/lib/view-models/__fixtures__/common';
-import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
+import { fixturePost, fixtureUser } from '@/lib/view-models/__fixtures__/social';
 import { queryClient } from '@/platform/query-client';
 import { storage } from '@/platform/storage';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
@@ -1346,7 +1346,11 @@ describe('a private chat on this device', () => {
     await run(() => {
       data().block.onConfirm();
     });
-    expect(open.chats.heardBlock).toHaveBeenCalledWith({ person: OTHER_ID, isBlocked: true });
+    expect(open.chats.heardBlock).toHaveBeenCalledWith({
+      person: OTHER_ID,
+      isBlocked: true,
+      pressed: 'pressed',
+    });
     expect(routerCalls).toEqual([{ op: 'replace', path: '/chats' }]);
   });
 
@@ -1362,7 +1366,7 @@ describe('a private chat on this device', () => {
     await run(() => {
       data().onDeleteConversation();
     });
-    expect(open.chats.deleteChat).toHaveBeenLastCalledWith({ chat: ON_SCREEN });
+    expect(open.chats.deleteChat).toHaveBeenLastCalledWith({ chat: ON_SCREEN, upTo: null });
     // The server takes its conversation away with the texts.
     expect(stub.requests.filter(({ method }) => method === 'DELETE')).toEqual([]);
     expect(routerCalls).toEqual([{ op: 'replace', path: '/chats' }]);
@@ -1390,6 +1394,26 @@ describe('a private chat on this device', () => {
     });
     expect(open.chats.deleteChat).toHaveBeenCalledOnce();
     expect(routerCalls).toEqual([{ op: 'replace', path: '/chats' }]);
+  });
+
+  it('deletes up to the newest text it has drawn that the server has', async () => {
+    const open = privateChats(FIXTURE_USER_ID, {
+      chats: [known],
+      lines: [
+        privateText({ message: FIRST, body: 'one' }),
+        privateText({ message: SECOND, body: 'two', place: 2 }),
+        privateText({ message: THIRD, body: 'three', place: null, isOwn: true, state: 'sending' }),
+      ],
+    });
+    const { data } = await render(open);
+    expect(data().messages.items).toHaveLength(3);
+    await run(() => {
+      data().onDeleteConversation();
+    });
+    expect(open.chats.deleteChat).toHaveBeenCalledExactlyOnceWith({
+      chat: ON_SCREEN,
+      upTo: { chat: known.chat, order: 2 },
+    });
   });
 
   it('deletes at the second press also when the page never draws what came in', async () => {
@@ -1427,7 +1451,7 @@ describe('a private chat on this device', () => {
     await run(() => {
       data().onDeleteConversation();
     });
-    expect(open.chats.deleteChat).toHaveBeenCalledWith({ chat: ON_SCREEN });
+    expect(open.chats.deleteChat).toHaveBeenCalledWith({ chat: ON_SCREEN, upTo: null });
   });
 
   it('deletes what was written before with a chat that was only begun here', async () => {
@@ -1437,7 +1461,7 @@ describe('a private chat on this device', () => {
     await run(() => {
       data().onDeleteConversation();
     });
-    expect(open.chats.deleteChat).toHaveBeenCalledWith({ chat: ON_SCREEN });
+    expect(open.chats.deleteChat).toHaveBeenCalledWith({ chat: ON_SCREEN, upTo: null });
     expect(
       stub.requests.filter(({ method }) => method === 'DELETE').map(({ path }) => path),
     ).toEqual([`/v1/conversations/${ID}`]);
@@ -1764,26 +1788,48 @@ describe('a private chat on this device', () => {
       return open.chats.send.mock.calls.map(([ask]) => ask.content);
     }
 
-    it('goes encrypted as what it is, with its name in the words', async () => {
+    it('goes encrypted as what it is, with its name beside the words', async () => {
+      const page = { kind: 'office', id: office.id, title: office.title, slug: office.slug };
       expect(await share({ type: 'office', office }, '')).toEqual([
-        { t: 'shared', kind: 'office', id: office.id, body: office.title },
+        { t: 'shared', ...page, body: null },
       ]);
-      expect(await share({ type: 'office', office }, 'Look')).toEqual([
-        { t: 'shared', kind: 'office', id: office.id, body: `Look\n${office.title}` },
-      ]);
-      const long = 'a'.repeat(1_995);
+      const long = 'a'.repeat(2_000);
       expect(await share({ type: 'office', office }, long)).toEqual([
-        { t: 'shared', kind: 'office', id: office.id, body: long },
+        { t: 'shared', ...page, body: long },
+      ]);
+      expect(await share({ type: 'user', user: STRANGER }, 'Look')).toEqual([
+        {
+          t: 'shared',
+          kind: 'user',
+          id: STRANGER.id,
+          title: STRANGER.name,
+          slug: STRANGER.handle,
+          body: 'Look',
+        },
       ]);
     });
 
+    it('has a name and an address the client takes, or none', async () => {
+      const titleOf = async (title: string, slug = office.slug) => {
+        const [content] = await share({ type: 'office', office: { ...office, title, slug } }, '');
+        return content?.t === 'shared' ? [content.title, content.slug] : content;
+      };
+      expect(await titleOf(`\u202eMayor\n of A \u200f`)).toEqual(['Mayor of A', office.slug]);
+      expect(await titleOf('\u{1f5f3}'.repeat(201))).toEqual([
+        '\u{1f5f3}'.repeat(200),
+        office.slug,
+      ]);
+      expect(await titleOf('\u200e', 'A/b')).toEqual([null, null]);
+    });
+
     it('goes as the address of its page where the chats have no form for it', async () => {
-      const page = /^https?:\/\/[^/]+\/u\/mallory$/;
-      const [only, ...rest] = await share({ type: 'user', user: STRANGER }, '');
+      const post = fixturePost();
+      const page = new RegExp(`^https?://[^/]+/p/${post.id}$`);
+      const [only, ...rest] = await share({ type: 'post', post }, '');
       expect(rest).toEqual([]);
       expect(only).toMatchObject({ t: 'text', body: expect.stringMatching(page), files: [] });
       const long = 'a'.repeat(1_995);
-      const both = await share({ type: 'user', user: STRANGER }, long);
+      const both = await share({ type: 'post', post }, long);
       expect(both).toEqual([
         { t: 'text', body: long, files: [] },
         { t: 'text', body: expect.stringMatching(page), files: [] },
@@ -1817,7 +1863,8 @@ describe('a private chat on this device', () => {
     });
 
     it('is drawn from the message alone, and nothing is asked of the server', async () => {
-      const content = { t: 'shared', kind: 'person', id: STRANGER.id, body: 'Mallory' } as const;
+      const page = { kind: 'person', id: STRANGER.id, title: 'Mallory', slug: 'else' } as const;
+      const content = { t: 'shared', ...page, body: null } as const;
       const line = privateText({ message: FIRST, body: '' });
       if (line.type !== 'text') throw new Error('not a text');
       const open = privateChats(FIXTURE_USER_ID, {
@@ -1826,8 +1873,8 @@ describe('a private chat on this device', () => {
       });
       const { data } = await render(open);
       expect(data().messages.items[0]).toMatchObject({
-        message: { body: 'Mallory', shared: null },
-        sharedPage: { kind: 'person', id: STRANGER.id },
+        message: { body: null, shared: null },
+        sharedPage: page,
         sharedHref: `/c/${STRANGER.id}`,
       });
       expect(stub.requests.map(({ path }) => path)).not.toContainEqual(

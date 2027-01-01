@@ -6,7 +6,8 @@ import type * as WebIndex from './index.web';
 import type { Links } from './types';
 
 // The web file reads the build's variant for its app targets; this test reaches none of them.
-vi.mock('expo-constants', () => ({ default: { expoConfig: { extra: {} } } }));
+const app = vi.hoisted(() => ({ version: '1.2.0', extra: {} }));
+vi.mock('expo-constants', () => ({ default: { expoConfig: app } }));
 
 // The real web files of links and storage together, in place of the storage fake the setup file
 // installs: each call of loadPage() is one page load, with fresh modules over the same browser storage.
@@ -59,6 +60,7 @@ async function answersOverLoads(loads: number): Promise<boolean[]> {
 let session: FixtureArea;
 
 beforeEach(() => {
+  app.version = '1.2.0';
   reload.mockReset();
   session = new FixtureArea();
   vi.stubGlobal('window', { location: { reload } });
@@ -77,6 +79,33 @@ describe('reloadOnce over the real storage module', () => {
     expect(await answersOverLoads(3)).toEqual([true, false, false]);
     expect(reload).toHaveBeenCalledTimes(1);
     expect(session.getItem('s1:reload.chunkReloaded')).toBe('true');
+  });
+
+  /** What each page of one visit answers when the server refuses it, given the version each one has. */
+  async function refused(...versions: readonly string[]): Promise<boolean[]> {
+    const answers: boolean[] = [];
+    for (const version of versions) {
+      app.version = version;
+      answers.push((await loadPage()).reloadOnce('upgrade_required'));
+    }
+    return answers;
+  }
+
+  it('reloads once for each raise of the smallest version, in one visit', async () => {
+    expect(await refused('1.2.0', '1.3.0', '1.10.0')).toEqual([true, true, true]);
+    expect(reload).toHaveBeenCalledTimes(3);
+  });
+
+  it('does not go round when the page that came is refused as well', async () => {
+    expect(await refused('1.2.0', '1.2.0', '1.2.0')).toEqual([true, false, false]);
+    // Two servers that hand out different pages do not take turns either.
+    expect(await refused('1.3.0', '1.2.0', '1.3.0', '1.2.0')).toEqual([true, false, false, false]);
+    expect(reload).toHaveBeenCalledTimes(2);
+  });
+
+  it('a page whose visit reloaded with an app from before 1.2.0 may do it once more', async () => {
+    session.setItem('s1:reload.upgradeReloaded', 'true');
+    expect(await refused('1.2.0', '1.2.0')).toEqual([true, false]);
   });
 
   it('reloads nothing when the visit store cannot be reached', async () => {

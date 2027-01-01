@@ -56,6 +56,7 @@ import {
   uploads,
   usageCounters,
   users,
+  readReportedProfile,
 } from '@citizenrun/db';
 import {
   insertChatDevice,
@@ -113,7 +114,7 @@ import { CopyObjectCommand, S3ServiceException } from '@aws-sdk/client-s3';
 import type { S3Client, ServiceInputTypes, ServiceOutputTypes } from '@aws-sdk/client-s3';
 import { BUNDLE_SCHEMA_VERSION, BundleManifestSchema, newId } from '@citizenrun/shared';
 import { wayRef } from '@citizenrun/shared/crypto';
-import { exportAttemptKey, exportKey, sealedFileKey } from '@citizenrun/shared/storage';
+import { avatarKeys, exportAttemptKey, exportKey, sealedFileKey } from '@citizenrun/shared/storage';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
 import { and, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
@@ -2782,6 +2783,66 @@ describe('J-cleanup.retention', () => {
     expect(byId.get(decided.id)).toBeNull();
     expect(byId.get(open.id)).toBe(open.reporterAddrHash);
     expect(ruleRows()['N19']).toBe(1);
+  });
+
+  it('N19 hands over the photos that only decided reports kept', async () => {
+    const clock = new FakeClock();
+    const db = getTestDb();
+    const decided = { status: 'dismissed', decidedAt: shift(clock.now(), -MINUTE_MS) } as const;
+    type Shown = { avatarKey?: string; avatarPendingKey?: string };
+    /** A person with a reported photo, and the reports on them. */
+    const reported = async (
+      said: readonly Parameters<typeof insertReport>[1][],
+      shows: (key: string) => Shown = () => ({}),
+    ): Promise<{ userId: string; uploadId: string }> => {
+      const [userId, uploadId] = [newId(), newId()];
+      const key = avatarKeys(userId, uploadId).small;
+      await insertUser(db, { id: userId, ...shows(key) });
+      const context = { name: null, handle: null, bio: null, link: null, avatar_key: key };
+      for (const one of said) {
+        await insertReport(db, { targetType: 'user', targetId: userId, context, ...one });
+      }
+      return { userId, uploadId };
+    };
+    const due = [
+      await reported([decided]),
+      // Two that name the same one: once.
+      await reported([decided, decided]),
+    ];
+    await reported([{}]);
+    await reported([decided, {}]);
+    await reported([decided], (avatarKey) => ({ avatarKey }));
+    await reported([decided], (avatarPendingKey) => ({ avatarPendingKey }));
+    const held = await reported([decided]);
+    await queueLegalHold(held.userId);
+
+    await runScope('nightly', clock);
+
+    const handed = (await peekQueue('uploads.cleanup')).map((job) => job.data);
+    const byUser = (a: { userId: string }, b: { userId: string }): number =>
+      a.userId.localeCompare(b.userId);
+    expect((handed as { userId: string }[]).sort(byUser)).toEqual(
+      due.map((one) => ({ scope: 'avatar', ...one })).sort(byUser),
+    );
+    expect(ruleRows()['N19']).toBe(due.length);
+  });
+
+  it('N19 clears the copy of a profile 90 days after the decision', async () => {
+    const clock = new FakeClock();
+    const user = await insertUser(getTestDb());
+    const context = { name: 'Fixture Name', handle: null, bio: null, link: null, avatar_key: null };
+    const copies = async (days: number): Promise<string> => {
+      const decidedAt = shift(clock.now(), -days * DAY_MS);
+      const said = { status: 'actioned', decidedAt, context } as const;
+      return (await insertReport(getTestDb(), { targetType: 'user', targetId: user.id, ...said }))
+        .id;
+    };
+    const [cleared, kept] = [await copies(91), await copies(89)];
+
+    await runScope('nightly', clock);
+
+    expect(await readReportedProfile(getTestDb(), cleared)).toBeNull();
+    expect(await readReportedProfile(getTestDb(), kept)).toEqual(context);
   });
 
   it(RULE_CASES.N20, async () => {

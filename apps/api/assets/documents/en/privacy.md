@@ -108,7 +108,7 @@ Messages, photos, videos and files in discussions and groups are **not** end-to-
 
 ## What admins can see
 
-A small number of admins run the service. They can see account email addresses, the names of the sign-in providers an account uses, whether an account is suspended and why, the reports filed and the content reported, moderation scores and records, claims of candidate pages, reports about wrong data, removal requests and copyright notices. They cannot read private chats, with or without a report. They see a message in a discussion or group, or the name and members of a group, only as described above. They see the product event log, feed activity and search queries only as totals. Admins cannot see your issue picks, your districts, your bookmarks, offices you are running for privately or the offices you follow.
+A small number of admins run the service. They can see account email addresses, which ways to sign in an account has, how many and when the newest was added, whether an account is suspended and why, the reports filed and the content reported, with a reported profile as it was then, moderation scores and records, claims of candidate pages, reports about wrong data, removal requests and copyright notices. They cannot read private chats, with or without a report. They see a message in a discussion or group, or the name and members of a group, only as described above. They see the product event log, feed activity and search queries only as totals. Admins cannot see your issue picks, your districts, your bookmarks, offices you are running for privately or the offices you follow.
 
 ## Search engines
 
@@ -121,7 +121,7 @@ Our cleanup runs every hour for some kinds of data and every night for the rest,
 ### Your account
 
 - Email address: until deletion.
-- Handle, name, bio, link and profile photo: until you change them, or until deletion. A handle you give up is held, as a keyed hash, for 90 days so nobody else can take it at once. A sign-up you never finish is deleted after 24 hours.
+- Handle, name, bio, link and profile photo: until you change them, or until deletion. A copy taken when somebody reports your profile can stay longer, as described below. A handle you give up is held, as a keyed hash, for 90 days so nobody else can take it at once. A sign-up you never finish is deleted after 24 hours.
 - Sign-in methods: until deletion.
 - Apple's refresh token: until deletion, or until Apple tells us it has ended.
 - Session tokens: 90 days after you last use them, and never longer than 1 year.
@@ -172,6 +172,7 @@ Our cleanup runs every hour for some kinds of data and every night for the rest,
 ### Reports, claims and safety
 
 - Copies of messages from discussions and groups taken for a report: 90 days after the decision. There are none from private chats.
+- A copy of your profile, taken when somebody reports it: 90 days after the decision, or until deletion. It holds your handle, name, bio and link and which photo you had, as the person who reported you saw them. If you change or remove that photo, we keep the photo itself until every report that shows it is decided and up to a day longer. It then stays for up to 7 days in the holding area described below.
 - Reports you file: 1 year after the decision.
 - Moderation flags and automatic verdicts: 1 year after they are resolved, or 90 days when the check released the item.
 - Offers to help a candidate: until either account is deleted.
@@ -230,7 +231,7 @@ A few things are kept after deletion:
 
 - Material under a legal hold, until the hold ends.
 - Reports you made, with your account unlinked from them.
-- Content of yours that is under an open report, until the report is decided, and for at most 30 days. Your handle and name stay with it if the report is about your profile or an office you say you are running for. The rest of your account does not wait for it.
+- Content of yours that is under an open report, until the report is decided, and for at most 30 days. Your handle and name stay with it if the report is about your profile or an office you say you are running for. If it is about your profile, so does the copy taken for the report, with its photo. The rest of your account does not wait for it.
 - If an open report is about child safety, also your email address, handle, sign-in identifiers and the original files it concerns, for the same time, so that a report to NCMEC can say whose account it was.
 - An empty place where each message was that you wrote in a discussion or a group, without your name and without a word of it.
 - Copies of messages taken when a message in a discussion or group, or a group, was reported, until 90 days after the report is decided.

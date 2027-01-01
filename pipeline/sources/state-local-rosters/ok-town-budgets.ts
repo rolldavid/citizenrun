@@ -31,6 +31,7 @@ import {
   directoryRow,
   readFailure,
   rowCarriesContact,
+  selectRotatingSlice,
   words,
   type DirectoryRead,
   type DirectoryRow,
@@ -50,6 +51,12 @@ export const OK_OPA_PAPER_COUNT = 259;
 
 /** Statutory next Oklahoma municipal general election day ending FY 2027 town terms. */
 export const OK_MUNICIPAL_ELECTION_TERM_END = '2027-04-06';
+
+/**
+ * Default nightly PDF budget for `ok-sai-town-budgets`, coordinated with
+ * `DEFAULT_OK_SCHOOL_AUDITS_MAX_REPORTS` (35) for a combined 60 reports/night on `www.sai.ok.gov`.
+ */
+export const DEFAULT_OK_SAI_TOWN_BUDGETS_MAX_REPORTS = 25;
 
 export const OK_SAI_TOWN_BUDGETS: DirectorySource = {
   key: SOURCE_IDS[0],
@@ -690,9 +697,99 @@ export async function parseOkBudgetPdfBytesWithOcrFallback(
   };
 }
 
+export type OkSaiTownBudgetMergeRow =
+  | {
+      readonly unit: { readonly name: string; readonly county: string | null };
+      readonly sourceUrl: string;
+    }
+  | {
+      readonly unit_name: string;
+      readonly unit_county?: string | null | undefined;
+      readonly source_url: string;
+    };
+
+function okSaiTownRowKey(row: OkSaiTownBudgetMergeRow): string {
+  const name = 'unit' in row ? row.unit.name : row.unit_name;
+  const county = ('unit' in row ? row.unit.county : row.unit_county) ?? '';
+  return `${words(name).toLowerCase()}|${words(county).toLowerCase()}`;
+}
+
+function okSaiTownRowUrl(row: OkSaiTownBudgetMergeRow): string {
+  return 'sourceUrl' in row ? row.sourceUrl : row.source_url;
+}
+
+/**
+ * Merges freshly read Oklahoma SAI municipal budget rows with previously stored rows: replaces
+ * only towns updated in `freshRows` (by town+county key or PDF URL) and preserves all stored rows
+ * for skipped or unvisited towns.
+ */
+export function mergeOkSaiTownBudgetRows<T extends OkSaiTownBudgetMergeRow>(
+  priorRows: readonly T[],
+  freshRows: readonly T[],
+): T[] {
+  const replacedTowns = new Set<string>();
+  const replacedUrls = new Set<string>();
+  for (const row of freshRows) {
+    replacedTowns.add(okSaiTownRowKey(row));
+    replacedUrls.add(okSaiTownRowUrl(row));
+  }
+  const merged: T[] = [];
+  for (const row of priorRows) {
+    if (replacedTowns.has(okSaiTownRowKey(row)) || replacedUrls.has(okSaiTownRowUrl(row))) {
+      continue;
+    }
+    merged.push(row);
+  }
+  for (const row of freshRows) {
+    merged.push(row);
+  }
+  return merged;
+}
+
+/**
+ * Filters out budget PDF URLs already read in stored state and selects a deterministic daily
+ * rotating slice of up to `maxReports` unread FY 2027 municipal budget PDFs.
+ */
+export function selectOkSaiTownBudgetsBatch(
+  entries: readonly OkSaiBudgetIndexEntry[],
+  options: {
+    readonly maxReports?: number;
+    readonly today: string;
+    readonly skipReportUrls?: ReadonlySet<string>;
+    readonly rotateByDay?: boolean;
+  },
+): {
+  readonly batch: readonly OkSaiBudgetIndexEntry[];
+  readonly skippedCount: number;
+  readonly unreadCount: number;
+} {
+  const skip = options.skipReportUrls;
+  const unread =
+    skip !== undefined && skip.size > 0
+      ? entries.filter((entry) => !skip.has(entry.pdfUrl))
+      : entries;
+  const skippedCount = entries.length - unread.length;
+  const limit = options.maxReports ?? DEFAULT_OK_SAI_TOWN_BUDGETS_MAX_REPORTS;
+  const batch =
+    options.rotateByDay === false
+      ? unread.slice(0, Math.max(0, limit))
+      : selectRotatingSlice(unread, limit, options.today);
+  return { batch, skippedCount, unreadCount: unread.length };
+}
+
 export type ReadOkSaiTownBudgetsOptions = {
   /** Maximum paginated index pages (`pg=1..N`) to walk; defaults to 3. */
   readonly maxIndexPages?: number;
+  /** Maximum unread budget PDFs to download in one run; defaults to 25. */
+  readonly maxReports?: number;
+  /** Report PDF URLs already read in stored state; skipped without re-downloading. */
+  readonly skipReportUrls?: ReadonlySet<string>;
+  /** Optional previously retained rows to carry forward and merge with newly read reports. */
+  readonly priorRows?: readonly DirectoryRow[];
+  /** When true (default), rotates unread reports deterministically across UTC days. */
+  readonly rotateByDay?: boolean;
+  /** Called after each PDF is fetched cleanly so callers can record already-read report URLs. */
+  readonly onReportRead?: (pdfUrl: string) => void;
   /** Optional allowlist of lowercase town names to read (e.g. towns lacking any other roster). */
   readonly targetTowns?: ReadonlySet<string>;
   /** Optional two-reading OCR fallback for scanned budget PDFs lacking a text layer. */
@@ -706,7 +803,7 @@ export async function readOkSaiTownBudgets(
 ): Promise<DirectoryRead> {
   const readOn = ctx.now.toISOString().slice(0, 10);
   const maxIndexPages = options.maxIndexPages ?? 3;
-  const rows: DirectoryRow[] = [];
+  const freshRows: DirectoryRow[] = [];
   let documents = 0;
 
   const entries: OkSaiBudgetIndexEntry[] = [];
@@ -735,11 +832,34 @@ export async function readOkSaiTownBudgets(
     }
   }
 
-  for (const entry of entries) {
+  const skipUrls = new Set<string>(options.skipReportUrls ?? []);
+  for (const row of options.priorRows ?? []) {
+    skipUrls.add(row.sourceUrl);
+  }
+  const { batch, skippedCount } = selectOkSaiTownBudgetsBatch(entries, {
+    ...(options.maxReports !== undefined ? { maxReports: options.maxReports } : {}),
+    today: readOn,
+    skipReportUrls: skipUrls,
+    ...(options.rotateByDay !== undefined ? { rotateByDay: options.rotateByDay } : {}),
+  });
+
+  const refused: string[] = [];
+  const failed: string[] = [];
+
+  for (const entry of batch) {
     const pdfRes = await streamTransient(ctx, entry.pdfUrl, 'OK', DEFAULT_MAX_BYTES);
-    if (pdfRes.kind !== 'ok') continue;
+    if (pdfRes.kind === 'deferred') break;
+    if (pdfRes.kind === 'refused') {
+      refused.push(pdfRes.url);
+      break;
+    }
+    if (pdfRes.kind !== 'ok') {
+      failed.push(entry.pdfUrl);
+      continue;
+    }
     documents += 1;
     if (!isPdfBytes(pdfRes.bytes)) continue;
+    options.onReportRead?.(entry.pdfUrl);
 
     const parsed = await parseOkBudgetPdfBytesWithOcrFallback(
       pdfRes.bytes,
@@ -752,7 +872,7 @@ export async function readOkSaiTownBudgets(
     );
     if (parsed.members.length === 0) continue;
 
-    rows.push(
+    freshRows.push(
       ...okBudgetMembersToDirectoryRows({
         directory: OK_SAI_TOWN_BUDGETS.key,
         parsed,
@@ -764,8 +884,22 @@ export async function readOkSaiTownBudgets(
     );
   }
 
-  const cleaned = cleanRows(rows);
-  if (cleaned.rows.length === 0) {
+  const mergedRows =
+    options.priorRows !== undefined && options.priorRows.length > 0
+      ? mergeOkSaiTownBudgetRows(options.priorRows, freshRows)
+      : freshRows;
+  if (mergedRows.length === 0 && refused.length > 0 && failed.length === 0) {
+    return {
+      kind: 'refused',
+      directory: OK_SAI_TOWN_BUDGETS.key,
+      url: refused[0] ?? OK_SAI_BUDGET_INDEX_URL,
+      status: 403,
+    };
+  }
+  const cleaned = cleanRows(mergedRows);
+  const partialOrSkipped =
+    entries.length > 0 && (skippedCount > 0 || batch.length < entries.length);
+  if (cleaned.rows.length === 0 && !partialOrSkipped) {
     return {
       kind: 'format',
       directory: OK_SAI_TOWN_BUDGETS.key,
@@ -778,8 +912,8 @@ export async function readOkSaiTownBudgets(
     directory: OK_SAI_TOWN_BUDGETS.key,
     rows: cleaned.rows,
     counts: countsOf(cleaned.rows, documents, cleaned.droppedContact, 0),
-    refused: [],
-    failed: [],
+    refused,
+    failed,
     unreadLines: [],
   };
 }

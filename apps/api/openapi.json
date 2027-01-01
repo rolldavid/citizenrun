@@ -4603,6 +4603,7 @@
                   "members_changed",
                   "list_changed",
                   "list_ahead",
+                  "clock_wrong",
                   "list_full",
                   "state_old",
                   "tree_missing",
@@ -21369,6 +21370,9 @@
                 },
                 "isClosed": {
                   "type": "boolean"
+                },
+                "isSuspended": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -33329,6 +33333,7 @@
           "account_suspended",
           "payload_too_large",
           "signature_invalid",
+          "clock_wrong",
           "device_not_active",
           "daily_limit_reached"
         ],
@@ -33383,6 +33388,16 @@
           },
           "403": {
             "description": "One of: onboarding_incomplete, origin_rejected, account_suspended, device_not_active.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "One of: clock_wrong.",
             "content": {
               "application/json": {
                 "schema": {
@@ -36499,6 +36514,7 @@
           "account_suspended",
           "payload_too_large",
           "signature_invalid",
+          "clock_wrong",
           "device_not_active",
           "device_not_in_chat",
           "not_found",
@@ -36579,7 +36595,7 @@
             }
           },
           "409": {
-            "description": "One of: request_not_accepted.",
+            "description": "One of: clock_wrong, request_not_accepted.",
             "content": {
               "application/json": {
                 "schema": {

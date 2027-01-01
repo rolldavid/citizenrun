@@ -147,6 +147,7 @@ const ERROR_MESSAGES = {
   members_changed: 'A change of the group has to go first.',
   list_changed: 'A device list changed since this was made.',
   list_ahead: 'The entry is dated ahead of the server.',
+  clock_wrong: 'The keys are not good now by the clock of the server.',
   list_full: 'The list of devices has all the entries it can have.',
   state_old: 'The device sent something newer before.',
   tree_missing: 'Pieces of the tree have to be sent as well.',

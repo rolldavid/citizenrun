@@ -148,7 +148,7 @@
     },
     {
       "finder": "line",
-      "day": "2027-01-02",
+      "day": "2027-01-03",
       "target": "packages/shared/src/legal/versions.ts",
       "state": "US",
       "status": "expected",

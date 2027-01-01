@@ -144,6 +144,7 @@ export const ERROR_STATUSES = {
   members_changed: 409,
   list_changed: 409,
   list_ahead: 409,
+  clock_wrong: 409,
   list_full: 409,
   state_old: 409,
   tree_missing: 409,
