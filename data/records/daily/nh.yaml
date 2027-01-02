@@ -21,6 +21,6 @@ own_source:
   host: gc.nh.gov
   listing_url: 'https://gc.nh.gov/nhgcrollcalls/'
   format: html
-  parser: null
-  reason: 'needs a search: the roll-call page answers a search form'
+  parser: nh-rollcalls
+  reason: null
 chambers: [nh-house, nh-senate]

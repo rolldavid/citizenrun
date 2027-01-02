@@ -804,7 +804,7 @@ export const ilCountyPdfResults: StateResultsSource = {
   severalPerDate: true,
   countyScoped: true,
   backfillListedDates: true,
-  parserVersion: 2,
+  parserVersion: 3,
 
   listDates(): Promise<readonly string[] | null> {
     return Promise.resolve(ALL_DATES);

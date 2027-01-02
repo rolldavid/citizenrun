@@ -308,12 +308,7 @@ describe('loadEnv', () => {
     expect(older('')).toEqual([]);
     expect(older(key(3))).toEqual([key(3)]);
     expect(older(`${key(3)},${key(4)}`)).toEqual([key(3), key(4)]);
-    for (const wrong of [
-      secret(2),
-      `${key(3)},`,
-      `${key(3)} `,
-      key(3).replace(/w==$/, 'x=='),
-    ]) {
+    for (const wrong of [secret(2), `${key(3)},`, `${key(3)} `, key(3).replace(/w==$/, 'x==')]) {
       const error = refusal(infra('local', { ...pair, KEY_LOG_OLDER_SIGNERS: wrong }));
       expect(error.variables).toEqual(['KEY_LOG_OLDER_SIGNERS']);
     }

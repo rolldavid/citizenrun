@@ -88,7 +88,7 @@ async function requireMaySend(
 ): Promise<void> {
   const may = await protectedOf(deps).mayWriteInto(tx, of);
   if (!may.ok) {
-    throw refusedInChat(may.code, of.now);
+    throw refusedInChat(may, of.now);
   }
   await refuseInRequest(tx, of.queueId);
 }
@@ -275,8 +275,9 @@ export async function linkSealedFiles(
                               viewer.userId,
                               sql`case when c.user_a = ${a} then c.user_b else c.user_a end`,
                             )})
-               or exists (select 1 from room_members m
-                          where m.room_id = q.room_id and m.user_id = ${a} and m.status = 'active'))`,
+               or exists (select 1 from room_members m join rooms r on r.id = m.room_id
+                          where m.room_id = q.room_id and m.user_id = ${a} and m.status = 'active'
+                            and r.state <> 'hidden'))`,
     'objects',
   );
   const expiresAt = new Date(now.getTime() + SEALED_FILE_LINK_SECONDS * SECOND_MS).toISOString();

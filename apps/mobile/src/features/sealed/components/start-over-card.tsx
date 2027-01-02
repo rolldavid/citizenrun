@@ -24,6 +24,21 @@ const ROW: ViewStyle = { flexDirection: 'row', alignItems: 'center' };
 const LINE: ViewStyle = { flex: 1, marginRight: space.x3 };
 const CLOSE: ViewStyle = { marginLeft: space.x1 };
 const LAST: ViewStyle = { alignItems: 'center' };
+const END: ViewStyle = { height: space.x2 };
+
+function wordsOf(
+  kind: StandingCard['kind'],
+  t: ReturnType<typeof useSealedT>['t'],
+): { text: string; label: string } {
+  switch (kind) {
+    case 'replaced':
+      return { text: t('sealed:card.replaced'), label: t('common:ui.retry') };
+    case 'twoLists':
+      return { text: t('sealed:card.twoLists'), label: t('sealed:card.account') };
+    case 'wasReplaced':
+      return { text: t('sealed:card.wasReplaced'), label: t('sealed:card.check') };
+  }
+}
 
 /**
  * Something stands in the way of the chats that starting over ends. What may help without it comes first;
@@ -32,7 +47,7 @@ const LAST: ViewStyle = { alignItems: 'center' };
 export function StartOverCard({ card }: { card: StandingCard }): JSX.Element {
   const { t } = useSealedT();
   const theme = useTheme();
-  const isReplaced = card.kind === 'replaced';
+  const { text, label } = wordsOf(card.kind, t);
   return (
     <View
       style={[CARD, elevationStyle(theme.name, 'raised'), { backgroundColor: theme.color.surface }]}
@@ -40,14 +55,12 @@ export function StartOverCard({ card }: { card: StandingCard }): JSX.Element {
     >
       <View style={ROW}>
         <View style={LINE}>
-          <Text role="label">
-            {isReplaced ? t('sealed:card.replaced') : t('sealed:card.twoLists')}
-          </Text>
+          <Text role="label">{text}</Text>
         </View>
         <Button
           variant="secondary"
           size="sm"
-          label={isReplaced ? t('common:ui.retry') : t('sealed:card.account')}
+          label={label}
           busy={card.isBusy}
           onPress={card.onGo}
           testID="sealed.card-go"
@@ -63,9 +76,13 @@ export function StartOverCard({ card }: { card: StandingCard }): JSX.Element {
           />
         </View>
       </View>
-      <View style={LAST}>
-        <StartOverPress isHeld={card.isBusy} onPress={card.onStartOver} />
-      </View>
+      {card.onStartOver === null ? (
+        <View style={END} />
+      ) : (
+        <View style={LAST}>
+          <StartOverPress isHeld={card.isBusy} onPress={card.onStartOver} />
+        </View>
+      )}
     </View>
   );
 }

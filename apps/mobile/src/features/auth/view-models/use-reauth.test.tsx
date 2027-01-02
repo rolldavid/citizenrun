@@ -259,19 +259,28 @@ describe('useReauth', () => {
     ]);
   });
 
-  it('offers a new way in only to whoever has passkeys alone and no new one waiting', () => {
-    const alone = { signInMethods: [], email: null, passkeyCount: 1 } satisfies Partial<Me>;
-    const lostOf = (me: Partial<Me>) => render(fixtureMe(me)).result.current.vm.onLost;
+  it('offers a new way in to whom the server lets ask for one', () => {
+    const alone = {
+      signInMethods: [],
+      email: null,
+      passkeyCount: 1,
+      mayAskForWayIn: true,
+    } satisfies Partial<Me>;
+    const lostOf = (me: Partial<Me>) => {
+      const hook = render(fixtureMe(me));
+      act(() => {
+        hook.result.current.vm.onLost?.();
+      });
+      return hook.result.current.vm.lost;
+    };
     // Also in a browser that has no passkeys: there an address is the way.
-    expect(lostOf(alone)).not.toBeNull();
-    expect(lostOf({ ...alone, email: 'fixture@example.test' })).toBeNull();
-    expect(lostOf({ ...alone, signInMethods: ['google'] })).toBeNull();
-    const waitingWayIn = {
-      kind: 'email',
-      startsAt: '2027-01-22T12:00:00.000Z',
-      askedHere: false,
-    } as const;
-    expect(lostOf({ ...alone, waitingWayIn })).toBeNull();
+    expect(lostOf(alone)?.onEmail).not.toBeNull();
+    expect(lostOf({ ...alone, mayAskForWayIn: false })).toBeNull();
+    // An account has one address, so who added one of late asks for a passkey.
+    const young = { ...alone, email: 'fixture@example.test', signInMethods: ['email' as const] };
+    expect(lostOf(young)).toBeNull();
+    passkeyFake.support();
+    expect(lostOf(young)).toMatchObject({ onEmail: null, onPasskey: expect.any(Function) });
   });
 
   it('reports a different account', async () => {

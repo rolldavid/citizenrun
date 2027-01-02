@@ -3,7 +3,7 @@ import { createLogger } from '@citizenrun/shared';
 import { keyedHash, loadKeyRing, sealBytes } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
 import { describe, expect, it } from 'vitest';
-import { DEVICE_LIST_SEAL, STORES_ASIDE_SEAL } from '../lib/replay.ts';
+import { DEVICE_LIST_SEAL } from '../lib/replay.ts';
 import type {
   DeletionReplayEntry,
   ModerationReplayEntry,
@@ -149,6 +149,10 @@ function harness(world: World, ring: KeyRing = RING, lastCounted: Date | null = 
       record('setStoresAside', entry, apply);
       return Promise.resolve(entry.stores.length);
     },
+    giveStoresBack(entry, apply) {
+      record('giveStoresBack', entry, apply);
+      return Promise.resolve(entry.stores.length);
+    },
     renewStoresAside(since, apply) {
       record('renewStoresAside', since, apply);
       return Promise.resolve(7);
@@ -169,6 +173,15 @@ function harness(world: World, ring: KeyRing = RING, lastCounted: Date | null = 
     removePostForMissingMedia(postId, apply) {
       record('removePostForMissingMedia', postId, apply);
       return Promise.resolve(true);
+    },
+    openUsedParts(used) {
+      record('openUsedParts', used);
+      const turned = (is: boolean) => (is ? 'turned_on' : 'off');
+      return Promise.resolve({
+        protected_chats: turned(used.chats),
+        protected_files: turned(used.files),
+        protected_groups: 'not_known',
+      });
     },
     leaveEarlyMedia(apply) {
       record('leaveEarlyMedia', apply);
@@ -192,6 +205,10 @@ function harness(world: World, ring: KeyRing = RING, lastCounted: Date | null = 
     mediaExists(key) {
       record('mediaExists', key);
       return Promise.resolve(world.objects.has(key));
+    },
+    hasSealedFile() {
+      record('hasSealedFile');
+      return Promise.resolve([...world.objects].some((key) => key.startsWith('sealed/')));
     },
     listTrashDates() {
       record('listTrashDates');
@@ -447,12 +464,7 @@ describe('runReconcile', () => {
   it('sets the stores of browsers aside again that were since, the last entry first', async () => {
     const world = emptyWorld();
     const [one, two] = [randomUUID(), randomUUID()];
-    const entry = (
-      accountId: string,
-      stores: string[],
-      when: string,
-      label = STORES_ASIDE_SEAL,
-    ) => {
+    const entry = (accountId: string, stores: string[], when: string, label = 'stores_aside') => {
       const said = Buffer.from(JSON.stringify({ accountId, stores, identity: null }));
       const sealed = Buffer.from(sealBytes(RING, 'replay-seal', said, label)).toString('base64');
       return { v: 1, kind: 'stores_aside', sealed, at: when };
@@ -468,14 +480,40 @@ describe('runReconcile', () => {
 
     expect(named('setStoresAside').map(({ args }) => args)).toMatchObject([
       [{ accountId: USER_A, stores: [one, two], identity: null }, true],
-      [{ accountId: USER_A, stores: [one] }, true],
+      // How a store is says its last entry alone.
+      [{ accountId: USER_A, stores: [] }, true],
     ]);
-    expect(report.stores).toEqual({ entries: 2, renewed: 7, aside: 3 });
+    expect(report.stores).toEqual({ entries: 2, renewed: 7, aside: 2, back: 0 });
     expect(report.invalidEntries).toBe(1);
     const said = [...lines, JSON.stringify(report)].join('\n');
     for (const secret of [USER_A, one]) {
       expect(said).not.toContain(secret);
     }
+  });
+
+  it('opens again what was given back, unless it was closed once more since', async () => {
+    const world = emptyWorld();
+    const [back, again] = [randomUUID(), randomUUID()];
+    const put = (minutes: number, kind: 'stores_aside' | 'stores_back', rest: object) => {
+      const said = Buffer.from(JSON.stringify({ accountId: USER_A, ...rest }));
+      const sealed = Buffer.from(sealBytes(RING, 'replay-seal', said, kind)).toString('base64');
+      const entry = { v: 1, kind, sealed, at: at(minutes * MINUTE_MS) };
+      world.replay.set(`replay/stores/2027-03-09/${String(minutes)}.json`, entry);
+    };
+    const both = [back, again];
+    put(1, 'stores_aside', { stores: both, identity: null, cause: 'fresh_start' });
+    put(2, 'stores_back', { stores: both });
+    put(3, 'stores_aside', { stores: [again], identity: null });
+    const { named, run } = harness(world);
+    const report = await run();
+    expect(named('setStoresAside').map(({ args }) => args[0])).toEqual([
+      { accountId: USER_A, stores: [again], identity: null },
+      { accountId: USER_A, stores: [], identity: null, cause: 'fresh_start' },
+    ]);
+    expect(named('giveStoresBack').map(({ args }) => args[0])).toEqual([
+      { accountId: USER_A, stores: [back] },
+    ]);
+    expect(report.stores).toEqual({ entries: 3, renewed: 7, aside: 1, back: 1 });
   });
 
   it('says when the restore point is older than what is kept of sessions and lists', async () => {
@@ -793,7 +831,8 @@ describe('runReconcile', () => {
     const { calls, lines, run } = harness(emptyWorld());
     const report = await run();
     const options = { since: SINCE, target: 'live', apply: true };
-    expect(calls.at(-1)).toEqual({ fn: 'compareNames', args: [options] });
+    const last = calls.findLast(({ fn }) => !['hasSealedFile', 'openUsedParts'].includes(fn));
+    expect(last).toEqual({ fn: 'compareNames', args: [options] });
     const counts = { changed: 3, caughtUp: 1, behind: 1, refused: 0 };
     expect(report.keyLog).toEqual(counts);
     expect(JSON.parse(lines.at(-3) ?? '')).toMatchObject({ step: 8, hasKeyLog: true, ...counts });
@@ -844,6 +883,36 @@ describe('runReconcile', () => {
       store.settleChats = () => Promise.reject(new Error('no'));
       await expect(run({ acceptMissing: true })).rejects.toMatchObject({ step: 7 });
       expect(accepted).toEqual([]);
+    });
+
+    it('with the switches of what was in use since the backup, and says so in the last line', async () => {
+      const unused = harness(emptyWorld());
+      await unused.run();
+      expect(unused.named('openUsedParts')).toMatchObject([
+        { args: [{ chats: false, files: false }] },
+      ]);
+      const world = emptyWorld();
+      world.objects.add('sealed/one');
+      const { accepted, calls, lines, named, run } = harness(world);
+      await run();
+      // Files are those of private chats, so these were in use as well.
+      expect(named('openUsedParts')).toMatchObject([{ args: [{ chats: true, files: true }] }]);
+      expect(calls.at(-1)?.fn).toBe('openUsedParts');
+      expect(accepted).toEqual([calls.length]);
+      expect(JSON.parse(lines.at(-2) ?? '')).toMatchObject({
+        step: 9,
+        switches: {
+          protected_chats: 'turned_on',
+          protected_files: 'turned_on',
+          protected_groups: 'not_known',
+        },
+      });
+    });
+
+    it('turns no switch in a report', async () => {
+      const { named, run } = harness(emptyWorld());
+      await run({ apply: false });
+      expect(named('openUsedParts')).toEqual([]);
     });
 
     it('takes the word of the owner from a flag of its own', () => {

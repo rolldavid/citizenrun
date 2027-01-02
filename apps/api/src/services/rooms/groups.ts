@@ -1,6 +1,6 @@
 import {
-  acceptInvitation,
   areGroupsPrivate,
+  acceptInvitation,
   countGroupsMade,
   countInvitationsSent,
   createGroup,
@@ -260,7 +260,7 @@ export async function makeGroup(
     return answer(200, await sendInvitations(deps, { actor, roomId, invitees, now }));
   }
   // Read before the transaction: a request holds one connection at a time (D-138).
-  if (!(await flagsOf(deps).isOn('room_joins_open'))) {
+  if (!(await groupsTakePeople(deps))) {
     throw new ApiError('room_paused');
   }
   // The group and its invitations are stored together or not at all.
@@ -286,6 +286,10 @@ export async function makeGroup(
     ? makeGroup(deps, input)
     : answer(201, await sentViews(deps, actor.userId, sent, now));
 }
+
+/** The switch for joining is for the discussions, and for groups only while they are not private. */
+const groupsTakePeople = async (deps: Deps): Promise<boolean> =>
+  (await areGroupsPrivate(deps.db)) || flagsOf(deps).isOn('room_joins_open');
 
 /** A group for one of its members; a discussion has no such door. */
 async function openGroup(deps: Deps, asked: Asked): Promise<OpenedRoom> {
@@ -515,7 +519,7 @@ export async function acceptInvite(
 ): Promise<RoomView> {
   const { actor, invitationId, now } = input;
   // Read before the transaction: a request holds one connection at a time (D-138).
-  const joinsOpen = await flagsOf(deps).isOn('room_joins_open');
+  const joinsOpen = await groupsTakePeople(deps);
   const result = await change(deps, (tx) =>
     acceptInvitation(tx, { invitationId, userId: actor.userId, joinsOpen, now }),
   );

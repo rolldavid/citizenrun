@@ -51,8 +51,20 @@ import { readClientsState, writeClientsState } from './local-state.ts';
 import type { LegistarClientsState } from './local-state.ts';
 import { readPeopleFacts } from './own-words-people.ts';
 import type { PeopleFacts } from './own-words-people.ts';
-import { readOpenDataWorksVotes } from './open-data-works-votes.ts';
-import type { OdwBodyLinkContext, OdwVotesPackState } from './open-data-works-votes.ts';
+import {
+  ODW_SORT_BASE,
+  OdwBodyMetaSchema,
+  defaultOdwClientSlug,
+  isOdwBodyKey,
+  readOdwBodies,
+  readOpenDataWorksVotes,
+  writeOdwBodies,
+} from './open-data-works-votes.ts';
+import type {
+  OdwBodyLinkContext,
+  OdwBodyMeta,
+  OdwVotesPackState,
+} from './open-data-works-votes.ts';
 import { reviewedPriorOffice } from './prior-office.ts';
 import {
   LocalBodyStatusRowSchema,
@@ -149,10 +161,102 @@ async function writeOdwVotesState(ctx: RunContext, state: OdwVotesPackState): Pr
   await ctx.bucket.putJson(odwVotesStateKey(), state, OdwVotesStateSchema);
 }
 
+/** Elected local governing-body office types eligible for Open Data Works local vote linking. */
+const ODW_GOVERNING_OFFICE_TYPES: readonly string[] = [
+  'city-council',
+  'mayor',
+  'county-commission',
+  'township-board',
+];
+const ODW_GOVERNING_OFFICE_SET = new Set<string>(ODW_GOVERNING_OFFICE_TYPES);
+
+function odwDefaultBodyName(
+  jurisdictionName: string | null,
+  jurisdictionKind: string | null,
+  fallbackSlug: string,
+): string {
+  const base = (jurisdictionName ?? '').trim();
+  if (base === '') return fallbackSlug;
+  const kind = (jurisdictionKind ?? '').toLowerCase();
+  if (kind === 'county') return `${base} County Board`;
+  if (kind === 'township') return `${base} Township Board`;
+  return `${base} Council`;
+}
+
 /**
- * Collects Open Data Works local governing-body votes for the requested states and returns extra
- * `BodyResult` entries per state for bodies not already covered by an OK direct client.
- * Never fails the run when Open Data Works is unreachable or unchanged.
+ * Carries forward previously committed dynamic Open Data Works bodies for `states` when the ODW
+ * pack is unchanged or temporarily unreachable so existing local votes are never dropped.
+ */
+async function carryPreviousOdwBodies(
+  ctx: RunContext,
+  states: readonly string[],
+  previousByState: ReadonlyMap<string, Previous>,
+  directOkBodyKeys: ReadonlySet<string>,
+): Promise<{
+  readonly byState: ReadonlyMap<string, BodyResult[]>;
+  readonly odwBodiesByState: ReadonlyMap<string, readonly OdwBodyMeta[]>;
+}> {
+  const byState = new Map<string, BodyResult[]>();
+  const odwBodiesByState = new Map<string, readonly OdwBodyMeta[]>();
+  for (const state of states) {
+    const prev = previousByState.get(state);
+    const metaFile = await readOdwBodies(ctx.bucket, state);
+    if (prev?.output === null || prev === undefined || metaFile === null) continue;
+    const keptMetas: OdwBodyMeta[] = [];
+    const results: BodyResult[] = [];
+    for (const meta of metaFile.bodies) {
+      if (directOkBodyKeys.has(meta.key)) continue;
+      const prior = previousRows(prev.output, meta.key);
+      if (prior.rollCalls.length === 0) continue;
+      const slug = meta.key.slice('legistar:'.length);
+      const entry: RecordsBodyEntry = {
+        key: meta.key,
+        name: meta.name,
+        tier: 'local',
+        scope: meta.state,
+        state: meta.state,
+        office_type_ids: [...meta.office_type_ids],
+        jurisdiction: meta.jurisdiction_key,
+        legistar_client: slug,
+        source: 'legistar',
+        screen: null,
+        clerk_contact_url: null,
+        coverage: 'votes',
+        coverage_reason: null,
+        stage_target: 'listed',
+        window_from: meta.window_from,
+        minutes_url: null,
+        official_hosts: [...meta.official_hosts],
+        sort: meta.sort,
+      };
+      const priorStatus =
+        prev.output.bodyStatus.find((row) => row.body_key === meta.key) ??
+        statusRow(entry, slug, null, { status: 'ok' }, {}, []);
+      results.push({
+        body: entry,
+        status: priorStatus,
+        rows: prior,
+        snapshot: previousSnapshot(prev, slug),
+        stateObjects: null,
+        clientState: null,
+        counts: priorStatus.counts,
+      });
+      keptMetas.push(meta);
+    }
+    if (results.length > 0) {
+      byState.set(state, results);
+      odwBodiesByState.set(state, keptMetas);
+    }
+  }
+  return { byState, odwBodiesByState };
+}
+
+/**
+ * Collects Open Data Works local governing-body votes for the requested states across both
+ * `bodies.yaml` local bodies and all local councils & county boards present in our full edition
+ * (`people.stateSeatHoldings`), returning extra `BodyResult` entries per state for bodies not
+ * already covered by an OK direct client. Never fails the run when Open Data Works is unreachable
+ * or unchanged (carrying forward previous ODW bodies on unchanged/failed reads).
  */
 async function collectOdwStateBodies(
   ctx: RunContext,
@@ -160,14 +264,27 @@ async function collectOdwStateBodies(
   people: PeopleFacts,
   states: readonly string[],
   directOkBodyKeys: ReadonlySet<string>,
+  previousByState: ReadonlyMap<string, Previous>,
 ): Promise<{
   readonly byState: ReadonlyMap<string, BodyResult[]>;
   readonly nextState: OdwVotesPackState | null;
+  readonly odwBodiesByState: ReadonlyMap<string, readonly OdwBodyMeta[]>;
 }> {
   const stateSet = new Set(states);
   const bodiesByGov = new Map<string, OdwBodyLinkContext>();
   const bodyEntryByGov = new Map<string, RecordsBodyEntry>();
+  const dynamicGovMeta = new Map<
+    string,
+    {
+      readonly state: string;
+      readonly jurisdictionKey: string;
+      readonly officeTypeIds: readonly string[];
+      readonly holders: readonly { person: string; office: string; name: string | null }[];
+      readonly bodyName: string;
+    }
+  >();
 
+  // 1. Seed any `bodies.yaml` local bodies in the requested states.
   for (const body of localBodies(files)) {
     if (body.state === null || !stateSet.has(body.state)) continue;
     if (body.jurisdiction === null || !body.jurisdiction.startsWith('census:')) continue;
@@ -185,7 +302,9 @@ async function collectOdwStateBodies(
     const aliases = files.aliases.get(body.state) ?? null;
     bodiesByGov.set(pid6, {
       governmentId: pid6,
-      clientSlug: body.legistar_client ?? `odw-${pid6}`,
+      clientSlug: body.legistar_client ?? defaultOdwClientSlug(pid6),
+      state: body.state,
+      bodyName: body.name,
       aliases,
       allowed,
       holders: [...holders.entries()].map(([person, office]) => ({
@@ -198,6 +317,89 @@ async function collectOdwStateBodies(
     bodyEntryByGov.set(pid6, body);
   }
 
+  // 2. Discover all other local councils & county boards present in our full edition for `states`.
+  for (const state of states) {
+    const seatHoldings = people.stateSeatHoldings?.(state) ?? [];
+    if (seatHoldings.length === 0) continue;
+    const byPid6 = new Map<
+      string,
+      {
+        jurisdictionKey: string;
+        jurisdictionName: string | null;
+        jurisdictionKind: string | null;
+        officeTypes: Set<string>;
+        holdersByPerson: Map<
+          string,
+          { person: string; office: string; name: string | null; since: string | null }
+        >;
+      }
+    >();
+    for (const holding of seatHoldings) {
+      if (holding.until !== null) continue;
+      if (!ODW_GOVERNING_OFFICE_SET.has(holding.officeTypeId)) continue;
+      if (!holding.jurisdictionKey.startsWith('census:')) continue;
+      const pid6 = holding.jurisdictionKey.slice('census:'.length);
+      if (!/^\d{6}$/u.test(pid6) || bodiesByGov.has(pid6)) continue;
+      let group = byPid6.get(pid6);
+      if (group === undefined) {
+        group = {
+          jurisdictionKey: holding.jurisdictionKey,
+          jurisdictionName: holding.jurisdictionName,
+          jurisdictionKind: holding.jurisdictionKind,
+          officeTypes: new Set(),
+          holdersByPerson: new Map(),
+        };
+        byPid6.set(pid6, group);
+      }
+      group.officeTypes.add(holding.officeTypeId);
+      if (!group.holdersByPerson.has(holding.personKey)) {
+        group.holdersByPerson.set(holding.personKey, {
+          person: holding.personKey,
+          office: holding.officeKey,
+          name: people.nameOf(holding.personKey),
+          since: holding.since,
+        });
+      }
+    }
+    const aliases = files.aliases.get(state) ?? null;
+    for (const [pid6, group] of byPid6) {
+      const slug = defaultOdwClientSlug(pid6, {
+        governmentId: pid6,
+        state,
+        govType: group.jurisdictionKind ?? 'municipal',
+        rawName: group.jurisdictionName ?? pid6,
+        unitName: group.jurisdictionName ?? pid6,
+        unitKind: null,
+        isActive: true,
+        websiteUrl: null,
+      });
+      const bodyName = odwDefaultBodyName(group.jurisdictionName, group.jurisdictionKind, slug);
+      const officeTypeIds = ODW_GOVERNING_OFFICE_TYPES.filter((t) => group.officeTypes.has(t));
+      const holderList = [...group.holdersByPerson.values()];
+      bodiesByGov.set(pid6, {
+        governmentId: pid6,
+        clientSlug: slug,
+        state,
+        bodyName,
+        aliases,
+        allowed: new Set(holderList.map((h) => h.person)),
+        holders: holderList.map((h) => ({
+          person: h.person,
+          name: h.name,
+          lastName: people.lastNameOf(h.person),
+          since: h.since,
+        })),
+      });
+      dynamicGovMeta.set(pid6, {
+        state,
+        jurisdictionKey: group.jurisdictionKey,
+        officeTypeIds: officeTypeIds.length > 0 ? officeTypeIds : ['city-council'],
+        holders: holderList.map((h) => ({ person: h.person, office: h.office, name: h.name })),
+        bodyName,
+      });
+    }
+  }
+
   const previousState = await readOdwVotesState(ctx);
   let read;
   try {
@@ -206,41 +408,49 @@ async function collectOdwStateBodies(
     ctx.log.warn('records_local.odw_error', {
       error: error instanceof Error ? error.name : 'unknown',
     });
-    return { byState: new Map(), nextState: null };
+    const carried = await carryPreviousOdwBodies(ctx, states, previousByState, directOkBodyKeys);
+    return { ...carried, nextState: null };
   }
 
   if (read.kind === 'unchanged') {
     ctx.log.info('records_local.odw_unchanged', { build_date: read.buildDate });
-    return { byState: new Map(), nextState: null };
+    const carried = await carryPreviousOdwBodies(ctx, states, previousByState, directOkBodyKeys);
+    return { ...carried, nextState: null };
   }
   if (read.kind !== 'ok') {
     ctx.log.warn('records_local.odw_skipped', { kind: read.kind });
-    return { byState: new Map(), nextState: null };
+    const carried = await carryPreviousOdwBodies(ctx, states, previousByState, directOkBodyKeys);
+    return { ...carried, nextState: null };
   }
 
   const byState = new Map<string, BodyResult[]>();
+  const odwBodiesByState = new Map<string, OdwBodyMeta[]>();
+  const sortIndexByState = new Map<string, number>();
+
   for (const [govId, output] of read.result.byGovernment) {
     if (directOkBodyKeys.has(output.bodyKey)) continue;
+    // Open only for bodies that exist in our full edition or `bodies.yaml` and carry official meeting hosts.
     const configured = bodyEntryByGov.get(govId);
-    const derivedState =
-      configured?.state ??
-      (() => {
-        const prefix = output.bodyKey
-          .slice('legistar:'.length, 'legistar:'.length + 2)
-          .toUpperCase();
-        return stateSet.has(prefix) ? prefix : null;
-      })();
+    const dynamic = dynamicGovMeta.get(govId);
+    if (configured === undefined && dynamic === undefined) continue;
+    if (output.officialHosts.length === 0 || output.rollCalls.length === 0) continue;
+
+    const derivedState = configured?.state ?? dynamic?.state ?? output.state;
     if (derivedState === null || !stateSet.has(derivedState)) continue;
 
     const slug = output.bodyKey.slice('legistar:'.length);
+    const sortIndex = sortIndexByState.get(derivedState) ?? 0;
+    sortIndexByState.set(derivedState, sortIndex + 1);
+    const sort = Math.min(ODW_SORT_BASE + sortIndex, 100_000);
+
     const bodyEntry: RecordsBodyEntry = configured ?? {
       key: output.bodyKey,
-      name: `Open Data Works ${slug}`,
+      name: output.bodyName,
       tier: 'local',
       scope: derivedState,
       state: derivedState,
-      office_type_ids: ['city-council', 'county-commission'],
-      jurisdiction: `census:${govId}`,
+      office_type_ids: [...(dynamic?.officeTypeIds ?? ['city-council'])],
+      jurisdiction: dynamic?.jurisdictionKey ?? `census:${govId}`,
       legistar_client: slug,
       source: 'legistar',
       screen: null,
@@ -250,9 +460,38 @@ async function collectOdwStateBodies(
       stage_target: 'listed',
       window_from: '2020-01-01',
       minutes_url: null,
-      official_hosts: ['opendataworks.org'],
-      sort: 90_000,
+      official_hosts: [...output.officialHosts],
+      sort,
     };
+
+    const unlinked = new Map<string, { personId: string | null; votes: number }>();
+    for (const vote of output.sourceVotes) {
+      if (localOption(vote.value) === null) continue;
+      const name = aliasNameKey(vote.person_name);
+      if (output.linkedNames.has(name)) continue;
+      const had = unlinked.get(name) ?? { personId: null, votes: 0 };
+      unlinked.set(name, { personId: had.personId ?? vote.person_id, votes: had.votes + 1 });
+    }
+    const personMatches = proposeLocalMatches({
+      bodyKey: output.bodyKey,
+      unlinked: [...unlinked.entries()].map(([name, entry]) => ({
+        name,
+        personId: entry.personId,
+        votes: entry.votes,
+        service: { from: null, to: null },
+      })),
+      holders:
+        dynamic?.holders ??
+        [
+          ...people
+            .currentOffices({
+              officeTypeIds: bodyEntry.office_type_ids,
+              state: bodyEntry.state,
+              jurisdiction: bodyEntry.jurisdiction,
+            })
+            .entries(),
+        ].map(([person, office]) => ({ person, office, name: people.nameOf(person) })),
+    });
 
     const result: BodyResult = {
       body: bodyEntry,
@@ -260,11 +499,11 @@ async function collectOdwStateBodies(
       rows: {
         rollCalls: output.rollCalls,
         memberVotes: output.memberVotes,
-        service: [],
-        measures: [],
+        service: output.service,
+        measures: output.measures,
         versions: [],
         selection: [],
-        personMatches: [],
+        personMatches,
       },
       snapshot: { items: [], votes: output.sourceVotes, matters: [] },
       stateObjects: null,
@@ -274,16 +513,36 @@ async function collectOdwStateBodies(
     const list = byState.get(derivedState) ?? [];
     list.push(result);
     byState.set(derivedState, list);
+
+    if (configured === undefined && isOdwBodyKey(output.bodyKey)) {
+      const metas = odwBodiesByState.get(derivedState) ?? [];
+      metas.push(
+        OdwBodyMetaSchema.parse({
+          key: output.bodyKey,
+          government_id: govId,
+          name: bodyEntry.name,
+          state: derivedState,
+          office_type_ids: bodyEntry.office_type_ids,
+          jurisdiction_key: bodyEntry.jurisdiction,
+          official_hosts: output.officialHosts,
+          window_from: bodyEntry.window_from ?? '2020-01-01',
+          retrieved_on: ctx.today,
+          sort,
+        }),
+      );
+      odwBodiesByState.set(derivedState, metas);
+    }
   }
 
   ctx.log.info('records_local.odw_merged', {
     build_date: read.buildDate,
     governments: read.result.byGovernment.size,
     roll_calls: read.result.rollCalls.length,
+    measures: read.result.measures.length,
     member_votes: read.result.memberVotes.length,
   });
 
-  return { byState, nextState: read.state };
+  return { byState, nextState: read.state, odwBodiesByState };
 }
 
 function byteOrder(a: string, b: string): number {
@@ -309,10 +568,20 @@ function localBodies(files: RecordsFiles): RecordsBodyEntry[] {
     .sort((a, b) => a.sort - b.sort || byteOrder(a.key, b.key));
 }
 
-/** The distinct states of the local bodies, in body `sort` order (`records-local --plan`). */
+/**
+ * The distinct states planned for `records-local --plan`: every state with a local body in
+ * `bodies.yaml` in body `sort` order, followed by every state-tier scope in `bodies.yaml` in
+ * `sort` order so multi-state local packs (such as Open Data Works) run nationwide.
+ */
 export function localPlanStates(files: RecordsFiles): string[] {
   const states: string[] = [];
   for (const body of localBodies(files)) {
+    if (body.state !== null && !states.includes(body.state)) states.push(body.state);
+  }
+  const stateBodies = (files.bodies ?? [])
+    .filter((body) => body.tier === 'state' && body.state !== null)
+    .sort((a, b) => a.sort - b.sort || byteOrder(a.key, b.key));
+  for (const body of stateBodies) {
     if (body.state !== null && !states.includes(body.state)) states.push(body.state);
   }
   return states;
@@ -1193,9 +1462,11 @@ export async function runRecordsLocal(
   // 5b. Open Data Works local governing-body votes pack for uncovered bodies in the requested states.
   const includeOdw = opts.includeOdw ?? opts.files === undefined;
   let nextOdwState: OdwVotesPackState | null = null;
+  let odwBodiesByState: ReadonlyMap<string, readonly OdwBodyMeta[]> = new Map();
   if (includeOdw) {
-    const odw = await collectOdwStateBodies(ctx, files, people, states, directOkBodyKeys);
+    const odw = await collectOdwStateBodies(ctx, files, people, states, directOkBodyKeys, previous);
     nextOdwState = odw.nextState;
+    odwBodiesByState = odw.odwBodiesByState;
     for (const [state, extraBodies] of odw.byState) {
       const existing = results.get(state);
       if (existing !== undefined && extraBodies.length > 0) {
@@ -1222,6 +1493,12 @@ export async function runRecordsLocal(
       for (const entry of results.get(state)?.bodies ?? []) {
         const slug = entry.body.legistar_client;
         if (slug !== null && entry.clientState !== null) next.clients[slug] = entry.clientState;
+      }
+      if (!ctx.bucket.dryRun) {
+        const metas = odwBodiesByState.get(state);
+        if (metas !== undefined && metas.length > 0) {
+          await writeOdwBodies(ctx.bucket, state, ctx.today, metas);
+        }
       }
     }
     await writeClientsState(ctx, next);

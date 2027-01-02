@@ -3,13 +3,14 @@ import {
   bannedIdentities,
   lockIdentityHashes,
   passkeys,
+  takesAccountMail,
   users,
   waitingWaysIn,
 } from '@citizenrun/db';
 import type { Tx, WaitingWayInRow } from '@citizenrun/db';
-import { newId } from '@citizenrun/shared';
+import { WAY_IN_WAIT_MS, newId } from '@citizenrun/shared';
 import { keyedHashCandidates, wayRef } from '@citizenrun/shared/crypto';
-import { and, eq, inArray, lte } from 'drizzle-orm';
+import { and, eq, inArray, lte, or } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 
 // Adds the address unless another account has it by now, or it was banned meanwhile.
@@ -44,6 +45,28 @@ async function addAddress(
   }
   await tx.update(users).set({ email, emailStatus: 'ok' }).where(eq(users.id, userId));
   return true;
+}
+
+/**
+ * Whether the address could be trusted already when the new way was asked for. One that was added shortly
+ * before may be that of who wants to keep the owner out: it is told, but gets no button (D-1257).
+ */
+async function wasOldAddress(
+  tx: Tx,
+  input: { userId: string; address: string; askedAt: Date },
+): Promise<boolean> {
+  const { userId, address, askedAt } = input;
+  // index: auth_identities_user
+  const old = await tx.$count(
+    authIdentities,
+    and(
+      eq(authIdentities.userId, userId),
+      eq(authIdentities.email, address),
+      or(eq(authIdentities.provider, 'email'), eq(authIdentities.emailVerified, true)),
+      lte(authIdentities.agesFrom, new Date(askedAt.getTime() - WAY_IN_WAIT_MS)),
+    ),
+  );
+  return old > 0;
 }
 
 async function addPasskey(
@@ -99,7 +122,8 @@ function banHashes(ctx: JobContext, email: string): string[] {
 /**
  * Moves a new way in that has waited long enough to its account, whose devices and address are told as
  * of any other. Where another account has it by now, the devices are told that. Its age counts from now
- * (D-1241), or from its email (D-1251). True when the row is gone; false where a sign-in or a person ended it before.
+ * (D-1241), or from its email where that has the button (D-1251). True when the row is gone; false where a
+ * sign-in or a person ended it before.
  */
 export function startWayIn(ctx: JobContext, userId: string, now: Date): Promise<boolean> {
   return ctx.db.transaction(async (tx) => {
@@ -130,12 +154,16 @@ export function startWayIn(ctx: JobContext, userId: string, now: Date): Promise<
     if (user.status === 'deleting') {
       return true;
     }
-    // Its seven days begin once the email about it was taken, where the account has an address (D-1251).
-    const isReachable = user.email !== null && user.emailStatus === 'ok';
-    const isAdded =
-      email === null
-        ? await addPasskey(tx, way, { now, agesFrom: isReachable ? null : now })
-        : await addAddress(tx, { userId, email, hashes, now });
+    // Its seven days begin once the email about it was taken, where an old address reads that (D-1251).
+    const address = takesAccountMail(user.emailStatus) ? user.email : null;
+    const isOld =
+      address !== null && (await wasOldAddress(tx, { userId, address, askedAt: way.createdAt }));
+    let isAdded = false;
+    if (email === null) {
+      isAdded = await addPasskey(tx, way, { now, agesFrom: isOld ? null : now });
+    } else if (user.email === null) {
+      isAdded = await addAddress(tx, { userId, email, hashes, now });
+    }
     if (isAdded) {
       await ctx.enqueue(
         'notify.email',
@@ -145,6 +173,7 @@ export function startWayIn(ctx: JobContext, userId: string, now: Date): Promise<
           ...(way.credentialId === null
             ? { provider: 'email' }
             : { provider: 'passkey', passkeyRef: wayRef(way.credentialId) }),
+          ...(address === null || isOld ? {} : { withoutLink: true as const }),
         },
         { tx },
       );

@@ -124,13 +124,6 @@ const byThePerson: Record<string, Way> = {
     await ann.took(await ann.post('/chat-devices/entries', body));
     return [tablet.auth];
   },
-  'a new beginning of the own chats': async () => {
-    const ann = await TestPhone.ready(testApp);
-    const phone = await ann.another();
-    const entry = phone.entry({ identity: hashOfText(some()) });
-    await phone.took(await phone.post('/chat-devices/reset', { entry }));
-    return [ann.auth];
-  },
 };
 
 const withAWayIn: Record<string, Way> = {
@@ -178,12 +171,19 @@ const withAWayIn: Record<string, Way> = {
     const now = clock.now();
     const link = { userId, way: added.id, address: email, addedAt: now };
     const pressed = await pressNotMe(testApp.deps, { token: signNotMe(keyRing, link, now), now });
-    expect(pressed).toEqual({ state: 'done' });
+    expect(pressed).toMatchObject({ state: 'done' });
     return [auth, thief];
   },
 };
 
 const otherwise: Record<string, Way> = {
+  'a new beginning of the own chats': async () => {
+    const ann = await TestPhone.ready(testApp);
+    const phone = await ann.another();
+    const entry = phone.entry({ identity: hashOfText(some()) });
+    await phone.took(await phone.post('/chat-devices/reset', { entry }));
+    return [ann.auth];
+  },
   'a log-out on the device itself': async () => {
     const { first } = await signedIn(2);
     await done(await testApp.request.post('/v1/auth/logout', { auth: first, body: {} }));
@@ -212,7 +212,7 @@ const otherwise: Record<string, Way> = {
     const identityOf = { userId: user.id, provider: 'email', subject: address } as const;
     await insertIdentity(testApp.deps.db, { ...identityOf, email: address });
     await testApp.deps.db.transaction((tx) =>
-      finishSignIn(tx, {
+      finishSignIn(testApp.deps, tx, {
         userId: user.id,
         carriedSessionId,
         platform: 'ios',
@@ -220,7 +220,6 @@ const otherwise: Record<string, Way> = {
         adminEmails: new Set(),
         way: { kind: 'email', address },
         confirms: null,
-        enqueue: enqueueOf(testApp.deps),
       }),
     );
     return [first];

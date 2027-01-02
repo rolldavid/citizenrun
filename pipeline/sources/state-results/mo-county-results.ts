@@ -30,6 +30,8 @@ import {
   parseCountyCanvassLines,
 } from './county-canvass-pdf.ts';
 import { liveVoterTurnoutSummaryUrl, parseMoLiveVoterTurnoutXml } from './mo-st-charles.ts';
+import { OcrScanTracker, OcrToolUnavailableError, isMissingBinaryError } from './oh-county-ocr.ts';
+import type { OcrExecFileFn, OcrScanStats } from './oh-county-ocr.ts';
 import { cleanCell, decodeText, sortTallies } from './read.ts';
 import { downloadExport } from './store.ts';
 import { ResultsFormatError } from './types.ts';
@@ -355,36 +357,80 @@ export function summarizeMoRegistryCoverage(
 
 export type MoScanOcrFn = (bytes: Uint8Array) => Promise<string | null>;
 
+export class MoPdfOcrUnavailableError extends OcrToolUnavailableError {
+  override readonly name = 'MoPdfOcrUnavailableError';
+}
+
+export type MoScanOcrOptions = {
+  readonly execFile?: OcrExecFileFn;
+  readonly tracker?: OcrScanTracker;
+};
+
+const moOcrScanTracker = new OcrScanTracker();
+
+export function getMoOcrScanStats(): OcrScanStats {
+  return moOcrScanTracker.stats();
+}
+
+export function resetMoOcrScanStats(): void {
+  moOcrScanTracker.reset();
+}
+
 /**
  * Runs local free OCR (`pdftoppm` + `tesseract`) on a scanned Missouri county results PDF.
- * Returns `null` cleanly when `pdftoppm` or `tesseract` is unavailable in the runtime environment.
+ * Fails loudly with `MoPdfOcrUnavailableError` when `pdftoppm` or `tesseract` is missing on PATH,
+ * and never silently masks OCR tool errors as an empty paper.
  */
-export async function ocrScannedMoCountyPdf(bytes: Uint8Array): Promise<string | null> {
+export async function ocrScannedMoCountyPdf(
+  bytes: Uint8Array,
+  opts: MoScanOcrOptions = {},
+): Promise<string | null> {
+  if (bytes.length === 0) return null;
+  const tracker = opts.tracker ?? moOcrScanTracker;
+  const runExec: OcrExecFileFn =
+    opts.execFile ?? ((file, args, options) => execFileAsync(file, [...args], options));
   const workDir = await mkdtemp(join(tmpdir(), 'mo-county-scan-ocr-'));
   try {
     const pdfPath = join(workDir, 'canvass.pdf');
     const prefix = join(workDir, 'page');
     await writeFile(pdfPath, bytes);
-    await execFileAsync('pdftoppm', ['-png', '-r', '200', pdfPath, prefix], {
-      timeout: 60_000,
-    });
+    try {
+      await runExec('pdftoppm', ['-png', '-r', '200', pdfPath, prefix], {
+        timeout: 60_000,
+      });
+    } catch (error) {
+      if (isMissingBinaryError(error)) {
+        throw new MoPdfOcrUnavailableError('pdftoppm', 'pdftoppm is not installed on PATH');
+      }
+      throw error;
+    }
     const files = (await readdir(workDir))
       .filter((f) => f.startsWith('page-') && f.endsWith('.png'))
       .sort();
-    if (files.length === 0) return null;
+    if (files.length === 0) {
+      tracker.record(false);
+      return null;
+    }
 
     const pages: string[] = [];
     for (const file of files) {
       const fullPath = join(workDir, file);
-      const { stdout } = await execFileAsync('tesseract', [fullPath, 'stdout', '--psm', '6'], {
-        timeout: 45_000,
-        maxBuffer: 8_000_000,
-      });
-      if (stdout.trim() !== '') pages.push(stdout);
+      try {
+        const { stdout } = await runExec('tesseract', [fullPath, 'stdout', '--psm', '6'], {
+          timeout: 45_000,
+          maxBuffer: 8_000_000,
+        });
+        if (stdout.trim() !== '') pages.push(stdout);
+      } catch (error) {
+        if (isMissingBinaryError(error)) {
+          throw new MoPdfOcrUnavailableError('tesseract', 'tesseract is not installed on PATH');
+        }
+        throw error;
+      }
     }
-    return pages.length > 0 ? pages.join('\n') : null;
-  } catch {
-    return null;
+    const text = pages.length > 0 ? pages.join('\n') : null;
+    tracker.record(text !== null);
+    return text;
   } finally {
     await rm(workDir, { recursive: true, force: true });
   }
@@ -880,7 +926,8 @@ export async function isMoDirectExportCertified(
         skipBallotQuestions: true,
       });
       return parsed.certification.accepted && parsed.certification.certified;
-    } catch {
+    } catch (error) {
+      if (error instanceof OcrToolUnavailableError) throw error;
       return false;
     }
   }

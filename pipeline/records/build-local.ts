@@ -36,6 +36,7 @@ import {
   bodyCoverage,
   bodyStage,
   localMotionRuleSummary,
+  minutesMotionRuleSummary,
   recallState,
   recordBodyRow,
 } from './bodies.ts';
@@ -68,6 +69,9 @@ import { localTagJobs, readLocalOutput } from './local.ts';
 import type { LocalOutput } from './local.ts';
 import { localFixturesFolder } from './local-fixtures.ts';
 import { motionRulesPass } from './motion-rules.fixtures.ts';
+import { isOdwBodyKey, readOdwBodies } from './open-data-works-votes.ts';
+import type { OdwBodyMeta } from './open-data-works-votes.ts';
+import { hostMatches, hostOf } from './openstates-build.ts';
 import type { PeopleFacts } from './own-words-people.ts';
 import type { FormerMembership, PriorOfficeLink } from './prior-office.ts';
 import { buildSponsorshipClaims } from './sponsors.ts';
@@ -202,11 +206,45 @@ export function filterKnownRecordRows(
   };
 }
 
-/** The scope's local bodies, in `sort` order. */
-function localBodiesOf(bodies: readonly RecordsBodyEntry[], scope: string): RecordsBodyEntry[] {
-  return bodies
-    .filter((body) => body.scope === scope && body.tier === 'local')
-    .sort((a, b) => a.sort - b.sort || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+/** Converts a dynamic Open Data Works body record into a `RecordsBodyEntry` for buildLocalBodies. */
+export function odwBodyEntry(meta: OdwBodyMeta): RecordsBodyEntry {
+  return {
+    key: meta.key,
+    name: meta.name,
+    tier: 'local',
+    scope: meta.state,
+    state: meta.state,
+    office_type_ids: [...meta.office_type_ids],
+    jurisdiction: meta.jurisdiction_key,
+    legistar_client: meta.key.slice('legistar:'.length),
+    source: 'legistar',
+    screen: null,
+    clerk_contact_url: null,
+    coverage: 'votes',
+    coverage_reason: null,
+    stage_target: 'listed',
+    window_from: meta.window_from,
+    minutes_url: null,
+    official_hosts: [...meta.official_hosts],
+    sort: meta.sort,
+  };
+}
+
+/** The scope's local bodies: `bodies.yaml` entries followed by dynamic ODW bodies, in `sort` order. */
+function localBodiesOf(
+  bodies: readonly RecordsBodyEntry[],
+  scope: string,
+  odwBodies: readonly OdwBodyMeta[] = [],
+): RecordsBodyEntry[] {
+  const configured = bodies.filter((body) => body.scope === scope && body.tier === 'local');
+  const seen = new Set(configured.map((body) => body.key));
+  const merged = [...configured];
+  for (const meta of odwBodies) {
+    if (seen.has(meta.key)) continue;
+    seen.add(meta.key);
+    merged.push(odwBodyEntry(meta));
+  }
+  return merged.sort((a, b) => a.sort - b.sort || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
 }
 
 /** The three per-body checks every body carries (PIPE-records-bundle step 4). */
@@ -267,7 +305,8 @@ export async function buildLocalBodies(
   scope: string,
   inputs: BuildInputs,
 ): Promise<LocalBuild> {
-  const bodies = localBodiesOf(inputs.bodies, scope);
+  const odwFile = await readOdwBodies(ctx.bucket, scope);
+  const bodies = localBodiesOf(inputs.bodies, scope, odwFile?.bodies ?? []);
   const out: LocalRows = {
     record_bodies: [],
     measures: [],
@@ -318,9 +357,14 @@ export async function buildLocalBodies(
 
   // 2. Per local body in sort order.
   for (const entry of bodies) {
+    const isOdw = isOdwBodyKey(entry.key);
     const client =
       entry.legistar_client === null ? null : (clients.get(entry.legistar_client) ?? null);
-    const motionRules = client === null ? null : localMotionRuleSummary(client);
+    const motionRules = isOdw
+      ? minutesMotionRuleSummary()
+      : client === null
+        ? null
+        : localMotionRuleSummary(client);
     const auditFile = inputs.audits.get(entry.key) ?? null;
     const status = output?.bodyStatus.find((row) => row.body_key === entry.key) ?? null;
     const queue: PersonMatchQueue = {
@@ -410,14 +454,19 @@ export async function buildLocalBodies(
     }
     const windowFrom = entry.window_from;
     const bodyRollCalls = output.rollCalls.filter(
-      (row) => row.body_key === entry.key && (windowFrom === null || row.vote_date >= windowFrom),
+      (row) =>
+        row.body_key === entry.key &&
+        (windowFrom === null || row.vote_date >= windowFrom) &&
+        (!isOdw || hostMatches(hostOf(row.source_url), entry.official_hosts)),
     );
     const coverage = bodyCoverage(entry, {
       rollCallsWithMemberVotes: bodyRollCalls.filter((row) => !row.tally_only).length,
       failure: null,
     });
     // 2.2 The action table: a body whose fixtures do not pass is held off and nothing is queued.
-    const hold = await actionTable(inputs.repoRoot, entry, client);
+    // Dynamic Open Data Works bodies carry pre-classified passage/unknown actions and official
+    // meeting links rather than a per-client Legistar action-rule fixture file.
+    const hold = isOdw ? null : await actionTable(inputs.repoRoot, entry, client);
     if (hold !== null) {
       offRow(coverage, hold);
       continue;

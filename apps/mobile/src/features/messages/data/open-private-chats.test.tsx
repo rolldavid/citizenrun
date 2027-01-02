@@ -24,6 +24,8 @@ import { privateChats } from '@/test/private-chats';
 
 import { deviceNameOf, openPrivateChats } from './open-private-chats';
 
+// How they open while the app offers no passkey. With one: open-with-passkey.test.tsx.
+vi.mock('@/lib/chats-passkey-open', () => ({ CHATS_PASSKEY_OPEN: false }));
 vi.mock('react-native-safe-area-context', () =>
   vi.importActual('react-native-safe-area-context/lib/module/index.js'),
 );
@@ -264,6 +266,26 @@ describe('opening the private chats', () => {
       });
       openPrivateChats(FIXTURE_USER_ID);
       expect((await opened()).startedFresh).toBeNull();
+    });
+
+    it('says it as well where the chats from before are still in this browser', async () => {
+      privateCoreFake.keep(FIXTURE_USER_ID);
+      await noteOwnList({ account: FIXTURE_USER_ID, starts: 'the-list-of-before' });
+      answer(devices(['another-list']));
+      const own = Object.getOwnPropertyDescriptor(Engine.prototype, 'device');
+      const device = vi.spyOn(Engine.prototype, 'device', 'get').mockImplementation(function (
+        this: Engine,
+      ) {
+        return { ...(own?.get?.call(this) as Engine['device']), state: 'replaced' };
+      });
+      openPrivateChats(FIXTURE_USER_ID);
+      await vi.waitFor(async () => {
+        expect((await opened()).startedFresh ?? null).not.toBeNull();
+      });
+      expect((await opened()).place).toBe('here');
+      (await opened()).startedFresh?.onTold();
+      expect((await opened()).startedFresh).toBeNull();
+      device.mockRestore();
     });
 
     it('says nothing of it where the list is the same, or none was known', async () => {

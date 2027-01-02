@@ -136,6 +136,8 @@ import {
 } from './scope-receipts.ts';
 import type { ScopeReceipt } from './scope-receipts.ts';
 import { inventoryFromAdaptersAndSnapshots, tickSlotSeeder } from './slot-seeder.ts';
+import { runFilingOfficeWatchStep } from './watched.ts';
+import type { FilingOfficeWatchRunOptions, FilingOfficeWatchRunResult } from './watched.ts';
 import { loadTimezoneRegister } from '../lib/timezones.ts';
 import { appendAll } from '../lib/arrays.ts';
 
@@ -153,12 +155,15 @@ export {
   recordIndividualAttempt,
   retireDueSource,
   runAttemptKey,
+  runFilingOfficeWatchStep,
   writeDailyDuePlan,
 };
 export type {
   DailyDueEntry,
   DailyDuePlan,
   DueSourceIdentity,
+  FilingOfficeWatchRunOptions,
+  FilingOfficeWatchRunResult,
   IndividualAttemptRecord,
   OverdueSourceAlert,
   ReceiptLike,

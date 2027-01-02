@@ -91,7 +91,7 @@ export async function releaseMemberships(tx: Tx, userId: string, limit: number):
     'objects',
   );
   for (const { roomId } of chats) {
-    await noteRoomMoved(tx, roomId);
+    await noteRoomMoved(tx, roomId, [userId]);
   }
   return gone.rowCount ?? 0;
 }

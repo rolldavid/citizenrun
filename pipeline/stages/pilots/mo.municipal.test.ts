@@ -291,7 +291,11 @@ describe('Missouri municipal family', () => {
       expect(placeholder.seats_up_next, title).toBeNull();
       expect(placeholder.district_key, title).toBe('tiger:place:2933238');
       expect(run.expand.officePowers.filter((p) => p.office_key === placeholder.slug)).toEqual([]);
-      expect(dates(HOUSTON, title), title).toEqual(EVERY_APRIL);
+      // Unanchored single-seat mayors emit no fabricated annual April race; multi-seat councils
+      // and other elected officers keep annual April elections.
+      expect(dates(HOUSTON, title), title).toEqual(
+        title === 'Houston city Mayor' ? [] : EVERY_APRIL,
+      );
     }
     // Cities without a verified local fee or signature source leave both fields null and direct
     // candidates to ask the city clerk.
@@ -317,7 +321,10 @@ describe('Missouri municipal family', () => {
     expect(office(RAYMONDVILLE, 'Raymondville town Mayor').district_key).toBe(
       'tiger:place:2960734',
     );
-    expect(dates(RAYMONDVILLE, 'Raymondville town Mayor')).toEqual(EVERY_APRIL);
+    expect(dates(RAYMONDVILLE, 'Raymondville town Mayor')).toEqual([]);
+    expect(dates(RAYMONDVILLE, 'Raymondville town Council or Board of Aldermen')).toEqual(
+      EVERY_APRIL,
+    );
   });
 
   it('a village takes its five trustees', () => {

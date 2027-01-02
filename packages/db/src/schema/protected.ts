@@ -269,6 +269,9 @@ export const chatQueues = pgTable(
     renewals: integer('renewals').notNull().default(0),
     changesHour: timestamp('changes_hour', { withTimezone: true, mode: 'date' }),
     changes: integer('changes').notNull().default(0),
+    /** Of a group: until a new period has begun, and for two minutes, this device alone writes there. */
+    heldFor: uuid('held_for'),
+    heldSince: timestamp('held_since', { withTimezone: true, mode: 'date' }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
   },
   (table) => [
@@ -419,6 +422,8 @@ export const chatPeople = pgTable(
     renewalsSince: timestamp('renewals_since', { withTimezone: true, mode: 'date' }),
     changes: integer('changes').notNull().default(0),
     changesSince: timestamp('changes_since', { withTimezone: true, mode: 'date' }),
+    /** In a group: with which number of `lists` something of this person moved last. Null: not known. */
+    moved: bigint('moved', { mode: 'number' }),
   },
   (table) => [
     foreignKey({
@@ -821,6 +826,8 @@ export const chatStores = pgTable(
     openedAt: timestamp('opened_at', { withTimezone: true, mode: 'date' }),
     /** When the account brought its number in. Null: it came from the log beside the backups. */
     knownAt: timestamp('known_at', { withTimezone: true, mode: 'date' }),
+    /** Why it is set aside: a fresh start of private chats elsewhere, or null where its person closed it. */
+    asideCause: text('aside_cause').$type<'fresh_start'>(),
   },
   (table) => [
     foreignKey({
@@ -832,6 +839,10 @@ export const chatStores = pgTable(
     check(
       'chat_stores_aside_check',
       sql`${table.asideAt} is not null or (${table.asideIdentity} is null and ${table.openedAt} is null)`,
+    ),
+    check(
+      'chat_stores_aside_cause_check',
+      sql`${table.asideCause} is null or (${table.asideCause} = 'fresh_start' and ${table.asideAt} is not null)`,
     ),
   ],
 );

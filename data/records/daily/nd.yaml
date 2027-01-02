@@ -19,6 +19,6 @@ own_source:
   host: ndlegis.gov
   listing_url: 'https://ndlegis.gov/api/assembly/70-2027/data/roll_call.json'
   format: json
-  parser: null
-  reason: "no parser yet: the Legislative Assembly's roll_call.json for each assembly lists every House and Senate roll call with each member's vote, its time and its division, with no key"
+  parser: nd-rollcalls
+  reason: null
 chambers: [nd-house, nd-senate]

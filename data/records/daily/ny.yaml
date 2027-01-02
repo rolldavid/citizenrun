@@ -19,6 +19,6 @@ own_source:
   host: legislation.nysenate.gov
   listing_url: 'https://legislation.nysenate.gov/api/3/bills/updates'
   format: json
-  parser: null
-  reason: "no parser yet: the Senate's bill updates (filter=vote) list its committee and floor votes with each senator's vote and need a free key; the Assembly's floor votes are on each bill's page on nyassembly.gov, with no listing"
+  parser: ny-openleg
+  reason: null
 chambers: [ny-house, ny-senate]

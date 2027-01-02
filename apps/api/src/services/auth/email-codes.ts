@@ -1,8 +1,16 @@
-import { authIdentities, dayPeriod, emailCodes, takeUsage, users } from '@citizenrun/db';
+import {
+  authIdentities,
+  dayPeriod,
+  emailCodes,
+  takeUsage,
+  takesAccountMail,
+  users,
+} from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import {
   ApiError,
   EMAIL_CODES_PER_EMAIL_PER_HOUR,
+  EMAIL_CODES_PER_SPAM_EMAIL_PER_DAY,
   EMAIL_CODE_MAX_ATTEMPTS,
   EMAIL_CODE_RESEND_MIN_MS,
   EMAIL_CODE_TTL_MS,
@@ -22,6 +30,7 @@ import type {
   SignupDetails,
 } from '@citizenrun/shared';
 import {
+  challengeEmailCode,
   emailCodeHash,
   keyedHash,
   newEmailCode,
@@ -40,6 +49,7 @@ import {
   emailCodeKey,
   keptCodeKey,
   retryAfterSeconds,
+  spamCodeKey,
   userKey,
 } from '../../middleware/rate-limit-store.ts';
 import type { Platform, Viewer } from '../../middleware/session.ts';
@@ -87,7 +97,9 @@ function addMs(at: Date, ms: number): Date {
  * has the same shape for every address (D-243). Once the day's codes reach
  * SIGNIN_EMAIL_OPEN_CEILING, only an address with an account is sent one, a few a day: every address
  * still gets the same answer after the same statements, and gets it before any email is sent, so
- * neither the answer nor its time says which has an account. Never logs the email, the code or the token.
+ * neither the answer nor its time says which has an account. To an address that was marked as spam, and after
+ * a pressed link, the worker sends the code, which may take the address off the provider's list first
+ * (D-1257). Never logs the email, the code or the token.
  */
 export async function startEmailSignIn(
   deps: Deps,
@@ -109,15 +121,19 @@ export async function startEmailSignIn(
     .select({ id: users.id, emailStatus: users.emailStatus, locale: users.locale })
     .from(users)
     .where(eq(users.email, email));
-  if (user !== undefined && user.emailStatus !== 'ok') {
+  if (user !== undefined && !takesAccountMail(user.emailStatus)) {
     throw new ApiError('email_undeliverable');
   }
 
-  let resend: { id: string; pendingToken: string } | null = null;
+  let resend: { id: string; pendingToken: string; sendCount: number } | null = null;
   if (input.pendingToken !== null) {
     // index: email_codes_pending_token_hash_key
     const [live] = await db
-      .select({ id: emailCodes.id, lastSentAt: emailCodes.lastSentAt })
+      .select({
+        id: emailCodes.id,
+        lastSentAt: emailCodes.lastSentAt,
+        sendCount: emailCodes.sendCount,
+      })
       .from(emailCodes)
       .where(
         and(
@@ -133,7 +149,7 @@ export async function startEmailSignIn(
           retryAfterSeconds: Math.max(1, Math.ceil(waitMs / MS_PER_SECOND)),
         });
       }
-      resend = { id: live.id, pendingToken: input.pendingToken };
+      resend = { id: live.id, pendingToken: input.pendingToken, sendCount: live.sendCount };
     }
   }
 
@@ -160,6 +176,14 @@ export async function startEmailSignIn(
   const sends = await countWindow(db, codesKey, '1h', now);
   if (sends > EMAIL_CODES_PER_EMAIL_PER_HOUR) {
     throw new ApiError('rate_limited', { retryAfterSeconds: retryAfterSeconds('1h', now) });
+  }
+  // A few a day to who said that our email is spam (D-1257), but never none to who pressed the link.
+  const isMarked = user?.emailStatus === 'complained';
+  if (isMarked && pressed === null) {
+    const today = await countWindow(db, spamCodeKey(emailHash), '1d', now);
+    if (today > EMAIL_CODES_PER_SPAM_EMAIL_PER_DAY) {
+      throw new ApiError('rate_limited', { retryAfterSeconds: retryAfterSeconds('1d', now) });
+    }
   }
 
   // A review address signs in with the configured code and gets no email (L-review-signin).
@@ -201,12 +225,14 @@ export async function startEmailSignIn(
     }
   }
 
-  const code = reviewCode ?? newEmailCode();
-  const codeHash = emailCodeHash(keyRing, email, code);
+  const isByWorker = isMarked || pressed !== null;
+  const plainCode = reviewCode ?? newEmailCode();
+  // The worker makes its code again from the challenge, so that none stands in a job.
+  const codeOf = (challenge: { id: string; sendCount: number }): string =>
+    isByWorker && !isReview ? challengeEmailCode(keyRing, challenge) : plainCode;
   const expiresAt = addMs(now, EMAIL_CODE_TTL_MS);
 
-  let challengeId: string;
-  let sendCount: number;
+  let challenge = { id: resend?.id ?? newId(), sendCount: (resend?.sendCount ?? 0) + 1 };
   let pendingToken: string;
   // A resend keeps `attempts`, so one challenge never takes more than five wrong codes (D-243). The
   // update holds the 30-second rule and the expiry itself, so of two resends sent at once only one
@@ -217,19 +243,20 @@ export async function startEmailSignIn(
       : await db
           .update(emailCodes)
           .set({
-            codeHash,
+            codeHash: emailCodeHash(keyRing, email, codeOf(challenge)),
             expiresAt,
-            sendCount: sql`${emailCodes.sendCount} + 1`,
+            sendCount: challenge.sendCount,
             lastSentAt: now,
           })
           .where(
             and(
               eq(emailCodes.id, resend.id),
+              eq(emailCodes.sendCount, resend.sendCount),
               gt(emailCodes.expiresAt, now),
               lte(emailCodes.lastSentAt, addMs(now, -EMAIL_CODE_RESEND_MIN_MS)),
             ),
           )
-          .returning({ sendCount: emailCodes.sendCount });
+          .returning({ id: emailCodes.id });
   if (resend !== null && updated === undefined) {
     // index: email_codes_pkey
     const [still] = await db
@@ -247,33 +274,36 @@ export async function startEmailSignIn(
   }
   if (resend === null || updated === undefined) {
     pendingToken = randomToken();
-    challengeId = newId();
-    sendCount = 1;
+    challenge = { id: newId(), sendCount: 1 };
     await db.insert(emailCodes).values({
-      id: challengeId,
+      id: challenge.id,
       email,
       pendingTokenHash: sha256Hex(pendingToken),
-      codeHash,
+      codeHash: emailCodeHash(keyRing, email, codeOf(challenge)),
       expiresAt,
       attempts: 0,
-      sendCount,
+      sendCount: challenge.sendCount,
       lastSentAt: now,
     });
   } else {
     pendingToken = resend.pendingToken;
-    challengeId = resend.id;
-    sendCount = updated.sendCount;
   }
 
-  const send = (): Promise<void> =>
-    sendCodeEmail(deps.mailer, {
+  const { id: challengeId, sendCount } = challenge;
+  const send = async (): Promise<void> => {
+    if (isByWorker) {
+      await enqueueOf(deps)('notify.email', { template: 'signin_code', challengeId });
+      return;
+    }
+    await sendCodeEmail(deps.mailer, {
       to: email,
-      code,
+      code: plainCode,
       locale: user?.locale ?? DEFAULT_LOCALE,
       appName: brandVariant(variantForAppEnv(env.APP_ENV)).displayName,
       challengeId,
       sendCount,
     });
+  };
   if (sending === 'after_answer') {
     sendCodeAfterAnswer(deps, send);
   }
@@ -413,7 +443,7 @@ async function addEmail(
     throw new ApiError('email_already_set');
   }
   await requireOlderWay(tx, { userId: viewer.userId, sessionId: viewer.sessionId, now });
-  await requireNoneWaiting(tx, viewer.userId);
+  await requireNoneWaiting(tx, { userId: viewer.userId, sessionId: viewer.sessionId, now });
   await requireFreeAddress(tx, { userId: viewer.userId, email });
   await deleteChallenge(tx, input.challengeId);
   if (await isBanned(tx, added, deps.keyRing)) {
@@ -583,7 +613,7 @@ export async function verifyEmailSignIn(
         userId = made.userId;
         created = true;
       }
-      const finished = await finishSignIn(tx, {
+      const finished = await finishSignIn(deps, tx, {
         userId,
         carriedSessionId: input.session?.id ?? null,
         platform: input.platform,
@@ -591,7 +621,6 @@ export async function verifyEmailSignIn(
         adminEmails,
         way: { kind: 'email', address: email },
         confirms: madeFor(input),
-        enqueue: enqueueOf(deps),
       });
       return {
         done: {

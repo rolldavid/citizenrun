@@ -85,7 +85,11 @@ async function start(env: WorkerEnv, logger: Logger): Promise<void> {
   const storage = createWorkerBuckets(env);
   const clock = { now: () => new Date() };
   // Every message handed to Resend or the capture mailer is counted (D-428).
-  const mailer = withEmailCounters(createMailer(env, logger), db, clock, logger);
+  const plainMailer = createMailer(env, logger);
+  const mailer = {
+    ...withEmailCounters(plainMailer, db, clock, logger),
+    unblock: (address: string) => plainMailer.unblock(address),
+  };
   const push = createPushClient(env, logger);
   const keys = loadKeyRing(env.APP_SECRET, env.APP_SECRET_PREVIOUS);
   const outbound = createOutboundFetch(env);

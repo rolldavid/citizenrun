@@ -553,4 +553,142 @@ describe('wi-local-2027 coordinate PDF parser and adapter (CR-67)', () => {
       'https://www.ci.neenah.wi.us/wp-content/uploads/2026/12/2027-Candidate-Listing-Spring-Election-updated-12-30-2026.pdf',
     );
   });
+
+  it('registers all 8 Wisconsin local 2027 clerks, parses Superior/Green Bay stop headings, and strips PDF PII', () => {
+    expect(WI_LOCAL_2027_CLERKS.map((c) => c.key)).toEqual([
+      'neenah',
+      'eau_claire',
+      'madison',
+      'superior',
+      'green_bay',
+      'stevens_point',
+      'manitowoc',
+      'brown_county',
+    ]);
+
+    // Superior HTML: inherits office & district from preceding headings and stops at 2026 heading.
+    const superiorHtml = `
+      <main>
+        <h1>2027 Spring Election Candidate Information</h1>
+        <h2>Mayor</h2>
+        <table>
+          <tr><th>Candidate</th><th>Phone</th><th>Declaration</th></tr>
+          <tr><td>Alex Harbor</td><td>715-555-0101</td><td>12/15/2026</td></tr>
+        </table>
+        <h3>City Council - District 1</h3>
+        <table>
+          <tr><th>Candidate</th><th>Address</th><th>Declaration</th></tr>
+          <tr><td>Jordan Lake</td><td>100 Sample Oak Ave</td><td>12/18/2026</td></tr>
+        </table>
+        <h3>City Council - District 3</h3>
+        <table>
+          <tr><th>Candidate</th><th>Declaration</th></tr>
+          <tr><td>Casey Pine</td><td>12/19/2026</td></tr>
+        </table>
+        <h2>2026 Spring Election Candidates</h2>
+        <table>
+          <tr><th>Candidate</th><th>Declaration</th></tr>
+          <tr><td>Prior Year Person</td><td>12/10/2025</td></tr>
+        </table>
+      </main>
+    `;
+    const superior = parseWiLocalClerkHtml(superiorHtml, {
+      clerk: 'superior',
+      jurisdictionName: 'City of Superior',
+      sourceUrl: 'https://www.superiorwi.gov/1215/Candidate-Committee-Information',
+    });
+    expect(
+      superior.declarations.map((d) => [d.officeText, d.districtText, d.candidateName]),
+    ).toEqual([
+      ['Mayor', null, 'Alex Harbor'],
+      ['City Council Member', 'District 1', 'Jordan Lake'],
+      ['City Council Member', 'District 3', 'Casey Pine'],
+    ]);
+    expect(superior.strippedPiiColumns).toBeGreaterThanOrEqual(2);
+
+    // Green Bay HTML: parses office-grouped candidates and stops cleanly at Former Candidates.
+    const greenBayHtml = `
+      <main>
+        <h1>2027 Spring Election City Candidates</h1>
+        <h2>Alderperson District 2</h2>
+        <ul>
+          <li>Morgan Bay - 12/14/2026</li>
+          <li>Taylor Fox - 12/16/2026</li>
+        </ul>
+        <h2>Municipal Judge</h2>
+        <ul>
+          <li>Riley Bench - 12/17/2026</li>
+        </ul>
+        <h2>Former Candidates</h2>
+        <ul>
+          <li>Old Candidate One - 01/02/2025</li>
+        </ul>
+      </main>
+    `;
+    const greenBay = parseWiLocalClerkHtml(greenBayHtml, {
+      clerk: 'green_bay',
+      jurisdictionName: 'City of Green Bay',
+      sourceUrl: 'https://www.greenbaywi.gov/1248/City-Candidates',
+    });
+    expect(
+      greenBay.declarations.map((d) => [d.officeText, d.districtText, d.candidateName]),
+    ).toEqual([
+      ['Alderperson', 'District 2', 'Morgan Bay'],
+      ['Alderperson', 'District 2', 'Taylor Fox'],
+      ['Municipal Judge', null, 'Riley Bench'],
+    ]);
+
+    // Brown County PDF index link discovery & PDF PII stripping with County Executive + Circuit Court Judge Branch 4.
+    const brownSpec = WI_LOCAL_2027_CLERKS.find((c) => c.key === 'brown_county');
+    if (brownSpec === undefined) throw new Error('missing brown_county spec');
+    const brownPdfUrl = discoverNeenahAttachmentUrl(
+      '<a href="/i/f/files/2027-Spring-Candidate-Tracking.pdf">2027 Spring Election Candidate Tracking</a>',
+      brownSpec,
+    );
+    expect(brownPdfUrl).toBe(
+      'https://www.browncountywi.gov/i/f/files/2027-Spring-Candidate-Tracking.pdf',
+    );
+
+    const brownItems: PdfTextItem[] = [
+      { str: 'Spring 2027 Candidate Tracking', x: 20, y: 740, page: 1 },
+      { str: 'Office', x: 20, y: 710, page: 1 },
+      { str: 'Candidate', x: 170, y: 710, page: 1 },
+      { str: 'Address', x: 310, y: 710, page: 1 },
+      { str: 'Phone', x: 430, y: 710, page: 1 },
+      { str: 'Email', x: 510, y: 710, page: 1 },
+      { str: 'Declaration', x: 640, y: 710, page: 1 },
+      { str: 'County Executive', x: 20, y: 680, page: 1 },
+      { str: 'Avery North', x: 170, y: 680, page: 1 },
+      { str: '101 Sample St, Green Bay, WI 54301', x: 310, y: 680, page: 1 },
+      { str: '920-555-0191', x: 430, y: 680, page: 1 },
+      { str: 'avery.north@example.invalid', x: 510, y: 680, page: 1 },
+      { str: '12/20/2026', x: 640, y: 680, page: 1 },
+      { str: 'Circuit Court Judge Branch 4', x: 20, y: 655, page: 1 },
+      { str: 'Devon South', x: 170, y: 655, page: 1 },
+      { str: '202 Sample Rd, Green Bay, WI 54301', x: 310, y: 655, page: 1 },
+      { str: '920-555-0192', x: 430, y: 655, page: 1 },
+      { str: 'devon.south@example.invalid', x: 510, y: 655, page: 1 },
+      { str: '12/21/2026', x: 640, y: 655, page: 1 },
+    ];
+    const brownParsed = parseNeenahCandidateLogItems(brownItems, {
+      clerk: 'brown_county',
+      jurisdictionName: 'Brown County',
+      sourceUrl: brownPdfUrl ?? brownSpec.indexUrl,
+    });
+    expect(
+      brownParsed.declarations.map((d) => [
+        d.officeText,
+        d.districtText,
+        d.candidateName,
+        d.filedOn,
+      ]),
+    ).toEqual([
+      ['County Executive', null, 'Avery North', '2026-12-20'],
+      ['Circuit Court Judge', 'Branch 4', 'Devon South', '2026-12-21'],
+    ]);
+    expect(brownParsed.strippedPiiColumns).toBeGreaterThanOrEqual(6);
+    expect(JSON.stringify(brownParsed)).not.toContain('Sample St');
+    expect(JSON.stringify(brownParsed)).not.toContain('555-0191');
+    expect(JSON.stringify(brownParsed)).not.toContain('example.invalid');
+  });
 });

@@ -8776,6 +8776,9 @@
           "waitingWayIn": {
             "$ref": "#/components/schemas/WaitingWayIn"
           },
+          "mayAskForWayIn": {
+            "type": "boolean"
+          },
           "role": {
             "type": "string",
             "enum": [
@@ -8898,6 +8901,7 @@
           "signInMethods",
           "passkeyCount",
           "waitingWayIn",
+          "mayAskForWayIn",
           "role",
           "status",
           "suspension",
@@ -22116,6 +22120,17 @@
                 "isClosed"
               ]
             }
+          },
+          "gone": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
           }
         },
         "required": [
@@ -23550,6 +23565,19 @@
                 },
                 "minItems": 1,
                 "maxItems": 50
+              },
+              "bounce": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "subType": {
+                    "type": "string",
+                    "maxLength": 64
+                  }
+                }
               }
             }
           }
@@ -29632,7 +29660,8 @@
               "sign_in",
               "sign_up",
               "add",
-              "prove"
+              "prove",
+              "wait"
             ]
           }
         },
@@ -38313,11 +38342,22 @@
             "required": false,
             "name": "known",
             "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "moved"
+              ]
+            },
+            "required": false,
+            "name": "only",
+            "in": "query"
           }
         ],
         "responses": {
           "200": {
-            "description": "Who is in the chat; null when nothing moved since `known`.",
+            "description": "Who is in the chat, or of a group only who moved; null when nothing moved since `known`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -39075,7 +39115,8 @@
           "upload_invalid",
           "request_text_only",
           "uploads_paused",
-          "daily_limit_reached"
+          "daily_limit_reached",
+          "later"
         ],
         "security": [
           {
@@ -39197,7 +39238,7 @@
             }
           },
           "429": {
-            "description": "One of: rate_limited, daily_limit_reached.",
+            "description": "One of: rate_limited, daily_limit_reached, later.",
             "content": {
               "application/json": {
                 "schema": {
@@ -47521,6 +47562,8 @@
         "x-errors": [
           "unauthenticated",
           "origin_rejected",
+          "recent_sign_in_required",
+          "older_way_in_required",
           "rate_limited"
         ],
         "security": [
@@ -47546,7 +47589,7 @@
             }
           },
           "403": {
-            "description": "The request-forgery check failed.",
+            "description": "The request-forgery check failed, or an older way in has to end it.",
             "content": {
               "application/json": {
                 "schema": {

@@ -27,8 +27,25 @@ export const DAILY_DIR = join('records', 'daily');
 /** The folder of the own-site parsers, from the repository root; a parser `<id>` is `<id>.ts` there. */
 export const DAILY_PARSERS_DIR = join('pipeline', 'records', 'daily', 'parsers');
 
-/** The own-site parsers that exist (DATA-records-daily): Washington's Legislative Web Services, North Carolina's vote pages. */
-export const DAILY_PARSER_IDS = ['wa-lws', 'nc-votes'] as const;
+/**
+ * The own-site and native roll-call parsers that exist (DATA-records-daily): ordered with
+ * Washington and North Carolina followed by the native parsers in session-opening order.
+ */
+export const DAILY_PARSER_IDS = [
+  'wa-lws',
+  'nc-votes',
+  'nh-rollcalls',
+  'ca-pubinfo',
+  'dc-council',
+  'nd-rollcalls',
+  'pa-rollcalls',
+  'mo-journal',
+  'ny-openleg',
+  'ar-votes',
+  'tx-journal',
+  'va-lis',
+  'fl-votes',
+] as const;
 export type DailyParserId = (typeof DAILY_PARSER_IDS)[number];
 
 /** The formats a legislature publishes its roll calls in at its listing (DATA-records-daily). */
@@ -153,9 +170,11 @@ export type LoadDailyFilesOptions = {
   readonly bodies?: readonly RecordsBodyEntry[] | null;
 };
 
-/** The default parser check: the module file is on disk. */
+/** The default parser check: the module file is on disk in `parsers/` or `parsers/native/`. */
 function parserFileExists(repoRoot: string): (id: DailyParserId) => boolean {
-  return (id) => existsSync(join(repoRoot, DAILY_PARSERS_DIR, `${id}.ts`));
+  return (id) =>
+    existsSync(join(repoRoot, DAILY_PARSERS_DIR, `${id}.ts`)) ||
+    existsSync(join(repoRoot, DAILY_PARSERS_DIR, 'native', `${id}.ts`));
 }
 
 /** Parses one daily file's text; the file must be named `<st>.yaml` after its state. */

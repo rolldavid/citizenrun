@@ -1,9 +1,11 @@
 import { CopyObjectCommand } from '@aws-sdk/client-s3';
 import {
+  appFlags,
   comments,
   earlyMedia,
   eraseComment,
   erasePost,
+  isPartBegun,
   outlastsAgeFinding,
   postMedia,
   posts,
@@ -13,12 +15,17 @@ import {
   sessions,
   users,
 } from '@citizenrun/db';
-import type { Db, Enqueue, Tx } from '@citizenrun/db';
+import type { Db, Enqueue, PrivatePart, Tx } from '@citizenrun/db';
 import { PROTECTED_LIMITS } from '@citizenrun/messaging/protected';
-import { renewStoresAside, replayStoresAside } from '@citizenrun/messaging/server/protected';
+import {
+  renewStoresAside,
+  replayStoresAside,
+  replayStoresBack,
+} from '@citizenrun/messaging/server/protected';
 import type { SignatureChecks } from '@citizenrun/messaging/server/protected';
 import { SESSION_TTL_MS } from '@citizenrun/shared';
 import type { JobPayload } from '@citizenrun/shared';
+import { SEALED_OBJECTS_PREFIX } from '@citizenrun/shared/storage';
 import { and, asc, eq, gt, inArray, ne, sql } from 'drizzle-orm';
 import { fromDrizzle } from 'pg-boss';
 import type { PgBoss } from 'pg-boss';
@@ -35,6 +42,7 @@ import type {
   DeletionOutcome,
   ModerationOutcome,
   NotifyJob,
+  PartSwitches,
   ReconcileObjects,
   ReconcileStore,
   ReplayListPrefix,
@@ -599,7 +607,7 @@ export function createReconcileStore(deps: {
       });
     },
 
-    setStoresAside: ({ accountId, stores, identity }, apply) =>
+    setStoresAside: ({ accountId, stores, identity, cause = null }, apply) =>
       inTransaction(apply, async (tx) => {
         // index: users_pkey
         const there = await tx.execute<{ one: number }>(
@@ -609,10 +617,12 @@ export function createReconcileStore(deps: {
         return there.length === 0
           ? 0
           : replayStoresAside(tx, {
-              ...{ accountId, stores, now: now() },
+              ...{ accountId, stores, cause, now: now() },
               identity: identity === null ? null : Buffer.from(identity, 'hex'),
             });
       }),
+
+    giveStoresBack: (entry, apply) => inTransaction(apply, (tx) => replayStoresBack(tx, entry)),
 
     renewStoresAside: (since, apply) =>
       inTransaction(apply, (tx) => {
@@ -680,6 +690,41 @@ export function createReconcileStore(deps: {
       });
     },
 
+    openUsedParts(used: { chats: boolean; files: boolean }): Promise<PartSwitches> {
+      return inTransaction(true, async (tx) => {
+        const open = async (
+          key: PrivatePart,
+          isUsed: boolean,
+        ): Promise<'on' | 'turned_on' | 'off'> => {
+          const [row] = await tx.execute<{ is: boolean }>(
+            sql`select ${isPartBegun(key)} as "is"`,
+            'objects',
+          );
+          if (row?.is === true) {
+            return 'on';
+          }
+          if (!isUsed) {
+            return 'off';
+          }
+          await tx
+            .update(appFlags)
+            .set({ enabled: true, updatedAt: sql`now()` })
+            .where(eq(appFlags.key, key));
+          return 'turned_on';
+        };
+        // The chats first: nothing of them is open without.
+        const [chats, files] = [
+          await open('protected_chats', used.chats),
+          await open('protected_files', used.files),
+        ];
+        const groups = await open('protected_groups', false);
+        return {
+          ...{ protected_chats: chats, protected_files: files },
+          protected_groups: groups === 'on' ? groups : 'not_known',
+        };
+      });
+    },
+
     leaveEarlyMedia(apply: boolean): Promise<number> {
       return inTransaction(apply, async (tx) => {
         const left = await tx
@@ -730,6 +775,13 @@ export function createReconcileObjects(buckets: {
 
     async mediaExists(key: string): Promise<boolean> {
       return (await headObject(media, key)) !== null;
+    },
+
+    async hasSealedFile(): Promise<boolean> {
+      for await (const _one of listKeys(media, SEALED_OBJECTS_PREFIX)) {
+        return true;
+      }
+      return false;
     },
 
     async listTrashDates(): Promise<string[]> {

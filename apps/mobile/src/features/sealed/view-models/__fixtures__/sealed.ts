@@ -181,6 +181,11 @@ export const over = {
     card: { kind: 'twoLists', isBusy: false, onStartOver: noop, ...ON_CARD },
     sync: null,
   },
+  wasReplaced: {
+    arriving: false,
+    card: { kind: 'wasReplaced', isBusy: false, onStartOver: noop, ...ON_CARD },
+    sync: null,
+  },
   recovery: { arriving: false, card: { kind: 'chats', ...ON_CARD }, sync: null },
   startsOver: { arriving: false, card: null, startsAt: '2026-11-16T17:42:00.000Z', sync: null },
   missing: { arriving: false, missing: { onClose: noop }, card: null, sync: null },

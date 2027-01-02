@@ -70,6 +70,8 @@ export const settings = {
     addPasskey: 'Add a passkey',
     addAnotherPasskey: 'Add another passkey',
     passkeyHere: 'This device already has your passkey.',
+    passkeyNotKept: "Your private chats aren't kept with this passkey yet.",
+    passkeyNoChats: "This passkey signs you in, but can't keep your private chats.",
     remove: 'Remove',
     removeNamed: 'Remove {{name}}',
     removeTitle: 'Remove {{name}}?',
@@ -78,7 +80,7 @@ export const settings = {
     emailStatus: {
       bounced: 'Email to this address is bouncing. Add another address or contact support.',
       complained:
-        'Email to this address was marked as spam. Add another address or contact support.',
+        'Email to this address was marked as spam. It now gets only emails about signing in.',
       disabled: 'We stopped sending email to this address. Add another address or contact support.',
     },
     sessions: 'Sessions',

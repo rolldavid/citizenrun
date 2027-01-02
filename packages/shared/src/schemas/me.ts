@@ -233,6 +233,8 @@ export const MeSchema = z
     /** How many passkeys sign the account in. */
     passkeyCount: z.number().int().min(0),
     waitingWayIn: WaitingWayInSchema.nullable(),
+    /** Whether a new way in can be asked for without the passkey: no other way is old enough (D-1257). */
+    mayAskForWayIn: z.boolean(),
     role: z.enum(['user', 'admin']),
     status: z.enum(['active', 'suspended']),
     suspension: z.object({ reason: SuspendedReasonSchema, since: InstantSchema }).nullable(),

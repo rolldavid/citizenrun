@@ -46,7 +46,7 @@ export function standingOf(
       device: one.device,
       deviceClass: one.deviceClass,
       since: one.since,
-      addedBy: one.addedBy ?? null,
+      addedBy: one.addedBy,
     })),
     ...copy.passkeys.map((one) => ({
       device: one.device,
@@ -68,9 +68,7 @@ export function standingOf(
           lastSeenOn === null ? null : noonOf(lastSeenOn),
         ]),
       ),
-      leaving: [...devices, ...copy.passkeys].flatMap((one) =>
-        one.isLeaving === true ? [one.device] : [],
-      ),
+      leaving: [...devices, ...copy.passkeys].flatMap((one) => (one.isLeaving ? [one.device] : [])),
       isUnsure: device.isListForged,
       only:
         returned !== null
@@ -256,6 +254,53 @@ export function createPrivatePasskey({
     }
   }
 
+  async function addTouched(touched: { secret: ChatsSecret }): Promise<'made'> {
+    try {
+      const { opens } = await handing(touched, (secret) => chats.addPasskey({ secret }));
+      await read();
+      // It is on the list and was not seen to open anything: nobody is told that it keeps the chats.
+      if (!opens) throw new Error('generic');
+    } catch (error) {
+      // Whether one of before is needed is known by now, for the next press.
+      await read();
+      if (codeOf(error) !== 'passkey_cancelled' || standing.hasPasskey !== true) throw error;
+    }
+    return 'made';
+  }
+
+  async function make(): Promise<'made' | 'closed' | NoSecret> {
+    if (needsTouch) {
+      const before = await touchOne();
+      if (before !== 'done') return before;
+    }
+    let touched = await keep();
+    for (let signIns = 0; touched.kind === 'signInFirst'; signIns += 1) {
+      // A way that is too new may be taken again and again; any other sign-in has to do.
+      if (signIns > 0 && touched.refusal === null) throw new Error('generic');
+      // Who closes that sheet has closed the window before it opened.
+      if (!(await signInFirst(touched.refusal))) return 'closed';
+      // The server knows this place in the new session only once it has heard of it.
+      await chats.sync(null);
+      touched = await keep();
+    }
+    return touched.kind === 'given' ? addTouched(touched) : touched.kind;
+  }
+
+  async function keepNew(secret: ChatsSecret | null): Promise<'made' | 'closed' | NoSecret> {
+    if (secret === null) return make();
+    if (needsTouch) {
+      const before = await touchOne().catch((error: unknown) => {
+        secret.drop();
+        throw error;
+      });
+      if (before !== 'done') {
+        secret.drop();
+        return before;
+      }
+    }
+    return addTouched({ secret });
+  }
+
   return {
     now: () => standing,
     onChange: (listener) => {
@@ -272,34 +317,8 @@ export function createPrivatePasskey({
       if (touched.kind === 'signInFirst') throw new Error('generic');
       return touched.kind === 'given' ? openWith(touched.secret) : touched.kind;
     },
-    make: async () => {
-      if (needsTouch) {
-        const before = await touchOne();
-        if (before !== 'done') return before;
-      }
-      let touched = await keep();
-      for (let signIns = 0; touched.kind === 'signInFirst'; signIns += 1) {
-        // A way that is too new may be taken again and again; any other sign-in has to do.
-        if (signIns > 0 && touched.refusal === null) throw new Error('generic');
-        // Who closes that sheet has closed the window before it opened.
-        if (!(await signInFirst(touched.refusal))) return 'closed';
-        // The server knows this place in the new session only once it has heard of it.
-        await chats.sync(null);
-        touched = await keep();
-      }
-      if (touched.kind !== 'given') return touched.kind;
-      try {
-        const { opens } = await handing(touched, (secret) => chats.addPasskey({ secret }));
-        await read();
-        // It is on the list and was not seen to open anything: nobody is told that it keeps the chats.
-        if (!opens) throw new Error('generic');
-      } catch (error) {
-        // Whether one of before is needed is known by now, for the next press.
-        await read();
-        if (codeOf(error) !== 'passkey_cancelled' || standing.hasPasskey !== true) throw error;
-      }
-      return 'made';
-    },
+    make,
+    keepNew,
     remove: async (ids) => {
       let isWaiting = false;
       try {

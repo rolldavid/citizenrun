@@ -10,4 +10,5 @@ export const StartPasskeyBodyPurpose = {
   sign_up: 'sign_up',
   add: 'add',
   prove: 'prove',
+  wait: 'wait',
 } as const;

@@ -84,6 +84,12 @@ const keysOf = async (id: string) => {
 /** Somebody whose chats two passkeys open, in three browsers, of which one has signed out by itself. */
 async function person() {
   const ann = await TestPhone.ready(testApp, { email: `${randomUUID()}@example.test` });
+  const [tablet, left] = [await ann.another(), await ann.another()];
+  const stores = { mine: randomUUID(), tablets: randomUUID(), lefts: randomUUID() };
+  expect(await asks(ann, stores.mine)).toBe('open');
+  expect(await asks(tablet, stores.tablets)).toBe('open');
+  expect(await asks(left, stores.lefts)).toBe('open');
+  expect((await left.post('/auth/logout', {})).status).toBe(204);
   let last = ann.firstEntry().entry;
   testApp.deps.clock.advance(MINUTE_MS);
   const [kept, lost] = [1, 2].map(() => new FakePasskey(testApp.deps.env.PUBLIC_URL));
@@ -118,12 +124,6 @@ async function person() {
     );
     last = entry;
   }
-  const [tablet, left] = [await ann.another(), await ann.another()];
-  const stores = { mine: randomUUID(), tablets: randomUUID(), lefts: randomUUID() };
-  expect(await asks(ann, stores.mine)).toBe('open');
-  expect(await asks(tablet, stores.tablets)).toBe('open');
-  expect(await asks(left, stores.lefts)).toBe('open');
-  expect((await left.post('/auth/logout', {})).status).toBe(204);
   return { ann, kept, lost, ids, tablet, stores };
 }
 
@@ -161,7 +161,7 @@ describe('a passkey that is taken off the account', () => {
     const now = clock.now();
     const before = await listed(ann.account);
     const token = signNotMe(keyRing, { ...link, addedAt: now }, now);
-    expect(await pressNotMe(testApp.deps, { token, now })).toEqual({ state: 'done' });
+    expect(await pressNotMe(testApp.deps, { token, now })).toMatchObject({ state: 'done' });
 
     for (const id of Object.values(ids)) {
       expect(await keysOf(id)).toEqual({ copy: now, passkey: now });
@@ -173,6 +173,85 @@ describe('a passkey that is taken off the account', () => {
     for (const store of Object.values(stores)) expect(await isAside(store)).toBe(false);
     expect(await logOf('stores_aside')).toEqual([]);
     expect(await listed(ann.account)).toEqual(before);
+  });
+});
+
+describe('a stranger who added a way and began private chats anew', () => {
+  const DAY_MS = 86_400_000;
+  const YEAR_AGO = 365;
+
+  /** Somebody in two browsers, and a stranger who came in by a passkey of their own and began anew. */
+  async function intruded() {
+    const { clock, env, keyRing, db } = testApp.deps;
+    const email = `${randomUUID()}@example.test`;
+    const ann = await TestPhone.ready(testApp, { email });
+    const old = new Date(clock.now().getTime() - YEAR_AGO * DAY_MS).toISOString();
+    await db.execute(
+      sql`update auth_identities set created_at = ${old}::timestamptz where user_id = ${ann.account}::uuid`,
+    );
+    const stores = { mine: randomUUID(), closed: randomUUID(), strangers: randomUUID() };
+    const other = await ann.another();
+    expect(await asks(ann, stores.mine)).toBe('open');
+    expect(await asks(other, stores.closed)).toBe('open');
+    // Closed by its person, before anything happened.
+    await expectStatus(
+      await ann.post('/auth/logout-all', { keepThis: true, store: stores.mine }),
+      204,
+    );
+    // A store is closed by the time of the database, so the clock of the test stays where it is.
+    await db.execute(sql`update chat_stores set known_at = ${old}::timestamptz`);
+    const added = new FakePasskey(env.PUBLIC_URL);
+    const addedAt = clock.now();
+    await expectStatus(await touchToAdd(testApp, (await ann.another()).auth, added), 204);
+    const stranger = await ann.another();
+    const entry = stranger.entry({ identity: hashOfText(some()) });
+    await stranger.took(await stranger.post('/chat-devices/reset', { entry }));
+    expect(await asks(stranger, stores.strangers)).toBe('open');
+    const press = async () => {
+      const now = clock.now();
+      const link = { userId: ann.account, way: added.id, address: email, addedAt };
+      return pressNotMe(testApp.deps, { token: signNotMe(keyRing, link, now), now });
+    };
+    return { ann, stranger, stores, press };
+  }
+  const causeOf = async (store: string) => {
+    const [row] = await getTestDb().select().from(chatStores).where(eq(chatStores.id, store));
+    return row?.asideAt == null ? 'open' : (row.asideCause ?? 'person');
+  };
+
+  it('closes the browsers of before, which are not told to give up their chats', async () => {
+    const { ann, stores } = await intruded();
+    expect(await causeOf(stores.mine)).toBe('fresh_start');
+    expect(await causeOf(stores.closed)).toBe('person');
+    expect(await asks(await ann.another(), stores.mine)).toBe('aside');
+    expect(await closedFor(ann.auth)).toBeUndefined();
+    expect(await logOf('stores_aside')).toMatchObject([
+      { stores: [stores.closed] },
+      { stores: [stores.mine], cause: 'fresh_start' },
+    ]);
+  });
+
+  it('is undone by "This wasn’t me": they open again, and the browser of the stranger does not', async () => {
+    const { ann, stores, press } = await intruded();
+    expect(await press()).toMatchObject({ state: 'done' });
+    expect(await causeOf(stores.mine)).toBe('open');
+    expect(await causeOf(stores.strangers)).toBe('person');
+    expect(await asks(await ann.another(), stores.mine)).toBe('open');
+    expect(await asks(await ann.another(), stores.strangers)).toBe('aside');
+    // What its person had closed stays closed.
+    expect(await asks(await ann.another(), stores.closed)).toBe('aside');
+    expect(await logOf('stores_back')).toMatchObject([{ stores: [stores.mine] }]);
+    expect((await logOf('stores_aside')).at(-1)).toMatchObject({ stores: [stores.strangers] });
+  });
+
+  it('gives nothing back that its person has closed since', async () => {
+    const { ann, stores, press } = await intruded();
+    const own = await ann.another();
+    await expectStatus(await own.post('/auth/logout-all', { keepThis: true }), 204);
+    expect(await causeOf(stores.mine)).toBe('person');
+    expect(await press()).toMatchObject({ state: 'done' });
+    expect(await causeOf(stores.mine)).toBe('person');
+    expect(await logOf('stores_back')).toEqual([]);
   });
 });
 
@@ -191,11 +270,11 @@ describe('a log-out of every other device', () => {
     expect(logged.toSorted()).toEqual([stores.tablets, stores.lefts].toSorted());
   });
 
-  it('closes those it signs out where no store is named, and never its own', async () => {
+  it('closes them where no store is named too, and never that of its own session', async () => {
     const { ann, stores } = await person();
     await others(ann, {});
     expect(await asks(ann, stores.mine)).toBe('open');
     expect(await isAside(stores.tablets)).toBe(true);
-    expect(await isAside(stores.lefts)).toBe(false);
+    expect(await isAside(stores.lefts)).toBe(true);
   });
 });

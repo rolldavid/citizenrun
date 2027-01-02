@@ -722,6 +722,7 @@ describe('the list of chats', () => {
     ['added', inboxes.inboxSealAdded],
     ['replaced', inboxes.inboxSealReplaced],
     ['twoLists', inboxes.inboxSealTwoLists],
+    ['wasReplaced', inboxes.inboxSealWasReplaced],
   ])('has one line at a time for %s', async (_name, vm) => {
     await draw(<InboxScreenView vm={vm} />);
     expect(screen.getAllByTestId('sealed.card')).toHaveLength(1);

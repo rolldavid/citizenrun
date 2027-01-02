@@ -450,6 +450,22 @@ const ELECTION_SCHEDULES: readonly string[] = [
   DE_HOUSE,
 ];
 
+const DE_2026_GENERAL_CERTIFICATION: Citation = {
+  citation: 'Delaware Department of Elections, 2026 General Election Official Results (GE2026)',
+  sourceUrl: 'https://elections.delaware.gov/results/enr/Election_StatewideResults_ID_GE2026.json',
+  quote:
+    '"Election Id":"GE2026","Election Name":"2026 General Election","Election Date":"2026-11-03","Results Type":"OFFICIAL RESULTS","ReportTime":"2026-11-10T13:49:42.721-05:00"',
+  validFrom: '2026-11-03',
+  validTo: '2026-11-03',
+};
+
+export function deCertificationDate(contest: ContestRef): Computed<IsoDate> | null {
+  if (contest.date === '2026-11-03' && contest.kind === 'general') {
+    return computed('2026-11-10', DE_2026_GENERAL_CERTIFICATION);
+  }
+  return null;
+}
+
 export const deStatewidePart: StateRulesPart = {
   family: 'statewide',
   schedules: ELECTION_SCHEDULES,
@@ -460,8 +476,8 @@ export const deStatewidePart: StateRulesPart = {
   filingTracks: ({ office, contest }, holidays) =>
     office.trackSet === DE_PARTISAN ? partisanTracks(office, contest, holidays) : [],
   // The Superior Court convenes as the board of canvass on the second day after the general
-  // election and certifies once it has tabulated every district (15 Del. C. § 5701(a)): no day the
-  // code fixes for the certificate (D-322).
-  certificationDate: () => null,
+  // election and certifies once it has tabulated every district (15 Del. C. § 5701(a)): return
+  // verified official certification dates where published and null otherwise.
+  certificationDate: ({ contest }) => deCertificationDate(contest),
   runPlan,
 };

@@ -4,7 +4,7 @@ import type { JobPayload } from '@citizenrun/shared';
 import { keyedHash, sealBytes } from '@citizenrun/shared/crypto';
 import { and, eq } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
-import { DEVICE_LIST_SEAL, STORES_ASIDE_SEAL, writeReplayEntry } from '../../lib/replay.ts';
+import { DEVICE_LIST_SEAL, writeReplayEntry } from '../../lib/replay.ts';
 import type { ModerationReplayEntry } from '../../lib/replay.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import { PermanentJobError } from '../types.ts';
@@ -19,7 +19,7 @@ type Payload = JobPayload<'replay.log'>;
 type ListPayload = Extract<Payload, { kind: 'device_list' }>;
 type ModerationPayload = Exclude<
   Payload,
-  { kind: 'device_list' | 'session_ended' | 'stores_aside' }
+  { kind: 'device_list' | 'session_ended' | 'stores_aside' | 'stores_back' }
 >;
 type ReplayKind = ModerationPayload['kind'];
 
@@ -131,10 +131,10 @@ export const replayLogJob: JobDefinition<'replay.log'> = {
       ctx.log.info('replay.logged', { kind });
       return;
     }
-    if (payload.kind === 'stores_aside') {
-      const { kind, accountId, stores, identity } = payload;
-      const said = new TextEncoder().encode(JSON.stringify({ accountId, stores, identity }));
-      const sealed = sealBytes(ctx.keys, 'replay-seal', said, STORES_ASIDE_SEAL);
+    if (payload.kind === 'stores_aside' || payload.kind === 'stores_back') {
+      const { kind, ...rest } = payload;
+      const said = new TextEncoder().encode(JSON.stringify(rest));
+      const sealed = sealBytes(ctx.keys, 'replay-seal', said, kind);
       await writeReplayEntry(ctx.storage.backups, 'replay/stores', ctx.job.id, {
         ...{ v: 1, kind, sealed: Buffer.from(sealed).toString('base64') },
         at: ctx.job.createdOn.toISOString(),

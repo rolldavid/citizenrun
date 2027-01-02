@@ -109,7 +109,8 @@ export function receiveResendWebhookHandler(
       throw new ApiError('signature_invalid');
     }
     deps.logger.info('resend_webhook.received', { type: body.type });
-    await applyResendEvent(deps.db, body.type, body.data.to ?? []);
+    const { to = [], bounce } = body.data;
+    await applyResendEvent(deps.db, { type: body.type, to, bounce });
     return respond(c, ReceiveResendWebhookResponseSchema, {});
   };
 }

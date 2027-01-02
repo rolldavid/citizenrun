@@ -9,9 +9,11 @@ import { endSession } from '@/lib/session-generation';
 import { lendSignIn, signInFirst } from '@/lib/sign-in-first';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import type { ViewState } from '@/lib/view-state';
+import { ChatsSecret } from '@/platform/passkey/chats-secret';
 import { queryClient } from '@/platform/query-client';
-import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
+import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import { chatsPasskey, listedKey } from '@/test/chats-passkey';
+import { aSecret, MADE, passkeyFake } from '@/test/platform/passkey';
 import { sessionFake } from '@/test/platform/session';
 import { privateChats } from '@/test/private-chats';
 import { renderHookWithClient } from '@/test/render-hook';
@@ -107,6 +109,115 @@ describe('logging out everywhere with private chats on another device', () => {
   it('says that they are removed where no passkey can be made', async () => {
     const data = await account(chatsPasskey({ canMake: false }));
     expect(data()).toMatchObject({ chatsElsewhere: 'removed', keepFirst: { onAsk: null } });
+  });
+});
+
+describe('a passkey that is added to the ways to sign in', () => {
+  const CHALLENGE = {
+    ...{ challenge: 'c'.repeat(43), rpId: 'app.example.test', userHandle: 'aGFuZGxl' },
+    ...{ passkeys: [], expiresAt: '2099-01-15T12:05:00.000Z' },
+  };
+  const HERE = {
+    ...{ own: 'here', list: [listedKey('here')], names: {}, used: {} },
+    ...{ isUnsure: false, only: null },
+  };
+  async function adding(
+    way: ChatsPasskey,
+    { isTaken = true, hasChats = true, show = opened } = {},
+  ) {
+    passkeyFake.support();
+    if (hasChats) sessionFake.holdChatsOf(PERSON);
+    const { flags } = fixtureMe();
+    const me = fixtureMe({
+      flags: { ...flags, protectedRecovery: { enabled: true, message: null } },
+    });
+    const now = {
+      ...me,
+      session: { ...me.session, sensitiveActionsUntil: '2099-01-01T00:00:00.000Z' },
+    };
+    const stub = installApiStub([
+      { method: 'POST', path: '/v1/auth/passkey/challenge', reply: json(200, CHALLENGE) },
+      {
+        method: 'POST',
+        path: '/v1/me/passkeys',
+        reply: isTaken ? { kind: 'empty', status: 204 } : apiError(409, 'passkey_limit_reached'),
+      },
+      { method: 'GET', path: '/v1/me/passkeys', reply: json(200, { passkeys: [] }) },
+      { method: 'GET', path: '/v1/me', reply: json(200, now) },
+    ]);
+    writeMeToCache(queryClient.get(), now);
+    show(way);
+    const hook = renderHookWithClient(() => useSettingsAccountViewModel());
+    const ways = () => dataOf(hook.result.current).ways;
+    const press = async (run: (() => void) | null | undefined) => {
+      act(() => run?.());
+      expect(ways().change).toEqual({ kind: 'adding' });
+      await waitFor(() => {
+        expect(ways().change).toBeNull();
+      });
+    };
+    await press(ways().onAddPasskey);
+    return { ways, press, stub };
+  }
+
+  it('keeps the private chats with what it gave, and says nothing of it', async () => {
+    passkeyFake.scriptMadeSecret(aSecret());
+    const way = chatsPasskey({ keys: HERE });
+    const { ways } = await adding(way);
+    expect(way.keepNew).toHaveBeenCalledExactlyOnceWith(expect.any(ChatsSecret));
+    expect(way.keepNew.mock.calls[0]?.[0]?.leftMs).toBe(0);
+    expect(passkeyFake.calls.at(-1)).toMatchObject({ op: 'make', forChats: true });
+    expect(ways()).toMatchObject({ error: null, notKept: null });
+  });
+
+  it('says at once where that failed, and tries again at a press', async () => {
+    const way = chatsPasskey({ keys: HERE });
+    way.keepNew.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce('closed');
+    const { ways, press } = await adding(way);
+    expect(ways().error).toBeNull();
+    await press(ways().notKept?.onAgain);
+    await press(ways().notKept?.onAgain);
+    expect(way.keepNew).toHaveBeenCalledTimes(3);
+    expect(ways().notKept).toBeNull();
+  });
+
+  it('says where this passkey never can', async () => {
+    const silent = chatsPasskey({ keys: HERE });
+    passkeyFake.scriptMade({ ...MADE, givesSecret: false });
+    expect((await adding(silent)).ways().notKept).toEqual({ onAgain: null });
+    expect(silent.keepNew).not.toHaveBeenCalled();
+  });
+
+  it('says so too where a touch gave nothing', async () => {
+    const way = chatsPasskey({ keys: HERE });
+    way.keepNew.mockResolvedValueOnce('cannotHere');
+    expect((await adding(way)).ways().notKept).toEqual({ onAgain: null });
+  });
+
+  it('waits for chats that are only just opening, as on a page that was loaded anew', async () => {
+    const way = chatsPasskey({ hasPasskey: null });
+    const show = (): void => {
+      showPrivateChats({ status: 'opening' });
+    };
+    setTimeout(() => {
+      opened(way);
+    }, 30);
+    setTimeout(() => {
+      way.become({ hasPasskey: false, keys: HERE });
+    }, 60);
+    expect((await adding(way, { show })).ways().notKept).toBeNull();
+    expect(way.keepNew).toHaveBeenCalledOnce();
+  });
+
+  it('asks nothing for them where they are not here, or where the server did not take it', async () => {
+    const away = chatsPasskey({ keys: HERE });
+    expect((await adding(away, { hasChats: false })).ways().notKept).toBeNull();
+    const elsewhere = chatsPasskey({ canMake: false });
+    expect((await adding(elsewhere)).ways().notKept).toBeNull();
+    const refused = chatsPasskey({ keys: HERE });
+    const { ways } = await adding(refused, { isTaken: false });
+    expect(ways().error).not.toBeNull();
+    for (const way of [away, elsewhere, refused]) expect(way.keepNew).not.toHaveBeenCalled();
   });
 });
 
@@ -347,6 +458,17 @@ describe('the page of the places', () => {
     await flush();
     expect(way.leave).toHaveBeenCalledOnce();
     expect(data().leaving).toBeNull();
+  });
+
+  it('goes with one press where there is no passkey, as the dialog said that everything goes', async () => {
+    const way = chatsPasskey({ keys });
+    const { data } = await page(way);
+    act(() => {
+      data().onAskLeave();
+    });
+    act(() => data().leaving?.onConfirm());
+    await flush();
+    expect(way.leave.mock.calls).toEqual([[true]]);
   });
 
   it('asks once more where the newest messages would be lost, and goes only then', async () => {

@@ -16,9 +16,9 @@ openstates:
       start: 2026-12-07
       end: 2028-11-30
 own_source:
-  host: clerk.assembly.ca.gov
-  listing_url: 'https://clerk.assembly.ca.gov/legislative-publications/daily-journals'
-  format: pdf
-  parser: null
-  reason: "pdf journals: the Assembly Daily Journal, one PDF per day, carries the Assembly's roll calls; the per-bill vote pages and the Senate journal on leginfo.legislature.ca.gov refused automated reads"
+  host: downloads.leginfo.legislature.ca.gov
+  listing_url: 'https://downloads.leginfo.legislature.ca.gov/'
+  format: html
+  parser: ca-pubinfo
+  reason: null
 chambers: [ca-house, ca-senate]

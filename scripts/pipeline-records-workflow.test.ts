@@ -1070,14 +1070,16 @@ describe('pipeline-records workflow', () => {
     expect(words).toHaveLength(1);
     const [congressWords] = words;
     if (congressWords === undefined) throw new Error('no own-words step');
-    // Selecting by trigger avoids a late 23:23 run starting the next day's work or a
-    // queued 01:23 run skipping it. All twelve Congress slots still run the main refresh.
-    expect(crons(DAILY)).toEqual(['23 1 * * *', '23 3-23/2 * * *', '41 11 * * *']);
+    // Selecting by trigger avoids a late 19:23 run starting the next day's work or a
+    // queued 01:23 run skipping it. All four Congress slots run the main refresh with 240-minute
+    // headroom and states-build gets 300 minutes.
+    expect(crons(DAILY)).toEqual(['23 1 * * *', '23 7,13,19 * * *', '41 11 * * *']);
     const refresh = job(DAILY, 'congress');
     expect(condition(refresh)).toBe(
-      `\${{ ${STAGING_READY} && (github.event.schedule == '23 1 * * *' || github.event.schedule == '23 3-23/2 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'congress')) }}`,
+      `\${{ ${STAGING_READY} && (github.event.schedule == '23 1 * * *' || github.event.schedule == '23 7,13,19 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'congress')) }}`,
     );
-    expect(refresh['timeout-minutes']).toBe(115);
+    expect(refresh['timeout-minutes']).toBe(240);
+    expect(job(DAILY, 'states-build')['timeout-minutes']).toBe(300);
     expect(condition(congressWords)).toBe(
       "${{ !cancelled() && (github.event.schedule == '23 1 * * *' || github.event_name == 'workflow_dispatch') }}",
     );

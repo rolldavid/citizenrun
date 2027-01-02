@@ -1,7 +1,10 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { createRailwayContext, project } from 'railway/iac';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as Brand from '../packages/shared/src/brand.ts';
 import program from '../.railway/railway.ts';
+import { repoRoot } from './lib/repo-root.ts';
 
 const REGION = 'us-east4-eqdc4a';
 const SERVICES = ['postgres', 'api', 'worker', 'backup', 'admin'] as const;
@@ -258,6 +261,9 @@ describe('.railway/railway.ts', () => {
       'PLAY_STORE_URL',
       'EXPO_PUBLIC_APP_STORE_URL',
       'EXPO_PUBLIC_PLAY_STORE_URL',
+      'MIN_CLIENT_VERSION_IOS',
+      'MIN_CLIENT_VERSION_ANDROID',
+      'MIN_CLIENT_VERSION_WEB',
     ]);
   });
 
@@ -553,10 +559,7 @@ describe('.railway/railway.ts', () => {
       const staging = Object.keys(await envOf(service, 'staging')).filter(
         (key) => !stagingOnly.includes(key),
       );
-      // Production's api alone holds the minimum client versions.
-      const production = Object.keys(await envOf(service, 'production')).filter(
-        (key) => service !== 'api' || !key.startsWith('MIN_CLIENT_VERSION_'),
-      );
+      const production = Object.keys(await envOf(service, 'production'));
       expect(production.sort(), service).toEqual(staging.sort());
     }
     expect(await envOf('api', 'staging')).toHaveProperty('ENABLE_DEV_ROUTES');
@@ -877,7 +880,7 @@ describe('.railway/railway.ts', () => {
     }
   });
 
-  it('minimum client versions are set on the production api only', async () => {
+  it('minimum client versions are set on the api of both environments, and nowhere else', async () => {
     for (const env of ENVIRONMENTS) {
       for (const node of (await nodes(env)).filter((item) => item.type === 'service')) {
         const minimums = Object.fromEntries(
@@ -886,11 +889,11 @@ describe('.railway/railway.ts', () => {
           ),
         );
         expect(minimums, `${env} ${node.name}`).toEqual(
-          env === 'production' && node.name === 'api'
+          node.name === 'api'
             ? {
                 MIN_CLIENT_VERSION_IOS: literal('1.0.0'),
                 MIN_CLIENT_VERSION_ANDROID: literal('1.0.0'),
-                MIN_CLIENT_VERSION_WEB: literal('0.0.0'),
+                MIN_CLIENT_VERSION_WEB: literal('1.2.0'),
               }
             : {},
         );
@@ -905,6 +908,23 @@ describe('.railway/railway.ts', () => {
       expect(value?.type === 'literal' ? value.value : value, platform).toMatch(
         /^(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,3})$/,
       );
+    }
+  });
+
+  // A page of the app would be refused again after it has loaded anew.
+  it('asks for no version of the web app that is not built yet', async () => {
+    const config = readFileSync(join(repoRoot(), 'apps/mobile/app.config.ts'), 'utf8');
+    const built = /^ {4}version: '(\d+\.\d+\.\d+)',$/m.exec(config)?.[1] ?? '';
+    const inOrder = (version: string) =>
+      version
+        .split('.')
+        .map((part) => part.padStart(4, '0'))
+        .join('.');
+    expect(built).not.toBe('');
+    for (const env of ENVIRONMENTS) {
+      const asked = (await envOf('api', env)).MIN_CLIENT_VERSION_WEB;
+      const version = asked?.type === 'literal' ? asked.value : '';
+      expect([version, built].map(inOrder).sort()[1], env).toBe(inOrder(built));
     }
   });
 

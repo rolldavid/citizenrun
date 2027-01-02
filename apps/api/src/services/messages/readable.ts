@@ -13,7 +13,7 @@ export async function refuseReadable(db: Db | Tx): Promise<void> {
   }
 }
 
-/** The same for a message into a private group. A discussion is public and stays readable. */
+/** 409 chat_protected for a message into a private group. A discussion is public and stays readable. */
 export async function refuseReadableInGroup(db: Db | Tx): Promise<void> {
   if (await areGroupsPrivate(db)) {
     throw new ApiError('chat_protected');

@@ -226,10 +226,14 @@ export function reconcilePaSchoolBoardCycles(
   };
 }
 
+const INLINE_TERM_NOISE =
+  /\(\s*(?:\d+[- ]?(?:year|yr\.?) term|full term|unexpired(?: \d+[- ]?(?:year|yr\.?))? term|to fill (?:a |the )?vacancy|vote for (?:not more than |up to )?\d+)\s*\)|\b(?:\d+[- ]?(?:year|yr\.?) term|full term|unexpired(?: \d+[- ]?(?:year|yr\.?))? term|to fill (?:a |the )?vacancy|vote for (?:not more than |up to )?\d+)\b/gu;
+
 function cleanHeading(raw: string): string {
   return normaliseOfficeText(raw)
     .replace(/\bu\.?\s*s\.?\s+/gu, 'us ')
     .replace(/,\s*/gu, ' ')
+    .replace(INLINE_TERM_NOISE, ' ')
     .replace(/\s+/gu, ' ')
     .trim()
     .replace(PARTY_PREFIX, '')
@@ -237,6 +241,7 @@ function cleanHeading(raw: string): string {
     .replace(TERM_TAIL, '')
     .replace(PARTY_TAIL, '')
     .replace(/\s+(?:-|\u2013|\u2014)\s+/gu, ' ')
+    .replace(/\s+/gu, ' ')
     .trim();
 }
 

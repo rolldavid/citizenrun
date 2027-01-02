@@ -29,7 +29,7 @@ describe('results route reconciliation and robots-only audit', () => {
     }
 
     // Territories registered outside the 51-code matrix are reported separately.
-    expect(audit.territoryRegistrations.map((t) => t.code)).toEqual(['AS', 'GU']);
+    expect(audit.territoryRegistrations.map((t) => t.code)).toEqual(['AS', 'GU', 'MP', 'PR']);
     for (const territory of audit.territoryRegistrations) {
       expect(territory.endToEndVerified).toBe(false);
     }

@@ -181,7 +181,15 @@ describe('Colorado courts part', () => {
     expect(track?.petitionDue).toBeNull();
     // Art. VI, sec. 25 states no hour.
     expect(track?.closesTime).toBeNull();
-    expect(rules.certificationDate({ office: county, contest: RETENTION_2026 })).toBeNull();
+    expect(rules.certificationDate({ office: county, contest: RETENTION_2026 })?.value).toBe(
+      '2026-11-27',
+    );
+    expect(
+      rules.certificationDate({
+        office: county,
+        contest: { date: '2028-11-07', kind: 'retention', party: null },
+      }),
+    ).toBeNull();
   });
 
   it('the first day is moved off its Sunday, the last day stays on its Monday', () => {

@@ -1,5 +1,5 @@
-# The records runs on the daily clock (D-945): Congress every two hours, the state legislatures
-# and the local bodies once a day. This workflow shares the concurrency group of
+# The records runs on the daily clock (D-945): Congress four times a day (every six hours), the
+# state legislatures and the local bodies once a day. This workflow shares the concurrency group of
 # pipeline-records.yml, so one records publisher runs at a time, and its name is that group's,
 # as the workflow rules require of every scheduled workflow. Both queue the runs that wait
 # (queue: max), so a newer run never replaces a waiting one.
@@ -9,7 +9,7 @@ name: pipeline-records
 on:
   schedule:
     - cron: '23 1 * * *' # first Congress run of the UTC day, including own words
-    - cron: '23 3-23/2 * * *' # remaining two-hour Congress slots
+    - cron: '23 7,13,19 * * *' # remaining six-hour Congress slots (4 slots/day total)
     - cron: '41 11 * * *' # daily, after the daily crawl: the states, then the local bodies
   workflow_dispatch:
     inputs:
@@ -44,11 +44,11 @@ env:
 
 jobs:
   congress:
-    if: ${{ vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '23 1 * * *' || inputs.catch_up == '23 1 * * *') || (github.event.schedule == '23 3-23/2 * * *' || inputs.catch_up == '23 3-23/2 * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'congress')) }}
+    if: ${{ vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '23 1 * * *' || inputs.catch_up == '23 1 * * *') || (github.event.schedule == '23 7,13,19 * * *' || inputs.catch_up == '23 7,13,19 * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'congress')) }}
     runs-on: ubuntu-24.04
     environment: staging
-    # Leave room for own words after publication within the two-hour slot.
-    timeout-minutes: 115
+    # Leave headroom for busy-day records-bundle reads plus own words after publication.
+    timeout-minutes: 240
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
@@ -184,7 +184,7 @@ jobs:
     if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && needs.states-plan.result == 'success' && needs.states-plan.outputs.build != '[]' && needs.states-plan.outputs.build != '' }}
     runs-on: ubuntu-24.04
     environment: staging
-    timeout-minutes: 180
+    timeout-minutes: 300
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}

@@ -38,6 +38,20 @@ import {
 } from './types.ts';
 import type { DirectoryRead, DirectoryRow, DirectorySource, HolderName } from './types.ts';
 import { containsPii, scrubPiiText } from './unopposed-winners.ts';
+export {
+  NJ_FIRE_CHRON_2027_URL,
+  NJ_FIRE_UNVERIFIED_GUIDANCE_PREFIX,
+  NJ_PROVEN_FEBRUARY_FIRE_DISTRICTS,
+  NJ_PROVEN_NOVEMBER_FIRE_DISTRICTS,
+  extractNjNovemberFireDistrictsFromResults,
+  resolveAllNjFireDistrictSchedules,
+  resolveNjFireDistrictSchedule,
+} from './nj-fire-schedules.ts';
+export type {
+  NjFireScheduleProof,
+  NjFireScheduleResolution,
+  NjFireScheduleStatus,
+} from './nj-fire-schedules.ts';
 
 export const SOURCE_IDS = ['nj-fire-district-sites'] as const;
 

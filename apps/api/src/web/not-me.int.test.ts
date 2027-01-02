@@ -38,6 +38,7 @@ const MINUTE_MS = 60 * 1000;
 const HOUR_MS = 60 * MINUTE_MS;
 const DAY_MS = 24 * HOUR_MS;
 const CODES_PER_HOUR = 3;
+const EMAIL: unknown = expect.stringMatching(/^Email, added [A-Z][a-z]+ \d{1,2}, \d{4}$/);
 const THIEF_IP = '203.0.113.9';
 
 let testApp: TestApp;
@@ -54,7 +55,7 @@ async function signedInWith(key: FakePasskey): Promise<TestAuth> {
   return { kind: 'bearer', token: token ?? '' };
 }
 
-type Said = { state: string; ways?: string[] };
+type Said = { state: string; ways?: string[]; stays?: string[] };
 type Sent = { said: Said; cookie: string | null; response: Response };
 
 /** What the page's script posts. */
@@ -144,7 +145,11 @@ describe('the page of the link', () => {
     const thief = await signedInWith(added);
     for (let opened = 0; opened < 3; opened += 1) {
       const { said, cookie } = await view(link);
-      expect(said).toEqual({ state: 'ask', ways: [expect.stringMatching(/^Passkey, added /)] });
+      expect(said).toEqual({
+        state: 'ask',
+        ways: [expect.stringMatching(/^Passkey, added /)],
+        stays: [EMAIL],
+      });
       expect(cookie).toBeNull();
     }
     expect(await keysOf(userId)).toEqual([added.id]);
@@ -162,7 +167,7 @@ describe('the button of the page', () => {
     }
     await expectError(await askForCode(email), 'rate_limited');
     const { said, cookie, response } = await press(link, { ip: THIEF_IP });
-    expect(said).toEqual({ state: 'done' });
+    expect(said).toEqual({ state: 'done', stays: [EMAIL] });
     expect(response.headers.get('set-cookie')).toMatch(/HttpOnly/i);
     expect(response.headers.get('set-cookie')).toMatch(/SameSite=Strict/i);
     expect(await keysOf(userId)).toEqual([]);
@@ -171,7 +176,7 @@ describe('the button of the page', () => {
     // The owner asks apart from the strangers, also after the page is loaded again.
     await expectStatus(await askForCode(email, { cookie }), 200);
     const again = await view('', { cookie });
-    expect(again.said).toEqual({ state: 'done' });
+    expect(again.said).toEqual({ state: 'done', stays: [EMAIL] });
     await expectStatus(await askForCode(email, { cookie: again.cookie }), 200);
     await expectStatus(await askForCode(email, { cookie }), 200);
     await expectError(await askForCode(email, { cookie }), 'rate_limited');
@@ -184,15 +189,15 @@ describe('the button of the page', () => {
   it('is good once: pressed again it does nothing, and says so after the hour', async () => {
     const account = await robbed();
     const { link, userId } = account;
-    expect((await press(link)).said).toEqual({ state: 'done' });
+    expect((await press(link)).said).toEqual({ state: 'done', stays: [EMAIL] });
     const { db, clock } = testApp.deps;
     await db.update(users).set({ emailStatus: 'bounced' }).where(eq(users.id, userId));
-    expect((await press(link)).said).toEqual({ state: 'done' });
+    expect((await press(link)).said).toEqual({ state: 'done', stays: [EMAIL] });
     // The same way told of in a second email is the same link, whose secret is another text.
     clock.advance(MINUTE_MS);
     const second = await linkFor(account, account.added.id);
     expect(second).not.toBe(link);
-    expect((await press(second)).said).toEqual({ state: 'done' });
+    expect((await press(second)).said).toEqual({ state: 'done', stays: [EMAIL] });
     clock.advance(HOUR_MS);
     expect((await press(link)).said).toEqual({ state: 'gone' });
     expect((await view(link)).said).toEqual({ state: 'gone' });
@@ -204,7 +209,10 @@ describe('the button of the page', () => {
     const { link, userId, added } = await robbed();
     removed.mockClear();
     const both = await withWritesHeld('auth_challenges', 2, () => [press(link), press(link)]);
-    expect(both.map(({ said }) => said)).toEqual([{ state: 'done' }, { state: 'done' }]);
+    expect(both.map(({ said }) => said)).toEqual([
+      { state: 'done', stays: [EMAIL] },
+      { state: 'done', stays: [EMAIL] },
+    ]);
     expect(await keysOf(userId)).toEqual([]);
     // What is sealed to the passkey ends with it, as where the owner takes it off by hand.
     expect(removed.mock.calls.map(([, input]) => input)).toEqual([
@@ -228,7 +236,7 @@ describe('the button of the page', () => {
     for (const part of [link, ...link.split('.')]) {
       expect(captureLogs().lines.some((line) => line.raw.includes(part))).toBe(false);
     }
-    expect((await press(link)).said).toEqual({ state: 'done' });
+    expect((await press(link)).said).toEqual({ state: 'done', stays: [EMAIL] });
     expect(await keysOf(userId)).toEqual([]);
     await expectError(await me(thief), 'session_closed_way_removed');
   });
@@ -251,7 +259,7 @@ describe('the button of the page', () => {
     }
     await expectError(await askForCode(email), 'rate_limited');
     const { said, cookie } = await press(link);
-    expect(said).toEqual({ state: 'done' });
+    expect(said).toEqual({ state: 'done', stays: [EMAIL] });
     expect(await keysOf(userId)).toEqual([]);
     await expectStatus(await askForCode(email, { cookie }), 200);
   });
@@ -282,7 +290,10 @@ describe('the button of the page', () => {
       .where(eq(authIdentities.provider, 'google'));
     const link = await linkFor(account, added[0]?.id ?? '');
     expect((await view(link)).said.ways).toHaveLength(4);
-    expect((await press(link)).said).toEqual({ state: 'done' });
+    expect((await press(link)).said).toEqual({
+      state: 'done',
+      stays: [EMAIL, expect.stringMatching(/^Passkey, added /)],
+    });
     expect(await keysOf(account.userId)).toEqual([old.id]);
     const left = await db
       .select()
@@ -306,18 +317,44 @@ describe('the button of the page', () => {
     });
     await expectStatus(off, 204);
     await expectStatus(await me(thief), 200);
-    expect((await view(link)).said).toEqual({ state: 'ask', ways: [] });
-    expect((await press(link)).said).toEqual({ state: 'done' });
+    expect((await view(link)).said).toEqual({ state: 'ask', ways: [], stays: [EMAIL] });
+    expect((await press(link)).said).toEqual({ state: 'done', stays: [EMAIL] });
     expect(await testApp.deps.db.$count(sessions, eq(sessions.userId, userId))).toBe(0);
   });
 
   it('lets email reach the address again', async () => {
     const { userId, email, link } = await robbed();
     const { db } = testApp.deps;
-    await db.update(users).set({ emailStatus: 'complained' }).where(eq(users.id, userId));
+    await db.update(users).set({ emailStatus: 'bounced' }).where(eq(users.id, userId));
     await expectError(await askForCode(email), 'email_undeliverable');
     const { cookie } = await press(link);
     await expectStatus(await askForCode(email, { cookie }), 200);
+  });
+
+  it('names every way that still signs in, with its day, before the press and after it', async () => {
+    const { db, clock } = testApp.deps;
+    const account = await addressAccount(testApp);
+    const { userId } = account;
+    const first = newKey();
+    clock.advance(MINUTE_MS);
+    await expectStatus(await touchToAdd(testApp, account.auth, first), 204);
+    await emailsTaken();
+    clock.advance(8 * DAY_MS);
+    await insertIdentity(db, { userId, provider: 'google', subject: `google-${userId}` });
+    await db
+      .update(authIdentities)
+      .set({ createdAt: clock.now(), agesFrom: null })
+      .where(eq(authIdentities.provider, 'google'));
+    const link = await linkFor(account, 'google');
+    const stays = [EMAIL, expect.stringMatching(/^Passkey, added /)];
+    expect((await view(link)).said).toEqual({
+      state: 'ask',
+      ways: [expect.stringMatching(/^Google, added /)],
+      stays,
+    });
+    const { said, cookie } = await press(link);
+    expect(said).toEqual({ state: 'done', stays });
+    expect((await view('', { cookie })).said).toEqual({ state: 'done', stays });
   });
 
   it('never takes off a way that is older than the address', async () => {
@@ -336,7 +373,10 @@ describe('the button of the page', () => {
     clock.advance(HOUR_MS);
     const later = newKey();
     await expectStatus(await touchToAdd(testApp, await signedInWith(first), later), 204);
-    expect((await press(await linkFor(account, first.id))).said).toEqual({ state: 'done' });
+    expect((await press(await linkFor(account, first.id))).said).toEqual({
+      state: 'done',
+      stays: [expect.stringMatching(/^Passkey, added /), EMAIL],
+    });
     expect(await keysOf(account.userId)).toEqual([first.id]);
   });
 
@@ -371,7 +411,7 @@ describe('how long the link works', () => {
     clock.advance(NOT_ME_TTL_SECONDS * 1000 - MINUTE_MS);
     const { cookie } = await press(link);
     clock.advance(30 * MINUTE_MS);
-    expect((await view('', { cookie })).said).toEqual({ state: 'done' });
+    expect((await view('', { cookie })).said).toEqual({ state: 'done', stays: [EMAIL] });
     await expectStatus(await askForCode(email, { cookie }), 200);
   });
 });
@@ -385,7 +425,7 @@ describe('what stands before the button', () => {
     }
     expect([...statuses]).toEqual([200, 429]);
     expect((await view(link, { ip: THIEF_IP })).said.state).toBe('ask');
-    expect((await press(link, { ip: THIEF_IP })).said).toEqual({ state: 'done' });
+    expect((await press(link, { ip: THIEF_IP })).said).toEqual({ state: 'done', stays: [EMAIL] });
   });
 
   it('refuses what is no link of ours', async () => {
@@ -468,12 +508,19 @@ describe('the script of the page', () => {
   };
   const element = (id: string): Element => {
     let run = (): void => undefined;
+    let text = '';
     const children: Element[] = [];
     return {
       id,
       hidden: false,
       disabled: false,
-      textContent: '',
+      get textContent() {
+        return text;
+      },
+      set textContent(next) {
+        text = next;
+        children.length = 0;
+      },
       children,
       get firstChild() {
         return children[0];
@@ -519,10 +566,12 @@ describe('the script of the page', () => {
 
   it('shows what goes, posts the press once, and takes the secret out of the address', async () => {
     const page = await open('#the-secret', [
-      { state: 'ask', ways: ['Passkey', 'Google'] },
+      { state: 'ask', ways: ['Passkey', 'Google'], stays: ['Email', 'Apple'] },
       500,
-      { state: 'done' },
+      { state: 'done', stays: ['Email'] },
     ]);
+    const staying = () => page.part('staying').children.map((item) => item.textContent);
+    expect([page.part('stays').hidden, staying()]).toEqual([false, ['Email', 'Apple']]);
     expect(page.part('ask').hidden).toBe(false);
     expect(page.part('ways').children.map((item) => item.textContent)).toEqual([
       'Passkey',
@@ -539,6 +588,7 @@ describe('the script of the page', () => {
     await page.settle();
     expect([page.part('ask').hidden, page.part('done').hidden]).toEqual([true, false]);
     expect(page.addresses).toEqual(['/not-me']);
+    expect(staying()).toEqual(['Email']);
     expect(page.asked).toEqual([
       { path: '/not-me/view', body: { token: 'the-secret' } },
       { path: '/not-me', body: { token: 'the-secret' } },
@@ -547,7 +597,8 @@ describe('the script of the page', () => {
   });
 
   it('says that everybody is signed out where no new way is left', async () => {
-    const page = await open('#the-secret', [{ state: 'ask', ways: [] }]);
+    const page = await open('#the-secret', [{ state: 'ask', ways: [], stays: [] }]);
+    expect(page.part('stays').hidden).toBe(true);
     expect([page.part('some').hidden, page.part('none').hidden]).toEqual([true, false]);
     expect(page.part('ways').hidden).toBe(true);
   });

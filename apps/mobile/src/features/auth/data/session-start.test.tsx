@@ -6,7 +6,6 @@ import { waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { adoptMe, readMeFromCache } from '@/features/system';
-import { isMadeHere } from '@/lib/made-here';
 import { getSessionPresence, resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { fixtureMe, fixtureSessionInfo } from '@/lib/view-models/__fixtures__/common';
 import { ChatsSecret } from '@/platform/passkey/chats-secret';
@@ -41,14 +40,6 @@ afterEach(() => {
 });
 
 describe('startSession', () => {
-  it('takes an account for new only where this page has just asked for it', async () => {
-    const info = fixtureSessionInfo({ created: true });
-    await startSession(info, queryClient.get());
-    expect(isMadeHere(info.me.id)).toBe(false);
-    await startSession(info, queryClient.get(), null, true);
-    expect(isMadeHere(info.me.id)).toBe(true);
-  });
-
   it('adopts the token, caches Me and marks the session present', async () => {
     const client = queryClient.get();
     const info = fixtureSessionInfo({ me: fixtureMe({ handle: 'fresh_fixture' }) });

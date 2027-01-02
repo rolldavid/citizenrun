@@ -265,6 +265,43 @@ describe('keeping the chats with one', () => {
   });
 });
 
+describe('a passkey that was just added to sign in with', () => {
+  it('keeps the chats with what it gave as it was made, and no second touch', async () => {
+    const { way, window, given: seen, secrets } = await passkeyOf();
+    await expect(way.keepNew(secretOf())).resolves.toBe('made');
+    expect(window.keep).not.toHaveBeenCalled();
+    expect(way.now().hasPasskey).toBe(true);
+    expect(seen).toEqual([BYTES]);
+    expectWiped(secrets);
+  });
+
+  it('is touched once more where it gave nothing as it was made', async () => {
+    const { way, window } = await passkeyOf();
+    await expect(way.keepNew(null)).resolves.toBe('made');
+    expect(window.keep).toHaveBeenCalledTimes(1);
+  });
+
+  it('goes on the list after a touch of the one before it, and not without', async () => {
+    const { way, now, window, chats } = await passkeyOf({ passkeys: [copyPasskey('pass')] });
+    now.copy = { ...now.copy, needsTouch: true };
+    await way.read();
+    const unused = [secretOf(), secretOf()] as const;
+    window.open.mockResolvedValueOnce({ kind: 'closed' });
+    await expect(way.keepNew(unused[0])).resolves.toBe('closed');
+    window.open.mockRejectedValueOnce(new Error('offline'));
+    await expect(way.keepNew(unused[1])).rejects.toThrow('offline');
+    for (const secret of unused) expect(secret.leftMs).toBe(0);
+    expect(chats.addPasskey).not.toHaveBeenCalled();
+    await expect(way.keepNew(secretOf())).resolves.toBe('made');
+  });
+
+  it('counts for nothing where it was not seen to open the copy', async () => {
+    const { way, chats } = await passkeyOf();
+    chats.addPasskey.mockResolvedValueOnce({ passkey: 'pass', opens: false });
+    await expect(way.keepNew(secretOf())).rejects.toThrow();
+  });
+});
+
 describe('taking something off the list', () => {
   const two = {
     devices: [ownDevice('here', { isThis: true }), ownDevice('other')],

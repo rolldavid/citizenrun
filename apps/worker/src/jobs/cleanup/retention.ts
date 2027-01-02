@@ -215,6 +215,7 @@ export type RetentionRuleId =
   | 'H14'
   | 'H15'
   | 'H16'
+  | 'H17'
   | 'N1'
   | 'N2'
   | 'N3'
@@ -645,7 +646,7 @@ const H16: RetentionRule = {
   run: async (ctx, now) => {
     const cutoff = before(now, HOUR_MS);
     const unreachable = sql`select 1 from users u where u.id = user_id
-                              and (u.email is null or u.email_status <> 'ok')`;
+                              and (u.email is null or u.email_status in ('bounced', 'disabled'))`;
     // index: passkeys_untold
     const keys = await changed(
       ctx,
@@ -685,6 +686,30 @@ const H16: RetentionRule = {
       });
     }
     return keys + providers + untold.length;
+  },
+};
+
+// T-closed_sessions: a device that was logged out and has not been told by push yet (D-1257).
+const H17: RetentionRule = {
+  id: 'H17',
+  scope: 'hourly',
+  tables: ['closed_sessions'],
+  run: async (ctx, now) => {
+    // index: closed_sessions_expires
+    const forgotten = await changed(
+      ctx,
+      sql`update closed_sessions set push_tokens = null
+          where push_tokens is not null and expires_at < ${instant(now)}`,
+    );
+    // index: closed_sessions_untold
+    const untold = await ctx.db.execute<{ one: number }>(
+      sql`select 1 as one from closed_sessions where push_tokens is not null limit 1`,
+      'objects',
+    );
+    if (untold.length > 0) {
+      await ctx.enqueue('notify.push', { kind: 'signed_out' });
+    }
+    return forgotten;
   },
 };
 
@@ -2624,6 +2649,7 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
   H14,
   H15,
   H16,
+  H17,
   // Last of the hour: it throws when the store refused a file, and holds up no other rule.
   H11,
   N1,

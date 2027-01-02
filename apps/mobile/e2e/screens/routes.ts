@@ -3030,6 +3030,18 @@ export const SCREENS: ScreenEntry[] = [
     prepare: reauthSheetAtRest,
   },
   {
+    id: 'sign-in-reauth-reauth-remove-passkey',
+    path: '/dev/screens/sign-in-reauth/reauthRemovePasskey',
+    auth: 'none',
+    prepare: reauthSheetAtRest,
+  },
+  {
+    id: 'sign-in-reauth-reauth-remove-passkey-chats',
+    path: '/dev/screens/sign-in-reauth/reauthRemovePasskeyChats',
+    auth: 'none',
+    prepare: reauthSheetAtRest,
+  },
+  {
     id: 'sign-in-reauth-reauth-older-way',
     path: '/dev/screens/sign-in-reauth/reauthOlderWay',
     auth: 'none',
@@ -4216,6 +4228,16 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'settings-account-account-passkey-only',
     path: '/dev/screens/settings-account/accountPasskeyOnly',
+    auth: 'none',
+  },
+  {
+    id: 'settings-account-account-passkey-not-kept',
+    path: '/dev/screens/settings-account/accountPasskeyNotKept',
+    auth: 'none',
+  },
+  {
+    id: 'settings-account-account-passkey-no-chats',
+    path: '/dev/screens/settings-account/accountPasskeyNoChats',
     auth: 'none',
   },
   {
@@ -7881,6 +7903,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'messages-inbox-seal-two-lists',
     path: '/dev/screens/messages/inboxSealTwoLists',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-seal-was-replaced',
+    path: '/dev/screens/messages/inboxSealWasReplaced',
     auth: 'none',
   },
   {

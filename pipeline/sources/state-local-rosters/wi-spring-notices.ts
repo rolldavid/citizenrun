@@ -49,6 +49,17 @@ const WiSpringNoticeSiteSchema = z.strictObject({
   format: z.enum(['html', 'pdf']),
   noticeUrl: z.url().startsWith('https://'),
   mentionsNoncandidacy: z.boolean(),
+  nominationRoute: z.enum(['caucus', 'nomination_papers', 'unknown']).optional(),
+  caucusDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/u)
+    .nullable()
+    .optional(),
+  caucusTime: z
+    .string()
+    .regex(/^\d{2}:\d{2}$/u)
+    .nullable()
+    .optional(),
 });
 
 export const WiSpringNoticesRegistrySchema = z.array(WiSpringNoticeSiteSchema).min(1);

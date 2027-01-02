@@ -26,9 +26,9 @@ openstates:
       start: 2027-01-06
       end: 2027-05-14
 own_source:
-  host: www.senate.mo.gov
-  listing_url: 'https://www.senate.mo.gov/journallist/'
+  host: documents.house.mo.gov
+  listing_url: 'https://documents.house.mo.gov/billtracking/bills271/jrnpdf/'
   format: pdf
-  parser: null
-  reason: "pdf journals: the Senate's journal list links each day's journal, which carries its roll calls, as one PDF; the House's journals are PDF files on documents.house.mo.gov"
+  parser: mo-journal
+  reason: null
 chambers: [mo-house, mo-senate]

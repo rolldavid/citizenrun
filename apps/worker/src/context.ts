@@ -1,12 +1,13 @@
 import type { ScreeningClient } from '@citizenrun/ai';
 import { createFlagReader } from '@citizenrun/db';
 import type { Db, Enqueue, FlagReader } from '@citizenrun/db';
-import type { CHATS_CLIENT_MIN, JobName, Logger, Mailer } from '@citizenrun/shared';
+import type { CHATS_CLIENT_MIN, JobName, Logger } from '@citizenrun/shared';
 import { loadKeyRing } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
 import type { DeadLetterSource } from './boss.ts';
 import type { WorkerEnv } from './env.ts';
 import { createWorkerAi } from './lib/ai.ts';
+import type { WorkerMailer } from './lib/mailer.ts';
 import { dbForJob } from './lib/db.ts';
 import { ClassifierError } from './lib/media/classifier.ts';
 import type { ImageClassifier } from './lib/media/classifier.ts';
@@ -47,7 +48,7 @@ export type JobContext = {
    * seen through guardDataBucket for the job's name; `legal` the legal bucket of preserved material, null where the worker holds no keys for it.
    */
   storage: { backups: Bucket; media: Bucket; data: Bucket; legal: Bucket | null };
-  mailer: Mailer;
+  mailer: WorkerMailer;
   /** The push client: the push service, or the capture client in local and ci (D-557). */
   push: PushClient;
   /** The screening client; null while ANTHROPIC_API_KEY is unset, which only local and ci allow (D-557). */
@@ -83,7 +84,7 @@ export type WorkerRuntime = {
   db: Db;
   enqueue: Enqueue;
   storage: { backups: Bucket; media?: Bucket; data?: Bucket; legal?: Bucket | null };
-  mailer: Mailer;
+  mailer: WorkerMailer;
   push?: PushClient;
   keys?: KeyRing;
   outbound?: OutboundFetch;

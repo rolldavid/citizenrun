@@ -77,7 +77,11 @@ import { readMoLocalDirectory } from './mo-local-directories.ts';
 import { readOhCountyDirectory } from './oh-county-directories.ts';
 import { readPaCountyDirectory } from './pa-county-directories.ts';
 import { readPlainsCountyDirectory } from './plains-county-directories.ts';
-import { WI_COUNTY_BOARD_IDS } from './wi-county-boards.ts';
+import {
+  WI_COUNTY_BOARD_IDS,
+  isWiCountyBoardDirectory,
+  readWiCountyBoard,
+} from './wi-county-boards.ts';
 import {
   hasCustomPaNjCountyParser,
   readCustomPaNjCountyDirectory,
@@ -141,6 +145,7 @@ export const SOURCE_IDS = [
   'wi-jefferson-local-directory',
   'wi-juneau-local-directory',
   'wi-kewaunee-local-directory',
+  'wi-manitowoc-treasurers',
   'wi-marinette-local-directory',
   'wi-oneida-local-directory',
   'wi-ozaukee-local-directory',
@@ -1527,7 +1532,7 @@ export function classifyUnitHeading(
   }
 
   const NON_PLACE_UNIT_NAME_RE =
-    /^(?:general\s+law|home\s+rule|charter|fourth\s+class|fifth\s+class|incorporated|unincorporated|local|municipal)$/iu;
+    /^(?:general\s+law|home\s+rule|charter|fourth\s+class|fifth\s+class|incorporated|unincorporated|local|municipal|regular|special|annual|monthly)$/iu;
 
   // 2. Explicit municipal prefixes (`City of Waterford`, `Charter Township of Bloomfield`, `Town of Paradise`, `Borough of Ohioville`).
   const prefixText = text
@@ -8498,6 +8503,166 @@ export function diagnoseCountyDirectoryLines(
   };
 }
 
+const MANITOWOC_TREASURER_HEADING_RE =
+  /^(Town|Village|City)\s+of\s+([A-Za-z][A-Za-z .'-]{1,60})$/iu;
+
+export type WiManitowocTreasurersParseResult = {
+  readonly rows: readonly DirectoryRow[];
+  readonly heldByTurnover: boolean;
+  readonly unreadLines: readonly string[];
+};
+
+/**
+ * Pure column-based parser for the Manitowoc County, Wisconsin Municipal Treasurers PDF
+ * (`Listing-of-Treasurers-10-25.pdf`), where municipalities stand in multi-column blocks with
+ * the treasurer's name directly on the next line followed by address, phone, and email.
+ *
+ * Strips quoted nicknames, drops all contact details, and enforces the April 20, 2027 Wisconsin
+ * spring election turnover hold when the edition predates the hold date.
+ */
+export function parseWiManitowocTreasurersPages(
+  pages: readonly (readonly PdfLine[])[],
+  entry: Pick<
+    CountyLocalDirectoryEntry,
+    'directory' | 'county' | 'edition_date' | 'turnover_hold_on'
+  >,
+  sourceUrl: string,
+  readOn: string,
+): WiManitowocTreasurersParseResult {
+  const holdOn = entry.turnover_hold_on ?? null;
+  const editionDate = entry.edition_date ?? null;
+  if (holdOn !== null && readOn >= holdOn && (editionDate === null || editionDate < holdOn)) {
+    return { rows: [], heldByTurnover: true, unreadLines: [] };
+  }
+
+  const rows: DirectoryRow[] = [];
+  const unread: string[] = [];
+  const seen = new Set<string>();
+
+  for (const page of pages) {
+    // Discover column x-anchors from municipal heading items on this page.
+    const rawAnchors: number[] = [];
+    for (const line of page) {
+      for (const item of line) {
+        if (MANITOWOC_TREASURER_HEADING_RE.test(words(item.str))) {
+          rawAnchors.push(item.x);
+        }
+      }
+    }
+    rawAnchors.sort((a, b) => a - b);
+    const anchors: number[] = [];
+    for (const x of rawAnchors) {
+      const prev = anchors.at(-1);
+      if (prev === undefined || x - prev > 35) {
+        anchors.push(x);
+      }
+    }
+    if (anchors.length === 0) continue;
+
+    // Partition every line's items into column buckets by nearest anchor to the left.
+    const colLines: string[][] = anchors.map(() => []);
+    for (const line of page) {
+      const bucketItems: PdfLine[number][][] = anchors.map(() => []);
+      for (const item of line) {
+        let colIdx = 0;
+        for (let c = 0; c < anchors.length; c += 1) {
+          if (item.x + 15 >= (anchors[c] ?? 0)) {
+            colIdx = c;
+          }
+        }
+        bucketItems[colIdx]?.push(item);
+      }
+      for (let c = 0; c < anchors.length; c += 1) {
+        const items = bucketItems[c];
+        if (items === undefined || items.length === 0) continue;
+        const text = words(
+          [...items]
+            .sort((a, b) => a.x - b.x)
+            .map((it) => it.str)
+            .join(' '),
+        );
+        if (text !== '') colLines[c]?.push(text);
+      }
+    }
+
+    // Walk each column top-to-bottom: municipal heading -> treasurer name on the very next line.
+    for (const lines of colLines) {
+      let pending: {
+        readonly unitLabel: string;
+        readonly unitName: string;
+        readonly unitKind: DirectoryUnitKind;
+        readonly officeTitle: string;
+      } | null = null;
+
+      for (const line of lines) {
+        const heading = MANITOWOC_TREASURER_HEADING_RE.exec(line);
+        if (heading?.[1] !== undefined && heading[2] !== undefined) {
+          const rawKind = heading[1].toLowerCase();
+          const unitKind: DirectoryUnitKind =
+            rawKind === 'city' ? 'city' : rawKind === 'village' ? 'village' : 'town';
+          const prefix = rawKind === 'city' ? 'City' : rawKind === 'village' ? 'Village' : 'Town';
+          pending = {
+            unitLabel: line,
+            unitName: normalizeCase(heading[2]),
+            unitKind,
+            officeTitle: `${prefix} Treasurer`,
+          };
+          continue;
+        }
+
+        if (pending === null) continue;
+        const current = pending;
+        pending = null;
+
+        // Strip quoted nicknames (e.g. `Avery “Ace” Alder` -> `Avery Alder`) and any trailing contact tokens.
+        const cleanedName = words(
+          line
+            .replace(/[“"'][^“”"']{1,24}[”"']/gu, ' ')
+            .replace(/\s*\([^)]*\)\s*/gu, ' ')
+            .replace(/\S+@\S+/gu, ' ')
+            .replace(/\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}.*$/u, ''),
+        );
+        const holder = holderName(cleanedName);
+        if (holder === null) {
+          unread.push(`manitowoc_unparsed_name | ${current.unitLabel}`);
+          continue;
+        }
+
+        const dedupKey = `${current.unitKind}|${current.unitName.toLowerCase()}|${holder.full.toLowerCase()}`;
+        if (seen.has(dedupKey)) continue;
+        seen.add(dedupKey);
+
+        const row = directoryRow({
+          directory: entry.directory,
+          unit: {
+            state: 'WI',
+            name: current.unitName,
+            kind: current.unitKind,
+            county: entry.county,
+          },
+          officeTitle: current.officeTitle,
+          bodyName: current.officeTitle,
+          holder,
+          selection: 'elected',
+          sourceUrl,
+          quote: words(`${current.unitLabel} | ${current.officeTitle} | ${holder.full}`),
+          readOn,
+          asOf: editionDate,
+        });
+        if (!rowCarriesContact(row)) {
+          rows.push(row);
+        }
+      }
+    }
+  }
+
+  return {
+    rows: cleanRows(rows).rows,
+    heldByTurnover: false,
+    unreadLines: withoutContact(unread),
+  };
+}
+
 export async function readCountyLocalDirectory(
   ctx: RunContext,
   entry: CountyLocalDirectoryEntry,
@@ -8530,6 +8695,10 @@ export async function readCountyLocalDirectory(
 
   if (entry.shape === 'il_county_book') {
     return readIlCountyBook(ctx, entry);
+  }
+
+  if (isWiCountyBoardDirectory(entry.directory)) {
+    return readWiCountyBoard(ctx, entry);
   }
 
   if (entry.shape === 'mi_wi_county_book') {
@@ -8675,6 +8844,32 @@ export async function readCountyLocalDirectory(
   );
   if (fetched.kind !== 'ok') return readFailure(entry.directory, fetched);
   documents += 1;
+
+  if (entry.directory === 'wi-manitowoc-treasurers') {
+    if (!isPdfBytes(fetched.bytes)) {
+      return { kind: 'format', directory: entry.directory, url: fetched.finalUrl };
+    }
+    const pages = await pdfPageLines(fetched.bytes);
+    const parsedTreasurers = parseWiManitowocTreasurersPages(
+      pages,
+      entry,
+      fetched.finalUrl,
+      readOn,
+    );
+    if (parsedTreasurers.heldByTurnover && parsedTreasurers.rows.length === 0) {
+      return { kind: 'deferred', directory: entry.directory };
+    }
+    if (parsedTreasurers.rows.length === 0) {
+      return { kind: 'format', directory: entry.directory, url: fetched.finalUrl };
+    }
+    return finalizeDirectoryRead(
+      entry.directory,
+      fetched.finalUrl,
+      parsedTreasurers.rows,
+      documents,
+      parsedTreasurers.unreadLines,
+    );
+  }
 
   if (entry.directory === 'ca-yolo-special-districts') {
     const parsedYolo = parseYoloSpecialDistrictsHtml(fetched.bytes.toString('utf8'), entry, {

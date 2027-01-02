@@ -173,7 +173,8 @@ export function closePrivateChats(): void {
 }
 onSessionEnd(closePrivateChats);
 
-function subscribe(listener: () => void): () => void {
+/** Hears of every change of `privateChatsNow`, until the answer is called. */
+export function onPrivateChats(listener: () => void): () => void {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
@@ -183,5 +184,5 @@ export const privateChatsNow = (): PrivateChats => held.chats;
 const onServer = (): PrivateChats => CLOSED;
 
 export function usePrivateChats(): PrivateChats {
-  return useSyncExternalStore(subscribe, privateChatsNow, onServer);
+  return useSyncExternalStore(onPrivateChats, privateChatsNow, onServer);
 }

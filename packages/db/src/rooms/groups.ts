@@ -168,7 +168,7 @@ export async function endMembership(
         from ended where s.room_id = ended.room_id`,
   );
   await endInvitationsBy(tx, { roomId: input.roomId, inviterId: input.userId, now: input.now });
-  await noteRoomMoved(tx, input.roomId);
+  await noteRoomMoved(tx, input.roomId, [input.userId]);
   await emitEvent(tx, { u: input.userId, t: 'room_out', r: input.roomId });
 }
 
@@ -281,7 +281,7 @@ export async function setGroupRole(
         where ref = ${ref}::uuid and role <> ${role}`,
   );
   if (changed.rowCount === 1) {
-    await noteRoomMoved(tx, roomId);
+    await noteRoomMoved(tx, roomId, [target.userId]);
   }
   if (role === 'member') {
     await endInvitationsBy(tx, { roomId, inviterId: target.userId, now });
@@ -326,7 +326,7 @@ export async function transferGroup(
     return false;
   }
   await handOver(tx, { roomId, fromId: actorId, toId: target.userId, now });
-  await noteRoomMoved(tx, roomId);
+  await noteRoomMoved(tx, roomId, [actorId, target.userId]);
   return true;
 }
 
@@ -750,7 +750,7 @@ export async function acceptInvitation(
   await tx.execute<never>(
     sql`update room_invitations set status = 'accepted', decided_at = ${at(now)} where id = ${id}`,
   );
-  await noteRoomMoved(tx, roomId);
+  await noteRoomMoved(tx, roomId, [userId]);
   await emitEvent(tx, { u: userId, t: 'unread' });
   await settleInvitation(tx, { userId, invitationId });
   return { outcome: 'joined', roomId };

@@ -466,7 +466,7 @@ describe('a new place, on the others', () => {
 
 describe('the small parts', () => {
   const cards = Object.values(fixtures.over).flatMap(({ card }) =>
-    card === null || ['added', 'replaced', 'twoLists'].includes(card.kind) ? [] : [card],
+    card !== null && (card.kind === 'sync' || card.kind === 'chats') ? [card] : [],
   );
 
   it.each(cards)('the line $kind leads on and goes', async (card) => {
@@ -482,6 +482,7 @@ describe('the small parts', () => {
   it.each([
     ['replaced', "Your chats can't be updated right now.", 'Try again'],
     ['twoLists', 'Some people may not be able to write to you.', 'Open Account'],
+    ['wasReplaced', 'Your private chats were started fresh.', 'Check'],
   ] as const)(
     'has what may help first for %s, and starting over under it',
     async (kind, line, go) => {
@@ -502,6 +503,12 @@ describe('the small parts', () => {
       expect(card.onClose).toHaveBeenCalledOnce();
     },
   );
+
+  it('has no starting over where that ends nothing', async () => {
+    const card = { isBusy: false, onGo: vi.fn(), onStartOver: null, onClose: vi.fn() };
+    await draw(<ChatsCardRow card={{ kind: 'wasReplaced', ...card }} />);
+    expect(screen.queryByTestId('unlock.start-over')).toBeNull();
+  });
 
   it('gives nothing up while the chats are asked for anew', async () => {
     const onStartOver = vi.fn();

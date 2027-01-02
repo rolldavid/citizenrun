@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { fakeBytes, fetchPresignedGet, getTestDb } from '@citizenrun/db/testing';
+import { noteAccountMoved } from '@citizenrun/messaging/server/protected';
 import {
   ChatsPageSchema,
   GroupMembersPageSchema,
@@ -14,6 +15,8 @@ import {
   CLAIMED_PEOPLE_PER_DAY,
   GROUP_CLAIMS_PER_DAY,
   MOVES_PER_DAY,
+  TEXTS_IN_GROUP_PER_DAY,
+  TEXT_KB_IN_GROUP_PER_DAY,
   countInChat,
 } from '../../services/protected/limits.ts';
 import {
@@ -461,4 +464,151 @@ describe('a report of a private group', () => {
     const row = { target_type: 'room', target_id: room, reason: 'other', note: null };
     expect(rows).toEqual([row, row]);
   });
+});
+
+describe('the texts of one person in a group', () => {
+  it('have a number a day there, which takes nothing from their other chats', async () => {
+    const [ann, ben] = (await phones(2)) as [TestPhone, TestPhone];
+    const first = await group([ann, ben]);
+    const second = await group([ann, ben]);
+    const { db, keyRing, clock } = testApp.deps;
+    const say = async (one: TestPhone, chat: string) => {
+      const lists = (await one.chats()).find((each) => each.chat === chat)?.lists ?? 0;
+      return one.post(`/chat-queues/${chat}/texts`, { ...one.text().body, lists });
+    };
+    expect(TEXTS_IN_GROUP_PER_DAY).toBe(2_000);
+    const of = { chat: first.chat, userId: ann.account, what: 'text' } as const;
+    await db.transaction((tx) => countInChat(tx, keyRing, of, clock.now(), 1_999));
+    await ann.took(await say(ann, first.chat));
+    const answer = await say(ann, first.chat);
+    await refused(answer, 'later');
+    await ben.took(await say(ben, first.chat));
+    await ann.took(await say(ann, second.chat));
+    pass(testApp, 24 * 60 * 60_000);
+    await ann.took(await say(ann, first.chat));
+  }, 60_000);
+
+  it('have a number of bytes a day there', async () => {
+    const [ann, ben] = (await phones(2)) as [TestPhone, TestPhone];
+    const { chat } = await group([ann, ben]);
+    const { db, keyRing, clock } = testApp.deps;
+    expect(TEXT_KB_IN_GROUP_PER_DAY).toBe(200 * 1024);
+    const of = { chat, userId: ann.account, what: 'text_kb' } as const;
+    await db.transaction((tx) => countInChat(tx, keyRing, of, clock.now(), 200 * 1024 - 1));
+    const say = async (bytes: number) =>
+      ann.post(`/chat-queues/${chat}/texts`, {
+        ...ann.text().body,
+        envelope: some(bytes),
+        lists: await listsOf(ann),
+      });
+    await refused(await say(1_025), 'later');
+    await ann.took(await say(1_024));
+  });
+});
+
+describe('a new period that a text came before', () => {
+  it('is refused, and the next one of the same device goes through, for the others wait', async () => {
+    const [ann, ben, cat] = (await phones(3)) as [TestPhone, TestPhone, TestPhone];
+    const { chat } = await group([ann, ben, cat]);
+    const people = membersOf([ann, ben, cat]);
+    const say = async (one: TestPhone, change = {}) =>
+      one.post(`/chat-queues/${chat}/texts`, {
+        ...one.text().body,
+        ...{ lists: await listsOf(one), ...change },
+      });
+    const beginAfter = async (previousPlace: number) => {
+      const start = { ...startOf(ann, [ben, cat], people), period: 2, previousPlace };
+      return ann.post(`/chat-queues/${chat}/periods`, start);
+    };
+    await ben.took(await say(ben));
+    await refused(await beginAfter(1), 'epoch_over');
+    const wait = await say(ben);
+    expect(wait.headers.get('retry-after')).toBe('120');
+    await refused(wait, 'later');
+    await ann.took(await beginAfter(2));
+    await ben.took(await say(ben, { period: 2, sendNumber: 1 }));
+  });
+});
+
+it('a group that the platform has hidden gives no file and no people', async () => {
+  const [ann, ben] = (await phones(2)) as [TestPhone, TestPhone];
+  const { room, chat } = await group([ann, ben]);
+  const file = randomUUID();
+  await getTestDb().execute(
+    sql`insert into chat_sealed_files (id, queue_id, message_id, object_key, sealed_bytes, state)
+        values (${file}::uuid, ${chat}::uuid, ${randomUUID()}::uuid, ${`protected/${file}`}, 20, 'used')`,
+  );
+  const links = async () => {
+    const answer = await ben.post('/chat-files/links', { files: [file] });
+    return (await ben.took<{ links: unknown[] }>(answer)).links.length;
+  };
+  expect(await links()).toBe(1);
+  await getTestDb().execute(sql`update rooms set state = 'hidden' where id = ${room}::uuid`);
+  expect(await links()).toBe(0);
+  expect(await ben.chats()).toEqual([]);
+  expect(await waiting(ben, chat, 0)).toBeNull();
+  await refused(await ben.get(`/chat-queues/${chat}/people`), 'not_found');
+  const again = { package: some() };
+  await refused(await ben.post(`/chat-queues/${chat}/rejoin`, again), 'not_found');
+});
+
+it('the people of a group: on demand only those who moved, and a member hears of no suspension', async () => {
+  const [ann, ben, cat] = (await phones(3)) as [TestPhone, TestPhone, TestPhone];
+  const { chat } = await group([ann, ben, cat]);
+  type People = {
+    lists: number;
+    people: { account: string; isSuspended?: boolean }[];
+    gone?: string[];
+    count?: number;
+  };
+  const ask = async (one: TestPhone, query: string) =>
+    one.took<People | null>(await one.get(`/chat-queues/${chat}/people${query}`));
+  const known = (await ask(ben, ''))?.lists ?? 0;
+  const db = getTestDb();
+  await db.transaction(async (tx) => {
+    await tx.execute(
+      sql`update users set status = 'suspended', suspended_at = now(), suspended_reason = 'other'
+          where id = ${cat.account}::uuid`,
+    );
+    await noteAccountMoved(tx, cat.account);
+  });
+  const part = `?known=${String(known)}&only=moved`;
+  const ofBen = await ask(ben, part);
+  expect(ofBen).toMatchObject({ gone: [], count: 3 });
+  const named = ofBen?.people.find(({ account }) => account === cat.account);
+  expect(named).toBeDefined();
+  expect(named).not.toHaveProperty('isSuspended');
+  const ofAnn = await ask(ann, part);
+  expect(ofAnn?.people.find(({ account }) => account === cat.account)).toMatchObject({
+    isSuspended: true,
+  });
+  expect(await ask(ben, `?known=${String(known)}`)).not.toHaveProperty('gone');
+});
+
+it('no switch of the rooms reaches a private group', async () => {
+  const [ann, ben, cat] = (await phones(3)) as [TestPhone, TestPhone, TestPhone];
+  const rooms = ['dms_open', 'room_sends_open', 'room_joins_open', 'room_files_open'] as const;
+  for (const key of rooms) {
+    await turn(testApp, key, false);
+  }
+  // Made, entered and begun while all of them are off.
+  const { chat, room } = await group([ann, ben]);
+  const { body } = ann.text();
+  const text = { ...body, lists: await listsOf(ann) };
+  await ann.took(await ann.post(`/chat-queues/${chat}/texts`, text));
+  await ann.took(await change(ann, chat, 1, { isRenewal: true }));
+  expect(await ann.took(await ann.get(`/rooms/${room}`))).toMatchObject({
+    room: { send: { can: true } },
+  });
+  expect(room).not.toBe(await groupWith(testApp, as(cat), [as(ben)]));
+});
+
+it('private groups stay open from the first one on, whatever their switch says', async () => {
+  const [ann, ben, cat] = (await phones(3)) as [TestPhone, TestPhone, TestPhone];
+  const { chat } = await group([ann, ben]);
+  for (const key of SWITCHES) if (key !== 'protected_chats') await turn(testApp, key, false);
+  const { body } = ann.text();
+  const text = { ...body, lists: await listsOf(ann) };
+  await ann.took(await ann.post(`/chat-queues/${chat}/texts`, text));
+  await group([cat, ben]);
 });

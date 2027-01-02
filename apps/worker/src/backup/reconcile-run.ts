@@ -10,10 +10,10 @@ import {
   DeviceListReplayEntrySchema,
   DeviceListSealedSchema,
   ModerationReplayEntrySchema,
-  STORES_ASIDE_SEAL,
   SessionReplayEntrySchema,
-  StoresAsideReplayEntrySchema,
   StoresAsideSealedSchema,
+  StoresBackSealedSchema,
+  StoresReplayEntrySchema,
 } from '../lib/replay.ts';
 import type {
   DeletionReplayEntry,
@@ -151,7 +151,14 @@ export type DeletionOutcome = 'applied' | 'already_deleting' | 'user_missing';
 export type ModerationOutcome = 'applied' | 'unchanged' | 'target_missing';
 export type SessionOutcome = 'applied' | 'unchanged';
 /** Stores of one account that were set aside together, with the list of devices of then as hex. */
-export type StoresAside = { accountId: string; stores: readonly string[]; identity: string | null };
+export type StoresAside = {
+  accountId: string;
+  stores: readonly string[];
+  identity: string | null;
+  cause?: 'fresh_start' | undefined;
+};
+/** Stores that were given back together (D-1265). */
+export type StoresBack = Pick<StoresAside, 'accountId' | 'stores'>;
 /** What the entries of the lists of devices came to, each counted once. */
 export type ReplayedLists = Record<Replayed, number>;
 /** What was emptied, how many chats were marked, and how many sealed copies of them were set aside. */
@@ -184,6 +191,8 @@ export interface ReconcileStore {
    * account that is gone.
    */
   setStoresAside(entry: StoresAside, apply: boolean): Promise<number>;
+  /** Gives stores back that the backup has as closed by a fresh start: how many. */
+  giveStoresBack(entry: StoresBack, apply: boolean): Promise<number>;
   /**
    * Thirty days from now for every store that was aside in the backup and not over: a yes that was given
    * since is lost, and the person gets the time to say it again. How many.
@@ -199,6 +208,11 @@ export interface ReconcileStore {
    * one transaction and once: null when it was done for this `since` before.
    */
   settleChats(since: Date, apply: boolean): Promise<SettledChats | null>;
+  /**
+   * Turns the switches of private chats on that the backup has off, where something outside it says they were in
+   * use since (D-1260). For groups nothing does.
+   */
+  openUsedParts(used: { chats: boolean; files: boolean }): Promise<PartSwitches>;
   /** post_media rows of posts with status live or held, in id order after `after`. */
   scanLiveMedia(
     after: string | null,
@@ -212,6 +226,12 @@ export interface ReconcileStore {
   leaveEarlyMedia(apply: boolean): Promise<number>;
 }
 
+/** `on`: before too. `off`: nothing says that it was in use. `not_known`: nothing could say it. */
+export type PartSwitches = Record<
+  'protected_chats' | 'protected_files' | 'protected_groups',
+  'on' | 'turned_on' | 'off' | 'not_known'
+>;
+
 export type ReplayListPrefix =
   | 'replay/deletions/'
   | 'replay/moderation/'
@@ -223,6 +243,7 @@ export interface ReconcileObjects {
   listReplayKeys(prefix: ReplayListPrefix): AsyncIterable<string>; // backups bucket
   readReplayObject(key: string): Promise<unknown>; // parsed JSON
   mediaExists(key: string): Promise<boolean>; // HeadObject on media
+  hasSealedFile(): Promise<boolean>; // an encrypted file of a private chat in media
   listTrashDates(): Promise<string[]>; // YYYY-MM-DD, newest first
   copyFromTrash(trashKey: string, key: string): Promise<void>; // CopyObject inside media
 }
@@ -233,7 +254,7 @@ export type ReconcileDeps = {
   keys: KeyRing;
   /** Compares the names of the key log with the restored database; null without a key log. */
   compareNames: (options: ReconcileOptions) => Promise<ComparedNames | null>;
-  /** Lets private chats open on this database, as far as their switches do. */
+  /** Lets private chats open on this database. */
   acceptDatabase: () => Promise<void>;
   /** When the restored database last counted its mark, null for one that never did. */
   lastCounted: () => Promise<Date | null>;
@@ -258,7 +279,7 @@ export type ReconcileReport = {
   };
   sessions: { entries: number; applied: number; unchanged: number };
   /** `renewed`: how many were aside in the backup. `aside`: how many more the entries set aside. */
-  stores: { entries: number; renewed: number; aside: number };
+  stores: { entries: number; renewed: number; aside: number; back: number };
   deviceLists: { entries: number } & ReplayedLists;
   /** False: the restore point is older than what is kept of ended sessions and of lists of devices. */
   shortLogComplete: boolean;
@@ -503,7 +524,7 @@ function emptyReport(options: ReconcileOptions): ReconcileReport {
       postsRemoved: 0,
     },
     sessions: { entries: 0, applied: 0, unchanged: 0 },
-    stores: { entries: 0, renewed: 0, aside: 0 },
+    stores: { entries: 0, renewed: 0, aside: 0, back: 0 },
     deviceLists: { entries: 0, ...noLists() },
     shortLogComplete: true,
     chats: null,
@@ -697,6 +718,7 @@ async function endSessionsAgain(
   deps.log.info('reconcile.step', {
     ...{ step: 5, ...counts, invalid: invalid + invalidStores, shortLogComplete },
     ...{ storeEntries: stores.entries, storesRenewed: stores.renewed, storesAside: stores.aside },
+    storesBack: stores.back,
   });
 }
 
@@ -706,24 +728,46 @@ async function setStoresAsideAgain(
   options: ReconcileOptions,
   report: ReconcileReport,
 ): Promise<number> {
-  const parse = (value: unknown): (StoresAside & { at: string }) | null => {
-    const parsed = StoresAsideReplayEntrySchema.safeParse(value);
-    const said = parsed.success
-      ? openSealed(deps.keys, parsed.data.sealed, STORES_ASIDE_SEAL)
-      : null;
-    return said === null || !parsed.success
-      ? null
-      : { ...StoresAsideSealedSchema.parse(said), at: parsed.data.at };
+  const parse = (
+    value: unknown,
+  ): { aside: StoresAside | null; back: StoresBack | null; at: string } | null => {
+    const parsed = StoresReplayEntrySchema.safeParse(value);
+    if (!parsed.success) {
+      return null;
+    }
+    const { kind, sealed, at } = parsed.data;
+    const said = openSealed(deps.keys, sealed, kind);
+    if (said === null) {
+      return null;
+    }
+    return kind === 'stores_back'
+      ? { aside: null, back: StoresBackSealedSchema.parse(said), at }
+      : { aside: StoresAsideSealedSchema.parse(said), back: null, at };
   };
   const { kept, invalid } = await readRecent(deps, options, 'replay/stores/', parse);
   const counts = report.stores;
   counts.entries = kept.length;
   report.invalidEntries += invalid;
-  // The last one says under which list a store was set aside, if there is more than one of it.
+  // The last one says how a store is, if there is more than one of it: whether it is aside, under which list
+  // and why. A yes that lifted an earlier one is not in the log.
   kept.sort((a, b) => b.at - a.at);
   counts.renewed = await deps.store.renewStoresAside(options.since, options.apply);
-  for (const { entry } of kept) {
-    counts.aside += await deps.store.setStoresAside(entry, options.apply);
+  const settled = new Set<string>();
+  const unsettled = <T extends StoresBack>(entry: T): T => {
+    const stores = entry.stores.filter((store) => !settled.has(`${entry.accountId} ${store}`));
+    for (const store of stores) {
+      settled.add(`${entry.accountId} ${store}`);
+    }
+    return { ...entry, stores };
+  };
+  for (const {
+    entry: { aside, back },
+  } of kept) {
+    if (aside !== null) {
+      counts.aside += await deps.store.setStoresAside(unsettled(aside), options.apply);
+    } else if (back !== null) {
+      counts.back += await deps.store.giveStoresBack(unsettled(back), options.apply);
+    }
   }
   return invalid;
 }
@@ -835,10 +879,14 @@ export async function runReconcile(
       options.apply &&
       options.target === 'live' &&
       (isWhole(report) || options.acceptMissing === true);
+    let switches: PartSwitches | null = null;
     if (chatsMayOpen) {
+      const files = await deps.objects.hasSealedFile();
+      const chats = files || report.deviceLists.entries > 0;
+      switches = await deps.store.openUsedParts({ chats, files });
       await deps.acceptDatabase();
     }
-    deps.log.info('reconcile.step', { step: 9, chatsMayOpen });
+    deps.log.info('reconcile.step', { step: 9, chatsMayOpen, switches });
   } catch (error) {
     throw new ReconcileStepError(step, errorClassOf(error));
   }

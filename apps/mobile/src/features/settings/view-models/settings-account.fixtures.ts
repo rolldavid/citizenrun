@@ -46,6 +46,7 @@ const WAYS: Ways = {
   change: null,
   error: null,
   removed: null,
+  notKept: null,
   waiting: null,
 };
 
@@ -129,6 +130,22 @@ export const accountPasskeys = readyWith(
   CLOSED,
   LOGOUT_ALL_IDLE,
   { ...WAYS, passkeys: PASSKEYS, onRemoveEmail: noop },
+) satisfies SettingsAccountViewModel;
+
+/** The one that was just added signs in, and keeps no private chats yet. */
+export const accountPasskeyNotKept = readyWith(
+  fixtureMe({ signInMethods: ['email'], passkeyCount: 1 }),
+  CLOSED,
+  LOGOUT_ALL_IDLE,
+  { ...WAYS, passkeys: PASSKEYS.slice(0, 1), notKept: { onAgain: noop } },
+) satisfies SettingsAccountViewModel;
+
+/** One that never can. */
+export const accountPasskeyNoChats = readyWith(
+  fixtureMe({ signInMethods: ['email'], passkeyCount: 1 }),
+  CLOSED,
+  LOGOUT_ALL_IDLE,
+  { ...WAYS, passkeys: PASSKEYS.slice(0, 1), notKept: { onAgain: null } },
 ) satisfies SettingsAccountViewModel;
 
 /** One passkey and nothing else: it stays. */

@@ -2,19 +2,24 @@
 //
 // Checks the daily pack index (`manifest.json`), downloads `odw-meetings-csv.zip` ONLY when its
 // `content_sha256` changes, filters strictly to elected municipal councils and county governing
-// boards (excluding planning boards, zoning boards, committees, and advisory bodies), builds
-// canonical local roll-call rows and links member votes via `linkLocalVotes`, carrying required
+// boards (excluding planning boards, zoning boards, committees, and advisory bodies), collapses
+// duplicate consent-agenda roll calls into a single "Consent agenda" roll call, builds canonical
+// local roll-call, measure, and service rows with official meeting links, and links member votes
+// via `linkLocalVotes` under strict full-first-name + unique-surname matching, carrying required
 // CC BY 4.0 license attribution.
 import { createHash } from 'node:crypto';
-import { IsoDateSchema, SafeUrlSchema } from '@citizenrun/shared';
+import { IsoDateSchema, SafeUrlSchema, StateCodeSchema, looksPersonal } from '@citizenrun/shared';
+import { z } from 'zod';
 import { appendAll } from '../lib/arrays.ts';
+import { RECORDS_PREFIXES } from '../lib/bucket.ts';
+import type { DataBucket } from '../lib/bucket.ts';
+import { aliasNameKey } from '../lib/data-files-records.ts';
 import type { RecordsAliasesFile } from '../lib/data-files.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { digitsId, isAttendanceOnly, localOption } from '../sources/legistar-model.ts';
 import type { MemberOption } from '../sources/legistar-model.ts';
 import {
   ODW_ATTRIBUTION,
-  ODW_DATA_URL,
   ODW_LICENSE_SPDX,
   ODW_MANIFEST_URL,
   ODW_PACK_BASE_URL,
@@ -33,26 +38,110 @@ import { cutAtSpace } from './local-rows.ts';
 import { contestOf, yesRelationOf } from './motion-rules.ts';
 import { cutChars } from './openstates-build.ts';
 import {
+  BodyKeySchema,
   LocalSourceVoteRowSchema,
+  RecordsMeasureRowSchema,
+  RecordsMemberServiceRowSchema,
   RecordsRollCallRowSchema,
   localBodyKey,
   localMeasureKey,
   localRollCallKey,
 } from './rows.ts';
-import type { LocalSourceVoteRow, RecordsRollCallRow } from './rows.ts';
+import type {
+  LocalSourceVoteRow,
+  RecordsMeasureRow,
+  RecordsMemberServiceRow,
+  RecordsRollCallRow,
+} from './rows.ts';
 
 const MAX_MANIFEST_BYTES = 2_000_000;
 const MAX_MEETINGS_PACK_BYTES = 250_000_000;
 const MIN_VOTE_DATE = '2020-01-01';
 const TITLE_MAX = 2000;
+const IDENTIFIER_MAX = 80;
 const MOTION_MAX = 1000;
 const QUESTION_MAX = 300;
 const RESULT_MAX = 200;
 const ROLL_NUMBER_MAX = 40;
 const UNKNOWN_VALUE_MAX = 80;
 const UNKNOWN_VALUES_MAX = 50;
+const MAX_CLIENT_SLUG_LEN = 71;
+const CONSENT_WORD_RE = /\bconsent\b/iu;
+const REDACTED_MOTION_FALLBACK = 'Local council motion (details omitted)';
+
+/** Body-key prefix shared by dynamic Open Data Works local governing bodies. */
+export const ODW_BODY_PREFIX = 'legistar:odw-';
+
+/** True when `bodyKey` identifies a dynamic Open Data Works local governing body. */
+export function isOdwBodyKey(bodyKey: string): boolean {
+  return bodyKey.startsWith(ODW_BODY_PREFIX);
+}
+
+/** Sort base for dynamic Open Data Works local bodies (after `bodies.yaml` and minutes bodies). */
+export const ODW_SORT_BASE = 60_000;
 
 export { ODW_ATTRIBUTION, ODW_LICENSE_SPDX, ODW_MANIFEST_URL };
+
+// --- persisted state of dynamic Open Data Works bodies per state ---
+
+const HOST_SCHEMA = z
+  .string()
+  .max(253)
+  .regex(/^[a-z0-9-]+(\.[a-z0-9-]+)+$/);
+
+export const OdwBodyMetaSchema = z.strictObject({
+  key: BodyKeySchema.refine((k) => isOdwBodyKey(k), 'not an ODW body key'),
+  government_id: z.string().min(1).max(40),
+  name: z.string().min(1).max(200),
+  state: StateCodeSchema,
+  office_type_ids: z.array(z.string().min(1).max(80)).min(1).max(10),
+  jurisdiction_key: z.string().min(1).max(600),
+  official_hosts: z.array(HOST_SCHEMA).min(1).max(20),
+  window_from: IsoDateSchema,
+  retrieved_on: IsoDateSchema,
+  sort: z.number().int().min(0).max(100_000),
+});
+export type OdwBodyMeta = z.infer<typeof OdwBodyMetaSchema>;
+
+export const OdwBodiesFileSchema = z
+  .strictObject({
+    version: z.literal(1),
+    state: StateCodeSchema,
+    retrieved_on: IsoDateSchema,
+    bodies: z.array(OdwBodyMetaSchema).max(50_000),
+  })
+  .refine(
+    (file) => file.bodies.every((body, i, all) => i === 0 || (all[i - 1]?.key ?? '') < body.key),
+    { path: ['bodies'], message: 'bodies sorted by key, each once' },
+  );
+export type OdwBodiesFile = z.infer<typeof OdwBodiesFileSchema>;
+
+export function odwBodiesKey(state: string): string {
+  const parsed = StateCodeSchema.parse(state);
+  return `${RECORDS_PREFIXES.state}odw-bodies/${parsed}.json`;
+}
+
+export async function readOdwBodies(
+  bucket: DataBucket,
+  state: string,
+): Promise<OdwBodiesFile | null> {
+  if (!/^[A-Z]{2}$/u.test(state)) return null;
+  return bucket.getJson(odwBodiesKey(state), OdwBodiesFileSchema);
+}
+
+export async function writeOdwBodies(
+  bucket: DataBucket,
+  state: string,
+  retrievedOn: string,
+  bodies: readonly OdwBodyMeta[],
+): Promise<void> {
+  const sorted = [...bodies].sort((a, b) => byteOrder(a.key, b.key));
+  await bucket.putJson(
+    odwBodiesKey(state),
+    { version: 1, state, retrieved_on: retrievedOn, bodies: sorted },
+    OdwBodiesFileSchema,
+  );
+}
 
 export type OdwVotesPackState = {
   readonly meetingsContentSha256: string | null;
@@ -65,6 +154,10 @@ export type OdwBodyLinkContext = {
   readonly governmentId: string;
   /** Kebab-case client slug used to form canonical `legistar:<slug>` body and roll-call keys. */
   readonly clientSlug: string;
+  /** Two-letter state code of the government (when known). */
+  readonly state?: string;
+  /** Display name of the governing body (when known). */
+  readonly bodyName?: string;
   readonly aliases: RecordsAliasesFile | null;
   readonly allowed: ReadonlySet<string>;
   readonly holders: readonly LocalVoteHolder[];
@@ -72,9 +165,14 @@ export type OdwBodyLinkContext = {
 
 export type OdwGovernmentVotesOutput = {
   readonly governmentId: string;
+  readonly state: string | null;
   readonly bodyKey: string;
+  readonly bodyName: string;
+  readonly officialHosts: readonly string[];
   readonly rollCalls: readonly RecordsRollCallRow[];
+  readonly measures: readonly RecordsMeasureRow[];
   readonly memberVotes: readonly MemberVoteRow[];
+  readonly service: readonly RecordsMemberServiceRow[];
   readonly sourceVotes: readonly LocalSourceVoteRow[];
   readonly linkedNames: ReadonlyMap<string, string>;
   readonly counts: Readonly<Record<string, number>>;
@@ -94,7 +192,9 @@ export type BuildOdwVotesInput = {
 
 export type BuildOdwVotesResult = {
   readonly rollCalls: readonly RecordsRollCallRow[];
+  readonly measures: readonly RecordsMeasureRow[];
   readonly memberVotes: readonly MemberVoteRow[];
+  readonly service: readonly RecordsMemberServiceRow[];
   readonly sourceVotes: readonly LocalSourceVoteRow[];
   readonly byGovernment: ReadonlyMap<string, OdwGovernmentVotesOutput>;
   readonly counts: Readonly<Record<string, number>>;
@@ -170,26 +270,45 @@ function parsePassedFlag(rawPassed: string, rawOutcome: string): boolean | null 
   return null;
 }
 
-function safePortalUrl(raw: string): string | null {
+/** Returns a safe https official meeting URL, rejecting aggregator links on `opendataworks.org`. */
+export function safeOfficialMeetingUrl(raw: string): string | null {
   const trimmed = raw.trim();
   if (trimmed === '') return null;
   const normalized = /^http:\/\//iu.test(trimmed)
     ? `https://${trimmed.slice('http://'.length)}`
     : trimmed;
-  return SafeUrlSchema.safeParse(normalized).success ? normalized : null;
+  if (!SafeUrlSchema.safeParse(normalized).success) return null;
+  try {
+    const host = new URL(normalized).hostname.toLowerCase();
+    if (host === 'opendataworks.org' || host.endsWith('.opendataworks.org')) return null;
+    if (!HOST_SCHEMA.safeParse(host).success) return null;
+    return normalized;
+  } catch {
+    return null;
+  }
 }
 
-/** Derives a canonical kebab-case slug for a government when not explicitly configured. */
+/** Derives a canonical `odw-`-prefixed kebab-case slug fitting within `BodyKeySchema`. */
 export function defaultOdwClientSlug(governmentId: string, gov?: OdwGovernment): string {
-  const pid = governmentId.replace(/[^a-z0-9]/giu, '').toLowerCase();
-  if (gov === undefined) return `odw-${pid || 'unknown'}`;
-  const state = gov.state.toLowerCase();
+  const pid = governmentId.replace(/[^a-z0-9]/giu, '').toLowerCase() || 'unknown';
+  if (gov === undefined) return `odw-${pid}`.slice(0, MAX_CLIENT_SLUG_LEN).replace(/-+$/u, '');
+  const state = gov.state.toLowerCase().replace(/[^a-z]/gu, '');
   const base = gov.unitName
     .toLowerCase()
     .replace(/[^a-z0-9]+/gu, '-')
     .replace(/^-+|-+$/gu, '');
-  const slug = `${state}-${base}-${pid}`.replace(/-+/gu, '-').replace(/^-+|-+$/gu, '');
-  return slug !== '' ? slug : `odw-${pid || 'unknown'}`;
+  const prefix = state !== '' ? `odw-${state}` : 'odw';
+  const suffix = `-${pid}`;
+  const maxBase = Math.max(0, MAX_CLIENT_SLUG_LEN - prefix.length - suffix.length - 1);
+  const clippedBase = base !== '' && maxBase > 0 ? base.slice(0, maxBase).replace(/-+$/u, '') : '';
+  const slug = clippedBase !== '' ? `${prefix}-${clippedBase}${suffix}` : `${prefix}${suffix}`;
+  return slug.replace(/-+/gu, '-').replace(/^-+|-+$/gu, '');
+}
+
+function safeMotionText(raw: string, fallback: string): string {
+  const cleaned = raw.replace(/\s+/gu, ' ').trim();
+  if (cleaned === '') return fallback;
+  return looksPersonal(cleaned) ? REDACTED_MOTION_FALLBACK : cleaned;
 }
 
 type MeetingInfo = {
@@ -216,12 +335,52 @@ type ItemInfo = {
   readonly motion: string;
   readonly outcome: string;
   readonly passed: boolean | null;
-  readonly sourceUrl: string;
+  readonly sourceUrl: string | null;
 };
+
+type RawVote = {
+  readonly personId: string | null;
+  readonly personName: string;
+  readonly value: string;
+  readonly motionText: string;
+  readonly outcome: string;
+  readonly passedRaw: string;
+};
+
+type PreparedRollCall = {
+  readonly item: ItemInfo;
+  readonly motionSeq: string;
+  readonly hasMultipleMotions: boolean;
+  readonly rawVotes: readonly RawVote[];
+  readonly options: readonly MemberOption[];
+  readonly effectiveMotion: string;
+  readonly effectiveOutcome: string;
+  readonly effectivePassed: boolean | null;
+  readonly sourceUrl: string;
+  readonly consentKey: string | null;
+};
+
+function voteSignature(votes: readonly RawVote[], options: readonly MemberOption[]): string {
+  return votes
+    .map((v, i) => `${aliasNameKey(v.personName)}=${options[i] ?? 'not_voting'}`)
+    .sort(byteOrder)
+    .join('|');
+}
+
+function deriveStateCode(
+  bodyCtx: OdwBodyLinkContext | undefined,
+  gov: OdwGovernment | undefined,
+): string | null {
+  const candidate = bodyCtx?.state ?? gov?.state ?? null;
+  if (candidate === null) return null;
+  const upper = candidate.trim().toUpperCase();
+  return StateCodeSchema.safeParse(upper).success ? upper : null;
+}
 
 /**
  * Pure builder turning Open Data Works `meetings`, `agenda_items`, and `agenda_item_votes` tables
- * into canonical local roll-call rows and member votes linked through `linkLocalVotes`.
+ * into canonical local roll-call, measure, service, and member-vote rows linked through
+ * `linkLocalVotes` with strict full-first-name + unique-surname matching.
  */
 export function buildOdwLocalVotes(input: BuildOdwVotesInput): BuildOdwVotesResult {
   const minDate = input.minDate ?? MIN_VOTE_DATE;
@@ -255,7 +414,9 @@ export function buildOdwLocalVotes(input: BuildOdwVotesInput): BuildOdwVotesResu
       continue;
     }
     const sourceUrl =
-      safePortalUrl(pick(row, ['source_url', 'meeting_url', 'minutes_url', 'agenda_url'])) ?? null;
+      safeOfficialMeetingUrl(
+        pick(row, ['source_url', 'meeting_url', 'minutes_url', 'agenda_url']),
+      ) ?? null;
     meetingsById.set(meetingId, {
       meetingId,
       governmentId,
@@ -308,9 +469,9 @@ export function buildOdwLocalVotes(input: BuildOdwVotesInput): BuildOdwVotesResu
     const outcome = pick(row, ['outcome', 'result', 'result_text']);
     const passed = parsePassedFlag(pick(row, ['passed', 'passed_flag']), outcome);
     const sourceUrl =
-      safePortalUrl(pick(row, ['source_url', 'item_url', 'meeting_url'])) ??
+      safeOfficialMeetingUrl(pick(row, ['source_url', 'item_url', 'meeting_url'])) ??
       meeting?.sourceUrl ??
-      ODW_DATA_URL;
+      null;
 
     itemsById.set(rawItemId, {
       rawItemId,
@@ -331,14 +492,6 @@ export function buildOdwLocalVotes(input: BuildOdwVotesInput): BuildOdwVotesResu
   }
 
   // 3. Group member vote rows by agenda_item_id and motion_seq, strictly excluding non-governing bodies.
-  type RawVote = {
-    readonly personId: string | null;
-    readonly personName: string;
-    readonly value: string;
-    readonly motionText: string;
-    readonly outcome: string;
-    readonly passedRaw: string;
-  };
   const votesByItem = new Map<string, Map<string, RawVote[]>>();
   for (const row of input.agendaItemVotes) {
     const rawItemId = pick(row, ['agenda_item_id', 'item_id']);
@@ -378,22 +531,17 @@ export function buildOdwLocalVotes(input: BuildOdwVotesInput): BuildOdwVotesResu
     byMotion.set(motionSeq, list);
   }
 
-  // 4. Build canonical roll calls and source vote rows grouped per government.
-  type GovBucket = {
-    readonly clientSlug: string;
-    readonly bodyKey: string;
-    readonly rollCalls: RecordsRollCallRow[];
-    readonly sourceVotes: LocalSourceVoteRow[];
-    readonly rollCallByItem: Map<string, { readonly key: string; readonly date: string }>;
-  };
-  const buckets = new Map<string, GovBucket>();
-
+  // 4a. Prepare valid candidate roll calls and detect consent-agenda duplicates across items of
+  //     the same meeting with the same consent motion text and identical voter choices.
   const sortedItems = [...itemsById.values()].sort(
     (a, b) =>
       byteOrder(a.governmentId, b.governmentId) ||
       byteOrder(a.voteDate, b.voteDate) ||
       byteOrder(a.rawItemId, b.rawItemId),
   );
+
+  const prepared: PreparedRollCall[] = [];
+  const consentGroupCounts = new Map<string, number>();
 
   for (const item of sortedItems) {
     const byMotion = votesByItem.get(item.rawItemId);
@@ -430,40 +578,10 @@ export function buildOdwLocalVotes(input: BuildOdwVotesInput): BuildOdwVotesResu
         bump(counts, 'attendance_only');
         continue;
       }
-
-      const bodyCtx = input.bodies.get(item.governmentId);
-      const gov = input.governments?.get(item.governmentId);
-      const clientSlug = bodyCtx?.clientSlug ?? defaultOdwClientSlug(item.governmentId, gov);
-      const bodyKey = localBodyKey(clientSlug);
-
-      let bucket = buckets.get(item.governmentId);
-      if (bucket === undefined) {
-        bucket = {
-          clientSlug,
-          bodyKey,
-          rollCalls: [],
-          sourceVotes: [],
-          rollCallByItem: new Map(),
-        };
-        buckets.set(item.governmentId, bucket);
-      }
-
-      const rawRollId = hasMultipleMotions
-        ? `${item.rawItemId}:m${motionSeq === '' ? '0' : motionSeq}`
-        : item.rawItemId;
-      const numericItemId = digitsId(item.platform, rawRollId);
-      const rollCallKey = localRollCallKey(clientSlug, numericItemId);
-      if (bucket.rollCallByItem.has(numericItemId)) {
-        bump(counts, 'duplicate_item');
+      if (item.sourceUrl === null) {
+        bump(counts, 'missing_official_meeting_url');
         continue;
       }
-
-      const countOpt = (wanted: readonly MemberOption[]) =>
-        options.filter((opt) => wanted.includes(opt)).length;
-      const yesCount = countOpt(['yes']);
-      const noCount = countOpt(['no']);
-      const presentCount = countOpt(['present', 'abstain']);
-      const notVotingCount = countOpt(['absent', 'excused', 'not_voting']);
 
       const rowMotion = rawVotes.find((v) => v.motionText !== '')?.motionText ?? '';
       const rowOutcome = rawVotes.find((v) => v.outcome !== '')?.outcome ?? '';
@@ -475,79 +593,252 @@ export function buildOdwLocalVotes(input: BuildOdwVotesInput): BuildOdwVotesResu
           ? parsePassedFlag(rowPassedRaw, effectiveOutcome)
           : item.passed;
 
-      // Prefer the motion/action text over the agenda item title (an item title can be a section header).
-      const actionLabel =
-        effectiveMotion !== ''
-          ? effectiveMotion
-          : effectiveOutcome !== ''
-            ? effectiveOutcome
-            : 'Recorded vote';
-      const measureKey =
-        item.matterId !== ''
-          ? localMeasureKey(clientSlug, digitsId(item.platform, item.matterId))
+      const consentKey =
+        item.meetingId !== '' && CONSENT_WORD_RE.test(effectiveMotion)
+          ? [
+              item.governmentId,
+              item.meetingId,
+              effectiveMotion.replace(/\s+/gu, ' ').trim().toLowerCase(),
+              voteSignature(rawVotes, options),
+            ].join('\u0000')
           : null;
-      const measureTitle = item.title !== '' ? cutAtSpace(item.title, TITLE_MAX).text : null;
-      const kind = effectivePassed !== null && effectiveMotion !== '' ? 'passage' : 'unknown';
+      if (consentKey !== null) {
+        consentGroupCounts.set(consentKey, (consentGroupCounts.get(consentKey) ?? 0) + 1);
+      }
 
-      const rollCall = RecordsRollCallRowSchema.parse({
-        source_key: rollCallKey,
-        body_key: bodyKey,
-        session: item.voteDate.slice(0, 4),
-        roll_number: cutChars(
-          item.agendaNumber !== ''
+      prepared.push({
+        item,
+        motionSeq,
+        hasMultipleMotions,
+        rawVotes,
+        options,
+        effectiveMotion,
+        effectiveOutcome,
+        effectivePassed,
+        sourceUrl: item.sourceUrl,
+        consentKey,
+      });
+    }
+  }
+
+  // 4b. Build canonical roll calls, measures, and source vote rows grouped per government,
+  //     collapsing each duplicate consent-agenda group into one "Consent agenda" roll call.
+  type GovBucket = {
+    readonly clientSlug: string;
+    readonly state: string | null;
+    readonly bodyKey: string;
+    readonly bodyName: string;
+    readonly officialHosts: Set<string>;
+    readonly rollCalls: RecordsRollCallRow[];
+    readonly measuresByKey: Map<string, RecordsMeasureRow>;
+    readonly sourceVotes: LocalSourceVoteRow[];
+    readonly rollCallByItem: Map<string, { readonly key: string; readonly date: string }>;
+  };
+  const buckets = new Map<string, GovBucket>();
+  const emittedConsentKeys = new Set<string>();
+
+  for (const entry of prepared) {
+    const {
+      item,
+      motionSeq,
+      hasMultipleMotions,
+      rawVotes,
+      options,
+      effectiveMotion,
+      effectiveOutcome,
+      effectivePassed,
+      sourceUrl,
+      consentKey,
+    } = entry;
+
+    const consentGroupSize = consentKey === null ? 0 : (consentGroupCounts.get(consentKey) ?? 0);
+    const isCollapsedConsent = consentKey !== null && consentGroupSize >= 2;
+    if (isCollapsedConsent) {
+      if (emittedConsentKeys.has(consentKey)) {
+        bump(counts, 'consent_agenda_duplicates_merged');
+        continue;
+      }
+      emittedConsentKeys.add(consentKey);
+      bump(counts, 'consent_agenda_collapsed');
+    }
+
+    const bodyCtx = input.bodies.get(item.governmentId);
+    const gov = input.governments?.get(item.governmentId);
+    const clientSlug = bodyCtx?.clientSlug ?? defaultOdwClientSlug(item.governmentId, gov);
+    const bodyKey = localBodyKey(clientSlug);
+    const state = deriveStateCode(bodyCtx, gov);
+    const bodyName =
+      bodyCtx?.bodyName ??
+      (gov !== undefined ? `${gov.unitName} ${item.bodyName}`.trim() : item.bodyName || clientSlug);
+
+    let bucket = buckets.get(item.governmentId);
+    if (bucket === undefined) {
+      bucket = {
+        clientSlug,
+        state,
+        bodyKey,
+        bodyName: cutChars(bodyName, 200),
+        officialHosts: new Set(),
+        rollCalls: [],
+        measuresByKey: new Map(),
+        sourceVotes: [],
+        rollCallByItem: new Map(),
+      };
+      buckets.set(item.governmentId, bucket);
+    }
+
+    const rawRollId = isCollapsedConsent
+      ? `consent:${item.meetingId}:${item.rawItemId}`
+      : hasMultipleMotions
+        ? `${item.rawItemId}:m${motionSeq === '' ? '0' : motionSeq}`
+        : item.rawItemId;
+    const numericItemId = digitsId(item.platform, rawRollId);
+    const rollCallKey = localRollCallKey(clientSlug, numericItemId);
+    if (bucket.rollCallByItem.has(numericItemId)) {
+      bump(counts, 'duplicate_item');
+      continue;
+    }
+
+    const countOpt = (wanted: readonly MemberOption[]) =>
+      options.filter((opt) => wanted.includes(opt)).length;
+    const yesCount = countOpt(['yes']);
+    const noCount = countOpt(['no']);
+    const presentCount = countOpt(['present', 'abstain']);
+    const notVotingCount = countOpt(['absent', 'excused', 'not_voting']);
+
+    // Consent agenda collapsed vote: named "Consent agenda" with item count in the measure title.
+    // Legistar rows without motion text: show title and action (`<title> — <outcome>`).
+    let rawActionLabel: string;
+    if (isCollapsedConsent) {
+      rawActionLabel = 'Consent agenda';
+    } else if (effectiveMotion !== '') {
+      rawActionLabel = effectiveMotion;
+    } else if (item.title !== '' && effectiveOutcome !== '') {
+      rawActionLabel = `${item.title} — ${effectiveOutcome}`;
+    } else if (item.title !== '') {
+      rawActionLabel = item.title;
+    } else if (effectiveOutcome !== '') {
+      rawActionLabel = effectiveOutcome;
+    } else {
+      rawActionLabel = 'Recorded vote';
+    }
+    const actionLabel = safeMotionText(rawActionLabel, 'Recorded vote');
+
+    const measureNumericId =
+      !isCollapsedConsent && item.matterId !== ''
+        ? digitsId(item.platform, item.matterId)
+        : numericItemId;
+    const measureKey = localMeasureKey(clientSlug, measureNumericId);
+
+    const rawMeasureTitle = isCollapsedConsent
+      ? `Consent agenda (${String(consentGroupSize)} items)`
+      : item.title !== ''
+        ? item.title
+        : actionLabel;
+    const measureTitle = cutAtSpace(
+      safeMotionText(rawMeasureTitle, 'Local council measure'),
+      TITLE_MAX,
+    ).text;
+
+    const kind =
+      effectivePassed !== null && (effectiveMotion !== '' || effectiveOutcome !== '')
+        ? 'passage'
+        : 'unknown';
+
+    const rollCall = RecordsRollCallRowSchema.parse({
+      source_key: rollCallKey,
+      body_key: bodyKey,
+      session: item.voteDate.slice(0, 4),
+      roll_number: cutChars(
+        isCollapsedConsent
+          ? `consent-${item.meetingId}`
+          : item.agendaNumber !== ''
             ? hasMultipleMotions && motionSeq !== ''
               ? `${item.agendaNumber}-m${motionSeq}`
               : item.agendaNumber
             : numericItemId,
-          ROLL_NUMBER_MAX,
-        ),
-        vote_date: item.voteDate,
-        motion_text: cutChars(actionLabel, MOTION_MAX),
-        question: cutChars(actionLabel, QUESTION_MAX),
-        procedure: [],
-        measure_key: measureKey,
-        measure_type: measureKey !== null ? 'local_matter' : null,
-        measure_title: measureTitle,
-        yes_count: yesCount,
-        no_count: noCount,
-        present_count: presentCount,
-        not_voting_count: notVotingCount,
-        party_tallies: null,
-        tally_only: false,
-        result: cutChars(effectiveOutcome !== '' ? effectiveOutcome : actionLabel, RESULT_MAX),
-        passed: effectivePassed,
-        source_url: item.sourceUrl,
-        cross_check: item.platform,
-        checked_at: input.checkedAt,
-        kind,
-        yes_relation: yesRelationOf(kind),
-        fast_track_statute: null,
-        rule_id: null,
-        contest: contestOf(yesCount, noCount),
-        version_key: null,
-        not_counted_reason: null,
-      });
+        ROLL_NUMBER_MAX,
+      ),
+      vote_date: item.voteDate,
+      motion_text: cutChars(actionLabel, MOTION_MAX),
+      question: cutChars(actionLabel, QUESTION_MAX),
+      procedure: [],
+      measure_key: measureKey,
+      measure_type: 'local_matter',
+      measure_title: measureTitle,
+      yes_count: yesCount,
+      no_count: noCount,
+      present_count: presentCount,
+      not_voting_count: notVotingCount,
+      party_tallies: null,
+      tally_only: false,
+      result: cutChars(effectiveOutcome !== '' ? effectiveOutcome : actionLabel, RESULT_MAX),
+      passed: effectivePassed,
+      source_url: sourceUrl,
+      cross_check: item.platform,
+      checked_at: input.checkedAt,
+      kind,
+      yes_relation: yesRelationOf(kind),
+      fast_track_statute: null,
+      rule_id: null,
+      contest: contestOf(yesCount, noCount),
+      version_key: null,
+      not_counted_reason: null,
+    });
 
-      bucket.rollCalls.push(rollCall);
-      bucket.rollCallByItem.set(numericItemId, { key: rollCallKey, date: item.voteDate });
+    bucket.rollCalls.push(rollCall);
+    bucket.rollCallByItem.set(numericItemId, { key: rollCallKey, date: item.voteDate });
+    bucket.officialHosts.add(new URL(sourceUrl).hostname.toLowerCase());
 
-      for (const vote of rawVotes) {
-        bucket.sourceVotes.push(
-          LocalSourceVoteRowSchema.parse({
-            client: clientSlug,
-            item_id: numericItemId,
-            person_id: vote.personId === null ? null : cutChars(vote.personId, 40),
-            person_name: cutChars(vote.personName, 200),
-            value: cutChars(normalizedVoteValue(vote.value), 80),
-          }),
-        );
-      }
+    if (!bucket.measuresByKey.has(measureKey) && bucket.state !== null) {
+      const identifier = cutChars(
+        isCollapsedConsent
+          ? `Consent ${item.voteDate}`
+          : item.matterId !== ''
+            ? item.matterId
+            : item.agendaNumber !== ''
+              ? item.agendaNumber
+              : numericItemId,
+        IDENTIFIER_MAX,
+      );
+      bucket.measuresByKey.set(
+        measureKey,
+        RecordsMeasureRowSchema.parse({
+          source_key: measureKey,
+          scope: bucket.state,
+          body_key: bodyKey,
+          session: item.voteDate.slice(0, 4),
+          identifier,
+          measure_type: 'local_matter',
+          title: measureTitle,
+          source_url: sourceUrl,
+          policy_area: null,
+          subjects: [],
+          summary_source: null,
+          summary_sha256: null,
+          checked_at: input.checkedAt,
+        }),
+      );
+    }
+
+    for (const vote of rawVotes) {
+      bucket.sourceVotes.push(
+        LocalSourceVoteRowSchema.parse({
+          client: clientSlug,
+          item_id: numericItemId,
+          person_id: vote.personId === null ? null : cutChars(vote.personId, 40),
+          person_name: cutChars(vote.personName, 200),
+          value: cutChars(normalizedVoteValue(vote.value), 80),
+        }),
+      );
     }
   }
 
-  // 5. Link member votes per government using `linkLocalVotes`.
+  // 5. Link member votes per government using strict full-first-name + unique-surname matching.
   const allRollCalls: RecordsRollCallRow[] = [];
+  const allMeasures: RecordsMeasureRow[] = [];
   const allMemberVotes: MemberVoteRow[] = [];
+  const allService: RecordsMemberServiceRow[] = [];
   const allSourceVotes: LocalSourceVoteRow[] = [];
   const byGovernment = new Map<string, OdwGovernmentVotesOutput>();
 
@@ -564,23 +855,61 @@ export function buildOdwLocalVotes(input: BuildOdwVotesInput): BuildOdwVotesResu
       holders: bodyCtx?.holders ?? [],
       voteDateOf: (itemId) => bucket.rollCallByItem.get(itemId)?.date ?? null,
       today: input.today,
+      matchMode: 'strict_full_first_name',
     });
+
+    const rollCallDateByKey = new Map(bucket.rollCalls.map((rc) => [rc.source_key, rc.vote_date]));
+    const spans = new Map<string, { first: string; last: string }>();
+    for (const vote of linked.memberVotes) {
+      const date = rollCallDateByKey.get(vote.roll_call_key);
+      if (date === undefined) continue;
+      const had = spans.get(vote.person_key);
+      if (had === undefined) {
+        spans.set(vote.person_key, { first: date, last: date });
+      } else {
+        if (date < had.first) had.first = date;
+        if (date > had.last) had.last = date;
+      }
+    }
+    const service = [...spans.entries()]
+      .map(([personKey, span]) =>
+        RecordsMemberServiceRowSchema.parse({
+          body_key: bucket.bodyKey,
+          person_key: personKey,
+          first_day: span.first,
+          last_day: span.last,
+          basis: 'linked_roll_calls',
+        }),
+      )
+      .sort((a, b) => byteOrder(a.person_key, b.person_key));
 
     const sortedRollCalls = [...bucket.rollCalls].sort((a, b) =>
       byteOrder(a.source_key, b.source_key),
     );
+    const sortedMeasures = [...bucket.measuresByKey.values()].sort((a, b) =>
+      byteOrder(a.source_key, b.source_key),
+    );
+    const officialHosts = [...bucket.officialHosts].sort(byteOrder);
+
     byGovernment.set(governmentId, {
       governmentId,
+      state: bucket.state,
       bodyKey: bucket.bodyKey,
+      bodyName: bucket.bodyName,
+      officialHosts,
       rollCalls: sortedRollCalls,
+      measures: sortedMeasures,
       memberVotes: linked.memberVotes,
+      service,
       sourceVotes: bucket.sourceVotes,
       linkedNames: linked.linkedNames,
       counts: linked.counts,
     });
 
     appendAll(allRollCalls, sortedRollCalls);
+    appendAll(allMeasures, sortedMeasures);
     appendAll(allMemberVotes, linked.memberVotes);
+    appendAll(allService, service);
     appendAll(allSourceVotes, bucket.sourceVotes);
     for (const [key, val] of Object.entries(linked.counts)) {
       bump(counts, key, val);
@@ -589,11 +918,16 @@ export function buildOdwLocalVotes(input: BuildOdwVotesInput): BuildOdwVotesResu
 
   bump(counts, 'governments_with_votes', byGovernment.size);
   bump(counts, 'roll_calls', allRollCalls.length);
+  bump(counts, 'measures', allMeasures.length);
   bump(counts, 'source_votes', allSourceVotes.length);
 
   return {
     rollCalls: allRollCalls.sort((a, b) => byteOrder(a.source_key, b.source_key)),
+    measures: allMeasures.sort((a, b) => byteOrder(a.source_key, b.source_key)),
     memberVotes: allMemberVotes.sort((a, b) => byteOrder(a.source_key, b.source_key)),
+    service: allService.sort(
+      (a, b) => byteOrder(a.body_key, b.body_key) || byteOrder(a.person_key, b.person_key),
+    ),
     sourceVotes: allSourceVotes,
     byGovernment,
     counts,

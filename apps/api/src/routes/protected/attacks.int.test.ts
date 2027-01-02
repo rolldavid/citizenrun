@@ -1053,6 +1053,7 @@ describe('the devices of others', () => {
   });
 
   it('lose no second key to a request that is sent again because its answer was lost', async () => {
+    testApp.deps.clock.leaveOfDay(20 * 60_000); // an answer is kept for a quarter of an hour, and its count for the day
     const [ada, ben, eve] = [
       await TestPhone.ready(testApp),
       await TestPhone.ready(testApp),
