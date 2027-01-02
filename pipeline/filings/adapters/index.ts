@@ -29,6 +29,7 @@ import { fecF2Adapter } from './fec-f2/adapter.ts';
 import { flElections } from './fl-elections/adapter.ts';
 import { gaFultonQualifying } from './ga-fulton-qualifying/adapter.ts';
 import { hiCscFinance } from './hi-csc-finance/adapter.ts';
+import { hiHonolulu2027 } from './hi-honolulu-2027/adapter.ts';
 import { iaEcdbFinance } from './ia-ecdb-finance/adapter.ts';
 import { idSos } from './id-sos/adapter.ts';
 import { idSunshineCandidates } from './id-sunshine-candidates/adapter.ts';
@@ -45,6 +46,7 @@ import { maOcpfFinance } from './ma-ocpf-finance/adapter.ts';
 import { mdSbeLocal } from './md-sbe-local/adapter.ts';
 import { mdSbeStatewide } from './md-sbe-statewide/adapter.ts';
 import { meEthicsFinance } from './me-ethics-finance/adapter.ts';
+import { meLimington2027, mePenobscot2027 } from './me-town-filings-2027/adapter.ts';
 import { mnCfbFinance } from './mn-cfb-finance/adapter.ts';
 import { moCountyFilings } from './mo-county-filings/adapter.ts';
 import { moJacksonIndependence2027 } from './mo-independence/adapter.ts';
@@ -126,6 +128,7 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   gaFultonQualifying,
   notices('GA'),
   hiCscFinance,
+  hiHonolulu2027,
   iaEcdbFinance,
   idSos,
   idSunshineCandidates,
@@ -143,6 +146,8 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   mdSbeLocal,
   mdSbeStatewide,
   meEthicsFinance,
+  meLimington2027,
+  mePenobscot2027,
   notices('MI'),
   mnCfbFinance,
   moCountyFilings,

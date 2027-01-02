@@ -1134,11 +1134,23 @@ export type MissingVoteDayStateSummary = {
 };
 
 /** Statutory spring election calendar metadata for annual/spring local government body kinds. */
+export type SpringCalendarState = 'NY' | 'MA' | 'ME' | 'SD' | 'MD' | 'WV' | 'SC';
+
+export const SPRING_CALENDAR_STATES: ReadonlySet<SpringCalendarState> = new Set([
+  'NY',
+  'MA',
+  'ME',
+  'SD',
+  'MD',
+  'WV',
+  'SC',
+]);
+
 export type StatutorySpringCalendarRule = {
-  readonly state: 'NY' | 'MA' | 'ME' | 'SD';
+  readonly state: SpringCalendarState;
   readonly bodyKind: string;
   readonly schedules: readonly string[];
-  /** Statutory spring 2027 election date when fixed by state law, or null when set by town warrant/bylaw. */
+  /** Statutory spring 2027 election date when fixed by state law, or null when set by town warrant/charter/ordinance. */
   readonly statutorySpringDate2027: string | null;
   readonly windowStart2027: string;
   readonly windowEnd2027: string;
@@ -1146,7 +1158,7 @@ export type StatutorySpringCalendarRule = {
   readonly sourceUrl: string;
 };
 
-/** Verified statutory spring 2027 election calendar rules for NY villages, MA/ME towns, and SD townships. */
+/** Verified statutory spring 2027 election calendar rules for yearly/spring local bodies across NY, MA, ME, SD, MD, WV, and SC. */
 export const STATUTORY_SPRING_CALENDARS: readonly StatutorySpringCalendarRule[] = Object.freeze([
   {
     state: 'NY',
@@ -1188,7 +1200,137 @@ export const STATUTORY_SPRING_CALENDARS: readonly StatutorySpringCalendarRule[] 
     citation: 'SDCL § 8-3-1',
     sourceUrl: 'https://sdlegislature.gov/api/Statutes/8-3-1.html',
   },
+  {
+    state: 'MD',
+    bodyKind: 'municipality',
+    schedules: ['md_muni_charter_date'],
+    statutorySpringDate2027: null,
+    windowStart2027: '2027-03-01',
+    windowEnd2027: '2027-06-30',
+    citation: "Md. Code, Local Gov't § 4-304(a)(1)",
+    sourceUrl:
+      'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=4-304&enactments=false',
+  },
+  {
+    state: 'WV',
+    bodyKind: 'municipality',
+    schedules: ['wv_muni_local_date'],
+    statutorySpringDate2027: null,
+    windowStart2027: '2027-05-01',
+    windowEnd2027: '2027-06-30',
+    citation: 'W. Va. Code § 8-5-7(a)',
+    sourceUrl: 'https://code.wvlegislature.gov/8-5-7/',
+  },
+  {
+    state: 'SC',
+    bodyKind: 'municipality',
+    schedules: ['sc_muni_local_date'],
+    statutorySpringDate2027: null,
+    windowStart2027: '2027-03-01',
+    windowEnd2027: '2027-06-30',
+    citation: 'S.C. Code § 5-15-20',
+    sourceUrl: 'https://www.scstatehouse.gov/code/t05c015.php',
+  },
 ]);
+
+export type UndatedSpringBodyInput = {
+  readonly state: string;
+  readonly jurisdictionKey: string;
+  readonly next_election_date: string | null;
+  readonly bodyKind?: string | null;
+  readonly schedule?: string | null;
+  readonly seats?: number;
+};
+
+export type UndatedSpringBodyStateSummary = {
+  readonly state: SpringCalendarState;
+  readonly bodies: number;
+  readonly seats: number;
+  readonly jurisdictions: readonly string[];
+};
+
+export type UndatedSpringBodiesCounter = {
+  readonly total: number;
+  readonly totalSeats: number;
+  readonly byState: readonly UndatedSpringBodyStateSummary[];
+  readonly countsByState: Readonly<Record<string, number>>;
+};
+
+function isSpringCalendarState(state: string): state is SpringCalendarState {
+  return SPRING_CALENDAR_STATES.has(state as SpringCalendarState);
+}
+
+/**
+ * Counts yearly/spring local bodies across NY, MA, ME, SD, MD, WV, and SC whose
+ * `next_election_date` is null so filing monitors surface undated spring bodies alongside
+ * uncovered open filing windows.
+ */
+export function countUndatedSpringBodies(
+  bodies: readonly UndatedSpringBodyInput[],
+): UndatedSpringBodiesCounter {
+  const byState = new Map<SpringCalendarState, { jurisdictions: Set<string>; seats: number }>();
+  for (const body of bodies) {
+    if (body.next_election_date !== null) continue;
+    if (!isSpringCalendarState(body.state)) continue;
+    let bucket = byState.get(body.state);
+    if (bucket === undefined) {
+      bucket = { jurisdictions: new Set<string>(), seats: 0 };
+      byState.set(body.state, bucket);
+    }
+    if (!bucket.jurisdictions.has(body.jurisdictionKey)) {
+      bucket.jurisdictions.add(body.jurisdictionKey);
+      bucket.seats += body.seats ?? 0;
+    }
+  }
+  const ordered = [...byState.entries()]
+    .map(([state, data]): UndatedSpringBodyStateSummary => ({
+      state,
+      bodies: data.jurisdictions.size,
+      seats: data.seats,
+      jurisdictions: [...data.jurisdictions].sort(byteOrder),
+    }))
+    .sort((a, b) => b.bodies - a.bodies || byteOrder(a.state, b.state));
+
+  const countsByState: Record<string, number> = {};
+  let total = 0;
+  let totalSeats = 0;
+  for (const row of ordered) {
+    countsByState[row.state] = row.bodies;
+    total += row.bodies;
+    totalSeats += row.seats;
+  }
+  return { total, totalSeats, byState: ordered, countsByState };
+}
+
+/** Structured `filings.uncovered_open_issuers` telemetry payload including undated spring bodies. */
+export type UncoveredOpenIssuersTelemetry = {
+  readonly event: 'filings.uncovered_open_issuers';
+  readonly uncovered_windows: number;
+  readonly uncovered_states: readonly UncoveredIssuerStateSummary[];
+  readonly undated_spring_bodies: {
+    readonly total: number;
+    readonly total_seats: number;
+    readonly by_state: Readonly<Record<string, number>>;
+  };
+};
+
+/** Builds the structured `filings.uncovered_open_issuers` payload with `undated_spring_bodies`. */
+export function buildUncoveredOpenIssuersTelemetry(input: {
+  readonly summary: readonly UncoveredIssuerStateSummary[];
+  readonly undatedSpringBodies: UndatedSpringBodiesCounter;
+}): UncoveredOpenIssuersTelemetry {
+  const uncoveredWindows = input.summary.reduce((sum, row) => sum + row.count, 0);
+  return {
+    event: 'filings.uncovered_open_issuers',
+    uncovered_windows: uncoveredWindows,
+    uncovered_states: input.summary,
+    undated_spring_bodies: {
+      total: input.undatedSpringBodies.total,
+      total_seats: input.undatedSpringBodies.totalSeats,
+      by_state: input.undatedSpringBodies.countsByState,
+    },
+  };
+}
 
 /** Aggregates bodies lacking a known upcoming vote day by state (deduplicated by jurisdiction key). */
 export function countMissingVoteDayBodiesByState(

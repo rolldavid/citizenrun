@@ -93,7 +93,7 @@ describe('parseScSpdDirectory', () => {
     });
   });
 
-  it('normalizes verified South Carolina SPD alternate spellings', () => {
+  it('normalizes verified South Carolina SPD alternate spellings and Greenville/rural-water canonical names', () => {
     expect(normalizeScSpdDistrictName('Hilton Head No. 1 Public Service District')).toBe(
       'Hilton Head Public Service District 1',
     );
@@ -103,11 +103,27 @@ describe('parseScSpdDirectory', () => {
     expect(normalizeScSpdDistrictName('Dalzell Rural Community Water District')).toBe(
       'Dalzell Water District',
     );
+    expect(normalizeScSpdDistrictName('Bethlehem - Roanoke Rural Community Water District')).toBe(
+      'Bethlehem-Roanoke Rural Community Water District',
+    );
     expect(normalizeScSpdDistrictName('Santuck-Carlisle Fire District')).toBe(
       'Santuck Fire District',
     );
     expect(normalizeScSpdDistrictName('Piedmont Public Service District')).toBe(
       'Piedmont Public Service District',
+    );
+    expect(normalizeScSpdDistrictName('Piedmont Public Service Area Commission')).toBe(
+      'Piedmont Public Service District',
+    );
+    expect(normalizeScSpdDistrictName('Parker Sewer and Fire Sub-District')).toBe(
+      'Parker Sewer and Fire Subdistrict',
+    );
+    expect(normalizeScSpdDistrictName('Gowensville Fire Department')).toBe(
+      'Gowensville Fire District',
+    );
+    expect(normalizeScSpdDistrictName('Dunklin Fire District')).toBe('Dunklin Fire District');
+    expect(normalizeScSpdDistrictName('North Greenville Fire District')).toBe(
+      'North Greenville Fire District',
     );
   });
 

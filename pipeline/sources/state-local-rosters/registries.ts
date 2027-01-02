@@ -183,13 +183,15 @@ export const SC_SPD_NAME_ALIASES: Readonly<Record<string, string>> = Object.free
   "st. andrew's parish parks and playground commission":
     "St. Andrew's Parish Parks and Playground Commission",
   'dalzell rural community water district': 'Dalzell Water District',
+  'bethlehem - roanoke rural community water district':
+    'Bethlehem-Roanoke Rural Community Water District',
   'santuck-carlisle fire district': 'Santuck Fire District',
   'piedmont public service district': 'Piedmont Public Service District',
+  'piedmont public service area commission': 'Piedmont Public Service District',
   'homeland park water and sewer public service district': 'Homeland Park Water and Sewer District',
-  'dunklin fire district': 'Dunklin Fire District Board of Fire Control',
   'gowensville fire department': 'Gowensville Fire District',
   'lake cunningham fire department': 'Lake Cunningham Fire District',
-  'north greenville fire district': 'North Greenville Fire District Board of Fire Control',
+  'parker sewer and fire sub-district': 'Parker Sewer and Fire Subdistrict',
   'cherokee springs fire district': 'Cherokee Springs Fire District Board of Fire Control',
   'hilltop fire district commission': 'Hilltop Area Fire District',
   'spartanburg metropolitan subdistrict b water, sewer, fire and rescue district':
