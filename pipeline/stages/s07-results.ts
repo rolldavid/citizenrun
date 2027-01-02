@@ -1760,6 +1760,98 @@ export function evaluateResultsZeroPlacedAlarm(input: {
   };
 }
 
+/** Minimum contest count before flagging a low-placement reader warning. */
+export const RESULTS_LOW_PLACEMENT_MIN_CONTESTS = 50;
+
+/** Minimum fraction of contests placed before flagging a low-placement reader warning (20%). */
+export const RESULTS_LOW_PLACEMENT_MIN_RATE = 0.2;
+
+export type ResultsLowPlacementAlarm = {
+  readonly sourceId: string;
+  readonly state: string;
+  readonly contests: number;
+  readonly placed: number;
+  readonly placementRate: number;
+  readonly placementPercent: number;
+  readonly reasons?: ResultsUnplacedReasons | undefined;
+};
+
+/**
+ * Flags a results reader with at least `RESULTS_LOW_PLACEMENT_MIN_CONTESTS` contests that places
+ * strictly less than `RESULTS_LOW_PLACEMENT_MIN_RATE` (20%) of its contests, unless documented in
+ * `knownReasons`.
+ */
+export function evaluateResultsLowPlacementAlarm(input: {
+  readonly sourceId: string;
+  readonly state: string;
+  readonly contests: number;
+  readonly placed: number;
+  readonly reasons?: ResultsUnplacedReasons | undefined;
+  readonly knownReasons?: Readonly<Record<string, string>>;
+}): ResultsLowPlacementAlarm | null {
+  if (input.contests < RESULTS_LOW_PLACEMENT_MIN_CONTESTS) {
+    return null;
+  }
+  const placementRate = input.placed / input.contests;
+  if (placementRate >= RESULTS_LOW_PLACEMENT_MIN_RATE) {
+    return null;
+  }
+  if (input.knownReasons !== undefined && Object.hasOwn(input.knownReasons, input.sourceId)) {
+    return null;
+  }
+  return {
+    sourceId: input.sourceId,
+    state: input.state,
+    contests: input.contests,
+    placed: input.placed,
+    placementRate,
+    placementPercent: Number((placementRate * 100).toFixed(1)),
+    ...(input.reasons === undefined ? {} : { reasons: input.reasons }),
+  };
+}
+
+/**
+ * Evaluates per-source `results_export:<ST>:<source>` checks and returns structured low-placement
+ * warnings for any reader with >= 50 contests placing < 20%, without mutating check pass/fail state.
+ */
+export function evaluateResultsExportChecksForLowPlacement(
+  state: string,
+  checks: readonly Check[],
+  knownReasons?: Readonly<Record<string, string>>,
+): { readonly alarms: readonly ResultsLowPlacementAlarm[] } {
+  const prefix = `results_export:${state}:`;
+  const alarms: ResultsLowPlacementAlarm[] = [];
+  for (const check of checks) {
+    if (!check.name.startsWith(prefix)) continue;
+    const suffix = check.name.slice(prefix.length);
+    if (/^\d{4}(?:-\d{2}-\d{2})?$/u.test(suffix)) continue;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(check.detail);
+    } catch {
+      continue;
+    }
+    if (typeof parsed !== 'object' || parsed === null) continue;
+    const record = parsed as Record<string, unknown>;
+    const contests = typeof record['contests'] === 'number' ? record['contests'] : 0;
+    const mapped = typeof record['mapped'] === 'number' ? record['mapped'] : 0;
+    const sourceId = typeof record['source'] === 'string' ? record['source'] : suffix;
+    const reasons = parseUnplacedReasons(record['reasons']);
+    const alarm = evaluateResultsLowPlacementAlarm({
+      sourceId,
+      state,
+      contests,
+      placed: mapped,
+      ...(reasons === undefined ? {} : { reasons }),
+      ...(knownReasons === undefined ? {} : { knownReasons }),
+    });
+    if (alarm !== null) {
+      alarms.push(alarm);
+    }
+  }
+  return { alarms };
+}
+
 /**
  * Evaluates per-source `results_export:<ST>:<source>` checks and marks any reader that parsed
  * over 50 contests with zero canonical placements as failed (`passed: false`).
@@ -1880,6 +1972,29 @@ async function statePart(
         source: alarm.sourceId,
         contests: alarm.contests,
         placed: alarm.placed,
+        ...(alarm.reasons === undefined
+          ? {}
+          : {
+              unresolved: alarm.reasons.unresolved,
+              shared_key: alarm.reasons.sharedKey,
+              turnout: alarm.reasons.turnout,
+              empty: alarm.reasons.empty,
+              write_in_only: alarm.reasons.writeInOnly,
+              magnitude: alarm.reasons.magnitude,
+            }),
+      });
+    }
+    const lowPlacement = evaluateResultsExportChecksForLowPlacement(
+      state,
+      evaluatedSourceChecks.checks,
+    );
+    for (const alarm of lowPlacement.alarms) {
+      ctx.log.warn('s07_results.reader_low_placement_alarm', {
+        state: alarm.state,
+        source: alarm.sourceId,
+        contests: alarm.contests,
+        placed: alarm.placed,
+        placement_percent: alarm.placementPercent,
         ...(alarm.reasons === undefined
           ? {}
           : {
