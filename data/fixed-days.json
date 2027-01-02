@@ -661,6 +661,14 @@
     {
       "finder": "line",
       "day": "2026-12-31",
+      "target": "pipeline/sources/state-local-rosters/ny-county-books.ts",
+      "state": "NY",
+      "status": "law",
+      "notes": "New York Livingston County continuing-term cutoff excluding terms ending on or before December 31, 2026."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
       "target": "pipeline/sources/state-local-rosters/sc-county.ts",
       "state": "SC",
       "status": "review",
