@@ -1003,6 +1003,8 @@ export function List<T>({
   const lastItem = items.at(-1);
   const lastKey = lastItem === undefined ? null : keyOf(lastItem);
   const drawnKey = useRef(lastKey);
+  /** The last item as the list last moved. */
+  const scrolledKey = useRef(lastKey);
   // The library has drawn the first items: until then it alone puts the list at its end.
   const opened = useRef(false);
   const stayAtEnd = (): void => {
@@ -1243,15 +1245,18 @@ export function List<T>({
             const below = contentSize.height - contentOffset.y - layoutMeasurement.height;
             sawHeight(layoutMeasurement.height);
             const isHigher = contentOffset.y < shown.current.offset;
-            const wentUp = isHigher && !room.current.grew;
-            const wasMoved = isHigher && room.current.grew;
+            // With new items, and with more room, it is the library or the page that takes it up.
+            const isOwn = room.current.grew || scrolledKey.current !== lastKey;
+            const wentUp = isHigher && !isOwn;
+            const wasMoved = isHigher && isOwn;
             room.current.grew = false;
+            scrolledKey.current = lastKey;
             const { near, resting } = reader.current;
             place({
               near: below <= STAYS_AT_BOTTOM_WITHIN * layoutMeasurement.height || (near && !wentUp),
               resting: below <= 1 || (resting && !wentUp),
             });
-            // At its old height again, the list hears of no new one that would take it back.
+            // Where its height is the same as before, the list hears of no new one that would take it back.
             if (wasMoved && below > 1 && reader.current.near) stayAtEnd();
           }
           shown.current.offset = contentOffset.y;
