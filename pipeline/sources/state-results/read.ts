@@ -195,7 +195,17 @@ export function cleanCell(value: string | undefined): string {
  * Stripped before titles are stored or logged so clerk names never leak into contest titles or logs.
  */
 const CLERK_CERTIFICATE_LINE_RE =
-  /\b(?:do\s+hereby\s+certify|hereby\s+certif(?:y|ies)|certificate\s+of\s+(?:canvass|election|results|abstract|the\s+county\s+clerk|county\s+clerk)|witness\s+my\s+hand|in\s+testimony\s+whereof|subscribed\s+and\s+sworn|official\s+seal\s+of\s+my\s+office|duly\s+elected\s+and\s+qualified|canvassing\s+board\s+certif|certified\s+true\s+and\s+correct)\b|^\s*I,\s+[^,]{2,80},\s*(?:the\s+)?(?:duly\s+elected\s+)?(?:county|city|town|village|election)\s+clerk\b|^\s*(?:county|election)\s+clerk\s*:\s*\S+/iu;
+  /\b(?:do\s+hereby\s+certify|hereby\s+certif(?:y|ies)|certificate\s+of\s+(?:canvass|election|results|abstract|(?:the\s+)?(?:county\s+)?(?:clerk(?:-?recorder)?|registrar\s+of\s+voters))|certification\s+of\s+(?:the\s+)?(?:canvass|election(?:\s+results?)?|votes?\s+cast|(?:county\s+)?(?:clerk(?:-?recorder)?|registrar\s+of\s+voters))|witness\s+my\s+hand|in\s+witness\s+whereof|in\s+testimony\s+whereof|hereunto\s+set\s+my\s+hand|affixed\s+(?:my\s+)?(?:official\s+)?seal|given\s+under\s+my\s+hand|subscribed\s+and\s+sworn|official\s+seal\s+of\s+my\s+office|duly\s+elected\s+and\s+qualified|canvassing\s+board\s+certif|certified\s+true\s+and\s+correct|full,?\s+true,?\s+and\s+correct|true\s+and\s+correct\s+(?:statement|abstract|return|canvass)|in\s+pursuance\s+of|pursuant\s+to\s+(?:the\s+)?(?:provisions?\s+of\s+)?(?:[a-z]+\s+)?elections?\s+code|elections?\s+code\s+(?:section|sec\.?|§)\s*\d+|i\s+did\s+canvass|canvass\s+the\s+returns|returns\s+of\s+the\s+votes?\s+cast|to\s+which\s+this\s+certificate\s+is\s+attached|attached\s+hereto|shows\s+the\s+whole\s+number\s+of\s+votes|whole\s+number\s+of\s+votes\s+cast|(?:dated|signed)\s+this\s+\d{1,2}(?:st|nd|rd|th)?\s+day\s+of)\b|^\s*I,\s+[^,]{2,80},\s*(?:the\s+)?(?:duly\s+elected\s+)?(?:county|city|town|village|election)\s+(?:clerk(?:-?recorder)?|registrar\s+of\s+voters)\b|^\s*that\s+the\s+(?:foregoing|statement|attached|above)\b|^\s*(?:county|election)\s+clerk\s*:\s*\S+|\bstate\s+of\s+california\b.*\bcounty\s+of\s+[a-z]|\bcounty\s+of\s+[a-z .'-]+,?\s+state\s+of\s+california\b/iu;
+
+/**
+ * True when text is a certificate-page sentence, jurat, or statutory canvass attestation
+ * (never a ballot contest heading).
+ */
+export function isCanvassCertificateSentence(line: string): boolean {
+  const cleaned = cleanCell(line).replace(/\s+/gu, ' ').trim();
+  if (cleaned === '') return false;
+  return CLERK_CERTIFICATE_LINE_RE.test(cleaned);
+}
 
 const EMBEDDED_CLERK_CERTIFICATE_RE =
   /(?:state\s+of\s+[a-z]+\s+(?:county\s+of\s+[a-z .'-]+\s+)?)?(?:I,\s+[^,]{2,80},\s*(?:the\s+)?(?:duly\s+elected\s+)?(?:county|city|town|village|election)\s+clerk\b[^.]*(?:\.\s*)?|do\s+hereby\s+certify\b[^.]*(?:\.\s*)?|witness\s+my\s+hand\b[^.]*(?:\.\s*)?|in\s+testimony\s+whereof\b[^.]*(?:\.\s*)?|subscribed\s+and\s+sworn\b[^.]*(?:\.\s*)?|certificate\s+of\s+(?:canvass|election|results|abstract|county\s+clerk)\b[^.]*(?:\.\s*)?|(?:county|election)\s+clerk\s*:\s*[^|;\n]+(?:[|;]\s*)?)/giu;

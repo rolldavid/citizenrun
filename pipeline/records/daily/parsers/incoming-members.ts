@@ -1118,6 +1118,24 @@ export function selectIncomingSeatHolders(
   return { placeable, skippedPositionUnknown, skippedOverfullDistrict };
 }
 
+/** All states with an official January 2027 incoming session member loader. */
+export const INCOMING_MEMBER_STATES: readonly StateCode[] = Object.freeze([
+  'MO',
+  'MT',
+  'NV',
+  'OK',
+  'SD',
+  'VT',
+  'WA',
+  'WI',
+  'WY',
+]);
+
+/** True when `state` has an official incoming session member loader. */
+export function hasIncomingSessionSource(state: string): boolean {
+  return (INCOMING_MEMBER_STATES as readonly string[]).includes(state);
+}
+
 /**
  * Fetches and parses the official incoming session member list(s) for `state` via `ctx.fetcher`.
  * Fails closed: returns `null` when the state has no configured session source or any endpoint
@@ -1130,6 +1148,10 @@ export async function loadIncomingSessionMembers(
   if (state === 'OK') {
     const today = ctx.today ?? new Date().toISOString().slice(0, 10);
     return loadOkIncomingMembers({ ...ctx, today });
+  }
+  if (state === 'WI') {
+    const today = ctx.today ?? new Date().toISOString().slice(0, 10);
+    return loadWiIncomingMembers({ ...ctx, today });
   }
   const spec = JAN_2027_SESSION_SOURCES[state];
   if (spec === undefined) return null;

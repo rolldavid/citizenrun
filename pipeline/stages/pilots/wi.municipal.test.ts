@@ -169,27 +169,12 @@ describe('Wisconsin municipal family', () => {
     expect(dates(BARABOO_TOWN, 'Baraboo town Board Supervisor')).toEqual(ODD_YEARS);
     expect(dates(BARABOO_TOWN, 'Baraboo town Clerk')).toEqual(ODD_YEARS);
     expect(dates(BARABOO_TOWN, 'Baraboo town Treasurer')).toEqual(ODD_YEARS);
-    // Nomination by caucus (Jan 2–21, 8.05(1)(a)) or optional nomination papers (5 p.m. first
-    // Tuesday in January, 8.05(3)(a), (4)(a), 8.10(2)(a)): keeps the Jan 5 papers deadline track
-    // and documents the Jan 2–21 caucus window in where_to_file.
+    // Town nomination route is unknown for Baraboo town (no confirmed nomination-papers notice):
+    // emit no hard Jan 5 closing track so caucus towns are never marked closed on Jan 6 while
+    // caucuses run through Jan 21.
     const first = electionsOf(run, office(BARABOO_TOWN, 'Baraboo town Board Supervisor').slug)[0];
     expect(first).toBeDefined();
-    expect(tracksOf(run, first?.source_key ?? '')).toMatchObject([
-      {
-        track: 'nonpartisan',
-        petition_opens: '2026-12-01',
-        petition_due: '2027-01-05',
-        closes_on: '2027-01-05',
-        closes_time: '17:00',
-        rule_citation: 'Wis. Stat. 8.05(3)(a), (4)(a), 8.10(2)(a)',
-      },
-    ]);
-    expect(tracksOf(run, first?.source_key ?? '')[0]?.where_to_file).toContain(
-      'the municipal clerk',
-    );
-    expect(tracksOf(run, first?.source_key ?? '')[0]?.where_to_file).toContain(
-      'caucus between January 2 and January 21',
-    );
+    expect(tracksOf(run, first?.source_key ?? '')).toEqual([]);
   });
 
   it('a village gets its president and trustees', () => {

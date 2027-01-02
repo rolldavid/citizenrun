@@ -193,6 +193,17 @@ describe('New Jersey special districts', () => {
         true,
         [
           [
+            'fire-district-commissioners-november',
+            'fire-district-board',
+            5,
+            5,
+            3,
+            0,
+            true,
+            'nj_district_fire_november',
+            'nj_district_fire_november',
+          ],
+          [
             'fire-district-commissioners',
             'fire-district-board',
             5,
@@ -427,11 +438,23 @@ describe('New Jersey statute pass, special-district', () => {
 
   it('terms start as the law says', () => {
     // A February district's terms are fixed by when they expire, at noon on the first Tuesday in
-    // March (40A:14-70(c)(2)); the statute states a beginning only for a district that votes at the
-    // general election (noon on the first Tuesday in December, 40A:14-70(d)(3)), a local exception
-    // (D-330). The entry, on the February schedule, has no term start.
+    // March (40A:14-70(c)(2)); a November district's terms begin at noon on the first Tuesday in
+    // December (40A:14-70(d)(3)).
     expect(fireEntry().term_start).toBeNull();
     expect(fireEntry().schedule).toBe('nj_district_fire');
+
+    const block = merged.template.template.special_districts.find((b) => b.key === 'fire-district');
+    const novEntry = block?.offices.find((o) => o.key === 'fire-district-commissioners-november');
+    expect(novEntry?.schedule).toBe('nj_district_fire_november');
+    expect(novEntry?.track_set).toBe('nj_district_fire_november');
+    expect(novEntry?.term_start?.value).toEqual({
+      month: 12,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'tue' },
+      year_offset: 0,
+    });
+    expect(novEntry?.applies_to?.unit_keys).toContain('census:109243');
+    expect(fireEntry().applies_to?.exclude_unit_keys).toContain('census:109243');
   });
 
   it('school and district pay and ceilings', () => {

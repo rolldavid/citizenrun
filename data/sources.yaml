@@ -4425,7 +4425,7 @@
   notes: 'HTTP 503 from a local run on 2026-12-09 ("The service is unavailable.", no challenge page, robots.txt answered the same); not tried from CI yet. The site notice of clerk.house.gov could not be read for the same reason; the terms given are those of www.house.gov, which say government-produced materials on that site are not copyright protected.'
   fetch_class: adapter
   cadence: intraday
-  schedule: { workflow: pipeline-records-daily.yml, job: congress, cron: '23 1-23/2 * * *' }
+  schedule: { workflow: pipeline-records-daily.yml, job: congress, cron: '23 1,7,13,19 * * *' }
   mode: http
   mode_reason: server_error
 
@@ -4459,7 +4459,7 @@
     - roll_call_vote/tie_breaker/by_whom
     - roll_call_vote/tie_breaker/tie_breaker_vote
   cadence: intraday
-  schedule: { workflow: pipeline-records-daily.yml, job: congress, cron: '23 1-23/2 * * *' }
+  schedule: { workflow: pipeline-records-daily.yml, job: congress, cron: '23 1,7,13,19 * * *' }
 
 - id: senate-list
   kind: dataset
@@ -4483,7 +4483,7 @@
     - vote_summary/votes/vote/vote_number
     - vote_summary/votes/vote/vote_date
   cadence: intraday
-  schedule: { workflow: pipeline-records-daily.yml, job: congress, cron: '23 1-23/2 * * *' }
+  schedule: { workflow: pipeline-records-daily.yml, job: congress, cron: '23 1,7,13,19 * * *' }
 
 - id: federal-register-eo
   kind: dataset
@@ -4624,7 +4624,7 @@
     - billStatus/bill/latestAction/actionDate
     - billStatus/bill/latestAction/text
   cadence: intraday
-  schedule: { workflow: pipeline-records-daily.yml, job: congress, cron: '23 1-23/2 * * *' }
+  schedule: { workflow: pipeline-records-daily.yml, job: congress, cron: '23 1,7,13,19 * * *' }
 
 - id: govinfo-bills
   kind: dataset
@@ -4642,7 +4642,7 @@
   fetch_class: dataset
   fields: ['BILLS XML: legis-body, resolution-body']
   cadence: daily
-  schedule: { workflow: pipeline-records-daily.yml, job: congress, cron: '23 1-23/2 * * *' }
+  schedule: { workflow: pipeline-records-daily.yml, job: congress, cron: '23 1,7,13,19 * * *' }
 
 - id: openstates-dump
   kind: dataset
@@ -10109,7 +10109,7 @@
   ci_status: unknown
   notes: "Read by the native roll-call parser ca-pubinfo. The host serves the zip exports pubinfo_<yyyy>.zip (a session's full database) and pubinfo_daily_<Mon..Sat>.zip (the day's changes), each holding tab-separated .dat tables; the roll calls are BILL_SUMMARY_VOTE_TBL.dat (one row per roll call with its ayes, noes and abstentions), BILL_DETAIL_VOTE_TBL.dat (one row per member vote: AYE, NOE or ABS) and BILL_MOTION_TBL.dat (the motion texts). robots.txt answered 404 (no rules) on 2026-12-02 and 2026-12-16. The host has no terms page; the terms of leginfo.legislature.ca.gov were not read because that host answers a challenge (see ca-leginfo). Registered apart from ca-leginfo, whose browser mode does not apply to this host."
   cadence: daily
-  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
 
 - id: va-lis-data-files
   kind: crawl_host
@@ -10125,7 +10125,7 @@
   ci_status: unknown
   notes: "Read by the native roll-call parser va-lis. Each session's files sit under /lisfiles/<session code>/ (20261 the 2026 regular session): HISTORY.CSV (Bill_id, History_date, History_description, History_refid; recorded floor, committee and subcommittee vote actions with tallies and vote ids), VOTE.CSV (one row per vote id: each member code followed by Y, N, A or X), Members.csv (MBR_HOU, MBR_MBRNO, MBR_NAME) and Committees.csv (CHAMBER, COM_NAME, COM_COMNO; used to resolve standing committee names and parent committee names for subcommittees). Read through the fetcher on 2026-12-16: the files answered 200 as text/csv; /robots.txt answered 400 (no rules). LIS permits automated retrieval and commercial use of these CSV files for historical research, indexing, updates and public factual legislative displays. Credit the Virginia General Assembly, Legislative Information System and link directly to lis.virginia.gov bill and vote pages. Do not redistribute the CSV files. Limit requests to the stated update frequency or less (hourly during session, HISTORY.CSV nightly). The separate LIS API is for personal use only and is excluded."
   cadence: daily
-  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
 
 - id: tx-house-journals
   kind: crawl_host
@@ -10141,7 +10141,7 @@
   ci_status: unknown
   notes: "Read by the native roll-call parser tx-journal. A day's journal is /hjrnl/<legislature><session>/html/<LEG><SESSION>DAY<nn>FINAL.HTM (89r the 89th Legislature's regular session); a record vote is a paragraph '(Record <n>): <n> Yeas, <n> Nays, <n> Present, not voting.' followed by its Yeas, Nays, Present not voting, Absent and Absent Excused lists. Read through the fetcher on 2026-12-16 (89RDAY45FINAL.HTM answered 200). /robots.txt answers the site's script-drawn HTML page, which holds no rules. The Legislature's FTP host ftp.legis.state.tx.us did not answer over HTTPS (network error) on 2026-12-16, so the journals are read here. Terms not found."
   cadence: daily
-  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
 
 - id: pa-roll-calls
   kind: crawl_host
@@ -10158,7 +10158,7 @@
   notes: "Read by the native roll-call parser pa-rollcalls. Each chamber's RSS feed /house/rss/session/votes and /senate/rss/session/votes (XML, listed on /data) gives its latest roll calls with their tallies and links; each roll call's page /<chamber>/roll-calls/summary?sessYr=<yyyy>&sessInd=<n>&rcNum=<n> gives the vote date, bill, action, every member's vote and the totals. Read through the fetcher on 2026-12-16. robots.txt names one accessibility scanner's agent only (Disallow /cfdocs/ and /legislation/bills/* for it) and has no rule for any other agent. Terms not found."
   hosts: [www.palegis.us]
   cadence: daily
-  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
 
 - id: fl-vote-records
   kind: crawl_host
@@ -10175,7 +10175,7 @@
   notes: "Monthly records ingest also checks the Senate /Session/Bill/<yyyy>/<n>/ByVersion view for current enrolled text, explicit posting dates and exact BillText links. Checked 2026-12-21 for regular 2025 and 2026 bills. Keeps the original version notes, document date and receipt hash. Read by the native roll-call parser fl-votes. A bill's page /Session/Bill/<yyyy>/<n> lists its floor votes under Vote History - Floor, each linking /Session/Bill/<yyyy>/<n>/Vote/SenateVote_<id>.PDF or HouseVote_<id>.PDF; the record states the sequence, date, session, bill, motion, the tally (Yeas, Nays, Not Voting) and each member as code (Y, N, EX, AV, or none for not voting) and name-district. Read through the fetcher on 2026-12-16. robots.txt (User-agent *) allows /Session/ and asks a Crawl-delay of 10 seconds. Terms not found."
   hosts: [www.flsenate.gov]
   cadence: daily
-  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
 
 - id: ar-bill-votes
   kind: crawl_host
@@ -10192,7 +10192,7 @@
   notes: "Read by the native roll-call parser ar-votes. A bill's page /Bills/Detail?id=<bill>&ddBienniumSession=<yyyy>/<code> lists its status history, each recorded vote linking /Bills/Votes?id=<bill>&rcs=<n>&chamber=<House|Senate>&ddBienniumSession=<...>, whose page gives the chamber and time and each tally (Yeas, Nays, Non Voting, Present, Excused) with its members. Read through the fetcher on 2026-12-16. robots.txt allows / for User-agent * and disallows two named AI agents. Terms not found."
   hosts: [www.arkleg.state.ar.us]
   cadence: daily
-  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
 
 - id: nd-roll-calls
   kind: crawl_host
@@ -10209,7 +10209,24 @@
   notes: 'Read by the native roll-call parser nd-rollcalls. Publishes all House and Senate recorded roll-call votes, stated totals, and member choices for the biennium in one JSON file.'
   hosts: [ndlegis.gov]
   cadence: daily
-  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
+
+- id: nh-roll-calls
+  kind: crawl_host
+  name: New Hampshire General Court bulk roll-call vote files
+  publisher: New Hampshire General Court
+  url: https://gc.nh.gov/dynamicdatafiles/RollCallSummary.txt
+  terms_url: null
+  terms_read_on: null
+  basis: Official New Hampshire General Court pipe-delimited bulk roll-call summary, vote history, and legislator lookup files published for public access.
+  licence_spdx: null
+  attribution: New Hampshire General Court
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  notes: 'Read by the native roll-call parser nh-rollcalls. Reads RollCallSummary.txt, RollCallHistory.txt, and legislators.txt (discarding contact columns in memory) to publish House and Senate recorded roll-call votes.'
+  hosts: [gc.nh.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
 
 - id: mo-house-journals
   kind: crawl_host
@@ -10225,7 +10242,7 @@
   ci_status: unknown
   notes: "Read by the native roll-call parser mo-journal. A day's journal is /billtracking/bills<yy><n>/jrnpdf/jrn<nnn>.pdf (bills261 the 2026 regular session); a recorded vote ends 'by the following vote:' and lists AYES, NOES, PRESENT and ABSENT WITH LEAVE with their counts and members, then VACANCIES. Read through the fetcher on 2026-12-16 (jrn020.pdf of bills261 answered 200, 5.5 MB). robots.txt asks a Crawl-delay of 20 seconds for User-agent * and disallows nothing. Terms not found."
   cadence: daily
-  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
 
 - id: ny-openleg-api
   kind: crawl_host
@@ -61303,6 +61320,26 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: wi-manitowoc-treasurers
+  kind: crawl_host
+  name: 'Manitowoc County Listing of Municipal Treasurers'
+  publisher: 'Manitowoc County Clerk'
+  url: https://manitowoccountywi.gov/wp-content/uploads/2025/10/Listing-of-Treasurers-10-25.pdf
+  terms_url: https://manitowoccountywi.gov/wp-content/uploads/2021/01/2016-is-6b-privacy-disclaimer.pdf
+  terms_read_on: 2026-12-23
+  basis: 'Official Wisconsin county clerk PDF listing sitting town, village, and city treasurers; privacy disclaimer places no restriction on automated reading or public-record reuse.'
+  licence_spdx: null
+  attribution: 'Manitowoc County Clerk'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: WI
+  county_geoid: '55071'
+  hosts: [manitowoccountywi.gov]
+  fetch_class: adapter
+  notes: 'Streamed transiently in memory; reads municipal treasurers by column, drops street addresses, phones, and emails, and holds on April 20, 2027 spring turnover.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: mi-clinton-officials
   kind: crawl_host
   name: 'Clinton County 2025-2026 Directory'
@@ -64862,7 +64899,7 @@
   fetch_class: api
   notes: 'Read by the native roll-call parser dc-council. Paginated keyless JSON search endpoint returning member-level votes (including member-level voice vote positions) by Council Period.'
   cadence: daily
-  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
 
 - id: il-electionstats-results
   kind: adapter
@@ -65425,7 +65462,7 @@
   kind: crawl_host
   name: 'Brown County Directory'
   publisher: 'Brown County Clerk'
-  url: https://www.browncountywi.gov/i/f/files/County-Clerk/Directory/2026-27%20%20BROWN%20COUNTY%20DIRECTORY%2012-17-26%20.pdf
+  url: https://www.browncountywi.gov/departments/county-clerk/general-information/
   terms_url: null
   terms_read_on: 2026-12-26
   basis: 'Official Wisconsin county clerk directory PDF of sitting town, village, and city officials; public record facts only.'
@@ -80222,6 +80259,9 @@
   ci_status: unknown
   state: PR
   hosts: [elecciones2024.ceepur.org, ww2.ceepur.org]
+  results_host: true
+  certified_label: Official
+  fetch_class: adapter
   robots_decisions:
     - {
         url: 'https://elecciones2024.ceepur.org/Escrutinio_General_123/data/navigation.xml',
@@ -80321,21 +80361,31 @@
 - id: wi-local-2027
   kind: adapter
   name: 'Wisconsin 2027 Municipal Spring Election Candidate Filings'
-  publisher: 'Wisconsin Municipal Clerks (Neenah and Eau Claire)'
+  publisher: 'Wisconsin Municipal and County Clerks (Neenah, Eau Claire, Madison, Superior, Green Bay, Stevens Point, Manitowoc, Brown County)'
   url: https://www.ci.neenah.wi.us/wp-content/uploads/2026/12/2027-Candidate-Listing-Spring-Election-updated-12-27-2026-1.pdf
   terms_url: https://www.ci.neenah.wi.us/common-council/
   terms_read_on: 2026-12-29
-  basis: 'Public Wisconsin municipal clerk 2027 Spring Election candidate listings and noncandidacy notices (Neenah and Eau Claire); retains only public candidate names, aldermanic districts, filing dates, and ballot/noncandidacy status.'
+  basis: 'Public Wisconsin municipal and county clerk 2027 Spring Election candidate listings and noncandidacy notices (Neenah, Eau Claire, Madison, Superior, Green Bay, Stevens Point, Manitowoc, and Brown County); strips all residential addresses, phone numbers, and personal emails in memory and retains only public candidate names, offices, districts, filing dates, and ballot/noncandidacy status.'
   licence_spdx: null
-  attribution: 'City of Neenah and City of Eau Claire Clerks'
+  attribution: 'Wisconsin Municipal and County Clerks (Neenah, Eau Claire, Madison, Superior, Green Bay, Stevens Point, Manitowoc, Brown County)'
   robots_checked_on: 2026-12-29
   ci_status: unknown
   state: WI
-  hosts: [www.ci.neenah.wi.us, www.eauclairewi.gov]
+  hosts:
+    [
+      www.ci.neenah.wi.us,
+      www.eauclairewi.gov,
+      www.cityofmadison.com,
+      www.superiorwi.gov,
+      www.greenbaywi.gov,
+      www.stevenspoint.com,
+      www.manitowoc.org,
+      www.browncountywi.gov,
+    ]
   fetch_class: adapter
   cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
-  notes: 'Streams April 6, 2027 Wisconsin clerk candidate filing PDFs (Neenah Common Council and Eau Claire City Council), refuses to report empty without a clerk filing list, and enforces the noncandidacy term-preservation guard so notices never shorten sitting terms.'
+  notes: 'Reads April 6, 2027 Wisconsin municipal and county clerk candidate filing HTML pages and PDFs (Neenah, Eau Claire, Madison, Superior, Green Bay, Stevens Point, Manitowoc, and Brown County), drops all personal contact columns in memory, stops at prior-year and former-candidate sections, and enforces the noncandidacy term-preservation guard so notices never shorten sitting terms.'
 - id: mo-county-filings
   kind: adapter
   name: 'Missouri County April 2027 Municipal Candidate Filings'
@@ -81782,7 +81832,7 @@
   kind: crawl_host
   name: 'Douglas County municipal and town official pages'
   publisher: 'Douglas County'
-  url: https://www.douglascountywi.gov/
+  url: https://www.douglascountywi.gov/507/Town-Village-Officials
   terms_url: null
   terms_read_on: 2026-12-29
   basis: 'Official county-hosted municipal directory pages published by Douglas County, Wisconsin (Wis. Stat. 60.30(1)(a)). Streams HTML in memory, strips county site-frame names, and drops street addresses, phones, and emails at parse time.'
@@ -81818,7 +81868,7 @@
   kind: crawl_host
   name: 'Sawyer County town official pages'
   publisher: 'Sawyer County'
-  url: https://www.sawyercounty.gov/
+  url: https://www.sawyercounty.gov/314/Municipal-Govt-Contacts
   terms_url: null
   terms_read_on: 2026-12-29
   basis: 'Official county-hosted town directory pages published by Sawyer County, Wisconsin (Wis. Stat. 60.30(1)(a)). Streams HTML in memory, strips shared site-frame names, and drops contact PII at parse time.'
@@ -81836,7 +81886,7 @@
   kind: crawl_host
   name: 'Iron County town official pages'
   publisher: 'Iron County'
-  url: https://www.co.iron.wi.gov/
+  url: https://www.co.iron.wi.gov/170/Municipalities
   terms_url: null
   terms_read_on: 2026-12-29
   basis: 'Official county-hosted town directory pages published by Iron County, Wisconsin (Wis. Stat. 60.30(1)(a)). Streams HTML in memory, strips shared site-frame names, and drops contact PII at parse time.'
@@ -81890,7 +81940,7 @@
   kind: crawl_host
   name: 'Warren County township official pages'
   publisher: 'Warren County'
-  url: https://warrencountyil.gov/
+  url: https://warrencountyil.gov/townships/
   terms_url: null
   terms_read_on: 2026-12-29
   basis: 'Official county-hosted township directory pages published by Warren County, Illinois (60 ILCS 1/50-5). Streams HTML in memory, strips shared site-frame names, and drops contact PII at parse time.'

@@ -24,6 +24,8 @@ import {
   normalizePartyCode,
   stripVoteForClause,
 } from './county-canvass-pdf.ts';
+import { OcrScanTracker, OcrToolUnavailableError, isMissingBinaryError } from './oh-county-ocr.ts';
+import type { OcrExecFileFn, OcrScanStats } from './oh-county-ocr.ts';
 import { ContestAccumulator, cleanCell, decodeText, sortTallies } from './read.ts';
 import { downloadExport, listStoredExports } from './store.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
@@ -2431,39 +2433,77 @@ async function extractWiTownGridContests(raw: Uint8Array): Promise<readonly Open
 
 // --- OCR Fallback for Image-Only County PDFs (Dunn, Polk, Sauk, Burnett, Waupaca) ----------------
 
+export class WiPdfOcrUnavailableError extends OcrToolUnavailableError {
+  override readonly name = 'WiPdfOcrUnavailableError';
+}
+
+export type WiCanvassOcrOptions = {
+  readonly execFile?: OcrExecFileFn;
+  readonly tracker?: OcrScanTracker;
+};
+
+const wiOcrScanTracker = new OcrScanTracker();
+
+export function getWiOcrScanStats(): OcrScanStats {
+  return wiOcrScanTracker.stats();
+}
+
+export function resetWiOcrScanStats(): void {
+  wiOcrScanTracker.reset();
+}
+
 /**
  * Extracts text lines from an image-only scanned Wisconsin county canvass PDF using `pdftoppm`
- * and `tesseract` when installed in the runtime environment. Returns `[]` cleanly when OCR tools
- * are unavailable or yield no text.
+ * and `tesseract`. Fails loudly with `WiPdfOcrUnavailableError` when either tool is missing from
+ * PATH, and never masks missing OCR tools as an empty paper.
  */
-export async function ocrWiCanvassPdfLines(raw: Uint8Array): Promise<readonly string[]> {
+export async function ocrWiCanvassPdfLines(
+  raw: Uint8Array,
+  opts: WiCanvassOcrOptions = {},
+): Promise<readonly string[]> {
   if (raw.byteLength === 0) return [];
+  const tracker = opts.tracker ?? wiOcrScanTracker;
+  const runExec: OcrExecFileFn =
+    opts.execFile ?? ((file, args, options) => execFileAsync(file, [...args], options));
   let workDir: string | null = null;
   try {
     workDir = await mkdtemp(join(tmpdir(), 'wi-canvass-ocr-'));
     const pdfPath = join(workDir, 'canvass.pdf');
     await writeFile(pdfPath, raw);
-    await execFileAsync('pdftoppm', ['-png', '-scale-to', '1700', pdfPath, join(workDir, 'page')], {
-      timeout: 60_000,
-    });
+    try {
+      await runExec('pdftoppm', ['-png', '-scale-to', '1700', pdfPath, join(workDir, 'page')], {
+        timeout: 60_000,
+      });
+    } catch (error) {
+      if (isMissingBinaryError(error)) {
+        throw new WiPdfOcrUnavailableError('pdftoppm', 'pdftoppm is not installed on PATH');
+      }
+      throw error;
+    }
     const pngs = (await readdir(workDir))
       .filter((name) => /^page-\d+\.png$/u.test(name))
       .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
     const lines: string[] = [];
     for (const png of pngs) {
-      const { stdout } = await execFileAsync(
-        'tesseract',
-        [join(workDir, png), 'stdout', '--psm', '6'],
-        { timeout: 60_000, maxBuffer: 16 * 1024 * 1024 },
-      );
-      for (const line of stdout.split(/\r?\n/u)) {
-        const trimmed = cleanCell(line).replace(/\s+/gu, ' ').trim();
-        if (trimmed !== '') lines.push(trimmed);
+      try {
+        const { stdout } = await runExec(
+          'tesseract',
+          [join(workDir, png), 'stdout', '--psm', '6'],
+          { timeout: 60_000, maxBuffer: 16 * 1024 * 1024 },
+        );
+        for (const line of stdout.split(/\r?\n/u)) {
+          const trimmed = cleanCell(line).replace(/\s+/gu, ' ').trim();
+          if (trimmed !== '') lines.push(trimmed);
+        }
+      } catch (error) {
+        if (isMissingBinaryError(error)) {
+          throw new WiPdfOcrUnavailableError('tesseract', 'tesseract is not installed on PATH');
+        }
+        throw error;
       }
     }
+    tracker.record(lines.length > 0);
     return lines;
-  } catch {
-    return [];
   } finally {
     if (workDir !== null) {
       await rm(workDir, { recursive: true, force: true }).catch(() => undefined);

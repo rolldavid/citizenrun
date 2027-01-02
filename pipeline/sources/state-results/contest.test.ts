@@ -17,7 +17,7 @@ import {
   resolveWithHeadingVariants,
   siteCountyFips,
 } from './contest.ts';
-import type { InventoryResolveContext } from './contest.ts';
+import type { InventoryResolveContext, ResultContestSource } from './contest.ts';
 import { STATE_RESULTS_SOURCES } from './index.ts';
 import type { ContestTally, ResultsState } from './types.ts';
 
@@ -1842,5 +1842,807 @@ describe('resolveResultContest through the contest inventory', () => {
       electionKey: `${boardSlug}|2025-11-04|general|`,
       seatKey: 'at-large',
     });
+  });
+
+  it('places local contests for nj-gloucester-civera, ny-dutchess-results, ny-greene-results, pa-county-results, and nv-clark-results while keeping statewide and out-of-county offices gated', () => {
+    const mkTally = (overrides: Partial<ContestTally>): ContestTally => ({
+      contestName: 'Placeholder',
+      jurisdictionText: null,
+      districtText: null,
+      partyText: null,
+      electionLabel: '2026 General Election',
+      magnitude: 1,
+      candidates: [
+        { name: 'Candidate Alpha', partyText: 'DEM', votes: 1200, writeIn: false },
+        { name: 'Candidate Beta', partyText: 'REP', votes: 950, writeIn: false },
+      ],
+      writeInTotal: 0,
+      ...overrides,
+    });
+
+    // 1. NJ Gloucester County Civera (`nj-gloucester-civera`)
+    const njParse: ParseContext = {
+      state: 'NJ',
+      today: '2026-12-31',
+      checkedAt: '2026-12-31T00:00:00Z',
+      jurisdictions: [
+        { key: 'state:NJ', kind: 'state', name: 'New Jersey', parentKey: null },
+        { key: 'tiger:county:34015', kind: 'county', name: 'Gloucester County', parentKey: null },
+        { key: 'tiger:county:34007', kind: 'county', name: 'Camden County', parentKey: null },
+        {
+          key: 'census:3401501',
+          kind: 'city',
+          name: 'Glassboro borough',
+          parentKey: 'tiger:county:34015',
+        },
+        {
+          key: 'census:3401502',
+          kind: 'city',
+          name: 'Woodbury city',
+          parentKey: 'tiger:county:34015',
+        },
+        {
+          key: 'census:3401503',
+          kind: 'township',
+          name: 'East Greenwich township',
+          parentKey: 'tiger:county:34015',
+        },
+        {
+          key: 'census:3401504',
+          kind: 'school_district',
+          name: 'Clayton School District',
+          parentKey: 'tiger:county:34015',
+        },
+        {
+          key: 'census:3401505',
+          kind: 'school_district',
+          name: 'Clearview Regional High School District',
+          parentKey: 'tiger:county:34015',
+        },
+        {
+          key: 'census:3400701',
+          kind: 'township',
+          name: 'Washington township',
+          parentKey: 'tiger:county:34007',
+        },
+      ],
+      districts: [],
+      offices: [
+        {
+          slug: 'nj-us-senate-class-2',
+          jurisdictionKey: 'state:NJ',
+          officeTypeId: 'us-senate',
+          title: 'U.S. Senator from New Jersey',
+          districtKey: 'tiger:state:34',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nj-gloucester-county-commission',
+          jurisdictionKey: 'tiger:county:34015',
+          officeTypeId: 'county-commission',
+          title: 'Gloucester County Board of County Commissioners',
+          districtKey: 'tiger:county:34015',
+          seats: 7,
+          placeholder: false,
+        },
+        {
+          slug: 'nj-glassboro-mayor',
+          jurisdictionKey: 'census:3401501',
+          officeTypeId: 'mayor',
+          title: 'Glassboro borough Mayor',
+          districtKey: 'census:3401501',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nj-woodbury-city-council-ward-1',
+          jurisdictionKey: 'census:3401502',
+          officeTypeId: 'city-council',
+          title: 'Woodbury city Council, Ward 1',
+          districtKey: 'parent_fallback:census:3401502:ward-1',
+          seats: 3,
+          placeholder: false,
+        },
+        {
+          slug: 'nj-east-greenwich-township-committee',
+          jurisdictionKey: 'census:3401503',
+          officeTypeId: 'township-board',
+          title: 'East Greenwich township Committee',
+          districtKey: 'census:3401503',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'nj-clayton-school-board',
+          jurisdictionKey: 'census:3401504',
+          officeTypeId: 'school-board',
+          title: 'Clayton School District Board of Education',
+          districtKey: 'census:3401504',
+          seats: 9,
+          placeholder: false,
+        },
+        {
+          slug: 'nj-clearview-regional-school-board',
+          jurisdictionKey: 'census:3401505',
+          officeTypeId: 'school-board',
+          title: 'Clearview Regional High School District Board of Education',
+          districtKey: 'census:3401505',
+          seats: 9,
+          placeholder: false,
+        },
+        {
+          slug: 'nj-camden-washington-twp-council',
+          jurisdictionKey: 'census:3400701',
+          officeTypeId: 'township-board',
+          title: 'Washington township Council',
+          districtKey: 'census:3400701',
+          seats: 5,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const njInventory: InventoryResolveContext = {
+      rules: [],
+      units: [
+        {
+          key: 'tiger:county:34015',
+          kind: 'county',
+          name: 'Gloucester County',
+          folded: 'gloucester county',
+          active: true,
+          countyGeoids: ['34015'],
+        },
+        {
+          key: 'tiger:county:34007',
+          kind: 'county',
+          name: 'Camden County',
+          folded: 'camden county',
+          active: true,
+          countyGeoids: ['34007'],
+        },
+        {
+          key: 'census:3401501',
+          kind: 'city',
+          name: 'Glassboro borough',
+          folded: 'glassboro borough',
+          active: true,
+          countyGeoids: ['34015'],
+        },
+        {
+          key: 'census:3401502',
+          kind: 'city',
+          name: 'Woodbury city',
+          folded: 'woodbury city',
+          active: true,
+          countyGeoids: ['34015'],
+        },
+        {
+          key: 'census:3401503',
+          kind: 'township',
+          name: 'East Greenwich township',
+          folded: 'east greenwich township',
+          active: true,
+          countyGeoids: ['34015'],
+        },
+        {
+          key: 'census:3401504',
+          kind: 'school_district',
+          name: 'Clayton School District',
+          folded: 'clayton school district',
+          active: true,
+          countyGeoids: ['34015'],
+        },
+        {
+          key: 'census:3401505',
+          kind: 'school_district',
+          name: 'Clearview Regional High School District',
+          folded: 'clearview regional high school district',
+          active: true,
+          countyGeoids: ['34015'],
+        },
+        {
+          key: 'census:3400701',
+          kind: 'township',
+          name: 'Washington township',
+          folded: 'washington township',
+          active: true,
+          countyGeoids: ['34007'],
+        },
+      ],
+      offices: [],
+    };
+    const gloucesterSrc: ResultContestSource = {
+      id: 'nj-gloucester-civera',
+      resolver: 'inventory',
+      severalPerDate: true,
+      countyScoped: true,
+    };
+    expect(
+      resolveResultContest(
+        'NJ',
+        mkTally({
+          contestName: 'Mayor',
+          jurisdictionText: 'Gloucester County',
+          districtText: 'Glassboro',
+        }),
+        '2026-11-03',
+        'https://electionhistory.gloucestercountynj.gov/api/download_search.csv',
+        njParse,
+        gloucesterSrc,
+        njInventory,
+      )?.officeSlug,
+    ).toBe('nj-glassboro-mayor');
+    expect(
+      resolveResultContest(
+        'NJ',
+        mkTally({
+          contestName: 'Council',
+          jurisdictionText: 'Gloucester County',
+          districtText: 'Woodbury Ward 1',
+        }),
+        '2026-11-03',
+        'https://electionhistory.gloucestercountynj.gov/api/download_search.csv',
+        njParse,
+        gloucesterSrc,
+        njInventory,
+      )?.officeSlug,
+    ).toBe('nj-woodbury-city-council-ward-1');
+    expect(
+      resolveResultContest(
+        'NJ',
+        mkTally({
+          contestName: 'Township Committee',
+          jurisdictionText: 'Gloucester County',
+          districtText: 'EAST GREENWICH',
+        }),
+        '2026-11-03',
+        'https://electionhistory.gloucestercountynj.gov/api/download_search.csv',
+        njParse,
+        gloucesterSrc,
+        njInventory,
+      )?.officeSlug,
+    ).toBe('nj-east-greenwich-township-committee');
+    expect(
+      resolveResultContest(
+        'NJ',
+        mkTally({
+          contestName: 'Board of Education',
+          jurisdictionText: 'Gloucester County',
+          districtText: 'CLAYTON',
+        }),
+        '2026-11-03',
+        'https://electionhistory.gloucestercountynj.gov/api/download_search.csv',
+        njParse,
+        gloucesterSrc,
+        njInventory,
+      )?.officeSlug,
+    ).toBe('nj-clayton-school-board');
+    expect(
+      resolveResultContest(
+        'NJ',
+        mkTally({
+          contestName: 'Board of Education',
+          jurisdictionText: 'Gloucester County',
+          districtText: 'CLEARVIEW REGIONAL - HARRISON',
+        }),
+        '2026-11-03',
+        'https://electionhistory.gloucestercountynj.gov/api/download_search.csv',
+        njParse,
+        gloucesterSrc,
+        njInventory,
+      )?.officeSlug,
+    ).toBe('nj-clearview-regional-school-board');
+    // Statewide and out-of-county offices stay strictly rejected on county-scoped source.
+    expect(
+      resolveResultContest(
+        'NJ',
+        mkTally({ contestName: 'United States Senate', jurisdictionText: 'Gloucester County' }),
+        '2026-11-03',
+        'https://electionhistory.gloucestercountynj.gov/api/download_search.csv',
+        njParse,
+        gloucesterSrc,
+        njInventory,
+      ),
+    ).toBeNull();
+    expect(
+      resolveResultContest(
+        'NJ',
+        mkTally({
+          contestName: 'Township Council',
+          jurisdictionText: 'Gloucester County',
+          districtText: 'WASHINGTON',
+        }),
+        '2026-11-03',
+        'https://electionhistory.gloucestercountynj.gov/api/download_search.csv',
+        njParse,
+        gloucesterSrc,
+        njInventory,
+      ),
+    ).toBeNull();
+
+    // 2. NY Dutchess & Greene (`ny-dutchess-results`, `ny-greene-results`)
+    const nyParse: ParseContext = {
+      state: 'NY',
+      today: '2026-12-31',
+      checkedAt: '2026-12-31T00:00:00Z',
+      jurisdictions: [
+        { key: 'state:NY', kind: 'state', name: 'New York', parentKey: null },
+        { key: 'tiger:county:36027', kind: 'county', name: 'Dutchess County', parentKey: null },
+        { key: 'tiger:county:36039', kind: 'county', name: 'Greene County', parentKey: null },
+        {
+          key: 'census:3602701',
+          kind: 'township',
+          name: 'Hyde Park town',
+          parentKey: 'tiger:county:36027',
+        },
+        {
+          key: 'census:3603901',
+          kind: 'township',
+          name: 'Catskill town',
+          parentKey: 'tiger:county:36039',
+        },
+      ],
+      districts: [],
+      offices: [
+        {
+          slug: 'ny-governor',
+          jurisdictionKey: 'state:NY',
+          officeTypeId: 'governor',
+          title: 'Governor of New York',
+          districtKey: 'tiger:state:36',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-dutchess-county-legislature-district-1',
+          jurisdictionKey: 'tiger:county:36027',
+          officeTypeId: 'county-commission',
+          title: 'Dutchess County Legislature, District 1',
+          districtKey: 'parent_fallback:tiger:county:36027:district-1',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-hyde-park-town-council-ward-1',
+          jurisdictionKey: 'census:3602701',
+          officeTypeId: 'city-council',
+          title: 'Hyde Park town Council, Ward 1',
+          districtKey: 'parent_fallback:census:3602701:ward-1',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-catskill-town-supervisor',
+          jurisdictionKey: 'census:3603901',
+          officeTypeId: 'township-board',
+          title: 'Catskill town Supervisor',
+          districtKey: 'census:3603901',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const nyInventory: InventoryResolveContext = {
+      rules: [],
+      units: [
+        {
+          key: 'tiger:county:36027',
+          kind: 'county',
+          name: 'Dutchess County',
+          folded: 'dutchess county',
+          active: true,
+          countyGeoids: ['36027'],
+        },
+        {
+          key: 'tiger:county:36039',
+          kind: 'county',
+          name: 'Greene County',
+          folded: 'greene county',
+          active: true,
+          countyGeoids: ['36039'],
+        },
+        {
+          key: 'census:3602701',
+          kind: 'township',
+          name: 'Hyde Park town',
+          folded: 'hyde park town',
+          active: true,
+          countyGeoids: ['36027'],
+        },
+        {
+          key: 'census:3603901',
+          kind: 'township',
+          name: 'Catskill town',
+          folded: 'catskill town',
+          active: true,
+          countyGeoids: ['36039'],
+        },
+      ],
+      offices: [],
+    };
+    const dutchessSrc: ResultContestSource = {
+      id: 'ny-dutchess-results',
+      resolver: 'inventory',
+      countyScoped: true,
+    };
+    const greeneSrc: ResultContestSource = {
+      id: 'ny-greene-results',
+      resolver: 'inventory',
+      countyScoped: true,
+    };
+    expect(
+      resolveResultContest(
+        'NY',
+        mkTally({
+          contestName: 'County Legislator for County Legislative District 1',
+          jurisdictionText: 'Dutchess County',
+          districtText: 'District 1',
+        }),
+        '2026-11-03',
+        'https://elections.dutchessny.gov/wp-content/uploads/2026/12/Summary-Results-12-15.pdf',
+        nyParse,
+        dutchessSrc,
+        nyInventory,
+      )?.officeSlug,
+    ).toBe('ny-dutchess-county-legislature-district-1');
+    expect(
+      resolveResultContest(
+        'NY',
+        mkTally({
+          contestName: 'Hyde Park Member of Town Council- Ward 1',
+          jurisdictionText: 'Dutchess County',
+          districtText: 'Ward 1',
+        }),
+        '2026-11-03',
+        'https://elections.dutchessny.gov/wp-content/uploads/2026/12/Summary-Results-12-15.pdf',
+        nyParse,
+        dutchessSrc,
+        nyInventory,
+      )?.officeSlug,
+    ).toBe('ny-hyde-park-town-council-ward-1');
+    expect(
+      resolveResultContest(
+        'NY',
+        mkTally({ contestName: 'Governor', jurisdictionText: 'Dutchess County' }),
+        '2026-11-03',
+        'https://elections.dutchessny.gov/wp-content/uploads/2026/12/Summary-Results-12-15.pdf',
+        nyParse,
+        dutchessSrc,
+        nyInventory,
+      ),
+    ).toBeNull();
+    expect(
+      resolveResultContest(
+        'NY',
+        mkTally({
+          contestName: 'Supervisor - Town of Catskill',
+          jurisdictionText: 'Greene County',
+          electionLabel: '2025 General Election',
+        }),
+        '2025-11-04',
+        'https://greenecountyny.gov/wp-content/uploads/2025/12/Official-GE25.pdf',
+        nyParse,
+        greeneSrc,
+        nyInventory,
+      )?.officeSlug,
+    ).toBe('ny-catskill-town-supervisor');
+
+    // 3. PA County PDFs (`pa-county-results`)
+    const paParse: ParseContext = {
+      state: 'PA',
+      today: '2026-12-31',
+      checkedAt: '2026-12-31T00:00:00Z',
+      jurisdictions: [
+        { key: 'state:PA', kind: 'state', name: 'Pennsylvania', parentKey: null },
+        { key: 'tiger:county:42011', kind: 'county', name: 'Berks County', parentKey: null },
+        {
+          key: 'census:4201101',
+          kind: 'township',
+          name: 'Albany township',
+          parentKey: 'tiger:county:42011',
+        },
+        {
+          key: 'census:4201102',
+          kind: 'school_district',
+          name: 'Wilson School District',
+          parentKey: 'tiger:county:42011',
+        },
+      ],
+      districts: [],
+      offices: [
+        {
+          slug: 'pa-berks-county-treasurer',
+          jurisdictionKey: 'tiger:county:42011',
+          officeTypeId: 'county-treasurer',
+          title: 'Berks County Treasurer',
+          districtKey: 'tiger:county:42011',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'pa-albany-township-auditor',
+          jurisdictionKey: 'census:4201101',
+          officeTypeId: 'township-officer',
+          title: 'Albany township Auditor',
+          districtKey: 'census:4201101',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'pa-wilson-school-board',
+          jurisdictionKey: 'census:4201102',
+          officeTypeId: 'school-board',
+          title: 'Wilson School District Board of School Directors',
+          districtKey: 'census:4201102',
+          seats: 9,
+          placeholder: false,
+        },
+        {
+          slug: 'pa-governor',
+          jurisdictionKey: 'state:PA',
+          officeTypeId: 'governor',
+          title: 'Governor of Pennsylvania',
+          districtKey: 'tiger:state:42',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const paInventory: InventoryResolveContext = {
+      rules: [],
+      units: [
+        {
+          key: 'tiger:county:42011',
+          kind: 'county',
+          name: 'Berks County',
+          folded: 'berks county',
+          active: true,
+          countyGeoids: ['42011'],
+        },
+        {
+          key: 'census:4201101',
+          kind: 'township',
+          name: 'Albany township',
+          folded: 'albany township',
+          active: true,
+          countyGeoids: ['42011'],
+        },
+        {
+          key: 'census:4201102',
+          kind: 'school_district',
+          name: 'Wilson School District',
+          folded: 'wilson school district',
+          active: true,
+          countyGeoids: ['42011'],
+        },
+      ],
+      offices: [],
+    };
+    const paCountySrc: ResultContestSource = {
+      id: 'pa-county-results',
+      resolver: 'inventory',
+      severalPerDate: true,
+      countyScoped: true,
+    };
+    expect(
+      resolveResultContest(
+        'PA',
+        mkTally({
+          contestName: 'Auditor 2 Year Term Albany Twp',
+          jurisdictionText: 'Berks County',
+          electionLabel: '2025 Municipal Election',
+        }),
+        '2025-11-04',
+        'https://www.berkspa.gov/Official-Summary-11-4-2025.pdf',
+        paParse,
+        paCountySrc,
+        paInventory,
+      )?.officeSlug,
+    ).toBe('pa-albany-township-auditor');
+    expect(
+      resolveResultContest(
+        'PA',
+        mkTally({
+          contestName: 'School Director - Wilson SD',
+          jurisdictionText: 'Berks County',
+          electionLabel: '2025 Municipal Election',
+        }),
+        '2025-11-04',
+        'https://www.berkspa.gov/Official-Summary-11-4-2025.pdf',
+        paParse,
+        paCountySrc,
+        paInventory,
+      )?.officeSlug,
+    ).toBe('pa-wilson-school-board');
+    expect(
+      resolveResultContest(
+        'PA',
+        mkTally({
+          contestName: 'County Treasurer',
+          jurisdictionText: 'Berks County',
+          electionLabel: '2025 Municipal Election',
+        }),
+        '2025-11-04',
+        'https://www.berkspa.gov/Official-Summary-11-4-2025.pdf',
+        paParse,
+        paCountySrc,
+        paInventory,
+      )?.officeSlug,
+    ).toBe('pa-berks-county-treasurer');
+    expect(
+      resolveResultContest(
+        'PA',
+        mkTally({
+          contestName: 'Governor',
+          jurisdictionText: 'Berks County',
+          electionLabel: '2025 Municipal Election',
+        }),
+        '2025-11-04',
+        'https://www.berkspa.gov/Official-Summary-11-4-2025.pdf',
+        paParse,
+        paCountySrc,
+        paInventory,
+      ),
+    ).toBeNull();
+
+    // 4. Clark County NV (`nv-clark-results`)
+    const nvParse: ParseContext = {
+      state: 'NV',
+      today: '2026-12-31',
+      checkedAt: '2026-12-31T00:00:00Z',
+      jurisdictions: [
+        { key: 'state:NV', kind: 'state', name: 'Nevada', parentKey: null },
+        { key: 'tiger:county:32003', kind: 'county', name: 'Clark County', parentKey: null },
+        {
+          key: 'census:3200301',
+          kind: 'school_district',
+          name: 'Clark County School District',
+          parentKey: 'tiger:county:32003',
+        },
+        {
+          key: 'census:3200302',
+          kind: 'city',
+          name: 'Henderson city',
+          parentKey: 'tiger:county:32003',
+        },
+      ],
+      districts: [],
+      offices: [
+        {
+          slug: 'nv-governor',
+          jurisdictionKey: 'state:NV',
+          officeTypeId: 'governor',
+          title: 'Governor of Nevada',
+          districtKey: 'tiger:state:32',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nv-clark-county-commission-district-e',
+          jurisdictionKey: 'tiger:county:32003',
+          officeTypeId: 'county-commission',
+          title: 'Clark County Board of County Commissioners, District E',
+          districtKey: 'parent_fallback:tiger:county:32003:district-e',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nv-clark-school-board-district-d',
+          jurisdictionKey: 'census:3200301',
+          officeTypeId: 'school-board',
+          title: 'Clark County School District Board of Trustees, District D',
+          districtKey: 'parent_fallback:census:3200301:district-d',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nv-henderson-city-council-ward-3',
+          jurisdictionKey: 'census:3200302',
+          officeTypeId: 'city-council',
+          title: 'Henderson city Council, Ward 3',
+          districtKey: 'parent_fallback:census:3200302:ward-3',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const nvInventory: InventoryResolveContext = {
+      rules: [],
+      units: [
+        {
+          key: 'tiger:county:32003',
+          kind: 'county',
+          name: 'Clark County',
+          folded: 'clark county',
+          active: true,
+          countyGeoids: ['32003'],
+        },
+        {
+          key: 'census:3200301',
+          kind: 'school_district',
+          name: 'Clark County School District',
+          folded: 'clark county school district',
+          active: true,
+          countyGeoids: ['32003'],
+        },
+        {
+          key: 'census:3200302',
+          kind: 'city',
+          name: 'Henderson city',
+          folded: 'henderson city',
+          active: true,
+          countyGeoids: ['32003'],
+        },
+      ],
+      offices: [],
+    };
+    const clarkSrc: ResultContestSource = {
+      id: 'nv-clark-results',
+      resolver: 'inventory',
+      countyScoped: true,
+    };
+    expect(
+      resolveResultContest(
+        'NV',
+        mkTally({ contestName: 'COUNTY COMMISSION DISTRICT E', jurisdictionText: 'Clark County' }),
+        '2026-11-03',
+        'https://elections.clarkcountynv.gov/electionresultsTV/',
+        nvParse,
+        clarkSrc,
+        nvInventory,
+      )?.officeSlug,
+    ).toBe('nv-clark-county-commission-district-e');
+    expect(
+      resolveResultContest(
+        'NV',
+        mkTally({
+          contestName: 'TRUSTEE CLARK COUNTY SCHOOL DISTRICT D',
+          jurisdictionText: 'Clark County',
+        }),
+        '2026-11-03',
+        'https://elections.clarkcountynv.gov/electionresultsTV/',
+        nvParse,
+        clarkSrc,
+        nvInventory,
+      )?.officeSlug,
+    ).toBe('nv-clark-school-board-district-d');
+    expect(
+      resolveResultContest(
+        'NV',
+        mkTally({
+          contestName: 'CITY OF HENDERSON CITY COUNCIL WARD III',
+          jurisdictionText: 'Clark County',
+        }),
+        '2026-11-03',
+        'https://elections.clarkcountynv.gov/electionresultsTV/',
+        nvParse,
+        clarkSrc,
+        nvInventory,
+      )?.officeSlug,
+    ).toBe('nv-henderson-city-council-ward-3');
+    expect(
+      resolveResultContest(
+        'NV',
+        mkTally({ contestName: 'GOVERNOR', jurisdictionText: 'Clark County' }),
+        '2026-11-03',
+        'https://elections.clarkcountynv.gov/electionresultsTV/',
+        nvParse,
+        clarkSrc,
+        nvInventory,
+      ),
+    ).toBeNull();
   });
 });

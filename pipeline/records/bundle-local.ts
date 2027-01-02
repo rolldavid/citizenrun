@@ -21,6 +21,7 @@ import type { FinalRows } from './bundle-assemble.ts';
 import type { ScopeReports } from './bundle-rows.ts';
 import { LOCAL_STAGE } from './local.ts';
 import { MINUTES_STAGE } from './minutes.ts';
+import { ODW_ATTRIBUTION, ODW_BODY_PREFIX } from './open-data-works-votes.ts';
 import { PriorOfficeQueueSchema } from './prior-office.ts';
 
 /** The merged earlier-office queue of every scope: never under a scope folder. */
@@ -113,8 +114,13 @@ export async function copyReviewQueues(
 /** The `data/sources.yaml` id of the minutes bodies' source: the governments' own sites. */
 export const MINUTES_SOURCE_ID = 'minutes-sites';
 
+/** The `data/sources.yaml` id of the Open Data Works local governing-body meetings pack. */
+export const ODW_SOURCE_ID = 'open-data-works-minutes-index';
+
 /** The body key prefix of a minutes body (12a 1.3). */
 export const MINUTES_BODY_PREFIX = 'legistar:minutes-';
+
+export { ODW_BODY_PREFIX };
 
 /**
  * The `data/sources.yaml` id of a local body's source; throws for a source with none. A Socrata
@@ -160,6 +166,27 @@ export function minutesBodyKeys(
   for (const list of lists) {
     for (const body of list) {
       if (body.source_key.startsWith(MINUTES_BODY_PREFIX) && !sorts.has(body.source_key)) {
+        sorts.set(body.source_key, body.sort);
+      }
+    }
+  }
+  return [...sorts.entries()]
+    .sort(([a, x], [b, y]) => x - y || byteOrder(a, b))
+    .map(([key]) => key);
+}
+
+/**
+ * The dynamic Open Data Works local bodies the scope outputs' `record_bodies` rows name, each
+ * once, by `sort` then key: the bundle's body list takes them alongside `bodies.yaml` and minutes
+ * bodies.
+ */
+export function odwBodyKeys(
+  lists: readonly (readonly Pick<BRecordBody, 'source_key' | 'sort'>[])[],
+): string[] {
+  const sorts = new Map<string, number>();
+  for (const list of lists) {
+    for (const body of list) {
+      if (body.source_key.startsWith(ODW_BODY_PREFIX) && !sorts.has(body.source_key)) {
         sorts.set(body.source_key, body.sort);
       }
     }
@@ -220,6 +247,9 @@ export async function localDatasets(
   const minutes = (rows.record_bodies ?? [])
     .filter((body) => body.source_key.startsWith(MINUTES_BODY_PREFIX))
     .filter((body) => carriedKeys.has(body.source_key));
+  const odwBodies = (rows.record_bodies ?? [])
+    .filter((body) => body.source_key.startsWith(ODW_BODY_PREFIX))
+    .filter((body) => carriedKeys.has(body.source_key));
   const datasets: KindManifest['datasets'] = {};
   const credits: string[] = [];
   const byId = new Map(sources.map((entry) => [entry.id, entry]));
@@ -243,6 +273,23 @@ export async function localDatasets(
       if (newest === null || datasets[id] !== undefined) continue;
       const day = newest.slice(0, 10);
       datasets[id] = { edition: day, downloaded_on: day, source_url: datasetUrl(body, source.url) };
+    }
+  }
+  if (odwBodies.length > 0) {
+    const source = sourceOf(ODW_SOURCE_ID);
+    const newest = await newestFinish(
+      ctx,
+      LOCAL_STAGE,
+      odwBodies.map((body) => body.state ?? body.scope),
+    );
+    const day = newest !== null ? newest.slice(0, 10) : ctx.today;
+    credits.push(`${source.attribution ?? ODW_ATTRIBUTION}, retrieved ${day}`);
+    if (datasets[ODW_SOURCE_ID] === undefined) {
+      datasets[ODW_SOURCE_ID] = {
+        edition: day,
+        downloaded_on: day,
+        source_url: source.url,
+      };
     }
   }
   if (minutes.length > 0) {

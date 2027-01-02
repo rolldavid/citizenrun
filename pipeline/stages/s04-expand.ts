@@ -49,6 +49,11 @@ import type {
 import { applyPartisanByLawToOffices, loadPartisanByLaw } from '../lib/partisan-by-law.ts';
 import type { PartisanByLawFile } from '../lib/partisan-by-law.ts';
 import { loadTimezoneRegister, zoneForCounty } from '../lib/timezones.ts';
+import {
+  loadDiscoveredArcGisBoundaryCatalog,
+  resolveDiscoveredArcGisBoundarySources,
+} from './base/discovered-arcgis-boundaries.ts';
+import type { DiscoveredArcGisUnitContext } from './base/discovered-arcgis-boundaries.ts';
 import { PAY_EVIDENCE_FILE, payReceipts, payStamps } from '../pay/evidence.ts';
 import { LISTING_DATASET, readParsedListing } from '../sources/census-gus.ts';
 import type { ParsedListingRow } from '../sources/census-gus.ts';
@@ -1196,10 +1201,56 @@ export function makeS04Expand(deps: S04Deps): StageModule {
 
       const rules = deps.rulesFor(state);
       const stateFips = stateDistrict.source_key.slice('tiger:state:'.length);
-      const [boundarySources, wholeUnitRows] = await Promise.all([
+      const [boundarySources, wholeUnitRows, discoveredArcGis] = await Promise.all([
         loadBoundarySources(),
         loadWholeUnitDistricts(),
+        loadDiscoveredArcGisBoundaryCatalog(),
       ]);
+      const websiteByJurisdiction = new Map(
+        jurisdictions.map((j) => [j.source_key, j.website] as const),
+      );
+      const schoolDistrictGeoidRe = /^tiger:(?:unsd|elsd|scsd):(\d{7})$/u;
+      const discoveredUnitContexts: DiscoveredArcGisUnitContext[] = [];
+      for (const u of units) {
+        if (u.kind === 'city' && u.placeGeoid !== null) {
+          discoveredUnitContexts.push({
+            jurisdictionKey: u.key,
+            kind: 'city',
+            name: u.name,
+            geoid: u.placeGeoid,
+            website: websiteByJurisdiction.get(u.key) ?? null,
+          });
+        } else if (u.kind === 'county' && u.countyGeoid !== null) {
+          discoveredUnitContexts.push({
+            jurisdictionKey: u.key,
+            kind: 'county',
+            name: u.name,
+            geoid: u.countyGeoid,
+            website: websiteByJurisdiction.get(u.key) ?? null,
+          });
+        } else if (u.kind === 'school_district') {
+          const schoolGeoid = schoolDistrictGeoidRe.exec(u.ownDistrictKey)?.[1] ?? null;
+          if (schoolGeoid !== null) {
+            discoveredUnitContexts.push({
+              jurisdictionKey: u.key,
+              kind: 'school_district',
+              name: u.name,
+              geoid: schoolGeoid,
+              website: websiteByJurisdiction.get(u.key) ?? null,
+            });
+          }
+        }
+      }
+      const resolvedDiscovered = resolveDiscoveredArcGisBoundarySources({
+        state,
+        stateFips,
+        candidates: discoveredArcGis.candidates,
+        units: discoveredUnitContexts,
+        existingBoundarySources: boundarySources,
+        wholeUnitDistricts: wholeUnitRows,
+        verifiedOn: discoveredArcGis.verifiedOn,
+      });
+      const allBoundarySources = [...boundarySources, ...resolvedDiscovered.entries];
       const wardOfficeTypes = new Map<string, Set<string>>();
       const wholeUnitVoters = new Set<string>();
       const addAllowedTypes = (unitGeoid: string, types: readonly string[]) => {
@@ -1207,7 +1258,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         for (const t of types) set.add(t);
         wardOfficeTypes.set(unitGeoid, set);
       };
-      for (const entry of boundarySources) {
+      for (const entry of allBoundarySources) {
         if (boundaryStateFips(entry) !== stateFips) continue;
         const unitGeoid = boundaryUnitGeoid(entry);
         const targetGeoids =
@@ -1217,7 +1268,13 @@ export function makeS04Expand(deps: S04Deps): StageModule {
               ? Object.values(entry.unit_map)
               : entry.format === 'tiger_cousub' || entry.state_fips !== undefined
                 ? units
-                    .map((u) => (u.kind === 'county' ? u.countyGeoid : u.placeGeoid))
+                    .map((u) =>
+                      u.kind === 'county'
+                        ? u.countyGeoid
+                        : u.kind === 'school_district'
+                          ? (schoolDistrictGeoidRe.exec(u.ownDistrictKey)?.[1] ?? null)
+                          : u.placeGeoid,
+                    )
                     .filter(
                       (g): g is string => g !== null && !(entry.exclude_geoids ?? []).includes(g),
                     )

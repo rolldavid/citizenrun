@@ -371,6 +371,26 @@ function runPlan(
   return kind === 'nonpartisan' || kind === 'write_in' ? plan() : null;
 }
 
+const AK_2026_GENERAL_CERTIFICATION: Citation = {
+  citation:
+    'Alaska Division of Elections, 2026 General Election Official Election Summary Report (November 23, 2026)',
+  sourceUrl: 'https://www.elections.alaska.gov/enr/26GENR/results/ElectionSummaryReportRPT.pdf',
+  quote:
+    '11/23/2026 10:54:32 AM — State of Alaska — 2026 GENERAL ELECTION — Election Summary Report — November 3, 2026 — OFFICIAL RESULTS',
+  validFrom: '2026-11-03',
+  validTo: '2026-11-03',
+};
+
+export function akStatewideCertificationDate(contest: ContestRef): Computed<IsoDate> | null {
+  if (
+    contest.date === '2026-11-03' &&
+    (contest.kind === 'general' || contest.kind === 'retention')
+  ) {
+    return { value: '2026-11-23', citation: AK_2026_GENERAL_CERTIFICATION };
+  }
+  return null;
+}
+
 export const akStatewidePart: StateRulesPart = {
   family: 'statewide',
   schedules: [AK_GUBERNATORIAL, AK_LEGISLATURE, AK_FEDERAL],
@@ -378,7 +398,8 @@ export const akStatewidePart: StateRulesPart = {
   runPlanOfficeTypes: [...AK_STATEWIDE_RUN_PLAN_TYPES],
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest: c }, holidays) => filingTracks(office, c, holidays),
-  // The state ballot counting review closes on no day the code fixes (AS 15.15.440).
-  certificationDate: () => null,
+  // The state ballot counting review closes on no day the code fixes (AS 15.15.440); return
+  // verified official certification dates where published.
+  certificationDate: ({ contest }) => akStatewideCertificationDate(contest),
   runPlan,
 };

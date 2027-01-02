@@ -982,8 +982,8 @@ describe('s07-results parts', () => {
   it('outside the results states the state part does nothing', async () => {
     const { bucket } = await getTestBucket('data');
     const ctx = context(bucket, csv, true);
-    const { module, exports } = stateStage([exportRow('pr-office', true)]);
-    const run = await runResults(module, ctx, ['PR'], { dryRun: false, part: 'state' });
+    const { module, exports } = stateStage([exportRow('vi-office', true)]);
+    const run = await runResults(module, ctx, ['VI'], { dryRun: false, part: 'state' });
     expect(run.exitCode).toBe(0);
     expect(exports.calls()).toBe(0);
     const written: string[] = [];

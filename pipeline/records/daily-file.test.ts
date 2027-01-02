@@ -104,12 +104,32 @@ describe('data/records/daily/', () => {
     expect([...files.keys()].sort()).toEqual(STATES);
   });
 
-  it('Washington and North Carolina name their parsers; the others a reason', () => {
+  it('wired states name their parsers; the others name a reason', () => {
+    const expectedParser: Readonly<Record<string, DailyParserId>> = {
+      AR: 'ar-votes',
+      CA: 'ca-pubinfo',
+      DC: 'dc-council',
+      FL: 'fl-votes',
+      MO: 'mo-journal',
+      NC: 'nc-votes',
+      ND: 'nd-rollcalls',
+      NH: 'nh-rollcalls',
+      NY: 'ny-openleg',
+      PA: 'pa-rollcalls',
+      TX: 'tx-journal',
+      VA: 'va-lis',
+      WA: 'wa-lws',
+    };
     for (const [state, file] of files) {
-      const expected = state === 'WA' ? 'wa-lws' : state === 'NC' ? 'nc-votes' : null;
+      const expected = expectedParser[state] ?? null;
       expect([state, file.own_source.parser]).toEqual([state, expected]);
       expect([state, file.own_source.reason === null]).toEqual([state, expected !== null]);
     }
+  });
+
+  it('every named parser module exists on disk under parsers/ or parsers/native/', () => {
+    const onDisk = loadDailyFiles(repoRoot());
+    expect([...onDisk.keys()].sort()).toEqual(STATES);
   });
 
   it("each file's chambers exist in bodies.yaml or are registered later", () => {

@@ -3849,6 +3849,54 @@
       "state": "US",
       "status": "expected",
       "notes": "Town of Jay, ME published 2027-02-25 nomination paper return deadline."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-05",
+      "target": "pipeline/filings/watched.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Spring 2027 MO and WI municipal filing window close date for priority filing-office watching."
+    },
+    {
+      "finder": "line",
+      "day": "2027-02-04",
+      "target": "pipeline/filings/watched.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Spring 2027 IL consolidated election filing close date for priority filing-office watching."
+    },
+    {
+      "finder": "line",
+      "day": "2027-02-16",
+      "target": "pipeline/filings/watched.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Spring 2027 PA municipal primary filing open date for priority filing-office watching."
+    },
+    {
+      "finder": "line",
+      "day": "2027-03-09",
+      "target": "pipeline/filings/watched.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Spring 2027 PA municipal primary filing close date for priority filing-office watching."
+    },
+    {
+      "finder": "line",
+      "day": "2027-04-06",
+      "target": "pipeline/filings/watched.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Spring 2027 MO, WI, and IL consolidated election date for priority filing-office watching."
+    },
+    {
+      "finder": "line",
+      "day": "2027-05-18",
+      "target": "pipeline/filings/watched.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Spring 2027 PA municipal primary election date for priority filing-office watching."
     }
   ]
 }

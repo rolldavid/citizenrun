@@ -109,9 +109,11 @@ import {
 } from './bundle-labels.ts';
 import {
   MINUTES_BODY_PREFIX,
+  ODW_BODY_PREFIX,
   copyReviewQueues,
   localDatasets,
   minutesBodyKeys,
+  odwBodyKeys,
 } from './bundle-local.ts';
 import {
   SCOPE_REPORT_FILES,
@@ -1225,24 +1227,49 @@ async function loadInputs(
   ctx: RunContext,
   opts: RecordsBundleOptions,
 ): Promise<Loaded | RecordsBundleOutcome> {
+  const inputsStart = Date.now();
   const inputs = opts.inputs ?? (await loadRecordsBundleInputs());
   const scopes = recordScopes(inputs.bodies);
+  ctx.log.info('records.bundle_read_group', {
+    group: 'config_inputs',
+    scopes: scopes.length,
+    bodies: inputs.bodies.length,
+    elapsedMs: Date.now() - inputsStart,
+  });
   if (scopes.length === 0) {
     return refused(ctx, 'bodies_missing');
   }
   const bodies = [...inputs.bodies].sort((a, b) => a.sort - b.sort).map((body) => body.key);
   const outputs: ScopeOutput[] = [];
-  for (const scope of scopes) {
+  const scopeOutputsStart = Date.now();
+  for (let i = 0; i < scopes.length; i += 1) {
+    const scope = scopes[i];
+    if (scope === undefined) continue;
+    const scopeStart = Date.now();
     const output = await readScopeOutput(ctx, scope);
     if (output === null) {
       return refused(ctx, `scope_output_missing:${scope}`);
     }
     outputs.push({ ...output, scope });
+    ctx.log.info('records.bundle_read_group', {
+      group: 'scope_output',
+      scope,
+      index: i + 1,
+      total: scopes.length,
+      elapsedMs: Date.now() - scopeStart,
+    });
   }
-  // The minutes bodies are in no `bodies.yaml`: each scope output's rows name them (D-942 O-Q).
+  ctx.log.info('records.bundle_read_group', {
+    group: 'scope_outputs',
+    scopes: outputs.length,
+    elapsedMs: Date.now() - scopeOutputsStart,
+  });
+  // The minutes and dynamic Open Data Works bodies are in no `bodies.yaml`: each scope output's rows name them.
   appendAll(bodies, minutesBodyKeys(outputs.map((output) => output.rows.record_bodies)));
+  appendAll(bodies, odwBodyKeys(outputs.map((output) => output.rows.record_bodies)));
   const quotes: Loaded['quotes'] = [];
   const missing: string[] = [];
+  const ownWordsStart = Date.now();
   for (const scope of scopes) {
     const found = await readOwnWordsQuotes(ctx, scope);
     if (found === null) {
@@ -1251,22 +1278,53 @@ async function loadInputs(
       quotes.push({ scope, rows: found.rows, sha256: found.sha256 });
     }
   }
+  ctx.log.info('records.bundle_read_group', {
+    group: 'own_words',
+    scopes: quotes.length,
+    missing: missing.length,
+    rows: quotes.reduce((sum, entry) => sum + entry.rows.length, 0),
+    elapsedMs: Date.now() - ownWordsStart,
+  });
   if (missing.length > 0) {
     ctx.log.info('records.own_words_missing', { scopes: missing });
   }
+  const documentsStart = Date.now();
   const documents = await readDocumentsOutputs(ctx);
+  ctx.log.info('records.bundle_read_group', {
+    group: 'documents',
+    scopes: documents.length,
+    elapsedMs: Date.now() - documentsStart,
+  });
   let people: PeopleFacts;
   let previous: PreviousBundle | null;
   try {
+    const peopleStart = Date.now();
     people = await readPeopleFacts(ctx);
+    ctx.log.info('records.bundle_read_group', {
+      group: 'people_facts',
+      people: people.known.size,
+      elapsedMs: Date.now() - peopleStart,
+    });
+    const previousStart = Date.now();
     previous = await readPreviousBundle(ctx);
+    ctx.log.info('records.bundle_read_group', {
+      group: 'previous_bundle',
+      present: previous !== null,
+      elapsedMs: Date.now() - previousStart,
+    });
   } catch (error) {
     if (error instanceof FullBundleMissingError) return refused(ctx, 'full_bundle_missing');
     if (error instanceof FullBundleInvalidError) return refused(ctx, 'full_bundle_invalid');
     if (error instanceof PreviousBundleInvalid) return refused(ctx, 'previous_bundle_invalid');
     throw error;
   }
+  const serviceStart = Date.now();
   const service = await readServiceInputs(ctx, outputs, people.known);
+  ctx.log.info('records.bundle_read_group', {
+    group: 'service_inputs',
+    scopes: service.scopes.length,
+    elapsedMs: Date.now() - serviceStart,
+  });
   return { inputs, scopes, bodies, outputs, service, quotes, documents, people, previous };
 }
 
@@ -1498,9 +1556,23 @@ export async function runRecordsBundle(
   if ('result' in loaded) return loaded;
 
   // 3. Nothing new: the last good bundle stays.
+  const executiveStart = Date.now();
   const executive = await loadExecutiveParts(ctx, loaded.outputs);
+  ctx.log.info('records.bundle_read_group', {
+    group: 'executive_parts',
+    scopes: executive.parts.length,
+    rows: executive.parts.reduce((sum, part) => sum + part.rows.length, 0),
+    elapsedMs: Date.now() - executiveStart,
+  });
   // PIPE-ai-summary: the current pairs' summaries are an input of their own.
+  const summariesStart = Date.now();
   const summaries = await positionSummaryCandidates(ctx, opts.summarySource ?? loadMeasureSource);
+  ctx.log.info('records.bundle_read_group', {
+    group: 'position_summaries',
+    rows: summaries.rows.length,
+    elapsedMs: Date.now() - summariesStart,
+  });
+  const fingerprintStart = Date.now();
   const fingerprint = Object.fromEntries(
     Object.entries({
       ...(await inputFingerprint(ctx, {
@@ -1518,6 +1590,11 @@ export async function runRecordsBundle(
         : { [POSITION_SUMMARIES_FILE]: positionSummariesFingerprint(summaries.rows) }),
     }).sort(([a], [b]) => byteOrder(a, b)),
   );
+  ctx.log.info('records.bundle_read_group', {
+    group: 'input_fingerprint',
+    entries: Object.keys(fingerprint).length,
+    elapsedMs: Date.now() - fingerprintStart,
+  });
   const last = await ctx.bucket.readIndexFile(lastBundleKey(), LastRecordsBundleSchema);
   const clock = opts.clock ?? (() => new Date());
   const loadStatus = await currentLoads(ctx.bucket, clock);
@@ -1650,7 +1727,9 @@ export async function runRecordsBundle(
   // 11. The gates; the rows parse with their schemas first.
   const localParts = [
     ...localMeasureParts(loaded.inputs.bodies),
-    ...loaded.bodies.filter((key) => key.startsWith(MINUTES_BODY_PREFIX)),
+    ...loaded.bodies.filter(
+      (key) => key.startsWith(MINUTES_BODY_PREFIX) || key.startsWith(ODW_BODY_PREFIX),
+    ),
   ];
   const parts = rowParts(rows, merged.measureOrigin, new Set(localParts));
   const shipped = resolvableSummaries(summaries.rows, {

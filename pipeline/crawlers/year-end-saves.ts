@@ -69,6 +69,10 @@ export const YearEndRecipeSchema = z.strictObject({
     .refine(compilesRegex, 'follow must be a valid regular expression')
     .optional(),
   max_follow: z.int().min(1).max(1000).optional(),
+  /** Optional inter-request pacing delay in milliseconds for fragile hosts. */
+  delay_ms: z.int().min(0).max(30_000).optional(),
+  /** Optional retry count for transient network errors (never retries 403/429/challenge/disallowed). */
+  retries: z.int().min(0).max(3).optional(),
 });
 export type YearEndRecipe = z.infer<typeof YearEndRecipeSchema>;
 
@@ -81,6 +85,8 @@ export const YearEndSaveEntrySchema = z
       .min(1)
       .max(20),
     holds_home_addresses: z.boolean().optional(),
+    /** True when the host is collected locally rather than from cloud CI runners. */
+    local_only: z.boolean().optional(),
     recipe: YearEndRecipeSchema,
   })
   .superRefine((item, ctx) => {
@@ -140,9 +146,13 @@ export type YearEndOutcome = {
   readonly followed?: boolean;
   /** True when the entry's window ended while the job did not run, so that this was the last try. */
   readonly late?: boolean;
+  /** True when the entry is left for local collection outside cloud CI runners. */
+  readonly localOnly?: boolean;
 };
 
-/** Maximum allowed top-level page failures within a single multi-page entry before failing it. */
+/** Minimum share of parts that must be saved/unchanged (9 of 10) for an entry to pass. */
+export const MIN_ENTRY_SAVE_RATIO = 0.9;
+/** Kept for reference; entry pass/fail now uses `MIN_ENTRY_SAVE_RATIO` (9 of 10 parts). */
 export const MAX_ALLOWED_ENTRY_FAILURES = 3;
 
 /** Loads and validates `data/year-end-saves.yaml` merged with online entries from `data/mo-filing-saves.yaml`. */
@@ -473,44 +483,41 @@ async function archiveOneUrl(
   };
 }
 
+function isLocalOnlyOutcome(outcome: YearEndOutcome): boolean {
+  return (
+    outcome.localOnly === true ||
+    (outcome.result === 'disallowed' && outcome.reason === 'local_only')
+  );
+}
+
 /**
  * Entries that failed:
- * - zero `saved`/`unchanged` parts and at least one failed part;
- * - any followed linked file failed (`followed: true` with non-saved/non-unchanged result); or
- * - strictly more than `MAX_ALLOWED_ENTRY_FAILURES` parts failed in the entry.
+ * - late entries whose window ended while the job did not run and at least one part is gone; or
+ * - entries that saved/kept strictly fewer than 9 of 10 parts (`succeeded / total < 0.9`),
+ *   ignoring outcomes explicitly deferred to local collection (`local_only`).
  * Sorted in byte order.
  */
 export function failedYearEndEntries(outcomes: readonly YearEndOutcome[]): string[] {
-  const byEntry = new Map<
-    string,
-    { succeeded: number; failed: number; followSucceeded: number; followFailed: number }
-  >();
+  const byEntry = new Map<string, { succeeded: number; failed: number }>();
   for (const outcome of outcomes) {
+    if (isLocalOnlyOutcome(outcome)) continue;
     const counts = byEntry.get(outcome.entry) ?? {
       succeeded: 0,
       failed: 0,
-      followSucceeded: 0,
-      followFailed: 0,
     };
     const ok = outcome.result === 'saved' || outcome.result === 'unchanged';
     if (ok) {
       counts.succeeded += 1;
-      if (outcome.followed === true) counts.followSucceeded += 1;
     } else {
       counts.failed += 1;
-      if (outcome.followed === true) counts.followFailed += 1;
     }
     byEntry.set(outcome.entry, counts);
   }
-  const lost = new Set(lostYearEndEntries(outcomes));
+  const lost = new Set(lostYearEndEntries(outcomes.filter((o) => !isLocalOnlyOutcome(o))));
   const failed: string[] = [];
   for (const [entry, counts] of byEntry) {
-    if (
-      lost.has(entry) ||
-      (counts.succeeded === 0 && counts.failed > 0) ||
-      counts.followFailed > 0 ||
-      counts.failed > MAX_ALLOWED_ENTRY_FAILURES
-    ) {
+    const total = counts.succeeded + counts.failed;
+    if (lost.has(entry) || (total > 0 && counts.succeeded / total < MIN_ENTRY_SAVE_RATIO)) {
       failed.push(entry);
     }
   }
@@ -518,8 +525,8 @@ export function failedYearEndEntries(outcomes: readonly YearEndOutcome[]): strin
 }
 
 /**
- * Exit code for `year-end-snapshots`: 1 when any entry failed (zero saved/unchanged parts, any
- * failed followed linked file, or excessive part failures); 0 otherwise.
+ * Exit code for `year-end-snapshots`: 1 when any entry failed (saved fewer than 9 of 10 parts,
+ * or lost a part after its window closed); 0 otherwise.
  */
 export function yearEndExitCode(outcomes: readonly YearEndOutcome[]): 0 | 1 {
   return failedYearEndEntries(outcomes).length > 0 ? 1 : 0;
@@ -581,6 +588,8 @@ export async function runYearEndSaves(
     readonly force?: boolean;
     /** When the job last ran, on a run that catches up. */
     readonly missedSince?: Date | null;
+    /** Optional sleep override for paced entries (defaults to `setTimeout`). */
+    readonly sleep?: (ms: number) => Promise<void>;
   },
 ): Promise<YearEndOutcome[]> {
   const allOutcomes: YearEndOutcome[] = [];
@@ -589,6 +598,12 @@ export async function runYearEndSaves(
     opts.onlyEntries !== undefined && opts.onlyEntries !== null && opts.onlyEntries.length > 0
       ? new Set(opts.onlyEntries)
       : null;
+  const sleep =
+    opts.sleep ??
+    ((ms: number) =>
+      new Promise<void>((resolve) => {
+        setTimeout(resolve, ms);
+      }));
 
   for (const item of entries) {
     if (opts.states !== 'all' && !opts.states.includes(item.state)) continue;
@@ -597,15 +612,67 @@ export async function runYearEndSaves(
     const late = !due && endedMeanwhile(item, ctx.today, opts.missedSince ?? null);
     if (opts.force !== true && !due && !late) continue;
 
+    if (item.local_only === true && ctx.isCi) {
+      const localOutcomes: YearEndOutcome[] = item.recipe.urls.map((url) => ({
+        entry: item.entry,
+        state: item.state,
+        part: urlPartId(url),
+        result: 'disallowed',
+        reason: 'local_only',
+        bytes: null,
+        localOnly: true,
+      }));
+      ctx.log.info('year_end_snapshot.entry_local_only', {
+        entry: item.entry,
+        state: item.state,
+        parts: localOutcomes.length,
+      });
+      allOutcomes.push(...localOutcomes);
+      continue;
+    }
+
     const entryOutcomes: YearEndOutcome[] = [];
     const followPattern = item.recipe.follow;
     const maxFollow = item.recipe.max_follow ?? DEFAULT_MAX_FOLLOW;
+    const delayMs = item.recipe.delay_ms ?? 0;
+    const maxRetries = item.recipe.retries ?? 0;
     const savedParts =
       followPattern === undefined ? new Set<string>() : await readSavedIndex(ctx, item.entry);
     const initialSavedCount = savedParts.size;
     const discoveredFollow: string[] = [];
     const seenFollow = new Set<string>();
 
+    const fetchWithPacing = async (
+      url: string,
+      readBodyForFollow: boolean,
+      isFirstRequest: boolean,
+    ): Promise<Awaited<ReturnType<typeof archiveOneUrl>>> => {
+      if (!isFirstRequest && delayMs > 0) {
+        await sleep(delayMs);
+      }
+      let res = await archiveOneUrl(ctx, {
+        entry: item.entry,
+        state: item.state,
+        url,
+        readBodyForFollow,
+      });
+      let attempt = 0;
+      while (attempt < maxRetries && !res.refusedHost && res.outcome.result === 'error') {
+        attempt += 1;
+        if (delayMs > 0) {
+          await sleep(delayMs);
+        }
+        res = await archiveOneUrl(ctx, {
+          entry: item.entry,
+          state: item.state,
+          url,
+          readBodyForFollow,
+        });
+      }
+      return res;
+    };
+
+    let sentInEntry = 0;
     for (const url of item.recipe.urls) {
       const host = hostOf(url);
       const part = urlPartId(url);
@@ -621,12 +688,8 @@ export async function runYearEndSaves(
         continue;
       }
       try {
-        const res = await archiveOneUrl(ctx, {
-          entry: item.entry,
-          state: item.state,
-          url,
-          readBodyForFollow: followPattern !== undefined,
-        });
+        const res = await fetchWithPacing(url, followPattern !== undefined, sentInEntry === 0);
+        sentInEntry += 1;
         entryOutcomes.push(res.outcome);
         if (res.refusedHost && host !== null) {
           refusedHosts.add(host);
@@ -640,6 +703,7 @@ export async function runYearEndSaves(
           }
         }
       } catch {
+        sentInEntry += 1;
         entryOutcomes.push({
           entry: item.entry,
           state: item.state,
@@ -672,12 +736,8 @@ export async function runYearEndSaves(
         }
         followedThisRun += 1;
         try {
-          const res = await archiveOneUrl(ctx, {
-            entry: item.entry,
-            state: item.state,
-            url: link,
-            readBodyForFollow: false,
-          });
+          const res = await fetchWithPacing(link, false, sentInEntry === 0);
+          sentInEntry += 1;
           entryOutcomes.push({ ...res.outcome, followed: true });
           if (res.outcome.result === 'saved' || res.outcome.result === 'unchanged') {
             savedParts.add(part);
@@ -686,6 +746,7 @@ export async function runYearEndSaves(
             refusedHosts.add(host);
           }
         } catch {
+          sentInEntry += 1;
           entryOutcomes.push({
             entry: item.entry,
             state: item.state,

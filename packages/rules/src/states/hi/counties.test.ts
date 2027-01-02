@@ -257,6 +257,9 @@ describe('Hawaii counties family rules', () => {
       [],
     );
     expect(
+      rules.certificationDate({ office: office(HAWAII_COUNCIL, 'c'), contest: general })?.value,
+    ).toBe('2026-11-24');
+    expect(
       rules.certificationDate({ office: office(HAWAII_COUNCIL, 'c'), contest: primaryOf(2026) }),
     ).toBeNull();
   });

@@ -278,6 +278,7 @@ describe('New Jersey composed rules', () => {
       'nj_school_annual',
       'nj_school_november',
       'nj_district_fire',
+      'nj_district_fire_november',
       'nj_party_county_committee',
       'nj_party_county_chair',
     ]);
@@ -292,6 +293,7 @@ describe('New Jersey composed rules', () => {
       'nj_school_petition',
       'nj_school_november_petition',
       'nj_district_fire',
+      'nj_district_fire_november',
       'nj_party_county_committee',
       'nj_party_no_filing',
     ]);

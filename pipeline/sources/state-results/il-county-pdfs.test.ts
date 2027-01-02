@@ -534,4 +534,8 @@ describe('il-county-pdfs', () => {
       ['East Eldorado Township Clerk', 'Skyler Cole'],
     ]);
   });
+
+  it('uses parserVersion 3 so stored Illinois county result papers are re-parsed cleanly', () => {
+    expect(ilCountyPdfResults.parserVersion).toBe(3);
+  });
 });
