@@ -260,18 +260,15 @@ function isSaidYes(value: unknown): boolean {
   return isWhole && (keysSince === undefined || typeof keysSince === 'number');
 }
 
+/** What a note says by being there, and only by `true`. */
+const MARKS = ['isSettled', 'hasLooked', 'hasWaiting', 'isLeaving', 'isClosed', 'isEndAsked'];
+
 function isPrivateChatsNote(value: unknown): value is PrivateChatsNote {
+  if (typeof value !== 'object' || value === null || !('until' in value)) return false;
+  const note = value as Record<string, unknown>; // an object
   return (
-    typeof value === 'object' &&
-    value !== null &&
-    'until' in value &&
     (value.until === null || isIsoInstant(value.until)) &&
-    (!('isSettled' in value) || value.isSettled === true) &&
-    (!('hasLooked' in value) || value.hasLooked === true) &&
-    (!('hasWaiting' in value) || value.hasWaiting === true) &&
-    (!('isLeaving' in value) || value.isLeaving === true) &&
-    (!('isClosed' in value) || value.isClosed === true) &&
-    (!('isEndAsked' in value) || value.isEndAsked === true) &&
+    MARKS.every((mark) => !(mark in value) || note[mark] === true) &&
     (!('saidYes' in value) || (Array.isArray(value.saidYes) && value.saidYes.every(isSaidYes)))
   );
 }
@@ -507,8 +504,6 @@ export const STORAGE_KEY_RULES = {
 } as const satisfies Record<FixedStorageKey, StorageKeyRule>;
 
 export type StorageKeyFamily = Readonly<{
-  /** The family's name as PM-storage's table writes it. */
-  pattern: string;
   /** What every key of the family starts with. */
   prefix: string;
   /** The variable part after the prefix. */
@@ -519,7 +514,6 @@ export type StorageKeyFamily = Readonly<{
 /** PM-storage's key table: the key families, whose keys end in a variable part. */
 export const STORAGE_KEY_FAMILIES: readonly StorageKeyFamily[] = [
   {
-    pattern: 'draft:message:<uuid>',
     prefix: 'draft:message:',
     suffix: UUID,
     rule: {
@@ -531,7 +525,6 @@ export const STORAGE_KEY_FAMILIES: readonly StorageKeyFamily[] = [
     },
   },
   {
-    pattern: 'privateChats:of:<uuid>',
     prefix: PRIVATE_CHATS_OF,
     suffix: UUID,
     rule: {
@@ -543,7 +536,6 @@ export const STORAGE_KEY_FAMILIES: readonly StorageKeyFamily[] = [
     },
   },
   {
-    pattern: 'nudge:dismissed:<nudge id>',
     prefix: 'nudge:dismissed:',
     suffix: new RegExp(`^(?:${NUDGE_IDS.join('|')})$`),
     rule: {
@@ -554,12 +546,6 @@ export const STORAGE_KEY_FAMILIES: readonly StorageKeyFamily[] = [
       normalize: asIs,
     },
   },
-];
-
-/** Every key or key family the device may hold, as written in PM-storage's table. */
-export const STORAGE_KEY_PATTERNS: readonly string[] = [
-  ...Object.keys(STORAGE_KEY_RULES),
-  ...STORAGE_KEY_FAMILIES.map((family) => family.pattern),
 ];
 
 function isFixedKey(key: string): key is FixedStorageKey {
