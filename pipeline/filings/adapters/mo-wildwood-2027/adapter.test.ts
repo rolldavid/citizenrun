@@ -115,15 +115,14 @@ describe('mo-wildwood-2027 filing adapter', () => {
     expect(adapter.state).toBe('MO');
 
     const snapshot = await adapter.fetch({
-      run: filingsRunContext({ bucket, today: '2027-01-02', now: '2027-01-02T12:00:00.000Z' }),
-      conditional: null,
+      run: filingsRunContext({ bucket, now: '2027-01-02T12:00:00.000Z' }),
     });
     expect(snapshot).not.toBeNull();
     if (snapshot === null) return;
     const raw = await bucket.getBytes(snapshot.bodyKey);
     expect(raw).not.toBeNull();
     if (raw === null) return;
-    const parsed = adapter.parse(raw);
+    const parsed = adapter.parse(raw, snapshot);
     expect(parsed.rows).toHaveLength(4);
   });
 });

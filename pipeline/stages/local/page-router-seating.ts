@@ -332,7 +332,8 @@ export function extractVerifiedPageRouterMembers(
   for (const rawName of input.corroboratedNames ?? []) {
     const parsed = holderName(rawName);
     if (parsed !== null && parsed.first !== null && parsed.last !== null) {
-      corroboratedKeys.add(nameKey(parsed.first, parsed.last));
+      const key = nameKey(parsed.first, parsed.last);
+      if (key !== null) corroboratedKeys.add(key);
     }
   }
 
@@ -368,7 +369,7 @@ export function extractVerifiedPageRouterMembers(
       continue;
     }
     const personKey = nameKey(parsedName.first, parsedName.last);
-    if (seenPeople.has(personKey)) continue;
+    if (personKey === null || seenPeople.has(personKey)) continue;
 
     const stored = storedByUrl.get(row.url);
     if (stored === undefined) continue;

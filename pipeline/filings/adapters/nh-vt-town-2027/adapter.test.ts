@@ -81,8 +81,7 @@ describe('nh-vt-town-2027 filing adapters', () => {
       targets,
     });
     const snapshot = await adapter.fetch({
-      run: filingsRunContext({ bucket, today: '2027-01-22', now: '2027-01-22T12:00:00.000Z' }),
-      conditional: null,
+      run: filingsRunContext({ bucket, now: '2027-01-22T12:00:00.000Z' }),
     });
     expect(snapshot).not.toBeNull();
     if (snapshot === null) return;
@@ -95,7 +94,7 @@ describe('nh-vt-town-2027 filing adapters', () => {
     expect(snapshotText).not.toContain('555');
     expect(snapshotText).not.toContain('100 Town Hall Road');
 
-    const parsed = adapter.parse(raw);
+    const parsed = adapter.parse(raw, snapshot);
     expect(parsed.errors).toBe(0);
     expect(
       parsed.rows.map((r) => [
@@ -131,15 +130,14 @@ describe('nh-vt-town-2027 filing adapters', () => {
       targets,
     });
     const snapshot = await adapter.fetch({
-      run: filingsRunContext({ bucket, today: '2027-01-26', now: '2027-01-26T12:00:00.000Z' }),
-      conditional: null,
+      run: filingsRunContext({ bucket, now: '2027-01-26T12:00:00.000Z' }),
     });
     expect(snapshot).not.toBeNull();
     if (snapshot === null) return;
     const raw = await bucket.getBytes(snapshot.bodyKey);
     expect(raw).not.toBeNull();
     if (raw === null) return;
-    const parsed = adapter.parse(raw);
+    const parsed = adapter.parse(raw, snapshot);
     expect(parsed.errors).toBe(0);
     expect(
       parsed.rows.map((r) => [
