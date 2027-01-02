@@ -697,5 +697,48 @@ describe('namesake safety cases (16 synthetic scenarios)', () => {
     expect(localOnly.rows).toHaveLength(1);
     expect(localOnly.rows[0]?.person_key).toBe(local.source_key);
     expect(localOnly.people).toEqual([local]);
+
+    // When one local row flips into a bare-year term-end hold (`term_ended_on`), two local rows
+    // naming the same mayor still merge instead of triggering a duplicate sameSeat count.
+    const endedRosterRow = holder(key, rosterPerson.source_key, {
+      since: '2024-04-10',
+      term_end: null,
+      term_ended_on: '2026-12-31',
+      source_key: `${key}|${rosterPerson.source_key}|2024-04-10`,
+      field_meta: {
+        person: localProof,
+        since: sinceProof,
+        term_ended_on: proof({ ...localProof, quote: 'Term ends 2026' }),
+      },
+    });
+    const localWithHold = mayorAssignments({
+      ...config,
+      today: '2027-01-02',
+      people: [local, rosterPerson],
+      officeholders: [source, endedRosterRow],
+    });
+    expect(localWithHold.rows).toHaveLength(1);
+    expect(localWithHold.rows[0]?.person_key).toBe(local.source_key);
+    expect(localWithHold.rows[0]?.term_ended_on).toBe('2026-12-31');
+
+    // If the active row proves a continuing term beyond `term_ended_on`, the hold clears.
+    const continuingLocal = holder(key, local.source_key, {
+      since: '2024-04-10',
+      term_end: '2028-12-31',
+      source_key: `${key}|${local.source_key}|2024-04-10`,
+      field_meta: {
+        person: localProof,
+        since: sinceProof,
+        term_end: proof({ ...localProof, quote: 'Term ends 2028-12-31' }),
+      },
+    });
+    const localReelected = mayorAssignments({
+      ...config,
+      today: '2027-01-02',
+      people: [local, rosterPerson],
+      officeholders: [continuingLocal, endedRosterRow],
+    });
+    expect(localReelected.rows).toHaveLength(1);
+    expect(localReelected.rows[0]?.term_ended_on ?? null).toBeNull();
   });
 });

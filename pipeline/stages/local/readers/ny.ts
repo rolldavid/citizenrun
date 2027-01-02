@@ -111,6 +111,10 @@ import {
   NY_NJ_PARTY_DISTRICTS,
   readNyNjPartyDistricts,
 } from '../../../sources/state-local-rosters/party-districts.ts';
+import {
+  NY_UNCONTESTED_PARTY_POSITIONS,
+  readNyUncontestedPartyPositions,
+} from '../../../sources/state-local-rosters/ny-uncontested.ts';
 export {
   NY_BLOCKED_STATE_CODE_CONTROLS,
   NY_CONFIRMED_TAX_WATCHES,
@@ -183,6 +187,7 @@ export const READERS: readonly DirectoryReader[] = [
     (ctx) => readNySchoolDistrictGuides(ctx, loadNySchoolDistrictGuideTargets()),
   ],
   [NY_NJ_PARTY_DISTRICTS.key, (ctx) => readNyNjPartyDistricts(ctx, 'NY')],
+  [NY_UNCONTESTED_PARTY_POSITIONS.key, (ctx) => readNyUncontestedPartyPositions(ctx)],
   [NY_LWV_EAST_NASSAU.key, (ctx) => readNyLwvEastNassau(ctx)],
 ];
 
