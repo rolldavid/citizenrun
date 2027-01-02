@@ -192,6 +192,8 @@ export const SocrataPayrollFileSchema = z.strictObject({
         round_to_dollar: z.boolean().optional(),
         /** Convert an hourly wage column into an annual salary using a 2,080-hour full-time year. */
         annualize_hourly_2080: z.boolean().optional(),
+        /** Convert a semi-monthly pay-period rate into an annual salary using 24 pay periods per year. */
+        annualize_semimonthly_24: z.boolean().optional(),
         /** Optional equality filter column applied in SoQL $where (never added to $select). */
         filter_column: z.string().optional(),
         /** Value matched against `filter_column` in SoQL $where. */

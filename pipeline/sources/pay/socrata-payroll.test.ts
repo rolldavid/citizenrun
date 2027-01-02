@@ -725,4 +725,50 @@ describe('a dataset in the pay stage', () => {
     const seattle = await realDataset('socrata-pay-dataseattlegov-2khk-5ukd');
     expect(seattle.annualize_hourly_2080).toBe(true);
   });
+
+  it('registers NJ and IL state payrolls with strictly zero-PII SoQL columns and semi-monthly annualization', async () => {
+    const piiColumns =
+      /(?:^|,)(?:name|first_name|last_name|full_name|middle_initial|employee_name|payroll_id)(?:,|$)/i;
+
+    const nj = await realDataset('socrata-pay-datanjgov-iqwc-r2w7');
+    expect(nj.jurisdiction_key).toBe('state:NJ');
+    const njUrl = new URL(payrollUrl(nj, 2026));
+    expect(njUrl.searchParams.get('$select')).toBe(
+      'master_title_desc,salary_hourly_rate,calendar_year',
+    );
+    expect(piiColumns.test(njUrl.searchParams.get('$select') ?? '')).toBe(false);
+    expect(njUrl.searchParams.get('$where')).toBe(
+      "master_title_desc in('ASSEMBLY MEMBER', 'GOVERNOR', 'SENATOR') and record_type = 'MASTER' and calendar_year::text = '2026'",
+    );
+    expect(nj.positions.map((p) => p.position)).toEqual(['GOVERNOR', 'SENATOR', 'ASSEMBLY MEMBER']);
+
+    const il = await realDataset('socrata-pay-illinois-edpdatasocratacom-iu6r-a89d');
+    expect(il.jurisdiction_key).toBe('state:IL');
+    expect(il.annualize_semimonthly_24).toBe(true);
+    const ilUrl = new URL(payrollUrl(il));
+    expect(ilUrl.searchParams.get('$select')).toBe('position_title,period_pay_rate');
+    expect(piiColumns.test(ilUrl.searchParams.get('$select') ?? '')).toBe(false);
+    expect(ilUrl.searchParams.get('$where')).toContain(
+      "agency_division = 'CONSTITUTIONAL ELECTED STATE OFFICIALS'",
+    );
+
+    const ilParsed = parsePayrollAnswer(
+      il,
+      [
+        { position_title: 'ATTORNEY GENERAL', period_pay_rate: '9100.00' },
+        { position_title: 'SECRETARY OF STATE', period_pay_rate: '9100.00' },
+        { position_title: 'STATE TREASURER', period_pay_rate: '8000.00' },
+        { position_title: 'COMPTROLLER', period_pay_rate: '8000.00' },
+        { position_title: 'LT GOVERNOR', period_pay_rate: '8000.00' },
+      ],
+      2026,
+    );
+    expect(ilParsed.map((r) => [r.position, r.unit, r.rate?.amount_cents])).toEqual([
+      ['ATTORNEY GENERAL', { state: 'IL' }, 21_840_000],
+      ['SECRETARY OF STATE', { state: 'IL' }, 21_840_000],
+      ['STATE TREASURER', { state: 'IL' }, 19_200_000],
+      ['COMPTROLLER', { state: 'IL' }, 19_200_000],
+      ['LT GOVERNOR', { state: 'IL' }, 19_200_000],
+    ]);
+  });
 });

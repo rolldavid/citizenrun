@@ -229,4 +229,6 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'City and County of San Francisco', url: 'https://data.sfgov.org/' },
   { name: 'Broome County, New York', url: 'https://data.ny.gov/' },
   { name: 'City of Seattle', url: 'https://data.seattle.gov/' },
+  { name: 'State of New Jersey', url: 'https://data.nj.gov/' },
+  { name: 'Illinois Office of the Comptroller', url: 'https://illinois-edp.data.socrata.com/' },
 ] as const;

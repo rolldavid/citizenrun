@@ -429,3 +429,100 @@
   watch_signal: 'Philadelphia Board of Ethics candidate register PDF updates and Pennsylvania county primary notice/candidate list updates through March 9 petition close and March 25 ballot drawing'
   verified_on: '2027-01-02'
   notes: 'Statutory PA municipal primary petition period runs February 16 to March 9, 2027 at 5:00 p.m. ET; objection deadline is March 16, 2027 and withdrawal/ballot position updates follow through March 25, 2027. Note pa-dos remains blocked so county notices (pa-notices) and Philadelphia Board of Ethics (pa-phila-boe-candidates) serve as active registered readers.'
+
+- id: ms-2027-08-03-statewide-county
+  state: MS
+  place: 'Mississippi statewide, legislative, and county elections'
+  jurisdiction_key: null
+  election_date: '2027-08-03'
+  general_date: '2027-11-02'
+  election_kind: primary
+  offices_summary: 'Statewide constitutional offices, State Senate, State House, District Attorneys, and county/county-district offices across 82 Mississippi counties'
+  office_count: 1500
+  opens_on: '2027-01-04'
+  closes_on: '2027-02-01'
+  closes_time: '17:00'
+  hourly_watch_from: '2027-01-31'
+  hourly_watch_to: '2027-02-02'
+  follow_up_dates:
+    - '2027-02-03'
+  list_url: https://www.sos.ms.gov/content/documents/elections/2027%20Elections%20Calendar%20final.12.9.2026.pdf
+  readers:
+    - ms-notices
+  watch_signal: 'Qualifying deadline on February 1, 2027 at 5:00 p.m. CT and State Executive Committee candidate lists transmitted to MSOS by February 3, 2027 at 5:00 p.m. CT'
+  verified_on: '2027-01-02'
+  notes: 'Mississippi Secretary of State 2027 Elections Calendar (final 12/9/2026): qualifying opens January 4, 2027 and closes February 1, 2027 at 5:00 p.m. CT (Miss. Code Ann. §§ 23-15-299, 23-15-359); state party lists due February 3, 2027; Primary Election is August 3, 2027 (runoff August 24) and General Election is November 2, 2027.'
+
+- id: va-2027-06-15-general-assembly-local
+  state: VA
+  place: 'Virginia General Assembly and local offices'
+  jurisdiction_key: null
+  election_date: '2027-06-15'
+  general_date: '2027-11-02'
+  election_kind: primary
+  offices_summary: 'Senate of Virginia, Virginia House of Delegates, and county/city constitutional and local offices on the June 15 primary and November 2, 2027 general election ballots'
+  office_count: 1000
+  opens_on: '2027-01-04'
+  closes_on: '2027-04-01'
+  closes_time: '17:00'
+  hourly_watch_from: '2027-03-31'
+  hourly_watch_to: '2027-04-02'
+  follow_up_dates:
+    - '2027-04-06'
+    - '2027-06-15'
+  list_url: https://www.elections.virginia.gov/candidatepac-info/becoming-a-candidate/
+  readers:
+    - va-elections
+  watch_signal: 'Virginia Department of Elections (ELECT) qualified candidate lists for the June 15, 2027 primary (close April 1 at 5:00 p.m. ET, 5-day incumbent extension through April 6) and November 2, 2027 general election (independent close June 15 at 7:00 p.m. ET)'
+  verified_on: '2027-01-02'
+  notes: 'Virginia ELECT 2027 General Assembly Candidate Bulletin (Rev. 1/2027): ELECT-501 and SOEI filing opens January 4, 2027, primary declarations open March 15 at noon, and primary filing closes Thursday, April 1, 2027 at 5:00 p.m. ET (Va. Code §§ 24.2-503, 24.2-522, 24.2-524); Primary Election is June 15, 2027 and General Election is November 2, 2027.'
+
+- id: wa-2027-08-03-statewide-local
+  state: WA
+  place: 'Washington statewide and local elections'
+  jurisdiction_key: null
+  election_date: '2027-08-03'
+  general_date: '2027-11-02'
+  election_kind: primary
+  offices_summary: 'City, town, school district, fire, port, hospital, and special purpose district offices across all 39 Washington counties'
+  office_count: 2500
+  opens_on: '2027-05-03'
+  closes_on: '2027-05-07'
+  closes_time: '17:00'
+  hourly_watch_from: '2027-05-03'
+  hourly_watch_to: '2027-05-08'
+  follow_up_dates:
+    - '2027-05-10'
+    - '2027-05-11'
+  list_url: https://www.sos.wa.gov/elections/calendar
+  readers:
+    - wa-sos
+    - wa-finance
+  watch_signal: 'Washington Secretary of State candidate filing export and Public Disclosure Commission candidate registrations across official filing week May 3-7, 2027'
+  verified_on: '2027-01-02'
+  notes: 'Washington Secretary of State 2027 Elections Calendar: Official Candidate Filing Week opens Monday, May 3, 2027 and closes Friday, May 7, 2027 (RCW 29A.24.050); candidate withdrawal deadline is May 10, SOS certifies candidates May 11, Primary Election is Tuesday, August 3, 2027, and General Election is Tuesday, November 2, 2027.'
+
+- id: nc-2027-11-02-municipal
+  state: NC
+  place: 'North Carolina municipal elections'
+  jurisdiction_key: null
+  election_date: '2027-11-02'
+  general_date: null
+  election_kind: general
+  offices_summary: 'Mayors, city and town council members, aldermen, commissioners, and municipal boards across 550+ North Carolina municipalities'
+  office_count: 2000
+  opens_on: '2027-07-02'
+  closes_on: '2027-07-16'
+  closes_time: '12:00'
+  hourly_watch_from: '2027-07-15'
+  hourly_watch_to: '2027-07-17'
+  follow_up_dates:
+    - '2027-07-19'
+    - '2027-09-14'
+    - '2027-10-05'
+  list_url: https://www.ncsbe.gov/voting/upcoming-election
+  readers:
+    - nc-sbe
+  watch_signal: 'NC State Board of Elections 2027 municipal candidate list CSV/PDF updates across the July 2-16, 2027 filing window and September 14 / October 5 / November 2 municipal election dates'
+  verified_on: '2027-01-02'
+  notes: 'NCSBE 2027 Municipal Elections page: municipal candidate filing runs July 2 to July 16, 2027 (noon close under N.C.G.S. § 163-294.2); partisan primaries are September 14, 2027, October primaries/elections are October 5, 2027, and municipal general elections/runoffs are Tuesday, November 2, 2027.'

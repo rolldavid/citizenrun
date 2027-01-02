@@ -242,6 +242,8 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - City and County of San Francisco: https://data.sfgov.org/
 - Broome County, New York: https://data.ny.gov/
 - City of Seattle: https://data.seattle.gov/
+- State of New Jersey: https://data.nj.gov/
+- Illinois Office of the Comptroller: https://illinois-edp.data.socrata.com/
 
 ## Sources
 
@@ -418,6 +420,8 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [City and County of San Francisco](https://data.sfgov.org/)
 - [Broome County, New York](https://data.ny.gov/)
 - [City of Seattle](https://data.seattle.gov/)
+- [State of New Jersey](https://data.nj.gov/)
+- [Illinois Office of the Comptroller](https://illinois-edp.data.socrata.com/)
 
 ## Government websites
 
@@ -525,6 +529,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [State of Oregon](https://data.oregon.gov/)
 - [Broome County, New York](https://data.ny.gov/)
 - [City of Seattle](https://data.seattle.gov/)
+- [State of New Jersey](https://data.nj.gov/)
 
 ## Maps
 

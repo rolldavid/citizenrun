@@ -45,3 +45,51 @@ entries:
     full_time: null
     hours_per_week: null
     note: null
+  - key: vt-general-assembly-member-floor
+    office_types:
+      - state-senate
+      - state-house
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^(?:state-senate|state-house)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 11800
+      period: day
+      annual_floor_cents: null
+      source_url: https://legislature.vermont.gov/statutes/section/32/015/01052
+      quote: Each member of the General Assembly, other than the Speaker of the House and the President Pro Tempore of the Senate, is entitled to a weekly salary of $589.00 for the 2005 Biennial Session and thereafter, provided that, beginning on January 1, 2007, the weekly compensation shall be adjusted annually thereafter by the cost of living adjustment negotiated for State employees under the most recent collective bargaining agreement, except that, beginning on July 1, 2021, and annually thereafter on January 1, the weekly compensation shall be adjusted consistent with the compensation increases provided to other constitutional officers.
+      citation: 32 V.S.A. § 1052(a)(1)-(2) ($589.00/week 2005 statutory base; one-fifth = $118/day special-session floor, adjusted annually since 2007)
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Statutory 2005 baseline is $589.00 per session week (one-fifth rounded up = $118 per special-session day), adjusted annually since January 1, 2007 consistent with constitutional-officer increases; recorded as a statutory floor rather than current adjusted pay.
+  - key: vt-general-assembly-presiding-officers-floor
+    office_types:
+      - state-senate
+      - state-house
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^(?:speaker-of-the-house|president-pro-tempore)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 1008000
+      period: year
+      annual_floor_cents: 1008000
+      source_url: https://legislature.vermont.gov/statutes/section/32/015/01051
+      quote: The Speaker of the House and the President Pro Tempore of the Senate shall be entitled to receive annual compensation of $10,080.00 for the 2005 Biennial Session and thereafter, to be paid in biweekly payments, provided that, beginning on January 1, 2007, the annual compensation shall be adjusted annually thereafter by the cost of living adjustment negotiated for State employees under the most recent collective bargaining agreement, except that, beginning on July 1, 2021 and annually thereafter on January 1, the annual compensation shall be adjusted consistent with the compensation increases provided to other constitutional officers.
+      citation: 32 V.S.A. § 1051(a) ($10,080.00 annual base plus $652.00/week session base, adjusted annually since 2007)
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Speaker of the House and President Pro Tempore receive a statutory 2005 annual baseline of $10,080.00 plus $652.00 per session week (and one-fifth per special-session day), adjusted annually since 2007; recorded as a statutory floor rather than current adjusted pay.

@@ -4362,7 +4362,7 @@ describe('data/county-local-directories.yaml', () => {
     const nj = byState('NJ');
     const oh = byState('OH');
     const mo = byState('MO');
-    expect(entries).toHaveLength(592);
+    expect(entries).toHaveLength(596);
     expect(ca).toHaveLength(18);
     expect(wi).toHaveLength(62);
     expect(ny).toHaveLength(33);
@@ -4372,7 +4372,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(nd).toHaveLength(25);
     expect(sd).toHaveLength(18);
     expect(ks).toHaveLength(41);
-    expect(pa).toHaveLength(25);
+    expect(pa).toHaveLength(29);
     expect(nj).toHaveLength(9);
     expect(oh).toHaveLength(35);
     expect(mo).toHaveLength(21);
@@ -4396,9 +4396,9 @@ describe('data/county-local-directories.yaml', () => {
     expect(byState('LA')).toHaveLength(1);
     expect(byState('MS')).toHaveLength(1);
     expect(byState('TN')).toHaveLength(23);
-    expect(byState('PA')).toHaveLength(25);
+    expect(byState('PA')).toHaveLength(29);
     expect(byState('NJ')).toHaveLength(9);
-    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(592);
+    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(596);
     expect(entries.filter((entry) => entry.shape === 'county_town_pages')).toHaveLength(9);
     expect(entries.filter((entry) => entry.shape === 'wi_green_directory_pdf')).toHaveLength(1);
     expect(entries.filter((entry) => entry.shape === 'plains_county_book')).toHaveLength(84);
@@ -4897,9 +4897,9 @@ describe('data/vote-desk.yaml', () => {
 });
 
 describe('data/filings/season-2027.yaml', () => {
-  it('validates the committed 2027 season table, early-January ME/MA/MO watches, repaired DC watch address, KY party filing window, PA municipal primary, Honolulu neighborhood boards, and April-June 2027 high-seat watches', async () => {
+  it('validates the committed 2027 season table, early-January ME/MA/MO watches, repaired DC watch address, KY party filing window, PA municipal primary, Honolulu neighborhood boards, and April-November 2027 statewide watches', async () => {
     const entries = await loadSeasonFilings();
-    expect(entries).toHaveLength(18);
+    expect(entries).toHaveLength(22);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
     expect(DATA_FILE_LOADERS['seasonFilings']).toBe(loadSeasonFilings);

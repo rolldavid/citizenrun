@@ -315,3 +315,48 @@ datasets:
       - { position: 'City Attorney', office_type_id: city-officer, title_contains: 'city attorney' }
       - { position: 'Councilmember - At Large', office_type_id: city-council, title_contains: null }
       - { position: 'Councilmember - District', office_type_id: city-council, title_contains: null }
+
+  - id: socrata-pay-datanjgov-iqwc-r2w7
+    domain: data.nj.gov
+    dataset_id: iqwc-r2w7
+    jurisdiction_key: 'state:NJ'
+    title_column: master_title_desc
+    amount_column: salary_hourly_rate
+    rate_kind: rate
+    period: year
+    year_column: calendar_year
+    year_values: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+    filter_column: record_type
+    filter_value: MASTER
+    positions:
+      - { position: 'GOVERNOR', office_type_id: governor, title_contains: null }
+      - { position: 'SENATOR', office_type_id: state-senate, title_contains: null }
+      - { position: 'ASSEMBLY MEMBER', office_type_id: state-house, title_contains: null }
+
+  - id: socrata-pay-illinois-edpdatasocratacom-iu6r-a89d
+    domain: illinois-edp.data.socrata.com
+    dataset_id: iu6r-a89d
+    jurisdiction_key: 'state:IL'
+    title_column: position_title
+    amount_column: period_pay_rate
+    rate_kind: rate
+    period: year
+    year_column: null
+    year_values: null
+    annualize_semimonthly_24: true
+    filter_column: agency_division
+    filter_value: CONSTITUTIONAL ELECTED STATE OFFICIALS
+    positions:
+      - { position: 'ATTORNEY GENERAL', office_type_id: attorney-general, title_contains: null }
+      - { position: 'SECRETARY OF STATE', office_type_id: secretary-of-state, title_contains: null }
+      - { position: 'STATE TREASURER', office_type_id: state-treasurer, title_contains: null }
+      - {
+          position: 'COMPTROLLER',
+          office_type_id: statewide-executive-other,
+          title_contains: 'comptroller',
+        }
+      - {
+          position: 'LT GOVERNOR',
+          office_type_id: statewide-executive-other,
+          title_contains: 'lieutenant governor',
+        }

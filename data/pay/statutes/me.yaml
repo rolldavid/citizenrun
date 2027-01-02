@@ -58,3 +58,69 @@ entries:
     full_time: null
     hours_per_week: null
     note: 'The statute also sets a floor of $10 a meeting; the rate within the range is set by the unit voters on the directors recommendation (20-A M.R.S. 1471(3)(A), (B)).'
+
+  - key: 'me-governor'
+    office_types: ['governor']
+    applies_to:
+      jurisdiction_kind: 'state'
+      template_key_pattern: '^governor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 12500000
+      period: 'year'
+      source_url: 'https://legislature.maine.gov/statutes/2/title2sec1.html'
+      quote: 'Beginning the first Wednesday of January 2027, the Governor is entitled to receive an annual salary of $125,000.'
+      citation: '2 M.R.S. § 1 (PL 2023, c. 488, § 1)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory annual salary of the Governor of Maine increases from $70,000 to $125,000 beginning the first Wednesday of January 2027 (January 6, 2027).'
+
+  - key: 'me-state-senate'
+    office_types: ['state-senate']
+    applies_to:
+      jurisdiction_kind: 'state'
+      template_key_pattern: '^state-senate$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 2250000
+      period: 'year'
+      source_url: 'https://legislature.maine.gov/statutes/3/title3sec2.html'
+      quote: 'Beginning with the first Wednesday of December 2024, each member of the Senate and House of Representatives is entitled to $25,000 in the first year and $20,000 in the 2nd year of each biennium, except that if a Legislator who is a recipient of retirement benefits from the federal Social Security Administration files a written request with the Executive Director of the Legislative Council within one week after the biennium commences, the Legislator is entitled to $22,500 in each year of the biennium.'
+      citation: '3 M.R.S. § 2 ($25,000 first year / $20,000 second year biennial base; $22,500 equalized annual base plus annual CPI COLA capped at 3%)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Biennial statutory base is $25,000 in year 1 and $20,000 in year 2 ($22,500 equalized annual base), adjusted each December 1 by CPI up to 3%; presiding officers receive 150% and floor leaders receive 125%.'
+
+  - key: 'me-state-house'
+    office_types: ['state-house']
+    applies_to:
+      jurisdiction_kind: 'state'
+      template_key_pattern: '^state-house$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 2250000
+      period: 'year'
+      source_url: 'https://legislature.maine.gov/statutes/3/title3sec2.html'
+      quote: 'Beginning with the first Wednesday of December 2024, each member of the Senate and House of Representatives is entitled to $25,000 in the first year and $20,000 in the 2nd year of each biennium, except that if a Legislator who is a recipient of retirement benefits from the federal Social Security Administration files a written request with the Executive Director of the Legislative Council within one week after the biennium commences, the Legislator is entitled to $22,500 in each year of the biennium.'
+      citation: '3 M.R.S. § 2 ($25,000 first year / $20,000 second year biennial base; $22,500 equalized annual base plus annual CPI COLA capped at 3%)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Biennial statutory base is $25,000 in year 1 and $20,000 in year 2 ($22,500 equalized annual base), adjusted each December 1 by CPI up to 3%; presiding officers receive 150% and floor leaders receive 125%.'

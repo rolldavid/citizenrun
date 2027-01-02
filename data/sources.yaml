@@ -70305,19 +70305,19 @@
   kind: crawl_host
   name: 'Kittson County Township and City Officers List'
   publisher: 'Kittson County Auditor-Treasurer'
-  url: https://www.co.kittson.mn.us/2024%20Twp-City%20List.xlsx
+  url: https://webgen1files1.revize.com/kittsoncntymn/2024%20Twp-City%20List.xlsx
   terms_url: null
-  terms_read_on: 2026-12-26
+  terms_read_on: 2027-01-02
   basis: 'Official Minnesota county auditor-treasurer XLSX directory; keeps only continuing elected township terms and strips all contact columns.'
   licence_spdx: null
   attribution: 'Kittson County Auditor-Treasurer'
-  robots_checked_on: 2026-12-26
+  robots_checked_on: 2027-01-02
   ci_status: unknown
   state: MN
   county_geoid: '27069'
-  hosts: [www.co.kittson.mn.us]
+  hosts: [webgen1files1.revize.com]
   fetch_class: adapter
-  notes: 'Kittson County 2024 Twp-City List XLSX; keeps only continuing township terms past read date and holds pre-2027 cities.'
+  notes: 'Kittson County 2024 Twp-City List XLSX hosted on Revize; keeps only continuing township terms past read date and holds pre-2027 cities.'
   cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -89488,3 +89488,143 @@
   notes: 'Provides GeoJSON city council district boundaries for the City of Sioux Falls, South Dakota.'
   cadence: yearly
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: socrata-pay-datanjgov-iqwc-r2w7
+  kind: dataset
+  name: 'New Jersey YourMoney Agency Payroll (Elected Officials)'
+  publisher: 'State of New Jersey Department of the Treasury'
+  url: https://data.nj.gov/resource/iqwc-r2w7.json
+  terms_url: https://data.nj.gov/
+  terms_read_on: 2027-01-02
+  basis: 'Official State of New Jersey open data payroll dataset on data.nj.gov; SoQL requests select strictly master_title_desc, salary_hourly_rate, and calendar_year filtered to record_type = MASTER and elected titles GOVERNOR, SENATOR, and ASSEMBLY MEMBER so no employee name or payroll_id is ever requested.'
+  licence_spdx: null
+  attribution: 'State of New Jersey'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: NJ
+  hosts: [data.nj.gov]
+  fetch_class: api
+  fields: [master_title_desc, salary_hourly_rate, calendar_year]
+  notes: 'Queries strictly master_title_desc, salary_hourly_rate, and calendar_year for GOVERNOR, SENATOR, and ASSEMBLY MEMBER with record_type = MASTER; excludes appointed judges and department heads; never selects employee names or payroll_id.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-illinois-edpdatasocratacom-iu6r-a89d
+  kind: dataset
+  name: 'Illinois State Employee Pay (Constitutional Elected State Officials)'
+  publisher: 'Illinois Office of the Comptroller'
+  url: https://illinois-edp.data.socrata.com/resource/iu6r-a89d.json
+  terms_url: https://illinois-edp.data.socrata.com/
+  terms_read_on: 2027-01-02
+  basis: 'Official State of Illinois Comptroller open payroll dataset; SoQL requests select strictly position_title and period_pay_rate filtered to agency_division = CONSTITUTIONAL ELECTED STATE OFFICIALS and annualize semi-monthly rates by 24 pay periods so employee_name is never requested.'
+  licence_spdx: null
+  attribution: 'Illinois Office of the Comptroller'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: IL
+  hosts: [illinois-edp.data.socrata.com]
+  fetch_class: api
+  fields: [position_title, period_pay_rate]
+  notes: 'Queries strictly position_title and period_pay_rate for Attorney General, Secretary of State, State Treasurer, Comptroller, and Lt Governor with semi-monthly 24-period annualization; employee_name is never requested.'
+  cadence: weekly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: ma-boston-earnings
+  kind: dataset
+  name: 'City of Boston Employee Earnings Report (Elected Officials)'
+  publisher: 'City of Boston'
+  url: https://data.boston.gov/api/3/action/package_show?id=employee-earnings-report
+  terms_url: https://data.boston.gov/
+  terms_read_on: 2027-01-02
+  basis: 'Official City of Boston Analyze Boston public earnings dataset; uses CKAN package_show plus direct CSV download URLs (never /datastore/*, disallowed by robots.txt) and retains strictly TITLE, REGULAR, and TOTAL GROSS for Mayor and City Councilor while discarding NAME and POSTAL immediately.'
+  licence_spdx: null
+  attribution: 'City of Boston'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: MA
+  hosts: [data.boston.gov]
+  fetch_class: dataset
+  credit: false
+  notes: 'Reads newest direct employee-earnings-report-YYYY.csv download via CKAN package_show for census:128108 (Mayor and City Councilor); never touches /datastore/* and strips NAME and POSTAL in memory.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: pa-lawrence-township-supervisors
+  kind: crawl_host
+  name: 'Lawrence County Township Supervisors Directory'
+  publisher: 'Lawrence County Voter Services'
+  url: https://lawrencecountypa.gov/getmedia/412d7bec-2c30-4633-b14f-f2e3adf34997/Township-Supervisors.pdf
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official Lawrence County Voter Services elected officials PDF directory; keeps only continuing township supervisor terms past read date and strips all residential addresses.'
+  licence_spdx: null
+  attribution: 'Lawrence County Voter Services'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: PA
+  county_geoid: '42073'
+  hosts: [lawrencecountypa.gov]
+  fetch_class: adapter
+  notes: 'Verified 2027-01-02: lawrencecountypa.gov/robots.txt allows /getmedia/. Emits continuing 2028 and 2030 township supervisors across 16 Lawrence County townships and filters expired 2026 terms.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-lawrence-school-boards
+  kind: crawl_host
+  name: 'Lawrence County School Boards Directory'
+  publisher: 'Lawrence County Voter Services'
+  url: https://lawrencecountypa.gov/getmedia/cfe9f1be-d15c-4c86-a9aa-753f80d6a725/School-Boards.pdf
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official Lawrence County Voter Services elected school directors PDF directory; keeps only continuing terms past read date and strips all residential addresses.'
+  licence_spdx: null
+  attribution: 'Lawrence County Voter Services'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: PA
+  county_geoid: '42073'
+  hosts: [lawrencecountypa.gov]
+  fetch_class: adapter
+  notes: 'Verified 2027-01-02: lawrencecountypa.gov/robots.txt allows /getmedia/. Emits continuing 2027 school directors across 8 Lawrence County school districts and filters expired 2025 terms.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-lawrence-mayors
+  kind: crawl_host
+  name: 'Lawrence County Mayors Directory'
+  publisher: 'Lawrence County Voter Services'
+  url: https://lawrencecountypa.gov/getmedia/03201aa7-2693-4f9e-b3d1-92a530201d11/Mayors.pdf
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official Lawrence County Voter Services elected mayors PDF directory; keeps only continuing terms past read date and strips all addresses and phone numbers.'
+  licence_spdx: null
+  attribution: 'Lawrence County Voter Services'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: PA
+  county_geoid: '42073'
+  hosts: [lawrencecountypa.gov]
+  fetch_class: adapter
+  notes: 'Verified 2027-01-02: lawrencecountypa.gov/robots.txt allows /getmedia/. Emits continuing 2028 Mayor of New Castle and filters expired 2026 borough mayors until refreshed.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-lawrence-tax-collectors
+  kind: crawl_host
+  name: 'Lawrence County Tax Collectors Directory'
+  publisher: 'Lawrence County Voter Services'
+  url: https://lawrencecountypa.gov/getmedia/efda8391-6b63-48ad-8447-2368abbae7af/Tax-Collectors.pdf
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official Lawrence County Voter Services elected tax collectors PDF directory; parses header expiration year, holds expired terms, and strips all addresses and phone numbers.'
+  licence_spdx: null
+  attribution: 'Lawrence County Voter Services'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: PA
+  county_geoid: '42073'
+  hosts: [lawrencecountypa.gov]
+  fetch_class: adapter
+  notes: 'Verified 2027-01-02: lawrencecountypa.gov/robots.txt allows /getmedia/. Holds expired January 1, 2026 tax collector terms until Lawrence County publishes the renewed edition.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

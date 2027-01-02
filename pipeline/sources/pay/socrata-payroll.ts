@@ -32,12 +32,14 @@ export const SOURCE_IDS = [
   'socrata-pay-datacityofchicagoorg-xzkq-xp2w',
   'socrata-pay-datacityofnewyorkus-k397-673e',
   'socrata-pay-datamacoupincountyilgov-mvgg-3mfu',
+  'socrata-pay-datanjgov-iqwc-r2w7',
   'socrata-pay-datanorfolkgov-4fsk-z8s8',
   'socrata-pay-datanygov-jie5-3b37',
   'socrata-pay-dataoregongov-4cmg-5yp4',
   'socrata-pay-dataseattlegov-2khk-5ukd',
   'socrata-pay-datasfgovorg-88g8-5mnd',
   'socrata-pay-datavermontgov-jgqy-2smf',
+  'socrata-pay-illinois-edpdatasocratacom-iu6r-a89d',
 ] as const;
 
 /** The row limit of one request: far above the rows of the mapped titles of one year. */
@@ -236,7 +238,13 @@ export function parsePayrollAnswer(
     // pay is kept elsewhere, so 0 reads as unknown, never as an unpaid office.
     const rawGiven = amountCents(cells[dataset.amount_column]);
     const scaled =
-      rawGiven === null ? null : dataset.annualize_hourly_2080 ? rawGiven * 2080 : rawGiven;
+      rawGiven === null
+        ? null
+        : dataset.annualize_hourly_2080
+          ? rawGiven * 2080
+          : dataset.annualize_semimonthly_24
+            ? rawGiven * 24
+            : rawGiven;
     const given =
       scaled === null ? null : dataset.round_to_dollar ? Math.round(scaled / 100) * 100 : scaled;
     const amount = given === null || given === 0 ? null : given;

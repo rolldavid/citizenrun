@@ -148,7 +148,7 @@ describe('county-local-directories register and reader wiring', () => {
     const ohEntries = countyLocalDirectories('OH');
     const moEntries = countyLocalDirectories('MO');
     expect(CountyLocalDirectoriesFileSchema.safeParse(allEntries).success).toBe(true);
-    expect(allEntries).toHaveLength(592);
+    expect(allEntries).toHaveLength(596);
     expect(caEntries).toHaveLength(18);
     expect(wiEntries).toHaveLength(62);
     expect(nyEntries).toHaveLength(33);
@@ -158,7 +158,7 @@ describe('county-local-directories register and reader wiring', () => {
     expect(ndEntries).toHaveLength(25);
     expect(sdEntries).toHaveLength(18);
     expect(ksEntries).toHaveLength(41);
-    expect(paEntries).toHaveLength(25);
+    expect(paEntries).toHaveLength(29);
     expect(njEntries).toHaveLength(9);
     expect(ohEntries).toHaveLength(35);
     expect(moEntries).toHaveLength(21);
@@ -181,7 +181,7 @@ describe('county-local-directories register and reader wiring', () => {
     expect(countyLocalDirectories('LA')).toHaveLength(1);
     expect(countyLocalDirectories('MS')).toHaveLength(1);
     expect(countyLocalDirectories('TN')).toHaveLength(23);
-    expect(countyLocalDirectories('PA')).toHaveLength(25);
+    expect(countyLocalDirectories('PA')).toHaveLength(29);
     expect(countyLocalDirectories('NJ')).toHaveLength(9);
     expect(allEntries.map((e) => e.directory)).toEqual([...SOURCE_IDS]);
     expect(caEntries.map((e) => e.directory)).toEqual(
@@ -217,8 +217,8 @@ describe('county-local-directories register and reader wiring', () => {
     expect(ohEntries.map((e) => e.directory)).toEqual(
       SOURCE_IDS.filter((id) => id.startsWith('oh-')),
     );
-    expect(new Set(allEntries.map((e) => e.directory)).size).toBe(592);
-    expect(COUNTY_LOCAL_DIRECTORY_KEYS.size).toBe(592);
+    expect(new Set(allEntries.map((e) => e.directory)).size).toBe(596);
+    expect(COUNTY_LOCAL_DIRECTORY_KEYS.size).toBe(596);
     for (const id of SOURCE_IDS) {
       expect(COUNTY_LOCAL_DIRECTORY_KEYS.has(id)).toBe(true);
     }
@@ -231,7 +231,7 @@ describe('county-local-directories register and reader wiring', () => {
     expect(wiReaders).toHaveLength(62);
     expect(wiReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('wi-')));
     const paReaders = countyLocalDirectoryReaders('PA');
-    expect(paReaders).toHaveLength(25);
+    expect(paReaders).toHaveLength(29);
     expect(paReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('pa-')));
 
     const njReaders = countyLocalDirectoryReaders('NJ');
@@ -309,7 +309,7 @@ describe('county-local-directories register and reader wiring', () => {
     expect(countyLocalDirectoryReaders('LA')).toHaveLength(1);
     expect(countyLocalDirectoryReaders('MS')).toHaveLength(1);
     expect(countyLocalDirectoryReaders('TN')).toHaveLength(23);
-    expect(countyLocalDirectoryReaders('PA')).toHaveLength(25);
+    expect(countyLocalDirectoryReaders('PA')).toHaveLength(29);
     expect(countyLocalDirectoryReaders('ZZ')).toEqual([]);
   });
 });
@@ -5596,5 +5596,162 @@ describe('New York county directory layouts, Erie workbook, nightly fixes, Putna
     if (res.kind !== 'ok') return;
     expect(res.rows).toHaveLength(expected);
     expect(res.rows[0]?.officeTitle).toBe('County Board Supervisor');
+  });
+
+  it('parses Kittson County MN township/city rows while keeping continuing terms, holding pre-2027 cities, and stripping contact PII', () => {
+    const entry = countyLocalDirectories('MN').find(
+      (d) => d.directory === 'mn-kittson-local-directory',
+    );
+    expect(entry).toBeDefined();
+    expect(entry?.enabled).toBe(true);
+    expect(entry?.landing_url).toBe(
+      'https://webgen1files1.revize.com/kittsoncntymn/2024%20Twp-City%20List.xlsx',
+    );
+    if (!entry) return;
+
+    const syntheticLines = [
+      'ARVESON | Clerk | Ada Example | 2025-01-02',
+      'ARVESON |  | ada@example.test',
+      'ARVESON | Treasurer | Ben Example | 2027-01-02',
+      'ARVESON | Supervisor | Cora Example | 2029-01-29',
+      'S RED RIVER | Supervisor | Dan Example | 2029-01-29',
+      'DONALDSON | Mayor | Eva Example | 2029-01-01',
+    ];
+    const parsed = parseCountyLocalDirectory({
+      entry,
+      lines: syntheticLines,
+      sourceUrl: entry.landing_url,
+      readOn: '2027-01-02',
+    });
+    expect(parsed.rows).toHaveLength(2);
+    expect(parsed.diagnostics.expiredTermRows).toBe(2);
+    expect(parsed.diagnostics.heldTurnoverRows).toBe(1);
+    expect(parsed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full, r.termEnd])).toEqual(
+      [
+        ['Arveson Township', 'Supervisor', 'Cora Example', '2029-01-29'],
+        ['South Red River Township', 'Supervisor', 'Dan Example', '2029-01-29'],
+      ],
+    );
+    expect(JSON.stringify(parsed.rows)).not.toContain('ada@example.test');
+    expect(JSON.stringify(parsed.rows)).not.toContain('Eva Example');
+
+    // Enforces Minnesota March 9, 2027 township turnover hold.
+    const held = parseCountyLocalDirectory({
+      entry,
+      lines: syntheticLines,
+      sourceUrl: entry.landing_url,
+      readOn: '2027-03-09',
+    });
+    expect(held.rows).toEqual([]);
+    expect(held.diagnostics.turnoverHoldActive).toBe(true);
+  });
+
+  it('parses Lawrence County PA Township Supervisors, School Boards, Mayors, and Tax Collectors PDFs while filtering expired terms and stripping addresses', () => {
+    const supEntry = countyLocalDirectories('PA').find(
+      (d) => d.directory === 'pa-lawrence-township-supervisors',
+    );
+    const schoolEntry = countyLocalDirectories('PA').find(
+      (d) => d.directory === 'pa-lawrence-school-boards',
+    );
+    const mayorEntry = countyLocalDirectories('PA').find(
+      (d) => d.directory === 'pa-lawrence-mayors',
+    );
+    const taxEntry = countyLocalDirectories('PA').find(
+      (d) => d.directory === 'pa-lawrence-tax-collectors',
+    );
+    expect(supEntry?.county_geoid).toBe('42073');
+    expect(schoolEntry?.county_geoid).toBe('42073');
+    expect(mayorEntry?.county_geoid).toBe('42073');
+    expect(taxEntry?.county_geoid).toBe('42073');
+    if (!supEntry || !schoolEntry || !mayorEntry || !taxEntry) return;
+
+    const supParsed = parseCountyLocalDirectory({
+      entry: supEntry,
+      lines: [
+        'TOWNSHIP SUPERVISORS',
+        'HICKORY TOWNSHIP',
+        'ADA EXAMPLE 101 OAK LN., NEW CASTLE, PA 16105 2026',
+        'BEN EXAMPLE 202 PINE RD., NEW CASTLE, PA 16105 2028',
+        'CORA EXAMPLE (Appt. 1/2/2024) 303 MAPLE DR., NEW CASTLE, PA 16101 2030',
+      ],
+      sourceUrl: supEntry.edition_link.direct_url,
+      readOn: '2027-01-02',
+    });
+    expect(
+      supParsed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full, r.termEnd]),
+    ).toEqual([
+      ['Hickory Township', 'Township Supervisor', 'Ben Example', '2028-01-01'],
+      ['Hickory Township', 'Township Supervisor', 'Cora Example', '2030-01-01'],
+    ]);
+    expect(supParsed.diagnostics.expiredTermRows).toBe(1);
+    expect(JSON.stringify(supParsed.rows)).not.toContain('202 PINE RD');
+
+    const schoolParsed = parseCountyLocalDirectory({
+      entry: schoolEntry,
+      lines: [
+        'SCHOOL DIRECTORS: TERM EXPIRES 1ST MONDAY OF DECEMBER OF THE YEAR SHOWN',
+        'NEW CASTLE AREA',
+        'DAN EXAMPLE 100 FIRST ST., NEW CASTLE PA 16105 2025',
+        'EVA EXAMPLE 200 SECOND ST., NEW CASTLE PA 16101 2027',
+        'LAUREL',
+        'F. SA',
+        'M EXAMPLE 300 THIRD RD., NEW CASTLE PA 16101 2027',
+      ],
+      sourceUrl: schoolEntry.edition_link.direct_url,
+      readOn: '2027-01-02',
+    });
+    expect(
+      schoolParsed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full, r.termEnd]),
+    ).toEqual([
+      ['New Castle Area School District', 'School Director', 'Eva Example', '2027-12-06'],
+      ['Laurel School District', 'School Director', 'F. Sam Example', '2027-12-06'],
+    ]);
+    expect(schoolParsed.diagnostics.expiredTermRows).toBe(1);
+
+    const mayorParsed = parseCountyLocalDirectory({
+      entry: mayorEntry,
+      lines: [
+        'MAYORS: TERM EXPIRES JANUARY 1, OF YEAR SHOWN',
+        'CITY OF NEW CASTLE ADDRESS PHONE NUMBER EXPIRES',
+        'GUS EXAMPLE CITY BUILDING, 230 N. JEFFERSON ST., NC 16101 2028',
+        'BESSEMER BOROUGH',
+        'HAL EXAMPLE MUNICIPAL BLDG., P.O. BOX 789, BESSEMER 16112 724-555-0101 2026',
+      ],
+      sourceUrl: mayorEntry.edition_link.direct_url,
+      readOn: '2027-01-02',
+    });
+    expect(
+      mayorParsed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full, r.termEnd]),
+    ).toEqual([['New Castle', 'Mayor', 'Gus Example', '2028-01-01']]);
+    expect(mayorParsed.diagnostics.expiredTermRows).toBe(1);
+    expect(JSON.stringify(mayorParsed.rows)).not.toContain('724-555-0101');
+
+    const taxExpired = parseCountyLocalDirectory({
+      entry: taxEntry,
+      lines: [
+        'TAX COLLECTORS: TERMS EXPIRE JANUARY 1, 2026',
+        'BESSEMER BOROUGH',
+        'IRIS EXAMPLE 23 FIFTH ST., BESSEMER, PA 16112 724-555-0102',
+      ],
+      sourceUrl: taxEntry.edition_link.direct_url,
+      readOn: '2027-01-02',
+    });
+    expect(taxExpired.rows).toEqual([]);
+    expect(taxExpired.diagnostics.expiredTermRows).toBe(1);
+
+    const taxRenewed = parseCountyLocalDirectory({
+      entry: taxEntry,
+      lines: [
+        'TAX COLLECTORS: TERMS EXPIRE JANUARY 1, 2030',
+        'HICKORY TOWNSHIP',
+        'JAY EXAMPLE 45 SIXTH ST., NEW CASTLE, PA 16101 724-555-0103',
+      ],
+      sourceUrl: taxEntry.edition_link.direct_url,
+      readOn: '2027-01-02',
+    });
+    expect(
+      taxRenewed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full, r.termEnd]),
+    ).toEqual([['Hickory Township', 'Tax Collector', 'Jay Example', '2030-01-01']]);
+    expect(JSON.stringify(taxRenewed.rows)).not.toContain('724-555-0103');
   });
 });

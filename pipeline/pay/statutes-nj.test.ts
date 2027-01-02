@@ -13,7 +13,14 @@ beforeAll(async () => {
   rows = file.entries.map((entry) => ({
     ...entry,
     state: 'NJ',
-    grounded: { pay_min: { grounded: true, reason: 'grounded', checked_at: CHECKED } },
+    grounded: {
+      ...(entry.pay !== null
+        ? { pay: { grounded: true, reason: 'grounded', checked_at: CHECKED } }
+        : {}),
+      ...(entry.pay_min !== null && entry.pay_min !== undefined
+        ? { pay_min: { grounded: true, reason: 'grounded', checked_at: CHECKED } }
+        : {}),
+    },
   }));
 });
 
@@ -45,7 +52,7 @@ function evalCounty(
 
 describe('New Jersey county constitutional officer statutory minimum pay', () => {
   it('applies the 2026 statutory floor to clerks, sheriffs, surrogates, and registrars of deeds without filling actual pay', () => {
-    expect(rows).toHaveLength(1);
+    expect(rows).toHaveLength(4);
     const constitutionalOfficers: readonly [string, string][] = [
       ['county-clerk', 'county-clerk'],
       ['county-sheriff', 'sheriff'],
@@ -83,6 +90,38 @@ describe('New Jersey county constitutional officer statutory minimum pay', () =>
       const { columns } = evalCounty(templateKey, officeTypeId, extra);
       expect(columns.pay_min_cents ?? null, templateKey).toBeNull();
       expect(columns.pay_annual_cents, templateKey).toBeNull();
+    }
+  });
+
+  it('applies P.L. 2023, c.349 statutory salaries to NJ Governor ($210,000), State Senators ($82,000), and Assembly Members ($82,000)', () => {
+    for (const [templateKey, officeTypeId, expectedAnnual] of [
+      ['governor', 'governor', 21_000_000],
+      ['state-senate', 'state-senate', 8_200_000],
+      ['state-house', 'state-house', 8_200_000],
+    ] as const) {
+      const { columns, meta, conflicts } = officePay({
+        office: {
+          source_key: `nj-fixture-${templateKey}`,
+          jurisdiction_key: 'state:NJ',
+          jurisdiction_kind: 'state',
+          special_district_function: null,
+          unit_name: 'New Jersey',
+          population: 9_200_000,
+          office_type_id: officeTypeId,
+          template_key: templateKey,
+          title: `New Jersey ${templateKey}`,
+          placeholder: false,
+        },
+        template: [],
+        county: null,
+        inputs: { register: [], statute: rows },
+        now: new Date(CHECKED),
+      });
+      expect(conflicts, templateKey).toEqual([]);
+      expect(columns.pay_annual_cents, templateKey).toBe(expectedAnnual);
+      expect(meta['pay_amount_cents']?.source_url).toBe(
+        'https://pub.njleg.state.nj.us/Bills/2022/PL23/349_.HTM',
+      );
     }
   });
 });

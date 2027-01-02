@@ -1,5 +1,6 @@
 # Statute pay file for Minnesota (PIPE-pay, D-942). Each entry is read on its official page and its
-# quotes are grounded by the pay stage; a maximum is never pay (D-317).
+# quotes are grounded by the pay stage; a maximum is never pay (D-317). Town board pay authority is
+# recorded in data/pay/law-rules.yaml and data/pay/authority-rules.yaml under Minn. Stat. § 367.05.
 schema_version: 1
 state: MN
 entries:
@@ -43,3 +44,45 @@ entries:
     full_time: null
     hours_per_week: null
     note: 'Minnesota watershed district managers receive per-diem compensation capped at $125/day plus reimbursement of necessary expenses.'
+  - key: 'mn-state-senate'
+    office_types: ['state-senate']
+    applies_to:
+      jurisdiction_kind: 'state'
+      template_key_pattern: '^state-senate$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 5175000
+      period: 'year'
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/3.099'
+      quote: 'The compensation of each member of the legislature is due on the first day of the regular legislative session of the term and payable in equal parts on January 15, in the first month of each term and on the first day of each following month during the term for which the member was elected.'
+      citation: 'Minn. Stat. § 3.099, subds. 1, 3; Minn. Const. art. IV, § 9; Minn. Stat. § 15A.0825; Legislative Salary Council report (2025), $51,750 effective July 1, 2025'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Legislative Salary Council prescribes $51,750 annual member salary effective July 1, 2025; under Minn. Stat. § 3.099, subd. 3, each chamber may designate up to six leadership positions to receive up to 140% of member compensation.'
+  - key: 'mn-state-house'
+    office_types: ['state-house']
+    applies_to:
+      jurisdiction_kind: 'state'
+      template_key_pattern: '^state-house$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 5175000
+      period: 'year'
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/3.099'
+      quote: 'The compensation of each member of the legislature is due on the first day of the regular legislative session of the term and payable in equal parts on January 15, in the first month of each term and on the first day of each following month during the term for which the member was elected.'
+      citation: 'Minn. Stat. § 3.099, subds. 1, 3; Minn. Const. art. IV, § 9; Minn. Stat. § 15A.0825; Legislative Salary Council report (2025), $51,750 effective July 1, 2025'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Legislative Salary Council prescribes $51,750 annual member salary effective July 1, 2025; under Minn. Stat. § 3.099, subd. 3, each chamber may designate up to six leadership positions to receive up to 140% of member compensation.'
