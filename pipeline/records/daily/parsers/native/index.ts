@@ -17,6 +17,7 @@ import { DE_VOTES_HOST, DE_VOTES_PARSER_ID, parseRollCalls as parseDe } from './
 import { FL_VOTES_HOST, FL_VOTES_PARSER_ID, parseRollCalls as parseFl } from './fl-votes.ts';
 import { IA_VOTES_HOST, IA_VOTES_PARSER_ID, parseRollCalls as parseIa } from './ia-votes.ts';
 import { ID_VOTES_HOST, ID_VOTES_PARSER_ID, parseRollCalls as parseId } from './id-votes.ts';
+import { KS_VOTES_HOST, KS_VOTES_PARSER_ID, parseRollCalls as parseKs } from './ks-votes.ts';
 import { KY_VOTES_HOST, KY_VOTES_PARSER_ID, parseRollCalls as parseKy } from './ky-votes.ts';
 import { LA_VOTES_HOST, LA_VOTES_PARSER_ID, parseRollCalls as parseLa } from './la-votes.ts';
 import {
@@ -64,6 +65,7 @@ import {
 import { RI_VOTES_HOST, RI_VOTES_PARSER_ID, parseRollCalls as parseRi } from './ri-votes.ts';
 import { SC_VOTES_HOST, SC_VOTES_PARSER_ID, parseRollCalls as parseSc } from './sc-votes.ts';
 import { SD_API_HOST, SD_API_PARSER_ID, parseRollCalls as parseSd } from './sd-api.ts';
+import { TN_VOTES_HOST, TN_VOTES_PARSER_ID, parseRollCalls as parseTn } from './tn-votes.ts';
 import { TX_JOURNAL_HOST, TX_JOURNAL_PARSER_ID, parseRollCalls as parseTx } from './tx-journal.ts';
 import {
   UT_JOURNALS_HOST,
@@ -191,6 +193,16 @@ export const NATIVE_PARSERS = {
     input: 'text',
     needsKey: false,
     parseRollCalls: parseId,
+  },
+  [KS_VOTES_PARSER_ID]: {
+    id: KS_VOTES_PARSER_ID,
+    state: 'KS',
+    host: KS_VOTES_HOST,
+    sourceId: 'ks-leg-votes',
+    chambers: ['ks-house', 'ks-senate'],
+    input: 'text',
+    needsKey: false,
+    parseRollCalls: parseKs,
   },
   [KY_VOTES_PARSER_ID]: {
     id: KY_VOTES_PARSER_ID,
@@ -421,6 +433,16 @@ export const NATIVE_PARSERS = {
     input: 'text',
     needsKey: false,
     parseRollCalls: parseSd,
+  },
+  [TN_VOTES_PARSER_ID]: {
+    id: TN_VOTES_PARSER_ID,
+    state: 'TN',
+    host: TN_VOTES_HOST,
+    sourceId: 'tn-leg-votes',
+    chambers: ['tn-house', 'tn-senate'],
+    input: 'text',
+    needsKey: false,
+    parseRollCalls: parseTn,
   },
   [TX_JOURNAL_PARSER_ID]: {
     id: TX_JOURNAL_PARSER_ID,

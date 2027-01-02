@@ -13,7 +13,7 @@ import { sidecarPath } from '../testing/saved-sample.ts';
 import { localFixturesFolder } from './local-fixtures.ts';
 import { ClientSlugSchema, RollCallKeySchema } from './rows.ts';
 
-export type CaseSuffix = 'items' | 'votes' | 'event' | 'meeting' | 'rows' | 'matter';
+export type CaseSuffix = 'items' | 'votes' | 'event' | 'meeting' | 'rows' | 'matter' | 'bill';
 
 /** The replies each source's case is made of. */
 const SOURCE_SUFFIXES: Readonly<Record<LocalSource, readonly CaseSuffix[]>> = Object.freeze({
@@ -21,6 +21,7 @@ const SOURCE_SUFFIXES: Readonly<Record<LocalSource, readonly CaseSuffix[]>> = Ob
   civicclerk: ['meeting'],
   socrata: ['rows'],
   'chicago-elms': ['matter'],
+  'montgomery-md-votes': ['bill'],
   // A minutes body has no action table, so no case of its replies is saved.
   minutes: [],
 });

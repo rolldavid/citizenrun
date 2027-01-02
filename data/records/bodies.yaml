@@ -2047,3 +2047,22 @@
   minutes_url: null
   official_hosts: [nashville.legistar.com, webapi.legistar.com, www.nashville.gov]
   sort: 3580
+- key: legistar:montgomery-md-votes
+  name: Montgomery County Council
+  tier: local
+  scope: MD
+  state: MD
+  office_type_ids: [county-commission]
+  jurisdiction: census:190427
+  legistar_client: montgomery-md-votes
+  source: montgomery-md-votes
+  screen: null
+  clerk_contact_url: https://www.montgomerycountymd.gov/council/
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2018-01-01
+  minutes_url: null
+  official_hosts:
+    [data.montgomerycountymd.gov, apps.montgomerycountymd.gov, www.montgomerycountymd.gov]
+  sort: 3590

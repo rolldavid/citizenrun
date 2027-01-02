@@ -12,7 +12,7 @@ import { FIXTURES } from './native.fixtures.ts';
 import { NATIVE_READERS } from './readers.ts';
 
 describe('the native parser registry', () => {
-  it('names the thirty-nine native parsers, none sharing an id with an own-site parser', () => {
+  it('names the forty-one native parsers, none sharing an id with an own-site parser', () => {
     expect(NATIVE_PARSER_IDS).toEqual([
       'ak-journals',
       'ar-votes',
@@ -23,6 +23,7 @@ describe('the native parser registry', () => {
       'fl-votes',
       'ia-votes',
       'id-votes',
+      'ks-votes',
       'ky-votes',
       'la-votes',
       'ma-journals',
@@ -46,6 +47,7 @@ describe('the native parser registry', () => {
       'ri-votes',
       'sc-votes',
       'sd-api',
+      'tn-votes',
       'tx-journal',
       'ut-journals',
       'va-lis',
@@ -64,6 +66,7 @@ describe('the native parser registry', () => {
       'FL',
       'IA',
       'ID',
+      'KS',
       'KY',
       'LA',
       'MA',
@@ -87,6 +90,7 @@ describe('the native parser registry', () => {
       'RI',
       'SC',
       'SD',
+      'TN',
       'TX',
       'UT',
       'VA',

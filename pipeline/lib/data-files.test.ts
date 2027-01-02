@@ -3037,6 +3037,7 @@ describe('the state, local and lobbying reference files', () => {
       'chicago-elms',
       'columbus',
       'nashville',
+      'montgomery-md-votes',
     ]);
     expect(records.priorOffice).toEqual([]);
     expect(records.localSalience?.length).toBe(4);

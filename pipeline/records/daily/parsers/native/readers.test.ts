@@ -43,6 +43,7 @@ import { CO_BILL_SEARCH_URL } from './co-votes.ts';
 import { DE_ROLLCALL_LIST_URL } from './de-votes.ts';
 import { iaFloorVotesTableUrl } from './ia-votes.ts';
 import { idLegislationListUrl } from './id-votes.ts';
+import { ksVotesFragmentUrl } from './ks-votes.ts';
 import { kyChamberBillsUrl } from './ky-votes.ts';
 import { LA_BILL_SEARCH_URL } from './la-votes.ts';
 import { MA_HOUSE_JOURNAL_URL } from './ma-journals.ts';
@@ -65,6 +66,7 @@ import { votesFeedUrl } from './pa-rollcalls.ts';
 import { riChamberYearUrl } from './ri-votes.ts';
 import { SC_SESSIONS_URL } from './sc-votes.ts';
 import { SD_SESSIONS_URL } from './sd-api.ts';
+import { tnBillsByIndexUrl } from './tn-votes.ts';
 import { UT_JOURNALS_LISTING_URL } from './ut-journals.ts';
 import { vaFileUrl } from './va-lis.ts';
 import { vtBillsIntroducedUrl } from './vt-json.ts';
@@ -158,8 +160,8 @@ function emptyMethod() {
 }
 
 describe('daily native roll-call readers & incoming January 2027 legislators wiring', () => {
-  it('registers all 39 native parsers in DAILY_PARSER_IDS, NATIVE_READERS, and data/records/daily/', () => {
-    expect(NATIVE_PARSER_IDS).toHaveLength(39);
+  it('registers all 41 native parsers in DAILY_PARSER_IDS, NATIVE_READERS, and data/records/daily/', () => {
+    expect(NATIVE_PARSER_IDS).toHaveLength(41);
     const dailyFiles = loadDailyFiles(repoRoot());
     for (const id of NATIVE_PARSER_IDS) {
       expect(DAILY_PARSER_IDS as readonly string[]).toContain(id);
@@ -573,6 +575,13 @@ describe('daily native roll-call readers & incoming January 2027 legislators wir
       ['ut-journals', 'UT', UT_JOURNALS_LISTING_URL, '2027-01-25'],
       ['ma-journals', 'MA', MA_HOUSE_JOURNAL_URL, '2027-01-15'],
       ['ak-journals', 'AK', akActionsByDateUrl('35'), '2027-01-25'],
+      [
+        'ks-votes',
+        'KS',
+        ksVotesFragmentUrl('b2027_28', 'House', { page: 1, perPage: 20, from: '2027-01-15' }),
+        '2027-01-15',
+      ],
+      ['tn-votes', 'TN', tnBillsByIndexUrl('115'), '2027-01-15'],
     ] as const) {
       const h = fakeContext({ today, replies: {} });
       const daily = dailyFiles.get(state);

@@ -21,6 +21,7 @@ import { repoRoot } from '../lib/paths.ts';
 import { readStageMeta, runStage } from '../lib/runner.ts';
 import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
 import { CHICAGO_ELMS_HOST } from '../sources/chicago-elms.ts';
+import { MONTGOMERY_MD_HOST } from '../sources/montgomery-md-votes.ts';
 import { CIVICCLERK_TENANTS, civicclerkHost } from '../sources/civicclerk.ts';
 import { LEGISTAR_HOST } from '../sources/legistar.ts';
 import { localOption } from '../sources/legistar-model.ts';
@@ -939,6 +940,8 @@ function hostOf(body: RecordsBodyEntry, slug: string): string | null {
     }
     case 'chicago-elms':
       return CHICAGO_ELMS_HOST;
+    case 'montgomery-md-votes':
+      return MONTGOMERY_MD_HOST;
     case 'voteview':
     case 'openstates':
     case 'none':
