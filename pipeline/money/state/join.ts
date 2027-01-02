@@ -169,7 +169,164 @@ type FilerView = {
   readonly district: number | null;
   readonly variants: readonly NameVariant[];
   readonly tokens: ReadonlySet<string>;
+  /** Normalised `FIRST|LAST` key from the matched candidate record on a candidate-to-committee join. */
+  readonly linkedFullNameKey: string | null;
 };
+
+/** Normalised whole-word tokens: NFKD, diacritics removed, apostrophes dropped, A-Z and 0-9. */
+function normalizedFullNameTokens(text: string): string[] {
+  return text
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .toUpperCase()
+    .replace(/['’`]/gu, '')
+    .replace(/[^A-Z0-9\s]/gu, ' ')
+    .split(/\s+/u)
+    .filter((token) => token !== '');
+}
+
+type FullNameIdentity = {
+  readonly firstTokens: readonly string[];
+  readonly lastTokens: readonly string[];
+  readonly key: string;
+};
+
+/**
+ * Extracts a normalised full-name key (`FIRST|LAST`) from a candidate or person name after
+ * stripping prefixes, quoted nicknames, middle names/initials, punctuation and suffixes. Returns
+ * null when either the first name or the last name lacks a token of at least two characters so
+ * surname-only or initial-only names never match.
+ */
+function fullNameIdentityFromParts(
+  first: string | null,
+  last: string | null,
+): FullNameIdentity | null {
+  if (first === null || last === null) return null;
+  const firstTokens = normalizedFullNameTokens(first);
+  const lastTokens = normalizedFullNameTokens(last);
+  if (
+    firstTokens.length === 0 ||
+    lastTokens.length === 0 ||
+    !firstTokens.some((token) => token.length >= 2) ||
+    !lastTokens.some((token) => token.length >= 2)
+  ) {
+    return null;
+  }
+  return {
+    firstTokens,
+    lastTokens,
+    key: `${firstTokens.join(' ')}|${lastTokens.join(' ')}`,
+  };
+}
+
+function fullNameIdentityFromRaw(
+  raw: string,
+  format: 'first_last' | 'last_first',
+): FullNameIdentity | null {
+  const parts = parseName(raw, format);
+  return fullNameIdentityFromParts(parts.first, parts.last);
+}
+
+function personFullNameKey(person: StatePerson): string | null {
+  return (
+    fullNameIdentityFromParts(person.firstName, person.lastName)?.key ??
+    fullNameIdentityFromRaw(person.name, 'first_last')?.key ??
+    null
+  );
+}
+
+function committeeContainsFullName(
+  committeeTokens: ReadonlySet<string>,
+  identity: FullNameIdentity,
+): boolean {
+  return (
+    identity.firstTokens.every((token) => committeeTokens.has(token)) &&
+    identity.lastTokens.every((token) => committeeTokens.has(token))
+  );
+}
+
+/**
+ * Two-step candidate-to-committee join for registers whose candidate records name the office and
+ * district without filing gifts while authorised committees file gifts without naming an office.
+ *
+ * 1. Indexes candidate records (`filerKind === 'candidate'` or `officeText !== null`) by normalised
+ *    full name (first + last, stripping middle names/initials, punctuation and suffixes). Any full
+ *    name shared by two or more candidate records is marked ambiguous and excluded.
+ * 2. Keeps active filers (`activeIds.has(filerId)`) and enriches an active committee (`officeText`
+ *    null) with a unique candidate's `officeText`, `district` and `linkedCandidateName` only when
+ *    the committee name carries BOTH the candidate's first and last name tokens, zero ambiguous
+ *    candidates match, and zero other candidates match (never surname alone).
+ */
+export function matchCandidateCommittees(
+  listed: readonly StateFiler[],
+  activeIds: ReadonlySet<string>,
+  nameFormat: 'first_last' | 'last_first' = 'first_last',
+): {
+  readonly filers: StateFiler[];
+  readonly matched: number;
+  readonly rejectedAmbiguous: number;
+} {
+  const candidatesByKey = new Map<string, { identity: FullNameIdentity; filers: StateFiler[] }>();
+  for (const filer of listed) {
+    const isCandidate = filer.filerKind === 'candidate' || filer.officeText !== null;
+    if (!isCandidate || filer.officeText === null) continue;
+    const identity = fullNameIdentityFromRaw(filer.candidateName, nameFormat);
+    if (identity === null) continue;
+    const bucket = candidatesByKey.get(identity.key);
+    if (bucket === undefined) {
+      candidatesByKey.set(identity.key, { identity, filers: [filer] });
+    } else {
+      bucket.filers.push(filer);
+    }
+  }
+
+  const uniqueCandidates: { identity: FullNameIdentity; candidate: StateFiler }[] = [];
+  const ambiguousIdentities: FullNameIdentity[] = [];
+  for (const bucket of candidatesByKey.values()) {
+    if (bucket.filers.length === 1 && bucket.filers[0] !== undefined) {
+      uniqueCandidates.push({ identity: bucket.identity, candidate: bucket.filers[0] });
+    } else {
+      ambiguousIdentities.push(bucket.identity);
+    }
+  }
+
+  const filers: StateFiler[] = [];
+  let matched = 0;
+  let rejectedAmbiguous = 0;
+  for (const filer of listed) {
+    if (!activeIds.has(filer.filerId)) continue;
+    const isCommittee = filer.filerKind === 'committee' || filer.officeText === null;
+    if (!isCommittee || filer.officeText !== null) {
+      filers.push(filer);
+      continue;
+    }
+    const tokens = new Set(normalizedFullNameTokens(filer.candidateName));
+    if (ambiguousIdentities.some((identity) => committeeContainsFullName(tokens, identity))) {
+      rejectedAmbiguous += 1;
+      filers.push(filer);
+      continue;
+    }
+    const hits = uniqueCandidates.filter(({ identity }) =>
+      committeeContainsFullName(tokens, identity),
+    );
+    if (hits.length === 1 && hits[0] !== undefined) {
+      const { candidate } = hits[0];
+      matched += 1;
+      filers.push({
+        ...filer,
+        officeText: candidate.officeText,
+        district: candidate.district,
+        linkedCandidateName: candidate.candidateName,
+      });
+    } else {
+      if (hits.length > 1) {
+        rejectedAmbiguous += 1;
+      }
+      filers.push(filer);
+    }
+  }
+  return { filers, matched, rejectedAmbiguous };
+}
 
 function districtNumber(text: string | null): number | null {
   return text !== null && /^\d+$/u.test(text) ? Number(text) : null;
@@ -359,7 +516,17 @@ function satisfiesTier(
   person: StatePerson,
   view: FilerView,
   pairs: ReadonlySet<string>,
+  personFullNameCounts: ReadonlyMap<string, number>,
 ): boolean {
+  if (view.linkedFullNameKey !== null) {
+    // A committee linked via a candidate record is only eligible when zero other persons in the
+    // scope share that full name and the person matches the candidate record's normalised full
+    // name exactly (never surname alone, never nickname-only).
+    const key = personFullNameKey(person);
+    if (key === null || personFullNameCounts.get(key) !== 1) return false;
+    if (key !== view.linkedFullNameKey) return false;
+    if (givenNameRule(person.firstName, view.variants, pairs) !== 'exact') return false;
+  }
   switch (tier) {
     case 'chamber_district_family':
       return sameSeat(person, view) && familyMatch(person, view);
@@ -443,10 +610,26 @@ export function proposeLinks(input: {
   // full name alone does not single out the person's campaign: there a full_name match whose filer
   // names no office, or another office, waits for a hand decision and is never `proposed`.
   const officeChecked = profile.localOfficeOf !== undefined;
+  // Count normalised full names across all persons in the scope so candidate-to-committee joins
+  // reject whenever two sitting legislators or candidates share the same full name.
+  const personFullNameCounts = new Map<string, number>();
+  for (const person of input.persons) {
+    const key = personFullNameKey(person);
+    if (key !== null) {
+      personFullNameCounts.set(key, (personFullNameCounts.get(key) ?? 0) + 1);
+    }
+  }
   const views: FilerView[] = [...input.filers]
     .sort((a, b) => byteOrder(a.filerId, b.filerId))
     .map((filer) => {
-      const variants = filerNameVariants(filer.candidateName, profile.nameFormat);
+      const linkedName = filer.linkedCandidateName ?? null;
+      const variants =
+        linkedName !== null
+          ? [
+              ...filerNameVariants(linkedName, profile.nameFormat),
+              ...filerNameVariants(filer.candidateName, profile.nameFormat),
+            ]
+          : filerNameVariants(filer.candidateName, profile.nameFormat);
       const local =
         profile.localOfficeOf?.(filer.officeText, filer.jurisdictionText ?? null) ?? null;
       return {
@@ -465,6 +648,10 @@ export function proposeLinks(input: {
         district: districtNumber(filer.district),
         variants,
         tokens: new Set(variants.flatMap((variant) => variant.tokens)),
+        linkedFullNameKey:
+          linkedName === null
+            ? null
+            : (fullNameIdentityFromRaw(linkedName, profile.nameFormat)?.key ?? null),
       };
     });
   const datedCycle = input.rule === 'two_year_dated' ? cycleOfDate(input.today) : null;
@@ -519,7 +706,9 @@ export function proposeLinks(input: {
     for (const tier of tiersFor(person, profile)) {
       if (tier === 'name_office_district_unique') {
         // Every filer that satisfies the tier counts; the latest-campaign rule is not applied.
-        const matched = eligible.filter((view) => satisfiesTier(tier, person, view, pairs));
+        const matched = eligible.filter((view) =>
+          satisfiesTier(tier, person, view, pairs, personFullNameCounts),
+        );
         if (matched.length === 0) {
           continue;
         }
@@ -538,7 +727,9 @@ export function proposeLinks(input: {
         }
         break;
       }
-      const matched = held.filter((view) => satisfiesTier(tier, person, view, pairs));
+      const matched = held.filter((view) =>
+        satisfiesTier(tier, person, view, pairs, personFullNameCounts),
+      );
       if (matched.length === 0) {
         continue;
       }
@@ -551,10 +742,14 @@ export function proposeLinks(input: {
       for (const view of kept) {
         perYear.set(view.filer.electionYear, (perYear.get(view.filer.electionYear) ?? 0) + 1);
       }
+      // Multiple authorised committees for one unambiguously matched candidate-committee person
+      // (such as cycle-specific committees sharing the same unique candidate record) are all kept.
+      const allCandidateCommittees =
+        kept.length > 0 && kept.every((view) => view.linkedFullNameKey !== null);
       for (const view of kept) {
         const rule = givenNameRule(person.firstName, view.variants, pairs);
         const outcome =
-          (perYear.get(view.filer.electionYear) ?? 0) > 1
+          !allCandidateCommittees && (perYear.get(view.filer.electionYear) ?? 0) > 1
             ? 'ambiguous'
             : rule === 'none'
               ? 'given_name_disagrees'
@@ -1137,6 +1332,11 @@ export function recoverChangedPersonLinks(input: {
       district: districtNumber(filer.district),
       variants,
       tokens: new Set(variants.flatMap((variant) => variant.tokens)),
+      linkedFullNameKey:
+        filer.linkedCandidateName == null
+          ? null
+          : (fullNameIdentityFromRaw(filer.linkedCandidateName, input.profile.nameFormat)?.key ??
+            null),
     };
     viewCache.set(filer.filerId, built);
     return built;
