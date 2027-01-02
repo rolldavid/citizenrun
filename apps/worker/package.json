@@ -16,7 +16,7 @@
     "@citizenrun/ai": "workspace:*",
     "@citizenrun/db": "workspace:*",
     "@citizenrun/key-log": "file:../../vendor/citizenrun-key-log-0.1.4.tgz",
-    "@citizenrun/messaging": "file:../../vendor/citizenrun-messaging-0.3.0-preview.9003.tgz",
+    "@citizenrun/messaging": "file:../../vendor/citizenrun-messaging-0.3.0-preview.9004.tgz",
     "@citizenrun/messaging-checks": "file:../../vendor/citizenrun-messaging-checks-0.2.11.tgz",
     "@citizenrun/rules": "workspace:*",
     "@citizenrun/shared": "workspace:*",
