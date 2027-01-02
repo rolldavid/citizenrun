@@ -18,16 +18,23 @@
 // 5. Detects HTTP 200 bot challenges and isolates per-county errors cleanly.
 import { createHash } from 'node:crypto';
 import { load } from 'cheerio';
-import { IsoDateSchema } from '@citizenrun/shared';
+import { IsoDateSchema, looksPersonal } from '@citizenrun/shared';
 import { forbiddenPlatformOfUrl } from '../crawl/registry-schema.ts';
+import {
+  loadCountyLocalDirectoriesSync,
+  type CountyLocalDirectoryEntry,
+} from '../lib/data-files.ts';
 import {
   isForbiddenDiscoveredHost,
   isOfficialDiscoveredEntry,
   loadDiscoveredCountyDirectoriesSync,
+  loadDiscoveredMeetingPortalsSync,
   type DiscoveredCountyDirectory,
+  type DiscoveredMeetingPortal,
 } from '../lib/exa-discovered.ts';
 import { loadHeldDiscoveriesSync, type HeldDiscoveriesIndex } from '../lib/held-discoveries.ts';
 import { detectBotChallenge } from '../stages/local/watched-board-freshness.ts';
+import { containsAnyPii } from './audit-rosters/officer-page-extract.ts';
 
 export type CountyDocCenterWindowKind =
   'feb_officer_lists' | 'apr_spring_results' | 'dec_november_results' | 'monthly_refresh';
@@ -118,6 +125,27 @@ export type CountyDocWalkOutcome = {
   readonly excludedAppointed: number;
   readonly excludedBallotArticle: number;
   readonly error?: string;
+};
+
+export const DEFAULT_MAX_REVIZE_DIR_LEADS_PER_STATE = 15;
+
+export type RevizeDirectoryLead = {
+  readonly state: string;
+  readonly url: string;
+  readonly host: string;
+  readonly bucket: 'mirror_revize_dir';
+  readonly platform: 'revize';
+  readonly isPdf: true;
+  readonly slug: string | null;
+  readonly yearHint: number | null;
+  readonly verified: false;
+};
+
+export type RotatingRevizeDirectoryLeadsSlice = {
+  readonly leads: readonly RevizeDirectoryLead[];
+  readonly totalEligible: number;
+  readonly sliceIndex: number;
+  readonly totalSlices: number;
 };
 
 const DOC_CENTER_PATH_RE =
@@ -405,6 +433,231 @@ export function collectHeldCountySites(
     }))
     .filter((site) => site.seedUrls.length > 0)
     .sort((a, b) => (a.state < b.state ? -1 : a.state > b.state ? 1 : a.host < b.host ? -1 : 1));
+}
+
+function canonicalHttpsUrl(raw: string): string | null {
+  try {
+    const parsed = new URL(raw.trim());
+    if (parsed.protocol !== 'https:' || parsed.username !== '' || parsed.password !== '') {
+      return null;
+    }
+    parsed.hash = '';
+    const host = parsed.hostname.toLowerCase().replace(/\.+$/u, '');
+    const pathname =
+      parsed.pathname.length > 1 ? parsed.pathname.replace(/\/+$/u, '') : parsed.pathname;
+    return `https://${host}${parsed.port !== '' ? `:${parsed.port}` : ''}${pathname}${parsed.search}`;
+  } catch {
+    return null;
+  }
+}
+
+function extractRevizeSlug(url: string, explicitSlug?: string): string | null {
+  const candidate = explicitSlug?.trim().toLowerCase();
+  if (candidate !== undefined && /^[a-z0-9][a-z0-9-]{0,100}$/u.test(candidate)) {
+    return candidate;
+  }
+  try {
+    const match = /\/revize\/([a-z0-9][a-z0-9_-]{0,100})\//iu.exec(new URL(url).pathname);
+    if (match?.[1] !== undefined) {
+      const normalized = match[1].toLowerCase().replace(/_/gu, '-');
+      if (!looksPersonal(normalized) && !containsAnyPii(normalized)) {
+        return normalized.slice(0, 100);
+      }
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+/**
+ * Collects canonicalized URLs from `data/county-local-directories.yaml` (`landing_url` and
+ * `edition_link.direct_url`) so discovered `mirror_revize_dir` PDFs never duplicate configured
+ * county directory entries.
+ */
+export function collectCuratedCountyDirectoryUrlsSync(
+  entries: readonly CountyLocalDirectoryEntry[] = loadCountyLocalDirectoriesSync(),
+): ReadonlySet<string> {
+  const urls = new Set<string>();
+  const add = (raw: string | null | undefined) => {
+    if (raw === undefined || raw === null || raw === '') return;
+    const key = canonicalHttpsUrl(raw);
+    if (key !== null) urls.add(key);
+  };
+  for (const entry of entries) {
+    add(entry.landing_url);
+    add(entry.edition_link.direct_url);
+  }
+  return urls;
+}
+
+/**
+ * Collects verified, official, zero-PII `mirror_revize_dir` PDF leads from
+ * `data/discovered/exa-vendor-mirrors-and-portals.json`, deduplicated against existing
+ * `data/county-local-directories.yaml` entries and excluding appointed-board / ballot traps.
+ */
+export function collectMirrorRevizeDirectoryLeads(
+  opts: {
+    readonly state?: string;
+    readonly meetingPortals?: readonly DiscoveredMeetingPortal[];
+    readonly countyDirectoryEntries?: readonly CountyLocalDirectoryEntry[];
+    readonly curatedUrls?: ReadonlySet<string>;
+    readonly excludedHosts?: ReadonlySet<string>;
+  } = {},
+): readonly RevizeDirectoryLead[] {
+  const stateFilter = opts.state?.trim().toUpperCase();
+  const portals = opts.meetingPortals ?? loadDiscoveredMeetingPortalsSync();
+  const curated = collectCuratedCountyDirectoryUrlsSync(opts.countyDirectoryEntries);
+  const extraCurated = new Set<string>();
+  if (opts.curatedUrls !== undefined) {
+    for (const raw of opts.curatedUrls) {
+      const key = canonicalHttpsUrl(raw);
+      if (key !== null) extraCurated.add(key);
+    }
+  }
+  const excludedHosts = new Set(
+    [...(opts.excludedHosts ?? [])].map((h) => h.trim().toLowerCase().replace(/\.+$/u, '')),
+  );
+
+  const seenUrls = new Set<string>();
+  const leads: RevizeDirectoryLead[] = [];
+
+  for (const row of portals) {
+    if (
+      row.bucket !== 'mirror_revize_dir' ||
+      row.platform !== 'revize' ||
+      !row.isPdf ||
+      !row.crawlable ||
+      row.state === null
+    ) {
+      continue;
+    }
+    if (stateFilter !== undefined && row.state !== stateFilter) continue;
+    if (!isOfficialDiscoveredEntry(row)) continue;
+
+    const lowerHost = row.host.trim().toLowerCase().replace(/\.+$/u, '');
+    if (
+      excludedHosts.has(lowerHost) ||
+      isForbiddenDiscoveredHost(lowerHost) ||
+      forbiddenPlatformOfUrl(row.url) !== null
+    ) {
+      continue;
+    }
+    const canonical = canonicalHttpsUrl(row.url);
+    if (canonical === null) continue;
+    if (curated.has(canonical) || extraCurated.has(canonical) || seenUrls.has(canonical)) continue;
+    if (looksPersonal(row.url) || containsAnyPii(row.url)) continue;
+
+    const decodedUrl = (() => {
+      try {
+        return decodeURIComponent(row.url);
+      } catch {
+        return row.url;
+      }
+    })();
+    const trapText = decodedUrl.replace(/[-_]+/gu, ' ');
+    if (APPOINTED_BOARD_TRAP_RE.test(trapText) || BALLOT_ARTICLE_TRAP_RE.test(trapText)) {
+      continue;
+    }
+    seenUrls.add(canonical);
+
+    const yearMatch = YEAR_RE.exec(decodedUrl);
+    leads.push({
+      state: row.state,
+      url: row.url,
+      host: lowerHost,
+      bucket: 'mirror_revize_dir',
+      platform: 'revize',
+      isPdf: true,
+      slug: extractRevizeSlug(row.url, row.slug),
+      yearHint: yearMatch?.[1] !== undefined ? Number(yearMatch[1]) : null,
+      verified: false,
+    });
+  }
+
+  leads.sort((a, b) =>
+    a.state < b.state ? -1 : a.state > b.state ? 1 : a.url < b.url ? -1 : a.url > b.url ? 1 : 0,
+  );
+  return leads;
+}
+
+/**
+ * Selects a bounded, deterministic nightly/weekly rotating slice of zero-PII `mirror_revize_dir`
+ * county directory PDF leads (per state or nationwide when `state` is omitted).
+ */
+export function selectRotatingRevizeDirectoryLeads(opts: {
+  readonly today: string;
+  readonly state?: string;
+  readonly maxPerState?: number;
+  readonly cadence?: 'nightly' | 'weekly';
+  readonly leads?: readonly RevizeDirectoryLead[];
+  readonly meetingPortals?: readonly DiscoveredMeetingPortal[];
+  readonly countyDirectoryEntries?: readonly CountyLocalDirectoryEntry[];
+  readonly curatedUrls?: ReadonlySet<string>;
+  readonly excludedHosts?: ReadonlySet<string>;
+}): RotatingRevizeDirectoryLeadsSlice {
+  const maxPerState = Math.max(
+    1,
+    Math.floor(opts.maxPerState ?? DEFAULT_MAX_REVIZE_DIR_LEADS_PER_STATE),
+  );
+  const allLeads =
+    opts.leads ??
+    collectMirrorRevizeDirectoryLeads({
+      ...(opts.state !== undefined ? { state: opts.state } : {}),
+      ...(opts.meetingPortals !== undefined ? { meetingPortals: opts.meetingPortals } : {}),
+      ...(opts.countyDirectoryEntries !== undefined
+        ? { countyDirectoryEntries: opts.countyDirectoryEntries }
+        : {}),
+      ...(opts.curatedUrls !== undefined ? { curatedUrls: opts.curatedUrls } : {}),
+      ...(opts.excludedHosts !== undefined ? { excludedHosts: opts.excludedHosts } : {}),
+    });
+
+  const parsedMs = Date.parse(`${opts.today}T00:00:00Z`);
+  const daySlot = Number.isFinite(parsedMs) ? Math.floor(parsedMs / 86_400_000) : 0;
+  const slot = opts.cadence === 'weekly' ? Math.floor(daySlot / 7) : daySlot;
+
+  if (opts.state !== undefined) {
+    const totalEligible = allLeads.length;
+    if (totalEligible === 0) {
+      return { leads: [], totalEligible: 0, sliceIndex: 0, totalSlices: 0 };
+    }
+    if (totalEligible <= maxPerState) {
+      return { leads: [...allLeads], totalEligible, sliceIndex: 0, totalSlices: 1 };
+    }
+    const totalSlices = Math.ceil(totalEligible / maxPerState);
+    const sliceIndex = ((slot % totalSlices) + totalSlices) % totalSlices;
+    const start = sliceIndex * maxPerState;
+    return {
+      leads: allLeads.slice(start, start + maxPerState),
+      totalEligible,
+      sliceIndex,
+      totalSlices,
+    };
+  }
+
+  // Nationwide: apply per-state rotating slices deterministically so every state stays bounded.
+  const byState = new Map<string, RevizeDirectoryLead[]>();
+  for (const lead of allLeads) {
+    const list = byState.get(lead.state);
+    if (list === undefined) byState.set(lead.state, [lead]);
+    else list.push(lead);
+  }
+  const picked: RevizeDirectoryLead[] = [];
+  let maxSlices = 0;
+  for (const state of [...byState.keys()].sort()) {
+    const group = byState.get(state) ?? [];
+    const totalSlices = Math.ceil(group.length / maxPerState);
+    if (totalSlices > maxSlices) maxSlices = totalSlices;
+    const sliceIndex = totalSlices <= 1 ? 0 : ((slot % totalSlices) + totalSlices) % totalSlices;
+    const start = sliceIndex * maxPerState;
+    picked.push(...group.slice(start, start + maxPerState));
+  }
+  return {
+    leads: picked,
+    totalEligible: allLeads.length,
+    sliceIndex: maxSlices <= 1 ? 0 : ((slot % maxSlices) + maxSlices) % maxSlices,
+    totalSlices: maxSlices,
+  };
 }
 
 /**

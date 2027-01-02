@@ -46,11 +46,13 @@ import {
 import {
   collectHeldCountySites,
   isCountyDocCenterWalkDue,
+  selectRotatingRevizeDirectoryLeads,
   walkCountyDocCenters,
   type CountyDocCenterSnapshot,
   type CountyDocFetcher,
   type CountyDocWalkOutcome,
   type HeldCountySite,
+  type RevizeDirectoryLead,
 } from '../../sources/county-doc-center-walker.ts';
 import { loadDiscoveredCivicWebHostsSync } from '../../sources/icompass-civicweb.ts';
 import {
@@ -1110,6 +1112,7 @@ export function planCountyDocCenterWalks(opts: {
 }): {
   readonly totalHeldSites: number;
   readonly dueSites: readonly HeldCountySite[];
+  readonly revizeDirectoryLeads: readonly RevizeDirectoryLead[];
 } {
   const sites = collectHeldCountySites({
     ...(opts.state !== undefined ? { state: opts.state } : {}),
@@ -1119,7 +1122,15 @@ export function planCountyDocCenterWalks(opts: {
     (site) =>
       isCountyDocCenterWalkDue(opts.today, opts.lastWalkedByHost?.get(site.host) ?? null).due,
   );
-  return { totalHeldSites: sites.length, dueSites };
+  const revizeSlice = selectRotatingRevizeDirectoryLeads({
+    today: opts.today,
+    ...(opts.state !== undefined ? { state: opts.state } : {}),
+  });
+  return {
+    totalHeldSites: sites.length,
+    dueSites,
+    revizeDirectoryLeads: revizeSlice.leads,
+  };
 }
 
 /** Runs the due county document-center walks with non-blocking error isolation. */

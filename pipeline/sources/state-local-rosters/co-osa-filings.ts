@@ -36,6 +36,7 @@ import {
   hasUnsafeComma,
   holderName,
   readFailure,
+  selectRotatingSlice,
   withoutContact,
   words,
 } from './types.ts';
@@ -62,6 +63,9 @@ const ALLOWED_CO_S3_PREFIX = '/lg.colorado.gov/';
 const MAX_HTML_BYTES = 10_000_000;
 const MAX_PDF_BYTES = 25_000_000;
 const MAX_BOARD_MEMBERS = 9;
+
+/** Default number of OSA search result pages read per nightly rotating slice (25 results/page). */
+export const DEFAULT_CO_OSA_FILINGS_MAX_SEARCH_PAGES = 4;
 
 export const CO_OSA_FILINGS: DirectorySource = {
   key: 'co-osa-filings',
@@ -495,7 +499,61 @@ export type OsaSearchSubmission = {
   readonly status: string;
 };
 
-/** Parses search results from `apps.leg.co.gov/osa/lg/submissions/search`. */
+export type OsaSearchPagination = {
+  readonly totalPages: number;
+  readonly nextPageUrl: string | null;
+};
+
+/**
+ * Extracts pagination bounds (`totalPages` and `nextPageUrl`) from Colorado OSA search HTML
+ * (`ul.pagination a.page-link`). Defaults to `totalPages: 1` when unpaginated.
+ */
+export function parseCoOsaSearchPagination(html: string): OsaSearchPagination {
+  const $ = load(html);
+  let maxPage = 1;
+  let nextPageUrl: string | null = null;
+
+  $('ul.pagination a[href], nav.pagination a[href], a.page-link[href]').each((_idx, el) => {
+    const href = $(el).attr('href') ?? '';
+    const resolved = resolvePortalHref(href);
+    if (resolved === null) return;
+    try {
+      const parsed = new URL(resolved);
+      const rawPage = parsed.searchParams.get('page');
+      if (rawPage !== null && /^\d+$/u.test(rawPage)) {
+        const pageNum = Number.parseInt(rawPage, 10);
+        if (pageNum > maxPage) maxPage = pageNum;
+      }
+    } catch {
+      // Ignore malformed query string.
+    }
+    if (nextPageUrl === null && ($(el).attr('rel') ?? '').toLowerCase() === 'next') {
+      nextPageUrl = resolved;
+    }
+  });
+
+  return { totalPages: maxPage, nextPageUrl };
+}
+
+/**
+ * Selects a deterministic nightly rotating slice of 1-based OSA search page numbers across
+ * `1..totalPages`, wrapping cleanly so every page is visited across consecutive nights.
+ */
+export function selectCoOsaSearchPagesSlice(
+  totalPages: number,
+  maxPages: number = DEFAULT_CO_OSA_FILINGS_MAX_SEARCH_PAGES,
+  today: string = new Date().toISOString().slice(0, 10),
+): readonly number[] {
+  const count = Math.max(0, Math.floor(totalPages));
+  if (count === 0) return [];
+  const pages = Array.from({ length: count }, (_, idx) => idx + 1);
+  return selectRotatingSlice(pages, maxPages, today);
+}
+
+/**
+ * Parses search results from `apps.leg.co.gov/osa/lg/submissions/search`: reads live
+ * `div.submission-item` cards first and falls back to `table tbody tr` rows for legacy markup.
+ */
 export function parseCoOsaSearchHtml(
   html: string,
   options: { readonly minFiscalYear?: number } = {},
@@ -504,6 +562,67 @@ export function parseCoOsaSearchHtml(
   const $ = load(html);
   const results: OsaSearchSubmission[] = [];
   const seen = new Set<string>();
+
+  const submissionItems = $('div.submission-item');
+  if (submissionItems.length > 0) {
+    submissionItems.each((_idx, item) => {
+      const titleLink = $(item).find('.submission-title a[href*="/submissions/"]').first();
+      const link =
+        titleLink.length > 0 ? titleLink : $(item).find('a[href*="/submissions/"]').first();
+      const href = link.attr('href') ?? '';
+      const submissionUrl = resolvePortalHref(href);
+      const idMatch = /\/submissions\/(\d+)(?:[/?#]|$)/u.exec(href);
+      if (submissionUrl === null || idMatch?.[1] === undefined) return;
+      const submissionId = idMatch[1];
+      if (seen.has(submissionId)) return;
+
+      const govLink = $(item).find('.submission-lg a[href*="/local_govs/"]').first();
+      const fallbackGovLink =
+        govLink.length > 0 ? govLink : $(item).find('a[href*="/local_govs/"]').first();
+      const govIdMatch = /\/local_govs\/(\d+)(?:[/?#]|$)/u.exec(fallbackGovLink.attr('href') ?? '');
+      const localGovId = govIdMatch?.[1] ?? null;
+
+      const titleText = words($(item).find('.submission-title').first().text());
+      const lgText = words(
+        fallbackGovLink.length > 0
+          ? fallbackGovLink.text()
+          : $(item).find('.submission-lg').first().text(),
+      );
+      const titleEntityMatch = /\bfor\s+(.+)$/iu.exec(titleText);
+      const entityName = words((lgText || titleEntityMatch?.[1] || '').replace(/\s+#\d+$/u, ''));
+      if (entityName === '') return;
+
+      const itemText = words($(item).text());
+      const yearLabelMatch = /\bYear\s*:\s*(20\d{2})\b/iu.exec(itemText);
+      const titleYearMatch = /^(20\d{2})\b/u.exec(titleText);
+      const anyYearMatch = /\b(20\d{2})\b/u.exec(itemText);
+      const rawYear = yearLabelMatch?.[1] ?? titleYearMatch?.[1] ?? anyYearMatch?.[1] ?? '';
+      const fiscalYear = rawYear !== '' ? Number.parseInt(rawYear, 10) : 0;
+      if (fiscalYear < minYear) return;
+
+      const statusMatch =
+        /\bStatus\s*:\s*(Processed|Received|Rejected|Pending|In\s+Review)\b/iu.exec(itemText) ??
+        /\b(Processed|Received|Rejected|Pending|In\s+Review)\b/iu.exec(itemText);
+      const status = statusMatch?.[1] ?? '';
+
+      const typeMatch = /\b(Exemption|Audit|Extension|Inactivity)\b/iu.exec(
+        titleText !== '' ? titleText : itemText,
+      );
+      const submissionType = typeMatch?.[1] ?? '';
+
+      seen.add(submissionId);
+      results.push({
+        submissionId,
+        submissionUrl,
+        entityName,
+        localGovId,
+        fiscalYear,
+        submissionType,
+        status,
+      });
+    });
+    return results;
+  }
 
   $('table tbody tr').each((_idx, tr) => {
     const cells = $(tr).find('td');
@@ -1151,6 +1270,48 @@ function parseSingleBoardLine(rawLine: string, pageNumber: number): ExtractedOsa
 // ---------------------------------------------------------------------------------------------
 // Live / injectable runner
 
+export type CoOsaFilingsMergeRow =
+  | Pick<DirectoryRow, 'sourceUrl' | 'unit'>
+  | {
+      readonly source_url: string;
+      readonly unit_name: string;
+      readonly unit_kind?: DirectoryUnitKind | null;
+    };
+
+function coOsaFilingsRowKey(row: CoOsaFilingsMergeRow): string {
+  const name = 'unit' in row ? row.unit.name : row.unit_name;
+  const kind = ('unit' in row ? row.unit.kind : row.unit_kind) ?? '';
+  const norm = normalizeCoDistrictTitle(name);
+  if (norm !== '') return `dist:${norm}|${kind}`;
+  const url = 'sourceUrl' in row ? row.sourceUrl : row.source_url;
+  return `url:${url.trim().toLowerCase()}`;
+}
+
+/**
+ * Merges freshly fetched Colorado OSA filing slice rows into previously stored rows: replaces
+ * only districts updated in `freshRows` and preserves all stored rows for districts on unvisited
+ * search pages so nightly rotating slices accumulate cleanly across all pages.
+ */
+export function mergeCoOsaFilingsRows<T extends CoOsaFilingsMergeRow>(
+  priorRows: readonly T[],
+  freshRows: readonly T[],
+  replacedKeys?: ReadonlySet<string>,
+): T[] {
+  const replaced = new Set<string>(replacedKeys ?? []);
+  for (const row of freshRows) {
+    replaced.add(coOsaFilingsRowKey(row));
+  }
+  const merged: T[] = [];
+  for (const row of priorRows) {
+    if (replaced.has(coOsaFilingsRowKey(row))) continue;
+    merged.push(row);
+  }
+  for (const row of freshRows) {
+    merged.push(row);
+  }
+  return merged;
+}
+
 export type CoOsaFilingTarget = {
   readonly lgId: string;
   readonly districtName: string;
@@ -1162,6 +1323,16 @@ export type ReadCoOsaFilingsOptions = {
   readonly targets?: readonly CoOsaFilingTarget[];
   readonly units?: readonly Pick<BJurisdiction, 'source_key' | 'state' | 'kind' | 'name'>[];
   readonly extractPages?: (bytes: Uint8Array) => Promise<readonly string[]>;
+  /** Fiscal year queried in OSA search (`q[year_eq]`, defaults to 2025). */
+  readonly searchYear?: number;
+  /** Number of paginated search pages visited per nightly slice (default 4). */
+  readonly maxSearchPages?: number;
+  /** Optional cap on matched submissions fetched per run (uses rotating slice when exceeded). */
+  readonly maxSubmissions?: number;
+  /** When true (default), rotates search pages deterministically by UTC day. */
+  readonly rotateByDay?: boolean;
+  /** Optional previously stored rows to merge with tonight's slice. */
+  readonly priorRows?: readonly DirectoryRow[];
 };
 
 async function defaultExtractPages(bytes: Uint8Array): Promise<readonly string[]> {
@@ -1229,12 +1400,55 @@ export async function readCoOsaFilings(
 
   let targets: readonly CoOsaFilingTarget[] = options.targets ?? [];
   if (targets.length === 0) {
-    const searchUrl = `${CO_OSA_FILINGS_SEARCH_URL}?q%5Byear_eq%5D=2025`;
-    const searchRes = await streamBytesInMemory(ctx, searchUrl, MAX_HTML_BYTES);
-    if (searchRes.kind !== 'ok') return readFailure(key, searchRes.failure);
+    const searchYear = options.searchYear ?? 2025;
+    const maxSearchPages = options.maxSearchPages ?? DEFAULT_CO_OSA_FILINGS_MAX_SEARCH_PAGES;
+    const page1Url = `${CO_OSA_FILINGS_SEARCH_URL}?q%5Byear_eq%5D=${String(searchYear)}`;
+    const page1Res = await streamBytesInMemory(ctx, page1Url, MAX_HTML_BYTES);
+    if (page1Res.kind !== 'ok') return readFailure(key, page1Res.failure);
     pagesRead += 1;
-    const html = new TextDecoder('utf-8').decode(searchRes.bytes);
-    const submissions = parseCoOsaSearchHtml(html, { minFiscalYear: 2025 });
+    const page1Html = new TextDecoder('utf-8').decode(page1Res.bytes);
+    const pagination = parseCoOsaSearchPagination(page1Html);
+
+    const selectedPages =
+      pagination.totalPages <= 1
+        ? [1]
+        : options.rotateByDay === false
+          ? Array.from(
+              { length: Math.min(pagination.totalPages, Math.max(1, maxSearchPages)) },
+              (_, i) => i + 1,
+            )
+          : selectCoOsaSearchPagesSlice(pagination.totalPages, maxSearchPages, ctx.today);
+
+    const seenSubmissionIds = new Set<string>();
+    const submissions: OsaSearchSubmission[] = [];
+    const appendParsed = (parsed: readonly OsaSearchSubmission[]) => {
+      for (const s of parsed) {
+        if (seenSubmissionIds.has(s.submissionId)) continue;
+        seenSubmissionIds.add(s.submissionId);
+        submissions.push(s);
+      }
+    };
+
+    for (const pageNum of selectedPages) {
+      if (pageNum === 1) {
+        appendParsed(parseCoOsaSearchHtml(page1Html, { minFiscalYear: searchYear }));
+        continue;
+      }
+      const pageUrl = `${CO_OSA_FILINGS_SEARCH_URL}?page=${String(pageNum)}&q%5Byear_eq%5D=${String(searchYear)}`;
+      const pageRes = await streamBytesInMemory(ctx, pageUrl, MAX_HTML_BYTES);
+      if (pageRes.kind !== 'ok') {
+        if (pageRes.failure.kind === 'refused' || pageRes.failure.kind === 'deferred') {
+          refused.push(pageUrl);
+          break;
+        }
+        failed.push(pageUrl);
+        continue;
+      }
+      pagesRead += 1;
+      const html = new TextDecoder('utf-8').decode(pageRes.bytes);
+      appendParsed(parseCoOsaSearchHtml(html, { minFiscalYear: searchYear }));
+    }
+
     const unitNames =
       options.units !== undefined
         ? new Set(
@@ -1243,14 +1457,22 @@ export async function readCoOsaFilings(
               .map((u) => normalizeCoDistrictTitle(u.name)),
           )
         : null;
-    targets = submissions
-      .filter((s) => unitNames === null || unitNames.has(normalizeCoDistrictTitle(s.entityName)))
-      .slice(0, 80)
-      .map((s) => ({
-        lgId: s.localGovId ?? '',
-        districtName: s.entityName,
-        submissionUrl: s.submissionUrl,
-      }));
+    const filtered = submissions.filter(
+      (s) =>
+        !/^rejected$/iu.test(s.status) &&
+        (unitNames === null || unitNames.has(normalizeCoDistrictTitle(s.entityName))),
+    );
+    const chosen =
+      options.maxSubmissions !== undefined && filtered.length > options.maxSubmissions
+        ? options.rotateByDay === false
+          ? filtered.slice(0, Math.max(0, options.maxSubmissions))
+          : selectRotatingSlice(filtered, options.maxSubmissions, ctx.today)
+        : filtered;
+    targets = chosen.map((s) => ({
+      lgId: s.localGovId ?? '',
+      districtName: s.entityName,
+      submissionUrl: s.submissionUrl,
+    }));
   }
 
   for (const target of targets) {
@@ -1318,7 +1540,11 @@ export async function readCoOsaFilings(
     rows.push(...extracted.rows);
   }
 
-  const clean = cleanRows(rows);
+  const mergedRows =
+    options.priorRows !== undefined && options.priorRows.length > 0
+      ? mergeCoOsaFilingsRows(options.priorRows, rows)
+      : rows;
+  const clean = cleanRows(mergedRows);
   const unreadLines = withoutContact(unread);
   return {
     kind: 'ok',

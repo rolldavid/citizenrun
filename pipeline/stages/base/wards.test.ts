@@ -896,7 +896,7 @@ describe('wards', () => {
       expect(entries.length, source.key).toBeGreaterThan(0);
       for (const [label, geoid] of entries) {
         expect(label.trim().length, `${source.key}:${label}`).toBeGreaterThan(0);
-        expect(geoid, `${source.key}:${label}`).toMatch(/^\d{5,7}$/u);
+        expect(geoid, `${source.key}:${label}`).toMatch(/^(?:\d{2}|\d{5,7}|\d{10})$/u);
         if (source.state_fips !== undefined) {
           expect(geoid.startsWith(source.state_fips), `${source.key}:${label}`).toBe(true);
         }
@@ -953,6 +953,162 @@ describe('wards', () => {
         ['ward:48403:precinct-2', 'Precinct 2'],
       ]);
     }
+  });
+
+  it('builds 2-digit state_geoid statewide board layers and 10-digit cousub town layers with skip_invalid_features', async () => {
+    const stateGeo = JSON.stringify({
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: { DISTRICT: '1' },
+          geometry: {
+            type: 'Polygon',
+            coordinates: [
+              [
+                [-80.6, 34.4],
+                [-80.3, 34.4],
+                [-80.3, 34.7],
+                [-80.6, 34.7],
+                [-80.6, 34.4],
+              ],
+            ],
+          },
+        },
+        {
+          type: 'Feature',
+          properties: { DISTRICT: '2' },
+          geometry: {
+            type: 'Polygon',
+            coordinates: [
+              [
+                [-80.3, 34.4],
+                [-80.0, 34.4],
+                [-80.0, 34.7],
+                [-80.3, 34.7],
+                [-80.3, 34.4],
+              ],
+            ],
+          },
+        },
+        {
+          type: 'Feature',
+          properties: { DISTRICT: ' ' },
+          geometry: {
+            type: 'Polygon',
+            coordinates: [
+              [
+                [-80.8, 34.2],
+                [-79.8, 34.2],
+                [-79.8, 34.8],
+                [-80.8, 34.8],
+                [-80.8, 34.2],
+              ],
+            ],
+          },
+        },
+      ],
+    });
+    const townGeo = JSON.stringify({
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: { TOWN: 'Fixture Town', Ward: '1' },
+          geometry: {
+            type: 'Polygon',
+            coordinates: [
+              [
+                [-80.6, 34.4],
+                [-80.3, 34.4],
+                [-80.3, 34.7],
+                [-80.6, 34.7],
+                [-80.6, 34.4],
+              ],
+            ],
+          },
+        },
+        {
+          type: 'Feature',
+          properties: { TOWN: 'Fixture Town', Ward: '2' },
+          geometry: {
+            type: 'Polygon',
+            coordinates: [
+              [
+                [-80.3, 34.4],
+                [-80.0, 34.4],
+                [-80.0, 34.7],
+                [-80.3, 34.7],
+                [-80.3, 34.4],
+              ],
+            ],
+          },
+        },
+      ],
+    });
+
+    const boardA: BoundarySource = {
+      key: 'zz-state-utility',
+      state_geoid: '99',
+      office_types: ['utility-commission'],
+      url: 'https://gis.example.gov/state-utility/query?f=geojson',
+      publisher: 'Fixture State GIS',
+      licence_text: 'Public domain.',
+      retrieved_on: '2027-01-01',
+      label_field: 'DISTRICT',
+      label_prefix: 'District ',
+      skip_invalid_features: true,
+      format: 'geojson',
+    };
+    const boardB: BoundarySource = {
+      ...boardA,
+      key: 'zz-state-education',
+      office_types: ['state-education-board'],
+      url: 'https://gis.example.gov/state-education/query?f=geojson',
+    };
+    const townEntry: BoundarySource = {
+      key: 'zz-town-districts',
+      state_fips: '99',
+      unit_field: 'TOWN',
+      unit_map: { 'Fixture Town': '9900318640' },
+      office_types: ['township-board'],
+      url: 'https://gis.example.gov/town-districts/query?f=geojson',
+      publisher: 'Fixture State GIS',
+      licence_text: 'Public domain.',
+      retrieved_on: '2027-01-01',
+      label_field: 'Ward',
+      label_prefix: 'District ',
+      format: 'geojson',
+    };
+
+    const { ctx } = scriptedRun((url) => {
+      if (url === boardA.url || url === boardB.url) {
+        return { kind: 'body', contentType: 'application/geo+json', body: stateGeo };
+      }
+      if (url === townEntry.url) {
+        return { kind: 'body', contentType: 'application/geo+json', body: townGeo };
+      }
+      return undefined;
+    });
+
+    const built = await buildWardDistricts(ctx, {
+      entries: [boardA, boardB, townEntry],
+      stateFips: '99',
+      placeOwners: new Map(),
+      cousubOwners: new Map([['9900318640', 'census:990318']]),
+      stateOwners: new Map([['99', 'state:ZZ']]),
+      mask: MASK,
+    });
+
+    expect(built.failures).toEqual([]);
+    expect(built.districts.map((d) => [d.key, d.jurisdictionKey])).toEqual([
+      ['ward:99:utility-commission:district-1', 'state:ZZ'],
+      ['ward:99:utility-commission:district-2', 'state:ZZ'],
+      ['ward:99:state-education-board:district-1', 'state:ZZ'],
+      ['ward:99:state-education-board:district-2', 'state:ZZ'],
+      ['ward:9900318640:district-1', 'census:990318'],
+      ['ward:9900318640:district-2', 'census:990318'],
+    ]);
   });
 
   it('skips non-GeoJSON and ArcGIS error JSON responses per layer without failing the state', async () => {

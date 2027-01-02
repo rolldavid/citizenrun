@@ -2129,11 +2129,18 @@ describe('s09-local roster sources (B4)', () => {
     // Pass 2 on the next day sees co-dola-websites missing and reads only it.
     const day2 = await setup('2026-11-27T03:17:00.000Z', bucket);
     expect((await runStage(stage, day2.ctx, ['CO'], { dryRun: false })).exitCode).toBe(0);
-    // Pass 3 on day 3 has all always-active readers present and skips reading altogether.
-    const day3 = await setup('2026-11-28T03:17:00.000Z', bucket);
-    expect((await runStage(stage, day3.ctx, ['CO'], { dryRun: false })).exitCode).toBe(0);
+    // Pass 3 later the same day has all always-active readers present and skips reading altogether.
+    const day2Later = await setup('2026-11-27T09:17:00.000Z', bucket);
+    expect((await runStage(stage, day2Later.ctx, ['CO'], { dryRun: false })).exitCode).toBe(0);
     expect(pass).toBe(2);
     expect(skippedSets).toEqual([[], ['co-courts']]);
+    // Pass 4 on day 3 only unskips the daily rotating co-osa-filings reader, keeping weekly ones skipped.
+    const day3 = await setup('2026-11-28T03:17:00.000Z', bucket);
+    expect((await runStage(stage, day3.ctx, ['CO'], { dryRun: false })).exitCode).toBe(0);
+    expect(pass).toBe(3);
+    expect(skippedSets[2]).toContain('co-courts');
+    expect(skippedSets[2]).toContain('co-dola-websites');
+    expect(skippedSets[2]).not.toContain('co-osa-filings');
     expect((await discoveryCandidates(day2.ctx, 'CO')).get(unit)).toEqual([
       { url: cityUrl, found_via: 'state_directory' },
     ]);

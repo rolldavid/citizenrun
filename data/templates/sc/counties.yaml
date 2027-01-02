@@ -40,7 +40,20 @@ government_types:
             source_url: 'https://greenvillecountysc.gov/Council/CouncilMembers.aspx'
             quote: 'Greenville County Council has twelve members, each elected in single member district contests for four year staggered terms.'
             citation: 'Greenville County, County Council Members'
-          label_pattern: 'District {n}'
+          label_pattern: null
+          district_labels:
+            - 'District 17'
+            - 'District 18'
+            - 'District 19'
+            - 'District 20'
+            - 'District 21'
+            - 'District 22'
+            - 'District 23'
+            - 'District 24'
+            - 'District 25'
+            - 'District 26'
+            - 'District 27'
+            - 'District 28'
         body_size:
           value: 12
           source_url: 'https://greenvillecountysc.gov/Council/CouncilMembers.aspx'
