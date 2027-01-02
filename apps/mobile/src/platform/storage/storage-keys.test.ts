@@ -11,7 +11,6 @@ import {
   NUDGE_DISMISS_DAYS,
   ruleFor,
   STORAGE_KEY_FAMILIES,
-  STORAGE_KEY_PATTERNS,
   STORAGE_KEY_RULES,
   WEB_KEY_PREFIX,
 } from './keys';
@@ -39,7 +38,14 @@ describe('storage keys', () => {
   });
 
   it('the key union equals the allowed list', () => {
-    expect([...STORAGE_KEY_PATTERNS].sort()).toEqual([
+    const patterns = [
+      ...Object.keys(STORAGE_KEY_RULES),
+      ...STORAGE_KEY_FAMILIES.map(
+        ({ prefix, suffix }) =>
+          `${prefix}${suffix.test('01890000-0000-7000-8000-000000000001') ? '<uuid>' : '<nudge id>'}`,
+      ),
+    ];
+    expect(patterns.sort()).toEqual([
       'action.pending',
       'appBar.closedAt',
       'draft:message:<uuid>',
