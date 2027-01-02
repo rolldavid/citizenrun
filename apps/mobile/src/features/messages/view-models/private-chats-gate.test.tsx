@@ -24,6 +24,7 @@ import { resetRouterMock, routerModule } from '@/test/router-mock';
 
 import { loadChatParts, loadInboxParts } from '../components/ready-parts';
 
+import { loadSealedScreens } from '../screens/sealed-screens';
 import { ThreadScreen } from '../screens/thread-screen';
 
 vi.mock('expo-router', async () => {
@@ -61,7 +62,7 @@ async function draw(view: ReactElement): Promise<void> {
 }
 const text = (): string => document.body.textContent;
 beforeAll(async () => {
-  await Promise.all([loadChatParts(), loadInboxParts(), loadSealedParts()]);
+  await Promise.all([loadChatParts(), loadInboxParts(), loadSealedParts(), loadSealedScreens()]);
 });
 beforeEach(() => {
   setViewport(390, 844);
