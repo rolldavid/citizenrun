@@ -77,6 +77,17 @@
     campaigns raising and spending under $2,000 in a calendar year are exempt from itemised Form 460 statements.'
   statute_citation: L.A.M.C. 49.7.1; Cal. Gov. Code 82013(a), 84206, 84211(f)
   source_url: https://ethics.lacity.gov/campaigns/
+- scope: CA-OAK
+  agency_name: Oakland Public Ethics Commission
+  registration_threshold_cents: 200000
+  filing_exemption_cents: 200000
+  itemisation_threshold_cents: 10000
+  no_report_explanation:
+    'Oakland city candidates follow California Form 410 and Form 470 thresholds:
+    campaigns raising and spending under $2,000 in a calendar year file Form 470 and are exempt from itemised
+    Form 460 statements.'
+  statute_citation: Oakland Mun. Code 3.12; Cal. Gov. Code 82013(a), 84206, 84211(f)
+  source_url: https://www.oaklandca.gov/Government/Boards-Commissions/Public-Ethics-Commission/Disclosure-Information-and-Data
 - scope: CA-SF
   agency_name: San Francisco Ethics Commission
   registration_threshold_cents: 200000
@@ -99,6 +110,16 @@
     exceed $200; below $200, no periodic report is required.
   statute_citation: Colo. Const. art. XXVIII s. 2(2); C.R.S. 1-45-108(1)(a)(I)
   source_url: https://www.sos.state.co.us/pubs/elections/CampaignFinance/home.html
+- scope: CO-AUR
+  agency_name: City of Aurora Office of the City Clerk
+  registration_threshold_cents: 0
+  filing_exemption_cents: 20000
+  itemisation_threshold_cents: 2000
+  no_report_explanation:
+    Aurora municipal candidates file periodic disclosure reports with the City Clerk under Aurora
+    City Code Chapter 54 and Colorado Fair Campaign Practices Act thresholds ($20 itemisation).
+  statute_citation: Aurora City Code 54-103; C.R.S. 1-45-108(1)(a)(I)
+  source_url: https://campaignfinance.auroragov.org/
 - scope: CT
   agency_name: Connecticut State Elections Enforcement Commission
   registration_threshold_cents: 100000
@@ -297,6 +318,16 @@
     in a calendar year.
   statute_citation: Minn. Stat. 10A.14, subd. 1; Minn. Stat. 10A.20, subd. 3(b)
   source_url: https://cfb.mn.gov/citizen-resources/board-programs/overview/campaign-finance/
+- scope: MN-MSP
+  agency_name: City of Minneapolis Elections and Voter Services
+  registration_threshold_cents: 75000
+  filing_exemption_cents: 75000
+  itemisation_threshold_cents: 10000
+  no_report_explanation:
+    Under Minn. Stat. 383B.046 and 383B.048, Minneapolis municipal candidates register a campaign
+    committee once receipts or expenditures exceed $750 and itemise contributions exceeding $100.
+  statute_citation: Minn. Stat. 383B.046, 383B.048
+  source_url: https://vote.minneapolismn.gov/candidates/campaign-finance/
 - scope: MO
   agency_name: Missouri Ethics Commission
   registration_threshold_cents: 100000
@@ -396,6 +427,16 @@
     school, and special district elections stand outside the state Act.
   statute_citation: NMSA 1-19-26
   source_url: https://www.sos.nm.gov/candidates-and-campaigns/campaign-finance/
+- scope: NM-ABQ
+  agency_name: City of Albuquerque Office of the City Clerk
+  registration_threshold_cents: 0
+  filing_exemption_cents: 0
+  itemisation_threshold_cents: 0
+  no_report_explanation:
+    Under Albuquerque City Charter Article XIII, municipal candidates file periodic disclosure
+    statements reporting all contributions and expenditures with the Office of the City Clerk.
+  statute_citation: Albuquerque City Charter Art. XIII
+  source_url: https://campaignfinance.cabq.gov/
 - scope: NV
   agency_name: Nevada Secretary of State
   registration_threshold_cents: 0
@@ -451,6 +492,17 @@
     more than $1,000.
   statute_citation: 11 O.S. 56-103(A); Oklahoma Ethics Commission Local Campaigns Rule
   source_url: https://oklahoma.gov/ethics/campaigns/local-campaigns.html
+- scope: OK-LOCAL
+  agency_name: Oklahoma Ethics Commission
+  registration_threshold_cents: 100000
+  filing_exemption_cents: 100000
+  itemisation_threshold_cents: 5000
+  no_report_explanation:
+    Under the Oklahoma Municipal and County Campaign Finance and Financial Disclosure Acts, local
+    candidates file reports once contributions or expenditures exceed $1,000, itemising gifts
+    above $50.
+  statute_citation: 11 O.S. 56-106; 19 O.S. 138.15
+  source_url: https://localcampaignfilings.ok.gov/search
 - scope: OR
   agency_name: Oregon Secretary of State Elections Division
   registration_threshold_cents: 150000
@@ -473,6 +525,17 @@
     in place of a full itemised campaign finance report.
   statute_citation: 25 P.S. 3244(a), 3246(a), (b)(1)-(2)
   source_url: https://www.pa.gov/agencies/dos/programs/voting-and-elections/campaign-finance
+- scope: PR
+  agency_name: Office of the Election Comptroller of Puerto Rico (OCE)
+  registration_threshold_cents: 0
+  filing_exemption_cents: 0
+  itemisation_threshold_cents: 20000
+  no_report_explanation:
+    Under Puerto Rico Law 222-2011, candidates and political committees file periodic income and
+    expenditure reports with the Office of the Election Comptroller, itemising individual
+    contributions above $200.
+  statute_citation: Puerto Rico Law 222-2011, Art. 7.000
+  source_url: https://serviciosenlinea.oce.pr.gov/PublishedDonor/Search
 - scope: RI
   agency_name: Rhode Island Board of Elections
   registration_threshold_cents: 0

@@ -2401,6 +2401,9 @@ sizes:
     seats: 4
     basis: official_source
     source: 8
+    arrangement: district
+    seat_plan_source_url: https://geo.sandag.org/server/rest/services/Hosted/Council_Districts/FeatureServer/0
+    seat_plan_quote: 4 council districts (1-4) in SanGIS / SANDAG Council_Districts layer.
   - state: CA
     unit_key: census:100734
     office_type_id: city-council
@@ -4360,24 +4363,36 @@ sizes:
     seats: 4
     basis: charter_or_official_record
     source: 8
+    arrangement: district
+    seat_plan_source_url: https://geo.sandag.org/server/rest/services/Hosted/Council_Districts/FeatureServer/0
+    seat_plan_quote: 4 council districts (1-4) in SanGIS / SANDAG Council_Districts layer.
   - state: CA
     unit_key: census:161255
     office_type_id: city-council
     seats: 4
     basis: official_source
     source: 8
+    arrangement: district
+    seat_plan_source_url: https://geo.sandag.org/server/rest/services/Hosted/Council_Districts/FeatureServer/0
+    seat_plan_quote: 4 council districts (1-4) in SanGIS / SANDAG Council_Districts layer.
   - state: CA
     unit_key: census:161256
     office_type_id: city-council
     seats: 4
     basis: charter_or_official_record
     source: 8
+    arrangement: district
+    seat_plan_source_url: https://geo.sandag.org/server/rest/services/Hosted/Council_Districts/FeatureServer/0
+    seat_plan_quote: 4 council districts (1-4) in SanGIS / SANDAG Council_Districts layer.
   - state: CA
     unit_key: census:161257
     office_type_id: city-council
     seats: 4
     basis: charter_or_official_record
     source: 8
+    arrangement: district
+    seat_plan_source_url: https://geo.sandag.org/server/rest/services/Hosted/Council_Districts/FeatureServer/0
+    seat_plan_quote: 4 council districts (1-4) in SanGIS / SANDAG Council_Districts layer.
   - state: CA
     unit_key: census:161259
     office_type_id: city-council
@@ -5548,12 +5563,18 @@ sizes:
     seats: 4
     basis: charter_or_official_record
     source: 8
+    arrangement: district
+    seat_plan_source_url: https://geo.sandag.org/server/rest/services/Hosted/Council_Districts/FeatureServer/0
+    seat_plan_quote: 4 council districts (1-4) in SanGIS / SANDAG Council_Districts layer.
   - state: CA
     unit_key: census:183843
     office_type_id: city-council
     seats: 4
     basis: charter_or_official_record
     source: 8
+    arrangement: district
+    seat_plan_source_url: https://geo.sandag.org/server/rest/services/Hosted/Council_Districts/FeatureServer/0
+    seat_plan_quote: 4 council districts (1-4) in SanGIS / SANDAG Council_Districts layer.
   - state: CA
     unit_key: census:183844
     office_type_id: city-council
@@ -6394,6 +6415,9 @@ sizes:
     seats: 4
     basis: charter_or_official_record
     source: 8
+    arrangement: district
+    seat_plan_source_url: https://geo.sandag.org/server/rest/services/Hosted/Council_Districts/FeatureServer/0
+    seat_plan_quote: 4 council districts (1-4) in SanGIS / SANDAG Council_Districts layer.
   - state: CA
     unit_key: census:207599
     office_type_id: city-council
@@ -6721,6 +6745,9 @@ sizes:
     seats: 4
     basis: charter_or_official_record
     source: 8
+    arrangement: district
+    seat_plan_source_url: https://geo.sandag.org/server/rest/services/Hosted/Council_Districts/FeatureServer/0
+    seat_plan_quote: 4 council districts (1-4) in SanGIS / SANDAG Council_Districts layer.
   - state: CA
     unit_key: census:211213
     office_type_id: city-council
@@ -6787,6 +6814,9 @@ sizes:
     seats: 4
     basis: charter_or_official_record
     source: 8
+    arrangement: district
+    seat_plan_source_url: https://geo.sandag.org/server/rest/services/Hosted/Council_Districts/FeatureServer/0
+    seat_plan_quote: 4 council districts (1-4) in SanGIS / SANDAG Council_Districts layer.
   - state: CA
     unit_key: census:211982
     office_type_id: city-council
@@ -86814,6 +86844,9 @@ sizes:
     basis: official_source
     source: 433
     derived_from: form of government Home Rule; council seats listed 5
+    arrangement: mixed
+    seat_plan_source_url: https://gis.h-gac.com/arcgis/rest/services/Open_Data/Boundaries/MapServer/15
+    seat_plan_quote: 4 council districts (1-4) plus 2 at-large seats; Houston-Galveston Area Council Boundaries layer 15.
     grade: B
   - state: TX
     unit_key: census:209573
@@ -119754,12 +119787,26 @@ sizes:
     derived_from: 'held row of the second document plus the 1992 census: form of government Home Rule; council seats listed 5; 1992 census: 5 members, mayor apart'
     grade: B
   - state: TX
+    unit_key: census:113606
+    office_type_id: city-council
+    seats: 4
+    basis: charter_or_official_record
+    source_url: https://www.cityofhitchcock.org/commissioners/index.php
+    quote: City Council Member District 1, District 2, District 3, and District 4 (four single-member districts; excludes separately elected mayor).
+    arrangement: district
+    seat_plan_source_url: https://gis.h-gac.com/arcgis/rest/services/Open_Data/Boundaries/MapServer/15
+    seat_plan_quote: 4 council districts (1-4) in Houston-Galveston Area Council Boundaries layer 15.
+    grade: A
+  - state: TX
     unit_key: census:113732
     office_type_id: city-council
     seats: 6
     basis: official_source
     source: 433
     derived_from: 'held row of the second document plus the 1992 census: form of government Home Rule; council seats listed 6; 1992 census: 6 members, mayor apart'
+    arrangement: mixed
+    seat_plan_source_url: https://gis.h-gac.com/arcgis/rest/services/Open_Data/Boundaries/MapServer/15
+    seat_plan_quote: 4 council districts (1-4) plus 2 at-large seats; Houston-Galveston Area Council Boundaries layer 15.
     grade: B
   - state: TX
     unit_key: census:113733
@@ -119824,7 +119871,21 @@ sizes:
     basis: official_source
     source: 433
     derived_from: 'held row of the second document plus the 1992 census: form of government Home Rule; council seats listed 7; 1992 census: 8 members, mayor counted in'
+    arrangement: mixed
+    seat_plan_source_url: https://gis.h-gac.com/arcgis/rest/services/Open_Data/Boundaries/MapServer/15
+    seat_plan_quote: 5 council districts (A-E) plus 2 at-large seats; Houston-Galveston Area Council Boundaries layer 15.
     grade: B
+  - state: TX
+    unit_key: census:135097
+    office_type_id: city-council
+    seats: 6
+    basis: charter_or_official_record
+    source_url: https://www.iowacolonytx.gov/174/City-Council
+    quote: Council Position 1, Position 2, Position 3 (at-large) and Council District A, District B, District C (three single-member districts; excludes separately elected mayor).
+    arrangement: mixed
+    seat_plan_source_url: https://gis.h-gac.com/arcgis/rest/services/Open_Data/Boundaries/MapServer/15
+    seat_plan_quote: 3 council districts (A-C) plus 3 at-large seats; Houston-Galveston Area Council Boundaries layer 15.
+    grade: A
   - state: TX
     unit_key: census:135104
     office_type_id: city-council
@@ -120200,6 +120261,9 @@ sizes:
     basis: official_source
     source: 433
     derived_from: 'held row of the second document plus the 1992 census: form of government Home Rule; council seats listed 4; 1992 census: 4 members, mayor apart'
+    arrangement: district
+    seat_plan_source_url: https://gis.h-gac.com/arcgis/rest/services/Open_Data/Boundaries/MapServer/15
+    seat_plan_quote: 4 council districts (A-D) in Houston-Galveston Area Council Boundaries layer 15.
     grade: B
   - state: TX
     unit_key: census:176002
@@ -120480,6 +120544,9 @@ sizes:
     basis: official_source
     source: 433
     derived_from: 'held row of the second document plus the 1992 census: form of government Home Rule; council seats listed 6; 1992 census: 7 members, mayor counted in'
+    arrangement: mixed
+    seat_plan_source_url: https://gis.h-gac.com/arcgis/rest/services/Open_Data/Boundaries/MapServer/15
+    seat_plan_quote: 4 council districts (A-D) plus 2 at-large seats; Houston-Galveston Area Council Boundaries layer 15.
     grade: B
   - state: TX
     unit_key: census:176132
@@ -120488,6 +120555,9 @@ sizes:
     basis: official_source
     source: 433
     derived_from: 'held row of the second document plus the 1992 census: form of government Home Rule; council seats listed 6; 1992 census: 7 members, mayor counted in'
+    arrangement: mixed
+    seat_plan_source_url: https://gis.h-gac.com/arcgis/rest/services/Open_Data/Boundaries/MapServer/15
+    seat_plan_quote: 4 council districts (1-4) plus 2 at-large seats; Houston-Galveston Area Council Boundaries layer 15.
     grade: B
   - state: TX
     unit_key: census:176138
@@ -120496,6 +120566,9 @@ sizes:
     basis: official_source
     source: 433
     derived_from: 'held row of the second document plus the 1992 census: form of government Home Rule; council seats listed 4; 1992 census: 5 members, mayor counted in'
+    arrangement: district
+    seat_plan_source_url: https://gis.h-gac.com/arcgis/rest/services/Open_Data/Boundaries/MapServer/15
+    seat_plan_quote: 4 council districts (A-D) in Houston-Galveston Area Council Boundaries layer 15.
     grade: B
   - state: TX
     unit_key: census:176148
@@ -120544,6 +120617,9 @@ sizes:
     basis: official_source
     source: 433
     derived_from: 'held row of the second document plus the 1992 census: form of government Home Rule; council seats listed 5; 1992 census: 5 members, mayor apart'
+    arrangement: mixed
+    seat_plan_source_url: https://gis.h-gac.com/arcgis/rest/services/Open_Data/Boundaries/MapServer/15
+    seat_plan_quote: 2 council wards (A-B) plus at-large seat; Houston-Galveston Area Council Boundaries layer 15.
     grade: B
   - state: TX
     unit_key: census:176172
@@ -120552,6 +120628,9 @@ sizes:
     basis: official_source
     source: 433
     derived_from: 'held row of the second document plus the 1992 census: form of government Home Rule; council seats listed 8; 1992 census: 9 members, mayor counted in'
+    arrangement: mixed
+    seat_plan_source_url: https://gis.h-gac.com/arcgis/rest/services/Open_Data/Boundaries/MapServer/15
+    seat_plan_quote: 6 council districts (1-6) plus 2 at-large seats; Houston-Galveston Area Council Boundaries layer 15.
     grade: B
   - state: TX
     unit_key: census:176178
@@ -120888,6 +120967,9 @@ sizes:
     basis: official_source
     source: 433
     derived_from: 'held row of the second document plus the 1992 census: form of government Home Rule; council seats listed 8; 1992 census: 8 members, mayor apart'
+    arrangement: mixed
+    seat_plan_source_url: https://gis.h-gac.com/arcgis/rest/services/Open_Data/Boundaries/MapServer/15
+    seat_plan_quote: 4 council wards (1-4) plus 4 at-large seats; Houston-Galveston Area Council Boundaries layer 15.
     grade: B
   - state: TX
     unit_key: census:176407
@@ -121192,6 +121274,9 @@ sizes:
     basis: official_source
     source: 433
     derived_from: 'held row of the second document plus the 1992 census: form of government Home Rule; council seats listed 6; 1992 census: 7 members, mayor counted in'
+    arrangement: district
+    seat_plan_source_url: https://gis.h-gac.com/arcgis/rest/services/Open_Data/Boundaries/MapServer/15
+    seat_plan_quote: 6 council districts (1-6) in Houston-Galveston Area Council Boundaries layer 15.
     grade: B
   - state: TX
     unit_key: census:194823
@@ -121226,12 +121311,26 @@ sizes:
     derived_from: 'held row of the second document plus the 1992 census: form of government Home Rule; council seats listed 5; 1992 census: 5 members, mayor apart'
     grade: B
   - state: TX
+    unit_key: census:194834
+    office_type_id: city-council
+    seats: 5
+    basis: charter_or_official_record
+    source_url: https://clutetexas.gov/new/city-government/city-council/council-members/
+    quote: City Council Wards A, B, C, D, and E (five single-member council wards; excludes separately elected mayor).
+    arrangement: district
+    seat_plan_source_url: https://gis.h-gac.com/arcgis/rest/services/Open_Data/Boundaries/MapServer/15
+    seat_plan_quote: 5 council districts (A-E) in Houston-Galveston Area Council Boundaries layer 15.
+    grade: A
+  - state: TX
     unit_key: census:194838
     office_type_id: city-council
     seats: 6
     basis: official_source
     source: 433
     derived_from: 'held row of the second document plus the 1992 census: form of government Home Rule; council seats listed 6; 1992 census: 6 members, mayor apart'
+    arrangement: mixed
+    seat_plan_source_url: https://gis.h-gac.com/arcgis/rest/services/Open_Data/Boundaries/MapServer/15
+    seat_plan_quote: 4 council districts (1-4) plus 2 at-large seats; Houston-Galveston Area Council Boundaries layer 15.
     grade: B
   - state: TX
     unit_key: census:194839
@@ -121272,6 +121371,9 @@ sizes:
     basis: official_source
     source: 433
     derived_from: 'held row of the second document plus the 1992 census: form of government Home Rule; council seats listed 6; 1992 census: 7 members, mayor counted in'
+    arrangement: district
+    seat_plan_source_url: https://gis.h-gac.com/arcgis/rest/services/Open_Data/Boundaries/MapServer/15
+    seat_plan_quote: 6 council districts (1-6) in Houston-Galveston Area Council Boundaries layer 15.
     grade: B
   - state: TX
     unit_key: census:202612
@@ -121632,6 +121734,9 @@ sizes:
     basis: official_source
     source: 433
     derived_from: 'held row of the second document plus the 1992 census: form of government Home Rule; council seats listed 6; 1992 census: 7 members, mayor counted in'
+    arrangement: mixed
+    seat_plan_source_url: https://gis.h-gac.com/arcgis/rest/services/Open_Data/Boundaries/MapServer/15
+    seat_plan_quote: 4 council districts (1-4) plus 2 at-large seats; Houston-Galveston Area Council Boundaries layer 15.
     grade: B
   - state: TX
     unit_key: census:212231

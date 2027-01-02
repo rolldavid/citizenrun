@@ -42,8 +42,7 @@ export const ME_SUMMARY_DATASET = 'me-ethics-cf-summary';
 export const ME_ATTACHMENTS_URL =
   'https://maplight.atlassian.net/wiki/rest/api/content/2763390977/child/attachment?limit=100&expand=version';
 export const ME_BASE_URL = 'https://maplight.atlassian.net/wiki';
-export const ME_PUBLIC_PORTAL_URL =
-  'https://www.maine.gov/ethics/political-activity/campaign-finance';
+export const ME_PUBLIC_PORTAL_URL = 'https://maine.gov/ethics/';
 
 /** Reject 1-byte or truncated placeholder files so the caller keeps the last good edition. */
 export const ME_MIN_ATTACHMENT_BYTES = 64;

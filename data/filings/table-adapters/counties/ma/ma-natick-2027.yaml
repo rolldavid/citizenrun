@@ -1,0 +1,35 @@
+# Town of Natick, Massachusetts: Annual Town Election (March 30, 2027) townwide candidate table.
+# Nomination papers opened November 30, 2026 and close January 5, 2027 at 5:00 p.m. Eastern.
+# Reads only the four-column candidate register (Name, Office, Date Pulled, Certified); zero PII.
+source: ma-natick-2027
+state: MA
+jurisdiction_key: 'census:166526'
+url: https://natickma.gov/2413/Annual-Town-Election-3302027
+format: html
+conditional: false
+header:
+  - Name
+  - Office
+  - Date Pulled
+  - Certified
+columns:
+  name: Name
+  office: Office
+  filed_on: Date Pulled
+name_format: first_last
+presence_status: filed
+contest_rules:
+  - id: select-board
+    office_text: '^select\s+board\b'
+    office_key: township-board
+    case: { office_text: 'Select Board', office_key: township-board }
+  - id: school-committee
+    office_text: '^school\s+committee\b'
+    office_key: school-board
+    case: { office_text: 'School Committee', office_key: school-board }
+  - id: town-officers
+    office_text: '^(?:board\s+of\s+(?:assessors|health)|planning\s+board(?:\s+associate\s+member)?|recreation\s+and\s+parks)\b'
+    office_key: township-officer
+    case: { office_text: 'Board of Assessors', office_key: township-officer }
+election: { from: fixed, date: '2027-03-30', kind: general }
+opens_on: '2026-11-30'

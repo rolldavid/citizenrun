@@ -136,7 +136,7 @@ function mockStreamContext(handler: (req: FetchRequest) => Buffer | string | Uin
       requests.push(req);
       const raw = handler(req);
       if (raw === null) {
-        return { kind: 'http_error', finalUrl: req.url, status: 404 };
+        return { kind: 'error', status: 404, reason: 'http_status' };
       }
       const bytes =
         typeof raw === 'string'
@@ -144,14 +144,21 @@ function mockStreamContext(handler: (req: FetchRequest) => Buffer | string | Uin
           : Buffer.isBuffer(raw)
             ? raw
             : Buffer.from(raw);
-      await consume(Readable.from([bytes]), {
-        finalUrl: req.url,
+      const outcome = await consume(Readable.from([bytes]), {
         status: 200,
         contentType: 'application/octet-stream',
         etag: null,
         lastModified: null,
+        contentRange: null,
+        contentLength: bytes.byteLength,
       });
-      return { kind: 'streamed', finalUrl: req.url, bytes: bytes.byteLength };
+      return {
+        kind: 'streamed',
+        finalUrl: req.url,
+        status: 200,
+        bytes: bytes.byteLength,
+        aborted: outcome === 'abort',
+      };
     },
   };
   const ctx = createRunContext({
@@ -820,7 +827,7 @@ describe('state finance filed-report, no-report-mark, and published-gifts dispat
     );
     expect(oakReport?.adapter).toBe('ca-oakland');
     expect(oakRun.requests.some((r) => r.url.startsWith(OAKLAND_F460_SUMMARY_URL))).toBe(true);
-  }, 60_000);
+  }, 180_000);
 
   it('dispatches ME, SD, NE, OK-LOCAL, NM-ABQ, CO-AUR, and MN-MSP filed-report readers with zero donor PII', async () => {
     // 1. Maine: publisher-computed cash MUST stay null

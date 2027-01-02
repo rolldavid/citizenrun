@@ -1920,3 +1920,75 @@
   minutes_url: null
   official_hosts: [www.dallasopendata.com, dallascityhall.com, citysecretary2.dallascityhall.com]
   sort: 3510
+- key: legistar:seattle
+  name: Seattle City Council
+  tier: local
+  scope: WA
+  state: WA
+  office_type_ids: [city-council]
+  jurisdiction: census:184255
+  legistar_client: seattle
+  source: legistar
+  screen: null
+  clerk_contact_url: https://www.seattle.gov/cityclerk
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2023-01-01
+  minutes_url: null
+  official_hosts: [seattle.legistar.com, webapi.legistar.com, www.seattle.gov]
+  sort: 3520
+- key: legistar:phoenix
+  name: Phoenix City Council
+  tier: local
+  scope: AZ
+  state: AZ
+  office_type_ids: [city-council, mayor]
+  jurisdiction: census:207536
+  legistar_client: phoenix
+  source: legistar
+  screen: null
+  clerk_contact_url: https://www.phoenix.gov/cityclerk
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2023-01-01
+  minutes_url: null
+  official_hosts: [phoenix.legistar.com, webapi.legistar.com, www.phoenix.gov]
+  sort: 3530
+- key: legistar:oakland
+  name: Oakland City Council
+  tier: local
+  scope: CA
+  state: CA
+  office_type_ids: [city-council]
+  jurisdiction: census:123093
+  legistar_client: oakland
+  source: legistar
+  screen: null
+  clerk_contact_url: https://www.oaklandca.gov/
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2023-01-01
+  minutes_url: null
+  official_hosts: [oakland.legistar.com, webapi.legistar.com, www.oaklandca.gov]
+  sort: 3540
+- key: legistar:sanantonio
+  name: San Antonio City Council
+  tier: local
+  scope: TX
+  state: TX
+  office_type_ids: [city-council, mayor]
+  jurisdiction: census:175988
+  legistar_client: sanantonio
+  source: legistar
+  screen: null
+  clerk_contact_url: https://www.sa.gov/Directory/Departments/OCC
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2023-01-01
+  minutes_url: null
+  official_hosts: [sanantonio.legistar.com, webapi.legistar.com, www.sa.gov]
+  sort: 3550

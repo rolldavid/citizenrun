@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 import type { WebsiteVerdict } from '../../crawlers/website-validate.ts';
 import type { DotgovRow } from '../../sources/dotgov.ts';
 import type { OfficialWebsite } from '../../sources/wikidata-websites.ts';
-import { discoverWebsites, wikidataCode } from './websites.ts';
+import { discoverWebsites, resolveLiveIpedsCollegeBoards, wikidataCode } from './websites.ts';
+import type { IpedsInstitution } from '../../sources/ipeds-hd.ts';
+import { NO_FETCHER } from '../../lib/runner.ts';
+import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import type {
   DiscoveredSite,
   DiscoveryCounter,
@@ -813,5 +817,92 @@ describe('website discovery', () => {
     expect(sites.get('996002')).toBeNull();
     expect(counters.get('website_discovered:dotgov')).toBe(1);
     expect(counters.get('website_discovery_unconfirmed')).toBe(1);
+  });
+});
+
+describe('resolveLiveIpedsCollegeBoards', () => {
+  const ctx = () =>
+    fixtureContext({
+      bucket: createMemoryBucket(),
+      fetcher: NO_FETCHER,
+      now: new Date(CHECKED_AT),
+    });
+
+  it('returns empty immediately when no unlisted college-like units remain or when already matched', async () => {
+    const out = await resolveLiveIpedsCollegeBoards(ctx(), {
+      state: 'CA',
+      units: [
+        { pid6: '123456', state: 'CA', name: 'Fixtureville City' },
+        { pid6: '654321', state: 'CA', name: 'Already Covered Community College District' },
+      ],
+      existingPid6s: new Set(['654321']),
+    });
+    expect(out).toEqual([]);
+  });
+
+  it('handles unavailable/empty IPEDS directory safely without throwing', async () => {
+    const out = await resolveLiveIpedsCollegeBoards(ctx(), {
+      state: 'CA',
+      units: [{ pid6: '222333', state: 'CA', name: 'Redwood Valley Community College District' }],
+      institutions: null,
+    });
+    expect(out).toEqual([]);
+  });
+
+  it('matches unlisted public college boards against IPEDS institutions and prefers SECTOR 0 district offices', async () => {
+    const districtOffice: IpedsInstitution = {
+      unitid: '900001',
+      instnm: 'Redwood Valley Community College District',
+      aliases: ['Redwood Valley College District'],
+      state: 'CA',
+      city: 'Fixtureville',
+      zip5: '95501',
+      county: 'Humboldt',
+      sector: 0,
+      control: 1,
+      webAddress: 'https://district.redwoodvalley.edu/',
+      host: 'district.redwoodvalley.edu',
+      matchesStreetAddress: () => false,
+    };
+    const memberCollege: IpedsInstitution = {
+      unitid: '900002',
+      instnm: 'Redwood Valley College',
+      aliases: [],
+      state: 'CA',
+      city: 'Fixtureville',
+      zip5: '95501',
+      county: 'Humboldt',
+      sector: 4,
+      control: 1,
+      webAddress: 'https://campus.redwoodvalley.edu/',
+      host: 'campus.redwoodvalley.edu',
+      matchesStreetAddress: () => false,
+    };
+    const out = await resolveLiveIpedsCollegeBoards(ctx(), {
+      state: 'CA',
+      units: [
+        {
+          pid6: '222333',
+          state: 'CA',
+          name: 'Redwood Valley Community College District',
+          zip: '95501',
+        },
+      ],
+      institutions: new Map([
+        [districtOffice.unitid, districtOffice],
+        [memberCollege.unitid, memberCollege],
+      ]),
+    });
+    expect(out).toEqual([
+      {
+        unit: 'census:222333',
+        state: 'CA',
+        unitid: '900001',
+        sector: 0,
+        officialName: 'Redwood Valley Community College District',
+        alternateNames: ['Redwood Valley College District'],
+        website: 'https://district.redwoodvalley.edu/',
+      },
+    ]);
   });
 });

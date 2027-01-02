@@ -184,7 +184,7 @@
   topics_matched_on: null
   official_hosts: [www.elections.il.gov, elections.il.gov]
   totals_as_filed: false
-  state_site_url: https://www.elections.il.gov/CampaignDisclosure/
+  state_site_url: https://www.elections.il.gov/
   itemisation_threshold_cents: 15000
   itemisation_rule_url: https://www.elections.il.gov/CampaignDisclosure/
   auto_link: true
@@ -241,11 +241,11 @@
   topic_lines_live: false
   window_rule: two_year_dated
   topics_matched_on: null
-  official_hosts: [maplight.atlassian.net, www.maine.gov]
+  official_hosts: [maplight.atlassian.net, maine.gov]
   totals_as_filed: false
-  state_site_url: https://www.maine.gov/ethics/political-activity/campaign-finance
+  state_site_url: https://maine.gov/ethics/
   itemisation_threshold_cents: 5000
-  itemisation_rule_url: https://www.maine.gov/ethics/political-activity/campaign-finance
+  itemisation_rule_url: https://maine.gov/ethics/
 - scope: MI
   topic_lines_live: false
   window_rule: two_year_dated

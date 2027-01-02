@@ -9,6 +9,7 @@ import {
   KY_DLG_PERIOD,
   KY_DLG_REGISTER,
   KY_DLG_YEAR,
+  kyDlgPeriodInForce,
 } from '../sources/pay/ky-dlg.ts';
 import type { PayRegisterRow } from './schema.ts';
 
@@ -107,6 +108,9 @@ function currentFloridaReport(source: string, type: string, today: string): bool
 
 // Filter only the current display. Every edition still goes to office_pay_years.
 export function registerPayInForce(row: PayRegisterRow, today: string): boolean {
+  if (row.register === KY_DLG_REGISTER) {
+    return row.year >= KY_DLG_YEAR && kyDlgPeriodInForce(today, row.year);
+  }
   const survey = countySurveys.get(row.register);
   if (survey)
     return (

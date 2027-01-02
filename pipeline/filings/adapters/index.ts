@@ -29,6 +29,7 @@ import { fecF2Adapter } from './fec-f2/adapter.ts';
 import { flElections } from './fl-elections/adapter.ts';
 import { gaFultonQualifying } from './ga-fulton-qualifying/adapter.ts';
 import { hiCscFinance } from './hi-csc-finance/adapter.ts';
+import { hiHonolulu2027 } from './hi-honolulu-2027/adapter.ts';
 import { iaEcdbFinance } from './ia-ecdb-finance/adapter.ts';
 import { idSos } from './id-sos/adapter.ts';
 import { idSunshineCandidates } from './id-sunshine-candidates/adapter.ts';
@@ -45,18 +46,22 @@ import { maOcpfFinance } from './ma-ocpf-finance/adapter.ts';
 import { mdSbeLocal } from './md-sbe-local/adapter.ts';
 import { mdSbeStatewide } from './md-sbe-statewide/adapter.ts';
 import { meEthicsFinance } from './me-ethics-finance/adapter.ts';
+import { meLimington2027, mePenobscot2027 } from './me-town-filings-2027/adapter.ts';
 import { mnCfbFinance } from './mn-cfb-finance/adapter.ts';
 import { moCountyFilings } from './mo-county-filings/adapter.ts';
 import { moJacksonIndependence2027 } from './mo-independence/adapter.ts';
 import { moScottSikeston2027 } from './mo-sikeston/adapter.ts';
 import { moSos } from './mo-sos/adapter.ts';
+import { moSpringfield2027 } from './mo-springfield-2027/adapter.ts';
 import { moStLouis2027 } from './mo-st-louis-2027/adapter.ts';
+import { moWildwood2027 } from './mo-wildwood-2027/adapter.ts';
 import { mtSchool2027 } from './mt-school-2027/adapter.ts';
 import { mtSos } from './mt-sos/adapter.ts';
 import { ncSbe } from './nc-sbe/adapter.ts';
 import { ndSos } from './nd-sos/adapter.ts';
 import { neSos } from './ne-sos/adapter.ts';
 import { nhSos } from './nh-sos/adapter.ts';
+import { nhTownFilings2027, vtTownFilings2027 } from './nh-vt-town-2027/adapter.ts';
 import { njSos } from './nj-sos/adapter.ts';
 import { nmSos } from './nm-sos/adapter.ts';
 import { nvClarkCandidates } from './nv-clark-candidates/adapter.ts';
@@ -123,6 +128,7 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   gaFultonQualifying,
   notices('GA'),
   hiCscFinance,
+  hiHonolulu2027,
   iaEcdbFinance,
   idSos,
   idSunshineCandidates,
@@ -140,6 +146,8 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   mdSbeLocal,
   mdSbeStatewide,
   meEthicsFinance,
+  meLimington2027,
+  mePenobscot2027,
   notices('MI'),
   mnCfbFinance,
   moCountyFilings,
@@ -147,7 +155,9 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   notices('MO'),
   moScottSikeston2027,
   moSos,
+  moSpringfield2027,
   moStLouis2027,
+  moWildwood2027,
   notices('MS'),
   mtSchool2027,
   mtSos,
@@ -155,6 +165,7 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   ndSos,
   neSos,
   nhSos,
+  nhTownFilings2027,
   notices('NJ'),
   njSos,
   nmSos,
@@ -180,6 +191,7 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   vaElections,
   vtSos,
   vtSosPrimaryElection,
+  vtTownFilings2027,
   waFinance,
   waSos,
   wiLocal2027,

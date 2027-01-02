@@ -18,13 +18,29 @@ import {
   isGovernmentHost,
   officialUrl,
   pageText,
+  parseAlGovernorOrders,
+  parseCaGovernorOrders,
+  parseDeGovernorOrders,
+  parseDotDate,
+  parseFlGovernorOrders,
+  parseIlGovernorOrderLinks,
+  parseIlGovernorOrderPage,
+  parseMeGovernorOrders,
   parseMonthDate,
+  parseNcGovernorOrders,
+  parseNvGovernorOrderLinks,
+  parseNvGovernorOrderPage,
   parseNyGovernorOrders,
   parseRssDate,
   parseRssReleases,
+  parseScGovernorOrders,
   parseSdPucOrders,
   parseShortDate,
   parseTxAgOpinions,
+  parseUsSlashDate,
+  parseVaGovernorOrders,
+  parseWaGovernorOrders,
+  parseWiGovernorOrders,
   readFeed,
   readRegulatoryFeeds,
   verifyPage,
@@ -218,6 +234,7 @@ describe('official hosts', () => {
     expect(isGovernmentHost('www.governor.ny.gov')).toBe(true);
     expect(isGovernmentHost('puc.sd.gov')).toBe(true);
     expect(isGovernmentHost('www.co.fixture.md.us')).toBe(true);
+    expect(isGovernmentHost('www.flgov.com')).toBe(true);
     expect(isGovernmentHost('governor.ny.gov.example.com')).toBe(false);
     expect(isGovernmentHost('example.com')).toBe(false);
     expect(isGovernmentHost('gov')).toBe(false);
@@ -808,5 +825,326 @@ describe("county executives' vetoes", () => {
       ],
     ]);
     expect(output.report.dropped).toEqual(read.dropped);
+  });
+});
+
+describe('expanded governor executive order feeds', () => {
+  it('parses and verifies California WP JSON executive orders and skips proclamations', () => {
+    const caFeed = feed('ca-governor-executive-orders');
+    const url = caFeed.pages(WINDOW)[0] ?? '';
+    const json = JSON.stringify([
+      {
+        id: 9001,
+        date: '2026-09-18T08:00:00',
+        title: { rendered: 'Governor Issues Executive Order on Synthetic Grid Standards' },
+        link: 'https://www.gov.ca.gov/2026/09/18/synthetic-grid-eo/',
+        content: {
+          rendered:
+            '<p>Text <a href="https://www.gov.ca.gov/wp-content/uploads/2026/09/FINAL-N-9-26-EO.pdf">PDF</a></p>',
+        },
+      },
+      {
+        id: 9002,
+        date: '2026-09-10T08:00:00',
+        title: { rendered: 'Governor Proclaims Synthetic Awareness Week' },
+        link: 'https://www.gov.ca.gov/2026/09/10/synthetic-proclamation/',
+        content: { rendered: '<p>Proclamation text</p>' },
+      },
+    ]);
+    const parsed = parseCaGovernorOrders(json, url);
+    expect(parsed.skipped).toEqual({ post_not_order: 1 });
+    const verified = verifyPage(caFeed, { finalUrl: url, body: json }, parsed, WINDOW);
+    expect(verified.acts).toHaveLength(1);
+    expect(verified.acts[0]).toMatchObject({
+      number: 'N-9-26',
+      identifier: 'N-9-26',
+      date: '2026-09-18',
+      url: 'https://www.gov.ca.gov/2026/09/18/synthetic-grid-eo/',
+      documentUrl: 'https://www.gov.ca.gov/wp-content/uploads/2026/09/FINAL-N-9-26-EO.pdf',
+    });
+  });
+
+  it('parses and verifies Maine, Alabama, South Carolina, and Florida executive order pages', () => {
+    expect(parseUsSlashDate('1/20/2026')).toBe('2026-01-20');
+    expect(parseDotDate('10.1.2026')).toBe('2026-10-01');
+
+    const meFeed = feed('me-governor-executive-orders');
+    const meUrl = meFeed.pages(WINDOW)[0] ?? '';
+    const meHtml = `<html><body><table id="eotable">
+      <tr><th>Governor</th><th>No.</th><th>Date</th><th>Title</th></tr>
+      <tr><td>Fixture</td><td>4</td><td>1/20/2026</td><td><a href="https://lldc.mainelegislature.org/eo.pdf">An Order Establishing a Synthetic Commission</a></td></tr>
+      <tr><td>Fixture</td><td>5</td><td>&nbsp;</td><td>Undated Synthetic Order</td></tr>
+    </table></body></html>`;
+    const meVer = verifyPage(
+      meFeed,
+      { finalUrl: meUrl, body: meHtml },
+      parseMeGovernorOrders(meHtml, meUrl),
+      WINDOW,
+    );
+    expect(meVer.acts).toHaveLength(1);
+    expect(meVer.acts[0]).toMatchObject({
+      number: '2026-4',
+      identifier: '4',
+      date: '2026-01-20',
+      url: meUrl,
+      documentUrl: null,
+    });
+    expect(meVer.dropped).toEqual({ order_date_unread: 1 });
+
+    const alFeed = feed('al-governor-executive-orders');
+    const alUrl = alFeed.pages(WINDOW)[0] ?? '';
+    const alHtml = `<html><body><article>
+      <time>10.1.2026</time>
+      <h2 class="story-title"><a href="https://governor.alabama.gov/newsroom/2026/10/executive-order-746/">Executive Order 746</a></h2>
+      <p class="excerpt">Rescinding Synthetic Directives</p>
+      <p class="excerpt">Link</p>
+    </article></body></html>`;
+    const alVer = verifyPage(
+      alFeed,
+      { finalUrl: alUrl, body: alHtml },
+      parseAlGovernorOrders(alHtml, alUrl),
+      WINDOW,
+    );
+    expect(alVer.acts).toHaveLength(1);
+    expect(alVer.acts[0]).toMatchObject({
+      number: '746',
+      identifier: 'Executive Order 746',
+      title: 'Rescinding Synthetic Directives',
+      date: '2026-10-01',
+    });
+
+    const scFeed = feed('sc-governor-executive-orders');
+    const scUrl = scFeed.pages(WINDOW)[0] ?? '';
+    const scHtml = `<html><body><div class="mainContent">
+      <p><a href="https://governor.sc.gov/sites/governor/files/Documents/Executive-Orders/2026-12-22%20FILED%20Executive%20Order%20No.%202026-34.pdf">2026-34 Official (PDF)</a> - Appointing Synthetic County Treasurer</p>
+      <p><a href="https://governor.sc.gov/sites/governor/files/Documents/FILED%20Executive%20Order%20No.%202026-31.pdf">2026-31 Official (PDF)</a> - Undated Synthetic Order</p>
+    </div></body></html>`;
+    const scVer = verifyPage(
+      scFeed,
+      { finalUrl: scUrl, body: scHtml },
+      parseScGovernorOrders(scHtml, scUrl),
+      WINDOW,
+    );
+    expect(scVer.acts).toHaveLength(1);
+    expect(scVer.acts[0]).toMatchObject({
+      number: '2026-34',
+      date: '2026-12-22',
+      title: 'Appointing Synthetic County Treasurer',
+    });
+    expect(scVer.dropped).toEqual({ order_date_unread: 1 });
+
+    const flFeed = feed('fl-governor-executive-orders');
+    const flUrl = flFeed.pages(WINDOW)[0] ?? '';
+    const flHtml = `<html><body><table><tbody>
+      <tr>
+        <td class="views-field-field-file-upload"><a class="document" href="/eog/sites/default/files/executive-orders/2026/EO%2026-268.pdf">#2026-268 extends Synthetic Emergency Management Order</a></td>
+        <td class="views-field-field-date"><time class="datetime">12/21/2026</time></td>
+      </tr>
+    </tbody></table></body></html>`;
+    const flVer = verifyPage(
+      flFeed,
+      { finalUrl: flUrl, body: flHtml },
+      parseFlGovernorOrders(flHtml, flUrl),
+      WINDOW,
+    );
+    expect(flVer.acts).toHaveLength(1);
+    expect(flVer.acts[0]).toMatchObject({
+      number: '2026-268',
+      date: '2026-12-21',
+      url: 'https://www.flgov.com/eog/sites/default/files/executive-orders/2026/EO%2026-268.pdf',
+    });
+  });
+
+  it('follows Nevada year index links to detail pages and extracts grounded signing dates', async () => {
+    const nvFeed = feed('nv-governor-executive-orders');
+    const indexUrl =
+      'https://www.gov.nv.gov/executive-actions/executive-orders/2026-executive-orders/';
+    const detailUrl = `${indexUrl}eo-2026-005/`;
+    const indexHtml = `<html><body>
+      <a href="/executive-actions/executive-orders/2026-executive-orders/eo-2026-005/">Order Establishing Synthetic Standards</a>
+      <a href="https://mirror.example.com/eo-2026-006/">Off-Host Link</a>
+    </body></html>`;
+    const detailHtml = `<html><body><main>
+      <h1>Executive Order 2026-005</h1>
+      <h2>Order Establishing Synthetic Data Standards</h2>
+      <p>IN WITNESS WHEREOF, I have hereunto set my hand at Carson City, this 17th day of September, in the year two thousand twenty-six.</p>
+    </main></body></html>`;
+
+    expect(parseNvGovernorOrderLinks(indexHtml, indexUrl)).toEqual([detailUrl]);
+    expect(parseNvGovernorOrderPage(detailHtml, detailUrl).acts[0]).toMatchObject({
+      number: '2026-005',
+      date: '2026-09-17',
+    });
+
+    const { ctx } = harness((u) => {
+      if (u.href === indexUrl) return { body: indexHtml, contentType: HTML };
+      if (u.href === detailUrl) return { body: detailHtml, contentType: HTML };
+      return { kind: 'error', status: 404, reason: 'http_status' };
+    });
+    const read = await readFeed(ctx, nvFeed, { sources: await sources(), from: '2026-01-01' });
+    expect(read.stop).toBe('done');
+    expect(read.acts).toHaveLength(1);
+    expect(read.acts[0]).toMatchObject({
+      number: '2026-005',
+      date: '2026-09-17',
+      url: detailUrl,
+    });
+  });
+
+  it('parses and verifies Washington, Virginia, Wisconsin, North Carolina, and Delaware executive order pages', () => {
+    const waFeed = feed('wa-governor-executive-orders');
+    const waUrl = waFeed.pages(WINDOW)[0] ?? '';
+    const waHtml = `<html><body><table><tbody>
+      <tr>
+        <td>26-09</td>
+        <td>12/07/2026</td>
+        <td><a href="/sites/default/files/exe_order/26-09-synthetic.pdf">Protecting Synthetic Data Privacy</a></td>
+        <td>Active</td>
+        <td>Fixture Governor</td>
+      </tr>
+    </tbody></table></body></html>`;
+    const waVer = verifyPage(
+      waFeed,
+      { finalUrl: waUrl, body: waHtml },
+      parseWaGovernorOrders(waHtml, waUrl),
+      WINDOW,
+    );
+    expect(waVer.acts).toHaveLength(1);
+    expect(waVer.acts[0]).toMatchObject({
+      number: '26-09',
+      date: '2026-12-07',
+      title: 'Protecting Synthetic Data Privacy',
+      documentUrl: 'https://governor.wa.gov/sites/default/files/exe_order/26-09-synthetic.pdf',
+    });
+
+    const vaFeed = feed('va-governor-executive-orders');
+    const vaUrl = vaFeed.pages(WINDOW)[0] ?? '';
+    const vaHtml = `<html><body><ul>
+      <li><a href="/media/governorvirginiagov/governor-of-virginia/pdf/eo/eo-27-synthetic.pdf">EO-27 Declaration of a Synthetic Emergency</a> ~ <em>December 18, 2026</em></li>
+    </ul></body></html>`;
+    const vaVer = verifyPage(
+      vaFeed,
+      { finalUrl: vaUrl, body: vaHtml },
+      parseVaGovernorOrders(vaHtml, vaUrl),
+      WINDOW,
+    );
+    expect(vaVer.acts).toHaveLength(1);
+    expect(vaVer.acts[0]).toMatchObject({
+      number: 'EO-27',
+      date: '2026-12-18',
+      title: 'Declaration of a Synthetic Emergency',
+      documentUrl:
+        'https://www.governor.virginia.gov/media/governorvirginiagov/governor-of-virginia/pdf/eo/eo-27-synthetic.pdf',
+    });
+
+    const wiFeed = feed('wi-governor-executive-orders');
+    const wiUrl = wiFeed.pages(WINDOW)[0] ?? '';
+    const wiHtml = `<html><body><table>
+      <tr>
+        <td></td>
+        <td>Gov. Fixture Executive Order #309: Relating to Synthetic Transit Safety</td>
+        <td>https://evers.wi.gov/Documents/EO/EO309-Synthetic.pdf</td>
+        <td>12/15/2026</td>
+      </tr>
+    </table></body></html>`;
+    const wiVer = verifyPage(
+      wiFeed,
+      { finalUrl: wiUrl, body: wiHtml },
+      parseWiGovernorOrders(wiHtml, wiUrl),
+      WINDOW,
+    );
+    expect(wiVer.acts).toHaveLength(1);
+    expect(wiVer.acts[0]).toMatchObject({
+      number: '309',
+      identifier: '#309',
+      date: '2026-12-15',
+      title: 'Relating to Synthetic Transit Safety',
+      documentUrl: 'https://evers.wi.gov/Documents/EO/EO309-Synthetic.pdf',
+    });
+
+    const ncFeed = feed('nc-governor-executive-orders');
+    const ncUrl = ncFeed.pages(WINDOW)[0] ?? '';
+    const ncHtml = `<html><body><table><tbody>
+      <tr>
+        <td><a href="/executive-order-49-synthetic-commission">Executive Order 49: Extending the Synthetic Education Commission</a></td>
+        <td>December 20, 2026</td>
+      </tr>
+    </tbody></table></body></html>`;
+    const ncVer = verifyPage(
+      ncFeed,
+      { finalUrl: ncUrl, body: ncHtml },
+      parseNcGovernorOrders(ncHtml, ncUrl),
+      WINDOW,
+    );
+    expect(ncVer.acts).toHaveLength(1);
+    expect(ncVer.acts[0]).toMatchObject({
+      number: '49',
+      identifier: 'Executive Order 49',
+      date: '2026-12-20',
+      title: 'Extending the Synthetic Education Commission',
+      url: 'https://governor.nc.gov/executive-order-49-synthetic-commission',
+    });
+
+    const deFeed = feed('de-governor-executive-orders');
+    const deUrl = deFeed.pages(WINDOW)[0] ?? '';
+    const deHtml = `<html><body><div>
+      <a class="text-primary fw-semibold" href="https://governor.delaware.gov/executive-orders/executive-order-29/">Executive Order #29</a>
+      <div class="my-1">Establishing the Synthetic Workforce Task Force</div>
+      <div class="d-flex"><span>November 10, 2026</span><a href="https://governor.delaware.gov/wp-content/uploads/2026/11/EO29-Synthetic.pdf">View PDF</a></div>
+    </div></body></html>`;
+    const deVer = verifyPage(
+      deFeed,
+      { finalUrl: deUrl, body: deHtml },
+      parseDeGovernorOrders(deHtml, deUrl),
+      WINDOW,
+    );
+    expect(deVer.acts).toHaveLength(1);
+    expect(deVer.acts[0]).toMatchObject({
+      number: '29',
+      identifier: 'Executive Order #29',
+      date: '2026-11-10',
+      title: 'Establishing the Synthetic Workforce Task Force',
+      documentUrl: 'https://governor.delaware.gov/wp-content/uploads/2026/11/EO29-Synthetic.pdf',
+    });
+  });
+
+  it('follows Illinois index links to official HTML detail pages and verifies grounded dates', async () => {
+    const ilFeed = feed('il-governor-executive-orders');
+    const indexUrl = 'https://www.illinois.gov/government/executive-orders.html';
+    const detailUrl =
+      'https://www.illinois.gov/government/executive-orders/executive-order.executive-order-2026-08.2026.html';
+    const indexHtml = `<html><body><ul>
+      <li><a href="/government/executive-orders/executive-order.executive-order-2026-08.2026.html">Executive Order 2026-08(HTML)</a></li>
+      <li><a href="https://example.invalid/government/executive-orders/executive-order.executive-order-2026-99.2026.html">Off-Host</a></li>
+    </ul></body></html>`;
+    const detailHtml = `<html><body><main>
+      <h1>Executive Order 2026-08</h1>
+      <h2>EXECUTIVE ORDER ON SYNTHETIC ENERGY RESILIENCE</h2>
+      <p>October 06, 2026</p>
+      <a href="/content/dam/soi/en/web/illinois/documents/government/executive-orders/2026/eo-2026-08.pdf">PDF</a>
+    </main></body></html>`;
+
+    expect(parseIlGovernorOrderLinks(indexHtml, indexUrl)).toEqual([detailUrl]);
+    expect(parseIlGovernorOrderPage(detailHtml, detailUrl).acts[0]).toMatchObject({
+      number: '2026-08',
+      date: '2026-10-06',
+    });
+
+    const { ctx } = harness((u) => {
+      if (u.href === indexUrl) return { body: indexHtml, contentType: HTML };
+      if (u.href === detailUrl) return { body: detailHtml, contentType: HTML };
+      return { kind: 'error', status: 404, reason: 'http_status' };
+    });
+    const read = await readFeed(ctx, ilFeed, { sources: await sources(), from: '2026-01-01' });
+    expect(read.stop).toBe('done');
+    expect(read.acts).toHaveLength(1);
+    expect(read.acts[0]).toMatchObject({
+      number: '2026-08',
+      date: '2026-10-06',
+      title: 'EXECUTIVE ORDER ON SYNTHETIC ENERGY RESILIENCE',
+      url: detailUrl,
+      documentUrl:
+        'https://www.illinois.gov/content/dam/soi/en/web/illinois/documents/government/executive-orders/2026/eo-2026-08.pdf',
+    });
   });
 });

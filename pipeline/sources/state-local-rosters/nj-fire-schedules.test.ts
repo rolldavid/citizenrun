@@ -1,8 +1,12 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { parse as parseYaml } from 'yaml';
 import { describe, expect, it } from 'vitest';
 import {
   NJ_DISTRICT_FIRE,
   NJ_DISTRICT_FIRE_NOVEMBER,
 } from '@citizenrun/rules/states/nj/special-districts';
+import { repoRoot } from '../../lib/paths.ts';
 import { loadNjFireDistrictSites } from './nj-fire-district-sites.ts';
 import {
   NJ_FIRE_UNVERIFIED_GUIDANCE_PREFIX,
@@ -141,5 +145,42 @@ describe('nj-fire-schedules (N.J.S.A. 40A:14-72 November vs February)', () => {
     expect(woodbridge7?.status).toBe('proven_february');
     expect(woodbridge7?.electionDate).toBe('2027-02-20');
     expect(woodbridge7?.petitionDue).toBe('2027-01-22');
+  });
+
+  it('stays in exact 1:1 sync with data/templates/nj/special-districts.yaml across all 43 proven November districts', async () => {
+    const raw = await readFile(
+      join(repoRoot(), 'data', 'templates', 'nj', 'special-districts.yaml'),
+      'utf8',
+    );
+    const doc = parseYaml(raw) as {
+      special_districts: {
+        key: string;
+        offices: {
+          key: string;
+          schedule: string;
+          applies_to?: { unit_keys?: string[]; exclude_unit_keys?: string[] };
+        }[];
+      }[];
+    };
+    const fireBlock = doc.special_districts.find((b) => b.key === 'fire-district');
+    const novOffice = fireBlock?.offices.find(
+      (o) => o.key === 'fire-district-commissioners-november',
+    );
+    const febOffice = fireBlock?.offices.find((o) => o.key === 'fire-district-commissioners');
+
+    expect(novOffice?.schedule).toBe(NJ_DISTRICT_FIRE_NOVEMBER);
+    expect(febOffice?.schedule).toBe(NJ_DISTRICT_FIRE);
+
+    const yamlNovKeys = [...(novOffice?.applies_to?.unit_keys ?? [])].sort();
+    const yamlFebExcludes = [...(febOffice?.applies_to?.exclude_unit_keys ?? [])].sort();
+    const codeNovKeys = NJ_PROVEN_NOVEMBER_FIRE_DISTRICTS.map((d) => d.unitKey).sort();
+    const codeFebKeys = new Set(NJ_PROVEN_FEBRUARY_FIRE_DISTRICTS.map((d) => d.unitKey));
+
+    expect(yamlNovKeys).toHaveLength(43);
+    expect(yamlNovKeys).toEqual(yamlFebExcludes);
+    expect(yamlNovKeys).toEqual(codeNovKeys);
+    for (const key of codeNovKeys) {
+      expect(codeFebKeys.has(key), key).toBe(false);
+    }
   });
 });

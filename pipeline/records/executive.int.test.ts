@@ -145,6 +145,7 @@ async function fixtureReaders(over: Partial<ExecutiveReaders> = {}) {
       calls.ice.push(conditional);
       return Promise.resolve(iceOk([DURHAM]));
     },
+    governorOrders: () => Promise.resolve([]),
     legistarClients: () => [],
     ...over,
   };
@@ -424,7 +425,11 @@ describe('records-executive', () => {
     "a governor's order list is read whole in a full run, then for the lookback in a checks run that keeps the other orders",
     async () => {
       // Only the governors' feeds are read by this stage; the other families have no kind here.
-      expect(GOVERNOR_ORDER_FEEDS.map((feed) => feed.id)).toEqual(['ny-governor-executive-orders']);
+      expect(GOVERNOR_ORDER_FEEDS.length).toBeGreaterThanOrEqual(7);
+      expect(GOVERNOR_ORDER_FEEDS.every((feed) => feed.family === 'governor_executive_order')).toBe(
+        true,
+      );
+      expect(GOVERNOR_ORDER_FEEDS.map((feed) => feed.id)).toContain('ny-governor-executive-orders');
       expect(REGULATORY_FEEDS.filter((feed) => !GOVERNOR_ORDER_FEEDS.includes(feed)).length).toBe(
         3,
       );

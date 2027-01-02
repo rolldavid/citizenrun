@@ -5642,4 +5642,60 @@ describe('arrangement district bridge and four-way district-line coverage breakd
       },
     ]);
   });
+
+  it('verifies districted and mixed council board shapes for Houston-Galveston TX and San Diego CA cities', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const byKey = new Map(
+      file.sizes
+        .filter((r) => r.office_type_id === 'city-council')
+        .map((r) => [`${r.state}|${r.unit_key}`, r] as const),
+    );
+
+    const hgacExpected: readonly [string, number, 'district' | 'mixed'][] = [
+      ['census:135094', 7, 'mixed'], // Alvin
+      ['census:194960', 6, 'district'], // Baytown
+      ['census:194834', 5, 'district'], // Clute
+      ['census:211871', 6, 'mixed'], // El Campo
+      ['census:176001', 4, 'district'], // Freeport
+      ['census:187657', 7, 'mixed'], // Fulshear
+      ['census:194821', 6, 'district'], // Galveston
+      ['census:113606', 4, 'district'], // Hitchcock
+      ['census:176405', 8, 'mixed'], // Huntsville
+      ['census:135097', 6, 'mixed'], // Iowa Colony
+      ['census:176171', 5, 'mixed'], // Katy
+      ['census:176138', 4, 'district'], // La Marque
+      ['census:176172', 8, 'mixed'], // La Porte
+      ['census:176130', 6, 'mixed'], // Missouri City
+      ['census:205455', 8, 'district'], // Pasadena
+      ['census:209572', 6, 'mixed'], // Rosenberg
+      ['census:176132', 6, 'mixed'], // Sugar Land
+      ['census:194838', 6, 'mixed'], // Texas City
+      ['census:113732', 6, 'mixed'], // Wharton
+    ];
+    for (const [unitKey, seats, arrangement] of hgacExpected) {
+      const row = byKey.get(`TX|${unitKey}`);
+      expect(row, `TX ${unitKey}`).toBeDefined();
+      expect(row?.seats, `TX ${unitKey} seats`).toBe(seats);
+      expect(row?.arrangement, `TX ${unitKey} arrangement`).toBe(arrangement);
+    }
+
+    const sanDiegoExpected: readonly string[] = [
+      'census:161254', // Carlsbad
+      'census:211212', // Chula Vista
+      'census:183842', // El Cajon
+      'census:183843', // Encinitas
+      'census:161255', // Escondido
+      'census:207597', // Imperial Beach
+      'census:161256', // Oceanside
+      'census:100729', // Poway
+      'census:161257', // San Marcos
+      'census:211981', // Vista
+    ];
+    for (const unitKey of sanDiegoExpected) {
+      const row = byKey.get(`CA|${unitKey}`);
+      expect(row, `CA ${unitKey}`).toBeDefined();
+      expect(row?.seats, `CA ${unitKey} seats`).toBe(4);
+      expect(row?.arrangement, `CA ${unitKey} arrangement`).toBe('district');
+    }
+  });
 });

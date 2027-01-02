@@ -121,3 +121,45 @@ export async function pdfItemLines(
   }
   return `${out.join('\n')}\n`;
 }
+
+/**
+ * The PDF's pages as tab-separated `<x>@<text>` item lines (with rounded horizontal coordinates),
+ * used by tabular checkmark roll-call sheets whose column meaning comes from horizontal position.
+ */
+export async function pdfPositionedLines(
+  bytes: Uint8Array,
+  pages?: readonly number[],
+): Promise<string> {
+  const pdf = await getDocumentProxy(new Uint8Array(bytes), { verbosity: 0 });
+  try {
+    const wanted = pages ?? Array.from({ length: pdf.numPages }, (_, i) => i + 1);
+    const out: string[] = [];
+    for (const number of wanted) {
+      if (number < 1 || number > pdf.numPages) continue;
+      if (out.length > 0) out.push(PAGE_BREAK);
+      const page = await pdf.getPage(number);
+      const content = await page.getTextContent();
+      const items: Item[] = [];
+      for (const item of content.items) {
+        if (!('str' in item)) continue;
+        const text = item.str.replace(/\s+/gu, ' ').trim();
+        if (text === '') continue;
+        const transform = item.transform as readonly number[];
+        const width = 'width' in item && typeof item.width === 'number' ? item.width : 0;
+        const x = Math.round(transform[4] ?? 0);
+        items.push({ x, y: transform[5] ?? 0, width, text: `${String(x)}@${text}` });
+      }
+      appendAll(out, buildPdfItemLines(items));
+    }
+    return `${out.join('\n')}\n`;
+  } finally {
+    const destroyable = pdf as { destroy?: () => Promise<unknown> };
+    if (typeof destroyable.destroy === 'function') {
+      try {
+        await destroyable.destroy();
+      } catch {
+        // Ignore teardown errors from an already-failed PDF document.
+      }
+    }
+  }
+}

@@ -33,20 +33,27 @@ function mockContext(handler: (req: FetchRequest) => unknown) {
       requests.push(req);
       const payload = handler(req);
       if (payload === null || payload === undefined) {
-        return { kind: 'http_error', finalUrl: req.url, status: 404 };
+        return { kind: 'error', status: 404, reason: 'http_status' };
       }
       const bytes = Buffer.from(
         typeof payload === 'string' ? payload : JSON.stringify(payload),
         'utf8',
       );
-      await consume(Readable.from([bytes]), {
-        finalUrl: req.url,
+      const outcome = await consume(Readable.from([bytes]), {
         status: 200,
         contentType: 'application/json',
         etag: null,
         lastModified: null,
+        contentRange: null,
+        contentLength: bytes.byteLength,
       });
-      return { kind: 'streamed', finalUrl: req.url, bytes: bytes.byteLength };
+      return {
+        kind: 'streamed',
+        finalUrl: req.url,
+        status: 200,
+        bytes: bytes.byteLength,
+        aborted: outcome === 'abort',
+      };
     },
   };
   const ctx = createRunContext({

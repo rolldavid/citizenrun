@@ -40,10 +40,20 @@ import type {
   OdwMinutesIndexFetchState,
 } from '../sources/minutes-attendance.ts';
 import type { DirectoryRead, DirectoryUnitKind } from '../sources/state-local-rosters/types.ts';
+import {
+  granicusMinutesDocuments,
+  granicusViewOf,
+  isMunicodeMeetingsHost,
+  parseGranicusViewPage,
+} from '../sources/municode-peak.ts';
 import { loadStageRows } from '../stages/shared/stage-io.ts';
 import type { TagJob } from './label-queue.ts';
 import { assembleMinutes } from './minutes-assemble.ts';
-import { seedMinutesBodiesFromDiscovered } from './minutes-discovered.ts';
+import {
+  readRotatingCivicPlusMeetingsSlice,
+  readRotatingGranicusPeakSlice,
+  seedMinutesBodiesFromDiscovered,
+} from './minutes-discovered.ts';
 import {
   buildJanuaryOrgProbeUrls,
   classifyIndexLinks,
@@ -590,6 +600,14 @@ export async function checkMinutesBody(
   const counts: Record<string, number> = {};
   const base: MinutesIndexRow = previous ?? newIndexRow(body);
   const row: MinutesIndexRow = { ...base, index_url: body.minutes_url, last_checked_on: ctx.today };
+  try {
+    if (isMunicodeMeetingsHost(new URL(body.minutes_url).hostname)) {
+      bump(counts, 'index_refused');
+      return { row: { ...row, refused: 'blocked_host' }, units: [], counts, checked: 'refused' };
+    }
+  } catch {
+    // Let fetcher handle malformed URLs.
+  }
   const conditional =
     previous !== undefined && previous.index_url === body.minutes_url
       ? { etag: previous.etag, lastModified: previous.last_modified }
@@ -712,10 +730,20 @@ export async function checkMinutesBody(
       checked: janUnits.length > 0 ? 'changed' : 'unchanged',
     };
   }
+  const windowFrom = monthsBefore(ctx.today, MINUTES_WINDOW_MONTHS);
   const links = classifyIndexLinks(rawLinks, body.minutes_url, {
-    from: monthsBefore(ctx.today, MINUTES_WINDOW_MONTHS),
+    from: windowFrom,
     today: ctx.today,
   });
+  const granicusView = granicusViewOf(body.minutes_url);
+  const granicusDocs =
+    granicusView === null
+      ? []
+      : granicusMinutesDocuments(
+          parseGranicusViewPage(html, granicusView, body.minutes_url).meetings,
+          ctx.today,
+          windowFrom,
+        );
   const janProbe = await probeJanuaryOrgMinutes(
     ctx,
     state,
@@ -734,6 +762,12 @@ export async function checkMinutesBody(
   let fetched = 0;
   const candidateLinks: { readonly url: string; readonly date: string }[] = [...links.documents];
   const candidateUrls = new Set(candidateLinks.map((l) => l.url));
+  for (const gDoc of granicusDocs) {
+    if (!candidateUrls.has(gDoc.url)) {
+      candidateUrls.add(gDoc.url);
+      candidateLinks.push(gDoc);
+    }
+  }
   for (const janLink of janProbe.documents) {
     if (!candidateUrls.has(janLink.url)) {
       candidateUrls.add(janLink.url);
@@ -1512,6 +1546,14 @@ export type MinutesDiscoveryOptions = {
   readonly seedFromOdw?: boolean;
   /** When false, skips seeding verified council/board minutes URLs from `data/discovered/council-minutes-urls.json`. */
   readonly seedFromDiscovered?: boolean;
+  /** When false, skips the bounded UTC-day rotating CivicPlus calendar and Granicus Peak slices. */
+  readonly readRotatingMeetingsSlices?: boolean;
+  /** Optional override for the per-run CivicPlus host slice budget. */
+  readonly civicPlusSliceLimit?: number;
+  /** Optional override for the per-run Granicus Peak view slice budget. */
+  readonly granicusSliceLimit?: number;
+  /** Soft wall-clock budget in ms shared across the rotating CivicPlus and Granicus Peak slices. */
+  readonly sliceBudgetMs?: number;
 };
 
 const OdwMinutesIndexStateSchema = z.strictObject({
@@ -1674,6 +1716,27 @@ export async function runMinutesDiscovery(
       await seedMinutesBodiesFromDiscovered(ctx, { states: opts.states });
     } catch {
       // Optional discovered council-minutes registry cannot break isolated discovery fixtures.
+    }
+    if (opts.readRotatingMeetingsSlices !== false) {
+      const sliceDeadlineMs = Date.now() + (opts.sliceBudgetMs ?? 5 * 60 * 1000);
+      try {
+        await readRotatingCivicPlusMeetingsSlice(ctx, {
+          states: opts.states,
+          ...(opts.civicPlusSliceLimit !== undefined ? { maxHosts: opts.civicPlusSliceLimit } : {}),
+          deadlineMs: sliceDeadlineMs,
+        });
+      } catch {
+        // Optional rotating CivicPlus calendar slice cannot break isolated discovery fixtures.
+      }
+      try {
+        await readRotatingGranicusPeakSlice(ctx, {
+          states: opts.states,
+          ...(opts.granicusSliceLimit !== undefined ? { maxViews: opts.granicusSliceLimit } : {}),
+          deadlineMs: sliceDeadlineMs,
+        });
+      } catch {
+        // Optional rotating Granicus Peak slice cannot break isolated discovery fixtures.
+      }
     }
   }
   const files = opts.files ?? loadRecordsFiles(repoRoot());

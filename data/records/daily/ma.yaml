@@ -17,6 +17,6 @@ own_source:
   host: malegislature.gov
   listing_url: 'https://malegislature.gov/Journal/House'
   format: pdf
-  parser: null
-  reason: "pdf journals: the House journal index links each year's roll calls as one PDF"
+  parser: ma-journals
+  reason: null
 chambers: [ma-house, ma-senate]

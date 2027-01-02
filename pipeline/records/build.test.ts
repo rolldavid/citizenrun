@@ -363,9 +363,9 @@ describe('the coverage stats carry a records-as-of line per body', () => {
     // NC has no output and is left out.
     expect([...lines.keys()]).toEqual(['WA']);
     const wa = lines.get('WA') ?? [];
-    expect(wa.map((row) => row.body_key)).toEqual(['wa-house', 'wa-senate']);
-    expect(wa[0]?.as_of).toBe('2025-03-10');
-    expect(wa[1]?.as_of).toBeNull();
+    expect(wa.map((row) => row.body_key)).toEqual(['legistar:seattle', 'wa-house', 'wa-senate']);
+    expect(wa.find((row) => row.body_key === 'wa-house')?.as_of).toBe('2025-03-10');
+    expect(wa.find((row) => row.body_key === 'wa-senate')?.as_of).toBeNull();
     expect(wa.every((row) => row.built_at.length > 0)).toBe(true);
   });
 });

@@ -3047,6 +3047,10 @@ describe('the state, local and lobbying reference files', () => {
     expect(records.legistarClients?.map((c) => c.client)).toEqual([
       'socrata-austin',
       'socrata-dallas',
+      'seattle',
+      'phoenix',
+      'oakland',
+      'sanantonio',
     ]);
     expect(records.priorOffice).toEqual([]);
     expect(records.localSalience?.length).toBe(4);
@@ -4926,7 +4930,7 @@ describe('data/vote-desk.yaml', () => {
 describe('data/filings/season-2027.yaml', () => {
   it('validates the committed 2027 season table, early-January ME/MA/MO watches, repaired DC watch address, KY party filing window, PA municipal primary, and Honolulu neighborhood boards', async () => {
     const entries = await loadSeasonFilings();
-    expect(entries).toHaveLength(11);
+    expect(entries).toHaveLength(13);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
     expect(DATA_FILE_LOADERS['seasonFilings']).toBe(loadSeasonFilings);
@@ -4940,6 +4944,7 @@ describe('data/filings/season-2027.yaml', () => {
       opens_on: '2026-12-10',
       closes_on: '2027-01-02',
       closes_time: null,
+      readers: ['me-penobscot-2027'],
     });
     expect(byId.get('me-2027-limington-town')).toMatchObject({
       state: 'ME',
@@ -4948,6 +4953,7 @@ describe('data/filings/season-2027.yaml', () => {
       opens_on: '2026-12-24',
       closes_on: '2027-01-04',
       closes_time: null,
+      readers: ['me-limington-2027'],
     });
     expect(byId.get('ma-2027-03-30-natick-townwide')).toMatchObject({
       state: 'MA',
@@ -5018,7 +5024,7 @@ describe('data/filings/season-2027.yaml', () => {
       closes_on: '2027-02-19',
       follow_up_dates: ['2027-03-08'],
       list_url: 'https://www.honolulu.gov/nco/neighborhood-board-elections/run/',
-      readers: [],
+      readers: ['hi-honolulu-2027'],
     });
     expect(hi?.notes).toContain('web5.hnl.info/nbe');
 

@@ -1,0 +1,25 @@
+# Town of Chester, Massachusetts: Annual Town Election (May 1, 2027) candidate filing watch.
+# Nomination papers close March 12, 2027; preserves separate Water Commissioner terms and town boards.
+source: ma-chester-2027
+state: MA
+jurisdiction_key: 'census:166418'
+url: https://townofchester.net/2026/12/2027-elections/
+format: free_list
+conditional: false
+name_format: first_last
+presence_status: filed
+contest_rules:
+  - id: select-board
+    office_text: '^select\s*board\b|^board\s+of\s+selectmen\b'
+    office_key: township-board
+    case: { office_text: 'Select Board', office_key: township-board }
+  - id: school-committee
+    office_text: '^school\s+committee\b'
+    office_key: school-board
+    case: { office_text: 'School Committee', office_key: school-board }
+  - id: town-officers
+    office_text: '^(?:water\s+commissioner|electric\s+light\s+commissioner|library\s+trustee|board\s+of\s+assessors|planning\s+board)\b'
+    office_key: township-officer
+    case: { office_text: 'Water Commissioner', office_key: township-officer }
+election: { from: fixed, date: '2027-05-01', kind: general }
+opens_on: '2027-01-19'
