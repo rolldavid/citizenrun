@@ -29,6 +29,7 @@ import { storageFake } from '@/test/platform/storage';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
 import { ROOM_ID, roomServer } from '../data/__fixtures__/room-server';
+import { privateDraft } from '../data/private-drafts';
 import { chatsKeys } from '../data/use-chats';
 import { useSealedNews } from '../data/use-sealed-chats';
 
@@ -37,6 +38,7 @@ import { useGroupViewModel } from './use-group-view-model';
 import { useInvitationsViewModel } from './use-invitations-view-model';
 import { useNewChatViewModel } from './use-new-chat-view-model';
 import { usePrivateRoomViewModel } from './use-private-room-view-model';
+import type { Keeping } from './use-sealed-page';
 
 vi.mock('react-native-safe-area-context', () =>
   vi.importActual('react-native-safe-area-context/lib/module/index.js'),
@@ -182,8 +184,8 @@ async function run(action: () => void): Promise<void> {
 }
 
 const onSync = vi.fn<(isHere: boolean) => void>();
-async function openRoom() {
-  const hook = renderHookWithClient(() => usePrivateRoomViewModel(ROOM_ID, open, onSync));
+async function openRoom(keeping?: Keeping) {
+  const hook = renderHookWithClient(() => usePrivateRoomViewModel(ROOM_ID, open, onSync, keeping));
   await settle();
   const vm = (): RoomViewModel => hook.result.current.vm;
   const data = <Access extends 'member' | 'invited'>(access: Access) => {
@@ -411,6 +413,51 @@ describe('whoever makes a private group', () => {
       open.tell();
     });
     expect(stub.requests.filter(({ path }) => path === `${AT}/members`)).toHaveLength(asked);
+  });
+
+  it('puts a text that could not be sent in the bar again, before what was typed since', async () => {
+    isIn = true;
+    members = [own('owner')];
+    open.stands(ROOM_ID, groupView({ role: 'owner', leads: FIXTURE_USER_ID, count: 1 }));
+    const page = await openRoom();
+    const { returned = 0 } = page.member().composer;
+    vi.mocked(open.chats.send).mockRejectedValueOnce(new Error('out of reach'));
+    await run(() => {
+      page.member().composer.onSend('Hello');
+      page.member().composer.onDraftChange('and');
+    });
+    expect(page.member().composer.returned).toBe(returned + 1);
+    expect(page.member().composer.readDraft()).toBe('Hello\nand');
+    expect(page.toast()).toMatchObject({ kind: 'error' });
+  });
+
+  it('puts a text back that waited for a question nobody answered, and none after the session', async () => {
+    isIn = true;
+    members = [own('owner')];
+    open.stands(ROOM_ID, groupView({ role: 'owner', leads: FIXTURE_USER_ID, count: 1 }));
+    const dropped: (() => void)[] = [];
+    const page = await openRoom({
+      way: null,
+      onFirst: ({ onDropped }) => {
+        if (onDropped !== undefined) dropped.push(onDropped);
+      },
+    });
+    const send = (): Promise<void> =>
+      run(() => {
+        page.member().composer.onSend('Hello');
+        page.member().composer.onDraftChange('');
+      });
+    await send();
+    act(() => dropped[0]?.());
+    expect(privateDraft(ROOM_ID)).toBe('Hello');
+    await send();
+    expect(privateDraft(ROOM_ID)).toBe('');
+    act(() => {
+      endSession();
+    });
+    act(() => dropped[1]?.());
+    expect(dropped).toHaveLength(2);
+    expect(privateDraft(ROOM_ID)).toBe('');
   });
 
   it('opens the bar only once a text has a chat to go to, and loses no word before', async () => {

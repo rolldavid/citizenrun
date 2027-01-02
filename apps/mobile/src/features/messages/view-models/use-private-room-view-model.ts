@@ -17,6 +17,7 @@ import type { OpenGroups } from '@/lib/private-groups-here';
 import { accountOf, privateInvitation } from '@/lib/private-rooms';
 import { privateStandingOf } from '@/lib/protected-chats';
 import { assertRouterPath } from '@/lib/router-path';
+import { holdSession } from '@/lib/session-generation';
 import { takePendingShare } from '@/lib/share-handoff';
 import { querySource, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import type { QuerySource } from '@/lib/view-models/query';
@@ -667,7 +668,10 @@ function usePrivateRoom(
         }
         void refreshSealed(client);
       };
+      const isHere = holdSession();
       const bringBack = (): void => {
+        // Of a session that is over nothing is kept.
+        if (!isHere()) return;
         wordsBack(roomId, text);
         setLocal((now) => ({ ...now, sharing, quoted, returned: now.returned + 1 }));
       };
