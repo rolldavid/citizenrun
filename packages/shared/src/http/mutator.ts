@@ -1,6 +1,9 @@
 import { ApiError, ERROR_STATUSES, FIELD_CODES } from '../errors.ts';
 import type { ErrorCode, FieldCode } from '../errors.ts';
 
+/** What a phone shows of the email addresses proved on it: up to three marks, with commas between them. */
+export const MARKS_HEADER = 'X-OS-Marks';
+
 // Opt in independently of the binary version. Earlier clients cannot display a daily rate.
 export const DAY_PAY_HEADER = 'X-OS-Pay-Period';
 
@@ -22,6 +25,8 @@ export type ApiClientConfig = {
   onUpgradeRequired: () => void;
   /** A number that moves whenever the app's session begins, ends or is replaced; absent, it never does. */
   sessionGeneration?: () => number;
+  /** The `X-OS-Marks` value of the sign-in requests of a phone; absent or null, none is sent. */
+  getMarks?: () => string | null;
   /** True for a path that is asked without the browser's cookie, whatever `credentials` says. */
   isCookieless?: (path: string) => boolean;
 };
@@ -113,6 +118,7 @@ const WHOLE_SECONDS = /^\d+$/;
 // One `/` and then neither `/` nor `\`: the path stays on the configured origin. On the web the
 // origin is empty, and `//host` or `/\host` would name another host.
 const API_PATH = /^\/(?![/\\])/;
+const SIGN_IN_PATHS = '/v1/auth/';
 
 function retryAfterOf(headers: Headers): number | null {
   const value = headers.get('Retry-After')?.trim();
@@ -195,6 +201,10 @@ export async function apiFetch<T>(url: string, init: RequestInit): Promise<T> {
   headers.set('X-OS-Client', config.clientHeader);
   headers.set(DAY_PAY_HEADER, 'day');
   headers.set('Accept', 'application/json');
+  const marks = url.startsWith(SIGN_IN_PATHS) ? (config.getMarks?.() ?? null) : null;
+  if (marks !== null) {
+    headers.set(MARKS_HEADER, marks);
+  }
   const isOwnSession = !headers.has('Authorization');
   const authorization = config.getAuthorization();
   if (isOwnSession && authorization !== null) {

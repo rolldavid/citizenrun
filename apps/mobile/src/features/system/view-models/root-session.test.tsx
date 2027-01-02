@@ -145,7 +145,13 @@ async function signIn(person: typeof FIRST): Promise<void> {
   me = person;
   await act(async () => {
     await startSession(
-      { token: null, expiresAt: '2028-01-01T00:00:00.000Z', created: false, me: person },
+      {
+        token: null,
+        mark: null,
+        expiresAt: '2028-01-01T00:00:00.000Z',
+        created: false,
+        me: person,
+      },
       queryClient.get(),
     );
   });

@@ -8,6 +8,7 @@ import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { BrowserName } from '../../lib/browser-name.ts';
 import type { Viewer } from '../../middleware/session.ts';
+import { noteStoreDevices } from './store-devices.ts';
 import type { ProtectedStoreOpenBody, ProtectedStorePartBody } from './wire.ts';
 
 // The server's part of the key with which a browser keeps private chats. It opens nothing by itself, it is
@@ -98,7 +99,9 @@ export async function partOfStore(
       throw new ApiError('unauthenticated');
     }
     const of = { accountId: userId, sessionId, store };
-    return givePart(tx, keys, { ...of, version, isFirst, browser, now });
+    const given = await givePart(tx, keys, { ...of, version, isFirst, browser, now });
+    await noteStoreDevices(tx, userId);
+    return given;
   });
 }
 

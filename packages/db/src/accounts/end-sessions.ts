@@ -25,7 +25,8 @@ export type ClosedReason = 'way_in_removed';
  * The browser of a session that was closed keeps its private chats, and the part of the server for their key is
  * set aside (D-1232): for one session that of the browser it was in, and for all of them, or all but
  * `keptSessionId`, that of every browser but the one that did it: `keptStore`, or else that of its session
- * (D-1265). Nothing is set aside where a way to sign in was taken off: signing in is enough there.
+ * (D-1265). Nothing is set aside where a way to sign in was taken off: signing in is enough there. `alsoKept`:
+ * a second session that goes on, with the stores of its browser (D-1262).
  *
  * `isFreshStart`: somebody has begun private chats anew, which ends the session of each device of before.
  * Nobody is told that it was closed, for that takes chats away for good, and the store is set aside with that
@@ -38,7 +39,13 @@ export type ClosedReason = 'way_in_removed';
 export async function endSessions(
   tx: Tx,
   which:
-    { sessionId: string } | { userId: string; keptSessionId?: string; keptStore?: string | null },
+    | { sessionId: string }
+    | {
+        userId: string;
+        keptSessionId?: string;
+        keptStore?: string | null;
+        alsoKept?: string | null;
+      },
   {
     isClosed,
     reason = null,
@@ -61,7 +68,8 @@ export async function endSessions(
     'sessionId' in which
       ? sql`id = ${which.sessionId}::uuid`
       : sql`user_id = ${which.userId}::uuid
-            and id is distinct from ${which.keptSessionId ?? null}::uuid`;
+            and id is distinct from ${which.keptSessionId ?? null}::uuid
+            and id is distinct from ${which.alsoKept ?? null}::uuid`;
   // index: sessions_pkey, sessions_user, push_tokens_session, closed_sessions_pkey
   const ended = await tx.execute<EndedSession & { tokenHash: string }>(
     sql`with ended as (
@@ -92,7 +100,12 @@ export async function endSessions(
   const [first] = ended;
   const closes = isClosed && reason === null;
   if (closes && 'userId' in which) {
-    const keep = await keptStores(tx, which.keptStore ?? null, held);
+    const also = which.alsoKept ?? null;
+    const others = also === null ? null : await holdStoresOfYes(tx, also);
+    const keep = [
+      ...(await keptStores(tx, which.keptStore ?? null, held)),
+      ...(await keptStores(tx, null, others)),
+    ];
     await setAside(tx, { accountId: which.userId, which: { keep }, cause: null }, enqueue);
   } else if ((closes || isFreshStart) && first !== undefined && 'sessionId' in which) {
     const cause = isFreshStart ? 'fresh_start' : null;

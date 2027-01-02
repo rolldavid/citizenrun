@@ -37,6 +37,7 @@ async function takeOver(
   try {
     await session.adopt({
       token: info.token,
+      mark: info.mark,
       expiresAt: info.expiresAt,
       person: { id: info.me.id, signedInAt: info.me.session.authenticatedAt },
     });

@@ -92,6 +92,7 @@ export function signInWithPasskeyHandler(
       session: result.session,
       keptSession: null,
       created: result.created,
+      provedEmail: null,
       platform,
       now,
       adminEmails: parseAdminEmails(deps.env.ADMIN_EMAILS),

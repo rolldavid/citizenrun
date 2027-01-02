@@ -42,12 +42,15 @@ import { and, eq, gt, isNull, lte, ne, sql } from 'drizzle-orm';
 import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
+import { hasMark } from '../../middleware/device-marks.ts';
 import { parseAdminEmails } from '../../middleware/gates.ts';
 import type { AdminEmails } from '../../middleware/gates.ts';
 import {
   countWindow,
   emailCodeKey,
+  idleCodeKey,
   keptCodeKey,
+  markedCodeKey,
   retryAfterSeconds,
   spamCodeKey,
   userKey,
@@ -110,6 +113,8 @@ export async function startEmailSignIn(
     viewer: Viewer | null;
     /** The link "This wasn't me" that was pressed in this browser. */
     pressed: string | null;
+    /** What shows that an address was proved on this device (D-1242). */
+    marks: readonly string[];
     now: Date;
   },
 ): Promise<EmailStartResult> {
@@ -165,15 +170,25 @@ export async function startEmailSignIn(
     user === undefined
       ? null
       : await pressedLinkOf(deps, { token: input.pressed, userId: user.id, email, now });
-  let codesKey = isOwn
-    ? userKey(viewer.userId, `own_code_${viewer.sessionId}`, '1h')
-    : emailCodeKey(emailHash);
+  let codesKey = isOwn ? userKey(viewer.userId, `own_code_${viewer.sessionId}`, '1h') : null;
   let keptKey = keptCodeKey(emailHash);
   if (pressed !== null && user !== undefined) {
     codesKey = userKey(user.id, `not_me_${pressed}`, '1h');
     keptKey = userKey(user.id, `not_me_${pressed}`, '1d');
   }
-  const sends = await countWindow(db, codesKey, '1h', now);
+  const count = (key: string): Promise<number> => countWindow(db, key, '1h', now);
+  let sends: number;
+  if (codesKey !== null) {
+    sends = await count(codesKey);
+  } else {
+    // A device that proved the address of an account has three of its own, and then those of everybody
+    // (D-1242). Every request counts twice, so that its time tells nothing of a mark.
+    const isKnown = hasMark(keyRing, email, input.marks) && user !== undefined;
+    const apart = await count(isKnown ? markedCodeKey(emailHash) : idleCodeKey(emailHash));
+    const isApart = isKnown && apart <= EMAIL_CODES_PER_EMAIL_PER_HOUR;
+    const open = await count(isApart ? idleCodeKey(emailHash) : emailCodeKey(emailHash));
+    sends = isApart ? apart : open;
+  }
   if (sends > EMAIL_CODES_PER_EMAIL_PER_HOUR) {
     throw new ApiError('rate_limited', { retryAfterSeconds: retryAfterSeconds('1h', now) });
   }
@@ -330,6 +345,8 @@ export async function startEmailSignIn(
 export type EmailSignInResult = {
   userId: string;
   created: boolean;
+  /** The address the code proved. */
+  email: string;
   session: NewSession | null;
   keptSession: { id: string; expiresAt: Date } | null;
   promoted: boolean;
@@ -491,6 +508,7 @@ async function addEmail(
     done: {
       userId: viewer.userId,
       created: false,
+      email,
       session: null,
       keptSession: input.session,
       promoted,
@@ -626,6 +644,7 @@ export async function verifyEmailSignIn(
         done: {
           userId,
           created,
+          email,
           session: finished.session,
           keptSession: null,
           promoted: finished.promoted,
