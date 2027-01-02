@@ -86,6 +86,7 @@ export {
   outlastsAgeFinding,
   plainIdentity,
   recordLateBan,
+  settleStores,
   takesAccountMail,
 } from './accounts/index.ts';
 export {

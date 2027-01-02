@@ -1,5 +1,12 @@
 import { randomUUID } from 'node:crypto';
-import { chatStores, endSessions, holdLiveSession, sessions, users } from '@citizenrun/db';
+import {
+  authIdentities,
+  chatStores,
+  endSessions,
+  holdLiveSession,
+  sessions,
+  users,
+} from '@citizenrun/db';
 import { captureLogs, getTestDb } from '@citizenrun/db/testing';
 import { sha256Hex } from '@citizenrun/shared/crypto';
 import { eq, sql } from 'drizzle-orm';
@@ -79,11 +86,12 @@ const signsOutEverywhere = async (phone: TestPhone, store?: string): Promise<voi
 /** A sign-in in the same browser, which had this session, as each way to sign in ends. */
 const signsInOver = async (browser: TestPhone, as: TestPhone): Promise<TestPhone> => {
   const carriedSessionId = await sessionOf(browser);
+  const [own] = await getTestDb().select().from(users).where(eq(users.id, as.account));
   const { session } = await testApp.deps.db.transaction((tx) =>
     finishSignIn(testApp.deps, tx, {
       ...{ userId: as.account, carriedSessionId, platform: 'web', now: testApp.deps.clock.now() },
       ...{ adminEmails: new Set<string>(), confirms: null },
-      way: { kind: 'email', address: `${as.account}@example.test` },
+      way: { kind: 'email', address: own?.email ?? '' },
     }),
   );
   return as.withToken(session.token);

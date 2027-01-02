@@ -33,6 +33,7 @@ import {
 import type { FakeEntry } from '@citizenrun/db/testing';
 import { deviceLists, givePart } from '@citizenrun/messaging/server/protected';
 import { createLogger, newId } from '@citizenrun/shared';
+import type { JobPayload } from '@citizenrun/shared';
 import { keyedHash, loadKeyRing } from '@citizenrun/shared/crypto';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { and, asc, eq, sql } from 'drizzle-orm';
@@ -455,10 +456,10 @@ describe('the browsers that were set aside', () => {
     }
     await db.delete(users).where(eq(users.id, gone));
 
-    expect((await reconcile(false)).stores).toEqual({ entries: 2, renewed: 0, aside: 2 });
+    expect((await reconcile(false)).stores).toEqual({ entries: 2, renewed: 0, aside: 2, back: 0 });
     expect(await storesOf()).toEqual(new Map([here, there].map((id) => [id, null])));
     expect(asideAsChatsOpened).toBeNull();
-    expect((await reconcile()).stores).toEqual({ entries: 2, renewed: 0, aside: 2 });
+    expect((await reconcile()).stores).toEqual({ entries: 2, renewed: 0, aside: 2, back: 0 });
     // The server gives nobody a part before this.
     expect(asideAsChatsOpened?.sort()).toEqual([there, lost].sort());
     const after = new Map([
@@ -467,8 +468,39 @@ describe('the browsers that were set aside', () => {
       [lost, ann.identity()],
     ]);
     expect(await storesOf()).toEqual(after);
-    expect((await reconcile()).stores).toEqual({ entries: 2, renewed: 2, aside: 0 });
+    expect((await reconcile()).stores).toEqual({ entries: 2, renewed: 2, aside: 0, back: 0 });
     expect(await storesOf()).toEqual(after);
+  });
+
+  it('say after it why they were closed, and open again where they were given back', async () => {
+    const db = getTestDb();
+    const ann = await person();
+    const [fresh, back] = [randomUUID(), randomUUID()];
+    const asideAt = new Date(since.getTime() - 60_000);
+    await db.insert(chatStores).values([
+      { accountId: ann.account, id: fresh },
+      { accountId: ann.account, id: back, asideAt, asideCause: 'fresh_start' },
+    ]);
+    const logged = async (payload: JobPayload<'replay.log'>) => {
+      const { outcome } = await runJob(replayLogJob, payload, {
+        ...{ clock: new FakeClock(new Date()), keys: RING },
+      });
+      expect(outcome).toBe('completed');
+    };
+    const identity = ann.identity();
+    await logged({
+      ...{ kind: 'stores_aside', accountId: ann.account, stores: [fresh] },
+      ...{ identity, cause: 'fresh_start' },
+    });
+    await logged({ kind: 'stores_back', accountId: ann.account, stores: [back] });
+    for (const aside of [1, 0]) {
+      const { stores } = await reconcile();
+      expect(stores).toMatchObject({ entries: 2, aside, back: aside });
+      const rows = await db.select().from(chatStores);
+      const of = (id: string) => rows.find((row) => row.id === id);
+      expect(of(fresh)).toMatchObject({ asideAt: expect.any(Date), asideCause: 'fresh_start' });
+      expect(of(back)).toMatchObject({ asideAt: null, asideCause: null });
+    }
   });
 
   it('have thirty new days where they were aside in the backup, and stay over where they were over', async () => {
@@ -485,10 +517,10 @@ describe('the browsers that were set aside', () => {
       const [row] = await db.select().from(chatStores).where(eq(chatStores.id, id));
       return row?.asideAt ?? null;
     };
-    expect((await reconcile(false)).stores).toEqual({ entries: 0, renewed: 1, aside: 0 });
+    expect((await reconcile(false)).stores).toEqual({ entries: 0, renewed: 1, aside: 0, back: 0 });
     expect(await asideOf(late)).toEqual(days(29));
     const before = new Date();
-    expect((await reconcile()).stores).toEqual({ entries: 0, renewed: 1, aside: 0 });
+    expect((await reconcile()).stores).toEqual({ entries: 0, renewed: 1, aside: 0, back: 0 });
     expect((await asideOf(late))?.getTime()).toBeGreaterThanOrEqual(before.getTime());
     expect(await asideOf(over)).toEqual(days(31));
     expect(await asideOf(open)).toBeNull();

@@ -10,10 +10,10 @@ import {
   DeviceListReplayEntrySchema,
   DeviceListSealedSchema,
   ModerationReplayEntrySchema,
-  STORES_ASIDE_SEAL,
   SessionReplayEntrySchema,
-  StoresAsideReplayEntrySchema,
   StoresAsideSealedSchema,
+  StoresBackSealedSchema,
+  StoresReplayEntrySchema,
 } from '../lib/replay.ts';
 import type {
   DeletionReplayEntry,
@@ -151,7 +151,14 @@ export type DeletionOutcome = 'applied' | 'already_deleting' | 'user_missing';
 export type ModerationOutcome = 'applied' | 'unchanged' | 'target_missing';
 export type SessionOutcome = 'applied' | 'unchanged';
 /** Stores of one account that were set aside together, with the list of devices of then as hex. */
-export type StoresAside = { accountId: string; stores: readonly string[]; identity: string | null };
+export type StoresAside = {
+  accountId: string;
+  stores: readonly string[];
+  identity: string | null;
+  cause?: 'fresh_start' | undefined;
+};
+/** Stores that were given back together (D-1265). */
+export type StoresBack = Pick<StoresAside, 'accountId' | 'stores'>;
 /** What the entries of the lists of devices came to, each counted once. */
 export type ReplayedLists = Record<Replayed, number>;
 /** What was emptied, how many chats were marked, and how many sealed copies of them were set aside. */
@@ -184,6 +191,8 @@ export interface ReconcileStore {
    * account that is gone.
    */
   setStoresAside(entry: StoresAside, apply: boolean): Promise<number>;
+  /** Gives stores back that the backup has as closed by a fresh start: how many. */
+  giveStoresBack(entry: StoresBack, apply: boolean): Promise<number>;
   /**
    * Thirty days from now for every store that was aside in the backup and not over: a yes that was given
    * since is lost, and the person gets the time to say it again. How many.
@@ -270,7 +279,7 @@ export type ReconcileReport = {
   };
   sessions: { entries: number; applied: number; unchanged: number };
   /** `renewed`: how many were aside in the backup. `aside`: how many more the entries set aside. */
-  stores: { entries: number; renewed: number; aside: number };
+  stores: { entries: number; renewed: number; aside: number; back: number };
   deviceLists: { entries: number } & ReplayedLists;
   /** False: the restore point is older than what is kept of ended sessions and of lists of devices. */
   shortLogComplete: boolean;
@@ -515,7 +524,7 @@ function emptyReport(options: ReconcileOptions): ReconcileReport {
       postsRemoved: 0,
     },
     sessions: { entries: 0, applied: 0, unchanged: 0 },
-    stores: { entries: 0, renewed: 0, aside: 0 },
+    stores: { entries: 0, renewed: 0, aside: 0, back: 0 },
     deviceLists: { entries: 0, ...noLists() },
     shortLogComplete: true,
     chats: null,
@@ -709,6 +718,7 @@ async function endSessionsAgain(
   deps.log.info('reconcile.step', {
     ...{ step: 5, ...counts, invalid: invalid + invalidStores, shortLogComplete },
     ...{ storeEntries: stores.entries, storesRenewed: stores.renewed, storesAside: stores.aside },
+    storesBack: stores.back,
   });
 }
 
@@ -718,24 +728,46 @@ async function setStoresAsideAgain(
   options: ReconcileOptions,
   report: ReconcileReport,
 ): Promise<number> {
-  const parse = (value: unknown): (StoresAside & { at: string }) | null => {
-    const parsed = StoresAsideReplayEntrySchema.safeParse(value);
-    const said = parsed.success
-      ? openSealed(deps.keys, parsed.data.sealed, STORES_ASIDE_SEAL)
-      : null;
-    return said === null || !parsed.success
-      ? null
-      : { ...StoresAsideSealedSchema.parse(said), at: parsed.data.at };
+  const parse = (
+    value: unknown,
+  ): { aside: StoresAside | null; back: StoresBack | null; at: string } | null => {
+    const parsed = StoresReplayEntrySchema.safeParse(value);
+    if (!parsed.success) {
+      return null;
+    }
+    const { kind, sealed, at } = parsed.data;
+    const said = openSealed(deps.keys, sealed, kind);
+    if (said === null) {
+      return null;
+    }
+    return kind === 'stores_back'
+      ? { aside: null, back: StoresBackSealedSchema.parse(said), at }
+      : { aside: StoresAsideSealedSchema.parse(said), back: null, at };
   };
   const { kept, invalid } = await readRecent(deps, options, 'replay/stores/', parse);
   const counts = report.stores;
   counts.entries = kept.length;
   report.invalidEntries += invalid;
-  // The last one says under which list a store was set aside, if there is more than one of it.
+  // The last one says how a store is, if there is more than one of it: whether it is aside, under which list
+  // and why. A yes that lifted an earlier one is not in the log.
   kept.sort((a, b) => b.at - a.at);
   counts.renewed = await deps.store.renewStoresAside(options.since, options.apply);
-  for (const { entry } of kept) {
-    counts.aside += await deps.store.setStoresAside(entry, options.apply);
+  const settled = new Set<string>();
+  const unsettled = <T extends StoresBack>(entry: T): T => {
+    const stores = entry.stores.filter((store) => !settled.has(`${entry.accountId} ${store}`));
+    for (const store of stores) {
+      settled.add(`${entry.accountId} ${store}`);
+    }
+    return { ...entry, stores };
+  };
+  for (const {
+    entry: { aside, back },
+  } of kept) {
+    if (aside !== null) {
+      counts.aside += await deps.store.setStoresAside(unsettled(aside), options.apply);
+    } else if (back !== null) {
+      counts.back += await deps.store.giveStoresBack(unsettled(back), options.apply);
+    }
   }
   return invalid;
 }

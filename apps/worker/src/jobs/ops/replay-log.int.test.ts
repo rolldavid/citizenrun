@@ -25,8 +25,7 @@ import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   DEVICE_LIST_SEAL,
-  STORES_ASIDE_SEAL,
-  StoresAsideReplayEntrySchema,
+  StoresReplayEntrySchema,
   DeviceListReplayEntrySchema,
   DeviceListSealedSchema,
   ModerationReplayEntrySchema,
@@ -310,13 +309,14 @@ describe('J-replay.log', () => {
       accountId: newId(),
       stores: [newId(), newId()],
       identity: 'c'.repeat(96),
+      cause: 'fresh_start',
     };
     const jobId = newId();
     const job = { id: jobId, createdOn: NOW };
     const result = await runJob(replayLogJob, payload, { clock: new FakeClock(NOW), job });
     expect(result.outcome).toBe('completed');
     const { text, entry } = await readEntry(`replay/stores/2027-03-05/${jobId}.json`);
-    const { sealed, at } = StoresAsideReplayEntrySchema.parse(entry);
+    const { sealed, at } = StoresReplayEntrySchema.parse(entry);
     expect(at).toBe(NOW.toISOString());
     const blob = Buffer.from(sealed, 'base64');
     const { kind, ...rest } = payload;
@@ -325,9 +325,25 @@ describe('J-replay.log', () => {
     for (const secret of [rest.accountId, ...rest.stores, rest.identity]) {
       expect(written).not.toContain(secret);
     }
-    const opened = openBytes(result.ctx.keys, 'replay-seal', blob, STORES_ASIDE_SEAL);
+    const opened = openBytes(result.ctx.keys, 'replay-seal', blob, 'stores_aside');
     expect(JSON.parse(new TextDecoder().decode(opened ?? new Uint8Array()))).toEqual(rest);
     expect(openBytes(result.ctx.keys, 'replay-seal', blob, DEVICE_LIST_SEAL)).toBeNull();
+  });
+
+  it('the stores that were given back are written sealed, and under their own name', async () => {
+    const rest = { accountId: newId(), stores: [newId()] };
+    const jobId = newId();
+    const job = { id: jobId, createdOn: NOW };
+    const payload = { kind: 'stores_back', ...rest } as const;
+    const result = await runJob(replayLogJob, payload, { clock: new FakeClock(NOW), job });
+    const { text, entry } = await readEntry(`replay/stores/2027-03-05/${jobId}.json`);
+    const { kind, sealed } = StoresReplayEntrySchema.parse(entry);
+    expect(kind).toBe('stores_back');
+    expect(text).not.toContain(rest.accountId);
+    const blob = Buffer.from(sealed, 'base64');
+    const opened = openBytes(result.ctx.keys, 'replay-seal', blob, 'stores_back');
+    expect(JSON.parse(new TextDecoder().decode(opened ?? new Uint8Array()))).toEqual(rest);
+    expect(openBytes(result.ctx.keys, 'replay-seal', blob, 'stores_aside')).toBeNull();
   });
 
   it('an entry of a list that is gone with its account writes nothing', async () => {

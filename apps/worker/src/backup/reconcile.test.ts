@@ -3,7 +3,7 @@ import { createLogger } from '@citizenrun/shared';
 import { keyedHash, loadKeyRing, sealBytes } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
 import { describe, expect, it } from 'vitest';
-import { DEVICE_LIST_SEAL, STORES_ASIDE_SEAL } from '../lib/replay.ts';
+import { DEVICE_LIST_SEAL } from '../lib/replay.ts';
 import type {
   DeletionReplayEntry,
   ModerationReplayEntry,
@@ -147,6 +147,10 @@ function harness(world: World, ring: KeyRing = RING, lastCounted: Date | null = 
     },
     setStoresAside(entry, apply) {
       record('setStoresAside', entry, apply);
+      return Promise.resolve(entry.stores.length);
+    },
+    giveStoresBack(entry, apply) {
+      record('giveStoresBack', entry, apply);
       return Promise.resolve(entry.stores.length);
     },
     renewStoresAside(since, apply) {
@@ -460,12 +464,7 @@ describe('runReconcile', () => {
   it('sets the stores of browsers aside again that were since, the last entry first', async () => {
     const world = emptyWorld();
     const [one, two] = [randomUUID(), randomUUID()];
-    const entry = (
-      accountId: string,
-      stores: string[],
-      when: string,
-      label = STORES_ASIDE_SEAL,
-    ) => {
+    const entry = (accountId: string, stores: string[], when: string, label = 'stores_aside') => {
       const said = Buffer.from(JSON.stringify({ accountId, stores, identity: null }));
       const sealed = Buffer.from(sealBytes(RING, 'replay-seal', said, label)).toString('base64');
       return { v: 1, kind: 'stores_aside', sealed, at: when };
@@ -481,14 +480,40 @@ describe('runReconcile', () => {
 
     expect(named('setStoresAside').map(({ args }) => args)).toMatchObject([
       [{ accountId: USER_A, stores: [one, two], identity: null }, true],
-      [{ accountId: USER_A, stores: [one] }, true],
+      // How a store is says its last entry alone.
+      [{ accountId: USER_A, stores: [] }, true],
     ]);
-    expect(report.stores).toEqual({ entries: 2, renewed: 7, aside: 3 });
+    expect(report.stores).toEqual({ entries: 2, renewed: 7, aside: 2, back: 0 });
     expect(report.invalidEntries).toBe(1);
     const said = [...lines, JSON.stringify(report)].join('\n');
     for (const secret of [USER_A, one]) {
       expect(said).not.toContain(secret);
     }
+  });
+
+  it('opens again what was given back, unless it was closed once more since', async () => {
+    const world = emptyWorld();
+    const [back, again] = [randomUUID(), randomUUID()];
+    const put = (minutes: number, kind: 'stores_aside' | 'stores_back', rest: object) => {
+      const said = Buffer.from(JSON.stringify({ accountId: USER_A, ...rest }));
+      const sealed = Buffer.from(sealBytes(RING, 'replay-seal', said, kind)).toString('base64');
+      const entry = { v: 1, kind, sealed, at: at(minutes * MINUTE_MS) };
+      world.replay.set(`replay/stores/2027-03-09/${String(minutes)}.json`, entry);
+    };
+    const both = [back, again];
+    put(1, 'stores_aside', { stores: both, identity: null, cause: 'fresh_start' });
+    put(2, 'stores_back', { stores: both });
+    put(3, 'stores_aside', { stores: [again], identity: null });
+    const { named, run } = harness(world);
+    const report = await run();
+    expect(named('setStoresAside').map(({ args }) => args[0])).toEqual([
+      { accountId: USER_A, stores: [again], identity: null },
+      { accountId: USER_A, stores: [], identity: null, cause: 'fresh_start' },
+    ]);
+    expect(named('giveStoresBack').map(({ args }) => args[0])).toEqual([
+      { accountId: USER_A, stores: [back] },
+    ]);
+    expect(report.stores).toEqual({ entries: 3, renewed: 7, aside: 1, back: 1 });
   });
 
   it('says when the restore point is older than what is kept of sessions and lists', async () => {

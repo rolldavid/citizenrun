@@ -27,6 +27,10 @@ export type ClosedReason = 'way_in_removed';
  * `keptSessionId`, that of every browser but the one that did it: `keptStore`, or else that of its session
  * (D-1265). Nothing is set aside where a way to sign in was taken off: signing in is enough there.
  *
+ * `isFreshStart`: somebody has begun private chats anew, which ends the session of each device of before.
+ * Nobody is told that it was closed, for that takes chats away for good, and the store is set aside with that
+ * cause, so that "This wasn't me" can give it back (D-1265).
+ *
  * `leftBy`: the session in which its own person signs out, whose device needs no push. A store that a yes
  * opened for it is open for the next sign-in there too (D-1259), for they may have no other device that could
  * say the next yes.
@@ -40,12 +44,14 @@ export async function endSessions(
     reason = null,
     tells = false,
     leftBy = null,
+    isFreshStart = false,
     enqueue,
   }: {
     isClosed: boolean;
     reason?: ClosedReason | null;
     tells?: boolean;
     leftBy?: string | null;
+    isFreshStart?: boolean;
     enqueue: Enqueue;
   },
 ): Promise<EndedSession[]> {
@@ -88,8 +94,9 @@ export async function endSessions(
   if (closes && 'userId' in which) {
     const keep = await keptStores(tx, which.keptStore ?? null, held);
     await setAside(tx, { accountId: which.userId, which: { keep }, cause: null }, enqueue);
-  } else if (closes && first !== undefined && 'sessionId' in which) {
-    await setAside(tx, { accountId: first.userId, which, cause: null }, enqueue);
+  } else if ((closes || isFreshStart) && first !== undefined && 'sessionId' in which) {
+    const cause = isFreshStart ? 'fresh_start' : null;
+    await setAside(tx, { accountId: first.userId, which, cause }, enqueue);
   }
   return ended.map(({ id, userId, isTold }) => ({ id, userId, isTold }));
 }

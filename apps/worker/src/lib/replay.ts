@@ -83,20 +83,17 @@ export const DeviceListSealedSchema = z
   })
   .strict();
 
-/** Stores of browsers that were set aside, all at once (D-1232), sealed: it names the account. */
-export const StoresAsideReplayEntrySchema = z
+/** Stores of browsers that were set aside, or given back (D-1265), all at once (D-1232), sealed: it names the account. */
+export const StoresReplayEntrySchema = z
   .object({
     v: z.literal(1),
-    kind: z.literal('stores_aside'),
+    kind: z.enum(['stores_aside', 'stores_back']),
     sealed: z.base64().min(1),
     at: z.iso.datetime(),
   })
   .strict();
 
-/** What a sealed entry of stores is bound to. */
-export const STORES_ASIDE_SEAL = 'stores_aside';
-
-/** What is sealed of it. */
+/** What is sealed of stores that were set aside. An entry of stores is bound to its kind. */
 export const StoresAsideSealedSchema = z
   .object({
     accountId: z.uuid(),
@@ -105,14 +102,20 @@ export const StoresAsideSealedSchema = z
       .string()
       .regex(/^[0-9a-f]{96}$/)
       .nullable(),
+    cause: z.literal('fresh_start').optional(),
   })
+  .strict();
+
+/** What is sealed of stores that were given back. */
+export const StoresBackSealedSchema = z
+  .object({ accountId: z.uuid(), stores: z.array(z.uuid()).min(1) })
   .strict();
 
 export type DeletionReplayEntry = z.infer<typeof DeletionReplayEntrySchema>;
 export type ModerationReplayEntry = z.infer<typeof ModerationReplayEntrySchema>;
 export type SessionReplayEntry = z.infer<typeof SessionReplayEntrySchema>;
 export type DeviceListReplayEntry = z.infer<typeof DeviceListReplayEntrySchema>;
-export type StoresAsideReplayEntry = z.infer<typeof StoresAsideReplayEntrySchema>;
+export type StoresReplayEntry = z.infer<typeof StoresReplayEntrySchema>;
 
 /** The replay prefixes; nothing else writes under `replay/`. */
 export type ReplayPrefix =
@@ -149,7 +152,7 @@ function bodyOf(prefix: ReplayPrefix, entry: unknown): { at: string; json: strin
   }
   if (prefix === 'replay/devices' || prefix === 'replay/stores') {
     const shape =
-      prefix === 'replay/devices' ? DeviceListReplayEntrySchema : StoresAsideReplayEntrySchema;
+      prefix === 'replay/devices' ? DeviceListReplayEntrySchema : StoresReplayEntrySchema;
     const parsed = shape.safeParse(entry);
     if (!parsed.success) {
       return null;
@@ -206,7 +209,7 @@ export async function writeReplayEntry(
     | ModerationReplayEntry
     | SessionReplayEntry
     | DeviceListReplayEntry
-    | StoresAsideReplayEntry,
+    | StoresReplayEntry,
   log?: Logger,
 ): Promise<void> {
   const id = JobIdSchema.safeParse(jobId);

@@ -1,8 +1,10 @@
 import {
   setStoresAside,
+  settleStoresSince,
   storesOfSession,
   storesOfYes,
 } from '@citizenrun/messaging/server/protected';
+import type { AsideCause } from '@citizenrun/messaging/server/protected';
 import { STORES_PER_ENTRY } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Tx } from '../client.ts';
@@ -56,17 +58,48 @@ function inEntries(stores: readonly string[]): string[][] {
   return groups;
 }
 
-/** Sets stores aside, and leaves it to the log a restore reads, after the sessions are gone. */
+type Aside = { stores: readonly string[]; identity: Uint8Array | null; cause: AsideCause };
+
+// For the log a restore reads: it knows nothing else of what was closed since the backup.
+async function noteAside(
+  tx: Tx,
+  accountId: string,
+  { stores, identity, cause }: Aside,
+  enqueue: Enqueue,
+): Promise<void> {
+  const list = identity === null ? null : Buffer.from(identity).toString('hex');
+  const why = cause === null ? {} : { cause };
+  for (const some of inEntries(stores)) {
+    const entry = { kind: 'stores_aside', accountId, stores: some, identity: list } as const;
+    await enqueue('replay.log', { ...entry, ...why }, { tx });
+  }
+}
+
+/** Sets stores aside, after the sessions are gone. */
 export async function setAside(
   tx: Tx,
   input: Omit<Parameters<typeof setStoresAside>[1], 'now'>,
   enqueue: Enqueue,
 ): Promise<void> {
-  const { accountId } = input;
-  const { stores, identity } = await setStoresAside(tx, { ...input, now: await nowOf(tx) });
-  const list = identity === null ? null : Buffer.from(identity).toString('hex');
-  for (const some of inEntries(stores)) {
-    const entry = { kind: 'stores_aside', accountId, stores: some } as const;
-    await enqueue('replay.log', { ...entry, identity: list }, { tx });
+  const { accountId, cause } = input;
+  const done = await setStoresAside(tx, { ...input, now: await nowOf(tx) });
+  await noteAside(tx, accountId, { ...done, cause }, enqueue);
+}
+
+/**
+ * For "This wasn't me" (D-1265): the browsers that are known only since `since`, when the first of the ways that
+ * go was added, are set aside, and those that a fresh start closed after it are given back. What their person
+ * closed stays closed.
+ */
+export async function settleStores(
+  tx: Tx,
+  { accountId, since }: { accountId: string; since: Date },
+  enqueue: Enqueue,
+): Promise<void> {
+  const now = await nowOf(tx);
+  const { aside, back, identity } = await settleStoresSince(tx, { accountId, since, now });
+  await noteAside(tx, accountId, { stores: aside, identity, cause: null }, enqueue);
+  for (const stores of inEntries(back)) {
+    await enqueue('replay.log', { kind: 'stores_back', accountId, stores }, { tx });
   }
 }

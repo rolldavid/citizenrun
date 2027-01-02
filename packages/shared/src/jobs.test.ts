@@ -1572,6 +1572,10 @@ describe('the moderation and compliance payloads', () => {
       'replay.log|3.accountId',
       'replay.log|3.stores[]',
       'replay.log|3.identity',
+      'replay.log|3.cause',
+      'replay.log|4.kind',
+      'replay.log|4.accountId',
+      'replay.log|4.stores[]',
     ]);
   });
 
@@ -1720,6 +1724,9 @@ describe('the moderation and compliance payloads', () => {
     };
     expect(ReplayLogPayloadSchema.safeParse(aside).success).toBe(true);
     expect(ReplayLogPayloadSchema.safeParse({ ...aside, stores: [] }).success).toBe(false);
+    expect(ReplayLogPayloadSchema.safeParse({ ...aside, cause: 'fresh_start' }).success).toBe(true);
+    const back = { kind: 'stores_back', accountId: SAMPLE_ID, stores: [SAMPLE_ID] };
+    expect(ReplayLogPayloadSchema.safeParse(back).success).toBe(true);
     const photo = { target: 'post_media', mediaId: SAMPLE_ID };
     expect(ModeratePhotoPayloadSchema.safeParse(photo).success).toBe(true);
     expect(

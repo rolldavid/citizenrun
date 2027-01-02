@@ -1,4 +1,4 @@
-import { authChallenges, authIdentities, passkeys, users } from '@citizenrun/db';
+import { authChallenges, authIdentities, passkeys, settleStores, users } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { WAY_IN_WAIT_MS, newId } from '@citizenrun/shared';
 import { addressRef, readNotMe, wayRef } from '@citizenrun/shared/crypto';
@@ -191,7 +191,8 @@ export async function viewNotMe(
  * The button of the page, all of it in one transaction that holds the account's row first: takes off the
  * new ways, ends every session, and a way that waits where the address was old when that was asked for
  * (D-1257), and lets codes reach an address that had bounced, which the press has just shown to be read.
- * From then on Google and Apple join the account only when its owner, signed in, connects them. The address
+ * Of the browsers with private chats, those known only since the new way are closed, and those that a fresh
+ * start closed since open again (D-1265). From then on Google and Apple join the account only when its owner, signed in, connects them. The address
  * stays, so a way in is always left. Good once: a press that fails has used nothing up.
  */
 export async function pressNotMe(
@@ -261,6 +262,10 @@ export async function pressNotMe(
       tells: true,
       enqueue: enqueueOf(deps),
     });
+    const [first] = going;
+    if (first !== undefined) {
+      await settleStores(tx, { accountId: userId, since: first.createdAt }, enqueueOf(deps));
+    }
     return { ...(await doneWith(tx, link, own, now)), removed: going.length };
   });
   if ('removed' in result) {

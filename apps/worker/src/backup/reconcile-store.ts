@@ -17,7 +17,11 @@ import {
 } from '@citizenrun/db';
 import type { Db, Enqueue, PrivatePart, Tx } from '@citizenrun/db';
 import { PROTECTED_LIMITS } from '@citizenrun/messaging/protected';
-import { renewStoresAside, replayStoresAside } from '@citizenrun/messaging/server/protected';
+import {
+  renewStoresAside,
+  replayStoresAside,
+  replayStoresBack,
+} from '@citizenrun/messaging/server/protected';
 import type { SignatureChecks } from '@citizenrun/messaging/server/protected';
 import { SESSION_TTL_MS } from '@citizenrun/shared';
 import type { JobPayload } from '@citizenrun/shared';
@@ -603,7 +607,7 @@ export function createReconcileStore(deps: {
       });
     },
 
-    setStoresAside: ({ accountId, stores, identity }, apply) =>
+    setStoresAside: ({ accountId, stores, identity, cause = null }, apply) =>
       inTransaction(apply, async (tx) => {
         // index: users_pkey
         const there = await tx.execute<{ one: number }>(
@@ -613,10 +617,12 @@ export function createReconcileStore(deps: {
         return there.length === 0
           ? 0
           : replayStoresAside(tx, {
-              ...{ accountId, stores, cause: null, now: now() },
+              ...{ accountId, stores, cause, now: now() },
               identity: identity === null ? null : Buffer.from(identity, 'hex'),
             });
       }),
+
+    giveStoresBack: (entry, apply) => inTransaction(apply, (tx) => replayStoresBack(tx, entry)),
 
     renewStoresAside: (since, apply) =>
       inTransaction(apply, (tx) => {

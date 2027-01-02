@@ -702,6 +702,16 @@ export const ReplayLogPayloadSchema = z.discriminatedUnion('kind', [
         .string()
         .regex(/^[0-9a-f]{96}$/)
         .nullable(),
+      // A fresh start closed them, and not their person (D-1265).
+      cause: z.literal('fresh_start').optional(),
+    })
+    .strict(),
+  // Those of them that "This wasn't me" gave back (D-1265).
+  z
+    .object({
+      kind: z.literal('stores_back'),
+      accountId: Id,
+      stores: z.array(Id).min(1).max(STORES_PER_ENTRY),
     })
     .strict(),
 ]);

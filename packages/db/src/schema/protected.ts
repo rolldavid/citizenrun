@@ -826,6 +826,8 @@ export const chatStores = pgTable(
     openedAt: timestamp('opened_at', { withTimezone: true, mode: 'date' }),
     /** When the account brought its number in. Null: it came from the log beside the backups. */
     knownAt: timestamp('known_at', { withTimezone: true, mode: 'date' }),
+    /** Why it is set aside: a fresh start of private chats elsewhere, or null where its person closed it. */
+    asideCause: text('aside_cause').$type<'fresh_start'>(),
   },
   (table) => [
     foreignKey({
@@ -837,6 +839,10 @@ export const chatStores = pgTable(
     check(
       'chat_stores_aside_check',
       sql`${table.asideAt} is not null or (${table.asideIdentity} is null and ${table.openedAt} is null)`,
+    ),
+    check(
+      'chat_stores_aside_cause_check',
+      sql`${table.asideCause} is null or (${table.asideCause} = 'fresh_start' and ${table.asideAt} is not null)`,
     ),
   ],
 );

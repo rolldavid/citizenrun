@@ -78,10 +78,11 @@ export async function createSession(
 /**
  * How a session ends. `isClosed`: on purpose, so that the device that has its token learns it
  * (T-closed_sessions), with the reason where there is one; `tells`: and by push, where another device did it
- * (D-1257).
+ * (D-1257). `isFreshStart`: by private chats that began anew, of which it is told nothing (D-1265).
  */
 type Ending = { enqueue: Enqueue } & (
-  { isClosed?: false } | { isClosed: true; reason?: ClosedReason | null; tells: boolean }
+  | { isClosed?: false; isFreshStart?: boolean }
+  | { isClosed: true; reason?: ClosedReason | null; tells: boolean }
 );
 
 // Has the worker send the pushes that endSessions has left in closed_sessions.
@@ -108,7 +109,8 @@ export async function deleteSession(
   const { isClosed = false, isLeft = false, enqueue } = ending;
   const { reason = null, tells = false } = ending.isClosed === true ? ending : {};
   const leftBy = isLeft ? sessionId : null;
-  const how = { isClosed, reason, tells, leftBy, enqueue };
+  const isFreshStart = ending.isClosed !== true && ending.isFreshStart === true;
+  const how = { isClosed, reason, tells, leftBy, isFreshStart, enqueue };
   const deleted = await endSessions(tx, { sessionId }, how);
   for (const row of deleted) {
     await emitEvent(tx, { u: row.userId, t: 'session_ended', s: row.id });

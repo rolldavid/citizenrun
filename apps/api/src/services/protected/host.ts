@@ -115,7 +115,7 @@ function hostOf(
         await deleteSession(
           tx,
           id,
-          isFreshStart ? { enqueue } : { isClosed: true, tells: true, enqueue },
+          isFreshStart ? { isFreshStart, enqueue } : { isClosed: true, tells: true, enqueue },
         );
       }
     },
