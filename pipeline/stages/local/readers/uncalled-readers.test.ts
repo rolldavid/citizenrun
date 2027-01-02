@@ -2,6 +2,11 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { NO_FETCHER } from '../../../lib/runner.ts';
+import { fixtureContext } from '../../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { createMemoryBucket } from '../../../testing/memory-bucket.ts';
+import { NON_SEATING_PARTY_FEEDERS, READERS as IL_READERS, loadIlCountyPartyLookup } from './il.ts';
+import { evaluateTxSosUnlistedPrecinctChairs } from './tx.ts';
 
 const PIPELINE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const SOURCES_ROOT = join(PIPELINE_ROOT, 'sources');
@@ -26,22 +31,15 @@ const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
   'sources/fec-raw/redact.ts': 'test/redaction helper used by testing/money-redact.ts',
   'sources/federal-url-discovery.ts': 'federal SAM/EPA URL discovery helper',
   'sources/foia-generic.ts': 'generic FOIA YAML mapping parser',
-  'sources/ipeds-hd.ts': 'NCES IPEDS directory loader for college board matching',
   'sources/legislature-start-years.ts': 'legislature member start-year lookup helper',
   'sources/openelections.ts': 'OpenElections archive reader helper',
   'sources/openstates-dump/testing-dump.ts': 'test fixture builder for OpenStates dumps',
-  'sources/registration/nc-vip.ts':
-    'NC VIP county registration helper awaiting registration stage hook',
   // State local roster helpers and non-seating lookup tables
-  'sources/state-local-rosters/il-county-party-lookup.ts':
-    'non-seating IL county party lookup feeder',
   'sources/state-local-rosters/in-party-lookup.ts':
     'non-seating IN party lookup feeder (in.gov terms restrict live fetch)',
   'sources/state-local-rosters/pa-council-review.ts': 'offline PA council review helper',
   'sources/state-local-rosters/tx-askted.ts':
     'TX AskTED reader used by ops/collection/tx-boards.ts',
-  'sources/state-local-rosters/tx-sos-unlisted.ts':
-    'TX SOS unlisted precinct-chair derivation guard',
   // State results parsers awaiting StateResultsSource registration
   // Standalone state finance capture scripts
   'sources/states/ar-sos-capture.ts': 'standalone state capture CLI script',
@@ -228,9 +226,55 @@ describe('pipeline source reader reachability from cli.ts', () => {
       'sources/ca-local-votes.ts',
       'sources/chicago-clerk.ts',
       'sources/wi-veto-messages.ts',
+      'sources/ipeds-hd.ts',
+      'sources/state-local-rosters/il-county-party-lookup.ts',
+      'sources/state-local-rosters/tx-sos-unlisted.ts',
+      'sources/registration/nc-vip.ts',
     ];
     for (const rel of required) {
       expect(reachable.has(join(PIPELINE_ROOT, rel)), rel).toBe(true);
+    }
+  });
+
+  it('wires il-county-party-lookup strictly as a non-seating party feeder that handles failures safely', async () => {
+    expect(IL_READERS.some(([key]) => key === 'il-county-party-lookup')).toBe(false);
+    expect(NON_SEATING_PARTY_FEEDERS.map(([key]) => key)).toEqual(['il-county-party-lookup']);
+
+    const ctx = fixtureContext({
+      bucket: createMemoryBucket(),
+      fetcher: NO_FETCHER,
+      now: new Date('2026-12-29T00:00:00.000Z'),
+    });
+    const res = await loadIlCountyPartyLookup(ctx);
+    expect(res.kind).toBe('failed');
+    expect(res.partyRows).toEqual([]);
+  });
+
+  it('wires tx-sos-unlisted guard cleanly for short exports and valid unlisted derivations', () => {
+    const mapPrecincts = new Map<string, readonly string[]>([['48201', ['0001', '0002']]]);
+    const shortRes = evaluateTxSosUnlistedPrecinctChairs({
+      stateRows: [
+        { countyFips: '48201', party: 'democratic', precinctLabel: '1', chairName: 'Ada Example' },
+      ],
+      mapPrecinctsByCounty: mapPrecincts,
+      asOf: '2026-12-29',
+    });
+    expect(shortRes.kind).toBe('short_export');
+
+    const okRes = evaluateTxSosUnlistedPrecinctChairs({
+      stateRows: [
+        { countyFips: '48201', party: 'democratic', precinctLabel: '1', chairName: 'Ada Example' },
+      ],
+      mapPrecinctsByCounty: mapPrecincts,
+      asOf: '2026-12-29',
+      minTotalRows: 1,
+    });
+    expect(okRes.kind).toBe('ok');
+    if (okRes.kind === 'ok') {
+      expect(okRes.unlisted).toHaveLength(1);
+      expect(okRes.unlisted[0]?.precinctLabel).toBe('0002');
+      expect(okRes.unlisted[0]?.statement).toBe('The state list names no chair as of 2026-12-29');
+      expect(okRes.unknownCountyParties).toEqual(['48201:republican']);
     }
   });
 });

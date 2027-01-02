@@ -1300,4 +1300,53 @@ describe('wards', () => {
       multiEntry.key,
     );
   });
+
+  it('registers SC statewide municipal & school board GIS layers and MS Golden Triangle layers cleanly', async () => {
+    const entries = await loadBoundarySources();
+    const byKey = new Map(entries.map((e) => [e.key, e]));
+
+    const scMun = byKey.get('sc-municipal-council-districts');
+    expect(scMun).toBeDefined();
+    expect(scMun?.state_fips).toBe('45');
+    expect(Object.keys(scMun?.unit_map ?? {})).toHaveLength(40);
+    expect(scMun?.exclude_geoids).toEqual(['4513330', '4550875']);
+
+    const scSchool = byKey.get('sc-school-board-districts');
+    expect(scSchool).toBeDefined();
+    if (scSchool !== undefined) {
+      expect(scSchool.state_fips).toBe('45');
+      expect(Object.keys(scSchool.unit_map ?? {})).toHaveLength(54);
+      expect(scSchool.label_extract).toBe('last_integer');
+      expect(formatWardLabel('Orangeburg School Board District 3', scSchool)).toBe('District 3');
+    }
+
+    for (const msKey of [
+      'ms-choctaw-county-supervisor-districts',
+      'ms-choctaw-county-justice-court-districts',
+      'ms-ackerman-wards',
+      'ms-clay-county-supervisor-districts',
+      'ms-clay-county-justice-court-districts',
+      'ms-west-point-wards',
+      'ms-lowndes-county-justice-court-districts',
+      'ms-columbus-wards',
+      'ms-noxubee-county-supervisor-districts',
+      'ms-noxubee-county-justice-court-districts',
+      'ms-macon-wards',
+      'ms-oktibbeha-county-supervisor-districts',
+      'ms-oktibbeha-county-justice-court-districts',
+      'ms-starkville-wards',
+      'ms-webster-county-supervisor-districts',
+      'ms-eupora-wards',
+      'ms-winston-county-supervisor-districts',
+      'ms-winston-county-justice-court-districts',
+      'ms-louisville-wards',
+    ]) {
+      expect(byKey.get(msKey), msKey).toBeDefined();
+    }
+
+    const msCousub = byKey.get('ms-county-supervisor-districts');
+    for (const geoid of ['28019', '28025', '28087', '28103', '28105', '28155', '28159']) {
+      expect(msCousub?.exclude_geoids, geoid).toContain(geoid);
+    }
+  });
 });

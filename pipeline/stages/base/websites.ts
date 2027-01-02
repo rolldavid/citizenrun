@@ -19,6 +19,13 @@ import {
   ipedsWebsiteMeta,
   type IpedsCollegeBoardEntry,
 } from '../../lib/ipeds-college-boards.ts';
+import type { RunContext } from '../../lib/runner.ts';
+import {
+  joinCollegeBoardsToIpeds,
+  loadIpedsDirectory,
+  type CollegeBoardJoinUnit,
+  type IpedsInstitution,
+} from '../../sources/ipeds-hd.ts';
 import {
   CIVICPATCH_SOURCE_URL,
   isOfficialPlaceHost,
@@ -640,5 +647,57 @@ export async function discoverWebsites(
     }
     out.set(unit.pid6, undecided ? input.previous(unit.pid6) : null);
   });
+  return out;
+}
+
+const COLLEGE_BOARD_NAME_RE =
+  /\b(?:college|colleges|junior\s+college|community\s+college|technical\s+college|ccd)\b/iu;
+
+/**
+ * Matches unlisted public college / community-college governing boards against the NCES IPEDS
+ * HD2024 directory (`loadIpedsDirectory` + `joinCollegeBoardsToIpeds`). Returns an empty array
+ * whenever no eligible college units remain or when the IPEDS archive is unavailable/unseeded.
+ */
+export async function resolveLiveIpedsCollegeBoards(
+  ctx: RunContext,
+  input: {
+    readonly state: string;
+    readonly units: readonly CollegeBoardJoinUnit[];
+    readonly existingPid6s?: ReadonlySet<string>;
+    readonly institutions?: ReadonlyMap<string, IpedsInstitution> | null;
+  },
+): Promise<readonly IpedsCollegeBoardEntry[]> {
+  const candidates = input.units.filter(
+    (u) =>
+      !(input.existingPid6s?.has(u.pid6) ?? false) &&
+      COLLEGE_BOARD_NAME_RE.test(u.name) &&
+      /^\d{6}$/u.test(u.pid6),
+  );
+  if (candidates.length === 0) return [];
+
+  let institutions = input.institutions;
+  if (institutions === undefined) {
+    try {
+      const loaded = await loadIpedsDirectory(ctx);
+      institutions = loaded.institutions;
+    } catch {
+      return [];
+    }
+  }
+  if (institutions === null || institutions.size === 0) return [];
+
+  const matched = joinCollegeBoardsToIpeds(candidates, [...institutions.values()]);
+  const out: IpedsCollegeBoardEntry[] = [];
+  for (const [pid6, inst] of matched) {
+    out.push({
+      unit: `census:${pid6}`,
+      state: inst.state,
+      unitid: inst.unitid,
+      sector: inst.sector,
+      officialName: inst.instnm,
+      alternateNames: [...inst.aliases],
+      website: inst.webAddress,
+    });
+  }
   return out;
 }

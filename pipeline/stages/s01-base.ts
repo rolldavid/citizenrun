@@ -261,7 +261,12 @@ import {
   loadOfficialArcGisServiceRoots,
 } from './base/arcgis-service-root-discover.ts';
 import type { ExtractedArcGisRoots } from './base/arcgis-service-root-discover.ts';
-import { DISCOVERY_COUNTERS, discoverWebsites, wikidataCode } from './base/websites.ts';
+import {
+  DISCOVERY_COUNTERS,
+  discoverWebsites,
+  resolveLiveIpedsCollegeBoards,
+  wikidataCode,
+} from './base/websites.ts';
 import type { DiscoveredSite, DiscoveryUnit } from './base/websites.ts';
 import { assignZctas, stateGeometryRow, stateShape } from './base/zip-centroids.ts';
 import type { StateShape } from './base/zip-centroids.ts';
@@ -2435,12 +2440,29 @@ async function websiteStep(
   const wikidata = unlisted.some((unit) => wikidataCode(unit.feature) !== null)
     ? await wikidataSites(ctx, state)
     : [];
+  const staticIpeds = ipedsCollegeBoardsForState(state);
+  const existingIpedsPid6s = new Set(
+    staticIpeds.map((entry) => entry.unit.replace(/^census:/u, '')),
+  );
+  const liveIpeds = await resolveLiveIpedsCollegeBoards(ctx, {
+    state,
+    units: unlisted.map((unit) => ({
+      pid6: unit.pid6,
+      state,
+      name: unit.name,
+      webAddress: unit.webAddress,
+      zip: unit.zip ?? null,
+      address1: unit.address1 ?? null,
+    })),
+    existingPid6s: existingIpedsPid6s,
+  });
+  const ipedsEntries = liveIpeds.length > 0 ? [...staticIpeds, ...liveIpeds] : staticIpeds;
   const discovered = await discoverWebsites({
     state,
     units: discoveryUnits,
     dotgov: dotgov === null ? null : { sourceUrl: dotgov.edition.sourceUrl, rows: dotgov.rows },
     wikidata,
-    ipeds: ipedsCollegeBoardsForState(state),
+    ipeds: ipedsEntries,
     validate: (address) =>
       validateWebsite(recorder.fetcher, address, state, { bucket: ctx.bucket }),
     fetchHome: async (address) => {
