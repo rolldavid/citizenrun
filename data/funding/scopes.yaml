@@ -176,6 +176,16 @@
   itemisation_rule_url: https://sunshine.voteidaho.gov/
   statewide: true
   auto_link: true
+- scope: IL
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [www.elections.il.gov, elections.il.gov]
+  totals_as_filed: false
+  state_site_url: https://www.elections.il.gov/CampaignDisclosure/
+  itemisation_threshold_cents: 15000
+  itemisation_rule_url: https://www.elections.il.gov/CampaignDisclosure/
+  auto_link: true
 - scope: KS
   topic_lines_live: false
   window_rule: two_year_dated
@@ -302,6 +312,15 @@
   itemisation_rule_url: https://www.pa.gov/agencies/dos/programs/voting-and-elections/campaign-finance
   statewide: true
   auto_link: true
+- scope: PR
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [serviciosenlinea.oce.pr.gov, oce.pr.gov]
+  totals_as_filed: false
+  state_site_url: https://serviciosenlinea.oce.pr.gov/PublishedDonor/Search
+  itemisation_threshold_cents: null
+  itemisation_rule_url: null
 - scope: SC
   topic_lines_live: false
   window_rule: two_year_dated
@@ -387,6 +406,17 @@
   itemisation_rule_url: https://ethics.lacity.gov/campaigns/
   local:
     jurisdictions: [census:161174, census:101250]
+- scope: CA-OAK
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [data.oaklandca.gov, www.oaklandca.gov]
+  totals_as_filed: false
+  state_site_url: https://www.oaklandca.gov/Government/Boards-Commissions/Public-Ethics-Commission/Disclosure-Information-and-Data
+  itemisation_threshold_cents: 10000
+  itemisation_rule_url: https://www.fppc.ca.gov/learn/campaign-rules.html
+  local:
+    jurisdictions: [census:123093]
 - scope: CA-SF
   topic_lines_live: false
   window_rule: two_year_dated
@@ -402,7 +432,7 @@
   topic_lines_live: false
   window_rule: latest_campaign
   topics_matched_on: null
-  official_hosts: [www.nyccfb.info]
+  official_hosts: [www.nyccfb.info, data.cityofnewyork.us]
   totals_as_filed: false
   state_site_url: https://www.nyccfb.info/FTMSearch/Home/FTMSearch
   itemisation_threshold_cents: 0
