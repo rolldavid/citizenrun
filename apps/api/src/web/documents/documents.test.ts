@@ -138,6 +138,7 @@ const RETENTION: readonly (readonly [start: string, period: string])[] = [
   ['A post, a repost or a comment that you ask us at', 'until we have deleted it'],
   ['Private chats, encrypted:', '60 days at most'],
   ['Devices for private chats:', 'until deletion'],
+  ['The encrypted copy of your private chats:', '30 days at most'],
   ['The key log of private chats:', '35 days, or longer if our backup of the log is late'],
   ['Messages you write in discussions and groups:', '14 days'],
   [
@@ -897,7 +898,7 @@ describe('required content', () => {
     ]);
   });
 
-  it('no document promises to read, screen or bring back a private chat', () => {
+  it('no document promises to read or screen a private chat, or that a sign-in brings one back', () => {
     const privacy = draft('privacy.md');
     const chats = section(privacy, 'Private chats');
     for (const text of [
@@ -925,15 +926,51 @@ describe('required content', () => {
         /direct message|private group|audited|quantum|independently reviewed/i.exec(text)?.[0],
         page.file,
       ).toBeUndefined();
-      // A passkey signs in. No page says that one brings lost chats back.
+      // What a passkey does for private chats stands in the privacy policy alone, in these two places.
       const others = text
         .split('\n')
-        .filter((line) => !/^- \*\*(Passkeys|Email address)\.\*\*/.test(line));
+        .filter(
+          (line) =>
+            !/^- \*\*(Passkeys|Email address)\.\*\*/.test(line) &&
+            !(
+              page.file === 'privacy.md' &&
+              /^(Your chats are kept on your devices\. |- The encrypted copy of your private chats: )/.test(
+                line,
+              )
+            ),
+        );
       expect(others.join('\n'), page.file).not.toContain('passkey');
     }
   });
 
-  it('the privacy policy says what is kept about a passkey, and promises nothing of lost chats', () => {
+  it('the privacy policy says what the encrypted copy of private chats is, who opens it and what ends it', () => {
+    const privacy = draft('privacy.md');
+    const chats = section(privacy, 'Private chats');
+    for (const text of [
+      'we also keep an encrypted copy of them on our servers',
+      'Only those passkeys and your own devices can open it, and we cannot.',
+      'which of your devices changed it',
+      'If you lose those passkeys and all of your devices, we cannot bring your private chats back',
+      'signing in another way brings back your account, not the chats',
+      'There, the protection also depends on us sending you the right one.',
+    ]) {
+      expect(chats, text).toContain(text);
+    }
+    const kept = itemOf(
+      section(privacy, 'How long we keep data'),
+      'The encrypted copy of your private chats:',
+    );
+    expect(kept).toContain('the old copy stays for 30 days at most');
+    expect(kept).toContain(
+      'A passkey you remove can open the copy as it was until then for 30 days',
+    );
+    expect(kept).toContain('a device you remove gets nothing more from it');
+    for (const file of ['privacy.md', 'delete-account.md']) {
+      expect(draft(file), file).toContain('and their encrypted copy already hold stays there.');
+    }
+  });
+
+  it('the privacy policy says what is kept about a passkey, and promises nothing of lost chats there', () => {
     const lines = draft('privacy.md').split('\n');
     const passkeys = lines.find((line) => line.startsWith('- **Passkeys.**')) ?? '';
     expect(passkeys).toContain('its public half');

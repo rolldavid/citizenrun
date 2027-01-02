@@ -16,7 +16,7 @@ Deletion finishes within 24 hours and cannot be undone. Only what is listed unde
 
 Your account is deleted, with your profile and everything you posted.
 
-On our servers each of your private chats is deleted for both of you. What the other person's devices already hold stays there. In a discussion or a group, what others wrote stays and your messages are emptied. A group you own goes on under somebody else in it.
+On our servers each of your private chats is deleted for both of you. What the other person's devices and their encrypted copy already hold stays there. In a discussion or a group, what others wrote stays and your messages are emptied. A group you own goes on under somebody else in it.
 
 ## What is kept
 

@@ -20,7 +20,7 @@ We collect only what the service needs to work:
 - **Email address.** The address that comes with your sign-in method: the one you type for an email code, or the one Apple or Google shares when you sign in with them. Apple may give us a private relay address instead of your real one. An account with a passkey alone has no address unless you add one.
 - **Profile.** Your handle, name, bio, link and profile photo.
 - **Sign-in methods and sessions.** Which sign-in methods your account uses. Session tokens are kept only as hashes, never in readable form. On Android phones that support it, also the public half of a key that signs you in again on a new phone.
-- **Passkeys.** If you sign in with a passkey: its public half, where it is kept (for example Apple, Google or a password manager), whether it can open private chats, when it was made and when it was last used. The secret half never reaches us. A passkey you remove is kept for 30 days, so that we can tell a device that it no longer works.
+- **Passkeys.** If you sign in with a passkey: its public half, where it is kept (for example Apple, Google or a password manager), whether it can open private chats, when it was made and when it was last used. The secret half never reaches us. A passkey you remove is kept for 30 days, so that we can tell a device that it no longer works and so that it can still open the copy of your private chats as it was until then.
 - **Age record.** How your age was checked and when, and, when your device's app store gave an age signal, the result and where it came from. We never ask for your birth date and never store the raw age signal.
 - **State or territory.** While the rules for sign-up differ between states, we ask which state or territory you live in. We use the answer once, to check those rules, and do not store it.
 - **Agreements.** Which versions of these documents you agreed to and when.
@@ -33,7 +33,7 @@ We collect only what the service needs to work:
 - **Claims of a candidate page.** If you ask to claim a candidate's page: what you send as evidence, the campaign website and the address you write from. If the claim is approved, the photo and the replies you add to that page.
 - **Requests from people without an account.** The name, contact details and statement sent with a removal, correction or intimate-image request.
 - **Private chats.** Who you have a private chat with, when it began, when messages were sent and up to which one you have read. The messages themselves reach us encrypted, and we cannot read them.
-- **Devices for private chats.** For each phone or browser you use for them: whether it is an iPhone, an Android phone or a browser, when it was added, the day it was last used, and its public keys. Your private keys stay on your devices.
+- **Devices for private chats.** For each phone or browser you use for them: whether it is an iPhone, an Android phone or a browser, when it was added, the day it was last used, and its public keys. The private keys of your devices stay on them.
 - **Discussions and groups.** Which discussions of offices and candidates and which groups you are or were in, when and how you came in and left, your role in a group, how far you have read and whether you muted it; the messages, photos, videos and files you send there; and group invitations you send and receive. Following an office or a candidate also adds you to its discussion.
 - **Settings.** Your notification and email settings, message settings and similar choices.
 - **Device details.** Push notification tokens and your device's time zone, so reminders arrive at the right local time.
@@ -92,9 +92,11 @@ A private chat is a chat between two people. It is end-to-end encrypted: your de
 
 What we can see: that the two of you have a chat, when messages are sent and read, about how large they are, and which of your devices they go to. We need this to deliver them. We do not store beside a message who sent it, but our server knows it at the moment it takes the message in.
 
-A message waits on our servers, encrypted, until each of the devices it is for has fetched it, and for 60 days at most. While a request waits for an answer, its messages stay until it is answered, and for at most 30 days after it began. After that we keep only that there was a message, and when.
+A message waits on our servers, encrypted, until each of the devices it is for has fetched it, and for 60 days at most. While a request waits for an answer, its messages stay until it is answered, and for at most 30 days after it began. After that we keep that there was a message, and when. The message itself is then only in the encrypted copies described below.
 
-Your chats are kept on your devices. If you lose all of them, we cannot bring your private chats back. After you log out, your private chats stay on that device, encrypted, until you remove them or delete your account.
+Your chats are kept on your devices. Once you have a passkey for your private chats, we also keep an encrypted copy of them on our servers, so that they are there on a new device too. Only those passkeys and your own devices can open it, and we cannot. We can see how large it is, how many parts it has, when each part changes and which of your devices changed it. If you lose those passkeys and all of your devices, we cannot bring your private chats back: signing in another way brings back your account, not the chats. After you log out, your private chats stay on that device, encrypted, until you remove them. If you delete your account, they also go from every device that is logged in to it.
+
+In a browser, the program that encrypts and decrypts comes from our servers each time you open the page. There, the protection also depends on us sending you the right one.
 
 In a private chat you report the person, not a single message: from the menu of the chat. We then learn which account it is about and that you reported it, never what was written, and the person is blocked for you. Private messages are never sent to the AI service and never used for ranking or training. We could not do either.
 
@@ -166,6 +168,7 @@ Our cleanup runs every hour for some kinds of data and every night for the rest,
 - A post, a repost or a comment that you ask us at {{supportEmail}} to delete: until we have deleted it.
 - Private chats, encrypted: each message until every device it is for has fetched it, and for 60 days at most. The messages of a request that waits: until it is answered, and for at most 30 days after it began. That there was a message, and when: until either account is deleted. A request that nobody answers: 30 days.
 - Devices for private chats: until deletion, also those you have removed.
+- The encrypted copy of your private chats: until deletion. If you start over, remove your last passkey, or we have to restore our database from a backup, the old copy stays for 30 days at most. A passkey you remove can open the copy as it was until then for 30 days; a device you remove gets nothing more from it. What you delete in a chat leaves your copy when one of your devices next updates it. What you take back for both of you leaves the other person's copy when one of their devices next updates it.
 - The key log of private chats: what stands under your account and your handles, until deletion. The codes made from them stay for good, each with a mark for every change and when it was made, because taking one out would look the same as tampering. The log's working pages, which hold your account number and your handle, encrypted: 35 days, or longer if our backup of the log is late. Its newest page always stays until there is a newer one.
 - Messages you write in discussions and groups: until you or an admin of the group deletes them, or until deletion. Leaving a chat does not delete them. Removed content is cleared after 14 days, or 30 days after the decision if the message was reported. A message whose photo, video or file is part of a report about child safety on the whole chat is cleared at most 30 days after it was removed. A photo, video or file with a message goes at the same time, with no copy in the holding area. A blocked one is deleted after 24 hours. An empty place stays where the message was. A group that nobody is in any more is deleted after 30 days, with everything in it.
 
@@ -227,7 +230,7 @@ Our cleanup runs every hour for some kinds of data and every night for the rest,
 
 ## Deleting your account
 
-You can delete your account in settings, on your phone or on the web. [Delete your account](/delete-account) explains the steps. Deletion finishes within 24 hours and cannot be undone. Only what is listed here stays longer. On our servers each of your private chats is deleted for both of you. What the other person's devices already hold stays there. If you signed in with Apple, we revoke the app's access to your Apple account.
+You can delete your account in settings, on your phone or on the web. [Delete your account](/delete-account) explains the steps. Deletion finishes within 24 hours and cannot be undone. Only what is listed here stays longer. On our servers each of your private chats is deleted for both of you. What the other person's devices and their encrypted copy already hold stays there. If you signed in with Apple, we revoke the app's access to your Apple account.
 
 A few things are kept after deletion:
 
