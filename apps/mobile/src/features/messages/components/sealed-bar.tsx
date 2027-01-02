@@ -39,12 +39,19 @@ export function SealedBar({
         text={
           shut.state === 'failed'
             ? t('errors:generic')
-            : hasMessages || shut.isFirst === true
-              ? ''
-              : t('unlock:locked')
+            : shut.state === 'paused'
+              ? t('unlock:notNowHere')
+              : hasMessages || shut.isFirst === true
+                ? ''
+                : t('unlock:locked')
         }
         action={{
-          label: shut.isFirst === true ? t('unlock:start') : t('unlock:open'),
+          label:
+            shut.isFirst === true
+              ? t('unlock:start')
+              : shut.state === 'paused'
+                ? t('common:device.tryAgain')
+                : t('unlock:open'),
           onPress: shut.onOpen,
           busy: shut.state === 'busy' || shut.state === 'opening',
           testID: 'messages.unlock',

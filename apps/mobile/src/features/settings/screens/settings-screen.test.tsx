@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import * as fixtures from '@/features/settings/view-models/settings.fixtures';
 import type { SettingsViewModel } from '@/features/settings/view-models/settings.types';
+import { noteOpen, noteWaiting } from '@/lib/private-chats-note';
 import { renderWithProviders, setViewport } from '@/test/render';
 import { color } from '@/ui/tokens';
 
@@ -187,6 +188,22 @@ describe('SettingsScreenView', () => {
     fireEvent.click(screen.getByTestId('settings.remove-chats'));
     fireEvent.click(screen.getByTestId('settings.remove-chats-confirm'));
     expect(onRemoveChats).toHaveBeenCalledOnce();
+  });
+
+  it('says before the private chats go that a text still waits to be sent', async () => {
+    const person = fixtures.settingsDefault.data.me.id;
+    const unsent = "A message hasn't been sent yet.";
+    const ask = async () => {
+      cleanup();
+      draw(withData({ onRemoveChats: vi.fn() }));
+      fireEvent.click(screen.getByTestId('settings.remove-chats'));
+      return (await screen.findByTestId('settings.remove-chats-dialog')).textContent;
+    };
+    noteOpen(person);
+    expect(await ask()).not.toContain(unsent);
+    noteWaiting(person, true);
+    expect(await ask()).toContain(unsent);
+    noteWaiting(person, false);
   });
 
   it('leads to the page of the private chats where this browser is one of their places', () => {

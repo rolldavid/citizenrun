@@ -107,9 +107,10 @@ export async function restoreWithKey(rpId: string): Promise<boolean> {
   if (outcome.kind === 'refused') void restoreKey.clear();
   if (outcome.kind !== 'restored' || outcome.info.token === null) return false;
   try {
-    const { token, expiresAt, me } = outcome.info;
+    const { token, mark, expiresAt, me } = outcome.info;
     await session.adopt({
       token,
+      mark,
       expiresAt,
       person: { id: me.id, signedInAt: me.session.authenticatedAt },
     });

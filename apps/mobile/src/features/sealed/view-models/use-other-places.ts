@@ -43,7 +43,10 @@ export function useOtherPlaces(
   const onRemoved = useCallback((id: string) => {
     if (asked.current?.id === id) setRemoved(asked.current);
   }, []);
-  const { places, passkeys, keys, removing, onAskRemove } = useOwnPlaces(way, onRemoved);
+  const { places, passkeys, keys, removing, onAskRemove, onRemoveNow } = useOwnPlaces(
+    way,
+    onRemoved,
+  );
   // What is kept changes by the answers given here, and by the passkey that opened the chats.
   const turn = `${String(usePlacesWrites())} ${String(isHere)}`;
   const { answeredFor, toldUntil } = useMemo(() => heldAt(person, turn), [person, turn]);
@@ -122,11 +125,21 @@ export function useOtherPlaces(
     if (removed !== null) {
       // Until it is off the list it reads on, and the card says no more than that.
       const isGone = keys?.list.some(({ device }) => device === removed.id) === false;
+      const now = places.find(({ id }) => id === removed.id)?.now ?? null;
       return {
         place: removed.name,
         state: isGone ? 'removed' : 'leaving',
         waitsUntil: isGone ? null : otherUntil,
-        removing: null,
+        onNow:
+          now == null
+            ? null
+            : {
+                isBusy: now === 'busy',
+                onPress: () => {
+                  onRemoveNow(removed.id);
+                },
+              },
+        removing,
         onGo: none,
         onNo: none,
         onClose: () => {
@@ -148,7 +161,7 @@ export function useOtherPlaces(
       },
       onClose: none,
     };
-  }, [keys, next, onAskRemove, onTold, otherUntil, removed, removing]);
+  }, [keys, next, onAskRemove, onRemoveNow, onTold, otherUntil, places, removed, removing]);
 
   return {
     added,

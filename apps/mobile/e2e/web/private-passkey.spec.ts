@@ -62,7 +62,8 @@ async function picture(page: Page, name: string): Promise<void> {
   await test.info().attach(name, { body: await page.screenshot(), contentType: 'image/png' });
 }
 
-async function listedPlaces(page: Page): Promise<number> {
+/** How often the list of a person's devices has changed: each change stays on it. */
+async function listChanges(page: Page): Promise<number> {
   const headers = await apiHeaders(page);
   const answer = await page.request.get(operationPath('listChatDevices'), { headers });
   if (!answer.ok()) return 0;
@@ -107,7 +108,7 @@ async function somebody(browser: Browser, name: string, isKept = true): Promise<
     )
     .toBe(true);
   await page.goto('/settings');
-  await expect.poll(() => listedPlaces(page), { timeout: OPENED_MS }).toBe(1);
+  await expect.poll(() => listChanges(page), { timeout: OPENED_MS }).toBe(1);
   return { handle, email, context, page };
 }
 
@@ -127,6 +128,73 @@ async function passkeysOf(page: Page): Promise<Passkeys> {
     },
   });
   return { client, authenticatorId };
+}
+
+/** Keeps what a passkey gives the chats, for `sharePasskey`. It is a secret of this test's own browser. */
+function keepOutput(): void {
+  const { prototype } = PublicKeyCredential;
+  const read = Reflect.get(prototype, 'getClientExtensionResults');
+  prototype.getClientExtensionResults = function keep(this: PublicKeyCredential) {
+    const results = read.call(this);
+    const first = results.prf?.results?.first;
+    const bytes = first instanceof ArrayBuffer ? [...new Uint8Array(first)] : [];
+    // The app wipes what it has read, and may look at the same answer once more.
+    if (bytes.some((byte) => byte !== 0)) sessionStorage.setItem('output', JSON.stringify(bytes));
+    return results;
+  };
+}
+
+/** Gives the output of the passkey where it was made, as a passkey that is shared between browsers does. */
+function giveOutput(output: readonly number[]): void {
+  const { prototype } = PublicKeyCredential;
+  const read = Reflect.get(prototype, 'getClientExtensionResults');
+  prototype.getClientExtensionResults = function give(this: PublicKeyCredential) {
+    // The copy in the second browser has no secret of its own.
+    return { ...read.call(this), prf: { results: { first: new Uint8Array(output).buffer } } };
+  };
+}
+
+/** The person closes the system's window the next time it opens, and no other time. */
+function closeTheNextWindow(): void {
+  const { credentials } = navigator;
+  const open = credentials.get.bind(credentials);
+  credentials.get = () => {
+    credentials.get = open;
+    return Promise.reject(new DOMException('closed', 'NotAllowedError'));
+  };
+}
+
+/** The same passkey in a second browser, as a password manager has it in every one. */
+async function sharePasskey(from: Page, { client, authenticatorId }: Passkeys, to: Page) {
+  const output = await from.evaluate(() => sessionStorage.getItem('output'));
+  expect(output, 'the passkey gave the chats a secret').not.toBeNull();
+  const { credentials } = await client.send('WebAuthn.getCredentials', { authenticatorId });
+  const second = await passkeysOf(to);
+  for (const credential of credentials) {
+    await second.client.send('WebAuthn.addCredential', {
+      authenticatorId: second.authenticatorId,
+      credential,
+    });
+  }
+  await to.addInitScript(giveOutput, JSON.parse(output ?? '[]') as number[]);
+}
+
+/**
+ * The first browser counts on from what the second one used. A passkey that is shared counts nothing, and
+ * the one of this browser does: the server takes none that has fallen behind.
+ */
+async function countOn(page: Page, { client, authenticatorId }: Passkeys): Promise<void> {
+  const output = await page.evaluate(() => sessionStorage.getItem('output'));
+  const { credentials } = await client.send('WebAuthn.getCredentials', { authenticatorId });
+  for (const credential of credentials) {
+    const { credentialId, signCount } = credential;
+    await client.send('WebAuthn.removeCredential', { authenticatorId, credentialId });
+    await client.send('WebAuthn.addCredential', {
+      authenticatorId,
+      credential: { ...credential, signCount: signCount + 10 },
+    });
+  }
+  await page.evaluate(giveOutput, JSON.parse(output ?? '[]') as number[]);
 }
 
 async function countOf({ client, authenticatorId }: Passkeys): Promise<number> {
@@ -166,6 +234,7 @@ async function twoPeople(
   const ben = await somebody(browser, 'pkben');
   const ann = await somebody(browser, 'pkann');
   const passkeys = await passkeysOf(ann.page);
+  await ann.page.addInitScript(keepOutput);
   await test.step('the first private chat', async () => {
     await ann.page.goto(`/u/${ben.handle}`);
     await seen(ann.page, profile.messageButton).click();
@@ -203,7 +272,7 @@ async function loseEverything({ page, context }: Person, { client }: Passkeys): 
 }
 
 /** Signs in with the passkey: the same touch opens the chats, and both write on. */
-async function comeBack({ page }: Person, ben: Person): Promise<void> {
+async function comeBack({ page }: Person, ben: Person, between?: string): Promise<void> {
   await test.step('the passkey signs in and opens the chats', async () => {
     await page.goto('/sign-in?next=/chats');
     await page.getByTestId(auth.passkeyButton).click();
@@ -212,19 +281,46 @@ async function comeBack({ page }: Person, ben: Person): Promise<void> {
     await picture(page, 'still-yours');
     await seen(page, sealed.stillDone).click();
     await expect(seen(page, messages.row)).toHaveCount(1);
-    await expect(page.getByText(t('sealed:card.away'))).toBeVisible({ timeout: ASKED_MS });
     await picture(page, 'list-back');
   });
   await test.step('every text is there, and both write on', async () => {
     await seen(page, messages.row).first().click();
     await expectInOrder(page, BEFORE);
     await picture(page, 'chat-back');
-    await say(ben.page, 'Are you back?');
-    await expect(bubble(page, 'Are you back?')).toBeVisible({ timeout: LIVE_MS });
-    await say(page, 'Yes, I am.');
-    await expect(bubble(ben.page, 'Yes, I am.')).toBeVisible({ timeout: LIVE_MS });
+    // The one who came back writes first: nobody has to write to them before.
+    await say(page, 'I am back.');
+    await expect(bubble(ben.page, 'I am back.')).toBeVisible({ timeout: LIVE_MS });
+    await say(ben.page, 'Good to have you.');
+    await expect(bubble(page, 'Good to have you.')).toBeVisible({ timeout: LIVE_MS });
+    if (between !== undefined) {
+      // It comes by itself, once, and stands where it was written.
+      await expectInOrder(page, [...BEFORE, between, 'I am back.', 'Good to have you.']);
+      await expect(bubble(page, between)).toHaveCount(1);
+    }
     await picture(page, 'writes-on');
   });
+}
+
+async function signInByEmail(page: Page, email: string, next: string): Promise<void> {
+  await page.goto(`/sign-in?next=${next}`);
+  await page.getByTestId(auth.emailOpen).click();
+  await page.getByTestId(auth.emailField).fill(email);
+  await page.getByTestId(auth.emailContinue).click();
+  await expect(page.getByTestId(auth.codeField)).toBeVisible();
+  await page.getByTestId(auth.codeField).fill(await readCode(page.request, email));
+  await expect(page).toHaveURL((url) => url.pathname === next, { timeout: OPENED_MS });
+}
+
+/** The same passkey in another browser, as a password manager brings it there. Its secret for the chats stays behind. */
+async function handOver(from: Passkeys, to: Passkeys): Promise<void> {
+  const { authenticatorId } = from;
+  const { credentials } = await from.client.send('WebAuthn.getCredentials', { authenticatorId });
+  for (const credential of credentials) {
+    await to.client.send('WebAuthn.addCredential', {
+      authenticatorId: to.authenticatorId,
+      credential: { ...credential, signCount: credential.signCount + 100 },
+    });
+  }
 }
 
 test.use({ actionTimeout: OPENED_MS });
@@ -356,15 +452,105 @@ test.describe('once the server lets a passkey keep private chats', () => {
     await Promise.all([ann.context.close(), ben.context.close()]);
   });
 
-  test('a lost phone: what was written in between is told of', async ({ browser }) => {
+  test('a lost phone: what was written in between arrives by itself', async ({ browser }) => {
     const { ann, ben, passkeys } = await twoPeople(browser, true, APART_MS);
     await loseEverything(ann, passkeys);
     await say(ben.page, BETWEEN);
     await expect(bubble(ben.page, BETWEEN)).toBeVisible();
-    await comeBack(ann, ben);
-    await expect(ben.page.getByText(t('sealed:sending.maybeUnread'))).toHaveCount(1);
+    await comeBack(ann, ben, BETWEEN);
+    await expect(bubble(ben.page, BETWEEN)).toHaveCount(1);
+    await expect(ben.page.getByText(t('sealed:sending.maybeUnread'))).toHaveCount(0);
     await picture(ben.page, 'the-other-side');
     await Promise.all([ann.context.close(), ben.context.close()]);
+  });
+
+  test('a place that is not theirs goes at once with the passkey, also after a first No', async ({
+    browser,
+  }) => {
+    const { ann, ben, passkeys } = await twoPeople(browser, true);
+    await ann.page.waitForTimeout(COPIED_MS);
+    const other = await browser.newContext({
+      extraHTTPHeaders: { 'x-real-ip': clientAddress(newRunId()) },
+    });
+    const page = await other.newPage();
+    await test.step('the chats are opened in a second browser', async () => {
+      await sharePasskey(ann.page, passkeys, page);
+      await page.goto('/sign-in?next=/chats');
+      await page.getByTestId(auth.passkeyButton).click();
+      await expect(page).toHaveURL((url) => url.pathname === '/chats', { timeout: OPENED_MS });
+      await seen(page, sealed.stillDone).click({ timeout: OPENED_MS });
+      await expect(seen(page, messages.row)).toHaveCount(1);
+      // This browser, the passkey, and the browser that it opened.
+      expect(await listChanges(ann.page)).toBe(3);
+    });
+    await test.step('the first one says No, and the touch is not given', async () => {
+      await ann.page.goto('/chats');
+      await ann.page.evaluate(closeTheNextWindow);
+      await seen(ann.page, sealed.cardNo).click({ timeout: LIVE_MS });
+      await seen(ann.page, sealed.removeConfirm).click();
+      await expect(seen(ann.page, sealed.cardLeaving)).toBeVisible({ timeout: OPENED_MS });
+      await picture(ann.page, 'being-removed');
+      expect(await listChanges(ann.page)).toBe(3);
+    });
+    await test.step('one press and a touch take it off', async () => {
+      await countOn(ann.page, passkeys);
+      await seen(ann.page, sealed.cardNow).click();
+      await expect(seen(ann.page, sealed.cardLeaving)).toHaveCount(0, { timeout: OPENED_MS });
+      await expect.poll(() => listChanges(ann.page), { timeout: LIVE_MS }).toBe(4);
+      await picture(ann.page, 'removed');
+      await expect(seen(page, messages.row)).toHaveCount(0, { timeout: LIVE_MS });
+    });
+    await Promise.all([ann.context.close(), ben.context.close(), other.close()]);
+  });
+
+  test('who came back stays while another browser logs the others out, until a passkey is touched', async ({
+    browser,
+  }) => {
+    const { ann, ben, passkeys } = await twoPeople(browser, true);
+    await loseEverything(ann, passkeys);
+    const { page } = ann;
+    const contexts = [await browser.newContext(), await browser.newContext()];
+    const [lost, third] = [await contexts[0]?.newPage(), await contexts[1]?.newPage()];
+    if (lost === undefined || third === undefined) throw new Error('There are two more browsers.');
+    await test.step('two more browsers sign in with an email', async () => {
+      await signInByEmail(lost, ann.email, '/settings/account');
+      await signInByEmail(third, ann.email, '/settings');
+    });
+    await comeBack(ann, ben);
+
+    const press = async (): Promise<void> => {
+      await seen(lost, settings.accountRemovePasskey).click();
+      await seen(lost, auth.reauthLogoutOthers).click();
+    };
+    await test.step('one of them logs the others out: who came back stays, with the chats open', async () => {
+      await press();
+      await expect(third).toHaveURL(/\/sign-in/u, { timeout: LIVE_MS });
+      const said = seen(lost, settings.accountStays);
+      await expect(said).toContainText('One device is still logged in.');
+      await picture(lost, 'one-stays');
+      await say(ben.page, 'Still there?');
+      await expect(bubble(page, 'Still there?')).toBeVisible({ timeout: LIVE_MS });
+      await say(page, 'Still here.');
+      await expect(bubble(ben.page, 'Still here.')).toBeVisible({ timeout: LIVE_MS });
+    });
+    await test.step('pressed again, it still does', async () => {
+      await press();
+      await expect(seen(lost, settings.accountStays)).toBeVisible();
+      await page.reload();
+      await expectInOrder(page, BEFORE);
+      await picture(page, 'still-open');
+    });
+    await test.step('with the touch of the passkey it is logged out as well', async () => {
+      const own = await passkeysOf(lost);
+      await handOver(passkeys, own);
+      await seen(lost, settings.accountStaysPasskey).click();
+      await expect(seen(lost, settings.accountStays)).toHaveCount(0);
+      await expect(page).toHaveURL(/\/sign-in/u, { timeout: LIVE_MS });
+      await expect(bubble(page, FIRST)).toHaveCount(0);
+      await picture(lost, 'all-out');
+      await picture(page, 'logged-out');
+    });
+    for (const context of [ann.context, ben.context, ...contexts]) await context.close();
   });
 
   test('starting in one browser takes the place of nothing that another has begun since', async ({
@@ -406,7 +592,7 @@ test.describe('once the server lets a passkey keep private chats', () => {
       expect(
         sent.filter((path) => path.startsWith(`${operationPath('listChatDevices')}/`)),
       ).toEqual([]);
-      expect(await listedPlaces(ann.page)).toBe(1);
+      expect(await listChanges(ann.page)).toBe(1);
     });
     await Promise.all([ann.context.close(), other.close()]);
   });

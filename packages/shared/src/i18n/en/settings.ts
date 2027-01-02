@@ -29,6 +29,7 @@ export const settings = {
     remove: 'Remove private chats from this browser',
     title: 'Remove your private chats?',
     body: "They can't be brought back.",
+    unsent: "A message hasn't been sent yet.",
     confirm: 'Remove',
   },
   unsaved: {
@@ -93,6 +94,10 @@ export const settings = {
       'Every phone and browser signed in to this account is logged out, this one too. Your other devices need your passkey to open private chats again.',
     logoutAllConfirm: 'Log out everywhere',
     othersOut: 'Your other devices were logged out.',
+    oneStays: 'One device is still logged in. You can log that device out at {{time}}.',
+    oneStaysPasskey:
+      'One device is still logged in. You can log that device out at {{time}}, or with your passkey.',
+    usePasskey: 'Use your passkey',
   },
   notifications: {
     groupDevice: 'This device',

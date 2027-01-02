@@ -324,6 +324,8 @@ function documentPageRules(): string[] {
     `main{padding-top:${px(space.x8)};padding-bottom:${px(space.x12)}}`,
     // What stands under a document: a form keeps this room itself, the answer to it has none.
     `main>div{margin-top:${px(space.x6)}}`,
+    // Two blocks of a page that follow each other, as the button and the list below it.
+    `article>div+div{margin-top:${px(space.x6)}}`,
     `:target{scroll-margin-top:${px(space.x6)}}`,
     `h1{font:${cssFont('title')};letter-spacing:${String(typeRoles.title.tracking)}em;margin:0 0 ${px(space.x6)}}`,
     `h2{font:${cssFont('heading')};letter-spacing:${String(typeRoles.heading.tracking)}em;margin:${px(space.x8)} 0 ${px(space.x3)}}`,

@@ -117,9 +117,6 @@ export type PlacesNote = {
   toldUntil?: string;
   /** They know that some of the messages are missing. */
   knowsMissing?: true;
-  /** Their last return to the chats here, by when it counts up to, and the one whose losses they have read of. */
-  backUntil?: string;
-  awayTold?: string;
 };
 
 /** A session that ended on this device and that the server may still keep. */

@@ -31,6 +31,8 @@ export type OwnKeys = {
   used: Readonly<Record<string, string | null>>;
   /** Taken off here, and that is not yet confirmed. */
   leaving?: readonly string[];
+  /** Of those, what waits for the end of an hour alone: a touch of a passkey takes it off at once. */
+  hurried?: readonly string[];
   /** The list cannot be relied on now. */
   isUnsure: boolean;
   /** The time after a passkey opened the chats in which one place alone may change the list. */

@@ -1,7 +1,13 @@
 import type { Me } from '@citizenrun/shared';
 
 import type { ChatsTouch, ChatsWindow } from '@/features/auth';
-import type { ChatsPasskey, ListedKey, NoSecret, PasskeyStanding } from '@/lib/chats-passkey';
+import type {
+  ChatsPasskey,
+  ListedKey,
+  NoSecret,
+  OwnKeys,
+  PasskeyStanding,
+} from '@/lib/chats-passkey';
 import { codeOf } from '@/lib/chats-questions';
 import type {
   ChatsOfPasskeys,
@@ -83,6 +89,35 @@ export function standingOf(
   };
 }
 
+/** Whether the server takes it only beside a touch now, and one of their passkeys can give that. */
+function isInHour(
+  { list, leaving = [], only }: OwnKeys,
+  { addedBy, since }: Pick<ListedKey, 'addedBy' | 'since'>,
+): boolean {
+  const passkeys = list.filter(
+    ({ device, deviceClass }) => deviceClass === 'recovery' && !leaving.includes(device),
+  );
+  if (passkeys.length === 0 || only?.isThis === true) return false;
+  const now = Date.now();
+  const isOfAnother = only !== null && Date.parse(only.until) > now;
+  const isBack = passkeys.some(({ device }) => device === addedBy);
+  return isOfAnother || (isBack && since + HOUR_S > now / SECOND_MS);
+}
+
+/** With what of it a touch would take off at once. */
+function withHurried(standing: PasskeyStanding): PasskeyStanding {
+  const { keys } = standing;
+  if (keys === null) return standing;
+  const hurried = keys.list.flatMap((entry) =>
+    entry.device !== keys.own &&
+    keys.leaving?.includes(entry.device) === true &&
+    isInHour(keys, entry)
+      ? [entry.device]
+      : [],
+  );
+  return hurried.length === 0 ? standing : { ...standing, keys: { ...keys, hurried } };
+}
+
 export type PrivatePasskey = ChatsPasskey & {
   /** Reads again how it stands; for whoever hears that something was stored. */
   read: () => Promise<void>;
@@ -111,6 +146,7 @@ export function createPrivatePasskey({
   const wantTouch = new Set<string>();
   let standing = UNKNOWN;
   let reads = 0;
+  let latest: Promise<void> = Promise.resolve();
   let needsTouch = false;
 
   const become = (next: PasskeyStanding): void => {
@@ -122,20 +158,25 @@ export function createPrivatePasskey({
   const entryOf = (id: string): ListedKey | null =>
     standing.keys?.list.find(({ device }) => device === id) ?? null;
 
-  async function read(): Promise<void> {
+  /** It has come back once the newest answer is there, also where another asked meanwhile. */
+  function read(): Promise<void> {
     reads += 1;
-    const own = reads;
+    latest = readAs(reads);
+    return latest;
+  }
+
+  async function readAs(own: number): Promise<void> {
     const device = await chats.device(null);
     // A device without the chats knows no more than what the server says, and answers nothing else.
     const list =
       device.state === 'new' ? null : await Promise.all([chats.devices(null), chats.copy(null)]);
     // A later question may have been answered before.
-    if (own !== reads) return;
+    if (own !== reads) return latest;
     needsTouch = list?.[1].needsTouch === true;
     const next =
       list === null
         ? { ...UNKNOWN, hasPasskey: device.hasPasskey }
-        : standingOf(device, ...list, mayKeep());
+        : withHurried(standingOf(device, ...list, mayKeep()));
     if (JSON.stringify(next) === JSON.stringify(standing)) return;
     become(next);
   }
@@ -171,20 +212,6 @@ export function createPrivatePasskey({
     return window.keep(me);
   }
 
-  /** Whether the server takes it only beside a touch now, and one of their passkeys can give that. */
-  function isInHour({ addedBy, since }: ListedKey): boolean {
-    const { keys } = standing;
-    if (keys === null) return false;
-    const passkeys = keys.list.filter(
-      ({ device, deviceClass }) => deviceClass === 'recovery' && !isGoing(device),
-    );
-    if (passkeys.length === 0 || keys.only?.isThis === true) return false;
-    const now = Date.now();
-    const isOfAnother = keys.only !== null && Date.parse(keys.only.until) > now;
-    const isBack = passkeys.some(({ device }) => device === addedBy);
-    return isOfAnother || (isBack && since + HOUR_S > now / SECOND_MS);
-  }
-
   /** Nothing of the wish is kept: what was not done by the press does not happen later. */
   async function stay(): Promise<boolean> {
     const { isLeaving } = await chats.stay(null);
@@ -200,7 +227,9 @@ export function createPrivatePasskey({
   async function removeOne(id: string): Promise<'done' | 'waits' | 'closed' | NoSecret> {
     const entry = entryOf(id);
     if (entry === null) return 'done';
-    if (isGoing(id)) return 'waits';
+    // What waits for the end of an hour goes now with a touch. All else goes by itself.
+    const isHurried = standing.keys?.hurried?.includes(id) === true;
+    if (isGoing(id) && !isHurried) return 'waits';
     /** It is gone only once it is off the list: until then it reads what is written. */
     const change = async (): Promise<'done' | 'waits'> => {
       try {
@@ -221,7 +250,15 @@ export function createPrivatePasskey({
     };
     if (!wantTouch.has(id)) {
       // With a touch it goes at once. Without one it waits until the hour is over.
-      const before = isInHour(entry) ? await touchOne().catch(() => 'closed' as const) : 'done';
+      const before =
+        standing.keys !== null && isInHour(standing.keys, entry)
+          ? await touchOne().catch((error: unknown) => {
+              // Nothing else would say that this press came to nothing.
+              if (isHurried) throw error;
+              return 'closed' as const;
+            })
+          : 'done';
+      if (isHurried && before !== 'done') return before;
       try {
         return await change();
       } catch (error) {

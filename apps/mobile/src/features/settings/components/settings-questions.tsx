@@ -1,6 +1,8 @@
 import type { JSX } from 'react';
 
+import { useHasWaiting } from '@/lib/use-has-waiting';
 import { Dialog } from '@/ui/components/dialog';
+import { Notice } from '@/ui/components/notice';
 
 import type { SettingsViewModel } from '../view-models/settings.types';
 
@@ -17,15 +19,19 @@ type Question = { open: boolean; onClose: () => void; onYes: () => void };
  */
 export function SettingsQuestions({
   t,
+  person,
   unsaved,
   removal,
   keepFirst,
 }: {
   t: SettingsT;
+  person: string | null;
   unsaved: Question;
   removal: Question;
   keepFirst: Asked | null;
 }): JSX.Element {
+  const isRemoving = removal.open || keepFirst?.remove.open === true;
+  const hasUnsent = useHasWaiting(person, isRemoving);
   return (
     <>
       <Dialog
@@ -71,11 +77,19 @@ export function SettingsQuestions({
           },
         ]}
         testID="settings.remove-chats-dialog"
-      />
+      >
+        {hasUnsent ? (
+          <Notice
+            kind="warning"
+            text={t('settings:chats.unsent')}
+            testID="settings.remove-chats-unsent"
+          />
+        ) : null}
+      </Dialog>
       {keepFirst === null ? null : (
         <>
           <KeepChatsPart vm={keepFirst.signOut} before="signOut" />
-          <KeepChatsPart vm={keepFirst.remove} before="remove" />
+          <KeepChatsPart vm={keepFirst.remove} before="remove" hasUnsent={hasUnsent} />
         </>
       )}
     </>

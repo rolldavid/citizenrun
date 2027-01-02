@@ -1,0 +1,1 @@
+ALTER TABLE "chat_stores" ADD COLUMN "device_id" uuid;
