@@ -38,11 +38,17 @@ import {
   wiBienniumYear,
   wvSessionType,
 } from './readers.ts';
+import { akActionsByDateUrl } from './ak-journals.ts';
+import { CO_BILL_SEARCH_URL } from './co-votes.ts';
 import { DE_ROLLCALL_LIST_URL } from './de-votes.ts';
 import { iaFloorVotesTableUrl } from './ia-votes.ts';
 import { idLegislationListUrl } from './id-votes.ts';
 import { kyChamberBillsUrl } from './ky-votes.ts';
+import { LA_BILL_SEARCH_URL } from './la-votes.ts';
+import { MA_HOUSE_JOURNAL_URL } from './ma-journals.ts';
 import { MD_INDEX_TABLE_URL } from './md-votes.ts';
+import { meRollCallPdfIndexUrl } from './me-rollcalls.ts';
+import { MI_JOURNALS_LISTING_URL } from './mi-journals.ts';
 import { MN_HOUSE_VOTES_URL } from './mn-votes.ts';
 import { msAllMeasuresUrl } from './ms-votes.ts';
 import { MT_SESSIONS_URL } from './mt-api.ts';
@@ -59,6 +65,7 @@ import { votesFeedUrl } from './pa-rollcalls.ts';
 import { riChamberYearUrl } from './ri-votes.ts';
 import { SC_SESSIONS_URL } from './sc-votes.ts';
 import { SD_SESSIONS_URL } from './sd-api.ts';
+import { UT_JOURNALS_LISTING_URL } from './ut-journals.ts';
 import { vaFileUrl } from './va-lis.ts';
 import { vtBillsIntroducedUrl } from './vt-json.ts';
 import { wiChamberVotesUrl } from './wi-votes.ts';
@@ -151,8 +158,8 @@ function emptyMethod() {
 }
 
 describe('daily native roll-call readers & incoming January 2027 legislators wiring', () => {
-  it('registers all 32 native parsers in DAILY_PARSER_IDS, NATIVE_READERS, and data/records/daily/', () => {
-    expect(NATIVE_PARSER_IDS).toHaveLength(32);
+  it('registers all 39 native parsers in DAILY_PARSER_IDS, NATIVE_READERS, and data/records/daily/', () => {
+    expect(NATIVE_PARSER_IDS).toHaveLength(39);
     const dailyFiles = loadDailyFiles(repoRoot());
     for (const id of NATIVE_PARSER_IDS) {
       expect(DAILY_PARSER_IDS as readonly string[]).toContain(id);
@@ -559,6 +566,13 @@ describe('daily native roll-call readers & incoming January 2027 legislators wir
       ['mn-votes', 'MN', MN_HOUSE_VOTES_URL, '2027-01-15'],
       ['md-votes', 'MD', MD_INDEX_TABLE_URL, '2027-01-15'],
       ['nv-votes', 'NV', nvBillsTabUrl('84th2027', 1), '2027-02-15'],
+      ['me-rollcalls', 'ME', meRollCallPdfIndexUrl('133'), '2027-01-15'],
+      ['mi-journals', 'MI', MI_JOURNALS_LISTING_URL, '2027-01-15'],
+      ['co-votes', 'CO', CO_BILL_SEARCH_URL, '2027-01-15'],
+      ['la-votes', 'LA', LA_BILL_SEARCH_URL, '2027-04-15'],
+      ['ut-journals', 'UT', UT_JOURNALS_LISTING_URL, '2027-01-25'],
+      ['ma-journals', 'MA', MA_HOUSE_JOURNAL_URL, '2027-01-15'],
+      ['ak-journals', 'AK', akActionsByDateUrl('35'), '2027-01-25'],
     ] as const) {
       const h = fakeContext({ today, replies: {} });
       const daily = dailyFiles.get(state);

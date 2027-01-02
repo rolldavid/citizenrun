@@ -3,8 +3,14 @@
 // States lacks them. Each `parseRollCalls(documents, ctx)` reads the documents a reader fetched
 // and returns the Open States dump decoders' row shapes, as the own-site parsers do.
 import type { OwnSiteResult } from '../common.ts';
+import {
+  AK_JOURNALS_HOST,
+  AK_JOURNALS_PARSER_ID,
+  parseRollCalls as parseAk,
+} from './ak-journals.ts';
 import { AR_VOTES_HOST, AR_VOTES_PARSER_ID, parseRollCalls as parseAr } from './ar-votes.ts';
 import { CA_PUBINFO_HOST, CA_PUBINFO_PARSER_ID, parseRollCalls as parseCa } from './ca-pubinfo.ts';
+import { CO_VOTES_HOST, CO_VOTES_PARSER_ID, parseRollCalls as parseCo } from './co-votes.ts';
 import type { NativeContext, NativeDocument } from './common.ts';
 import { DC_COUNCIL_HOST, DC_COUNCIL_PARSER_ID, parseRollCalls as parseDc } from './dc-council.ts';
 import { DE_VOTES_HOST, DE_VOTES_PARSER_ID, parseRollCalls as parseDe } from './de-votes.ts';
@@ -12,7 +18,23 @@ import { FL_VOTES_HOST, FL_VOTES_PARSER_ID, parseRollCalls as parseFl } from './
 import { IA_VOTES_HOST, IA_VOTES_PARSER_ID, parseRollCalls as parseIa } from './ia-votes.ts';
 import { ID_VOTES_HOST, ID_VOTES_PARSER_ID, parseRollCalls as parseId } from './id-votes.ts';
 import { KY_VOTES_HOST, KY_VOTES_PARSER_ID, parseRollCalls as parseKy } from './ky-votes.ts';
+import { LA_VOTES_HOST, LA_VOTES_PARSER_ID, parseRollCalls as parseLa } from './la-votes.ts';
+import {
+  MA_JOURNALS_HOST,
+  MA_JOURNALS_PARSER_ID,
+  parseRollCalls as parseMa,
+} from './ma-journals.ts';
 import { MD_VOTES_HOST, MD_VOTES_PARSER_ID, parseRollCalls as parseMd } from './md-votes.ts';
+import {
+  ME_ROLLCALLS_HOST,
+  ME_ROLLCALLS_PARSER_ID,
+  parseRollCalls as parseMe,
+} from './me-rollcalls.ts';
+import {
+  MI_JOURNALS_HOST,
+  MI_JOURNALS_PARSER_ID,
+  parseRollCalls as parseMi,
+} from './mi-journals.ts';
 import { MN_VOTES_HOST, MN_VOTES_PARSER_ID, parseRollCalls as parseMn } from './mn-votes.ts';
 import { MO_JOURNAL_HOST, MO_JOURNAL_PARSER_ID, parseRollCalls as parseMo } from './mo-journal.ts';
 import { MS_VOTES_HOST, MS_VOTES_PARSER_ID, parseRollCalls as parseMs } from './ms-votes.ts';
@@ -43,6 +65,11 @@ import { RI_VOTES_HOST, RI_VOTES_PARSER_ID, parseRollCalls as parseRi } from './
 import { SC_VOTES_HOST, SC_VOTES_PARSER_ID, parseRollCalls as parseSc } from './sc-votes.ts';
 import { SD_API_HOST, SD_API_PARSER_ID, parseRollCalls as parseSd } from './sd-api.ts';
 import { TX_JOURNAL_HOST, TX_JOURNAL_PARSER_ID, parseRollCalls as parseTx } from './tx-journal.ts';
+import {
+  UT_JOURNALS_HOST,
+  UT_JOURNALS_PARSER_ID,
+  parseRollCalls as parseUt,
+} from './ut-journals.ts';
 import { VA_LIS_HOST, VA_LIS_PARSER_ID, parseRollCalls as parseVa } from './va-lis.ts';
 import { VT_JSON_HOST, VT_JSON_PARSER_ID, parseRollCalls as parseVt } from './vt-json.ts';
 import { WI_VOTES_HOST, WI_VOTES_PARSER_ID, parseRollCalls as parseWi } from './wi-votes.ts';
@@ -75,6 +102,16 @@ export type NativeParser = {
 };
 
 export const NATIVE_PARSERS = {
+  [AK_JOURNALS_PARSER_ID]: {
+    id: AK_JOURNALS_PARSER_ID,
+    state: 'AK',
+    host: AK_JOURNALS_HOST,
+    sourceId: 'ak-leg-journals',
+    chambers: ['ak-house', 'ak-senate'],
+    input: 'text',
+    needsKey: false,
+    parseRollCalls: parseAk,
+  },
   [AR_VOTES_PARSER_ID]: {
     id: AR_VOTES_PARSER_ID,
     state: 'AR',
@@ -94,6 +131,16 @@ export const NATIVE_PARSERS = {
     input: 'text',
     needsKey: false,
     parseRollCalls: parseCa,
+  },
+  [CO_VOTES_PARSER_ID]: {
+    id: CO_VOTES_PARSER_ID,
+    state: 'CO',
+    host: CO_VOTES_HOST,
+    sourceId: 'co-leg-votes',
+    chambers: ['co-house', 'co-senate'],
+    input: 'text',
+    needsKey: false,
+    parseRollCalls: parseCo,
   },
   [DC_COUNCIL_PARSER_ID]: {
     id: DC_COUNCIL_PARSER_ID,
@@ -155,6 +202,26 @@ export const NATIVE_PARSERS = {
     needsKey: false,
     parseRollCalls: parseKy,
   },
+  [LA_VOTES_PARSER_ID]: {
+    id: LA_VOTES_PARSER_ID,
+    state: 'LA',
+    host: LA_VOTES_HOST,
+    sourceId: 'la-leg-votes',
+    chambers: ['la-house', 'la-senate'],
+    input: 'pdf_item_lines',
+    needsKey: false,
+    parseRollCalls: parseLa,
+  },
+  [MA_JOURNALS_PARSER_ID]: {
+    id: MA_JOURNALS_PARSER_ID,
+    state: 'MA',
+    host: MA_JOURNALS_HOST,
+    sourceId: 'ma-leg-journals',
+    chambers: ['ma-house', 'ma-senate'],
+    input: 'pdf_item_lines',
+    needsKey: false,
+    parseRollCalls: parseMa,
+  },
   [MD_VOTES_PARSER_ID]: {
     id: MD_VOTES_PARSER_ID,
     state: 'MD',
@@ -164,6 +231,26 @@ export const NATIVE_PARSERS = {
     input: 'pdf_item_lines',
     needsKey: false,
     parseRollCalls: parseMd,
+  },
+  [ME_ROLLCALLS_PARSER_ID]: {
+    id: ME_ROLLCALLS_PARSER_ID,
+    state: 'ME',
+    host: ME_ROLLCALLS_HOST,
+    sourceId: 'me-roll-calls',
+    chambers: ['me-house'],
+    input: 'pdf_item_lines',
+    needsKey: false,
+    parseRollCalls: parseMe,
+  },
+  [MI_JOURNALS_PARSER_ID]: {
+    id: MI_JOURNALS_PARSER_ID,
+    state: 'MI',
+    host: MI_JOURNALS_HOST,
+    sourceId: 'mi-leg-journals',
+    chambers: ['mi-house', 'mi-senate'],
+    input: 'text',
+    needsKey: false,
+    parseRollCalls: parseMi,
   },
   [MN_VOTES_PARSER_ID]: {
     id: MN_VOTES_PARSER_ID,
@@ -344,6 +431,16 @@ export const NATIVE_PARSERS = {
     input: 'text',
     needsKey: false,
     parseRollCalls: parseTx,
+  },
+  [UT_JOURNALS_PARSER_ID]: {
+    id: UT_JOURNALS_PARSER_ID,
+    state: 'UT',
+    host: UT_JOURNALS_HOST,
+    sourceId: 'ut-leg-journals',
+    chambers: ['ut-house', 'ut-senate'],
+    input: 'pdf_item_lines',
+    needsKey: false,
+    parseRollCalls: parseUt,
   },
   [VA_LIS_PARSER_ID]: {
     id: VA_LIS_PARSER_ID,

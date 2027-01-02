@@ -66,6 +66,13 @@ export const DAILY_PARSER_IDS = [
   'mn-votes',
   'md-votes',
   'nv-votes',
+  'me-rollcalls',
+  'mi-journals',
+  'co-votes',
+  'la-votes',
+  'ut-journals',
+  'ma-journals',
+  'ak-journals',
 ] as const;
 export type DailyParserId = (typeof DAILY_PARSER_IDS)[number];
 
