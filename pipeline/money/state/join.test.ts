@@ -4,6 +4,7 @@ import {
   ambiguousJurisdictionFilers,
   filerNameVariants,
   givenNameRule,
+  matchCandidateCommittees,
   nicknameHit,
   proposeLinks,
   recoverChangedPersonLinks,
@@ -1691,5 +1692,270 @@ describe('autoLink and changed person key recovery', () => {
     expect(conflictingLegistarAndFilerPlace.links).toEqual([]);
     expect(conflictingLegistarAndFilerPlace.absent).toBe(1);
     expect(conflictingLegistarAndFilerPlace.recoveredWithoutOffice).toBe(0);
+  });
+});
+
+describe('candidate-to-committee two-step full-name join', () => {
+  const twoStepProfile = profile(['chamber_district_family', 'full_name']);
+
+  it('links a zero-gift candidate record to an active unique full-name committee, stripping punctuation, middle initials and suffixes', () => {
+    const alice = person('openstates:ocd-person/zz-alice-mercer', 'Alice', 'Mercer', {
+      chamber: 'senate',
+      district: 12,
+      officeKey: 'zz-senate-12',
+    });
+    const robert = person('openstates:ocd-person/zz-robert-obrien', 'Robert', "O'Brien", {
+      chamber: 'house',
+      district: 44,
+      officeKey: 'zz-house-44',
+    });
+    const listed: StateFiler[] = [
+      // Candidate records name the office and district, with 0 gifts (not in activeIds).
+      {
+        filerId: 'C100',
+        officeText: 'State Senator',
+        district: '12',
+        candidateName: 'Alice M. Mercer',
+        electionYear: null,
+        filerKind: 'candidate',
+      },
+      {
+        filerId: 'C101',
+        officeText: 'State Representative',
+        district: '44',
+        candidateName: "Robert J. O'Brien, Jr.",
+        electionYear: null,
+        filerKind: 'candidate',
+      },
+      // Active committees carry gifts without naming an office or district.
+      {
+        filerId: 'K200',
+        officeText: null,
+        district: null,
+        candidateName: 'Friends of Alice Mercer 2024',
+        electionYear: null,
+        filerKind: 'committee',
+      },
+      {
+        filerId: 'K201',
+        officeText: null,
+        district: null,
+        candidateName: 'Friends of Alice Mercer 2026',
+        electionYear: null,
+        filerKind: 'committee',
+      },
+      {
+        filerId: 'K202',
+        officeText: null,
+        district: null,
+        candidateName: 'Committee to Elect Robert OBrien',
+        electionYear: null,
+        filerKind: 'committee',
+      },
+    ];
+    const activeIds = new Set(['K200', 'K201', 'K202']);
+    const resolved = matchCandidateCommittees(listed, activeIds, 'first_last');
+    expect(resolved.matched).toBe(3);
+    expect(resolved.rejectedAmbiguous).toBe(0);
+    expect(resolved.filers.map((f) => [f.filerId, f.officeText, f.district])).toEqual([
+      ['K200', 'State Senator', '12'],
+      ['K201', 'State Senator', '12'],
+      ['K202', 'State Representative', '44'],
+    ]);
+
+    const proposed = proposeLinks({
+      persons: [alice, robert],
+      filers: resolved.filers,
+      profile: twoStepProfile,
+      rule: 'two_year_dated',
+      pairs: NO_PAIRS,
+      today: TODAY,
+    });
+    const used = usedLinks({
+      state: 'ZZ',
+      rule: 'two_year_dated',
+      proposals: proposed.proposals,
+      noFiler: proposed.noFiler,
+      entries: [],
+      filers: new Map(resolved.filers.map((f) => [f.filerId, f])),
+      today: TODAY,
+      autoLink: true,
+    });
+    const linkedPairs = new Set(used.links.map((l) => `${l.personKey}|${l.filerId}`));
+    expect(linkedPairs).toEqual(
+      new Set([`${alice.personKey}|K200`, `${alice.personKey}|K201`, `${robert.personKey}|K202`]),
+    );
+    expect(used.links.every((l) => l.method === 'auto_link')).toBe(true);
+    expect(used.links.find((l) => l.filerId === 'K200')?.committeeName).toBe(
+      'Friends of Alice Mercer 2024',
+    );
+  });
+
+  it('strictly rejects surname-only committee names without the candidate first name', () => {
+    const clara = person('openstates:ocd-person/zz-clara-vance', 'Clara', 'Vance', {
+      chamber: 'senate',
+      district: 7,
+      officeKey: 'zz-senate-7',
+    });
+    const listed: StateFiler[] = [
+      {
+        filerId: 'C300',
+        officeText: 'State Senator',
+        district: '7',
+        candidateName: 'Clara Vance',
+        electionYear: null,
+        filerKind: 'candidate',
+      },
+      {
+        filerId: 'K300',
+        officeText: null,
+        district: null,
+        candidateName: 'Friends of Vance for Senate',
+        electionYear: null,
+        filerKind: 'committee',
+      },
+    ];
+    const resolved = matchCandidateCommittees(listed, new Set(['K300']), 'first_last');
+    expect(resolved.matched).toBe(0);
+    expect(resolved.filers[0]).toMatchObject({
+      filerId: 'K300',
+      officeText: null,
+      district: null,
+    });
+
+    const proposed = proposeLinks({
+      persons: [clara],
+      filers: resolved.filers,
+      profile: twoStepProfile,
+      rule: 'two_year_dated',
+      pairs: NO_PAIRS,
+      today: TODAY,
+    });
+    const used = usedLinks({
+      state: 'ZZ',
+      rule: 'two_year_dated',
+      proposals: proposed.proposals,
+      noFiler: proposed.noFiler,
+      entries: [],
+      filers: new Map(resolved.filers.map((f) => [f.filerId, f])),
+      today: TODAY,
+      autoLink: true,
+    });
+    expect(used.links).toEqual([]);
+    expect(proposed.noFiler).toEqual([clara.personKey]);
+  });
+
+  it('strictly rejects ambiguous duplicate full-name candidates in both the filer register and the legislator roster', () => {
+    // Case A: Two candidate records in the filer register share the same normalised full name.
+    const d1 = person('openstates:ocd-person/zz-david-cho-1', 'David', 'Cho', {
+      chamber: 'senate',
+      district: 5,
+      officeKey: 'zz-senate-5',
+    });
+    const duplicateCandidates: StateFiler[] = [
+      {
+        filerId: 'C401',
+        officeText: 'State Senator',
+        district: '5',
+        candidateName: 'David A. Cho',
+        electionYear: null,
+        filerKind: 'candidate',
+      },
+      {
+        filerId: 'C402',
+        officeText: 'State Representative',
+        district: '88',
+        candidateName: 'David Cho Jr.',
+        electionYear: null,
+        filerKind: 'candidate',
+      },
+      {
+        filerId: 'K400',
+        officeText: null,
+        district: null,
+        candidateName: 'Friends of David Cho',
+        electionYear: null,
+        filerKind: 'committee',
+      },
+    ];
+    const resolvedDupCandidates = matchCandidateCommittees(
+      duplicateCandidates,
+      new Set(['K400']),
+      'first_last',
+    );
+    expect(resolvedDupCandidates.matched).toBe(0);
+    expect(resolvedDupCandidates.rejectedAmbiguous).toBe(1);
+    expect(resolvedDupCandidates.filers[0]?.officeText).toBeNull();
+    const proposedDupCandidates = proposeLinks({
+      persons: [d1],
+      filers: resolvedDupCandidates.filers,
+      profile: twoStepProfile,
+      rule: 'two_year_dated',
+      pairs: NO_PAIRS,
+      today: TODAY,
+    });
+    const usedDupCandidates = usedLinks({
+      state: 'ZZ',
+      rule: 'two_year_dated',
+      proposals: proposedDupCandidates.proposals,
+      noFiler: proposedDupCandidates.noFiler,
+      entries: [],
+      filers: new Map(resolvedDupCandidates.filers.map((f) => [f.filerId, f])),
+      today: TODAY,
+      autoLink: true,
+    });
+    // Unmatched committee falls back to full_name only and is never auto-linked.
+    expect(usedDupCandidates.links).toEqual([]);
+
+    // Case B: One candidate record in the register, but two sitting legislators share that full name.
+    const d2 = person('openstates:ocd-person/zz-david-cho-2', 'David', 'Cho', {
+      chamber: 'house',
+      district: 88,
+      officeKey: 'zz-house-88',
+    });
+    const singleCandidate: StateFiler[] = [
+      {
+        filerId: 'C501',
+        officeText: 'State Senator',
+        district: '5',
+        candidateName: 'David Cho',
+        electionYear: null,
+        filerKind: 'candidate',
+      },
+      {
+        filerId: 'K500',
+        officeText: null,
+        district: null,
+        candidateName: 'Friends of David Cho',
+        electionYear: null,
+        filerKind: 'committee',
+      },
+    ];
+    const resolvedSingle = matchCandidateCommittees(
+      singleCandidate,
+      new Set(['K500']),
+      'first_last',
+    );
+    expect(resolvedSingle.matched).toBe(1);
+    const proposedDupPersons = proposeLinks({
+      persons: [d1, d2],
+      filers: resolvedSingle.filers,
+      profile: twoStepProfile,
+      rule: 'two_year_dated',
+      pairs: NO_PAIRS,
+      today: TODAY,
+    });
+    const usedDupPersons = usedLinks({
+      state: 'ZZ',
+      rule: 'two_year_dated',
+      proposals: proposedDupPersons.proposals,
+      noFiler: proposedDupPersons.noFiler,
+      entries: [],
+      filers: new Map(resolvedSingle.filers.map((f) => [f.filerId, f])),
+      today: TODAY,
+      autoLink: true,
+    });
+    expect(usedDupPersons.links).toEqual([]);
+    expect(proposedDupPersons.noFiler).toEqual([d1.personKey, d2.personKey]);
   });
 });

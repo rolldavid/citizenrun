@@ -272,7 +272,7 @@ function singleStandInCouncil(seats: readonly ContestOffice[]): ContestOffice | 
   return /\b(?:city|town)\s+council$/u.test(norm) ? only : null;
 }
 
-const MUNICIPAL_COUNCIL_BODY = String.raw`(?:(?:city|town) )?(?:council(?: ?members?|men|women|persons?|ors?)?|commission(?:ers?)?|alder(?:men|women|persons?|man|woman|person))`;
+const MUNICIPAL_COUNCIL_BODY = String.raw`(?:(?:city|town) )?(?:council(?: ?members?|men|women|persons?|ors?)?|commission(?:ers?)?|(?:board of )?alder(?:men|women|persons?|man|woman|person))`;
 
 const MUNICIPAL_SEAT_SPEC = String.raw`(?: (?<pres>president)|(?: (?<atlarge1>at[- ]large))?(?: (?:(?<kind>post|ward|seat|district|dist) #?(?<n>\d{1,2})(?:[a-z])?(?: (?:post|seat) #?\d{1,2}[a-z]?)?|(?<letterKind>ward|post|seat|district|dist) (?<letter>[a-z]))(?: (?<atlarge2>at[- ]large))?|\s*(?<atlarge3>at[- ]large))?)`;
 

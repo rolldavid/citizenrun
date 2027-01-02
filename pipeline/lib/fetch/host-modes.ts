@@ -183,13 +183,14 @@ export async function recordHostResult(
   host: string,
   result: 'ok' | 'challenge' | 'error',
   nowIso: string,
+  options?: { readonly via?: 'http' | 'browser' },
 ): Promise<HostModes> {
   const name = host.toLowerCase();
   const current = await readHostModes(bucket);
   const previous: HostModeEntry | null = Object.hasOwn(current, name)
     ? (current[name] ?? null)
     : null;
-  const next = nextHostMode(previous, result, nowIso);
+  const next = nextHostMode(previous, result, nowIso, options);
   if (next === null) {
     if (previous === null) {
       return current;

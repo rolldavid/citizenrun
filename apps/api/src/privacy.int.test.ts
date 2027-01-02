@@ -3078,6 +3078,7 @@ const NO_USER_TEXT: Readonly<Record<string, string>> = {
     'A challenge the server made, public bytes a browser made and a flag, or a token and a code of six digits.',
   addPasskey: 'A challenge the server made, public bytes a browser made and a flag.',
   listChats: 'An enumerated filter and an opaque cursor the server made.',
+  listChatPeople: 'The id of a chat, the number of a change and one enumerated value.',
   addChatDeviceEntry: 'A signed entry with ids, public keys and times, and a number.',
   resetChatIdentity: 'A signed entry with ids, public keys and times.',
   giveChatPackages: 'Public keys and times.',

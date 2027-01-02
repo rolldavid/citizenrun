@@ -1432,3 +1432,61 @@ describe('Ohio courts through the composed module, statute pass', () => {
     expect([...kinds].sort()).toEqual(['general', 'primary']);
   });
 });
+
+describe('Ohio Trumbull County and Fostoria partisan places and Newton Falls charter', () => {
+  it('schedules May 4, 2027 partisan primaries for all 8 newly confirmed places and Feb 3 charter filing for Newton Falls independents', () => {
+    for (const unitKey of [
+      'census:172636', // Warren
+      'census:132532', // Niles
+      'census:209100', // Girard
+      'census:194842', // Hubbard
+      'census:110816', // Lordstown village
+      'census:172634', // McDonald village
+      'census:202339', // Newton Falls village
+      'census:194852', // Fostoria
+    ]) {
+      const ref = office({
+        officeTypeId: 'city-council',
+        templateKey: 'city-council-at-large',
+        jurisdictionKind: 'city',
+        jurisdictionKey: unitKey,
+        schedule: 'oh_municipal_primary',
+        trackSet: 'oh_partisan',
+        partisan: true,
+      });
+      const contests = ohRules.contests({ office: ref, year: 2027 });
+      expect(
+        contests.some((c) => c.kind === 'primary' && c.date === '2027-05-04'),
+        unitKey,
+      ).toBe(true);
+      const primaryTracks = byTrack(
+        ohRules.filingTracks({
+          office: ref,
+          contest: { date: '2027-05-04', kind: 'primary', party: 'democratic' },
+        }),
+      );
+      expect(primaryTracks['party_primary']?.closesOn.value, unitKey).toBe('2027-02-03');
+      expect(primaryTracks['party_primary']?.closesTime?.value, unitKey).toBe('16:00');
+    }
+
+    // Newton Falls charter: independent/nonpartisan candidates also file by February 3, 2027 at 16:00.
+    const newtonFalls = office({
+      officeTypeId: 'city-council',
+      templateKey: 'larger-village-council',
+      jurisdictionKind: 'city',
+      jurisdictionKey: 'census:202339',
+      population: 4536,
+      schedule: 'oh_municipal_primary',
+      trackSet: 'oh_partisan',
+      partisan: true,
+    });
+    const nfGeneralTracks = byTrack(
+      ohRules.filingTracks({
+        office: newtonFalls,
+        contest: { date: '2027-11-02', kind: 'general', party: null },
+      }),
+    );
+    expect(nfGeneralTracks['independent']?.closesOn.value).toBe('2027-02-03');
+    expect(nfGeneralTracks['independent']?.closesTime?.value).toBe('16:00');
+  });
+});

@@ -5,6 +5,7 @@ import {
   compileModeRules,
   effectiveMode,
   isBrowserLocalProbeDue,
+  isHostModeProbeDue,
   nextHostMode,
   stricterMode,
   templatePattern,
@@ -232,6 +233,28 @@ describe('effectiveMode', () => {
     const modes: HostModes = { 'plain.example.gov': again as HostModeEntry };
     expect(effectiveMode('https://plain.example.gov/', NO_MODE_RULES, modes).mode).toBe('browser');
     expect(nextHostMode(struck, 'ok', T1)).toBeNull();
+    // An ok received via plain HTTP clears a stale browser or browser-local mark immediately.
+    expect(nextHostMode(struck, 'ok', sameDay, { via: 'http' })).toBeNull();
+    expect(nextHostMode(ok, 'ok', sameDay, { via: 'http' })).toBeNull();
+    // An ok via browser before cooldown does not push back the 1-day plain-HTTP probe deadline.
+    expect(isHostModeProbeDue(ok as HostModeEntry, Date.parse(T1))).toBe(true);
+    expect(
+      effectiveMode(
+        'https://plain.example.gov/',
+        NO_MODE_RULES,
+        { 'plain.example.gov': ok as HostModeEntry },
+        Date.parse(T1),
+      ).mode,
+    ).toBe('http');
+    // If a challenge returns on re-probe, the host stays marked with a fresh cooldown.
+    const rechallenged = nextHostMode(ok, 'challenge', T1);
+    expect(rechallenged).toMatchObject({
+      mode: 'browser',
+      consecutive_challenges: 1,
+      last_result: 'challenge',
+      last_checked_at: T1,
+    });
+    expect(isHostModeProbeDue(rechallenged as HostModeEntry, Date.parse(T1) + 1000)).toBe(false);
   });
 
   it('an error neither adds nor resets a strike, and an ok on a host with no entry records nothing', () => {

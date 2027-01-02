@@ -1878,7 +1878,7 @@ export function classifyOfficeHeading(
   if (
     /\b(?:township\s+)?(?:board\s+of\s+)?supervisors?\b/iu.test(text) ||
     ((unitKind === 'town' || unitKind === 'township') &&
-      /^(?:supv\.?|sup\.?)(?:\s+[A-E1-5])?$/iu.test(text))
+      /^(?:supv\.?|sup\.?|super\.?)(?:\s+[A-E1-5])?$/iu.test(text))
   ) {
     const st = state?.toUpperCase();
     const isSingleSeatSupervisor =
@@ -5258,7 +5258,7 @@ export function parseCountyLocalDirectory(
     // `Clerk Casey Ridge`, `Treas. Devin Valley`).
     if (currentUnit.kind === 'township' || currentUnit.kind === 'town') {
       const spacePrefixed =
-        /^(CHM\.?|SUPV\.?|Supv\.?|Sup\.?|Chair(?:person|man|woman)?|CHAIR(?:PERSON|MAN|WOMAN)?|Supervisor(?:\s+[A-E1-5])?|SUPERVISOR(?:\s+[A-E1-5])?|Clerk\s*[-/]\s*Treasurer|CLERK\s*[-/]\s*TREASURER|Clerk|CLERK|TREAS\.?|Treas\.?|Treasurer|TREASURER)\s+([A-Z][A-Za-z.'-]+(?:\s+[A-Za-z.'-]+){1,3}\b.*)$/u.exec(
+        /^(CHM\.?|SUPV\.?|Supv\.?|Sup\.?|SUPER\.?|Super\.?|Chair(?:person|man|woman)?|CHAIR(?:PERSON|MAN|WOMAN)?|Supervisor(?:\s+[A-E1-5])?|SUPERVISOR(?:\s+[A-E1-5])?|Clerk\s*[-/]\s*Treasurer|CLERK\s*[-/]\s*TREASURER|Clerk|CLERK|TREAS\.?|Treas\.?|Treasurer|TREASURER)\s+([A-Z][A-Za-z.'-]+(?:\s+[A-Za-z.'-]+){1,3}\b.*)$/u.exec(
           line,
         );
       if (spacePrefixed?.[1] !== undefined && spacePrefixed[2] !== undefined) {

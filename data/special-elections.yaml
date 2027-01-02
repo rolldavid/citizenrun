@@ -1914,6 +1914,7 @@
   state: WI
   election_date: 2027-04-06
   primary_date: 2027-02-16
+  primary_conditional: true
   party: null
   elects_outright: true
   term_end: 2030-04-16
@@ -1945,6 +1946,7 @@
   state: WI
   election_date: 2027-04-06
   primary_date: 2027-02-16
+  primary_conditional: true
   party: null
   elects_outright: true
   term_end: 2030-04-30
@@ -1975,6 +1977,7 @@
   state: WI
   election_date: 2027-04-06
   primary_date: 2027-02-16
+  primary_conditional: true
   party: null
   elects_outright: true
   term_end: 2028-04-18

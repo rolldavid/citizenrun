@@ -1131,7 +1131,7 @@ describe('pipeline-records workflow', () => {
     expect(condition(minutes)).toBe(
       `\${{ !cancelled() && ${STAGING_READY} && (${MINUTES_DAILY} || ${dispatchOf('records-minutes')}) && needs.reports-pull.result != 'failure' }}`,
     );
-    expect(minutes['timeout-minutes']).toBe(360);
+    expect(minutes['timeout-minutes']).toBe(180);
     expect(minutes.container).toBeUndefined();
     expect(asMap(minutes.env, 'minutes env')).toEqual(
       asMap(job(RECORDS, 'local').env, 'local env'),
@@ -1149,7 +1149,7 @@ describe('pipeline-records workflow', () => {
     expect(list[discover]?.['continue-on-error']).toBe(true);
     expect(check).toBeGreaterThan(discover);
     expect(runOf(list[check] ?? {})).toBe(
-      `set -o pipefail\npnpm -s run pipeline records-minutes --state all | grep -E '^states=\\[.*\\]$' >> "$GITHUB_OUTPUT"\n`,
+      `set -o pipefail\npnpm -s run pipeline records-minutes --state all | while IFS= read -r line; do printf '%s\\n' "$line" >&2; printf '%s\\n' "$line"; done | grep -E '^states=\\[.*\\]$' >> "$GITHUB_OUTPUT"\n`,
     );
     expect(list[check]?.['continue-on-error']).toBe(true);
     expect(plan).toBeGreaterThan(check);

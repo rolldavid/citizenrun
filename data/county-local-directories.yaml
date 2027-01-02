@@ -19729,7 +19729,8 @@
   column_split: false
   name_order: first_last
   max_bytes: 5000000
-  notes: 'Scott County TN Election Commission Town of Huntsville Mayor and Board of Aldermen HTML page (undated).'
+  enabled: false
+  notes: 'Scott County TN Election Commission Town of Huntsville Mayor and Board of Aldermen HTML page (undated); disabled pending live Google Sites HTML verification.'
 - directory: tn-scott-town-of-oneida
   state: TN
   county: Scott
@@ -19755,7 +19756,8 @@
   column_split: false
   name_order: first_last
   max_bytes: 5000000
-  notes: 'Scott County TN Election Commission Town of Oneida Mayor and Board of Aldermen HTML page (undated).'
+  enabled: false
+  notes: 'Scott County TN Election Commission Town of Oneida Mayor and Board of Aldermen HTML page (undated); disabled pending live Google Sites HTML verification.'
 - directory: tn-scott-town-of-winfield
   state: TN
   county: Scott
@@ -19781,7 +19783,8 @@
   column_split: false
   name_order: first_last
   max_bytes: 5000000
-  notes: 'Scott County TN Election Commission Town of Winfield Mayor and Board of Aldermen HTML page (undated).'
+  enabled: false
+  notes: 'Scott County TN Election Commission Town of Winfield Mayor and Board of Aldermen HTML page (undated); disabled pending live Google Sites HTML verification.'
 - directory: tn-scott-oneida-special-school-district
   state: TN
   county: Scott

@@ -40,6 +40,8 @@ export const CT_TOWN_COMMITTEES_PRIMARY_URL =
 /** Statutory 2026-2028 CT town committee term dates (Conn. Gen. Stat. §§ 9-392, 9-425). */
 export const CT_2026_TERM_START = '2026-03-09';
 export const CT_2026_TERM_END = '2028-03-13';
+/** Pages whose modification metadata is older than March 2026 are held as stale prior-cycle lists. */
+export const CT_2026_MODIFIED_FLOOR = '2026-03-01';
 
 const SEP = ' … ';
 const MAX_HTML_BYTES = 2_500_000;
@@ -830,6 +832,50 @@ export function ctTownCommitteePeriod(day: string): boolean {
   return validDay(day) && day >= CT_2026_TERM_START && day < CT_2026_TERM_END;
 }
 
+function parseIsoDayPrefix(raw: string | undefined | null): string | null {
+  if (!raw) return null;
+  const match = /^(\d{4}-\d{2}-\d{2})/u.exec(raw.trim());
+  const day = match?.[1] ?? '';
+  return validDay(day) ? day : null;
+}
+
+/**
+ * Extracts the page's published modification date (`YYYY-MM-DD`) from OpenGraph/article metadata
+ * (`article:modified_time`, `og:updated_time`) or JSON-LD `dateModified`, or null when absent.
+ */
+export function extractPageModifiedDate(html: string): string | null {
+  const $ = load(html);
+  const metaSelectors = [
+    'meta[property="article:modified_time"]',
+    'meta[name="article:modified_time"]',
+    'meta[property="og:updated_time"]',
+    'meta[name="og:updated_time"]',
+  ];
+  for (const selector of metaSelectors) {
+    const content = $(selector).first().attr('content');
+    const day = parseIsoDayPrefix(content);
+    if (day !== null) return day;
+  }
+  const scripts = $('script[type="application/ld+json"]').toArray();
+  for (const script of scripts) {
+    const raw = $(script).text();
+    const match = /"dateModified"\s*:\s*"(\d{4}-\d{2}-\d{2})/u.exec(raw);
+    const day = parseIsoDayPrefix(match?.[1]);
+    if (day !== null) return day;
+  }
+  return null;
+}
+
+/**
+ * True when a town committee page advertises a modification timestamp older than the March 2026
+ * cycle start (e.g. stale multi-year WordPress lists), so the reader holds it rather than seating
+ * prior-cycle members.
+ */
+export function isStaleCtCommitteePage(html: string): boolean {
+  const modifiedOn = extractPageModifiedDate(html);
+  return modifiedOn !== null && modifiedOn < CT_2026_MODIFIED_FLOOR;
+}
+
 function stripPii(raw: string): string {
   return words(
     raw
@@ -1305,6 +1351,7 @@ export function parseCtTownCommitteePage(
 ): { readonly rows: readonly DirectoryRow[]; readonly droppedContact: number } | null {
   if (!ctTownCommitteePeriod(day)) return null;
   if (BOT_CHALLENGE_RE.test(html.slice(0, 6000))) return null;
+  if (isStaleCtCommitteePage(html)) return null;
 
   let parsed: readonly ParsedMember[];
   switch (target.mode) {
@@ -1503,6 +1550,9 @@ async function readTargetSet(
       continue;
     }
     pagesRead += 1;
+    if (isStaleCtCommitteePage(fetched.html)) {
+      continue;
+    }
     const parsed = parseCtTownCommitteePage(fetched.html, target, ctx.today);
     if (parsed === null) {
       failed.push(target.url);
