@@ -89288,7 +89288,7 @@
   fetch_class: api
   notes: 'Provides GeoJSON assembly and school board district boundaries for Matanuska-Susitna Borough, Alaska.'
   cadence: yearly
-  schedule: { workflow: pipeline-base.yml, job: base, cron: '11 4 * * 0' }
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: sd-sioux-falls-gis
   kind: crawl_host
@@ -89307,7 +89307,7 @@
   fetch_class: api
   notes: 'Provides GeoJSON city council district boundaries for the City of Sioux Falls, South Dakota.'
   cadence: yearly
-  schedule: { workflow: pipeline-base.yml, job: base, cron: '11 4 * * 0' }
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: ct-new-haven-gis
   kind: crawl_host
@@ -89326,7 +89326,7 @@
   fetch_class: api
   notes: 'Provides GeoJSON ward boundaries for the City of New Haven, Connecticut.'
   cadence: yearly
-  schedule: { workflow: pipeline-base.yml, job: base, cron: '11 4 * * 0' }
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: me-portland-gis
   kind: crawl_host
@@ -89345,7 +89345,7 @@
   fetch_class: api
   notes: 'Provides GeoJSON city council district boundaries for the City of Portland, Maine.'
   cadence: yearly
-  schedule: { workflow: pipeline-base.yml, job: base, cron: '11 4 * * 0' }
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: mo-kansas-city-gis
   kind: crawl_host
@@ -89364,7 +89364,7 @@
   fetch_class: api
   notes: 'Provides GeoJSON city council district boundaries for the City of Kansas City, Missouri.'
   cadence: yearly
-  schedule: { workflow: pipeline-base.yml, job: base, cron: '11 4 * * 0' }
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: co-aurora-gis
   kind: crawl_host
@@ -89383,7 +89383,7 @@
   fetch_class: api
   notes: 'Provides GeoJSON city council ward boundaries for the City of Aurora, Colorado.'
   cadence: yearly
-  schedule: { workflow: pipeline-base.yml, job: base, cron: '11 4 * * 0' }
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: nc-winston-salem-gis
   kind: crawl_host
@@ -89402,4 +89402,4 @@
   fetch_class: api
   notes: 'Provides GeoJSON city council ward boundaries for the City of Winston-Salem, North Carolina.'
   cadence: yearly
-  schedule: { workflow: pipeline-base.yml, job: base, cron: '11 4 * * 0' }
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
