@@ -23,6 +23,7 @@ import {
   classifyDiscoveredArcGisLayer,
   normalizeArcGisLayerUrl,
 } from './discovered-arcgis-boundaries.ts';
+import type { DiscoveredArcGisCandidate } from './discovered-arcgis-boundaries.ts';
 
 const REST_SERVICES_RE = /^(https:\/\/[^/]+(?:\/[^?#/]+)*\/rest\/services)(?:\/|$|\?)/i;
 const ARCGIS_HUB_HOST_RE = /\.(?:hub|opendata)\.arcgis\.com$/i;
@@ -32,6 +33,9 @@ export const DEFAULT_ROOT_MAX_FOLDERS = 12;
 export const DEFAULT_ROOT_MAX_SERVICES = 25;
 export const DEFAULT_ROOT_MAX_LAYERS = 40;
 export const DEFAULT_ROOT_MAX_BYTES = 5_000_000;
+/** Default rotating per-run slice cap and wall-clock deadline for recurring root discovery. */
+export const DEFAULT_ROTATING_MAX_ROOTS = 12;
+export const DEFAULT_ROTATING_DEADLINE_MS = 90_000;
 
 const RELEVANT_FOLDER_OR_SERVICE_RE =
   /(elect|vot|ward|council|district|boundar|politic|admin|gov|commiss|supervis|school|board|trustee|open[_-]?data|public|base|civic|city|county|muni|clerk|map|general)/i;
@@ -589,5 +593,111 @@ export async function discoverArcGisRootsBatch(
     discovered,
     results,
     stoppedByDeadline,
+  };
+}
+
+/**
+ * Deterministically selects a rotating slice of official ArcGIS service roots for the given
+ * calendar day so recurring runs walk every portal across consecutive cycles without exceeding
+ * runner timeouts.
+ */
+export function selectRotatingArcGisRoots(
+  roots: readonly ArcGisServiceRoot[],
+  options: {
+    readonly state?: string;
+    readonly today: string;
+    readonly maxRoots?: number;
+  },
+): readonly ArcGisServiceRoot[] {
+  const maxRoots = options.maxRoots ?? DEFAULT_ROTATING_MAX_ROOTS;
+  if (maxRoots <= 0) return [];
+  const state = options.state?.toUpperCase();
+  const filtered = state === undefined ? [...roots] : roots.filter((root) => root.state === state);
+  if (filtered.length <= maxRoots) return filtered;
+  const parsedDay = Date.parse(`${options.today.slice(0, 10)}T00:00:00Z`);
+  const dayIndex = Number.isFinite(parsedDay) ? Math.floor(parsedDay / 86_400_000) : 0;
+  const start = (((dayIndex * maxRoots) % filtered.length) + filtered.length) % filtered.length;
+  const out: ArcGisServiceRoot[] = [];
+  for (let i = 0; i < maxRoots; i += 1) {
+    const item = filtered[(start + i) % filtered.length];
+    if (item !== undefined) out.push(item);
+  }
+  return out;
+}
+
+export type StateArcGisRootDiscoveryResult = {
+  readonly candidates: readonly DiscoveredArcGisCandidate[];
+  readonly rootsAvailable: number;
+  readonly rootsAttempted: number;
+  readonly hubPortalsCount: number;
+  readonly stoppedByDeadline: boolean;
+};
+
+/**
+ * Runs one bounded, rotating `?f=pjson` discovery pass over a state's official ArcGIS REST
+ * service roots (extracted from `bulk_gis_hub` portals and verified polygon layers) and classifies
+ * net-new electoral polygon layers into `DiscoveredArcGisCandidate` rows ready for ward resolution.
+ */
+export async function discoverStateArcGisRootsForWards(
+  ctx: Pick<RunContext, 'fetcher'>,
+  options: {
+    readonly state: string;
+    readonly today: string;
+    readonly knownLayerUrls?: ReadonlySet<string>;
+    readonly extractedRoots?: ExtractedArcGisRoots;
+    readonly discoveredDirectory?: string;
+    readonly refusedHosts?: ReadonlySet<string> | readonly string[];
+    readonly maxRoots?: number;
+    readonly deadlineMs?: number | null;
+    readonly clock?: () => number;
+  },
+): Promise<StateArcGisRootDiscoveryResult> {
+  const extracted =
+    options.extractedRoots ??
+    (await loadOfficialArcGisServiceRoots({
+      ...(options.discoveredDirectory === undefined
+        ? {}
+        : { discoveredDirectory: options.discoveredDirectory }),
+      ...(options.refusedHosts === undefined ? {} : { refusedHosts: options.refusedHosts }),
+    }));
+  const state = options.state.toUpperCase();
+  const stateRoots = extracted.serviceRoots.filter((root) => root.state === state);
+  const stateHubCount = extracted.hubPortals.filter((hub) => hub.state === state).length;
+  if (stateRoots.length === 0) {
+    return {
+      candidates: [],
+      rootsAvailable: 0,
+      rootsAttempted: 0,
+      hubPortalsCount: stateHubCount,
+      stoppedByDeadline: false,
+    };
+  }
+  const clock = options.clock ?? Date.now;
+  const maxRoots = options.maxRoots ?? DEFAULT_ROTATING_MAX_ROOTS;
+  const deadlineMs =
+    options.deadlineMs === undefined ? clock() + DEFAULT_ROTATING_DEADLINE_MS : options.deadlineMs;
+  const slice = selectRotatingArcGisRoots(stateRoots, {
+    state,
+    today: options.today,
+    maxRoots,
+  });
+  const batch = await discoverArcGisRootsBatch(ctx, slice, {
+    state,
+    ...(options.knownLayerUrls === undefined ? {} : { knownLayerUrls: options.knownLayerUrls }),
+    maxRoots,
+    deadlineMs,
+    clock,
+  });
+  const candidates: DiscoveredArcGisCandidate[] = [];
+  for (const row of batch.discovered) {
+    const classified = classifyDiscoveredArcGisLayer(row);
+    if (classified.ok) candidates.push(classified.candidate);
+  }
+  return {
+    candidates,
+    rootsAvailable: stateRoots.length,
+    rootsAttempted: batch.rootsAttempted,
+    hubPortalsCount: stateHubCount,
+    stoppedByDeadline: batch.stoppedByDeadline,
   };
 }

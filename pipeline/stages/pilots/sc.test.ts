@@ -354,11 +354,11 @@ describe('South Carolina, the merged template', () => {
         ['Greenville County Clerk of Court', 'county-row-other', 1, false, greenville],
         ['Greenville County Coroner', 'county-row-other', 1, false, greenville],
         ...Array.from({ length: 12 }, (_, i): Row => [
-          `Greenville County Council, District ${String(i + 1)}`,
+          `Greenville County Council, District ${String(i + 17)}`,
           'county-commission',
           1,
           false,
-          `parent_fallback:${GREENVILLE}:district-${String(i + 1)}`,
+          `parent_fallback:${GREENVILLE}:district-${String(i + 17)}`,
         ]),
         ['Greenville County Probate Judge', 'trial-judge', 1, false, greenville],
         ['Greenville County Sheriff', 'sheriff', 1, false, greenville],
@@ -592,7 +592,7 @@ describe('South Carolina, the merged template', () => {
     }
     // The members by district carry no year (D-923), and the auditor and treasurer no election.
     for (const title of [
-      'Greenville County Council, District 1',
+      'Greenville County Council, District 17',
       'Greenville County Auditor',
       'Greenville County Treasurer',
     ]) {
@@ -701,7 +701,7 @@ describe('South Carolina statute pass, merged', () => {
   it("counties: Greenville's council abatements and Berkeley's council term start", () => {
     // S.C. Code § 12-44-40(A): the county adopts the fee agreement's ordinance, 3.
     const counties = capture('counties');
-    const council = powersOf(counties, GREENVILLE, 'Greenville County Council, District 1');
+    const council = powersOf(counties, GREENVILLE, 'Greenville County Council, District 17');
     expect(council.find((r) => r[0] === 'tax-abatements')).toEqual([
       'tax-abatements',
       3,

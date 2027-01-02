@@ -40,7 +40,11 @@ import {
   checkPrecinctMaps,
   checkSearchSynonyms,
   hasMarker,
+  BoundarySourceSchema,
+  boundaryStateFips,
+  boundaryUnitGeoid,
   loadBoundarySources,
+  loadWholeUnitDistricts,
   loadCoopEinOverrides,
   loadCountyNameOverrides,
   loadExecutiveActionIssues,
@@ -5398,5 +5402,79 @@ describe('data/non-census-units.yaml', () => {
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
+  });
+
+  it('supports 2-digit state_geoid, 10-digit cousub targets, and verified multi-state boundary entries', async () => {
+    const stateEntry = BoundarySourceSchema.parse({
+      key: 'zz-state-board-districts',
+      state_geoid: '99',
+      voters: 'district',
+      office_types: ['state-education-board'],
+      url: 'https://gis.example.gov/state-board/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson',
+      publisher: 'Fixture State GIS',
+      licence_text: 'Public domain.',
+      retrieved_on: '2027-01-01',
+      label_field: 'DISTRICT',
+      label_prefix: 'District ',
+      format: 'geojson',
+    });
+    expect(boundaryUnitGeoid(stateEntry)).toBe('99');
+    expect(boundaryStateFips(stateEntry)).toBe('99');
+
+    const cousubEntry = BoundarySourceSchema.parse({
+      key: 'zz-town-wards',
+      cousub_geoid: '4400318640',
+      url: 'https://gis.example.gov/town-wards/FeatureServer/0/query?where=1%3D1&outFields=WARD&returnGeometry=true&outSR=4326&f=geojson',
+      publisher: 'Fixture Town GIS',
+      licence_text: 'Public domain.',
+      retrieved_on: '2027-01-01',
+      label_field: 'WARD',
+      label_prefix: 'District ',
+      format: 'geojson',
+    });
+    expect(boundaryUnitGeoid(cousubEntry)).toBe('4400318640');
+    expect(boundaryStateFips(cousubEntry)).toBe('44');
+
+    expect(
+      BoundarySourceSchema.safeParse({
+        ...stateEntry,
+        place_geoid: '9900001',
+      }).success,
+    ).toBe(false);
+
+    const sources = await loadBoundarySources();
+    const byKey = new Map(sources.map((entry) => [entry.key, entry]));
+
+    expect(byKey.get('ca-san-diego-county-cities-council-districts')?.label_prefix).toBe(
+      'District ',
+    );
+    expect(byKey.get('tx-houston-council-districts')?.url).toContain(
+      'mycity2.houstontx.gov/gisweb02/rest/services/HoustonMap/Administrative_Boundary/MapServer/2',
+    );
+    expect(byKey.get('tx-austin-council-districts')?.max_population_deviation_pct).toBe(25);
+    expect(byKey.get('tx-hgac-regional-council-districts')?.url).toContain(
+      'outFields=CITY%2CDISTRICT',
+    );
+    expect(byKey.get('tx-hgac-regional-council-districts')?.url).not.toMatch(/MEMBER/i);
+    expect(Object.keys(byKey.get('mn-county-commissioner-districts')?.unit_map ?? {})).toHaveLength(
+      87,
+    );
+    expect(byKey.get('mn-county-commissioner-districts')?.paginate).toBe(true);
+    expect(Object.keys(byKey.get('ok-county-commissioner-districts')?.unit_map ?? {})).toHaveLength(
+      77,
+    );
+    expect(Object.keys(byKey.get('dc-washington-anc-smds')?.label_map ?? {})).toHaveLength(12);
+    expect(Object.keys(byKey.get('ma-warded-cities-party-wards')?.unit_map ?? {})).toHaveLength(39);
+    expect(byKey.get('ma-warded-cities-party-wards')?.max_population_deviation_pct).toBe(100);
+    expect(byKey.get('nh-municipal-wards')?.url).toContain('Ward');
+    expect(byKey.get('ga-butts-county-commission-districts')?.skip_invalid_features).toBe(true);
+    expect(byKey.get('ga-putnam-county-commission-districts')?.label_field).toBe('NAME');
+    expect(byKey.get('ri-district-municipalities-council-districts')?.unit_map?.['Coventry']).toBe(
+      '4400318640',
+    );
+    expect(sources.filter((entry) => entry.state_geoid !== undefined)).toHaveLength(11);
+
+    const wholeUnits = await loadWholeUnitDistricts();
+    expect(wholeUnits.filter((row) => row.state === 'KY')).toHaveLength(13);
   });
 });

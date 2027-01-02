@@ -9,6 +9,7 @@ import {
 } from '../../../sources/state-local-rosters/al-alacourt-judges.ts';
 import {
   AL_ALM_MUNICIPAL,
+  DEFAULT_AL_ALM_MAX_PROFILES,
   readAlAlmMunicipal,
 } from '../../../sources/state-local-rosters/al-alm-municipal.ts';
 import {
@@ -54,7 +55,14 @@ export const READERS: readonly DirectoryReader[] = [
   ],
   [AL_HUNTSVILLE_COUNCIL.key, readAlHuntsvilleCouncil],
   [AL_ALACOURT_JUDGES.key, (ctx) => readAlAlacourtJudges(ctx)],
-  [AL_ALM_MUNICIPAL.key, (ctx) => readAlAlmMunicipal(ctx)],
+  [
+    AL_ALM_MUNICIPAL.key,
+    (ctx) =>
+      readAlAlmMunicipal(ctx, {
+        maxProfiles: DEFAULT_AL_ALM_MAX_PROFILES,
+        rotateByDay: true,
+      }),
+  ],
 ];
 
 export const GATED_READERS: readonly string[] = [

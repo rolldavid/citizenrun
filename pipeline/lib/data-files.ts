@@ -865,14 +865,24 @@ export const BoundarySourceSchema = z
       .string()
       .regex(/^\d{7}$/, 'not a seven-digit school district GEOID')
       .optional(),
+    cousub_geoid: z
+      .string()
+      .regex(/^\d{10}$/, 'not a ten-digit county subdivision GEOID')
+      .optional(),
+    state_geoid: z
+      .string()
+      .regex(/^\d{2}$/, 'not a two-digit state GEOID')
+      .optional(),
     state_fips: z
       .string()
       .regex(/^\d{2}$/, 'not a two-digit state FIPS code')
       .optional(),
     /** Property carrying each feature's unit GEOID or name in a multi-unit layer. */
     unit_field: text(100).optional(),
-    /** Optional mapping from trimmed unit_field values (case-insensitive) to 5-to-7-digit unit GEOIDs. */
-    unit_map: z.record(text(100), z.string().regex(/^\d{5,7}$/, 'not a unit GEOID')).optional(),
+    /** Optional mapping from trimmed unit_field values (case-insensitive) to unit GEOIDs (2, 5-7, or 10 digits). */
+    unit_map: z
+      .record(text(100), z.string().regex(/^(?:\d{2}|\d{5,7}|\d{10})$/, 'not a unit GEOID'))
+      .optional(),
     /** Optional leading character length taken from unit_field to form the unit GEOID (e.g. 5 for county). */
     unit_prefix_length: z.int().min(5).max(7).optional(),
     /** Property to dissolve split polygon parts by before deduplicating labels. */
@@ -883,7 +893,7 @@ export const BoundarySourceSchema = z
     office_types: z.array(RefIdSchema.max(60)).min(1).max(20).optional(),
     /** Unit GEOIDs omitted from a multi-unit layer (for example, superseded county lines). */
     exclude_geoids: z
-      .array(z.string().regex(/^\d{5,7}$/, 'not a unit GEOID'))
+      .array(z.string().regex(/^(?:\d{2}|\d{5,7}|\d{10})$/, 'not a unit GEOID'))
       .min(1)
       .max(200)
       .optional(),
@@ -897,7 +907,7 @@ export const BoundarySourceSchema = z
     /** Optional mapping from raw/extracted label values to canonical labels (e.g. '1' -> 'I'). */
     label_map: z.record(text(60), text(60)).optional(),
     /** Written before each label when the layer holds only the number ('District ' + '3'). */
-    label_prefix: text(40).optional(),
+    label_prefix: text(60).optional(),
     /** Skip individual features with missing labels or invalid polygons instead of rejecting the layer. */
     skip_invalid_features: z.boolean().optional(),
     /** Follow ArcGIS resultOffset pagination when a query hits the server's transfer limit. */
@@ -911,12 +921,15 @@ export const BoundarySourceSchema = z
       entry.place_geoid,
       entry.county_geoid,
       entry.school_geoid,
+      entry.cousub_geoid,
+      entry.state_geoid,
       entry.state_fips,
     ].filter((value) => value !== undefined);
     if (targets.length !== 1) {
       ctx.addIssue({
         code: 'custom',
-        message: 'set exactly one of place_geoid, county_geoid, school_geoid, or state_fips',
+        message:
+          'set exactly one of place_geoid, county_geoid, school_geoid, cousub_geoid, state_geoid, or state_fips',
         path: ['place_geoid'],
       });
     }
@@ -943,16 +956,25 @@ export type BoundarySource = z.infer<typeof BoundarySourceSchema>;
 
 /** The single unit code a boundary entry targets, or null for a multi-unit state layer. */
 export function boundaryUnitGeoid(entry: BoundarySource): string | null {
-  return entry.place_geoid ?? entry.county_geoid ?? entry.school_geoid ?? null;
+  return (
+    entry.place_geoid ??
+    entry.county_geoid ??
+    entry.school_geoid ??
+    entry.cousub_geoid ??
+    entry.state_geoid ??
+    null
+  );
 }
 
 /** The two-digit state FIPS code a boundary entry belongs to. */
 export function boundaryStateFips(entry: BoundarySource): string {
   return (
     entry.state_fips ??
+    entry.state_geoid ??
     entry.place_geoid ??
     entry.county_geoid ??
     entry.school_geoid ??
+    entry.cousub_geoid ??
     ''
   ).slice(0, 2);
 }

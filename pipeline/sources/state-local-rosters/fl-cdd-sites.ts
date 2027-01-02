@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { load } from 'cheerio';
 import { SafeUrlSchema, looksPersonal } from '@citizenrun/shared';
 import { z } from 'zod';
+import { DEFAULT_HOST_POOL_MAX_IN_FLIGHT, hostKeyOfUrl, runHostPool } from '../../lib/host-pool.ts';
 import { dataDir } from '../../lib/paths.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import {
@@ -1244,13 +1245,17 @@ export type ReadFlCddSitesOptions = {
   readonly boards?: readonly FlCddBoardEntry[];
   /** When true, also reads boards already represented on county Voter Focus tables. Defaults to false. */
   readonly includeCountyTable?: boolean;
+  /** Maximum distinct CDD hosts polled concurrently (default 8). */
+  readonly maxInFlight?: number;
 };
 
 /**
  * Live caller for verified Florida Community Development District board-of-supervisors pages
- * (`data/fl-cdd-boards.json`). Enforces strict voter-seat isolation under Fla. Stat. § 190.006,
- * holds expired terms and undated seats voted in the most recent cycle, splits multi-district
- * shared pages by district heading, and strips all contact PII strictly in memory.
+ * (`data/fl-cdd-boards.json`). Fetches distinct CDD hosts concurrently via `runHostPool`
+ * (`maxInFlight: 8`, strictly serial per host, deduplicating shared multi-district URLs),
+ * enforces strict voter-seat isolation under Fla. Stat. § 190.006, holds expired terms and undated
+ * seats voted in the most recent cycle, splits multi-district shared pages by district heading,
+ * and strips all contact PII strictly in memory.
  */
 export async function readFlCddSites(
   ctx: RunContext,
@@ -1268,6 +1273,20 @@ export async function readFlCddSites(
   }
 
   const decoder = new TextDecoder('utf-8');
+  const uniqueUrls = [...new Set(targetBoards.map((board) => board.url))];
+  const fetchedList = await runHostPool(uniqueUrls, {
+    maxInFlight: opts.maxInFlight ?? DEFAULT_HOST_POOL_MAX_IN_FLIGHT,
+    hostOf: (url) => hostKeyOfUrl(url, url),
+    run: async (url) => {
+      const response = await fetchBody(ctx, url, {
+        class: 'adapter',
+        maxBytes: MAX_PAGE_BYTES,
+        state: 'FL',
+      });
+      return { url, response };
+    },
+  });
+
   const htmlByUrl = new Map<string, { readonly html: string; readonly finalUrl: string }>();
   const allRows: DirectoryRow[] = [];
   const refused: string[] = [];
@@ -1275,32 +1294,23 @@ export async function readFlCddSites(
   let documents = 0;
   let droppedContact = 0;
 
-  for (const board of targetBoards) {
-    let fetched = htmlByUrl.get(board.url);
-    if (fetched === undefined) {
-      const response = await fetchBody(ctx, board.url, {
-        class: 'adapter',
-        maxBytes: MAX_PAGE_BYTES,
-        state: 'FL',
+  for (const { url, response } of fetchedList) {
+    if (response.kind === 'ok') {
+      documents += 1;
+      htmlByUrl.set(url, {
+        html: decoder.decode(response.bytes),
+        finalUrl: response.finalUrl,
       });
-      if (response.kind === 'ok') {
-        documents += 1;
-        fetched = {
-          html: decoder.decode(response.bytes),
-          finalUrl: response.finalUrl,
-        };
-        htmlByUrl.set(board.url, fetched);
-      } else if (response.kind === 'refused') {
-        refused.push(response.url);
-        continue;
-      } else if (response.kind === 'deferred') {
-        break;
-      } else {
-        failed.push(board.url);
-        continue;
-      }
+    } else if (response.kind === 'refused') {
+      refused.push(response.url);
+    } else if (response.kind !== 'deferred') {
+      failed.push(url);
     }
+  }
 
+  for (const board of targetBoards) {
+    const fetched = htmlByUrl.get(board.url);
+    if (fetched === undefined) continue;
     const parsed = parseFlCddBoardHtml(fetched.html, {
       districtName: board.districtName,
       county: board.county,
