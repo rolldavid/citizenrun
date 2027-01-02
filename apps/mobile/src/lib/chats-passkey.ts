@@ -1,11 +1,15 @@
+import type { Me } from '@citizenrun/shared';
 import { useCallback, useSyncExternalStore } from 'react';
+
+import { passkey } from '@/platform/passkey';
+import type { ChatsSecret } from '@/platform/passkey';
 
 import { CHATS_PASSKEY_OPEN } from './chats-passkey-open';
 import type { OpenChats } from './protected-chats';
 
 // What the app asks of the passkey that keeps somebody's private chats. Whatever carries it out stands
-// behind this: the encryption's client once it can, and a stand-in in the tests. The secret of the
-// passkey is no part of it and never comes here.
+// behind this: the encryption's client once it can, and a stand-in in the tests. The secret of a
+// passkey is no part of it: one that was just made passes through once, closed.
 
 /** An entry of the person's own list: a place with their chats, or a passkey that opens them. */
 export type ListedKey = {
@@ -66,6 +70,11 @@ export type ChatsPasskey = {
   /** Asks the server ahead of a press: a browser opens its window only for a press that is fresh. */
   prepare: () => void;
   make: () => Promise<'made' | 'closed' | NoSecret>;
+  /**
+   * Keeps the chats with a passkey that was just added to the ways to sign in. Without what it gave, one of
+   * the account's is touched once more.
+   */
+  keepNew: (secret: ChatsSecret | null) => Promise<'made' | 'closed' | NoSecret>;
   /** Opens the chats here. `passkey`: the entry of the one that was used, where it is known. */
   open: () => Promise<{ opens: boolean; passkey: string | null } | 'closed' | NoSecret>;
   /**
@@ -90,6 +99,13 @@ export type ChatsPasskey = {
 /** The passkey of these chats; null where the app offers none. */
 export function passkeyOf(open: OpenChats): ChatsPasskey | null {
   return CHATS_PASSKEY_OPEN ? (open.passkey ?? null) : null;
+}
+
+/** Passkeys keep chats for this person now, and this app can use one. */
+export function mayKeepChats(me: Me | null | undefined): boolean {
+  const flags: Partial<Me['flags']> & { protectedRecovery?: { enabled: boolean } } =
+    me?.flags ?? {};
+  return CHATS_PASSKEY_OPEN && flags.protectedRecovery?.enabled === true && passkey.isSupported();
 }
 
 const UNKNOWN: PasskeyStanding = { hasPasskey: null, canMake: false, keys: null, copy: null };

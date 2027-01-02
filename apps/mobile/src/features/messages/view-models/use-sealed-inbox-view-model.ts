@@ -268,7 +268,7 @@ export function useSealedInboxViewModel(
   const startedFresh = open.startedFresh ?? null;
   // It is told once for each time it happened, and only when it is over.
   const isNews =
-    startedFresh !== null ||
+    (startedFresh !== null && state !== 'active') ||
     (state === 'active' && listChangedAt !== null && (toldOf === null || toldOf < listChangedAt));
   const onGo = useCallback(() => {
     const path: string = ACCOUNT_PATH;
@@ -305,6 +305,10 @@ export function useSealedInboxViewModel(
       if (wantsSignIn) starting.onStart();
       else onSync(true);
     };
+    const onBegin = (): void => {
+      if (wantsSignIn) starting.onStart();
+      else onSync(false);
+    };
     const lasting: ChatsCard | null =
       startsAt !== null
         ? null
@@ -315,14 +319,24 @@ export function useSealedInboxViewModel(
             : isElsewhere && locked === null
               ? {
                   kind: 'sync',
-                  onGo: () => {
-                    if (wantsSignIn) starting.onStart();
-                    else onSync(false);
-                  },
+                  onGo: onBegin,
                   onClose,
                 }
               : null;
-    const news: ChatsCard | null = isNews ? { kind: 'wasReplaced', onGo, onClose: onTold } : null;
+    // Starting over takes whoever began them off the list. Where this place is on it, there is nobody to take off.
+    const mayStartOver = startsAt === null && locked === null;
+    const news: ChatsCard | null = isNews
+      ? {
+          ...{ kind: 'wasReplaced', isBusy: false, onGo, onClose: onTold },
+          onStartOver: !mayStartOver
+            ? null
+            : isElsewhere
+              ? onBegin
+              : state === 'replaced'
+                ? onStartOver
+                : null,
+        }
+      : null;
     const reminding: ChatsCard | null =
       reminder === null
         ? null

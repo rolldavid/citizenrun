@@ -22,14 +22,14 @@ import { focusManager, onlineManager } from '@tanstack/react-query';
 
 import { createChatsWindow } from '@/features/auth';
 import { sayBlocked } from '@/lib/block-words';
+import { mayKeepChats } from '@/lib/chats-passkey';
 import { CHATS_PASSKEY_OPEN } from '@/lib/chats-passkey-open';
 import { asksPasskeys } from '@/lib/chats-questions';
 import { takeForChats } from '@/lib/chats-secret';
 import { askWithSignIn, dropOffer, openWithSignIn } from '@/lib/chats-unlock';
 import { reportStaticCode } from '@/lib/client-errors';
 import { getI18n } from '@/lib/i18n';
-import { isMadeHere } from '@/lib/made-here';
-import { isAnotherList, noteOwnList, noteOwnStart } from '@/lib/own-list-note';
+import { isAnotherList, knowsAList, noteOwnList, noteOwnStart } from '@/lib/own-list-note';
 import {
   heldPrivately,
   isPrivateOnly,
@@ -56,7 +56,6 @@ import { refreshConversation, refreshConversationLists } from '@/lib/realtime/re
 import { onSessionEnd, sessionOwner } from '@/lib/session-generation';
 import { privateCore } from '@/platform/private-core';
 import type { PrivateParts } from '@/platform/private-core';
-import { passkey as passkeys } from '@/platform/passkey';
 import { queryClient } from '@/platform/query-client';
 import { session } from '@/platform/session';
 import { storage } from '@/platform/storage';
@@ -85,13 +84,7 @@ function heardPaused(): void {
   if (me !== undefined && privateStandingOf(me) === 'open') readAgain(client, liveKeys.me());
 }
 
-/** Passkeys keep chats now, and this browser can use one. */
-function mayKeepWithPasskey(): boolean {
-  const me = queryClient.get().getQueryData<Me>(liveKeys.me());
-  const flags: Partial<Me['flags']> & { protectedRecovery?: { enabled: boolean } } =
-    me?.flags ?? {};
-  return flags.protectedRecovery?.enabled === true && passkeys.isSupported();
-}
+const readMe = (): Me | null => queryClient.get().getQueryData<Me>(liveKeys.me()) ?? null;
 
 /** `device`: from which it comes. The server refuses it in the session of another one. */
 async function request(
@@ -475,9 +468,10 @@ function run(account: string, begins: 'kept' | 'fresh' | 'new' | 'looks'): void 
                 });
               }
             },
-            // A server can say of any account that it has no list yet, and nobody can check that. While
-            // passkeys are closed there is no page that lets somebody begin, so they begin by themselves.
-            ...{ mayBegin: !CHATS_PASSKEY_OPEN || isMadeHere(account) },
+            // They begin by themselves where the account never had any. Where this browser knew of some, the
+            // server's word that there are none is not enough: the person begins them. While passkeys are
+            // closed no page lets them.
+            mayBegin: !CHATS_PASSKEY_OPEN || !(await knowsAList(account)),
           },
         );
         return askedEngine(engine);
@@ -515,8 +509,8 @@ function run(account: string, begins: 'kept' | 'fresh' | 'new' | 'looks'): void 
       ? createPrivatePasskey({
           chats,
           window: createChatsWindow(),
-          readMe: () => queryClient.get().getQueryData<Me>(liveKeys.me()) ?? null,
-          mayKeep: mayKeepWithPasskey,
+          readMe,
+          mayKeep: () => mayKeepChats(readMe()),
           isStillHere,
         })
       : null;

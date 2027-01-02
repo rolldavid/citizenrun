@@ -24,6 +24,8 @@ import { privateChats } from '@/test/private-chats';
 
 import { deviceNameOf, openPrivateChats } from './open-private-chats';
 
+// How they open while the app offers no passkey. With one: open-with-passkey.test.tsx.
+vi.mock('@/lib/chats-passkey-open', () => ({ CHATS_PASSKEY_OPEN: false }));
 vi.mock('react-native-safe-area-context', () =>
   vi.importActual('react-native-safe-area-context/lib/module/index.js'),
 );

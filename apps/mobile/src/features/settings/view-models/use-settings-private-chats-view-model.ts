@@ -21,7 +21,7 @@ function useLeaving(
   isAsked: boolean,
   onRemoveHere: (() => void) | null,
 ): { leaving: Leaving | null; onAsk: () => void } {
-  const { canMake } = usePasskeyStanding(way);
+  const { canMake, hasPasskey } = usePasskeyStanding(way);
   const isSigningIn = useIsSigningInFirst();
   const [state, setState] = useState<Leaving['state'] | null>(isAsked ? 'resting' : null);
   // The address asks anew where the page is open already.
@@ -70,7 +70,8 @@ function useLeaving(
           },
       onConfirm: () => {
         setState('busy');
-        way.leave(isBehind).then(
+        // Without a passkey the dialog has said already that nothing can be brought back.
+        way.leave(isBehind || hasPasskey === false).then(
           (answer) => {
             const isDone = answer === 'left' || answer === 'goes';
             const isNotTaken = answer === 'offline' || answer === 'refused';
@@ -87,7 +88,7 @@ function useLeaving(
         );
       },
     };
-  }, [canMake, isAsked, isBehind, isRefused, isSigningIn, onRemoveHere, state, way]);
+  }, [canMake, hasPasskey, isAsked, isBehind, isRefused, isSigningIn, onRemoveHere, state, way]);
   return { leaving, onAsk };
 }
 

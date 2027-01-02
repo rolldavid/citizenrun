@@ -53,6 +53,10 @@ export async function isAnotherList(list: List): Promise<boolean> {
   return known !== null && !known.lists.includes(await nameOf(known.salt, list));
 }
 
+/** Whether this browser has known any list of that person. */
+export const knowsAList = async (account: string): Promise<boolean> =>
+  (await noteOf(account)) !== null;
+
 /** Its person has logged out here or has taken their chats away, or the account is gone. */
 export function forgetOwnList(): void {
   if (storage.get(KEY) !== null) storage.remove(KEY);

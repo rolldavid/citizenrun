@@ -1,0 +1,306 @@
+/// <reference lib="dom" />
+import { spawnSync } from 'node:child_process';
+import { resolve } from 'node:path';
+
+import { MeSchema } from '@citizenrun/shared';
+import { expect, test } from '@playwright/test';
+import type { Browser, BrowserContext, CDPSession, Locator, Page } from '@playwright/test';
+
+import { SELECTORS } from '../selectors.ts';
+import { signUpThroughApi } from './helpers/accounts.ts';
+import { apiHeaders, operationPath } from './helpers/api.ts';
+import { t } from './helpers/catalog.ts';
+import { readCode } from './helpers/mailbox.ts';
+import { clientAddress, newRunId } from './helpers/run-id.ts';
+
+// A passkey keeps the private chats: it is made, the browser loses everything, and the same passkey brings
+// them back. The browser's own stand-in for a passkey gives a secret as a real one does. The chats are
+// encrypted by the files the app ships, on the real server.
+
+const { auth, messages, profile, sealed, settings, unlock } = SELECTORS;
+
+const ROOT = resolve(import.meta.dirname, '../../../..');
+/** The server keeps its switches for 30 seconds. */
+const SWITCHED_MS = 60_000;
+/** The first time a browser makes its keys. */
+const OPENED_MS = 40_000;
+/** What somebody else does is here without a reload. */
+const LIVE_MS = 30_000;
+/** A question that may not come. */
+const ASKED_MS = 8_000;
+/** What was written goes into the sealed copy by itself, a little later. */
+const COPIED_MS = 10_000;
+/** Texts are written within one second, or further apart: both come back in their order. */
+const APART_MS = 1_500;
+const JOURNEY_MS = 300_000;
+
+const FIRST = 'First words.';
+const ANSWER = 'An answer.';
+const SECOND = 'Second words.';
+const BETWEEN = 'Sent to the lost phone.';
+const BEFORE = [FIRST, ANSWER, SECOND];
+
+type Person = { handle: string; email: string; context: BrowserContext; page: Page };
+type Passkeys = { client: CDPSession; authenticatorId: string };
+
+const seen = (page: Page, id: string): Locator => page.getByTestId(id).filter({ visible: true });
+const bubble = (page: Page, text: string): Locator =>
+  seen(page, messages.bubble).filter({ hasText: text });
+
+function switches(...args: readonly string[]): void {
+  const done = spawnSync('pnpm', ['exec', 'tsx', 'scripts/e2e-protected-chats.ts', ...args], {
+    cwd: ROOT,
+    encoding: 'utf8',
+  });
+  expect(done.status, `${done.stdout}${done.stderr}`).toBe(0);
+}
+
+/** What the person sees now, for the report. */
+async function picture(page: Page, name: string): Promise<void> {
+  await test.info().attach(name, { body: await page.screenshot(), contentType: 'image/png' });
+}
+
+async function listedPlaces(page: Page): Promise<number> {
+  const headers = await apiHeaders(page);
+  const answer = await page.request.get(operationPath('listChatDevices'), { headers });
+  if (!answer.ok()) return 0;
+  const { entries, packagesLeft } = (await answer.json()) as {
+    entries: unknown[];
+    packagesLeft: number;
+  };
+  return packagesLeft === 0 ? 0 : entries.length;
+}
+
+/** Somebody new whose private chats have begun by themselves, with nothing pressed, on a page beside them. */
+async function somebody(browser: Browser, name: string): Promise<Person> {
+  const runId = newRunId();
+  const handle = `${name}${runId}`;
+  const email = `${handle}@example.test`;
+  const address = clientAddress(runId);
+  const context = await browser.newContext({
+    extraHTTPHeaders: { 'x-real-ip': address },
+    viewport: { width: 360, height: 740 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  await signUpThroughApi(context, { email, handle, address });
+  const page = context.pages()[0] ?? (await context.newPage());
+  await expect
+    .poll(
+      async () => {
+        const headers = await apiHeaders(page);
+        const answer = await page.request.get(operationPath('getMe'), { headers });
+        const { flags } = MeSchema.parse(await answer.json());
+        return flags.protectedChats.enabled && flags.protectedRecovery.enabled;
+      },
+      { timeout: SWITCHED_MS },
+    )
+    .toBe(true);
+  await page.goto('/settings');
+  await expect.poll(() => listedPlaces(page), { timeout: OPENED_MS }).toBe(1);
+  return { handle, email, context, page };
+}
+
+async function passkeysOf(page: Page): Promise<Passkeys> {
+  const client = await page.context().newCDPSession(page);
+  await client.send('WebAuthn.enable');
+  const { authenticatorId } = await client.send('WebAuthn.addVirtualAuthenticator', {
+    options: {
+      protocol: 'ctap2',
+      ctap2Version: 'ctap2_1',
+      transport: 'internal',
+      hasResidentKey: true,
+      hasUserVerification: true,
+      isUserVerified: true,
+      automaticPresenceSimulation: true,
+      hasPrf: true,
+    },
+  });
+  return { client, authenticatorId };
+}
+
+async function countOf({ client, authenticatorId }: Passkeys): Promise<number> {
+  const { credentials } = await client.send('WebAuthn.getCredentials', { authenticatorId });
+  return credentials.length;
+}
+
+async function say(page: Page, text: string): Promise<void> {
+  await seen(page, messages.composer).fill(text);
+  await seen(page, messages.send).click();
+}
+
+/** The chat reads from the top as it was written. */
+async function expectInOrder(page: Page, texts: readonly string[]): Promise<void> {
+  for (const text of texts) await expect(bubble(page, text)).toBeVisible({ timeout: LIVE_MS });
+  await expect
+    .poll(async () => {
+      const tops = await Promise.all(
+        texts.map(async (text) => (await bubble(page, text).boundingBox())?.y ?? -1),
+      );
+      return texts.toSorted(
+        (one, two) => (tops[texts.indexOf(one)] ?? 0) - (tops[texts.indexOf(two)] ?? 0),
+      );
+    })
+    .toEqual(texts);
+}
+
+/**
+ * Two people with three texts between them. `keeps`: what the first answers in the sheet of a first chat.
+ * `apartMs`: how long each waits before the next text.
+ */
+async function twoPeople(
+  browser: Browser,
+  keeps: boolean,
+  apartMs = 0,
+): Promise<{ ann: Person; ben: Person; passkeys: Passkeys }> {
+  const ben = await somebody(browser, 'pkben');
+  const ann = await somebody(browser, 'pkann');
+  const passkeys = await passkeysOf(ann.page);
+  await test.step('the first private chat', async () => {
+    await ann.page.goto(`/u/${ben.handle}`);
+    await seen(ann.page, profile.messageButton).click();
+    await say(ann.page, FIRST);
+    await expect(seen(ann.page, unlock.continue)).toBeVisible({ timeout: OPENED_MS });
+    await picture(ann.page, 'first-chat');
+    await seen(ann.page, keeps ? unlock.continue : unlock.notNow).click();
+    await expect(bubble(ann.page, FIRST)).toBeVisible({ timeout: OPENED_MS });
+    await expect.poll(() => countOf(passkeys)).toBe(keeps ? 1 : 0);
+  });
+  await test.step('the other one accepts, and both write', async () => {
+    await ben.page.goto('/chats');
+    await seen(ben.page, messages.row).first().click({ timeout: OPENED_MS });
+    await expect(bubble(ben.page, FIRST)).toBeVisible({ timeout: LIVE_MS });
+    await seen(ben.page, messages.requestAccept).click();
+    await seen(ben.page, unlock.notNow).click({ timeout: OPENED_MS });
+    await ben.page.waitForTimeout(apartMs);
+    await say(ben.page, ANSWER);
+    await expect(bubble(ann.page, ANSWER)).toBeVisible({ timeout: LIVE_MS });
+    await ann.page.waitForTimeout(apartMs);
+    await say(ann.page, SECOND);
+    await expect(bubble(ben.page, SECOND)).toBeVisible({ timeout: LIVE_MS });
+    await picture(ann.page, 'both-write');
+  });
+  return { ann, ben, passkeys };
+}
+
+/** Nothing of the site is left in the browser. The passkey stays with the system. */
+async function loseEverything({ page, context }: Person, { client }: Passkeys): Promise<void> {
+  await page.waitForTimeout(COPIED_MS);
+  const { origin } = new URL(page.url());
+  await page.goto('about:blank');
+  await context.clearCookies();
+  await client.send('Storage.clearDataForOrigin', { origin, storageTypes: 'all' });
+}
+
+/** Signs in with the passkey: the same touch opens the chats, and both write on. */
+async function comeBack({ page }: Person, ben: Person): Promise<void> {
+  await test.step('the passkey signs in and opens the chats', async () => {
+    await page.goto('/sign-in?next=/chats');
+    await page.getByTestId(auth.passkeyButton).click();
+    await expect(page).toHaveURL((url) => url.pathname === '/chats', { timeout: OPENED_MS });
+    await seen(page, sealed.stillDone).waitFor({ timeout: OPENED_MS });
+    await picture(page, 'still-yours');
+    await seen(page, sealed.stillDone).click();
+    await expect(seen(page, messages.row)).toHaveCount(1);
+    await expect(page.getByText(t('sealed:card.away'))).toBeVisible({ timeout: ASKED_MS });
+    await picture(page, 'list-back');
+  });
+  await test.step('every text is there, and both write on', async () => {
+    await seen(page, messages.row).first().click();
+    await expectInOrder(page, BEFORE);
+    await picture(page, 'chat-back');
+    await say(ben.page, 'Are you back?');
+    await expect(bubble(page, 'Are you back?')).toBeVisible({ timeout: LIVE_MS });
+    await say(page, 'Yes, I am.');
+    await expect(bubble(ben.page, 'Yes, I am.')).toBeVisible({ timeout: LIVE_MS });
+    await picture(page, 'writes-on');
+  });
+}
+
+test.use({ actionTimeout: OPENED_MS });
+test.beforeAll(() => {
+  switches('--passkeys');
+});
+test.afterAll(() => {
+  switches();
+});
+test.beforeEach(() => {
+  test.setTimeout(JOURNEY_MS);
+});
+
+test('a passkey made at the first private chat brings the chats back', async ({ browser }) => {
+  const { ann, ben, passkeys } = await twoPeople(browser, true);
+  await loseEverything(ann, passkeys);
+  await comeBack(ann, ben);
+  await Promise.all([ann.context.close(), ben.context.close()]);
+});
+
+test('a passkey added later in the settings brings them back as well', async ({ browser }) => {
+  const { ann, ben, passkeys } = await twoPeople(browser, false);
+  await test.step('adds one to the ways to sign in', async () => {
+    await ann.page.goto('/settings/account');
+    await seen(ann.page, settings.accountAddPasskey).click();
+    await expect(seen(ann.page, settings.accountPasskey)).toHaveCount(1, { timeout: OPENED_MS });
+    await expect(seen(ann.page, settings.accountNotKept)).toHaveCount(0);
+    expect(await countOf(passkeys)).toBe(1);
+    await picture(ann.page, 'added');
+  });
+  await loseEverything(ann, passkeys);
+  await comeBack(ann, ben);
+  await Promise.all([ann.context.close(), ben.context.close()]);
+});
+
+test('a lost phone: what was written in between is told of', async ({ browser }) => {
+  const { ann, ben, passkeys } = await twoPeople(browser, true, APART_MS);
+  await loseEverything(ann, passkeys);
+  await say(ben.page, BETWEEN);
+  await expect(bubble(ben.page, BETWEEN)).toBeVisible();
+  await comeBack(ann, ben);
+  await expect(ben.page.getByText(t('sealed:sending.maybeUnread'))).toHaveCount(1);
+  await picture(ben.page, 'the-other-side');
+  await Promise.all([ann.context.close(), ben.context.close()]);
+});
+
+test('starting in one browser takes the place of nothing that another has begun since', async ({
+  browser,
+}) => {
+  const ann = await somebody(browser, 'pktwo');
+  const other = await browser.newContext({
+    extraHTTPHeaders: { 'x-real-ip': clientAddress(newRunId()) },
+  });
+  const page = await other.newPage();
+  const sent: string[] = [];
+  page.on('request', (request) => {
+    if (request.method() === 'POST') sent.push(new URL(request.url()).pathname);
+  });
+  // The second browser still hears that the account has a passkey and no list.
+  const list = (url: URL): boolean => url.pathname === operationPath('listChatDevices');
+  await page.route(list, async (route) => {
+    const answer = await route.fetch();
+    const said = (await answer.json()) as Record<string, unknown>;
+    const json = answer.ok() ? { ...said, entries: [], devices: [], hasRecoveryKey: true } : said;
+    await route.fulfill({ response: answer, json });
+  });
+  await test.step('the second browser shows that they may be somewhere, and begins none', async () => {
+    await page.goto('/sign-in?next=/chats');
+    await page.getByTestId(auth.emailOpen).click();
+    await page.getByTestId(auth.emailField).fill(ann.email);
+    await page.getByTestId(auth.emailContinue).click();
+    await expect(page.getByTestId(auth.codeField)).toBeVisible();
+    await page.getByTestId(auth.codeField).fill(await readCode(page.request, ann.email));
+    await expect(seen(page, unlock.startOver)).toBeVisible({ timeout: OPENED_MS });
+    await picture(page, 'locked');
+  });
+  await test.step('a press replaces nothing', async () => {
+    await seen(page, unlock.startOver).click();
+    await page.unroute(list);
+    await seen(page, unlock.startOverConfirm).click();
+    await expect(seen(page, unlock.startOverConfirm)).toHaveCount(0, { timeout: OPENED_MS });
+    await picture(page, 'nothing-replaced');
+    expect(sent.filter((path) => path.startsWith(`${operationPath('listChatDevices')}/`))).toEqual(
+      [],
+    );
+    expect(await listedPlaces(ann.page)).toBe(1);
+  });
+  await Promise.all([ann.context.close(), other.close()]);
+});

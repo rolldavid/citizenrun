@@ -4,13 +4,18 @@ import { useLentReauth, useReauth } from '@/features/auth';
 import type { ReauthViewModel } from '@/features/auth';
 import type { ChatsSeal } from '@/features/sealed';
 import { useMe } from '@/features/system';
+import { startOver } from '@/lib/chats-questions';
+import type { DeviceNow } from '@/lib/chats-questions';
 import type { OpenChats } from '@/lib/protected-chats';
 import { signInFirst } from '@/lib/sign-in-first';
+
+import { useSealedDevice } from '../data/use-sealed-chats';
 
 type State = { open: boolean; busy: boolean; isBroken: boolean; isHere: boolean };
 const SHUT: State = { open: false, busy: false, isBroken: false, isHere: false };
 
 const detailOf = (error: unknown): unknown => (error as { detail?: unknown } | null)?.detail;
+const codeOf = (error: unknown): unknown => (error as { code?: unknown } | null)?.code;
 
 /** A press without the question before it: where there are no old chats, or it was answered already. */
 export type Starting = { state: 'resting' | 'busy' | 'failed'; onStart: () => void };
@@ -19,13 +24,17 @@ export type Starting = { state: 'resting' | 'busy' | 'failed'; onStart: () => vo
  * The sheet of a device whose account has its private chats elsewhere. Until two devices can be
  * connected, starting fresh is the one way on, after a new sign-in.
  */
-export function useFreshStart({ chats }: OpenChats): {
+export function useFreshStart(open: OpenChats): {
   sync: ChatsSeal['sync'];
   reauth: ReauthViewModel;
   /** `isHere`: this device has private chats and keeps them. */
   onSync: (isHere: boolean) => void;
   starting: Starting;
 } {
+  const { chats } = open;
+  const device: DeviceNow | undefined = useSealedDevice(open).data;
+  // As the page has it: a list that came since the press was drawn is another one's, and stays.
+  const hasNone = device?.hasNoList === true;
   const { me } = useMe();
   const reauth = useReauth();
   const vm = useLentReauth(reauth);
@@ -34,14 +43,14 @@ export function useFreshStart({ chats }: OpenChats): {
   const isHere = state?.isHere === true;
   const begin = (): void => {
     setState({ open: true, busy: true, isBroken: false, isHere });
-    chats.startFresh(null).then(
+    startOver(chats, hasNone).then(
       () => {
         setState(SHUT);
       },
       (error: unknown) => {
         const detail = detailOf(error);
-        if (detail === 'wait_after_return') {
-          // It waits, and goes by itself. The page says until when.
+        if (detail === 'wait_after_return' || codeOf(error) === 'begun_elsewhere') {
+          // It waits, and goes by itself. The page says until when, or that another place was first.
           setState(SHUT);
           return;
         }
@@ -55,18 +64,18 @@ export function useFreshStart({ chats }: OpenChats): {
   const start = useCallback(() => {
     const attempt = async (isSecond: boolean): Promise<Starting['state']> => {
       try {
-        await chats.startFresh(null);
+        await startOver(chats, hasNone);
         return 'resting';
       } catch (error) {
         const detail = detailOf(error);
-        if (detail === 'wait_after_return') return 'resting';
+        if (detail === 'wait_after_return' || codeOf(error) === 'begun_elsewhere') return 'resting';
         if (isSecond || detail !== 'recent_sign_in_required') return 'failed';
         return (await signInFirst()) ? attempt(true) : 'resting';
       }
     };
     setStarting('busy');
     void attempt(false).then(setStarting);
-  }, [chats]);
+  }, [chats, hasNone]);
   const onSync = useCallback((hasThemHere: boolean) => {
     setState({ ...SHUT, open: true, isHere: hasThemHere });
   }, []);

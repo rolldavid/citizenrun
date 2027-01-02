@@ -222,6 +222,28 @@ export function SettingsAccountScreenView({ vm }: { vm: SettingsAccountViewModel
                   />
                 );
               })}
+              {ways.notKept === null ? null : (
+                <View style={WARNING}>
+                  {ways.notKept.onAgain === null ? (
+                    <Notice
+                      kind="warning"
+                      text={t('settings:account.passkeyNoChats')}
+                      testID="settings.account-not-kept"
+                    />
+                  ) : (
+                    <Notice
+                      kind="warning"
+                      text={t('settings:account.passkeyNotKept')}
+                      action={{
+                        label: t('common:device.tryAgain'),
+                        onPress: ways.notKept.onAgain,
+                        testID: 'settings.account-keep-again',
+                      }}
+                      testID="settings.account-not-kept"
+                    />
+                  )}
+                </View>
+              )}
               {me.signInMethods.map((method, index) => {
                 const row = methodRow(method, t);
                 return (

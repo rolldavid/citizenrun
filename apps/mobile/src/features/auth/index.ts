@@ -5,7 +5,7 @@ export { useWaysIn } from './view-models/use-ways-in';
 export { createChatsWindow } from './view-models/chats-window';
 export type { ChatsTouch, ChatsWindow } from './view-models/chats-window';
 export { useNeedsEmail } from './view-models/use-needs-email';
-export type { WayChange, WaysIn } from './view-models/use-ways-in';
+export type { KeepChats, WayChange, WaysIn } from './view-models/use-ways-in';
 export { useEmailCodeFlow } from './view-models/use-email-code-flow';
 export type { EmailCodeFlow } from './view-models/use-email-code-flow';
 export { useLogout, logout, logoutEverywhere, useLogoutEverywhere } from './data/logout';

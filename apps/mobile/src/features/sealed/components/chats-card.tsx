@@ -3,7 +3,6 @@ import type { JSX } from 'react';
 import { Nudge } from '@/ui/components/nudge';
 
 import type { ChatsCard, ChatsSeal, StandingCard } from '../view-models/sealed.types';
-import type { KeepCard } from '../view-models/unlock.types';
 
 import { KeepCardRow } from './keep-card';
 import { FreshLayer } from './layers';
@@ -11,28 +10,20 @@ import { NewPlaceCard } from './new-place-card';
 import { StartOverCard } from './start-over-card';
 import { useSealedT } from './use-sealed-t';
 
-type Line = Exclude<ChatsCard, { kind: 'added' | StandingCard['kind'] | KeepCard['kind'] }>;
-
-function wordsOf(card: Line, t: ReturnType<typeof useSealedT>['t']): [string, string] {
-  switch (card.kind) {
-    case 'sync':
-      return [t('sealed:card.notHere'), t('unlock:startOver')];
-    case 'wasReplaced':
-      return [t('sealed:card.wasReplaced'), t('sealed:card.account')];
-  }
-}
+const STANDING: readonly StandingCard['kind'][] = ['replaced', 'twoLists', 'wasReplaced'];
+const isStanding = (card: ChatsCard): card is StandingCard =>
+  STANDING.some((kind) => kind === card.kind);
 
 /** The one card over the chats that private chats may add: what it says and one thing to do. */
 export function ChatsCardRow({ card }: { card: ChatsCard }): JSX.Element {
   const { t } = useSealedT();
   if (card.kind === 'added') return <NewPlaceCard card={card} />;
-  if (card.kind === 'replaced' || card.kind === 'twoLists') return <StartOverCard card={card} />;
+  if (isStanding(card)) return <StartOverCard card={card} />;
   if (card.kind === 'chats' || card.kind === 'email') return <KeepCardRow card={card} />;
-  const [text, label] = wordsOf(card, t);
   return (
     <Nudge
-      text={text}
-      buttonLabel={label}
+      text={t('sealed:card.notHere')}
+      buttonLabel={t('unlock:startOver')}
       onPress={card.onGo}
       onDismiss={card.onClose}
       testID="sealed.card"
