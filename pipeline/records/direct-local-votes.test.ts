@@ -117,19 +117,17 @@ function emptyFilesForStates(states: readonly string[]): LoadedRecordsFiles {
       official_hosts: [`legislature.${st.toLowerCase()}.gov`],
       sort: 100 + idx,
     })),
-    legistarClients: [],
+    legistarClients: null,
     aliases: new Map(),
     priorOffice: null,
-    localSalience: [],
+    localSalience: null,
     motionRules: new Map(),
     screenKeywords: null,
-    fecMapping: new Map(),
     labelOverrides: null,
     corrections: null,
     audits: new Map(),
     fairness: null,
     ownWordsSources: null,
-    officeTypes: [],
   };
 }
 
