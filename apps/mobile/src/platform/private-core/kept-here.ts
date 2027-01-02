@@ -5,57 +5,26 @@
 const STORE_OF = 'private-chats/';
 export const privateStoreName = (account: string): string => STORE_OF + account;
 
-/** Whose private chats this browser holds; nobody's where it does not say. */
-export async function keptAccounts(): Promise<string[]> {
-  try {
-    const names = (await globalThis.indexedDB.databases()).map(({ name = '' }) => name);
-    return names.flatMap((name) =>
-      name.startsWith(STORE_OF) ? [name.slice(STORE_OF.length)] : [],
-    );
-  } catch {
-    return [];
-  }
+/** From this layout on the chats are sealed a second time, with a part of the key that only the server has. */
+export const SEALED_TWICE = 3;
+
+/** Whose private chats this browser holds, from a layout on. Rejects where it does not say. */
+export async function accountsFrom(layout: number): Promise<string[]> {
+  const all = await globalThis.indexedDB.databases();
+  return all.flatMap(({ name = '', version = 0 }) =>
+    name.startsWith(STORE_OF) && version >= layout ? [name.slice(STORE_OF.length)] : [],
+  );
 }
 
-/** From this layout on the chats are sealed a second time, with a part of the key that only the server has. */
-const SEALED_TWICE = 3;
+/** Whose private chats this browser holds; nobody's where it does not say. */
+export const keptAccounts = (): Promise<string[]> => accountsFrom(0).catch(() => []);
 
 /** Whether nobody can open the chats of that person here without the server, or a passkey of theirs. */
-export async function needsServerToOpen(account: string): Promise<boolean> {
-  try {
-    const all = await globalThis.indexedDB.databases();
-    const own = all.find(({ name }) => name === privateStoreName(account));
-    return (own?.version ?? 0) >= SEALED_TWICE;
-  } catch {
-    return false;
-  }
-}
-
-/**
- * The number by which the server knows the chats of that person here; null where it knows none of them. Without
- * a person only the null can be told. Rejects where the browser does not say what it holds.
- */
-export async function ownStore(account: string | null): Promise<string | null> {
-  const { indexedDB } = globalThis as { indexedDB?: Partial<IDBFactory> & IDBFactory };
-  // Nothing can be kept there.
-  if (indexedDB === undefined) return null;
-  const mayList = typeof indexedDB.databases === 'function';
-  const numbered = mayList
-    ? (await indexedDB.databases()).filter(
-        ({ name = '', version = 0 }) => name.startsWith(STORE_OF) && version >= SEALED_TWICE,
-      )
-    : null;
-  if (numbered?.length === 0) return null;
-  if (account === null) throw new Error('whose');
-  const name = privateStoreName(account);
-  if (numbered?.some((one) => one.name === name) === false) return null;
-  // Only what opens the chats can read it, and no page loads that before there is something to read.
-  const { storeNumber } = await import('@citizenrun/messaging/protected/client');
-  const held = await storeNumber({ factory: indexedDB }, name);
-  // There is one, and it could not be read.
-  if (held === null && numbered !== null) throw new Error('unread');
-  return held?.store ?? null;
-}
+export const needsServerToOpen = (account: string): Promise<boolean> =>
+  accountsFrom(SEALED_TWICE).then(
+    (accounts) => accounts.includes(account),
+    () => false,
+  );
 
 /** Chats that an earlier version kept for now alone: their database, one for all accounts. */
 export const SESSION_STORE_NAME = 'private-chats-session';
@@ -64,8 +33,8 @@ export const SESSION_STORE_NAME = 'private-chats-session';
 export const tabKeyName = (account: string): string => `${SESSION_STORE_NAME}/${account}`;
 
 /** Where the worker keeps the wrapped key of the records, one entry for an account. */
-export const KEYS_DATABASE = 'protected-core';
-export const KEYS_TABLE = 'keys';
+const KEYS_DATABASE = 'protected-core';
+const KEYS_TABLE = 'keys';
 
 /** Resolves once what was asked of the browser is done; rejects where it refuses. */
 function done(asked: IDBRequest): Promise<void> {
@@ -121,7 +90,7 @@ export function dropTabKey(account: string): void {
 }
 
 /** Whether all of it is gone. Each part goes by itself: one the browser refuses keeps no other. */
-async function dropAll(account: string, isAlone: boolean): Promise<boolean> {
+export async function dropAll(account: string, isAlone: boolean): Promise<boolean> {
   dropTabKey(account);
   const parts = [
     () => dropDatabase(privateStoreName(account)),
@@ -130,24 +99,6 @@ async function dropAll(account: string, isAlone: boolean): Promise<boolean> {
   ];
   const ends = await Promise.allSettled(parts.map(async (part) => part()));
   return ends.every(({ status }) => status === 'fulfilled');
-}
-
-/**
- * Opens a store of private chats. One from before the first version anybody was given cannot be read any
- * more: it is taken away with its keys, and the chats begin here as on a new device. `isAlone` as below.
- */
-export async function openOrBeginAnew<Store>(
-  account: string,
-  isAlone: boolean,
-  open: () => Promise<Store>,
-): Promise<Store> {
-  try {
-    return await open();
-  } catch (error) {
-    if ((error as { code?: unknown } | null)?.code !== 'too_old') throw error;
-    await dropAll(account, isAlone);
-    return open();
-  }
 }
 
 /**

@@ -30,14 +30,6 @@ export async function logout(): Promise<void> {
 export function useLogout(): { status: 'idle' | 'sending'; run: () => void } {
   const [status, setStatus] = useState<'idle' | 'sending'>('idle');
   const sending = useRef(false);
-  const mounted = useRef(true);
-
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
 
   const run = useCallback(() => {
     if (sending.current) return;
@@ -46,7 +38,7 @@ export function useLogout(): { status: 'idle' | 'sending'; run: () => void } {
     void (async () => {
       await logout();
       sending.current = false;
-      if (mounted.current) setStatus('idle');
+      setStatus('idle');
     })();
   }, []);
 
@@ -60,13 +52,13 @@ export type LogoutEverywhereResult = { ok: true } | { ok: false; code: ErrorCode
  * that it knows. They are always named, for the server closes every other one (D-1271). Where the browser does
  * not say, nothing may be ended: it would close the chats of whoever asks.
  */
-async function ownStoreNow(): Promise<{ store: string | null } | 'unknown'> {
-  try {
-    return { store: await session.ownStore(namedPerson() ?? sessionOwner()) };
-  } catch {
-    return 'unknown';
-  }
-}
+const ownStoreNow = (): Promise<{ store: string | null } | null> =>
+  session.ownStore(namedPerson() ?? sessionOwner()).then(
+    (store) => ({ store }),
+    () => null,
+  );
+/** What is answered where the browser does not say. */
+const UNSAID = { ok: false, code: 'internal' } as const;
 
 /**
  * E-AUTH-10; only its 204 ends this device's session (CTL-11). A refusal, a network failure or no answer
@@ -74,7 +66,7 @@ async function ownStoreNow(): Promise<{ store: string | null } | 'unknown'> {
  */
 export async function logoutEverywhere(): Promise<LogoutEverywhereResult> {
   const own = await ownStoreNow();
-  if (own === 'unknown') return { ok: false, code: 'internal' };
+  if (own === null) return UNSAID;
   const controller = new AbortController();
   const timer = setTimeout(() => {
     controller.abort();
@@ -120,7 +112,7 @@ async function logoutOthers(before?: Before): Promise<OthersResult> {
   const refused = before === undefined ? null : await before();
   if (refused !== null) return { ok: false, code: refused };
   const own = await ownStoreNow();
-  if (own === 'unknown') return { ok: false, code: 'internal' };
+  if (own === null) return UNSAID;
   const outcome = await attempt(() => logoutAll({ keepThis: true, ...own }));
   if (!outcome.ok) return { ok: false, code: failureCode(outcome.failure) };
   // Nothing comes with a 204.
