@@ -395,7 +395,10 @@ describe('a browser whose device is taken off the list', () => {
     await takesOff(laptop.phone.device);
     // Whoever has it and can sign in gets no part of the key.
     expect(await asks(await ann.another(), laptop.store)).toBe('aside');
-    expect(await logOf('stores_aside')).toMatchObject([{ stores: [laptop.store] }]);
+    // For a restore too, and with no cause: its person did it, so nothing gives it back by itself.
+    const logged = await logOf('stores_aside');
+    expect(logged).toMatchObject([{ stores: [laptop.store] }]);
+    expect(logged[0]).not.toHaveProperty('cause');
     expect(await isAside(other.store)).toBe(false);
   });
 
