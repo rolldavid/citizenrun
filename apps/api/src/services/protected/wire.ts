@@ -1,4 +1,5 @@
 import * as wire from '@citizenrun/messaging/schemas/protected';
+import { InstantSchema } from '@citizenrun/shared';
 import { z } from 'zod';
 
 // The shapes of the routes of protected chats, by name.
@@ -31,7 +32,7 @@ export type ProtectedProofValue = z.infer<typeof wire.ProtectedProofValueSchema>
 export type ProtectedQueue = z.infer<typeof wire.ProtectedQueueSchema>;
 export type ProtectedQueuePage = z.infer<typeof wire.ProtectedQueuePageSchema>;
 export type ProtectedResetBody = z.infer<typeof wire.ProtectedResetBodySchema>;
-export type ProtectedStorePart = z.infer<typeof wire.ProtectedStorePartSchema>;
+export type ProtectedStorePart = z.infer<typeof StorePartSchema>;
 export type ProtectedStorePartBody = z.infer<typeof wire.ProtectedStorePartBodySchema>;
 export type ProtectedStoreOpenBody = z.infer<typeof wire.ProtectedStoreOpenBodySchema>;
 export type ProtectedStoresAside = z.infer<typeof wire.ProtectedStoresAsideSchema>;
@@ -59,6 +60,17 @@ export const DeviceListSchema = wire.ProtectedDeviceListSchema.extend({
 export const IdentitiesSchema = z
   .object({ lists: z.array(DeviceListSchema) })
   .meta({ id: 'ProtectedIdentities' });
+
+const [partOpen, partAside, partOver, partNone] = wire.ProtectedStorePartSchema.options;
+/** Beside chats that stay closed stands until when a yes opens them: null where there is no end to that. */
+export const StorePartSchema = z
+  .discriminatedUnion('state', [
+    partOpen,
+    partAside.extend({ until: InstantSchema.nullable() }),
+    partOver,
+    partNone,
+  ])
+  .meta({ id: 'ProtectedStorePart' });
 
 /** The older keys or front pieces of a sealed copy: those of a key below the version `before`. */
 export const CopyKeysQuerySchema = z

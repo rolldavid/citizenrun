@@ -22626,10 +22626,18 @@
                 "enum": [
                   "aside"
                 ]
+              },
+              "until": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
               }
             },
             "required": [
-              "state"
+              "state",
+              "until"
             ]
           },
           {

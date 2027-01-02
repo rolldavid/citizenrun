@@ -6,6 +6,7 @@ import { respond } from '../../respond.ts';
 import type { ApiEnv as RouterEnv, ApiRoute } from '../../router.ts';
 import { browserNameOf } from '../../lib/browser-name.ts';
 import { giveStoreBack, partOfStore, storesAside } from '../../services/protected/stores.ts';
+import { StorePartSchema } from '../../services/protected/wire.ts';
 import { openTo, protectedRoute } from '../protected-route.ts';
 
 /** `POST /v1/protected-stores/part`: the server's part of the key of this browser's private chats. */
@@ -17,7 +18,7 @@ const giveStorePartRoute = protectedRoute({
   rateLimit: 'protected.stores',
   bodyLimitBytes: 1024,
   body: wire.ProtectedStorePartBodySchema,
-  answer: wire.ProtectedStorePartSchema,
+  answer: StorePartSchema,
   errors: [],
 });
 
@@ -35,7 +36,7 @@ const giveStorePartHandler =
     const given = await partOfStore(deps, viewer, c.req.valid('json'), browser);
     return respond(
       c,
-      wire.ProtectedStorePartSchema,
+      StorePartSchema,
       given.state === 'open'
         ? { ...given, part: Buffer.from(given.part).toString('base64url') }
         : given,

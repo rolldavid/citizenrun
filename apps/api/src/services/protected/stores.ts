@@ -1,9 +1,11 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { chatStoreKeys, holdLiveSession, sessions, users } from '@citizenrun/db';
+import { chatStoreKeys, chatStores, holdLiveSession, sessions, users } from '@citizenrun/db';
+import type { Tx } from '@citizenrun/db';
+import { PROTECTED_LIMITS } from '@citizenrun/messaging/protected';
 import { givePart, openStore, readStoresAside } from '@citizenrun/messaging/server/protected';
 import type { GivenPart, PartKeys, StoreAside } from '@citizenrun/messaging/server/protected';
 import { ApiError } from '@citizenrun/shared';
-import { desc, eq, inArray } from 'drizzle-orm';
+import { and, desc, eq, inArray } from 'drizzle-orm';
 import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { BrowserName } from '../../lib/browser-name.ts';
@@ -71,6 +73,26 @@ async function refuseKey(deps: Deps, version: number): Promise<never> {
   throw new ApiError('protected_paused');
 }
 
+type PartOfStore =
+  | Extract<GivenPart, { state: 'open' }>
+  | { state: 'aside'; until: string | null }
+  | { state: 'over' | 'none' };
+
+/** Until when a yes opens it. There is no end where one has opened it before. */
+async function asideUntil(
+  tx: Tx,
+  { userId, store }: { userId: string; store: string },
+): Promise<string | null> {
+  // index: chat_stores_pkey
+  const [row] = await tx
+    .select({ asideAt: chatStores.asideAt, openedAt: chatStores.openedAt })
+    .from(chatStores)
+    .where(and(eq(chatStores.accountId, userId), eq(chatStores.id, store)));
+  return row === undefined || row.asideAt === null || row.openedAt !== null
+    ? null
+    : new Date(row.asideAt.getTime() + PROTECTED_LIMITS.storeAsideSeconds * 1_000).toISOString();
+}
+
 /**
  * The part for a store of this account. The account and then the session are held meanwhile, in the order in
  * which signing out everywhere takes them, so a store that asks at the same moment is either set aside with
@@ -82,7 +104,7 @@ export async function partOfStore(
   { userId, sessionId }: Viewer,
   { store, version, isFirst }: ProtectedStorePartBody,
   browser: BrowserName | null,
-): Promise<GivenPart> {
+): Promise<PartOfStore> {
   const keys = partKeysOf(deps);
   const asked = version ?? keys?.newest ?? null;
   const key = asked === null ? null : (keys?.keyOf(asked) ?? null);
@@ -101,7 +123,11 @@ export async function partOfStore(
     const of = { accountId: userId, sessionId, store };
     const given = await givePart(tx, keys, { ...of, version, isFirst, browser, now });
     await noteStoreDevices(tx, userId);
-    return given;
+    if (given.state === 'open') return given;
+    const { state } = given;
+    return state === 'aside'
+      ? { state, until: await asideUntil(tx, { userId, store }) }
+      : { state };
   });
 }
 

@@ -11,6 +11,8 @@ export type ProtectedStorePart =
     }
   | {
       state: 'aside';
+      /** @nullable */
+      until: string | null;
     }
   | {
       state: 'over';

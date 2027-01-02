@@ -73,6 +73,11 @@ const setAside = async () =>
     .filter(({ kind }) => kind === 'stores_aside');
 const codeOf = async (response: { json: () => Promise<unknown> }): Promise<unknown> =>
   ((await response.json()) as { error: { code: unknown } }).error.code;
+/** A yes opens it until that day. */
+const ASIDE = {
+  state: 'aside',
+  until: expect.stringMatching(/^\d{4}-\d\d-\d\dT/u) as string,
+};
 /** What a page in a browser says of itself. */
 const OLD_PAGE = { client: 'web/1.4.0' };
 /** `store`: what the page says of its own one, which is null where it has none. */
@@ -165,6 +170,24 @@ describe('the part of the server', () => {
   });
 });
 
+describe('"Log out everywhere" on a server without a key of its own', () => {
+  it('ends the sessions as before, closes no browser, and notes nothing, whatever number a page names', async () => {
+    testApp = await createTestApp();
+    const ann = await TestPhone.ready(testApp);
+    const other = await ann.another();
+    const [mine, theirs] = [randomUUID(), randomUUID()];
+    expect(await asks(ann, mine, { isFirst: true })).toEqual({ state: 'none' });
+    expect(await asks(other, theirs, { isFirst: true })).toEqual({ state: 'none' });
+    await signsOutEverywhere(ann, mine);
+    await refused(await other.get('/protected-stores/aside'), 'session_closed');
+    const back = await comesBack(ann);
+    expect(await waiting(back)).toEqual([]);
+    expect(await asks(back, mine, { isFirst: true })).toEqual({ state: 'none' });
+    expect(await getTestDb().$count(chatStores)).toBe(0);
+    expect(await setAside()).toEqual([]);
+  });
+});
+
 describe('a database that came back from a backup', () => {
   it('gives no part and opens no store until the reconciliation is through', async () => {
     const ann = await TestPhone.ready(testApp);
@@ -239,7 +262,7 @@ describe('what the part hangs on', () => {
     expect(answers[1]).toEqual(answers[0]);
     expect(await asks(ben, hers)).not.toEqual(part);
     // Hers is aside as before.
-    expect(await asks(await ann.another(), hers)).toEqual({ state: 'aside' });
+    expect(await asks(await ann.another(), hers)).toEqual(ASIDE);
   });
 });
 
@@ -260,18 +283,19 @@ describe('"Log out everywhere"', () => {
 
     // Somebody with the mailbox signs in there, and gets nothing by that.
     const thief = await ann.another();
-    expect(await asks(thief, there)).toEqual({ state: 'aside' });
+    expect(await asks(thief, there)).toEqual(ASIDE);
     expect(await waiting(thief)).toEqual([]);
     await refused(await saysYes(thief, there, thief), 'device_not_active');
 
     const back = await comesBack(ann);
     const mine = await ann.another();
-    expect(await asks(mine, there)).toEqual({ state: 'aside' });
+    expect(await asks(mine, there)).toEqual(ASIDE);
     expect(await waiting(back)).toEqual([there, there]);
     await back.took(await saysYes(back, there, mine));
     // The yes was for the one that was named, and the other one gets nothing by it.
     expect(await asks(mine, there)).toEqual(before);
-    expect(await asks(thief, there)).toEqual({ state: 'aside' });
+    // One has opened it, so there is no day on which it is over.
+    expect(await asks(thief, there)).toEqual({ state: 'aside', until: null });
     expect(await waiting(back)).toEqual([there]);
     await refused(await saysYes(back, there, mine), 'not_found');
   });
@@ -289,7 +313,7 @@ describe('"Log out everywhere"', () => {
     const asked = await testApp.request.post('/v1/protected-stores/part', {
       ...{ auth: laptop.auth, body, headers: { 'User-Agent': firefox } },
     });
-    expect(await asked.json()).toEqual({ state: 'aside' });
+    expect(await asked.json()).toEqual(ASIDE);
     await asks(other, store);
     testApp.deps.clock.advance(1_000);
     await asks(back, store);
@@ -341,9 +365,13 @@ describe('"Log out everywhere"', () => {
     const thief = await ann.another();
     const entry = thief.entry({ identity: hashOfText(some()) });
     await thief.took(await thief.post('/chat-devices/reset', { entry }));
-    expect(await asks(thief, store)).toEqual({ state: 'aside' });
+    expect(await asks(thief, store)).toEqual(ASIDE);
     expect(await waiting(thief)).toEqual([]);
     await refused(await saysYes(thief, store, thief), 'not_found');
+    // Whoever it is for can read until when.
+    const { asideAt } = (await rowOf(store)) ?? {};
+    const until = new Date((asideAt?.getTime() ?? 0) + 30 * DAY).toISOString();
+    expect(await asks(thief, store)).toEqual({ state: 'aside', until });
     testApp.deps.clock.advance(30 * DAY + 60_000);
     expect(await asks(thief, store)).toEqual({ state: 'over' });
   });
@@ -532,7 +560,7 @@ describe('a browser that a yes let in', () => {
     await signsOutEverywhere(ann, randomUUID());
     const phone = await comesBack(ann);
     const browser = await ann.another();
-    expect(await asks(browser, store)).toEqual({ state: 'aside' });
+    expect(await asks(browser, store)).toEqual(ASIDE);
     expect((await saysYes(phone, store, browser)).status).toBe(204);
     expect(await asks(browser, store)).toMatchObject({ state: 'open' });
     return browser;
@@ -555,7 +583,7 @@ describe('a browser that a yes let in', () => {
     const before = (await setAside()).length;
     await signsOutEverywhere(browser);
     expect(await asks(await ann.another(), store)).toMatchObject({ state: 'open' });
-    expect(await asks(await ann.another(), other)).toEqual({ state: 'aside' });
+    expect(await asks(await ann.another(), other)).toEqual(ASIDE);
     const logged = (await setAside()).slice(before);
     expect(JSON.stringify(logged)).not.toContain(store);
     expect(JSON.stringify(logged)).toContain(other);
@@ -566,7 +594,7 @@ describe('a browser that a yes let in', () => {
     const store = randomUUID();
     const next = await signsInOver(await letIn(ann, store), ann);
     expect(await asks(next, store)).toMatchObject({ state: 'open' });
-    expect(await asks(await ann.another(), store)).toEqual({ state: 'aside' });
+    expect(await asks(await ann.another(), store)).toEqual({ state: 'aside', until: null });
   });
 
   it('is closed with the session that took the place of its own, before its page has asked again', async () => {
@@ -578,7 +606,7 @@ describe('a browser that a yes let in', () => {
     await testApp.deps.db.transaction((tx) =>
       endSessions(tx, { sessionId }, { isClosed: true, enqueue: enqueueOf(testApp.deps) }),
     );
-    expect(await asks(await ann.another(), store)).toEqual({ state: 'aside' });
+    expect(await asks(await ann.another(), store)).toEqual(ASIDE);
   });
 
   it('is open to the next sign-in of its person after somebody else signed in over that session', async () => {
@@ -604,7 +632,7 @@ describe('a browser that a yes let in', () => {
     await testApp.deps.db.transaction((tx) =>
       endSessions(tx, { sessionId }, { isClosed: true, enqueue: enqueueOf(testApp.deps) }),
     );
-    expect(await asks(await ann.another(), store)).toEqual({ state: 'aside' });
+    expect(await asks(await ann.another(), store)).toEqual(ASIDE);
   });
 });
 
@@ -617,7 +645,7 @@ describe('"Log out everywhere" of a page that names no store', () => {
     await signsOutEverywhere(ann);
     expect(await setAside()).toMatchObject([{ stores: [other] }]);
     expect(await asks(await ann.another(), mine)).toMatchObject({ state: 'open' });
-    expect(await asks(await ann.another(), other)).toEqual({ state: 'aside' });
+    expect(await asks(await ann.another(), other)).toEqual(ASIDE);
   });
 
   it('keeps it too after a sign-in over its session, before the page has asked again', async () => {
@@ -703,7 +731,7 @@ describe('what a stranger used up', () => {
       expect(await asks(back, randomUUID())).toMatchObject({ state: 'open' });
     }
     const browser = await ann.another();
-    expect(await asks(browser, store)).toEqual({ state: 'aside' });
+    expect(await asks(browser, store)).toEqual(ASIDE);
     expect(await waiting(back)).toEqual([store]);
   });
 });
@@ -720,7 +748,7 @@ describe('the end of one session', () => {
       endSessions(tx, { sessionId }, { isClosed: true, enqueue: enqueueOf(testApp.deps) }),
     );
     expect(await setAside()).toMatchObject([{ stores: [theirs] }]);
-    expect(await asks(await ann.another(), theirs)).toEqual({ state: 'aside' });
+    expect(await asks(await ann.another(), theirs)).toEqual(ASIDE);
     expect(await asks(ann, mine)).toMatchObject({ state: 'open' });
   });
 
