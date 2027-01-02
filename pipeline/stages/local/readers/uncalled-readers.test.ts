@@ -23,9 +23,6 @@ const LOADER_EXPORT_RE =
 const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
   // Standalone top-level / sub-package source modules awaiting live runner or target registration
   'sources/acs-demographics.ts': 'offline demographics enrichment loader',
-  'sources/boston-roll-calls.ts': 'Boston roll-call vote parser awaiting records runner hook',
-  'sources/ca-local-votes.ts': 'California local vote parser awaiting records runner hook',
-  'sources/chicago-clerk.ts': 'Chicago clerk vote parser awaiting records runner hook',
   'sources/civicplus-meetings.ts': 'CivicPlus RSS calendar parser awaiting meetings runner',
   'sources/fec-raw/redact.ts': 'test/redaction helper used by testing/money-redact.ts',
   'sources/federal-url-discovery.ts': 'federal SAM/EPA URL discovery helper',
@@ -104,7 +101,6 @@ const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
   'sources/states/wa-pdc-capture.ts': 'standalone state capture CLI script',
   'sources/states/wi-ethics-capture.ts': 'standalone state capture CLI script',
   'sources/states/wy-sos-capture.ts': 'standalone state capture CLI script',
-  'sources/wi-veto-messages.ts': 'Wisconsin veto messages parser awaiting records runner hook',
 };
 
 function walkTsFiles(dir: string): string[] {
@@ -249,6 +245,10 @@ describe('pipeline source reader reachability from cli.ts', () => {
       'sources/finance/ne-summary.ts',
       'sources/state-results/mp-cec.ts',
       'sources/state-results/pr-cee.ts',
+      'sources/boston-roll-calls.ts',
+      'sources/ca-local-votes.ts',
+      'sources/chicago-clerk.ts',
+      'sources/wi-veto-messages.ts',
     ];
     for (const rel of required) {
       expect(reachable.has(join(PIPELINE_ROOT, rel)), rel).toBe(true);

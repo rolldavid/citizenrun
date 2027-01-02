@@ -1,12 +1,23 @@
 import { describe, expect, it } from 'vitest';
+import { bucketKeys } from '../../lib/bucket.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
+  CountyDocSnapshotStoreSchema,
   WEEKLY_SWEEP_SHARD_COUNT,
+  WeeklySweepCountyDocsReportSchema,
+  WeeklySweepDiscoveredReportSchema,
+  buildWeeklySweepCountyDocsReport,
+  buildWeeklySweepDiscoveredReport,
   checkTwinBodyPageMatch,
   diffSweepSnapshot,
   evaluateSweepSiteCheck,
+  extractSanitizedSweepLinks,
   formatDeadAddressesReport,
+  loadCountyDocSnapshotsFromBucket,
   parseKnownSweepAddressesCsv,
   parseNewSweepAddressesCsv,
+  persistWeeklySweepCountyDocsReport,
+  persistWeeklySweepDiscoveredReport,
   selectWeeklySweepShard,
   shardIndexForAddress,
   summarizeDeadAddressesByState,
@@ -266,5 +277,224 @@ describe('weekly known-address sweep engine', () => {
       true,
     );
     expect(discovered.map((d) => d.turn)).toEqual([1, 2, 3]);
+  });
+
+  it('extracts sanitized zero-PII PDF and roster links from swept pages', () => {
+    const html = `
+      <html><body>
+        <a href="/DocumentCenter/View/42/2026-Elected-Officials-Directory.pdf#page=1">2026 Elected Officials Directory</a>
+        <a href="/government/city-council-roster">City Council Roster</a>
+        <a href="https://sampletown.civicweb.net/Portal/MeetingTypeList.aspx">Council Agendas &amp; Minutes</a>
+        <a href="mailto:clerk@sampletown.gov">clerk@sampletown.gov</a>
+        <a href="tel:555-010-9999">Call Clerk</a>
+        <a href="https://www.facebook.com/sampletown">Facebook</a>
+        <a href="https://commercial-ads.example.com/promo.pdf">Promo PDF</a>
+      </body></html>`;
+
+    const links = extractSanitizedSweepLinks(html, 'https://sampletown.gov/government');
+    expect(links).toEqual([
+      {
+        url: 'https://sampletown.gov/DocumentCenter/View/42/2026-Elected-Officials-Directory.pdf',
+        label: '2026 Elected Officials Directory',
+        kind: 'pdf',
+      },
+      {
+        url: 'https://sampletown.gov/government/city-council-roster',
+        label: 'City Council Roster',
+        kind: 'roster_page',
+      },
+      {
+        url: 'https://sampletown.civicweb.net/Portal/MeetingTypeList.aspx',
+        label: 'Council Agendas & Minutes',
+        kind: 'meeting_page',
+      },
+    ]);
+  });
+
+  it('persists discovered and county-docs weekly-sweep summaries to bucket and falls back cleanly without bucket creds', async () => {
+    const bucket = createMemoryBucket();
+    const discoveredReport = buildWeeklySweepDiscoveredReport({
+      day: '2026-12-29',
+      shard: 2,
+      shardCount: WEEKLY_SWEEP_SHARD_COUNT,
+      checkedAt: '2026-12-29T06:30:00.000Z',
+      jobs: 1,
+      scopeLinks: 1,
+      needsStateId: 0,
+      splitMultiState: 0,
+      excluded: 0,
+      fetchesExecuted: 1,
+      skippedRefusedHosts: 0,
+      receipts: [
+        {
+          normalizedFetchUrl: 'https://sampletown.gov/council',
+          host: 'sampletown.gov',
+          checkedAt: '2026-12-29T06:30:00.000Z',
+          status: 200,
+          contentSha256: 'a'.repeat(64),
+          fetched: true,
+          retries: 0,
+          skippedReason: null,
+          scopeCount: 1,
+          checkCount: 1,
+        },
+      ],
+      outcomes: [
+        {
+          normalizedFetchUrl: 'https://sampletown.gov/council',
+          scopeId: 'discovered:0',
+          state: 'MI',
+          unitKey: 'census:260001',
+          officeFamily: 'municipal_board',
+          checkId: 'discovered:0:roster',
+          field: 'officeholders',
+          status: 'verified_match',
+          matched: true,
+          detail: 'verified',
+        },
+      ],
+      discoveredLinks: [
+        {
+          sourceUrl: 'https://sampletown.gov/council',
+          linkUrl: 'https://sampletown.gov/files/2026-roster.pdf',
+          label: '2026 Council Roster PDF',
+          kind: 'pdf',
+          state: 'MI',
+          unitKey: 'census:260001',
+        },
+      ],
+    });
+
+    // Bucket persistence mode writes dated shard report and latest.json.
+    const savedDiscovered = await persistWeeklySweepDiscoveredReport({
+      bucket,
+      report: discoveredReport,
+    });
+    expect(savedDiscovered.persisted).toBe(true);
+    expect(savedDiscovered.reportKey).toBe(
+      'reports/weekly-sweep/discovered/2026-12-29-shard-2.json',
+    );
+    const storedDiscovered = await bucket.getJson(
+      bucketKeys.weeklySweepLatest('discovered'),
+      WeeklySweepDiscoveredReportSchema,
+    );
+    expect(storedDiscovered?.counts.discoveredLinks).toBe(1);
+    expect(storedDiscovered?.discoveredLinks[0]?.linkUrl).toBe(
+      'https://sampletown.gov/files/2026-roster.pdf',
+    );
+
+    // No-bucket fallback emits structured JSON without throwing.
+    const fallbackLines: string[] = [];
+    const noBucketDiscovered = await persistWeeklySweepDiscoveredReport({
+      bucket: null,
+      report: discoveredReport,
+      logJson: (line) => fallbackLines.push(line),
+    });
+    expect(noBucketDiscovered.persisted).toBe(false);
+    expect(fallbackLines).toHaveLength(1);
+    expect(JSON.parse(fallbackLines[0] ?? '{}')).toMatchObject({
+      event: 'weekly_sweep.summary',
+      mode: 'discovered',
+      day: '2026-12-29',
+      shard: 2,
+    });
+
+    // County-docs persistence writes report, latest, and snapshot index, and reloads snapshots.
+    const countyOutcomes = [
+      {
+        site: {
+          state: 'OH',
+          county: 'Sample County',
+          geoid: '39001',
+          host: 'samplecounty.oh.gov',
+          seedUrls: ['https://samplecounty.oh.gov/DocumentCenter'],
+        },
+        status: 'ok' as const,
+        snapshot: {
+          state: 'OH',
+          county: 'Sample County',
+          host: 'samplecounty.oh.gov',
+          walkedOn: '2026-12-29',
+          pageHash: 'b'.repeat(64),
+          files: [
+            {
+              url: 'https://samplecounty.oh.gov/DocumentCenter/View/10/2026-Officials.pdf',
+              label: '2026 Elected Officials Directory',
+              normalizedName: '2026 elected officials directory',
+              platform: 'civicplus_document_center' as const,
+              category: 'roster_directory' as const,
+              isUnofficial: false,
+              yearHint: 2026,
+            },
+          ],
+        },
+        diff: {
+          host: 'samplecounty.oh.gov',
+          changed: true,
+          newFiles: [
+            {
+              url: 'https://samplecounty.oh.gov/DocumentCenter/View/10/2026-Officials.pdf',
+              label: '2026 Elected Officials Directory',
+              normalizedName: '2026 elected officials directory',
+              platform: 'civicplus_document_center' as const,
+              category: 'roster_directory' as const,
+              isUnofficial: false,
+              yearHint: 2026,
+            },
+          ],
+          removedUrls: [],
+        },
+        excludedAppointed: 1,
+        excludedBallotArticle: 0,
+      },
+    ];
+    const countyReport = buildWeeklySweepCountyDocsReport({
+      day: '2026-12-29',
+      shard: 2,
+      shardCount: WEEKLY_SWEEP_SHARD_COUNT,
+      checkedAt: '2026-12-29T06:35:00.000Z',
+      heldSites: 10,
+      dueSites: 5,
+      shardSites: 1,
+      outcomes: countyOutcomes,
+    });
+    const savedCounty = await persistWeeklySweepCountyDocsReport({
+      bucket,
+      report: countyReport,
+      outcomes: countyOutcomes,
+    });
+    expect(savedCounty.persisted).toBe(true);
+    expect(savedCounty.totalSnapshots).toBe(1);
+
+    const storedCountyReport = await bucket.getJson(
+      bucketKeys.weeklySweepLatest('county-docs'),
+      WeeklySweepCountyDocsReportSchema,
+    );
+    expect(storedCountyReport?.counts.filesFound).toBe(1);
+
+    const storedSnapStore = await bucket.getJson(
+      bucketKeys.weeklySweepCountySnapshots(),
+      CountyDocSnapshotStoreSchema,
+    );
+    expect(Object.keys(storedSnapStore?.snapshots ?? {})).toEqual(['samplecounty.oh.gov']);
+
+    const reloaded = await loadCountyDocSnapshotsFromBucket(bucket);
+    expect(reloaded.get('samplecounty.oh.gov')?.walkedOn).toBe('2026-12-29');
+
+    // Graceful no-bucket fallback for county-docs.
+    const countyFallback: string[] = [];
+    const noBucketCounty = await persistWeeklySweepCountyDocsReport({
+      bucket: null,
+      report: countyReport,
+      outcomes: countyOutcomes,
+      logJson: (line) => countyFallback.push(line),
+    });
+    expect(noBucketCounty.persisted).toBe(false);
+    expect(countyFallback).toHaveLength(1);
+    expect(JSON.parse(countyFallback[0] ?? '{}')).toMatchObject({
+      event: 'weekly_sweep.summary',
+      mode: 'county-docs',
+      counts: { filesFound: 1 },
+    });
   });
 });
