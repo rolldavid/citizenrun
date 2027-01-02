@@ -957,4 +957,200 @@ describe('caCountyFilesSource end-to-end with runStateResults', () => {
       }).posts.map((p) => p.kind),
     ).toEqual(['recorder', 'clerk']);
   });
+
+  it('sends Authorization Bearer token to api.github.com in loadArchiveTree when GITHUB_TOKEN is set and falls back cleanly when unset', async () => {
+    const sha = 'b'.repeat(40);
+    const treePayload = JSON.stringify({
+      tree: [
+        {
+          path: '2026/general/2026 Los Angeles County, CA precinct-level results/Official_Certified.zip',
+          type: 'blob',
+          size: 1200,
+        },
+      ],
+    });
+    const runWithEnv = async (envOverrides: Partial<PipelineEnv>) => {
+      const bucket = createMemoryBucket();
+      const apiRequests: FetchRequest[] = [];
+      const logger = captureLogger();
+      const fetcher: Fetcher = {
+        async fetch(req) {
+          apiRequests.push(req);
+          const body = req.url.endsWith('/commits/HEAD')
+            ? Buffer.from(JSON.stringify({ sha }), 'utf8')
+            : Buffer.from(treePayload, 'utf8');
+          const cacheKey = `cache/raw/${String(apiRequests.length)}.json`;
+          const written = await bucket.putBytes(cacheKey, body, 'application/json');
+          return {
+            kind: 'ok',
+            finalUrl: req.url,
+            status: 200,
+            contentType: 'application/json',
+            etag: null,
+            lastModified: null,
+            sha256: written.sha256,
+            bytes: written.bytes,
+            cacheKey,
+          };
+        },
+        async download(req, key) {
+          const zipBytes = new Uint8Array(
+            storedZip([
+              {
+                name: 'Official_Summary.csv',
+                data: Buffer.from(
+                  'Official Certified Results\nContest,Candidate,Total Votes\nCounty Sheriff,Alex Sample,50000\n',
+                  'utf8',
+                ),
+              },
+            ]),
+          );
+          const written = await bucket.putBytes(key, zipBytes, 'application/zip');
+          return {
+            kind: 'ok',
+            finalUrl: req.url,
+            status: 200,
+            contentType: 'application/zip',
+            etag: null,
+            lastModified: null,
+            sha256: written.sha256,
+            bytes: written.bytes,
+            cacheKey: key,
+          };
+        },
+        stream: () => Promise.reject(new Error('unused')),
+      };
+      const source = caCountyFilesSource([requireCounty('06037')]);
+      const ctx = createRunContext({
+        env: Object.freeze({ ...ENV, ...envOverrides }),
+        now: new Date('2026-12-26T12:00:00.000Z'),
+        bucket,
+        fetcher,
+        log: logger.log,
+      });
+      const stored = await source.fetchDate(ctx, CA_NOVEMBER_2026_DATE, null);
+      return { stored, apiRequests, lines: logger.lines };
+    };
+
+    const withToken = await runWithEnv({ GITHUB_TOKEN: 'fixture-token-value' });
+    expect(withToken.stored?.objectKey).toContain('06037-general-archive.zip');
+    expect(withToken.apiRequests).toHaveLength(2);
+    for (const req of withToken.apiRequests) {
+      expect(req.url.startsWith('https://api.github.com/')).toBe(true);
+      expect(req.headers?.['Authorization']).toBe('Bearer fixture-token-value');
+    }
+
+    const withoutToken = await runWithEnv({});
+    expect(withoutToken.stored?.objectKey).toContain('06037-general-archive.zip');
+    expect(withoutToken.apiRequests).toHaveLength(2);
+    for (const req of withoutToken.apiRequests) {
+      expect(req.headers?.['Authorization']).toBeUndefined();
+    }
+  });
+
+  it('selects and unzips certified .zip county archives while rejecting unofficial .zip payloads and logging missing counties', async () => {
+    const la = requireCounty('06037');
+    const selected = selectCaArchiveFile(
+      [
+        {
+          path: '2026/general/2026 Los Angeles County, CA precinct-level results/Unofficial_Results.zip',
+          size: 400,
+        },
+        {
+          path: '2026/general/2026 Los Angeles County, CA precinct-level results/Official_Statement_Of_Vote.zip',
+          size: 1500,
+        },
+      ],
+      la,
+      CA_NOVEMBER_2026_DATE,
+    );
+    expect(selected).toEqual({
+      path: '2026/general/2026 Los Angeles County, CA precinct-level results/Official_Statement_Of_Vote.zip',
+      format: 'zip',
+    });
+
+    const certifiedZip = new Uint8Array(
+      storedZip([
+        {
+          name: '__MACOSX/._Official_Results.csv',
+          data: Buffer.from('binary-junk', 'utf8'),
+        },
+        {
+          name: 'Official_Results.csv',
+          data: Buffer.from(
+            [
+              'Official Statement of Votes Cast - November 3, 2026',
+              'Contest,Candidate,Total Votes',
+              '"County Supervisor, District 1",Morgan Example,85000',
+              '"County Supervisor, District 1",Jordan Sample,45000',
+            ].join('\n'),
+            'utf8',
+          ),
+        },
+      ]),
+    );
+    const parsed = await parseCaCountyFile(certifiedZip, {
+      county: la,
+      electionDate: CA_NOVEMBER_2026_DATE,
+      fileNameOrUrl: '06037-general-archive.zip',
+    });
+    expect(parsed.status).toBe('ok');
+    expect(parsed.certified).toBe(true);
+    expect(parsed.format).toBe('zip');
+    expect(parsed.tallies).toHaveLength(1);
+    expect(parsed.tallies[0]?.candidates.map((c) => [c.name, c.votes])).toEqual([
+      ['Jordan Sample', 45000],
+      ['Morgan Example', 85000],
+    ]);
+
+    // Unofficial content inside a zip archive must still be rejected cleanly.
+    const unofficialZip = new Uint8Array(
+      storedZip([
+        {
+          name: 'Results.csv',
+          data: Buffer.from(
+            [
+              'Unofficial Results - Do Not Certify',
+              'Contest,Candidate,Total Votes',
+              'County Sheriff,Alex Sample,50000',
+            ].join('\n'),
+            'utf8',
+          ),
+        },
+      ]),
+    );
+    const rejected = await parseCaCountyFile(unofficialZip, {
+      county: la,
+      electionDate: CA_NOVEMBER_2026_DATE,
+      fileNameOrUrl: '06037-general-archive.zip',
+    });
+    expect(rejected.status).toBe('rejected_unofficial');
+    expect(rejected.tallies).toEqual([]);
+
+    // When the archive tree returns 403/unavailable, fetchDate logs the missing county cleanly.
+    const bucket = createMemoryBucket();
+    const logger = captureLogger();
+    const failingFetcher: Fetcher = {
+      fetch: () => Promise.resolve({ kind: 'error', status: 403, reason: 'http_status' }),
+      download: () => Promise.resolve({ kind: 'error', status: 403, reason: 'http_status' }),
+      stream: () => Promise.reject(new Error('unused')),
+    };
+    const ctx = createRunContext({
+      env: ENV,
+      now: new Date('2026-12-26T12:00:00.000Z'),
+      bucket,
+      fetcher: failingFetcher,
+      log: logger.log,
+    });
+    const source = caCountyFilesSource([la]);
+    expect(await source.fetchDate(ctx, CA_NOVEMBER_2026_DATE, null)).toBeNull();
+    expect(
+      logger.lines.some(
+        (line) =>
+          line.parsed.event === 'ca_county_files.no_file' &&
+          line.parsed.fips === '06037' &&
+          line.parsed.reason === 'archive_unavailable',
+      ),
+    ).toBe(true);
+  });
 });

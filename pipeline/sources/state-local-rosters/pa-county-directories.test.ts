@@ -61,6 +61,75 @@ describe('pa-county-directories', () => {
     ]);
   });
 
+  it('splits single-space Dauphin County PDF lines on office-word boundaries and excludes County Treasurer placeholders', () => {
+    const lines = [
+      'Dauphin County Municipal Officials',
+      'Royalton Borough',
+      'Mayor Alex Sample R 2029 2029',
+      'Council Member Morgan Example D 2029 2027',
+      'Council Ward 2 Jordan Fixture R 2029',
+      'Council Vacant 2027 2027',
+      'Tax Collector County Treasurer 2029',
+      'Secretary Pat Staff 2029',
+      'Derry Township Supervisor Taylor Example R 2031 2031',
+      'Derry Township Auditor Casey Fiction D 2029 2029',
+      'Derry Township Auditor Maher Duessel CPA LLP 2029',
+      'Derry Township Tax Collector Dauphin County Treasurer 2029',
+      'Swatara Township Commissioner Ward 3 Riley Sample R 2029',
+      'Halifax Borough Tax Collector Treasurer 2029',
+      'Halifax Borough Tax Collector Avery Mock R 2029',
+    ];
+    const rows = parsePaDauphinDirectoryLines(
+      lines,
+      makeCtx(
+        'pa-dauphin-local-directory',
+        'Dauphin',
+        'https://www.dauphincounty.gov/government/support-services/registration-elections/municipal-officials',
+        '2026-02-17',
+      ),
+    );
+    expect(
+      rows.map((r) => [
+        r.unit.name,
+        r.officeTitle,
+        r.seat,
+        r.holder?.full ?? null,
+        r.vacant ?? false,
+        r.party,
+        r.termEnd,
+        r.electionYears,
+      ]),
+    ).toEqual([
+      ['Royalton', 'Mayor', null, 'Alex Sample', false, 'Republican', '2029', [2029]],
+      ['Royalton', 'Council', null, 'Morgan Example', false, 'Democratic', '2029', [2027]],
+      ['Royalton', 'Council', 'Ward 2', 'Jordan Fixture', false, 'Republican', '2029', []],
+      ['Royalton', 'Council', null, null, true, null, '2027', [2027]],
+      [
+        'Derry',
+        'Board of Supervisors',
+        null,
+        'Taylor Example',
+        false,
+        'Republican',
+        '2031',
+        [2031],
+      ],
+      ['Derry', 'Auditor', null, 'Casey Fiction', false, 'Democratic', '2029', [2029]],
+      [
+        'Swatara',
+        'Board of Commissioners',
+        'Ward 3',
+        'Riley Sample',
+        false,
+        'Republican',
+        '2029',
+        [],
+      ],
+      ['Halifax', 'Tax Collector', null, 'Avery Mock', false, 'Republican', '2029', []],
+    ]);
+    expect(JSON.stringify(rows)).not.toMatch(/Treasurer|Maher Duessel|Pat Staff/i);
+  });
+
   it('parses Somerset County compound years (2029-2027 -> end 2029, voted 2027), nameless vacancies, and election board officers', () => {
     expect(parseSomersetTermSpec('2029-2027')).toEqual({
       termEnd: '2029-12-31',

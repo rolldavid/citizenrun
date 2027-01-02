@@ -987,7 +987,36 @@ export type MinutesRunOptions = {
   readonly states: readonly string[] | 'all';
   /** Tests only: the records files; the repository's by default. */
   readonly files?: LoadedRecordsFiles;
+  /** Soft wall-clock budget in ms before stopping cleanly between states (defaults to 90 min for `all`). */
+  readonly budgetMs?: number | null;
+  /** Tests only: wall clock in ms; defaults to `Date.now`. */
+  readonly nowMs?: () => number;
 };
+
+/** Default soft wall-clock budget (90 minutes) so daily `all` runs finish well inside 3 hours. */
+export const MINUTES_DEFAULT_BUDGET_MS = 90 * 60 * 1000;
+
+export const MinutesCursorSchema = z.strictObject({
+  last_state: z.string().regex(/^[A-Z]{2}$/),
+  updated_on: IsoDateSchema,
+});
+export type MinutesCursor = z.infer<typeof MinutesCursorSchema>;
+
+/** Persisted rotating cursor so each daily `all` run starts after the last completed state. */
+export function minutesCursorKey(): string {
+  return `${RECORDS_PREFIXES.state}minutes-cursor.json`;
+}
+
+/** Rotates `states` to start immediately after `lastState`, wrapping around cleanly. */
+export function rotateStatesAfterCursor(
+  states: readonly string[],
+  lastState: string | null,
+): string[] {
+  if (lastState === null || states.length === 0) return [...states];
+  const idx = states.indexOf(lastState);
+  if (idx === -1 || idx === states.length - 1) return [...states];
+  return [...states.slice(idx + 1), ...states.slice(0, idx + 1)];
+}
 
 type StateWork = {
   readonly state: string;
@@ -996,6 +1025,7 @@ type StateWork = {
   readonly jobs: readonly MinutesUnitJob[];
   readonly counts: Readonly<Record<string, number>>;
   readonly dropped: Readonly<Record<string, number>>;
+  readonly partial: boolean;
 };
 
 function statusRow(
@@ -1022,7 +1052,12 @@ function statusRow(
   });
 }
 
-/** Steps 3 to 8 for one state's bodies: check, fetch, store, assemble; nothing written yet but texts. */
+/**
+ * Steps 3 to 8 for one state's bodies: checks least-recently-checked bodies first, fetches new
+ * documents, stores extracted texts, and assembles findings. When a soft deadline is reached
+ * mid-state (after checking at least one body), carries remaining bodies' previous index rows
+ * without further network fetches so no prior documents are lost and the next run resumes them.
+ */
 async function runState(
   ctx: RunContext,
   state: string,
@@ -1032,6 +1067,7 @@ async function runState(
     readonly people: () => Promise<PeopleFacts>;
     readonly offices: () => Promise<readonly OfficeSeatsRow[]>;
   },
+  budget?: { readonly deadlineMs: number | null; readonly nowMs: () => number },
 ): Promise<StateWork> {
   const previous = await readMinutesIndex(ctx.bucket, state);
   const jurisdictions = await readJurisdictions(ctx, state);
@@ -1040,7 +1076,77 @@ async function runState(
   const results: BodyResult[] = [];
   const index: MinutesIndexRow[] = [];
   const jobs: MinutesUnitJob[] = [];
-  for (const body of bodies) {
+  const orderedBodies = [...bodies].sort(
+    (a, b) =>
+      byteOrder(
+        previous.get(a.key)?.last_checked_on ?? '',
+        previous.get(b.key)?.last_checked_on ?? '',
+      ) || byteOrder(a.key, b.key),
+  );
+  let checkedCount = 0;
+  let partial = false;
+  for (const body of orderedBodies) {
+    const pastBudget =
+      checkedCount > 0 &&
+      budget !== undefined &&
+      budget.deadlineMs !== null &&
+      budget.nowMs() >= budget.deadlineMs;
+    if (pastBudget) {
+      partial = true;
+      const carried = previous.get(body.key) ?? newIndexRow(body);
+      bump(counts, 'index_budget_deferred');
+      index.push(carried);
+      const failed =
+        carried.refused !== null
+          ? 'refused'
+          : carried.failures >= MINUTES_FAILED_CHECKS_MAX
+            ? 'failed_checks'
+            : null;
+      const documents = carried.documents.filter((document) => document.status === 'text').length;
+      if (failed !== null) {
+        results.push({
+          body,
+          status: statusRow(
+            body,
+            carried,
+            failed,
+            { documents, agreed: 0, pending: 0 },
+            NO_ROWS_COUNTS,
+          ),
+          rows: null,
+          attendanceRows: [],
+          dropped: NO_ROWS_COUNTS,
+        });
+        continue;
+      }
+      const bodyCounts: Record<string, number> = {};
+      const assembled = await assembleBody(
+        ctx,
+        body,
+        carried,
+        { state, jurisdiction: jurisdictions.get(body.jurisdiction_key), ...inputs },
+        bodyCounts,
+      );
+      addCounts(dropped, assembled.dropped);
+      if (assembled.rows !== null) {
+        addCounts(bodyCounts, assembled.rows.counts);
+        for (const text of assembled.rows.texts) await storeText(ctx.bucket, text);
+      }
+      results.push({
+        body,
+        status: statusRow(
+          body,
+          carried,
+          null,
+          { documents, agreed: assembled.agreed, pending: assembled.pending },
+          bodyCounts,
+        ),
+        rows: assembled.rows,
+        attendanceRows: assembled.attendanceRows,
+        dropped: assembled.dropped,
+      });
+      continue;
+    }
     const check = await checkMinutesBody(
       ctx,
       state,
@@ -1048,6 +1154,7 @@ async function runState(
       previous.get(body.key),
       jurisdictions.get(body.jurisdiction_key),
     );
+    checkedCount += 1;
     addCounts(counts, check.counts);
     bump(counts, `index_${check.checked}`);
     index.push(check.row);
@@ -1114,7 +1221,7 @@ async function runState(
       dropped: assembled.dropped,
     });
   }
-  return { state, bodies: results, index, jobs, counts, dropped };
+  return { state, bodies: results, index, jobs, counts, dropped, partial };
 }
 
 function hostsOf(work: StateWork): string[] {
@@ -1286,16 +1393,41 @@ export async function minutesStates(ctx: RunContext): Promise<string[]> {
 
 /**
  * `records-minutes --state <ST[,ST...]|all>` (steps 3 to 8): `all` is every state with a minutes
- * bodies file; a state named with none has nothing to do and is skipped. The people facts and the
- * offices are read only when some text is assembled. Each state's output is written with
- * `_meta.json` last; its index state and its queued passes after.
+ * bodies file, rotated to resume after the last completed state cursor; a state named with none
+ * has nothing to do and is skipped. Each state's output (`_meta.json` last), updated index, and
+ * queued passes are committed immediately as soon as that state finishes so progress is never lost
+ * on timeout, stopping cleanly once the soft wall-clock budget (default 90 minutes for `all`) is
+ * reached.
  */
 export async function runRecordsMinutes(
   ctx: RunContext,
   opts: MinutesRunOptions,
 ): Promise<StageResult> {
   const files = opts.files ?? loadRecordsFiles(repoRoot());
-  const states = opts.states === 'all' ? await minutesStates(ctx) : [...new Set(opts.states)];
+  const nowMs = opts.nowMs ?? Date.now;
+  const startedAtMs = nowMs();
+  const budgetMs =
+    opts.budgetMs !== undefined
+      ? opts.budgetMs
+      : opts.states === 'all'
+        ? MINUTES_DEFAULT_BUDGET_MS
+        : null;
+  const deadlineMs = budgetMs !== null && budgetMs > 0 ? startedAtMs + budgetMs : null;
+
+  let states: string[];
+  if (opts.states === 'all') {
+    const available = await minutesStates(ctx);
+    let cursor: MinutesCursor | null = null;
+    try {
+      cursor = await ctx.bucket.getJson(minutesCursorKey(), MinutesCursorSchema);
+    } catch {
+      cursor = null;
+    }
+    states = rotateStatesAfterCursor(available, cursor?.last_state ?? null);
+  } else {
+    states = [...new Set(opts.states)];
+  }
+
   let people: Promise<PeopleFacts> | null = null;
   let offices: Promise<readonly OfficeSeatsRow[]> | null = null;
   const inputs = {
@@ -1303,28 +1435,69 @@ export async function runRecordsMinutes(
     people: () => (people ??= readPeopleFacts(ctx)),
     offices: () => (offices ??= readOfficeSeats(ctx)),
   };
-  const results = new Map<string, StateWork>();
-  for (const state of states) {
+
+  const allFiles: StageResult['files'][number][] = [];
+  const allChecks: StageResult['checks'][number][] = [];
+  let completedStates = 0;
+
+  for (let at = 0; at < states.length; at += 1) {
+    const state = states[at];
+    if (state === undefined) continue;
+    if (completedStates > 0 && deadlineMs !== null && nowMs() >= deadlineMs) {
+      ctx.log.info('minutes.budget_reached', {
+        completedStates,
+        remainingStates: states.length - at,
+        elapsedMs: Math.max(0, nowMs() - startedAtMs),
+        partialState: false,
+      });
+      break;
+    }
     const file = await readMinutesBodies(ctx.bucket, state);
     if (file === null) {
       ctx.log.info('minutes.no_bodies', { state });
       continue;
     }
-    results.set(state, await runState(ctx, state, file.bodies, inputs));
+    const work = await runState(ctx, state, file.bodies, inputs, { deadlineMs, nowMs });
+    const single = new Map<string, StateWork>([[state, work]]);
+    const { summaries } = await runStage(minutesModule(single), ctx, [state], {
+      dryRun: ctx.bucket.dryRun,
+    });
+    for (const summary of summaries) {
+      allFiles.push(...summary.files);
+      allChecks.push({
+        name: `minutes_output:${summary.state}`,
+        passed: summary.status !== 'failed',
+        detail: summary.status,
+      });
+    }
+    completedStates += 1;
+    if (
+      opts.states === 'all' &&
+      !ctx.bucket.dryRun &&
+      !work.partial &&
+      summaries.every((summary) => summary.status !== 'failed')
+    ) {
+      await ctx.bucket.putJson(
+        minutesCursorKey(),
+        { last_state: state, updated_on: ctx.today },
+        MinutesCursorSchema,
+      );
+    }
+    if (work.partial) {
+      ctx.log.info('minutes.budget_reached', {
+        completedStates,
+        remainingStates: states.length - at,
+        elapsedMs: Math.max(0, nowMs() - startedAtMs),
+        partialState: true,
+        state,
+      });
+      break;
+    }
   }
-  if (results.size === 0) {
-    return { files: [], checks: [], datasets: {} };
-  }
-  const { summaries } = await runStage(minutesModule(results), ctx, [...results.keys()], {
-    dryRun: ctx.bucket.dryRun,
-  });
+
   return {
-    files: summaries.flatMap((summary) => summary.files),
-    checks: summaries.map((summary) => ({
-      name: `minutes_output:${summary.state}`,
-      passed: summary.status !== 'failed',
-      detail: summary.status,
-    })),
+    files: allFiles,
+    checks: allChecks,
     datasets: {},
   };
 }
