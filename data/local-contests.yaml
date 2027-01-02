@@ -2939,14 +2939,23 @@
   note: 'Districted Illinois county board seats (single-member and multi-member via VoteFor).'
 - state: IL
   source: il-regional-enr
-  office_pattern: '^(?i:(?:for )?(?:member(?:s)? (?:of (?:the )?)?)?(?:[a-z.'' -]+? )?(?:county board(?: of commissioners)?|board of county commissioners|county commissioners?)(?: members?| commissioners?)?\s+(?<seat>\d{1,2})(?:st|nd|rd|th)\s+district(?: \(?(?:\d+[- ]year|full) term\)?)?(?: - (?:dem|rep|lib|grn|democratic|republican)(?: party)?)?)$'
+  office_pattern: '^(?i:(?:for )?(?:member(?:s)? (?:of (?:the )?)?)?(?:[a-z.'' -]+? )?(?:county board(?: of commissioners)?|board of county commissioners|county commissioners?)(?: members?| commissioners?)?\s+(?<seat>\d{1,2})(?:st|nd|rd|th)\s+district(?:\s+members?)?(?:\s*[-–—]\s*\d+\s*yr\.?\s*term|\s*\(?(?:\d+[- ]year|full) term\)?)?(?: - (?:dem|rep|lib|grn|democratic|republican)(?: party)?)?)$'
   office_type_id: county-commission
   unit_kind: county
   unit_from: jurisdiction_name
   strip_words: [county]
   district_from: seat
   title: 'Board'
-  note: 'Ordinal-districted Illinois county board seats (e.g. County Board 1st District).'
+  note: 'Ordinal-districted Illinois county board seats (e.g. County Board 5th District Member-4Yr Term).'
+- state: IL
+  source: il-regional-enr
+  office_pattern: '^(?i:(?:for )?(?:esr|regional) superintendent of schools(?: \([a-z.'' /-]+\))?(?:\s*[-–—]\s*\d+\s*yr\.?\s*term|\s*\(?(?:\d+[- ]year|full) term\)?)?(?: - (?:dem|rep|lib|grn|democratic|republican)(?: party)?)?)$'
+  office_type_id: school-superintendent
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Regional Superintendent of Schools'
 - state: IL
   source: il-regional-enr
   office_pattern: '^(?i:(?:for )?(?:member(?:s)? (?:of (?:the )?)?)?(?:[a-z.'' -]+? )?(?:county board(?: of commissioners)?|board of county commissioners|county commissioners?)(?: members?| commissioners?)?(?: at[- ]large)?(?: \(?(?:\d+[- ]year|full) term\)?)?(?: - (?:dem|rep|lib|grn|democratic|republican)(?: party)?)?)$'
@@ -8125,7 +8134,7 @@
   title: 'Board of Education'
 - state: OH
   source: enhanced-voting
-  office_pattern: '^(?i:(?:(?:city|village) of )(?<unit>[a-z].*?) (?<seat>ward \d{1,2}|ward [a-z]) council)$'
+  office_pattern: '^(?i:(?:(?:city|village) of )?(?<unit>[a-z].*?) (?<seat>ward 0?\d{1,2}|ward [a-z]) (?:city |village )?council(?: ?member)?)$'
   office_type_id: city-council
   unit_kind: city
   unit_from: unit
@@ -8151,7 +8160,7 @@
   title: 'Council'
 - state: OH
   source: enhanced-voting
-  office_pattern: '^(?i:(?:(?:city|village) of )?(?<unit>[a-z].*?) (?:(?:city |village )?council(?: ?member)?(?:[- ]at[- ]large| at large| (?<seat>ward 0?\d{1,2}))?|(?:ward [0-9a-z]) council))$'
+  office_pattern: '^(?i:(?:(?:city|village) of )?(?<unit>[a-z].*?) (?:city |village )?council(?: ?member)? (?<seat>ward 0?\d{1,2}|ward [a-z]))$'
   office_type_id: city-council
   unit_kind: city
   unit_from: unit
@@ -8175,6 +8184,50 @@
     ]
   district_from: seat
   title: 'Council'
+- state: OH
+  source: enhanced-voting
+  office_pattern: '^(?i:(?!(?:.*\bward\b))(?:(?:city|village) of )?(?<unit>[a-z].*?) (?:city |village )?council(?: ?member)?(?:[- ]at[- ]large| at large)?)$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words:
+    [
+      city of the,
+      city of,
+      town of,
+      village of,
+      borough of,
+      township of,
+      charter township of,
+      charter township,
+      city,
+      town,
+      village,
+      borough,
+      boro,
+      municipality,
+      incorporated village of,
+    ]
+  district_from: none
+  title: 'Council'
+- state: OH
+  source: enhanced-voting
+  office_pattern: '^(?i:(?:member of )?(?:[a-z.'' -]+? )?county council(?: member)?(?:,| -)? (?:district|dist\.?) (?:no\.? )?(?<seat>\d{1,2}))$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: seat
+  title: 'County Council'
+- state: OH
+  source: enhanced-voting
+  office_pattern: '^(?i:(?:for )?judge of the court of common pleas(?:(?:,| -)? (?:general|domestic relations|juvenile|probate) division)?(?: \(?(?:full term|unexpired term|ftc|utc)[^)]*\)?)?)$'
+  office_type_id: trial-judge
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Court of Common Pleas Judge'
 - state: OH
   source: enhanced-voting
   office_pattern: '^(?i:(?:(?:city|village) of )?(?<unit>[a-z].*?) mayor)$'
@@ -15229,3 +15282,846 @@
   strip_words: *a36
   district_from: none
   title: Regional School Board
+
+- state: CA
+  source: enhanced-voting
+  office_pattern: ^(?i:(?:city|town) of (?<unit>[a-z][a-z.' -]+?)(?:,| -)? mayor)$
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: &id001
+    - city of
+    - town of
+    - city
+    - town
+  district_from: none
+  title: Mayor
+- state: CA
+  source: enhanced-voting
+  office_pattern: '^(?i:(?:(?:city|town) of )?(?<unit>[a-z][a-z.'' -]+?)(?:,| -)? (?:member(?:s)?,? )?(?:city |town )?council(?: ?member)?(?:,| -)? (?<seat>(?:district|dist\.?|ward|area) (?:no\.? )?\d{1,2}))$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *id001
+  district_from: seat
+  title: City Council
+- state: CA
+  source: enhanced-voting
+  office_pattern: '^(?i:(?!(?:.*\b(?:district|dist\.?|ward|area)\b))(?:city|town) of (?<unit>[a-z][a-z.'' -]+?)(?:,| -)? (?:member(?:s)?,? )?(?:city |town )?council(?: ?member)?(?:,? at[- ]large)?)$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *id001
+  district_from: none
+  title: City Council
+- state: CA
+  source: enhanced-voting
+  office_pattern: '^(?i:(?<unit>[a-z][a-z.'' &-]+? (?:(?:joint )?(?:unified|union high|union elementary|elementary|high) |joint )?school district)(?:,| -)? (?:(?:member(?:s)?,? )?(?:governing board|board of education|board of trustees|trustee)(?: member)?(?:,| -)? )?(?<seat>(?:trustee area|area|district) (?:no\.? )?\d{1,2}))$'
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: &id002
+    - joint unified school district
+    - joint union high school district
+    - joint union elementary school district
+    - joint elementary school district
+    - joint high school district
+    - joint school district
+    - unified school district
+    - union high school district
+    - union elementary school district
+    - elementary school district
+    - high school district
+    - school district
+  district_from: seat
+  title: School Board
+- state: CA
+  source: enhanced-voting
+  office_pattern: '^(?i:(?!(?:.*\b(?:trustee area|area \d|district \d)\b))(?<unit>[a-z][a-z.'' &-]+? (?:(?:joint )?(?:unified|union high|union elementary|elementary|high) |joint )?school district)(?:,| -)? (?:member(?:s)?,? )?(?:governing board|board of education|board of trustees|trustee)(?: member)?)$'
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *id002
+  district_from: none
+  title: School Board
+- state: CA
+  source: enhanced-voting
+  office_pattern: '^(?i:(?<unit>[a-z][a-z.'' &-]+? (?:joint )?community college district)(?:,| -)? (?:(?:member(?:s)?,? )?(?:governing board|board of trustees|trustee)(?: member)?(?:,| -)? )?(?<seat>(?:trustee area|area|district) (?:no\.? )?\d{1,2}))$'
+  office_type_id: community-college-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: &id004
+    - joint community college district
+    - community college district
+    - community college
+  district_from: seat
+  title: Board of Trustees
+- state: CA
+  source: enhanced-voting
+  office_pattern: ^(?i:(?<unit>[a-z][a-z.' &-]+? (?:county water|municipal water|irrigation|sanitary|water) district)(?:,| -)? (?:(?:member(?:s)?,? )?(?:board of directors|director)(?:,| -)? )?(?<seat>(?:division|div\.?|ward) (?:no\.? )?\d{1,2}))$
+  office_type_id: water-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: &id003
+    - county water district
+    - municipal water district
+    - irrigation district
+    - sanitary district
+    - water district
+  district_from: seat
+  title: Board of Directors
+- state: CA
+  source: enhanced-voting
+  office_pattern: ^(?i:(?!(?:.*\b(?:division|div\.?|ward)\b))(?<unit>[a-z][a-z.' &-]+? (?:county water|municipal water|irrigation|sanitary|water) district)(?:,| -)? (?:member(?:s)?,? )?(?:board of directors|director))$
+  office_type_id: water-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *id003
+  district_from: none
+  title: Board of Directors
+- state: CA
+  source: enhanced-voting
+  office_pattern: '^(?i:(?<unit>[a-z][a-z.'' &-]+? fire(?: protection)? district)(?:,| -)? (?:(?:member(?:s)?,? )?(?:board of (?:directors|commissioners)|director|commissioner)(?:,| -)? )?(?:(?<seat>(?:division|div\.?|district|ward) (?:no\.? )?\d{1,2}))?)$'
+  office_type_id: fire-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: &id005
+    - fire protection district
+    - fire district
+  district_from: seat
+  title: Board of Directors
+- state: CA
+  source: enhanced-voting
+  office_pattern: ^(?i:(?<unit>[a-z][a-z.' &-]+? (?:recreation and park|park and recreation) district)(?:,| -)? (?:(?:member(?:s)?,? )?(?:board of directors|director)(?:,| -)? )?(?:(?<seat>(?:division|div\.?|district|ward) (?:no\.? )?\d{1,2}))?)$
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: &id006
+    - recreation and park district
+    - park and recreation district
+  district_from: seat
+  title: Board of Directors
+- state: CA
+  source: enhanced-voting
+  office_pattern: ^(?i:(?<unit>[a-z][a-z.' &-]+? community services district)(?:,| -)? (?:(?:member(?:s)?,? )?(?:board of directors|director)(?:,| -)? )?(?:(?<seat>(?:division|div\.?|zone|district) (?:no\.? )?\d{1,2}))?)$
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: &id007
+    - community services district
+    - healthcare district
+    - hospital district
+  district_from: seat
+  title: Board of Directors
+- state: CA
+  source: ca-county-files
+  office_pattern: ^(?i:(?:city|town) of (?<unit>[a-z][a-z.' -]+?)(?:,| -)? mayor)$
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: *id001
+  district_from: none
+  title: Mayor
+- state: CA
+  source: ca-county-files
+  office_pattern: '^(?i:(?:(?:city|town) of )?(?<unit>[a-z][a-z.'' -]+?)(?:,| -)? (?:member(?:s)?,? )?(?:city |town )?council(?: ?member)?(?:,| -)? (?<seat>(?:district|dist\.?|ward|area) (?:no\.? )?\d{1,2}))$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *id001
+  district_from: seat
+  title: City Council
+- state: CA
+  source: ca-county-files
+  office_pattern: '^(?i:(?!(?:.*\b(?:district|dist\.?|ward|area)\b))(?:city|town) of (?<unit>[a-z][a-z.'' -]+?)(?:,| -)? (?:member(?:s)?,? )?(?:city |town )?council(?: ?member)?(?:,? at[- ]large)?)$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *id001
+  district_from: none
+  title: City Council
+- state: CA
+  source: ca-county-files
+  office_pattern: '^(?i:(?<unit>[a-z][a-z.'' &-]+? (?:(?:joint )?(?:unified|union high|union elementary|elementary|high) |joint )?school district)(?:,| -)? (?:(?:member(?:s)?,? )?(?:governing board|board of education|board of trustees|trustee)(?: member)?(?:,| -)? )?(?<seat>(?:trustee area|area|district) (?:no\.? )?\d{1,2}))$'
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *id002
+  district_from: seat
+  title: School Board
+- state: CA
+  source: ca-county-files
+  office_pattern: '^(?i:(?!(?:.*\b(?:trustee area|area \d|district \d)\b))(?<unit>[a-z][a-z.'' &-]+? (?:(?:joint )?(?:unified|union high|union elementary|elementary|high) |joint )?school district)(?:,| -)? (?:member(?:s)?,? )?(?:governing board|board of education|board of trustees|trustee)(?: member)?)$'
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *id002
+  district_from: none
+  title: School Board
+- state: CA
+  source: ca-county-files
+  office_pattern: '^(?i:(?<unit>[a-z][a-z.'' &-]+? (?:joint )?community college district)(?:,| -)? (?:(?:member(?:s)?,? )?(?:governing board|board of trustees|trustee)(?: member)?(?:,| -)? )?(?<seat>(?:trustee area|area|district) (?:no\.? )?\d{1,2}))$'
+  office_type_id: community-college-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *id004
+  district_from: seat
+  title: Board of Trustees
+- state: CA
+  source: ca-county-files
+  office_pattern: ^(?i:(?<unit>[a-z][a-z.' &-]+? (?:county water|municipal water|irrigation|sanitary|water) district)(?:,| -)? (?:(?:member(?:s)?,? )?(?:board of directors|director)(?:,| -)? )?(?<seat>(?:division|div\.?|ward) (?:no\.? )?\d{1,2}))$
+  office_type_id: water-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *id003
+  district_from: seat
+  title: Board of Directors
+- state: CA
+  source: ca-county-files
+  office_pattern: ^(?i:(?!(?:.*\b(?:division|div\.?|ward)\b))(?<unit>[a-z][a-z.' &-]+? (?:county water|municipal water|irrigation|sanitary|water) district)(?:,| -)? (?:member(?:s)?,? )?(?:board of directors|director))$
+  office_type_id: water-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *id003
+  district_from: none
+  title: Board of Directors
+- state: CA
+  source: ca-county-files
+  office_pattern: '^(?i:(?<unit>[a-z][a-z.'' &-]+? fire(?: protection)? district)(?:,| -)? (?:(?:member(?:s)?,? )?(?:board of (?:directors|commissioners)|director|commissioner)(?:,| -)? )?(?:(?<seat>(?:division|div\.?|district|ward) (?:no\.? )?\d{1,2}))?)$'
+  office_type_id: fire-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *id005
+  district_from: seat
+  title: Board of Directors
+- state: CA
+  source: ca-county-files
+  office_pattern: ^(?i:(?<unit>[a-z][a-z.' &-]+? (?:recreation and park|park and recreation) district)(?:,| -)? (?:(?:member(?:s)?,? )?(?:board of directors|director)(?:,| -)? )?(?:(?<seat>(?:division|div\.?|district|ward) (?:no\.? )?\d{1,2}))?)$
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *id006
+  district_from: seat
+  title: Board of Directors
+- state: CA
+  source: ca-county-files
+  office_pattern: ^(?i:(?<unit>[a-z][a-z.' &-]+? community services district)(?:,| -)? (?:(?:member(?:s)?,? )?(?:board of directors|director)(?:,| -)? )?(?:(?<seat>(?:division|div\.?|zone|district) (?:no\.? )?\d{1,2}))?)$
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *id007
+  district_from: seat
+  title: Board of Directors
+- state: CA
+  source: civera-archives
+  office_pattern: ^(?i:(?:city|town) of (?<unit>[a-z][a-z.' -]+?)(?:,| -)? mayor)$
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: *id001
+  district_from: none
+  title: Mayor
+- state: CA
+  source: civera-archives
+  office_pattern: '^(?i:(?:(?:city|town) of )?(?<unit>[a-z][a-z.'' -]+?)(?:,| -)? (?:member(?:s)?,? )?(?:city |town )?council(?: ?member)?(?:,| -)? (?<seat>(?:district|dist\.?|ward|area) (?:no\.? )?\d{1,2}))$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *id001
+  district_from: seat
+  title: City Council
+- state: CA
+  source: civera-archives
+  office_pattern: '^(?i:(?!(?:.*\b(?:district|dist\.?|ward|area)\b))(?:city|town) of (?<unit>[a-z][a-z.'' -]+?)(?:,| -)? (?:member(?:s)?,? )?(?:city |town )?council(?: ?member)?(?:,? at[- ]large)?)$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *id001
+  district_from: none
+  title: City Council
+- state: CA
+  source: civera-archives
+  office_pattern: '^(?i:(?<unit>[a-z][a-z.'' &-]+? (?:(?:joint )?(?:unified|union high|union elementary|elementary|high) |joint )?school district)(?:,| -)? (?:(?:member(?:s)?,? )?(?:governing board|board of education|board of trustees|trustee)(?: member)?(?:,| -)? )?(?<seat>(?:trustee area|area|district) (?:no\.? )?\d{1,2}))$'
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *id002
+  district_from: seat
+  title: School Board
+- state: CA
+  source: civera-archives
+  office_pattern: '^(?i:(?!(?:.*\b(?:trustee area|area \d|district \d)\b))(?<unit>[a-z][a-z.'' &-]+? (?:(?:joint )?(?:unified|union high|union elementary|elementary|high) |joint )?school district)(?:,| -)? (?:member(?:s)?,? )?(?:governing board|board of education|board of trustees|trustee)(?: member)?)$'
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *id002
+  district_from: none
+  title: School Board
+- state: CA
+  source: civera-archives
+  office_pattern: '^(?i:(?<unit>[a-z][a-z.'' &-]+? (?:joint )?community college district)(?:,| -)? (?:(?:member(?:s)?,? )?(?:governing board|board of trustees|trustee)(?: member)?(?:,| -)? )?(?<seat>(?:trustee area|area|district) (?:no\.? )?\d{1,2}))$'
+  office_type_id: community-college-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *id004
+  district_from: seat
+  title: Board of Trustees
+- state: CA
+  source: civera-archives
+  office_pattern: ^(?i:(?<unit>[a-z][a-z.' &-]+? (?:county water|municipal water|irrigation|sanitary|water) district)(?:,| -)? (?:(?:member(?:s)?,? )?(?:board of directors|director)(?:,| -)? )?(?<seat>(?:division|div\.?|ward) (?:no\.? )?\d{1,2}))$
+  office_type_id: water-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *id003
+  district_from: seat
+  title: Board of Directors
+- state: CA
+  source: civera-archives
+  office_pattern: ^(?i:(?!(?:.*\b(?:division|div\.?|ward)\b))(?<unit>[a-z][a-z.' &-]+? (?:county water|municipal water|irrigation|sanitary|water) district)(?:,| -)? (?:member(?:s)?,? )?(?:board of directors|director))$
+  office_type_id: water-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *id003
+  district_from: none
+  title: Board of Directors
+- state: CA
+  source: civera-archives
+  office_pattern: '^(?i:(?<unit>[a-z][a-z.'' &-]+? fire(?: protection)? district)(?:,| -)? (?:(?:member(?:s)?,? )?(?:board of (?:directors|commissioners)|director|commissioner)(?:,| -)? )?(?:(?<seat>(?:division|div\.?|district|ward) (?:no\.? )?\d{1,2}))?)$'
+  office_type_id: fire-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *id005
+  district_from: seat
+  title: Board of Directors
+- state: CA
+  source: civera-archives
+  office_pattern: ^(?i:(?<unit>[a-z][a-z.' &-]+? (?:recreation and park|park and recreation) district)(?:,| -)? (?:(?:member(?:s)?,? )?(?:board of directors|director)(?:,| -)? )?(?:(?<seat>(?:division|div\.?|district|ward) (?:no\.? )?\d{1,2}))?)$
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *id006
+  district_from: seat
+  title: Board of Directors
+- state: CA
+  source: civera-archives
+  office_pattern: ^(?i:(?<unit>[a-z][a-z.' &-]+? community services district)(?:,| -)? (?:(?:member(?:s)?,? )?(?:board of directors|director)(?:,| -)? )?(?:(?<seat>(?:division|div\.?|zone|district) (?:no\.? )?\d{1,2}))?)$
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *id007
+  district_from: seat
+  title: Board of Directors
+- state: OR
+  source: or-county-results
+  office_pattern: '^(?i:(?<unit>[a-z][a-z0-9.'' &-]+? (?:rural fire protection|fire protection|rural fire|fire) district(?: (?:#|no\.? )?\d+[a-z]?)?)(?:,| -)? (?:(?:board of )?(?:directors?|commissioners?)(?:,| -)? )?(?<seat>(?:position|pos\.?|zone|subdistrict|district|seat) (?:no\.? |#)?\d{1,2})(?:,? \d+[- ]?(?:year|yr\.?) term)?)$'
+  office_type_id: fire-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words:
+    - rural fire protection district
+    - fire protection district
+    - rural fire district
+    - fire district
+  district_from: seat
+  title: Board of Directors
+- state: OR
+  source: or-county-results
+  office_pattern: '^(?i:(?<unit>[a-z][a-z0-9.'' &-]+? (?:(?:unified |union high |county )?school district|education service district)(?: (?:#|no\.? )?\d+[a-z]?)?)(?:,| -)? (?:(?:board of )?(?:directors?|education|trustees?)(?:,| -)? )?(?<seat>(?:position|pos\.?|zone|subdistrict|district|seat) (?:no\.? |#)?\d{1,2})(?:,? \d+[- ]?(?:year|yr\.?) term)?)$'
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words:
+    - unified school district
+    - union high school district
+    - county school district
+    - education service district
+    - school district
+  district_from: seat
+  title: Board of Directors
+- state: OR
+  source: or-county-results
+  office_pattern: '^(?i:(?<unit>[a-z][a-z0-9.'' &-]+? (?:domestic water supply|water supply|water control|water|sanitary) district(?: (?:#|no\.? )?\d+[a-z]?)?)(?:,| -)? (?:(?:board of )?(?:directors?|commissioners?)(?:,| -)? )?(?<seat>(?:position|pos\.?|zone|subdistrict|district|seat) (?:no\.? |#)?\d{1,2})(?:,? \d+[- ]?(?:year|yr\.?) term)?)$'
+  office_type_id: water-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words:
+    - domestic water supply district
+    - water supply district
+    - water control district
+    - water district
+    - sanitary district
+  district_from: seat
+  title: Board of Directors
+- state: OR
+  source: or-county-results
+  office_pattern: '^(?i:(?<unit>[a-z][a-z0-9.'' &-]+? (?:parks? and recreation|recreation|cemetery(?: maintenance)?) district(?: (?:#|no\.? )?\d+[a-z]?)?)(?:,| -)? (?:(?:board of )?(?:directors?|commissioners?)(?:,| -)? )?(?<seat>(?:position|pos\.?|zone|subdistrict|district|seat) (?:no\.? |#)?\d{1,2})(?:,? \d+[- ]?(?:year|yr\.?) term)?)$'
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: &id008
+    - parks and recreation district
+    - park and recreation district
+    - recreation district
+    - cemetery maintenance district
+    - cemetery district
+    - port district
+  district_from: seat
+  title: Board of Directors
+- state: OR
+  source: or-county-results
+  office_pattern: ^(?i:(?<unit>port of [a-z][a-z.' -]+?)(?:,| -)? (?:(?:board of )?commissioners?(?:,| -)? )?(?<seat>(?:position|pos\.?|zone|seat) (?:no\.? |#)?\d{1,2})(?:,? \d+[- ]?(?:year|yr\.?) term)?)$
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *id008
+  district_from: seat
+  title: Port Commission
+- state: OR
+  source: or-county-results
+  office_pattern: '^(?i:(?<unit>[a-z][a-z0-9.'' &-]+? (?:health|hospital) district(?: (?:#|no\.? )?\d+[a-z]?)?)(?:,| -)? (?:(?:board of )?(?:directors?|commissioners?)(?:,| -)? )?(?<seat>(?:position|pos\.?|zone|subdistrict|district|seat) (?:no\.? |#)?\d{1,2})(?:,? \d+[- ]?(?:year|yr\.?) term)?)$'
+  office_type_id: hospital-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words:
+    - health district
+    - hospital district
+  district_from: seat
+  title: Board of Directors
+- state: WI
+  source: wi-dane-results
+  office_pattern: ^(?i:(?:(?:city|village|town) of )?(?<unit>[a-z][a-z.' -]+?)(?:,| -)? municipal judge)$
+  office_type_id: trial-judge
+  unit_kind: city
+  unit_from: unit
+  strip_words:
+    - city of
+    - village of
+    - city
+    - village
+  district_from: none
+  title: Municipal Judge
+- state: NY
+  source: ny-greene-results
+  office_pattern: '^(?i:(?:village )?mayor(?: village)?(?: for| -| of)?(?: (?:the )?village of| (?:the )?city of)? (?<unit>.+?))$'
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: &id011
+    - city of the
+    - city of
+    - town of
+    - village of
+    - borough of
+    - township of
+    - charter township of
+    - charter township
+    - city
+    - town
+    - village
+    - borough
+    - boro
+    - municipality
+    - incorporated village of
+  district_from: none
+  title: Mayor
+- state: NY
+  source: ny-greene-results
+  office_pattern: '^(?i:(?:town of )?(?<unit>[a-z].*?) (?:town )??(?:council ?(?:member|man|person|woman)s?|council(?: member)?s?|councilperson|councilor|board member)(?:, (?:ward|district) (?<seat>\d{1,2}))?)$'
+  office_type_id: city-council
+  unit_kind: township
+  unit_from: unit
+  strip_words: &id012
+    - charter township of
+    - charter township
+    - township of
+    - town of
+    - township
+    - twp
+    - town
+  district_from: seat
+  title: Council
+  match_title: true
+- state: NY
+  source: ny-greene-results
+  office_pattern: '^(?i:(?:town )?(?:council ?(?:member|man|person|woman)s?|council(?: member)?s?|councilperson|councilor|board member)(?:,? (?:ward|district) \d{1,2})?(?: for| -|,)? (?:the )?(?:town of )?(?<unit>[a-z].*?)(?: (?:ward|district) (?<seat>\d{1,2}))?)$'
+  office_type_id: city-council
+  unit_kind: township
+  unit_from: unit
+  strip_words: &id013
+    - charter township of
+    - charter township
+    - township of
+    - town of
+    - township
+    - twp
+    - town
+  district_from: seat
+  title: Council
+  match_title: true
+- state: NY
+  source: ny-greene-results
+  office_pattern: '^(?i:(?:town )?supervisor(?:,? (?:ward|district) \d{1,2})?(?: for| -|,)? (?:the )?(?:town of )?(?<unit>[a-z].*?)(?: (?:ward|district) (?<seat>\d{1,2}))?)$'
+  office_type_id: township-board
+  unit_kind: township
+  unit_from: unit
+  strip_words: &id014
+    - charter township of
+    - charter township
+    - township of
+    - town of
+    - township
+    - twp
+    - town
+  district_from: seat
+  title: Supervisor
+  match_title: true
+- state: NY
+  source: ny-greene-results
+  office_pattern: '^(?i:(?:town of )?(?<unit>[a-z].*?) (?:town )??clerk(?: ?/ ?(?:tax )?collector| and tax collector)?(?:, (?:ward|district) (?<seat>\d{1,2}))?)$'
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: unit
+  strip_words: &id015
+    - charter township of
+    - charter township
+    - township of
+    - town of
+    - township
+    - twp
+    - town
+  district_from: seat
+  title: Clerk
+  match_title: true
+- state: NY
+  source: ny-greene-results
+  office_pattern: '^(?i:(?:town )?clerk(?: ?/ ?(?:tax )?collector| and tax collector)?(?:,? (?:ward|district) \d{1,2})?(?: for| -|,)? (?:the )?(?:town of )?(?<unit>[a-z].*?)(?: (?:ward|district) (?<seat>\d{1,2}))?)$'
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: unit
+  strip_words: &id016
+    - charter township of
+    - charter township
+    - township of
+    - town of
+    - township
+    - twp
+    - town
+  district_from: seat
+  title: Clerk
+  match_title: true
+- state: NY
+  source: ny-greene-results
+  office_pattern: ^(?i:(?:town of )?(?<unit>[a-z].*?) (?:town )??(?:superintendent of highways?|highway superintendent|supt\.? of highways?)(?:, (?:ward|district) (?<seat>\d{1,2}))?)$
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: unit
+  strip_words: &id017
+    - charter township of
+    - charter township
+    - township of
+    - town of
+    - township
+    - twp
+    - town
+  district_from: seat
+  title: Superintendent of Highways
+  match_title: true
+- state: NY
+  source: ny-greene-results
+  office_pattern: '^(?i:(?:town )?(?:superintendent of highways?|highway superintendent|supt\.? of highways?)(?:,? (?:ward|district) \d{1,2})?(?: for| -|,)? (?:the )?(?:town of )?(?<unit>[a-z].*?)(?: (?:ward|district) (?<seat>\d{1,2}))?)$'
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: unit
+  strip_words: &id018
+    - charter township of
+    - charter township
+    - township of
+    - town of
+    - township
+    - twp
+    - town
+  district_from: seat
+  title: Superintendent of Highways
+  match_title: true
+- state: NY
+  source: ny-greene-results
+  office_pattern: ^(?i:(?:village of )?(?<unit>.+?) (?:village )?(?:board of trustees|trustees?))$
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: &id019
+    - city of the
+    - city of
+    - town of
+    - village of
+    - borough of
+    - township of
+    - charter township of
+    - charter township
+    - city
+    - town
+    - village
+    - borough
+    - boro
+    - municipality
+    - incorporated village of
+  district_from: none
+  title: Trustee
+- state: NY
+  source: ny-greene-results
+  office_pattern: '^(?i:(?:village )?(?:board of trustees|trustees?)(?: for| -)?(?: (?:the )?village of)? (?<unit>.+?))$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: &id020
+    - city of the
+    - city of
+    - town of
+    - village of
+    - borough of
+    - township of
+    - charter township of
+    - charter township
+    - city
+    - town
+    - village
+    - borough
+    - boro
+    - municipality
+    - incorporated village of
+  district_from: none
+  title: Trustee
+- state: NY
+  source: ny-greene-results
+  office_pattern: '^(?i:(?:city )?(?:council ?(?:member|man|person)s?|alderperson|common council)(?: \(unexp\.\))?(?: at[- ]large)?(?: for| -)?(?: (?:the )?city of)? (?<unit>[a-z].*?)(?: city)?(?:,? (?<seat>(?:ward|district) \d{1,2}))?)$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: &id021
+    - city of the
+    - city of
+    - town of
+    - village of
+    - borough of
+    - township of
+    - charter township of
+    - charter township
+    - city
+    - town
+    - village
+    - borough
+    - boro
+    - municipality
+    - incorporated village of
+  district_from: seat
+  title: Council Member
+- state: NY
+  source: ny-greene-results
+  office_pattern: ^(?i:(?:city of )?(?<unit>[a-z].*?) (?:city )?(?:council ?(?:member|man|person)s?|common council|alderperson|councilor)(?:,? (?:at[- ]large|(?<seat>(?:ward|district) \d{1,2}|\d{1,2}(?:st|nd|rd|th) ward)))?)$
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: &id022
+    - city of the
+    - city of
+    - town of
+    - village of
+    - borough of
+    - township of
+    - charter township of
+    - charter township
+    - city
+    - town
+    - village
+    - borough
+    - boro
+    - municipality
+    - incorporated village of
+  district_from: seat
+  title: Council Member
+- state: NY
+  source: ny-greene-results
+  office_pattern: '^(?i:(?:(?<unit>[a-z].*?) county |county )?(?:legislator|county legislator|member of county legislature|county legislature|representative|county representative|member of board of representatives|board of representatives)(?:,|:| -)? ?(?:legislative )?(?:district|dist\.?)? ?(?:no\.? ?)?(?<seat>\d{1,2})(?:st|nd|rd|th)?(?: (?:legislative )?district)?)$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: &id023
+    - county of
+    - county
+    - parish
+  district_from: seat
+  title: Legislator
+- state: NY
+  source: ny-greene-results
+  office_pattern: ^(?i:(?:.+? )?(?:county )?(?:treasurer|commissioner of finance|comptroller))$
+  office_type_id: county-treasurer
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: &id024
+    - county of
+    - county
+    - parish
+  district_from: none
+  title: Treasurer
+- state: NY
+  source: ny-dutchess-results
+  office_pattern: '^(?i:(?:village )?mayor(?: village)?(?: for| -| of)?(?: (?:the )?village of| (?:the )?city of)? (?<unit>.+?))$'
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: *id011
+  district_from: none
+  title: Mayor
+- state: NY
+  source: ny-dutchess-results
+  office_pattern: '^(?i:(?:town of )?(?<unit>[a-z].*?) (?:town )??(?:council ?(?:member|man|person|woman)s?|council(?: member)?s?|councilperson|councilor|board member)(?:, (?:ward|district) (?<seat>\d{1,2}))?)$'
+  office_type_id: city-council
+  unit_kind: township
+  unit_from: unit
+  strip_words: *id012
+  district_from: seat
+  title: Council
+  match_title: true
+- state: NY
+  source: ny-dutchess-results
+  office_pattern: '^(?i:(?:town )?(?:council ?(?:member|man|person|woman)s?|council(?: member)?s?|councilperson|councilor|board member)(?:,? (?:ward|district) \d{1,2})?(?: for| -|,)? (?:the )?(?:town of )?(?<unit>[a-z].*?)(?: (?:ward|district) (?<seat>\d{1,2}))?)$'
+  office_type_id: city-council
+  unit_kind: township
+  unit_from: unit
+  strip_words: *id013
+  district_from: seat
+  title: Council
+  match_title: true
+- state: NY
+  source: ny-dutchess-results
+  office_pattern: '^(?i:(?:town )?supervisor(?:,? (?:ward|district) \d{1,2})?(?: for| -|,)? (?:the )?(?:town of )?(?<unit>[a-z].*?)(?: (?:ward|district) (?<seat>\d{1,2}))?)$'
+  office_type_id: township-board
+  unit_kind: township
+  unit_from: unit
+  strip_words: *id014
+  district_from: seat
+  title: Supervisor
+  match_title: true
+- state: NY
+  source: ny-dutchess-results
+  office_pattern: '^(?i:(?:town of )?(?<unit>[a-z].*?) (?:town )??clerk(?: ?/ ?(?:tax )?collector| and tax collector)?(?:, (?:ward|district) (?<seat>\d{1,2}))?)$'
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: unit
+  strip_words: *id015
+  district_from: seat
+  title: Clerk
+  match_title: true
+- state: NY
+  source: ny-dutchess-results
+  office_pattern: '^(?i:(?:town )?clerk(?: ?/ ?(?:tax )?collector| and tax collector)?(?:,? (?:ward|district) \d{1,2})?(?: for| -|,)? (?:the )?(?:town of )?(?<unit>[a-z].*?)(?: (?:ward|district) (?<seat>\d{1,2}))?)$'
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: unit
+  strip_words: *id016
+  district_from: seat
+  title: Clerk
+  match_title: true
+- state: NY
+  source: ny-dutchess-results
+  office_pattern: ^(?i:(?:town of )?(?<unit>[a-z].*?) (?:town )??(?:superintendent of highways?|highway superintendent|supt\.? of highways?)(?:, (?:ward|district) (?<seat>\d{1,2}))?)$
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: unit
+  strip_words: *id017
+  district_from: seat
+  title: Superintendent of Highways
+  match_title: true
+- state: NY
+  source: ny-dutchess-results
+  office_pattern: '^(?i:(?:town )?(?:superintendent of highways?|highway superintendent|supt\.? of highways?)(?:,? (?:ward|district) \d{1,2})?(?: for| -|,)? (?:the )?(?:town of )?(?<unit>[a-z].*?)(?: (?:ward|district) (?<seat>\d{1,2}))?)$'
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: unit
+  strip_words: *id018
+  district_from: seat
+  title: Superintendent of Highways
+  match_title: true
+- state: NY
+  source: ny-dutchess-results
+  office_pattern: ^(?i:(?:village of )?(?<unit>.+?) (?:village )?(?:board of trustees|trustees?))$
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *id019
+  district_from: none
+  title: Trustee
+- state: NY
+  source: ny-dutchess-results
+  office_pattern: '^(?i:(?:village )?(?:board of trustees|trustees?)(?: for| -)?(?: (?:the )?village of)? (?<unit>.+?))$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *id020
+  district_from: none
+  title: Trustee
+- state: NY
+  source: ny-dutchess-results
+  office_pattern: '^(?i:(?:city )?(?:council ?(?:member|man|person)s?|alderperson|common council)(?: \(unexp\.\))?(?: at[- ]large)?(?: for| -)?(?: (?:the )?city of)? (?<unit>[a-z].*?)(?: city)?(?:,? (?<seat>(?:ward|district) \d{1,2}))?)$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *id021
+  district_from: seat
+  title: Council Member
+- state: NY
+  source: ny-dutchess-results
+  office_pattern: ^(?i:(?:city of )?(?<unit>[a-z].*?) (?:city )?(?:council ?(?:member|man|person)s?|common council|alderperson|councilor)(?:,? (?:at[- ]large|(?<seat>(?:ward|district) \d{1,2}|\d{1,2}(?:st|nd|rd|th) ward)))?)$
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *id022
+  district_from: seat
+  title: Council Member
+- state: NY
+  source: ny-dutchess-results
+  office_pattern: '^(?i:(?:(?<unit>[a-z].*?) county |county )?(?:legislator|county legislator|member of county legislature|county legislature|representative|county representative|member of board of representatives|board of representatives)(?:,|:| -)? ?(?:legislative )?(?:district|dist\.?)? ?(?:no\.? ?)?(?<seat>\d{1,2})(?:st|nd|rd|th)?(?: (?:legislative )?district)?)$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *id023
+  district_from: seat
+  title: Legislator
+- state: NY
+  source: ny-dutchess-results
+  office_pattern: ^(?i:(?:.+? )?(?:county )?(?:treasurer|commissioner of finance|comptroller))$
+  office_type_id: county-treasurer
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *id024
+  district_from: none
+  title: Treasurer
+- state: NY
+  source: ny-dutchess-results
+  office_pattern: ^(?i:county legislator for county legislative district (?<seat>\d{1,2}))$
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words:
+    - county of
+    - county
+    - parish
+  district_from: seat
+  title: Legislator
+- state: NY
+  source: ny-dutchess-results
+  office_pattern: '^(?i:(?:town of )?(?<unit>[a-z][a-z.'' -]+?) (?:member of town council|council ?member)(?: ?-? ?(?<seat>(?:ward|district) \d{1,2}))?(?: \(\d+[- ]year term\))?)$'
+  office_type_id: city-council
+  unit_kind: township
+  unit_from: unit
+  strip_words:
+    - charter township of
+    - charter township
+    - township of
+    - town of
+    - township
+    - twp
+    - town
+  district_from: seat
+  title: Council
+  match_title: true

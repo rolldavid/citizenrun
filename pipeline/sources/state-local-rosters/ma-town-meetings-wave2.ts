@@ -14,6 +14,7 @@
 // (`YYYY`, never `01-01` or `12-31`), discards all address/phone/email/attendance/member-since
 // columns at parse, stops at `At Large`, excludes ex-officio members by office, and filters every
 // emitted row and unread note through `cleanRows` and `withoutContact`.
+import { load } from 'cheerio';
 import { z } from 'zod';
 import { readInMemory } from '../../lib/fetch/recipes/json-export.ts';
 import type { RunContext } from '../../lib/runner.ts';
@@ -41,6 +42,11 @@ export const SOURCE_IDS = [
   'ma-milford-town-meeting',
   'ma-needham-town-meeting',
   'ma-stoughton-town-meeting',
+  'ma-falmouth-town-meeting',
+  'ma-reading-town-meeting',
+  'ma-south-hadley-town-meeting',
+  'ma-auburn-town-meeting',
+  'ma-saugus-town-meeting',
 ] as const;
 
 export const MA_BILLERICA_TOWN_MEETING_URL =
@@ -58,6 +64,15 @@ export const MA_NEEDHAM_TOWN_MEETING_URL =
   'https://needhamma.gov/DocumentCenter/View/62064/TMM-List-Web-05012026';
 export const MA_STOUGHTON_TOWN_MEETING_URL =
   'https://stoughton.org/DocumentCenter/View/7126/TMM-Reps';
+export const MA_FALMOUTH_TOWN_MEETING_URL =
+  'https://www.falmouthma.gov/DocumentCenter/View/21649/2027-2029-Town-Meeting-Members';
+export const MA_READING_TOWN_MEETING_URL =
+  'https://readingma.gov/DocumentCenter/View/2011/Current-Town-Meeting-Members';
+export const MA_SOUTH_HADLEY_TOWN_MEETING_URL = 'https://southhadley.org/780/Members';
+export const MA_AUBURN_TOWN_MEETING_URL =
+  'https://www.auburnma.gov/DocumentCenter/View/21575/2026-Elected-Town-Meeting-Members';
+export const MA_SAUGUS_TOWN_MEETING_URL =
+  'https://www.saugus-ma.gov/DocumentCenter/View/1588/Town-Meeting-Members-2025-2027';
 
 export const MA_BILLERICA_TOWN_MEETING: DirectorySource = {
   key: 'ma-billerica-town-meeting',
@@ -227,6 +242,110 @@ export const MA_STOUGHTON_TOWN_MEETING: DirectorySource = {
     'Streams Stoughton scanned Town Meeting PDF strictly in memory (never storing a raw copy), parses OCR text lines for precinct, member name, and spring term year only, and discards address, committee, email, and phone fields.',
 };
 
+export const MA_FALMOUTH_TOWN_MEETING: DirectorySource = {
+  key: 'ma-falmouth-town-meeting',
+  state: 'MA',
+  name: 'Town of Falmouth Town Meeting Members',
+  publisher: 'Town of Falmouth, Massachusetts',
+  url: MA_FALMOUTH_TOWN_MEETING_URL,
+  hosts: ['www.falmouthma.gov'],
+  form: 'pdf',
+  cadence: 'weekly',
+  terms: {
+    decision: 'allow',
+    url: null,
+    sentence:
+      'Public Town of Falmouth DocumentCenter PDF listing Town Meeting Members across 9 precincts.',
+    readOn: '2026-12-31',
+  },
+  fields: ['officeTitle', 'bodyName', 'seat', 'holder', 'termEnd', 'selection'],
+  notes:
+    'Streams Falmouth Town Meeting PDF strictly in memory (never storing a raw copy), extracts ONLY precinct, member name, and spring end year, discarding street addresses at parse.',
+};
+
+export const MA_READING_TOWN_MEETING: DirectorySource = {
+  key: 'ma-reading-town-meeting',
+  state: 'MA',
+  name: 'Town of Reading Current Town Meeting Members',
+  publisher: 'Town of Reading, Massachusetts',
+  url: MA_READING_TOWN_MEETING_URL,
+  hosts: ['readingma.gov'],
+  form: 'pdf',
+  cadence: 'weekly',
+  terms: {
+    decision: 'allow',
+    url: null,
+    sentence:
+      'Public Town of Reading DocumentCenter PDF listing Town Meeting Members across 8 precincts.',
+    readOn: '2026-12-31',
+  },
+  fields: ['officeTitle', 'bodyName', 'seat', 'holder', 'termEnd', 'selection'],
+  notes:
+    'Streams Reading Town Meeting PDF strictly in memory (never storing a raw copy), extracts ONLY precinct, member name, and spring end year, discarding street addresses at parse.',
+};
+
+export const MA_SOUTH_HADLEY_TOWN_MEETING: DirectorySource = {
+  key: 'ma-south-hadley-town-meeting',
+  state: 'MA',
+  name: 'Town of South Hadley Town Meeting Members',
+  publisher: 'Town of South Hadley, Massachusetts',
+  url: MA_SOUTH_HADLEY_TOWN_MEETING_URL,
+  hosts: ['southhadley.org'],
+  form: 'html',
+  cadence: 'weekly',
+  terms: {
+    decision: 'allow',
+    url: null,
+    sentence: 'Public Town of South Hadley page listing Town Meeting Members across Precincts A–E.',
+    readOn: '2026-12-31',
+  },
+  fields: ['officeTitle', 'bodyName', 'seat', 'holder', 'termEnd', 'selection'],
+  notes:
+    'Reads South Hadley Town Meeting HTML strictly in memory, extracting ONLY precinct (A–E), member name, and spring end year.',
+};
+
+export const MA_AUBURN_TOWN_MEETING: DirectorySource = {
+  key: 'ma-auburn-town-meeting',
+  state: 'MA',
+  name: 'Town of Auburn Elected Town Meeting Members',
+  publisher: 'Town of Auburn, Massachusetts',
+  url: MA_AUBURN_TOWN_MEETING_URL,
+  hosts: ['www.auburnma.gov'],
+  form: 'pdf',
+  cadence: 'weekly',
+  terms: {
+    decision: 'allow',
+    url: null,
+    sentence:
+      'Public Town of Auburn DocumentCenter PDF listing Elected Town Meeting Members across 5 precincts.',
+    readOn: '2026-12-31',
+  },
+  fields: ['officeTitle', 'bodyName', 'seat', 'holder', 'termEnd', 'selection'],
+  notes:
+    'Streams Auburn Town Meeting PDF strictly in memory (never storing a raw copy), extracts ONLY precinct, member name, and spring end year, discarding street addresses at parse.',
+};
+
+export const MA_SAUGUS_TOWN_MEETING: DirectorySource = {
+  key: 'ma-saugus-town-meeting',
+  state: 'MA',
+  name: 'Town of Saugus Town Meeting Members',
+  publisher: 'Town of Saugus, Massachusetts',
+  url: MA_SAUGUS_TOWN_MEETING_URL,
+  hosts: ['www.saugus-ma.gov'],
+  form: 'pdf',
+  cadence: 'weekly',
+  terms: {
+    decision: 'allow',
+    url: null,
+    sentence:
+      'Public Town of Saugus DocumentCenter PDF listing Town Meeting Members across 10 precincts.',
+    readOn: '2026-12-31',
+  },
+  fields: ['officeTitle', 'bodyName', 'seat', 'holder', 'termEnd', 'selection'],
+  notes:
+    'Streams Saugus multi-column Town Meeting PDF strictly in memory (never storing a raw copy), extracts ONLY precinct, member name, and term end year, discarding street addresses and phone numbers at parse.',
+};
+
 export const MA_WAVE2_TOWN_MEETING_SOURCES: readonly DirectorySource[] = [
   MA_BILLERICA_TOWN_MEETING,
   MA_WINCHESTER_TOWN_MEETING,
@@ -236,6 +355,11 @@ export const MA_WAVE2_TOWN_MEETING_SOURCES: readonly DirectorySource[] = [
   MA_MILFORD_TOWN_MEETING,
   MA_NEEDHAM_TOWN_MEETING,
   MA_STOUGHTON_TOWN_MEETING,
+  MA_FALMOUTH_TOWN_MEETING,
+  MA_READING_TOWN_MEETING,
+  MA_SOUTH_HADLEY_TOWN_MEETING,
+  MA_AUBURN_TOWN_MEETING,
+  MA_SAUGUS_TOWN_MEETING,
 ];
 
 const MAX_PDF_BYTES = 15_000_000;
@@ -1549,6 +1673,406 @@ export async function readStoughtonTownMeeting(
   return {
     kind: 'ok',
     directory: MA_STOUGHTON_TOWN_MEETING.key,
+    rows: clean.rows,
+    counts: countsOf(clean.rows, 1, clean.droppedContact, unreadLines.length),
+    refused: [],
+    failed: [],
+    unreadLines,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 9–13. Falmouth, Reading, South Hadley, Auburn, Saugus (strict in-memory PII guard)
+// ---------------------------------------------------------------------------
+
+function stripInlineContactAndAddress(raw: string): string {
+  return words(
+    raw
+      .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/gu, ' ')
+      .replace(/(?:\(\d{3}\)|\b\d{3})[-.\s]+\d{3}[-.\s]+\d{4}\b/gu, ' '),
+  );
+}
+
+/**
+ * Shared strict in-memory parser for PDF town meeting rosters whose rows print precinct heading,
+ * member name (before any street-number address or contact field), and spring term end year.
+ * Discards all addresses, phones, and emails at parse and never retains raw document copies.
+ */
+function parseAddressBearingPdfTown(
+  pages: readonly (readonly PdfItem[])[],
+  cfg: {
+    readonly directory: string;
+    readonly town: string;
+    readonly county: string;
+    readonly maxPrecinct: number;
+    readonly defaultEndYear?: string;
+    readonly defaultMinExpected: number;
+  },
+  source: { readonly sourceUrl: string; readonly readOn: string; readonly minExpected?: number },
+): (TownMeetingParseResult & { readonly asOf: string | null }) | null {
+  if (!IsoDateSchema.safeParse(source.readOn).success) return null;
+  const minExpected = source.minExpected ?? cfg.defaultMinExpected;
+  const rows: DirectoryRow[] = [];
+  const unread: string[] = [];
+  const seen = new Set<string>();
+  let precinct: string | null = null;
+  let asOf: string | null = null;
+  let printedEmpty = 0;
+  let headerDefaultYear: string | null = cfg.defaultEndYear ?? null;
+
+  for (const pageItems of pages) {
+    // Support both single-column and two-column town rosters (such as Saugus's column layout)
+    // by detecting left/right Precinct headings when separated horizontally by >= 180pt.
+    const precinctItems = pageItems.filter((it) =>
+      /^PRECINCT\s+(?:\d{1,2}|[A-Z])\b/iu.test(words(it.str)),
+    );
+    const distinctColXs = [...new Set(precinctItems.map((it) => Math.round(it.x / 60) * 60))].sort(
+      (a, b) => a - b,
+    );
+    const colSplits: readonly { readonly minX: number; readonly maxX: number }[] =
+      distinctColXs.length >= 2 && (distinctColXs.at(-1) ?? 0) - (distinctColXs[0] ?? 0) >= 180
+        ? (() => {
+            const mid = Math.floor(((distinctColXs[0] ?? 0) + (distinctColXs.at(-1) ?? 0)) / 2);
+            return [
+              { minX: Number.NEGATIVE_INFINITY, maxX: mid },
+              { minX: mid, maxX: Number.POSITIVE_INFINITY },
+            ];
+          })()
+        : [{ minX: Number.NEGATIVE_INFINITY, maxX: Number.POSITIVE_INFINITY }];
+
+    for (const col of colSplits) {
+      const colItems = pageItems.filter((it) => it.x >= col.minX && it.x < col.maxX);
+      const lines = groupPdfLines(colItems);
+      for (const line of lines) {
+        const rawLine = words(line.items.map((it) => it.str).join(' '));
+        if (rawLine === '') continue;
+        if (STOP_SECTION_RE.test(rawLine)) break;
+
+        if (asOf === null && /\b(?:as\s+of|updated|revised)\b/iu.test(rawLine)) {
+          asOf = parseLongUsDate(rawLine);
+        }
+        if (headerDefaultYear === null) {
+          const spanMatch = /\b20\d\d\s*[-–—]\s*(20[2-4]\d)\b/u.exec(rawLine);
+          if (spanMatch?.[1] !== undefined && /town\s+meeting/iu.test(rawLine)) {
+            headerDefaultYear = spanMatch[1];
+          }
+        }
+
+        const pMatch =
+          /^PRECINCT\s+(ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE|TEN|ELEVEN|TWELVE|\d{1,2})\b/iu.exec(
+            rawLine,
+          );
+        if (pMatch?.[1] !== undefined) {
+          const tok = pMatch[1].toUpperCase();
+          const num = Number(PRECINCT_WORDS[tok] ?? tok);
+          if (Number.isInteger(num) && num >= 1 && num <= cfg.maxPrecinct) {
+            precinct = String(num);
+            continue;
+          }
+        }
+        if (precinct === null) continue;
+
+        const sanitized = stripInlineContactAndAddress(rawLine);
+        if (/\b(?:vacan\w*|open\s+seat|unfilled)\b/iu.test(sanitized)) {
+          printedEmpty += 1;
+          continue;
+        }
+
+        // Extract spring end year (`2027`..`2049`) from the end of the line (or fall back to the
+        // roster header's single term-end year such as Saugus 2025-2027 -> 2027).
+        const trailingYearMatch = /\b(20[2-4]\d)\b\s*$/u.exec(sanitized);
+        const anyYearMatches = [...sanitized.matchAll(/\b(20[2-4]\d)\b/gu)];
+        const termYear = trailingYearMatch?.[1] ?? anyYearMatches.at(-1)?.[1] ?? headerDefaultYear;
+        if (termYear === null) continue;
+
+        // Take strictly the name tokens BEFORE the first digit (street number or year) and NEVER
+        // keep any address/phone/email tokens.
+        const withoutTrailingYear =
+          trailingYearMatch !== null
+            ? sanitized.slice(0, trailingYearMatch.index).trim()
+            : sanitized;
+        const nameSegment = withoutTrailingYear
+          .replace(/^\d{1,3}[.)]\s*/u, '')
+          .replace(/\s+\d.*$/u, '')
+          .trim();
+        let rawName = cleanMemberName(nameSegment);
+        if (rawName === '' || BLOCKED_NAME_RE.test(rawName)) continue;
+
+        // Support `Last, First` format when a single comma separates surname and given name.
+        const commaParts = rawName.split(',').map((p) => p.trim());
+        if (
+          commaParts.length === 2 &&
+          commaParts[0] !== undefined &&
+          commaParts[1] !== undefined &&
+          !/^(?:Jr\.?|Sr\.?|II|III|IV|V)$/iu.test(commaParts[1])
+        ) {
+          rawName = joinFirstLast(commaParts[1], commaParts[0]);
+        }
+        if (rawName === rawName.toUpperCase()) {
+          rawName = titleCaseAllCapsName(rawName);
+        }
+
+        const holder = holderName(rawName);
+        if (holder === null || hasUnsafeComma(rawName, holder)) {
+          unread.push(`${cfg.town} Precinct ${precinct} | unparsed name`);
+          continue;
+        }
+        const seat = `Precinct ${precinct}`;
+        const dedupKey = `${seat}|${holder.full.toLowerCase()}`;
+        if (seen.has(dedupKey)) continue;
+        seen.add(dedupKey);
+        rows.push(
+          buildMemberRow({
+            directory: cfg.directory,
+            town: cfg.town,
+            county: cfg.county,
+            seat,
+            holder,
+            termEnd: termYear,
+            sourceUrl: source.sourceUrl,
+            readOn: source.readOn,
+            asOf,
+          }),
+        );
+      }
+    }
+  }
+
+  if (rows.length < minExpected) return null;
+  return { rows: sortTownMeetingRows(rows), unread, printedEmpty, held: 0, asOf };
+}
+
+/** Parses Falmouth's Town Meeting Members PDF (9 precincts x 27), keeping ONLY (name, precinct, end year). */
+export function parseFalmouthTownMeetingPages(
+  pages: readonly (readonly PdfItem[])[],
+  source: { readonly sourceUrl: string; readonly readOn: string; readonly minExpected?: number },
+): (TownMeetingParseResult & { readonly asOf: string | null }) | null {
+  return parseAddressBearingPdfTown(
+    pages,
+    {
+      directory: MA_FALMOUTH_TOWN_MEETING.key,
+      town: 'Falmouth',
+      county: 'Barnstable County',
+      maxPrecinct: 9,
+      defaultMinExpected: 180,
+    },
+    source,
+  );
+}
+
+/** Parses Reading's Current Town Meeting Members PDF (8 precincts x 24), keeping ONLY (name, precinct, end year). */
+export function parseReadingTownMeetingPages(
+  pages: readonly (readonly PdfItem[])[],
+  source: { readonly sourceUrl: string; readonly readOn: string; readonly minExpected?: number },
+): (TownMeetingParseResult & { readonly asOf: string | null }) | null {
+  return parseAddressBearingPdfTown(
+    pages,
+    {
+      directory: MA_READING_TOWN_MEETING.key,
+      town: 'Reading',
+      county: 'Middlesex County',
+      maxPrecinct: 8,
+      defaultMinExpected: 140,
+    },
+    source,
+  );
+}
+
+/** Parses Auburn's Elected Town Meeting Members PDF (5 precincts x 24), keeping ONLY (name, precinct, end year). */
+export function parseAuburnTownMeetingPages(
+  pages: readonly (readonly PdfItem[])[],
+  source: { readonly sourceUrl: string; readonly readOn: string; readonly minExpected?: number },
+): (TownMeetingParseResult & { readonly asOf: string | null }) | null {
+  return parseAddressBearingPdfTown(
+    pages,
+    {
+      directory: MA_AUBURN_TOWN_MEETING.key,
+      town: 'Auburn',
+      county: 'Worcester County',
+      maxPrecinct: 5,
+      defaultMinExpected: 90,
+    },
+    source,
+  );
+}
+
+/** Parses Saugus's multi-column Town Meeting Members PDF (10 precincts x 5), keeping ONLY (name, precinct, end year). */
+export function parseSaugusTownMeetingPages(
+  pages: readonly (readonly PdfItem[])[],
+  source: { readonly sourceUrl: string; readonly readOn: string; readonly minExpected?: number },
+): (TownMeetingParseResult & { readonly asOf: string | null }) | null {
+  return parseAddressBearingPdfTown(
+    pages,
+    {
+      directory: MA_SAUGUS_TOWN_MEETING.key,
+      town: 'Saugus',
+      county: 'Essex County',
+      maxPrecinct: 10,
+      defaultEndYear: '2027',
+      defaultMinExpected: 35,
+    },
+    source,
+  );
+}
+
+/** Parses South Hadley's Town Meeting Members HTML page (5 precincts A–E x 24), keeping ONLY (name, precinct, end year). */
+export function parseSouthHadleyTownMeetingHtml(
+  html: string,
+  source: { readonly sourceUrl: string; readonly readOn: string; readonly minExpected?: number },
+): (TownMeetingParseResult & { readonly asOf: string | null }) | null {
+  if (!IsoDateSchema.safeParse(source.readOn).success) return null;
+  const minExpected = source.minExpected ?? 90;
+  const $ = load(html);
+  $('script, style, nav, header, footer, noscript').remove();
+
+  const rows: DirectoryRow[] = [];
+  const unread: string[] = [];
+  const seen = new Set<string>();
+  let precinct: string | null = null;
+  let asOf: string | null = null;
+  let printedEmpty = 0;
+
+  const root = $('main, article, .fr-view, #moduleContent, body').first();
+  root.find('h1, h2, h3, h4, h5, h6, p, li, tr').each((_idx, el) => {
+    const tag = el.tagName.toLowerCase();
+    const cells =
+      tag === 'tr'
+        ? $(el)
+            .find('th, td')
+            .map((__, cell) => words($(cell).text()))
+            .get()
+            .filter((cell) => cell !== '')
+        : [words($(el).text())];
+    const line = words(cells.join(' '));
+    if (line === '') return;
+
+    if (asOf === null && /\b(?:as\s+of|updated|revised)\b/iu.test(line)) {
+      asOf = parseLongUsDate(line);
+    }
+    const pMatch = /\bPRECINCT\s+([A-E])\b/iu.exec(line);
+    if (pMatch?.[1] !== undefined && (tag !== 'tr' || cells.length === 1)) {
+      precinct = pMatch[1].toUpperCase();
+      return;
+    }
+    if (precinct === null) return;
+
+    const sanitized = stripInlineContactAndAddress(line);
+    if (/\b(?:vacan\w*|open\s+seat|unfilled)\b/iu.test(sanitized)) {
+      printedEmpty += 1;
+      return;
+    }
+
+    const yearMatch = /\b(20[2-4]\d)\b/u.exec(sanitized);
+    if (yearMatch?.[1] === undefined) return;
+    const termYear = yearMatch[1];
+
+    const rawNameCell =
+      tag === 'tr' && cells.length >= 2
+        ? stripInlineContactAndAddress(cells[0] ?? '')
+        : sanitized.slice(0, yearMatch.index).trim();
+    let rawName = cleanMemberName(rawNameCell.replace(/\s+\d.*$/u, '').trim());
+    if (rawName === '' || BLOCKED_NAME_RE.test(rawName)) return;
+
+    const commaParts = rawName.split(',').map((p) => p.trim());
+    if (
+      commaParts.length === 2 &&
+      commaParts[0] !== undefined &&
+      commaParts[1] !== undefined &&
+      !/^(?:Jr\.?|Sr\.?|II|III|IV|V)$/iu.test(commaParts[1])
+    ) {
+      rawName = joinFirstLast(commaParts[1], commaParts[0]);
+    }
+    const holder = holderName(rawName);
+    if (holder === null || hasUnsafeComma(rawName, holder)) {
+      unread.push(`South Hadley Precinct ${precinct} | unparsed name`);
+      return;
+    }
+    const seat = `Precinct ${precinct}`;
+    const dedupKey = `${seat}|${holder.full.toLowerCase()}`;
+    if (seen.has(dedupKey)) return;
+    seen.add(dedupKey);
+    rows.push(
+      buildMemberRow({
+        directory: MA_SOUTH_HADLEY_TOWN_MEETING.key,
+        town: 'South Hadley',
+        county: 'Hampshire County',
+        seat,
+        holder,
+        termEnd: termYear,
+        sourceUrl: source.sourceUrl,
+        readOn: source.readOn,
+        asOf,
+      }),
+    );
+  });
+
+  if (rows.length < minExpected) return null;
+  return { rows: sortTownMeetingRows(rows), unread, printedEmpty, held: 0, asOf };
+}
+
+export function readFalmouthTownMeeting(
+  ctx: RunContext,
+  opts: { readonly readPdf?: PdfItemsReader; readonly minExpected?: number } = {},
+): Promise<DirectoryRead> {
+  return runPdfTownReader(ctx, MA_FALMOUTH_TOWN_MEETING, parseFalmouthTownMeetingPages, opts);
+}
+
+export function readReadingTownMeeting(
+  ctx: RunContext,
+  opts: { readonly readPdf?: PdfItemsReader; readonly minExpected?: number } = {},
+): Promise<DirectoryRead> {
+  return runPdfTownReader(ctx, MA_READING_TOWN_MEETING, parseReadingTownMeetingPages, opts);
+}
+
+export function readAuburnTownMeeting(
+  ctx: RunContext,
+  opts: { readonly readPdf?: PdfItemsReader; readonly minExpected?: number } = {},
+): Promise<DirectoryRead> {
+  return runPdfTownReader(ctx, MA_AUBURN_TOWN_MEETING, parseAuburnTownMeetingPages, opts);
+}
+
+export function readSaugusTownMeeting(
+  ctx: RunContext,
+  opts: { readonly readPdf?: PdfItemsReader; readonly minExpected?: number } = {},
+): Promise<DirectoryRead> {
+  return runPdfTownReader(ctx, MA_SAUGUS_TOWN_MEETING, parseSaugusTownMeetingPages, opts);
+}
+
+export async function readSouthHadleyTownMeeting(
+  ctx: RunContext,
+  opts: { readonly minExpected?: number } = {},
+): Promise<DirectoryRead> {
+  const answer = await readInMemory(
+    ctx.fetcher,
+    {
+      url: MA_SOUTH_HADLEY_TOWN_MEETING_URL,
+      class: 'adapter',
+      maxBytes: MAX_PDF_BYTES,
+      state: 'MA',
+      transientStream: true,
+    },
+    MAX_PDF_BYTES,
+  );
+  if (answer.kind !== 'read') {
+    return readFailure(
+      MA_SOUTH_HADLEY_TOWN_MEETING.key,
+      failureOf(MA_SOUTH_HADLEY_TOWN_MEETING_URL, answer),
+    );
+  }
+  const html = new TextDecoder('utf-8').decode(answer.bytes);
+  const parsed = parseSouthHadleyTownMeetingHtml(html, {
+    sourceUrl: answer.finalUrl,
+    readOn: ctx.today,
+    ...(opts.minExpected !== undefined ? { minExpected: opts.minExpected } : {}),
+  });
+  if (parsed === null || parsed.rows.length === 0) {
+    return { kind: 'format', directory: MA_SOUTH_HADLEY_TOWN_MEETING.key, url: answer.finalUrl };
+  }
+  const clean = cleanRows(parsed.rows);
+  const unreadLines = withoutContact(parsed.unread);
+  return {
+    kind: 'ok',
+    directory: MA_SOUTH_HADLEY_TOWN_MEETING.key,
     rows: clean.rows,
     counts: countsOf(clean.rows, 1, clean.droppedContact, unreadLines.length),
     refused: [],

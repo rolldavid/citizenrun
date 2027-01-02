@@ -255,4 +255,76 @@ describe('nj-bergen-ballots', () => {
     );
     expect(expired.read.kind).toBe('format');
   });
+
+  it('splits dual-party side-by-side and stacked ballot pages into separate Democratic and Republican panels', () => {
+    // Side-by-side dual-party page (Democratic on left x < 300, Republican on right x > 320).
+    const sideBySide = [
+      item(240, 740, 'FAIR LAWN - DISTRICT 3', 180),
+      item(40, 710, 'DEMOCRATIC', 110),
+      item(40, 660, 'FOR MEMBERS OF THE COUNTY COMMITTEE', 160),
+      item(60, 644, 'VOTE FOR TWO', 80),
+      item(50, 620, 'Avery Cedar', 80),
+      item(50, 604, 'Blake Pine', 80),
+      item(360, 710, 'REPUBLICAN', 110),
+      item(360, 660, 'FOR MEMBERS OF THE COUNTY COMMITTEE', 160),
+      item(380, 644, 'VOTE FOR TWO', 80),
+      item(370, 620, 'Casey Maple', 80),
+      item(370, 604, 'Dana Birch', 80),
+    ];
+
+    // Stacked dual-party page (Democratic upper half y > 400, Republican lower half y < 380).
+    const stacked = [
+      item(180, 760, 'FAIR LAWN - DISTRICT 4', 180),
+      item(40, 720, 'DEMOCRATIC', 110),
+      item(360, 690, 'FOR MEMBERS OF THE COUNTY COMMITTEE', 160),
+      item(380, 674, 'VOTE FOR TWO', 80),
+      item(370, 650, 'Emery Oak', 80),
+      item(370, 634, 'Finley Elm', 80),
+      item(40, 340, 'REPUBLICAN', 110),
+      item(360, 310, 'FOR MEMBERS OF THE COUNTY COMMITTEE', 160),
+      item(380, 294, 'VOTE FOR TWO', 80),
+      item(370, 270, 'Harper Spruce', 80),
+      item(370, 254, 'Indigo Ash', 80),
+    ];
+
+    const dem = parseNjBergenBallotTowns(
+      [
+        {
+          townStem: 'Fair Lawn',
+          url: bergenBallotPdfUrl('Fair Lawn', 2026),
+          pages: [sideBySide, stacked],
+        },
+      ],
+      'democratic',
+      DAY,
+    );
+    expect(dem.read.kind).toBe('ok');
+    if (dem.read.kind !== 'ok') return;
+    expect(dem.read.rows.map((r) => [r.seat, r.holder?.full])).toEqual([
+      ['Fair Lawn District 3', 'Avery Cedar'],
+      ['Fair Lawn District 3', 'Blake Pine'],
+      ['Fair Lawn District 4', 'Emery Oak'],
+      ['Fair Lawn District 4', 'Finley Elm'],
+    ]);
+
+    const rep = parseNjBergenBallotTowns(
+      [
+        {
+          townStem: 'Fair Lawn',
+          url: bergenBallotPdfUrl('Fair Lawn', 2026),
+          pages: [sideBySide, stacked],
+        },
+      ],
+      'republican',
+      DAY,
+    );
+    expect(rep.read.kind).toBe('ok');
+    if (rep.read.kind !== 'ok') return;
+    expect(rep.read.rows.map((r) => [r.seat, r.holder?.full])).toEqual([
+      ['Fair Lawn District 3', 'Casey Maple'],
+      ['Fair Lawn District 3', 'Dana Birch'],
+      ['Fair Lawn District 4', 'Harper Spruce'],
+      ['Fair Lawn District 4', 'Indigo Ash'],
+    ]);
+  });
 });

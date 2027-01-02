@@ -594,6 +594,7 @@ describe('runStateResults', () => {
       'sc-results',
       'sd-sos-results',
       'sd-sos-results-leg',
+      'tn-county-canvass',
       'tn-rutherford',
       'tn-sos-results',
       'tx-may-2026-districts',

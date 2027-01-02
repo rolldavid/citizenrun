@@ -122,6 +122,8 @@ const BaseSchema = z.strictObject({
   conditional: z.boolean(),
   header: z.array(ColumnNameSchema).max(200).default([]),
   columns: ColumnsSchema.default({}),
+  /** Optional office/ward matrix column headings whose marked cells (`X`, `✓`, `Yes`) select the candidate's office. */
+  office_matrix_columns: z.array(ColumnNameSchema).min(1).max(50).optional(),
   name_format: z.enum(['last_first', 'first_last']),
   presence_status: PresenceStatusSchema.nullable().default(null),
   status_map: z.record(z.string().min(1).max(200), CandidacyStatusFromFilingSchema).default({}),
@@ -171,10 +173,33 @@ export const TableAdapterConfigSchema = BaseSchema.superRefine((config, ctx) => 
     }
     used.set(heading, field);
   }
-  // The required fields for tabular lists: office and name (or parts with last_name).
+  // The required fields for tabular lists: office (or office_matrix_columns) and name (or parts with last_name).
   const { columns } = config;
+  const matrixCols = config.office_matrix_columns;
+  if (matrixCols !== undefined) {
+    if (isFreeList) {
+      issue(['office_matrix_columns'], 'not used with free-list formats');
+    }
+    if (columns.office !== undefined) {
+      issue(['office_matrix_columns'], 'cannot be combined with columns.office');
+    }
+    const matrixSeen = new Set<string>();
+    matrixCols.forEach((col, index) => {
+      const heading = foldHeading(col);
+      if (!isFreeList && !folded.includes(heading)) {
+        issue(['office_matrix_columns', index], 'not a heading of the header');
+      }
+      if (CONTACT_HEADING.test(heading)) {
+        issue(['office_matrix_columns', index], 'a contact column is never mapped');
+      }
+      if (used.has(heading) || matrixSeen.has(heading)) {
+        issue(['office_matrix_columns', index], 'a heading is mapped twice');
+      }
+      matrixSeen.add(heading);
+    });
+  }
   if (!isFreeList) {
-    if (columns.office === undefined) {
+    if (columns.office === undefined && matrixCols === undefined) {
       issue(['columns', 'office'], 'required');
     }
     const parts = [columns.first_name, columns.middle_name, columns.last_name, columns.suffix];

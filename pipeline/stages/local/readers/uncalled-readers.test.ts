@@ -41,25 +41,13 @@ const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
   'sources/registration/nc-vip.ts':
     'NC VIP county registration helper awaiting registration stage hook',
   // State local roster helpers and non-seating lookup tables
-  'sources/state-local-rosters/fl-soil-reviews.ts':
-    'FL soil conservation review parser awaiting live runner hook',
   'sources/state-local-rosters/il-county-party-lookup.ts':
     'non-seating IL county party lookup feeder',
-  'sources/state-local-rosters/il-lrseis-filers.ts':
-    'IL LRSEIS filer roster parser awaiting live runner hook',
-  'sources/state-local-rosters/in-gateway-100r.ts':
-    'IN Gateway 100R township roster parser awaiting live runner hook',
   'sources/state-local-rosters/in-party-lookup.ts':
     'non-seating IN party lookup feeder (in.gov terms restrict live fetch)',
-  'sources/state-local-rosters/ne-omaha-schools.ts':
-    'NE Omaha school board roster parser awaiting live runner hook',
   'sources/state-local-rosters/ny-uncontested.ts':
     'NY Election Law 6-160(2) parser awaiting county board lists',
-  'sources/state-local-rosters/oh-franklin-2027-schedule.ts':
-    'OH Franklin County 2027 office schedule parser awaiting live schedule hook',
   'sources/state-local-rosters/pa-council-review.ts': 'offline PA council review helper',
-  'sources/state-local-rosters/pa-election-board-acceptance.ts':
-    'PA election board acceptance parser awaiting live runner hook',
   'sources/state-local-rosters/tx-askted.ts':
     'TX AskTED reader used by ops/collection/tx-boards.ts',
   'sources/state-local-rosters/tx-sos-unlisted.ts':
@@ -67,12 +55,6 @@ const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
   // State results parsers awaiting StateResultsSource registration
   'sources/state-results/oh-no-candidates.ts':
     'OH no-candidate vacancy helper awaiting StateResultsSource integration',
-  'sources/state-results/party-precinct-shared.ts':
-    'Shared party precinct canvass parser awaiting state-results runner hook',
-  'sources/state-results/tn-county-canvass.ts':
-    'TN county canvass PDF parser awaiting live runner hook',
-  'sources/state-results/tx-az-2024-county-canvass.ts':
-    'TX/AZ 2024 county canvass parser awaiting StateResultsSource registration',
   // Standalone state finance capture scripts
   'sources/states/ar-sos-capture.ts': 'standalone state capture CLI script',
   'sources/states/az-sos-capture.ts': 'standalone state capture CLI script',
@@ -245,6 +227,16 @@ describe('pipeline source reader reachability from cli.ts', () => {
       'sources/finance/ne-summary.ts',
       'sources/state-results/mp-cec.ts',
       'sources/state-results/pr-cee.ts',
+      'sources/fl-local-election-calendar.ts',
+      'sources/state-local-rosters/oh-franklin-2027-schedule.ts',
+      'sources/state-local-rosters/pa-election-board-acceptance.ts',
+      'sources/state-local-rosters/il-lrseis-filers.ts',
+      'sources/state-local-rosters/in-gateway-100r.ts',
+      'sources/state-local-rosters/fl-soil-reviews.ts',
+      'sources/state-local-rosters/ne-omaha-schools.ts',
+      'sources/state-results/party-precinct-shared.ts',
+      'sources/state-results/tn-county-canvass.ts',
+      'sources/state-results/tx-az-2024-county-canvass.ts',
     ];
     for (const rel of required) {
       expect(reachable.has(join(PIPELINE_ROOT, rel)), rel).toBe(true);
