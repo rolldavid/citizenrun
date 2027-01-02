@@ -655,6 +655,7 @@ async function applyInventory(
     wards: new Set(
       frame.districts.map((d) => d.source_key).filter((key) => key.startsWith('ward:')),
     ),
+    stateDistricts: frame.districts,
     verifiedBoardSizes: frame.verifiedBoardSizes,
     electedMayorUnits,
     ...(frame.wholeUnitVoters !== undefined ? { wholeUnitVoters: frame.wholeUnitVoters } : {}),
@@ -1252,7 +1253,9 @@ export function makeS04Expand(deps: S04Deps): StageModule {
       });
       const allBoundarySources = [...boundarySources, ...resolvedDiscovered.entries];
       const wardOfficeTypes = new Map<string, Set<string>>();
+      const unrestrictedWardUnits = new Set<string>();
       const wholeUnitVoters = new Set<string>();
+      const cousubGeoidRe = /^tiger:cousub:(\d{10})$/u;
       const addAllowedTypes = (unitGeoid: string, types: readonly string[]) => {
         const set = wardOfficeTypes.get(unitGeoid) ?? new Set<string>();
         for (const t of types) set.add(t);
@@ -1273,7 +1276,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
                         ? u.countyGeoid
                         : u.kind === 'school_district'
                           ? (schoolDistrictGeoidRe.exec(u.ownDistrictKey)?.[1] ?? null)
-                          : u.placeGeoid,
+                          : (u.placeGeoid ?? cousubGeoidRe.exec(u.ownDistrictKey)?.[1] ?? null),
                     )
                     .filter(
                       (g): g is string => g !== null && !(entry.exclude_geoids ?? []).includes(g),
@@ -1283,6 +1286,10 @@ export function makeS04Expand(deps: S04Deps): StageModule {
           for (const geoid of targetGeoids) {
             addAllowedTypes(geoid, entry.office_types);
           }
+        } else {
+          for (const geoid of targetGeoids) {
+            unrestrictedWardUnits.add(geoid);
+          }
         }
         if (entry.voters === 'whole_unit' && entry.office_types !== undefined) {
           for (const geoid of targetGeoids) {
@@ -1291,6 +1298,9 @@ export function makeS04Expand(deps: S04Deps): StageModule {
             }
           }
         }
+      }
+      for (const geoid of unrestrictedWardUnits) {
+        wardOfficeTypes.delete(geoid);
       }
       for (const row of wholeUnitRows) {
         if (row.state !== state) continue;

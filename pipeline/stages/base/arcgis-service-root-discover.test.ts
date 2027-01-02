@@ -3,10 +3,12 @@ import { describe, expect, it } from 'vitest';
 import type { Fetcher, FetchRequest, StreamMeta, StreamResult } from '../../lib/fetch/types.ts';
 import {
   discoverArcGisRootsBatch,
+  discoverStateArcGisRootsForWards,
   extractArcGisServiceRoots,
   extractRestServicesRootUrl,
   isRelevantArcGisDirectoryName,
   loadOfficialArcGisServiceRoots,
+  selectRotatingArcGisRoots,
   walkArcGisServiceRoot,
 } from './arcgis-service-root-discover.ts';
 
@@ -286,5 +288,88 @@ describe('arcgis-service-root-discover', () => {
     );
     expect(batch.rootsAttempted).toBe(1);
     expect(batch.stoppedByDeadline).toBe(true);
+  });
+
+  it('selects rotating per-day slices and classifies net-new electoral layers for a state', async () => {
+    const roots = [1, 2, 3, 4, 5].map((n) => ({
+      rootUrl: `https://gis-${String(n)}.example.gov/arcgis/rest/services`,
+      host: `gis-${String(n)}.example.gov`,
+      state: 'ZZ',
+      origins: ['bulk_gis_hub'] as const,
+    }));
+    const day1 = selectRotatingArcGisRoots(roots, {
+      state: 'ZZ',
+      today: '2027-01-01',
+      maxRoots: 2,
+    });
+    const day2 = selectRotatingArcGisRoots(roots, {
+      state: 'ZZ',
+      today: '2027-01-02',
+      maxRoots: 2,
+    });
+    const day3 = selectRotatingArcGisRoots(roots, {
+      state: 'ZZ',
+      today: '2027-01-03',
+      maxRoots: 2,
+    });
+    expect(day1).toHaveLength(2);
+    expect(day2).toHaveLength(2);
+    expect(day3).toHaveLength(2);
+    const covered = new Set([...day1, ...day2, ...day3].map((r) => r.rootUrl));
+    expect(covered.size).toBe(5);
+
+    const rootA = 'https://gis-1.example.gov/arcgis/rest/services';
+    const rootB = 'https://gis-2.example.gov/arcgis/rest/services';
+    const { fetcher } = mockFetcher({
+      [`${rootA}?f=pjson`]: {
+        status: 200,
+        body: {
+          folders: [],
+          services: [{ name: 'CityCouncilDistricts', type: 'FeatureServer' }],
+        },
+      },
+      [`${rootA}/CityCouncilDistricts/FeatureServer?f=pjson`]: {
+        status: 200,
+        body: {
+          layers: [{ id: 0, name: 'City Council Districts', geometryType: 'esriGeometryPolygon' }],
+        },
+      },
+      [`${rootA}/CityCouncilDistricts/FeatureServer/0?f=pjson`]: {
+        status: 200,
+        body: {
+          id: 0,
+          name: 'City Council Districts',
+          geometryType: 'esriGeometryPolygon',
+          fields: [{ name: 'OBJECTID' }, { name: 'DISTRICT' }],
+        },
+      },
+      [`${rootB}?f=pjson`]: {
+        status: 200,
+        body: { folders: [], services: [] },
+      },
+    });
+
+    const scan = await discoverStateArcGisRootsForWards(
+      { fetcher },
+      {
+        state: 'ZZ',
+        today: '2027-01-01',
+        maxRoots: 2,
+        extractedRoots: {
+          serviceRoots: roots.slice(0, 2),
+          hubPortals: [
+            { url: 'https://data-zz.hub.arcgis.com/', host: 'data-zz.hub.arcgis.com', state: 'ZZ' },
+          ],
+          skippedForbiddenOrRefused: 0,
+        },
+      },
+    );
+    expect(scan.rootsAvailable).toBe(2);
+    expect(scan.rootsAttempted).toBe(2);
+    expect(scan.hubPortalsCount).toBe(1);
+    expect(scan.stoppedByDeadline).toBe(false);
+    expect(scan.candidates).toHaveLength(1);
+    expect(scan.candidates[0]?.officeType).toBe('city-council');
+    expect(scan.candidates[0]?.labelField).toBe('DISTRICT');
   });
 });

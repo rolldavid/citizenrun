@@ -155,7 +155,11 @@ const PLACEHOLDER_TYPE: Readonly<Record<ExpandUnitKind, string>> = {
   special_district: 'special-district-other',
 };
 
+const STATE_GEOID = /^tiger:state:(\d{2})$/u;
+const COUSUB_GEOID = /^tiger:cousub:(\d{10})$/u;
 const SCHOOL_DISTRICT_GEOID = /^tiger:(?:unsd|elsd|scsd):(\d{7})$/u;
+const CONGRESSIONAL_DISTRICT_LABEL = /^congressional-district-(\d+)(?:-(?:position|seat)-\d+)?$/u;
+const UNION_SEAT_POSITION_LABEL = /(?:^|[\s,-])(?:position|department|seat|place)\s+[a-z0-9]+$/iu;
 
 export function targetWardUnitGeoid(target: {
   readonly jurisdictionKind: EntryTarget['jurisdictionKind'];
@@ -163,13 +167,19 @@ export function targetWardUnitGeoid(target: {
   readonly placeGeoid: string | null;
   readonly ownDistrictKey: string;
 }): string | null {
+  if (target.jurisdictionKind === 'state') {
+    return STATE_GEOID.exec(target.ownDistrictKey)?.[1] ?? null;
+  }
   if (target.jurisdictionKind === 'county') {
     return target.countyGeoid;
   }
   if (target.jurisdictionKind === 'school_district') {
     return SCHOOL_DISTRICT_GEOID.exec(target.ownDistrictKey)?.[1] ?? null;
   }
-  return target.placeGeoid;
+  if (target.placeGeoid !== null) {
+    return target.placeGeoid;
+  }
+  return COUSUB_GEOID.exec(target.ownDistrictKey)?.[1] ?? null;
 }
 
 /**
@@ -937,9 +947,20 @@ export function entryOffices(
       const allowedTypes = wardUnit === null ? undefined : ctx.wardOfficeTypes?.get(wardUnit);
       const typeAllowed = allowedTypes === undefined || allowedTypes.has(entry.office_type);
       const ward = resolveWardDistrictKey(ctx.districtKeys, wardUnit, entry.office_type, labelKey);
+      const cdMatch =
+        target.jurisdictionKind === 'state' && union === null && wardUnit !== null
+          ? CONGRESSIONAL_DISTRICT_LABEL.exec(labelKey)
+          : null;
+      const cdKey =
+        wardUnit !== null && cdMatch?.[1] !== undefined
+          ? `tiger:cd:${wardUnit}${cdMatch[1].padStart(2, '0')}`
+          : null;
+      const exactUnionPosition = union !== null && UNION_SEAT_POSITION_LABEL.test(label.trim());
       let districtKey: string;
       if (!wholeUnit && ward !== null && union === null && typeAllowed) {
         districtKey = ward;
+      } else if (cdKey !== null && ctx.districtKeys.has(cdKey)) {
+        districtKey = cdKey;
       } else {
         districtKey = `parent_fallback:${target.jurisdictionKey}:${labelKey}`;
         fallbacks.push({
@@ -948,7 +969,7 @@ export function entryOffices(
           name: `${target.jurisdictionName} ${label}`,
           ownDistrictKey,
           viaKeys: exactViaKeys,
-          ...(wholeUnit ? { wholeUnitVoters: true } : {}),
+          ...(wholeUnit || exactUnionPosition ? { wholeUnitVoters: true } : {}),
         });
       }
       // Multi-seat staggered wards (e.g. Wyoming cities with 3 seats per ward) vote on every
