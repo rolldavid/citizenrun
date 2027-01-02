@@ -5,9 +5,12 @@
 //
 // Enforces polite per-host pacing (1 req/2s/host), immediate stop-on-challenge/403/429 per host,
 // and zero-PII output through `cleanRows`.
+import { DEFAULT_HOST_POOL_MAX_IN_FLIGHT, runHostPool } from '../../lib/host-pool.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import {
+  civicclerkHost,
   detectCivicClerkTurnoverEvents,
+  detectCivicClerkTurnoverFromMeetings,
   extractCivicClerkSittingRoster,
   loadCivicClerkTenants,
   loadDiscoveredCivicClerkPortals,
@@ -19,12 +22,15 @@ import type {
   CivicClerkUnitKind,
   DiscoveredCivicClerkPortal,
 } from '../civicclerk.ts';
-import { cleanRows, countsOf } from './types.ts';
+import { cleanRows, countsOf, selectRotatingSlice, words } from './types.ts';
 import type { DirectoryRead, DirectoryRow, DirectorySource, DirectoryUnit } from './types.ts';
 
 export const SOURCE_IDS = ['civicclerk-rosters'] as const;
 
 export const CIVICCLERK_ROSTERS_KEY = 'civicclerk-rosters';
+
+/** Default nightly rotating slice of CivicClerk tenants per state. */
+export const DEFAULT_CIVICCLERK_MAX_TENANTS = 25;
 
 export const CIVICCLERK_ROSTERS: DirectorySource = {
   key: CIVICCLERK_ROSTERS_KEY,
@@ -64,17 +70,17 @@ export async function readCivicClerkTenantRoster(
       ...options,
       directory: CIVICCLERK_ROSTERS_KEY,
     });
-    if (!result.stopped && options?.watchTurnover !== false) {
-      const turnover = await detectCivicClerkTurnoverEvents(ctx, tenant, {
-        ...options,
-        maxMeetings: options?.maxTurnoverMeetings ?? 5,
-      }).catch(() => null);
-      if (turnover !== null && turnover.events.length > 0) {
-        const kinds = [...new Set(turnover.events.map((e) => e.kind))].sort();
+    if (!result.stopped && options?.watchTurnover !== false && result.meetings.length > 0) {
+      const turnoverEvents = detectCivicClerkTurnoverFromMeetings({
+        tenant,
+        meetings: result.meetings.slice(0, options?.maxTurnoverMeetings ?? 5),
+      });
+      if (turnoverEvents.length > 0) {
+        const kinds = [...new Set(turnoverEvents.map((e) => e.kind))].sort();
         ctx.log.info('civicclerk.turnover', {
           tenant: tenant.slug,
           state: tenant.state,
-          events: turnover.events.length,
+          events: turnoverEvents.length,
           kinds,
         });
       }
@@ -207,10 +213,65 @@ export function matchDiscoveredCivicClerkPortalsToUnits(
   return matched;
 }
 
+export type CivicClerkMergeRow =
+  | Pick<DirectoryRow, 'sourceUrl' | 'unit'>
+  | { readonly source_url: string; readonly unit_name: string };
+
+function civicClerkRowTenantKey(row: CivicClerkMergeRow): string {
+  const url = 'sourceUrl' in row ? row.sourceUrl : row.source_url;
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    if (host !== '') return `host:${host}`;
+  } catch {
+    // Fall back to normalized unit name below.
+  }
+  const unitName = 'unit' in row ? row.unit.name : row.unit_name;
+  return `unit:${words(unitName).toLowerCase()}`;
+}
+
 /**
- * Reads sitting rosters for all verified CivicClerk tenants in `state` that match a unit in
- * `units` by exact Census PID (`census:<censusPid6>`), plus unambiguous 1-to-1 matches from
- * net-new discovered CivicClerk portals in `data/discovered/exa-vendor-mirrors-and-portals.json`.
+ * Selects a deterministic daily rotating slice of up to `maxTenants` (default 25) from `tenants`,
+ * advancing by `maxTenants` each UTC day and wrapping cleanly around `tenants.length`.
+ */
+export function selectCivicClerkRotatingSlice<T>(
+  tenants: readonly T[],
+  maxTenants: number = DEFAULT_CIVICCLERK_MAX_TENANTS,
+  today: string = new Date().toISOString().slice(0, 10),
+): readonly T[] {
+  return selectRotatingSlice(tenants, maxTenants, today);
+}
+
+/**
+ * Merges freshly fetched CivicClerk slice rows with previously stored rows: replaces only tenants
+ * present in `freshRows` (or explicitly listed in `replacedTenantKeys`) and preserves all stored
+ * rows for unvisited tenants so officeholders are never dropped across nightly slices.
+ */
+export function mergeCivicClerkRows<T extends CivicClerkMergeRow>(
+  priorRows: readonly T[],
+  freshRows: readonly T[],
+  replacedTenantKeys?: ReadonlySet<string>,
+): T[] {
+  const replaced = new Set<string>(replacedTenantKeys ?? []);
+  for (const row of freshRows) {
+    replaced.add(civicClerkRowTenantKey(row));
+  }
+  const merged: T[] = [];
+  for (const row of priorRows) {
+    if (replaced.has(civicClerkRowTenantKey(row))) continue;
+    merged.push(row);
+  }
+  for (const row of freshRows) {
+    merged.push(row);
+  }
+  return merged;
+}
+
+/**
+ * Reads sitting rosters for verified CivicClerk tenants in `state` that match a unit in `units`
+ * by exact Census PID (`census:<censusPid6>`), plus unambiguous 1-to-1 matches from net-new
+ * discovered CivicClerk portals in `data/discovered/exa-vendor-mirrors-and-portals.json`.
+ * Runs distinct tenant hosts concurrently via `runHostPool` (`maxInFlight: 8`) across a
+ * deterministic daily rotating slice (`maxTenants`, default 25).
  */
 export async function readCivicClerkStateRosters(
   ctx: RunContext,
@@ -221,6 +282,10 @@ export async function readCivicClerkStateRosters(
     readonly discoveredPortals?: readonly DiscoveredCivicClerkPortal[];
     readonly lookbackDays?: number;
     readonly maxMeetings?: number;
+    readonly maxTenants?: number;
+    readonly rotateByDay?: boolean;
+    readonly maxInFlight?: number;
+    readonly priorRows?: readonly DirectoryRow[];
   },
 ): Promise<DirectoryRead | null> {
   const byPid = new Map(units.map((u) => [u.source_key, u]));
@@ -241,8 +306,35 @@ export async function readCivicClerkStateRosters(
   const matched: readonly CivicClerkTenant[] = [
     ...pidMatched,
     ...extraMatched.map((m) => m.tenant),
-  ];
+  ].sort((a, b) => (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0));
   if (matched.length === 0) return null;
+
+  const limit = options?.maxTenants ?? DEFAULT_CIVICCLERK_MAX_TENANTS;
+  const slice =
+    options?.rotateByDay === false
+      ? matched.slice(0, Math.max(0, limit))
+      : selectCivicClerkRotatingSlice(matched, limit, ctx.today);
+
+  const tasks = slice.flatMap((tenant) => {
+    const unit = byPid.get(`census:${tenant.censusPid6}`);
+    return unit === undefined ? [] : [{ tenant, unit }];
+  });
+  if (tasks.length === 0) return null;
+
+  const tenantReads = await runHostPool(tasks, {
+    maxInFlight: options?.maxInFlight ?? DEFAULT_HOST_POOL_MAX_IN_FLIGHT,
+    hostOf: ({ tenant }) => civicclerkHost(tenant.slug),
+    run: ({ tenant, unit }) =>
+      readCivicClerkTenantRoster(ctx, tenant, {
+        ...options,
+        unitOverride: {
+          state: unit.state,
+          name: unit.name,
+          kind: unit.kind,
+          county: null,
+        },
+      }),
+  });
 
   const allRows: DirectoryRow[] = [];
   const refused: string[] = [];
@@ -250,18 +342,7 @@ export async function readCivicClerkStateRosters(
   let documents = 0;
   let droppedContact = 0;
 
-  for (const tenant of matched) {
-    const unit = byPid.get(`census:${tenant.censusPid6}`);
-    if (unit === undefined) continue;
-    const read = await readCivicClerkTenantRoster(ctx, tenant, {
-      ...options,
-      unitOverride: {
-        state: unit.state,
-        name: unit.name,
-        kind: unit.kind,
-        county: null,
-      },
-    });
+  for (const read of tenantReads) {
     if (read.kind === 'ok') {
       allRows.push(...read.rows);
       documents += read.counts.documents;
@@ -275,7 +356,12 @@ export async function readCivicClerkStateRosters(
     }
   }
 
-  if (allRows.length === 0) {
+  const mergedRows =
+    options?.priorRows !== undefined && options.priorRows.length > 0
+      ? mergeCivicClerkRows(options.priorRows, allRows)
+      : allRows;
+
+  if (mergedRows.length === 0) {
     if (refused.length > 0 && failed.length === 0) {
       return {
         kind: 'refused',
@@ -287,7 +373,7 @@ export async function readCivicClerkStateRosters(
     return null;
   }
 
-  const cleaned = cleanRows(allRows);
+  const cleaned = cleanRows(mergedRows);
   return {
     kind: 'ok',
     directory: CIVICCLERK_ROSTERS_KEY,
@@ -311,6 +397,7 @@ export async function readCivicClerkStateTurnover(
     readonly tenants?: readonly CivicClerkTenant[];
     readonly lookbackDays?: number;
     readonly maxMeetings?: number;
+    readonly maxInFlight?: number;
   },
 ): Promise<readonly CivicClerkTurnoverEvent[]> {
   const byPid = new Map(units.map((u) => [u.source_key, u]));
@@ -318,9 +405,13 @@ export async function readCivicClerkStateTurnover(
   const matched = tenants.filter(
     (tenant) => tenant.state === state && byPid.has(`census:${tenant.censusPid6}`),
   );
+  const watches = await runHostPool(matched, {
+    maxInFlight: options?.maxInFlight ?? DEFAULT_HOST_POOL_MAX_IN_FLIGHT,
+    hostOf: (tenant) => civicclerkHost(tenant.slug),
+    run: (tenant) => detectCivicClerkTurnoverEvents(ctx, tenant, options).catch(() => null),
+  });
   const events: CivicClerkTurnoverEvent[] = [];
-  for (const tenant of matched) {
-    const watch = await detectCivicClerkTurnoverEvents(ctx, tenant, options).catch(() => null);
+  for (const watch of watches) {
     if (watch !== null) {
       events.push(...watch.events);
     }

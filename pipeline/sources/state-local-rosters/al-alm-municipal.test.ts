@@ -8,9 +8,11 @@ import {
   AL_ALM_MUNICIPAL,
   AL_ALM_ROSTER_URL,
   AL_MIN_ROSTER_IDS,
+  DEFAULT_AL_ALM_MAX_PROFILES,
   extractAlmDirectoryEntries,
   extractAlmRosterIds,
   isAlmSignInPage,
+  mergeAlAlmRows,
   parseAlmIndexForm,
   parseAlmProfileRosterHtml,
   readAlAlmMunicipal,
@@ -322,5 +324,67 @@ describe('list box of the Alabama directory form', () => {
       </select></form>`);
     expect(Object.keys(form.formFields)).toEqual(['Kind', 'Chosen']);
     expect(form.formFields['Chosen']).toBe('B');
+  });
+
+  it('rotates nightly Alabama profile slices and merges prior rows without dropping unvisited towns', async () => {
+    expect(DEFAULT_AL_ALM_MAX_PROFILES).toBe(80);
+    const bucket = createMemoryBucket();
+    const indexHtml = `<!doctype html><html><body>
+      <a href="ORGpublicProfileRoster.aspx?ID=201">Oakwood</a>
+      <a href="ORGpublicProfileRoster.aspx?ID=202">Pinehurst</a>
+      <a href="ORGpublicProfileRoster.aspx?ID=203">Cedarbrook</a>
+    </body></html>`;
+    const makeProfile = (city: string, mayor: string) => `<!doctype html><html><body>
+      <h1>City of ${city}</h1>
+      <table><tr><td>Mayor</td><td>${mayor}</td></tr></table>
+    </body></html>`;
+    const profiles: Record<string, string> = {
+      [`${AL_ALM_ROSTER_URL}?ID=201`]: makeProfile('Oakwood', 'Avery Vance'),
+      [`${AL_ALM_ROSTER_URL}?ID=202`]: makeProfile('Pinehurst', 'Elena Brooks'),
+      [`${AL_ALM_ROSTER_URL}?ID=203`]: makeProfile('Cedarbrook', 'Nadia Okafor'),
+    };
+    const fetcher: Fetcher = {
+      ...fakeFetcher(bucket, {}),
+      async stream(req, consume) {
+        const html = req.url === AL_ALM_DIRECTORY_URL ? indexHtml : (profiles[req.url] ?? '');
+        const bytes = Buffer.from(html, 'utf8');
+        await consume(Readable.from([bytes]), {
+          status: 200,
+          contentType: 'text/html',
+          etag: null,
+          lastModified: null,
+          contentRange: null,
+          contentLength: bytes.length,
+        });
+        return {
+          kind: 'streamed',
+          finalUrl: req.url,
+          status: 200,
+          bytes: bytes.length,
+          aborted: false,
+        };
+      },
+    };
+
+    const night1 = await readAlAlmMunicipal(
+      fixtureContext({ bucket, fetcher, now: new Date('2026-12-30T12:00:00Z') }),
+      { minRosterIds: 3, maxProfiles: 2, rotateByDay: true },
+    );
+    expect(night1.kind).toBe('ok');
+    if (night1.kind !== 'ok') return;
+    expect(night1.rows).toHaveLength(2);
+
+    const night2 = await readAlAlmMunicipal(
+      fixtureContext({ bucket, fetcher, now: new Date('2026-12-31T12:00:00Z') }),
+      { minRosterIds: 3, maxProfiles: 2, rotateByDay: true, priorRows: night1.rows },
+    );
+    expect(night2.kind).toBe('ok');
+    if (night2.kind !== 'ok') return;
+    expect(night2.rows.map((r) => r.holder?.full).sort()).toEqual([
+      'Avery Vance',
+      'Elena Brooks',
+      'Nadia Okafor',
+    ]);
+    expect(mergeAlAlmRows(night1.rows, [])).toHaveLength(2);
   });
 });

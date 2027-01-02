@@ -31,8 +31,6 @@ const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
   'sources/federal-url-discovery.ts': 'federal SAM/EPA URL discovery helper',
   'sources/finance/sd-summary.ts':
     'SD campaign finance summary reader awaiting sd-sos-cf read-source terms approval',
-  'sources/fl-local-election-calendar.ts':
-    'Florida local election calendar parser awaiting scheduled calendar hook',
   'sources/foia-generic.ts': 'generic FOIA YAML mapping parser',
   'sources/ipeds-hd.ts': 'NCES IPEDS directory loader for college board matching',
   'sources/legislature-start-years.ts': 'legislature member start-year lookup helper',
