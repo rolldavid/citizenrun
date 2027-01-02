@@ -64,6 +64,7 @@ import {
   readPaComputedCashArchive,
 } from '../../sources/states/pa-dos-cash.ts';
 import { paDosEntry } from '../../sources/states/pa-dos.ts';
+import { parsePrOcePublishedGifts, readPrOcePublishedGifts } from '../../sources/states/pr-oce.ts';
 import { scEthicsEntry } from '../../sources/states/sc-ethics.ts';
 import { parseTnReportSummary, readTnFiledReports } from '../../sources/states/tn-tncamp.ts';
 import { txTecEntry } from '../../sources/states/tx-tec.ts';
@@ -199,9 +200,9 @@ export function stateAdapterFor(
 }
 
 /**
- * Registry of the five state registers' per-person no-report mark parsers and readers (DN-231):
+ * Registry of state registers' per-person no-report mark parsers and readers (DN-231):
  * KY KREF exemption (with >$5,000 hold), MT COPP <$500 affidavit, WA PDC mini reporting,
- * NC SBE Certificate of Threshold, and FL DOS `W` waiver.
+ * NC SBE Certificate of Threshold, FL DOS `W` waiver, and NJ ELEC A-1/A-2 under-limit declarations.
  */
 export const STATE_NO_REPORT_MARK_READERS = Object.freeze({
   KY: { parse: parseKyKrefExemptionMarks, fetch: fetchKyKrefExemptionMarks },
@@ -209,7 +210,15 @@ export const STATE_NO_REPORT_MARK_READERS = Object.freeze({
   WA: { parse: parseWaMiniReportingMarks },
   NC: { parse: parseNcThresholdCertificates },
   FL: { parse: parseFlDosWaiverMarks, fetch: fetchFlDosWaiverMarks },
-  NJ: { parse: parseNjEntityFilingRecords },
+  NJ: { parse: parseNjEntityFilingRecords, read: readNjElecFilings },
+});
+
+/**
+ * Registry of standalone published-gifts readers that report strictly labeled `published_gifts`
+ * aggregates (never `total_raised` or `cash_on_hand`) with zero private donor PII retention.
+ */
+export const STATE_PUBLISHED_GIFT_READERS = Object.freeze({
+  PR: { read: readPrOcePublishedGifts, parse: parsePrOcePublishedGifts },
 });
 
 /**

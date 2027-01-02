@@ -23,6 +23,6 @@ own_source:
   host: votes.rilegislature.gov
   listing_url: 'https://votes.rilegislature.gov/Votes/House'
   format: html
-  parser: null
-  reason: "no parser yet: the House listing and the Senate's (/Votes/Senate) link one page per session day, which lists each floor roll call with its measure, question and counts and links its vote report, which gives the time and each member's vote"
+  parser: ri-votes
+  reason: null
 chambers: [ri-house, ri-senate]

@@ -23,6 +23,6 @@ own_source:
   host: mgaleg.maryland.gov
   listing_url: 'https://mgaleg.maryland.gov/mgawebsite/FloorActions/Index/house'
   format: pdf
-  parser: null
-  reason: "no parser yet: each chamber's floor actions index (House here, Senate at /FloorActions/Index/senate) lists the daily proceedings, and each proceedings page links that day's roll calls as one PDF each with every member's vote"
+  parser: md-votes
+  reason: null
 chambers: [md-house, md-senate]

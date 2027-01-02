@@ -191,6 +191,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Georgia Department of Community Affairs: https://dca.georgia.gov/
 - U.S. Census Bureau: https://www2.census.gov/
 - Open Data Works (https://opendataworks.org/data), licensed under CC BY 4.0: https://opendataworks.org/
+- Office of the Election Comptroller of Puerto Rico: https://serviciosenlinea.oce.pr.gov/
 - U.S. Department of Housing and Urban Development: https://services.arcgis.com/
 - U.S. Geological Survey, The National Map: https://carto.nationalmap.gov/
 - Institute of Museum and Library Services: https://www.imls.gov/
@@ -226,6 +227,8 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - New Jersey Department of Community Affairs, Division of Local Government Services: https://www.nj.gov/
 - Iowa Department of Administrative Services: https://idh-be.iowa.gov/
 - Minnesota Management and Budget: https://mn.gov/
+- Illinois State Board of Elections: https://www.elections.il.gov/
+- Oakland Public Ethics Commission: https://data.oaklandca.gov/
 - State of Vermont: https://data.vermont.gov/
 - State of Oregon: https://data.oregon.gov/
 - Office of the Comptroller of the Commonwealth of Massachusetts: https://cthru.data.socrata.com/

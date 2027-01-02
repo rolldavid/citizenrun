@@ -27,6 +27,6 @@ own_source:
   host: api.oregonlegislature.gov
   listing_url: 'https://api.oregonlegislature.gov/odata/odataservice.svc/MeasureVotes'
   format: json
-  parser: null
-  reason: "no parser yet: the API's MeasureVotes, filtered by session and date and read as JSON, give every floor roll call with its measure, Pacific date and time, motion text and each member's vote, with no key"
+  parser: or-odata
+  reason: null
 chambers: [or-house, or-senate]

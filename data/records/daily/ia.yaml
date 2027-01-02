@@ -19,6 +19,6 @@ own_source:
   host: www.legis.iowa.gov
   listing_url: 'https://www.legis.iowa.gov/legislation/findLegislation/floorVotes?chamberID=H'
   format: html
-  parser: null
-  reason: 'no parser yet: the floor-vote listing is one HTML page per session with each bill roll call of both chambers, its tally and a PDF of the member votes; amendment roll calls appear only in the daily journals, as PDF'
+  parser: ia-votes
+  reason: null
 chambers: [ia-house, ia-senate]

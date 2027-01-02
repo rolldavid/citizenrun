@@ -20,6 +20,7 @@ import {
   MINUTES_STAGE,
   MinutesCursorSchema,
   bodyHolders,
+  checkMinutesBody,
   minutesCursorKey,
   readMinutesOutput,
   rotateStatesAfterCursor,
@@ -543,5 +544,69 @@ describe('per-state checkpointing, cursor rotation, and soft time budget', () =>
       'minutes_output:NY',
     ]);
     expect(await readMinutesOutput(h2.ctx, 'WA')).not.toBeNull();
+  });
+
+  it('refuses Municode Meetings hosts before fetching and extracts Granicus Peak MinutesViewer links in checkMinutesBody', async () => {
+    const bucket = createMemoryBucket();
+    const requested: string[] = [];
+    const viewUrl = 'https://samplecity.granicus.com/ViewPublisher.php?view_id=2';
+    const minutesViewerUrl =
+      'https://samplecity.granicus.com/MinutesViewer.php?view_id=2&clip_id=501';
+    const granicusHtml = `<html><body>
+      <table><tbody>
+        <tr>
+          <td headers="Name">City Council Regular Meeting</td>
+          <td headers="Date">Jan 12, 2027 - 6:00 PM</td>
+          <td><a href="/MinutesViewer.php?view_id=2&amp;clip_id=501">Minutes</a></td>
+        </tr>
+      </tbody></table>
+    </body></html>`;
+
+    const h = stageHarness(
+      bucket,
+      (url) => {
+        requested.push(url.href);
+        if (url.href === viewUrl) {
+          return { body: granicusHtml, contentType: 'text/html; charset=utf-8' };
+        }
+        if (url.href === minutesViewerUrl) {
+          return {
+            body: '<html><body><p>City Council Minutes January 12, 2027. Motion passed unanimously.</p></body></html>',
+            contentType: 'text/html; charset=utf-8',
+          };
+        }
+        return undefined;
+      },
+      '2027-01-15T12:00:00.000Z',
+    );
+
+    const municodeBody: MinutesBody = {
+      key: 'legistar:minutes-blocked-municode-council',
+      jurisdiction_key: 'census:888001',
+      name: 'Blocked City Council',
+      office_type_ids: ['city-council'],
+      minutes_url: 'https://blocked.municodemeetings.com/',
+      official_hosts: ['blocked.municodemeetings.com'],
+      discovered_on: '2027-01-01',
+    };
+    const refused = await checkMinutesBody(h.ctx, 'OR', municodeBody, undefined);
+    expect(refused.checked).toBe('refused');
+    expect(refused.row.refused).toBe('blocked_host');
+    expect(requested).toEqual([]);
+
+    const granicusBody: MinutesBody = {
+      key: 'legistar:minutes-samplecity-or-city-council',
+      jurisdiction_key: 'census:888002',
+      name: 'Sample City Council',
+      office_type_ids: ['city-council'],
+      minutes_url: viewUrl,
+      official_hosts: ['samplecity.granicus.com'],
+      discovered_on: '2027-01-01',
+    };
+    const checked = await checkMinutesBody(h.ctx, 'OR', granicusBody, undefined);
+    expect(checked.checked).toBe('changed');
+    expect(requested).toEqual([viewUrl, minutesViewerUrl]);
+    expect(checked.row.documents).toHaveLength(1);
+    expect(checked.row.documents[0]?.url).toBe(minutesViewerUrl);
   });
 });

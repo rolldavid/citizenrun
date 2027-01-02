@@ -10,6 +10,7 @@ import {
 } from './ga-summary.ts';
 import { datedCashBalance } from './common.ts';
 import { emptySummaryCounts } from './types.ts';
+import { parseVendorReportDateMap } from './vendor-portal.ts';
 import type { VendorFinancialSummary } from './vendor-portal.ts';
 
 const TODAY = '2026-12-24';
@@ -248,5 +249,103 @@ describe('ga-summary', () => {
     expect(resolveGaFinanceOffice('State Senator|7|', offices)).toBe('ga-state-senate-district-7');
     expect(resolveGaFinanceOffice('Governor||', offices)).toBe('ga-governor');
     expect(resolveGaFinanceOffice('State Senator|99|', offices)).toBeNull();
+  });
+
+  it('accepts live PeachFile guid and filerEntityID JSON keys alongside legacy keys', () => {
+    const counts = emptySummaryCounts();
+    const candidates = selectGaNewestCandidates(
+      [
+        {
+          filerEntityID: 4101,
+          guid: 'live-guid-sen-12',
+          candidateFirstName: 'Synthetic',
+          candidateLastName: 'Peachsenator',
+          office: 'State Senator',
+          districtName: 'District 12',
+          electionYear: '2026',
+          totalRaised: '82500.50',
+          totalSpent: '41200.25',
+        },
+        {
+          filerEntityID: '4102',
+          guid: 'live-guid-gov-1',
+          candidateFirstName: 'Example',
+          candidateLastName: 'Peachgov',
+          office: 'Governor',
+          electionCycle: '2026',
+          totalContributions: '250000.00',
+          totalExpenditures: '110000.00',
+        },
+      ],
+      TODAY,
+      counts,
+    );
+
+    expect(counts.rowsRead).toBe(2);
+    expect(counts.incompleteSkipped).toBe(0);
+    expect(candidates).toHaveLength(2);
+    expect(candidates[0]).toMatchObject({
+      filerId: '4101',
+      filerRegistrationGuid: 'live-guid-sen-12',
+      filerName: 'Peachsenator, Synthetic',
+      office: 'State Senator',
+      district: '12',
+      electionYear: 2026,
+      listRaisedCents: 8_250_050,
+      listSpentCents: 4_120_025,
+    });
+    expect(candidates[1]).toMatchObject({
+      filerId: '4102',
+      filerRegistrationGuid: 'live-guid-gov-1',
+      filerName: 'Peachgov, Example',
+      office: 'Governor',
+      electionYear: 2026,
+    });
+
+    const reportDatesByGuid = parseVendorReportDateMap(
+      [
+        { guid: 'live-guid-sen-12', endDate: '2026-10-25' },
+        { guid: 'live-guid-gov-1', reportEndDate: '2026-09-30' },
+      ],
+      TODAY,
+    );
+    const summariesByGuid = new Map<string, VendorFinancialSummary>([
+      [
+        'live-guid-sen-12',
+        {
+          raisedCents: 8_250_050,
+          spentCents: 4_120_025,
+          cashOnHandCents: 4_130_025,
+          reportDate: null,
+        },
+      ],
+      [
+        'live-guid-gov-1',
+        {
+          raisedCents: 25_000_000,
+          spentCents: 11_000_000,
+          cashOnHandCents: 14_000_000,
+          reportDate: null,
+        },
+      ],
+    ]);
+
+    const rows = buildGaSummaryRows({
+      candidates,
+      summariesByGuid,
+      reportDatesByGuid,
+      today: TODAY,
+      counts,
+    });
+    expect(rows).toHaveLength(2);
+    const sen = rows.find((r) => r.filerId === '4101');
+    expect(sen).toMatchObject({
+      cashOnHandCents: 4_130_025,
+      reportDate: '2026-10-25',
+    });
+    expect(sen !== undefined ? datedCashBalance(sen, TODAY) : null).toMatchObject({
+      endingBalanceCents: 4_130_025,
+      reportDate: '2026-10-25',
+    });
   });
 });

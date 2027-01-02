@@ -24,25 +24,74 @@ special_districts:
     offices:
       - key: 'fire-district-commissioners-november'
         office_type: 'fire-district-board'
-        # Proven November-voting New Jersey fire districts (N.J.S.A. 40A:14-72.1):
-        # Hillsborough Township Fire District (2026 General Election notice for Nov 3, 2026),
-        # Cherry Hill Township FD 13 (Camden County Nov General Canvasser PDFs),
-        # Bordentown FD 1 & 2, Delran Township FD 1, Chesterfield & Hamilton Townships FD 1
-        # (Burlington County Nov 2026 General Summary PDF),
-        # Hopewell Township FD 1, and Lambertville FD 1 (December/January post-November handovers).
+        # Proven November-voting New Jersey fire districts (N.J.S.A. 40A:14-72.1), verified from
+        # official November 3, 2026 county general election canvass PDFs and Clarity ENR feeds:
+        # - Atlantic County (1): Weymouth Twp FD 1 (Clarity ENR 127487)
+        # - Burlington County (14): Beverly FD 1, Bordentown FD 1 & 2, Chesterfield & Hamilton FD 1,
+        #   Cinnaminson FD 1, Delanco Twp FD, Delran Twp FD 1, Eastampton FD, Edgewater Park Twp
+        #   FD 1, Evesham Twp FD 1, Florence Twp FD, Mount Holly Twp FD 1, Mount Laurel FD 1,
+        #   Riverside Twp FD 1 (Burlington County Nov 2026 General Summary PDF & Clarity ENR 127582)
+        # - Camden County (5): Berlin Twp FD 1, Cherry Hill Twp FD 13, Lindenwold FD 1,
+        #   Pine Hill Boro FD 1, Winslow Twp FD 1 (Camden County Nov 2026 General Canvasser PDF)
+        # - Gloucester County (3): Mantua Twp FD 1, Washington Twp FD, Westville Boro FD 1
+        #   (Gloucester County Clarity ENR 127298)
+        # - Hunterdon County (3): East Amwell Twp FD 1, Franklin Twp FD 1, Lambertville FD 1
+        #   (Hunterdon County Clerk Nov 2026 General Summary PDF DocumentCenter/View/21201)
+        # - Mercer County (3): Hopewell Boro FD 1, Hopewell Twp FD 1, Pennington Boro FD 1
+        #   (Mercer County Clarity ENR 127554)
+        # - Monmouth County (11): Hazlet FD 1, Manalapan Twp FD 2, Marlboro Twp FD 1,
+        #   Millstone FD 1, Ocean Twp FD 1 & 2, Tinton Falls FD 1 & 2, Wall Twp FD 1, 2 & 3
+        #   (Monmouth County Clarity ENR 127586)
+        # - Ocean County (2): Lakewood Twp FD 1, Plumsted Twp FD 1 (Ocean County Clarity ENR 127556)
+        # - Somerset County (1): Hillsborough Twp FD (Official 2026 General Notice & Clarity 127569)
         applies_to:
           name_pattern: null
           population_min: null
           population_max: null
           unit_keys:
-            - 'census:109243'
-            - 'census:152293'
-            - 'census:152273'
-            - 'census:130924'
-            - 'census:152281'
-            - 'census:190909'
+            - 'census:109184'
+            - 'census:109187'
+            - 'census:109189'
+            - 'census:109191'
+            - 'census:109192'
             - 'census:109212'
+            - 'census:109224'
+            - 'census:109225'
+            - 'census:109243'
+            - 'census:130923'
+            - 'census:130924'
+            - 'census:130928'
+            - 'census:130961'
+            - 'census:130964'
+            - 'census:130970'
+            - 'census:130971'
+            - 'census:130989'
+            - 'census:152267'
+            - 'census:152268'
+            - 'census:152273'
+            - 'census:152274'
+            - 'census:152281'
+            - 'census:152282'
+            - 'census:152286'
+            - 'census:152293'
+            - 'census:152343'
             - 'census:152361'
+            - 'census:152372'
+            - 'census:152401'
+            - 'census:152402'
+            - 'census:152406'
+            - 'census:152407'
+            - 'census:152409'
+            - 'census:152418'
+            - 'census:152419'
+            - 'census:152449'
+            - 'census:190909'
+            - 'census:192763'
+            - 'census:192766'
+            - 'census:217023'
+            - 'census:217025'
+            - 'census:235786'
+            - 'census:250755'
         title: '{jurisdiction} Board of Fire Commissioners'
         seats:
           arrangement: 'at_large'
@@ -123,14 +172,49 @@ special_districts:
           population_min: null
           population_max: null
           exclude_unit_keys:
-            - 'census:109243'
-            - 'census:152293'
-            - 'census:152273'
-            - 'census:130924'
-            - 'census:152281'
-            - 'census:190909'
+            - 'census:109184'
+            - 'census:109187'
+            - 'census:109189'
+            - 'census:109191'
+            - 'census:109192'
             - 'census:109212'
+            - 'census:109224'
+            - 'census:109225'
+            - 'census:109243'
+            - 'census:130923'
+            - 'census:130924'
+            - 'census:130928'
+            - 'census:130961'
+            - 'census:130964'
+            - 'census:130970'
+            - 'census:130971'
+            - 'census:130989'
+            - 'census:152267'
+            - 'census:152268'
+            - 'census:152273'
+            - 'census:152274'
+            - 'census:152281'
+            - 'census:152282'
+            - 'census:152286'
+            - 'census:152293'
+            - 'census:152343'
             - 'census:152361'
+            - 'census:152372'
+            - 'census:152401'
+            - 'census:152402'
+            - 'census:152406'
+            - 'census:152407'
+            - 'census:152409'
+            - 'census:152418'
+            - 'census:152419'
+            - 'census:152449'
+            - 'census:190909'
+            - 'census:192763'
+            - 'census:192766'
+            - 'census:217023'
+            - 'census:217025'
+            - 'census:235786'
+            - 'census:250755'
         title: '{jurisdiction} Board of Fire Commissioners'
         seats:
           arrangement: 'at_large'

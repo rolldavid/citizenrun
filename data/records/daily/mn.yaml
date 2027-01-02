@@ -23,6 +23,6 @@ own_source:
   host: www.house.mn.gov
   listing_url: 'https://www.house.mn.gov/Votes'
   format: html
-  parser: null
-  reason: "no parser yet: the House's vote listing gives each bill's recorded floor roll calls with every member's vote; the Senate prints its roll calls only in the daily Senate Journal, one PDF per day listed at www.mnsenate.gov/journals/journal_list.php"
+  parser: mn-votes
+  reason: null
 chambers: [mn-house, mn-senate]
