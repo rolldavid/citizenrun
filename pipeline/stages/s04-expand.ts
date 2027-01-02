@@ -134,7 +134,13 @@ import { inventoryOffices } from './expand/inventory-offices.ts';
 import type { InventoryUnitOffice } from './expand/inventory-offices.ts';
 import { inventoryPowers } from './expand/inventory-powers.ts';
 import { indexTemplateEntries, templateEntryTerm } from './expand/offices.ts';
-import { PAY_COUNTS, officePay, officePayYearRows, readPayInputs } from './expand/pay.ts';
+import {
+  PAY_COUNTS,
+  attachGraduatedPay,
+  officePay,
+  officePayYearRows,
+  readPayInputs,
+} from './expand/pay.ts';
 import type { PayInputs } from './expand/pay.ts';
 import { countyBlockSums } from './expand/population.ts';
 import type { BlockSumInput } from './expand/population.ts';
@@ -1613,6 +1619,35 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         graduatedPowers.fromTemplate === 0 && graduatedPowers.fromDefaults === 0
           ? afterMnTerms
           : { ...afterMnTerms, officePowers: graduatedPowers.officePowers };
+      const unitByKey = new Map(units.map((u) => [u.key, u] as const));
+      const graduatedPay = attachGraduatedPay({
+        state,
+        offices: withGraduatedPowers.offices,
+        units: unitByKey,
+        pay,
+        now: ctx.now,
+      });
+      const withGraduatedPay: ExpandOutput =
+        graduatedPay.graduatedWithPay === 0 && graduatedPay.payYears.length === 0
+          ? withGraduatedPowers
+          : {
+              ...withGraduatedPowers,
+              offices: graduatedPay.offices.map((o) => BOfficeSchema.parse(o)),
+              officePayYears:
+                graduatedPay.payYears.length === 0
+                  ? withGraduatedPowers.officePayYears
+                  : bySourceKey([
+                      ...withGraduatedPowers.officePayYears.filter(
+                        (row) =>
+                          !graduatedPay.payYears.some((p) => p.source_key === row.source_key),
+                      ),
+                      ...graduatedPay.payYears,
+                    ]),
+              conflicts:
+                graduatedPay.conflicts.length === 0
+                  ? withGraduatedPowers.conflicts
+                  : [...withGraduatedPowers.conflicts, ...graduatedPay.conflicts],
+            };
       const vaStoredDirs =
         state === 'VA'
           ? await readRosterState(ctx, 'VA', 'directories', StoredDirectoriesSchema).catch(
@@ -1624,17 +1659,17 @@ export function makeS04Expand(deps: S04Deps): StageModule {
           ? null
           : applyVaSchedulePlans({
               rows: vaStoredDirs.payload.rows,
-              units: withGraduatedPowers.jurisdictions,
-              offices: withGraduatedPowers.offices,
-              officeRefs: withGraduatedPowers.officeRefs,
+              units: withGraduatedPay.jurisdictions,
+              offices: withGraduatedPay.offices,
+              officeRefs: withGraduatedPay.officeRefs,
               checkedAt: ctx.now.toISOString(),
             });
       const afterVaSchedules: ExpandOutput =
         vaScheduleApplied === null ||
         (vaScheduleApplied.staggered === 0 && vaScheduleApplied.cycled === 0)
-          ? withGraduatedPowers
+          ? withGraduatedPay
           : {
-              ...withGraduatedPowers,
+              ...withGraduatedPay,
               offices: vaScheduleApplied.offices,
               officeRefs: vaScheduleApplied.officeRefs,
             };

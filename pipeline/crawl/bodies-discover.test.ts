@@ -2809,4 +2809,33 @@ describe('page-table proof words', () => {
     expect(withVacancy.includedClerks.map((c) => c.name)).toEqual(['Jordan Rivera']);
     expect(withVacancy.vacantSeats).toEqual([{ title: 'Trustee Area 5', termEndYear: 2028 }]);
   });
+
+  it('wires net-new discovered US Legistar clients into planBodyUnits without overriding listed clients', () => {
+    const chicago = fixtureUnit({
+      source_key: 'census:100501',
+      state: 'IL',
+      kind: 'city',
+      name: 'Chicago city',
+      website: 'https://www.chicago.gov/',
+    });
+    const planned = planBodyUnits('IL', [chicago], new Map(), [], new Map(), new Map(), [
+      {
+        client: 'chicago',
+        state: 'IL',
+        host: 'chicago.legistar.com',
+        portalUrl: 'https://chicago.legistar.com/',
+        apiUrl: 'https://webapi.legistar.com/v1/chicago/',
+      },
+    ]);
+    expect(planned).toHaveLength(1);
+    expect(planned[0]?.legistarPages).toEqual([
+      { url: 'https://chicago.legistar.com/People.aspx', role: 'members' },
+      { url: 'https://chicago.legistar.com/Calendar.aspx', role: 'meetings' },
+    ]);
+    expect(
+      planned[0]?.candidates.some(
+        (c) => c.found_via === 'legistar' && c.url === 'https://chicago.legistar.com/Calendar.aspx',
+      ),
+    ).toBe(true);
+  });
 });

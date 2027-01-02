@@ -3,13 +3,19 @@
 // Reads only rows flagged `ELECTED_OFFICIAL = 1` and extracts strictly the department/job title
 // and annual salary rate. All employee names, sex, race, and demographic columns are discarded
 // immediately during parsing and never stored.
+import { createHash } from 'node:crypto';
 import { parse as parseCsvSync } from 'csv-parse/sync';
 import { looksPersonal } from '@citizenrun/shared';
 import { bucketKeyParts, bucketKeys } from '../../lib/bucket.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import type { TitleMapRow } from '../../pay/group.ts';
 import type { PayRegister, RegisterEdition, RegisterRecord } from '../../pay/register.ts';
-import { DatasetFileMissingError, EDITION_RECORD_FILE, readEditionRecord } from '../dataset.ts';
+import {
+  DatasetFileMissingError,
+  EDITION_RECORD_FILE,
+  EditionRecordSchema,
+  readEditionRecord,
+} from '../dataset.ts';
 
 export const SOURCE_IDS = ['pa-wprdc-allegheny-salaries'] as const;
 export const WPRDC_ALLEGHENY_DATASET = 'pa-wprdc-allegheny-salaries';
@@ -279,10 +285,160 @@ async function* alleghenyRows(ctx: RunContext, state: string): AsyncIterable<Reg
   }
 }
 
+function extractEditionYear(resource: WprdcPackageResource, fallbackDay: string): string {
+  const fromModified = /^(20\d{2})\b/u.exec(resource.lastModified ?? '');
+  if (fromModified?.[1] !== undefined) return fromModified[1];
+  const fromName = /\b(20\d{2})\b/u.exec(resource.name);
+  if (fromName?.[1] !== undefined) return fromName[1];
+  return fallbackDay.slice(0, 4);
+}
+
+function serializeSanitizedAlleghenyCsv(records: readonly AlleghenySalaryRecord[]): string {
+  const lines = ['ELECTED_OFFICIAL,DEPARTMENT,JOB_TITLE,ANNUAL_SALARY'];
+  for (const r of records) {
+    lines.push(`1,"${r.office}","${r.office}",${(r.annualSalaryCents / 100).toFixed(2)}`);
+  }
+  return `${lines.join('\n')}\n`;
+}
+
+/**
+ * Fetches the newest Allegheny County salaries CSV from WPRDC CKAN, filters strictly to elected
+ * row offices (discarding all names and demographic fields in memory), stores a sanitized zero-PII
+ * CSV edition, and logs a structured 0-row alarm if zero elected rows are extracted.
+ */
+export async function fetchWprdcAlleghenyEdition(ctx: RunContext): Promise<RegisterEdition | null> {
+  const pkg = await ctx.fetcher.fetch({
+    url: WPRDC_ALLEGHENY_PACKAGE_URL,
+    class: 'adapter',
+    state: 'PA',
+    maxBytes: 2_000_000,
+  });
+  if (pkg.kind !== 'ok' || pkg.status !== 200) {
+    ctx.log.warn('pay_register.zero_rows', {
+      register: WPRDC_ALLEGHENY_DATASET,
+      state: 'PA',
+      reason: 'package_fetch_failed',
+    });
+    return null;
+  }
+  const pkgBytes = await ctx.bucket.getBytes(pkg.cacheKey);
+  if (pkgBytes === null) {
+    ctx.log.warn('pay_register.zero_rows', {
+      register: WPRDC_ALLEGHENY_DATASET,
+      state: 'PA',
+      reason: 'package_cache_missing',
+    });
+    return null;
+  }
+  let pkgJson: unknown;
+  try {
+    pkgJson = JSON.parse(new TextDecoder('utf-8').decode(pkgBytes));
+  } catch {
+    ctx.log.warn('pay_register.zero_rows', {
+      register: WPRDC_ALLEGHENY_DATASET,
+      state: 'PA',
+      reason: 'package_invalid_json',
+    });
+    return null;
+  }
+  const resource = selectNewestAlleghenyCsvResource(pkgJson);
+  if (resource === null) {
+    ctx.log.warn('pay_register.zero_rows', {
+      register: WPRDC_ALLEGHENY_DATASET,
+      state: 'PA',
+      reason: 'no_csv_resource',
+    });
+    return null;
+  }
+  const edition = extractEditionYear(resource, ctx.today);
+  const csvRes = await ctx.fetcher.fetch({
+    url: resource.url,
+    class: 'adapter',
+    state: 'PA',
+    maxBytes: 20_000_000,
+  });
+  if (csvRes.kind !== 'ok' || csvRes.status !== 200) {
+    ctx.log.warn('pay_register.zero_rows', {
+      register: WPRDC_ALLEGHENY_DATASET,
+      state: 'PA',
+      edition,
+      reason: 'csv_fetch_failed',
+    });
+    return null;
+  }
+  const csvBytes = await ctx.bucket.getBytes(csvRes.cacheKey);
+  if (csvBytes === null) {
+    ctx.log.warn('pay_register.zero_rows', {
+      register: WPRDC_ALLEGHENY_DATASET,
+      state: 'PA',
+      edition,
+      reason: 'csv_cache_missing',
+    });
+    return null;
+  }
+  let parsed: AlleghenyParseResult;
+  try {
+    parsed = parseAlleghenySalariesCsv(new TextDecoder('utf-8').decode(csvBytes), {
+      year: Number(edition),
+      sourceUrl: resource.url,
+    });
+  } catch {
+    ctx.log.warn('pay_register.zero_rows', {
+      register: WPRDC_ALLEGHENY_DATASET,
+      state: 'PA',
+      edition,
+      reason: 'csv_header_error',
+    });
+    return null;
+  }
+  if (parsed.records.length === 0) {
+    ctx.log.warn('pay_register.zero_rows', {
+      register: WPRDC_ALLEGHENY_DATASET,
+      state: 'PA',
+      edition,
+      reason: 'zero_elected_rows',
+    });
+    return null;
+  }
+
+  const sanitized = new TextEncoder().encode(serializeSanitizedAlleghenyCsv(parsed.records));
+  const fileName = 'allegheny-elected.csv';
+  const fileKey = bucketKeys.dataset(WPRDC_ALLEGHENY_DATASET, edition, fileName);
+  await ctx.bucket.putBytes(fileKey, sanitized, 'text/csv; charset=utf-8');
+  const sha256 = createHash('sha256').update(sanitized).digest('hex');
+  const editionRecord = EditionRecordSchema.parse({
+    dataset: WPRDC_ALLEGHENY_DATASET,
+    edition,
+    downloaded_on: ctx.today,
+    source_url: resource.url,
+    seeded: false,
+    files: [
+      {
+        name: fileName,
+        url: resource.url,
+        sha256,
+        bytes: sanitized.byteLength,
+        etag: csvRes.etag,
+        last_modified: csvRes.lastModified,
+      },
+    ],
+  });
+  await ctx.bucket.putBytes(
+    bucketKeys.dataset(WPRDC_ALLEGHENY_DATASET, edition, EDITION_RECORD_FILE),
+    new TextEncoder().encode(JSON.stringify(editionRecord)),
+    'application/json',
+  );
+  return {
+    edition,
+    downloaded_on: ctx.today,
+    source_url: resource.url,
+  };
+}
+
 export const wprdcAlleghenyRegister: PayRegister = {
   id: WPRDC_ALLEGHENY_DATASET,
   states: ['PA'],
-  fetch: (): Promise<RegisterEdition | null> => Promise.resolve(null),
+  fetch: (ctx) => fetchWprdcAlleghenyEdition(ctx),
   rows: (ctx, state) => alleghenyRows(ctx, state),
   titleMap: () => Promise.resolve(ALLEGHENY_TITLE_MAP),
 };

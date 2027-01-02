@@ -39,8 +39,25 @@ import { verifiedServiceSchedule, type VerifiedSchedule } from '../../pay/servic
 import { WA_ADJUSTMENT, serviceCheck } from '../../pay/washington-service.ts';
 import { miStateBoardCheck } from '../../pay/michigan-service.ts';
 import { OHIO_JUDICIAL_CHART, ohioJudicialSalary } from '../../pay/ohio-judicial.ts';
-import { isDisplayablePayStage, loadPayAuthorityRules } from '../../pay/authority-rules.ts';
+import {
+  findPayAuthorityFallback,
+  findPayAuthorityStructuredPay,
+  isDisplayablePayStage,
+  loadPayAuthorityRules,
+} from '../../pay/authority-rules.ts';
 import type { PayAuthorityRule } from '../../pay/authority-rules.ts';
+import { loadPayLawRules, resolvePayLawAuthorityFallback } from '../../pay/law-rules.ts';
+import type { PayLawRuleEntry } from '../../pay/law-rules.ts';
+import {
+  formatEvidenceQuote,
+  loadPayEvidenceTables,
+  payEvidenceForState,
+  selectEvidenceForOfficeSlug,
+} from '../../pay/evidence-tables.ts';
+import type { PayEvidenceIndex } from '../../pay/evidence-tables.ts';
+import { moCountyBasePay } from '../../pay/mo-county-bases.ts';
+import { sdCountyMinimumPay } from '../../pay/sd-county-minimums.ts';
+import { tnCountyMinimumPay } from '../../pay/tn-county-minimums.ts';
 import { loadStatutePayFile } from '../../pay/data-files.ts';
 import type { StatutePayFile } from '../../pay/data-files.ts';
 import {
@@ -61,6 +78,10 @@ export type PayInputs = {
   readonly employment?: ReadonlyMap<string, MergedUnitStaff>;
   /** Optional state/kind statutory pay-authority fallback rules (`data/pay/authority-rules.yaml`). */
   readonly authorityRules?: readonly PayAuthorityRule[];
+  /** Optional live statutory pay law rules (`data/pay/law-rules.yaml`). */
+  readonly lawRules?: readonly PayLawRuleEntry[];
+  /** Optional verified official pay evidence tables (`data/pay/evidence/`). */
+  readonly evidenceTables?: PayEvidenceIndex;
 };
 
 /** No register row and no statute entry: every office keeps its template and county pay. */
@@ -68,6 +89,7 @@ export const NO_PAY_INPUTS: PayInputs = Object.freeze({
   register: [],
   statute: [],
   authorityRules: [],
+  lawRules: [],
 });
 
 /**
@@ -141,11 +163,23 @@ export async function readPayInputs(
     unmarkedParts: current.unmarkedParts,
   });
   const authorityRules = loadPayAuthorityRules().filter((rule) => rule.state === state);
+  let lawRules: readonly PayLawRuleEntry[] = [];
+  try {
+    const loadedLaw = await loadPayLawRules();
+    lawRules = loadedLaw.entries.filter((entry) => entry.state === state && entry.live);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+      throw error;
+    }
+  }
+  const evidenceTables = payEvidenceForState(loadPayEvidenceTables(), state);
   return {
     register: register ?? [],
     registerPresent: register !== null,
     statute: current.rows,
     authorityRules,
+    lawRules,
+    evidenceTables,
   };
 }
 
@@ -372,12 +406,39 @@ export function statuteApplies(
   return true;
 }
 
+/** Dedicated single-board office types where an unnamed board title (blank or equal to unit name) may still match generic board fragments. */
+const DEDICATED_BOARD_TYPES: ReadonlySet<string> = new Set([
+  'school-board',
+  'city-council',
+  'county-commission',
+  'township-board',
+  'fire-district-board',
+  'water-district-board',
+  'hospital-district-board',
+  'library-board',
+  'park-district-board',
+  'soil-water-conservation-board',
+  'special-district-other',
+  'public-power-board',
+]);
+
+const GENERIC_BOARD_TITLE_FRAGMENT_RE =
+  /^(?:board|council|commission|commissioners?|trustees?|directors?|alder(?:man|men|woman|women|person|persons)?|supervisors?|members?)$/iu;
+
+function isUnnamedBoardOffice(office: DraftOfficeForPay): boolean {
+  if (!DEDICATED_BOARD_TYPES.has(office.office_type_id)) return false;
+  const trimmedTitle = office.title.trim().toLowerCase();
+  const trimmedUnit = office.unit_name.trim().toLowerCase();
+  return trimmedTitle === '' || (trimmedUnit !== '' && trimmedTitle === trimmedUnit);
+}
+
 /** The register rows of the office's unit and type whose title fragment its title holds, every year. */
 function matchedRegisterRows(
   rows: readonly PayRegisterRow[],
   office: DraftOfficeForPay,
 ): PayRegisterRow[] {
   const title = office.title.toLowerCase();
+  const unnamedBoard = isUnnamedBoardOffice(office);
   return rows.filter(
     (row) =>
       isDisplayablePayStage(row.pay_stage) &&
@@ -385,7 +446,9 @@ function matchedRegisterRows(
       row.office_type_id === office.office_type_id &&
       arkansasOffice(row, office) &&
       nhOffice(row, office) &&
-      (row.title_contains === null || title.includes(row.title_contains.toLowerCase())),
+      (row.title_contains === null ||
+        title.includes(row.title_contains.toLowerCase()) ||
+        (unnamedBoard && GENERIC_BOARD_TITLE_FRAGMENT_RE.test(row.title_contains.trim()))),
   );
 }
 
@@ -1097,6 +1160,70 @@ export function officePay(input: OfficePayInput): OfficePay {
     }
   }
 
+  const authorityInput =
+    office.state !== undefined
+      ? {
+          state: office.state,
+          jurisdiction_kind: office.jurisdiction_kind,
+          office_type_id: office.office_type_id,
+          special_district_function: office.special_district_function,
+          unit_name: office.unit_name,
+          population: office.population,
+          placeholder: office.placeholder,
+        }
+      : null;
+  const evidenceMatch = selectEvidenceForOfficeSlug(inputs.evidenceTables, office.source_key);
+  const structuredAuthority =
+    authorityInput !== null && (inputs.authorityRules?.length ?? 0) > 0
+      ? findPayAuthorityStructuredPay(authorityInput, inputs.authorityRules ?? [], now)
+      : null;
+
+  // Step 1 precedence (exact/paid and unpaid-by-law first): supplement from verified official
+  // pay evidence tables or official-text unpaid authority rules only when primary sources had none.
+  if (columns.pay_kind === null && evidenceMatch.pay !== null) {
+    const entry = evidenceMatch.pay;
+    const isUnpaid = entry.form === 'unpaid_by_law';
+    const statedKind: StatedPay['kind'] = isUnpaid
+      ? 'none'
+      : entry.period === 'meeting'
+        ? 'per_meeting'
+        : entry.period === 'day'
+          ? 'stipend'
+          : 'salary';
+    const annual = annualCents(entry.amount_cents, entry.period);
+    const proof = FieldMetaRowSchema.parse({
+      source_url: entry.source_url,
+      quote: formatEvidenceQuote(entry),
+      confidence: 'medium',
+      checked_at: now.toISOString(),
+      rule_citation: entry.source,
+    });
+    columns.pay_kind = statedKind;
+    columns.pay_amount_cents = entry.amount_cents;
+    columns.pay_period = entry.period;
+    columns.pay_annual_cents = annual;
+    for (const field of PAY_FIELDS) {
+      if (field === 'pay_annual_cents' && entry.period === 'day') continue;
+      payMeta[field] = proof;
+    }
+    payProof = proof;
+    if (isUnpaid) {
+      counts['pay_from_statute_file'] = 1;
+    } else {
+      counts['pay_from_register'] = 1;
+    }
+  } else if (columns.pay_kind === null && structuredAuthority?.kind === 'unpaid') {
+    columns.pay_kind = 'none';
+    columns.pay_amount_cents = 0;
+    columns.pay_period = 'year';
+    columns.pay_annual_cents = 0;
+    for (const field of PAY_FIELDS) {
+      payMeta[field] = structuredAuthority.meta;
+    }
+    payProof = structuredAuthority.meta;
+    counts['pay_from_statute_file'] = 1;
+  }
+
   // The maximum: statute or multi-schedule county rule, never register pay.
   const maxItems: Item<StatedMax>[] = [
     ...(input.countyMax == null
@@ -1195,6 +1322,7 @@ export function officePay(input: OfficePayInput): OfficePay {
     }),
   ];
   const max = resolveComposite('pay_max_cents', maxItems, (stated) => stated, now);
+  let resolvedMaxMeta: FieldMetaRow | null = null;
   if (max !== null) {
     columns.pay_max_cents = max.stated.amount_cents;
     columns.pay_max_period = max.stated.period;
@@ -1214,16 +1342,44 @@ export function officePay(input: OfficePayInput): OfficePay {
         ? { ...max.meta, rule_citation: citation }
         : max.meta;
     for (const field of MAX_FIELDS) meta[field] = proof;
+    resolvedMaxMeta = proof;
     counts['pay_max_known'] = 1;
     const row = conflictRow(office.source_key, 'pay_max_cents', max, (stated) =>
       String(stated.amount_cents),
     );
     if (row !== null) conflicts.push(row);
+  } else if (evidenceMatch.max !== null) {
+    const entry = evidenceMatch.max;
+    const stated: StatedMax = {
+      amount_cents: entry.amount_cents,
+      period: entry.period,
+      annual_cap_cents: entry.annual_limit_cents,
+    };
+    const proof = FieldMetaRowSchema.parse({
+      source_url: entry.source_url,
+      quote: formatEvidenceQuote(entry),
+      confidence: 'medium',
+      checked_at: now.toISOString(),
+      rule_citation: entry.source,
+    });
+    columns.pay_max_cents = stated.amount_cents;
+    columns.pay_max_period = stated.period;
+    columns.pay_max_annual_cents = maxAnnual(stated);
+    for (const field of MAX_FIELDS) meta[field] = proof;
+    resolvedMaxMeta = proof;
+    counts['pay_max_known'] = 1;
+  } else if (structuredAuthority?.kind === 'max') {
+    columns.pay_max_cents = structuredAuthority.amount_cents;
+    columns.pay_max_period = structuredAuthority.period;
+    columns.pay_max_annual_cents = structuredAuthority.annual_cap_cents;
+    for (const field of MAX_FIELDS) meta[field] = structuredAuthority.meta;
+    resolvedMaxMeta = structuredAuthority.meta;
+    counts['pay_max_known'] = 1;
   }
 
   // PIPE-plausibility: a pay above the maximum, like with like, is dropped.
   if (
-    max !== null &&
+    resolvedMaxMeta !== null &&
     payProof !== null &&
     columns.pay_amount_cents !== null &&
     columns.pay_period !== null &&
@@ -1243,8 +1399,8 @@ export function officePay(input: OfficePayInput): OfficePay {
         pay_max_cents: columns.pay_max_cents,
         pay_max_period: columns.pay_max_period,
         pay_max_annual_cents: columns.pay_max_annual_cents,
-        source_url: max.meta.source_url,
-        checked_at: max.meta.checked_at,
+        source_url: resolvedMaxMeta.source_url,
+        checked_at: resolvedMaxMeta.checked_at,
       },
       office.source_key,
     );
@@ -1253,6 +1409,7 @@ export function officePay(input: OfficePayInput): OfficePay {
         columns[field] = null;
       }
       payMeta = {};
+      payProof = null;
       counts['pay_above_max'] = 1;
       counts['pay_from_register'] = 0;
       counts['pay_from_statute_file'] = 0;
@@ -1261,9 +1418,9 @@ export function officePay(input: OfficePayInput): OfficePay {
     }
   }
 
-  // Statutory minimum floor: statute only, never actual pay.
+  // Step 3 precedence (floors/minimums loaded LAST: exact/paid > max > min).
   // BOfficeSchema requires a pay minimum's field_meta to carry both source_url and quote,
-  // so only grounded statute quotes may populate pay_min_*.
+  // so only grounded statute quotes or verified official schedule proofs may populate pay_min_*.
   const minItems: Item<StatedMin>[] = statute.flatMap((row) => {
     const payMin = row.pay_min ?? null;
     if (payMin === null) return [];
@@ -1308,10 +1465,8 @@ export function officePay(input: OfficePayInput): OfficePay {
     ];
   });
   const min = resolveComposite('pay_min_cents', minItems, (stated) => stated, now);
+  let candidateMin: { readonly stated: StatedMin; readonly meta: FieldMetaRow } | null = null;
   if (min !== null && min.meta.source_url !== null && min.meta.quote !== null) {
-    columns.pay_min_cents = min.stated.amount_cents;
-    columns.pay_min_period = min.stated.period;
-    columns.pay_min_annual_cents = minAnnual(min.stated);
     const [onlyMin] = min.members;
     const citation =
       min.members.length === 1 &&
@@ -1324,17 +1479,78 @@ export function officePay(input: OfficePayInput): OfficePay {
       citation && min.meta.rule_citation === undefined
         ? { ...min.meta, rule_citation: citation }
         : min.meta;
-    for (const field of MIN_FIELDS) meta[field] = proof;
-    counts['pay_min_known'] = 1;
+    candidateMin = { stated: min.stated, meta: proof };
     const row = conflictRow(office.source_key, 'pay_min_cents', min, (stated) =>
       String(stated.amount_cents),
     );
     if (row !== null) conflicts.push(row);
+  } else if (evidenceMatch.min !== null) {
+    const entry = evidenceMatch.min;
+    const stated: StatedMin = {
+      amount_cents: entry.amount_cents,
+      period: entry.period,
+      annual_floor_cents: entry.annual_limit_cents,
+    };
+    candidateMin = {
+      stated,
+      meta: FieldMetaRowSchema.parse({
+        source_url: entry.source_url,
+        quote: formatEvidenceQuote(entry),
+        confidence: 'medium',
+        checked_at: now.toISOString(),
+        rule_citation: entry.source,
+      }),
+    };
+  } else if (structuredAuthority?.kind === 'min') {
+    candidateMin = {
+      stated: {
+        amount_cents: structuredAuthority.amount_cents,
+        period: structuredAuthority.period,
+        annual_floor_cents: structuredAuthority.annual_floor_cents,
+      },
+      meta: structuredAuthority.meta,
+    };
+  } else {
+    const recurringFloor =
+      tnCountyMinimumPay(office, now) ??
+      sdCountyMinimumPay(office, now) ??
+      moCountyBasePay(office, now);
+    if (recurringFloor !== null) {
+      candidateMin = {
+        stated: {
+          amount_cents: recurringFloor.amount_cents,
+          period: recurringFloor.period,
+          annual_floor_cents: recurringFloor.annual_floor_cents,
+        },
+        meta: recurringFloor.meta,
+      };
+    }
   }
 
-  // Drop pay strictly below a statutory floor when compared like with like.
+  let resolvedMinMeta: FieldMetaRow | null = null;
+  if (candidateMin !== null) {
+    const floorAnnual = minAnnual(candidateMin.stated);
+    const exceedsMax =
+      columns.pay_max_cents !== null &&
+      ((floorAnnual !== null &&
+        columns.pay_max_annual_cents !== null &&
+        floorAnnual > columns.pay_max_annual_cents) ||
+        (columns.pay_max_period === candidateMin.stated.period &&
+          candidateMin.stated.amount_cents > columns.pay_max_cents));
+    if (!exceedsMax) {
+      columns.pay_min_cents = candidateMin.stated.amount_cents;
+      columns.pay_min_period = candidateMin.stated.period;
+      columns.pay_min_annual_cents = floorAnnual;
+      for (const field of MIN_FIELDS) meta[field] = candidateMin.meta;
+      resolvedMinMeta = candidateMin.meta;
+      counts['pay_min_known'] = 1;
+    }
+  }
+
+  // Floors are loaded last: real paid/exact pay sitting below a statutory floor is NEVER dropped.
+  // Record the discrepancy as a conflict row and counter while preserving the observed pay.
   if (
-    min !== null &&
+    resolvedMinMeta !== null &&
     payProof !== null &&
     columns.pay_amount_cents !== null &&
     columns.pay_period !== null &&
@@ -1356,20 +1572,13 @@ export function officePay(input: OfficePayInput): OfficePay {
         pay_min_cents: columns.pay_min_cents,
         pay_min_period: columns.pay_min_period,
         pay_min_annual_cents: columns.pay_min_annual_cents ?? null,
-        source_url: min.meta.source_url,
-        checked_at: min.meta.checked_at,
+        source_url: resolvedMinMeta.source_url,
+        checked_at: resolvedMinMeta.checked_at,
       },
       office.source_key,
     );
     if (below !== null) {
-      for (const field of PAY_FIELDS) {
-        columns[field] = null;
-      }
-      payMeta = {};
       counts['pay_below_min'] = 1;
-      counts['pay_from_register'] = 0;
-      counts['pay_from_statute_file'] = 0;
-      counts['pay_two_sources'] = 0;
       conflicts.push(below.conflict);
     }
   }
@@ -1548,4 +1757,152 @@ export function officePay(input: OfficePayInput): OfficePay {
     conflicts,
     counts,
   };
+}
+
+/**
+ * Resolves a verified statutory `pay_set_by` fallback from `authority-rules.yaml`, falling back
+ * to live `law-rules.yaml` entries when no authority rule applies.
+ */
+export function resolvePaySetByFallback(
+  office: {
+    readonly state: string;
+    readonly jurisdiction_kind: string;
+    readonly office_type_id: string;
+    readonly special_district_function: string | null;
+    readonly unit_name?: string | null;
+    readonly population: number | null;
+    readonly placeholder: boolean;
+  },
+  inputs: PayInputs,
+  now: Date,
+): { readonly set_by: NonNullable<BOffice['pay_set_by']>; readonly meta: FieldMetaRow } | null {
+  const fromAuthority = findPayAuthorityFallback(office, inputs.authorityRules ?? [], now);
+  if (fromAuthority !== null) {
+    return { set_by: fromAuthority.set_by, meta: fromAuthority.meta };
+  }
+  const fromLaw = resolvePayLawAuthorityFallback(inputs.lawRules ?? [], office, now);
+  if (fromLaw !== null) {
+    return { set_by: fromLaw.set_by, meta: fromLaw.meta };
+  }
+  return null;
+}
+
+/**
+ * Re-joins pay onto non-placeholder offices that graduated out of placeholder status after step 2
+ * (for example via hydrated charters or verified board sizes) and therefore dropped their pay
+ * during initial expansion. Never modifies placeholder offices or offices that already hold pay.
+ */
+export function attachGraduatedPay(input: {
+  readonly state: string;
+  readonly offices: readonly BOffice[];
+  readonly units: ReadonlyMap<
+    string,
+    {
+      readonly kind: string;
+      readonly name: string;
+      readonly population: number | null;
+      readonly functionName: string | null;
+    }
+  >;
+  readonly pay: PayInputs;
+  readonly now: Date;
+}): {
+  readonly offices: readonly BOffice[];
+  readonly payYears: readonly BOfficePayYear[];
+  readonly conflicts: readonly ConflictRow[];
+  readonly counts: Readonly<Record<string, number>>;
+  readonly graduatedWithPay: number;
+} {
+  const counts: Record<string, number> = Object.fromEntries(PAY_COUNTS.map((name) => [name, 0]));
+  const conflicts: ConflictRow[] = [];
+  const payYears: BOfficePayYear[] = [];
+  let graduatedWithPay = 0;
+
+  const updated = input.offices.map((office) => {
+    if (office.placeholder) return office;
+    const alreadyHasPay =
+      office.pay_kind !== null ||
+      office.pay_max_cents !== null ||
+      (office.pay_min_cents ?? null) !== null ||
+      (office.pay_set_by ?? null) !== null;
+    if (alreadyHasPay) return office;
+
+    const unit = input.units.get(office.jurisdiction_key);
+    if (unit === undefined) return office;
+
+    const result = officePay({
+      office: {
+        state: input.state,
+        source_key: office.slug,
+        seats: office.seats,
+        seat_count_known: office.seat_count_known ?? true,
+        body_size: office.body_size,
+        jurisdiction_key: office.jurisdiction_key,
+        jurisdiction_kind: unit.kind,
+        special_district_function: unit.functionName,
+        unit_name: unit.name,
+        population: unit.population,
+        office_type_id: office.office_type_id,
+        title: office.title,
+        placeholder: false,
+      },
+      template: [],
+      county: null,
+      inputs: input.pay,
+      now: input.now,
+    });
+
+    const fallbackSetBy =
+      result.columns.pay_kind === null
+        ? resolvePaySetByFallback(
+            {
+              state: input.state,
+              jurisdiction_kind: unit.kind,
+              office_type_id: office.office_type_id,
+              special_district_function: unit.functionName,
+              unit_name: unit.name,
+              population: unit.population,
+              placeholder: false,
+            },
+            input.pay,
+            input.now,
+          )
+        : null;
+
+    const gainedPay =
+      result.columns.pay_kind !== null ||
+      result.columns.pay_max_cents !== null ||
+      (result.columns.pay_min_cents ?? null) !== null ||
+      fallbackSetBy !== null;
+
+    if (!gainedPay && result.years.length === 0) {
+      return office;
+    }
+
+    if (gainedPay) graduatedWithPay += 1;
+    conflicts.push(...result.conflicts);
+    for (const [name, value] of Object.entries(result.counts)) {
+      counts[name] = (counts[name] ?? 0) + value;
+    }
+    if (result.years.length > 0) {
+      payYears.push(...officePayYearRows(office.slug, result.years));
+    }
+
+    const fieldMeta: Record<string, FieldMetaRow> = { ...office.field_meta, ...result.meta };
+    if (result.columns.benefits === null) {
+      delete fieldMeta['benefits'];
+    }
+    if (fallbackSetBy !== null) {
+      fieldMeta['pay_set_by'] = fallbackSetBy.meta;
+    }
+
+    return {
+      ...office,
+      ...result.columns,
+      ...(fallbackSetBy === null ? {} : { pay_set_by: fallbackSetBy.set_by }),
+      field_meta: fieldMeta,
+    };
+  });
+
+  return { offices: updated, payYears, conflicts, counts, graduatedWithPay };
 }

@@ -33,12 +33,17 @@ import { EXCLUDED_PREPARER_STAFF_RE } from '../audit-rosters/state-afr-shared.ts
 
 export const SOURCE_IDS = ['discovered-official-pay-schedules'] as const;
 export const DISCOVERED_PAY_REGISTER_ID = SOURCE_IDS[0];
+export const DISCOVERED_AFR_PAY_REGISTER_ID = 'discovered-afr-payroll-portals';
 export const DISCOVERED_PAY_INDEX_URL = 'https://www.census.gov/programs-surveys/gus.html';
 
 const HTML_MAX_BYTES = 5_000_000;
 const PDF_MAX_BYTES = 12_000_000;
-const DEFAULT_MAX_URLS_PER_STATE = 40;
+export const DEFAULT_MAX_URLS_PER_STATE = 40;
+export const DEFAULT_MAX_AFR_PORTALS_PER_STATE = 20;
 const DISCOVERED_PAY_BUCKET_PREFIX = 'pay/discovered-official-pay';
+const DISCOVERED_AFR_BUCKET_PREFIX = 'pay/discovered-afr-pay';
+const DAY_MS = 86_400_000;
+const ISO_DAY_RE = /^\d{4}-\d{2}-\d{2}$/u;
 
 type DiscoveredRoleSpec = {
   readonly position: string;
@@ -228,11 +233,36 @@ export type DiscoveredPayExtractResult = {
   readonly skippedLines: number;
 };
 
-/** Selects prioritized official HTML + PDF pay schedule URLs (excluding bulk AFR indexes) for a state. */
+/**
+ * Deterministic nightly rotating slice over a sorted target list so large states sweep every
+ * verified official URL across consecutive nights instead of re-reading the same leading slice.
+ * When `day` is omitted, returns the first `maxItems` entries.
+ */
+export function rotateSliceWindow<T>(
+  items: readonly T[],
+  maxItems: number,
+  day?: string,
+): readonly T[] {
+  if (maxItems <= 0 || items.length === 0) return [];
+  if (items.length <= maxItems) return items;
+  if (day === undefined || !ISO_DAY_RE.test(day)) {
+    return items.slice(0, maxItems);
+  }
+  const ms = Date.parse(`${day}T00:00:00.000Z`);
+  if (!Number.isFinite(ms)) return items.slice(0, maxItems);
+  const dayNumber = Math.floor(ms / DAY_MS);
+  const numSlices = Math.ceil(items.length / maxItems);
+  const sliceIndex = ((dayNumber % numSlices) + numSlices) % numSlices;
+  const start = sliceIndex * maxItems;
+  return items.slice(start, start + maxItems);
+}
+
+/** Selects prioritized official HTML + PDF pay schedule URLs (excluding bulk AFR indexes) for a state using a deterministic nightly rotating slice. */
 export function selectDiscoveredPayTargets(
   state: string,
   opts: {
     readonly maxUrls?: number;
+    readonly day?: string;
     readonly excludedHosts?: ReadonlySet<string>;
     readonly baseDataDir?: string;
     readonly sources?: readonly DiscoveredPaySource[];
@@ -262,7 +292,7 @@ export function selectDiscoveredPayTargets(
     if (bPdf !== aPdf) return bPdf - aPdf;
     return a.url < b.url ? -1 : a.url > b.url ? 1 : 0;
   });
-  return sorted.slice(0, maxUrls);
+  return rotateSliceWindow(sorted, maxUrls, opts.day);
 }
 
 /** Selects verified official `bulk_afr_payroll` portals for a state (or nationwide when omitted). */
@@ -280,6 +310,36 @@ export function selectDiscoveredAfrPayrollPortals(
     lanes: new Set(['bulk_afr_payroll']),
     includeAfrPortals: true,
   });
+}
+
+/** Selects a deterministic nightly rotating slice of verified official `bulk_afr_payroll` portals for a state. */
+export function selectDiscoveredAfrPayrollTargets(
+  state: string,
+  opts: {
+    readonly maxUrls?: number;
+    readonly day?: string;
+    readonly excludedHosts?: ReadonlySet<string>;
+    readonly baseDataDir?: string;
+    readonly sources?: readonly DiscoveredPaySource[];
+  } = {},
+): readonly DiscoveredPaySource[] {
+  const maxUrls = opts.maxUrls ?? DEFAULT_MAX_AFR_PORTALS_PER_STATE;
+  const st = state.toUpperCase();
+  const all =
+    opts.sources ??
+    selectDiscoveredAfrPayrollPortals({
+      state: st,
+      ...(opts.excludedHosts !== undefined ? { excludedHosts: opts.excludedHosts } : {}),
+      ...(opts.baseDataDir !== undefined ? { baseDataDir: opts.baseDataDir } : {}),
+    });
+  const eligible = all.filter((entry) => entry.state === st && entry.lane === 'bulk_afr_payroll');
+  const sorted = [...eligible].sort((a, b) => {
+    const aPdf = a.isPdf ? 1 : 0;
+    const bPdf = b.isPdf ? 1 : 0;
+    if (bPdf !== aPdf) return bPdf - aPdf;
+    return a.url < b.url ? -1 : a.url > b.url ? 1 : 0;
+  });
+  return rotateSliceWindow(sorted, maxUrls, opts.day);
 }
 
 function inferUnitKindFromSource(source: Pick<DiscoveredPaySource, 'lane' | 'name'>): UnitKind {
@@ -481,21 +541,33 @@ export function discoveredPayToRegisterRecords(
   }));
 }
 
-function stateBucketKey(state: string): string {
-  return `${DISCOVERED_PAY_BUCKET_PREFIX}/${state.toUpperCase()}.json`;
+function stateBucketKey(state: string, prefix: string = DISCOVERED_PAY_BUCKET_PREFIX): string {
+  return `${prefix}/${state.toUpperCase()}.json`;
 }
 
-/**
- * Fetches and extracts verified official pay HTML + PDF schedules for one state, obeying robots,
- * refusal/403/429 stops per host, byte caps, and URL budget caps, storing zero-PII records.
- */
-export async function fetchDiscoveredPayForState(
+function recordMergeKey(rec: DiscoveredPayRecord): string {
+  return `${rec.sourceUrl}|${rec.unitKey ?? rec.unitName}|${rec.position}|${String(rec.year)}|${rec.rate.period}`;
+}
+
+function mergeDiscoveredPayRecords(
+  previous: readonly DiscoveredPayRecord[],
+  incoming: readonly DiscoveredPayRecord[],
+): readonly DiscoveredPayRecord[] {
+  const byKey = new Map<string, DiscoveredPayRecord>();
+  for (const rec of previous) {
+    byKey.set(recordMergeKey(rec), rec);
+  }
+  for (const rec of incoming) {
+    byKey.set(recordMergeKey(rec), rec);
+  }
+  return [...byKey.values()];
+}
+
+async function fetchTargetsIntoBucket(
   ctx: RunContext,
   state: string,
-  opts: {
-    readonly maxUrls?: number;
-    readonly sources?: readonly DiscoveredPaySource[];
-  } = {},
+  targets: readonly DiscoveredPaySource[],
+  bucketPrefix: string,
 ): Promise<{
   readonly records: readonly DiscoveredPayRecord[];
   readonly attempted: number;
@@ -503,7 +575,6 @@ export async function fetchDiscoveredPayForState(
   readonly htmlRead: number;
   readonly refusedHosts: number;
 }> {
-  const targets = selectDiscoveredPayTargets(state, opts);
   const fallbackYear = Number.parseInt(ctx.today.slice(0, 4), 10);
   const records: DiscoveredPayRecord[] = [];
   const refusedHosts = new Set<string>();
@@ -551,7 +622,7 @@ export async function fetchDiscoveredPayForState(
         source: target,
         fallbackYear,
       });
-    } else if (media === 'text/plain') {
+    } else if (media === 'text/plain' || media === 'text/csv') {
       htmlRead += 1;
       extracted = parseDiscoveredPayText({
         text: new TextDecoder('utf-8').decode(bytes),
@@ -568,9 +639,11 @@ export async function fetchDiscoveredPayForState(
   }
 
   if (records.length > 0) {
+    const previous = await readStoredStateRecords(ctx, state, bucketPrefix);
+    const merged = mergeDiscoveredPayRecords(previous, records);
     await ctx.bucket.putBytes(
-      stateBucketKey(state),
-      new TextEncoder().encode(JSON.stringify({ edition: ctx.today, records })),
+      stateBucketKey(state, bucketPrefix),
+      new TextEncoder().encode(JSON.stringify({ edition: ctx.today, records: merged })),
       'application/json',
     );
   }
@@ -584,11 +657,65 @@ export async function fetchDiscoveredPayForState(
   };
 }
 
+/**
+ * Fetches and extracts verified official pay HTML + PDF schedules for one state's nightly rotating
+ * slice, obeying robots, refusal/403/429 stops per host, byte caps, and URL budget caps, and
+ * merging zero-PII records across consecutive nights so prior slices are never dropped.
+ */
+export async function fetchDiscoveredPayForState(
+  ctx: RunContext,
+  state: string,
+  opts: {
+    readonly maxUrls?: number;
+    readonly day?: string;
+    readonly sources?: readonly DiscoveredPaySource[];
+  } = {},
+): Promise<{
+  readonly records: readonly DiscoveredPayRecord[];
+  readonly attempted: number;
+  readonly pdfsRead: number;
+  readonly htmlRead: number;
+  readonly refusedHosts: number;
+}> {
+  const targets = selectDiscoveredPayTargets(state, {
+    ...opts,
+    day: opts.day ?? ctx.today,
+  });
+  return fetchTargetsIntoBucket(ctx, state, targets, DISCOVERED_PAY_BUCKET_PREFIX);
+}
+
+/**
+ * Fetches and extracts verified official `bulk_afr_payroll` portals for one state's nightly
+ * rotating slice, obeying robots, per-host stops, byte caps, and zero-PII invariants.
+ */
+export async function fetchDiscoveredAfrPayForState(
+  ctx: RunContext,
+  state: string,
+  opts: {
+    readonly maxUrls?: number;
+    readonly day?: string;
+    readonly sources?: readonly DiscoveredPaySource[];
+  } = {},
+): Promise<{
+  readonly records: readonly DiscoveredPayRecord[];
+  readonly attempted: number;
+  readonly pdfsRead: number;
+  readonly htmlRead: number;
+  readonly refusedHosts: number;
+}> {
+  const targets = selectDiscoveredAfrPayrollTargets(state, {
+    ...opts,
+    day: opts.day ?? ctx.today,
+  });
+  return fetchTargetsIntoBucket(ctx, state, targets, DISCOVERED_AFR_BUCKET_PREFIX);
+}
+
 async function readStoredStateRecords(
   ctx: RunContext,
   state: string,
+  prefix: string = DISCOVERED_PAY_BUCKET_PREFIX,
 ): Promise<readonly DiscoveredPayRecord[]> {
-  const bytes = await ctx.bucket.getBytes(stateBucketKey(state));
+  const bytes = await ctx.bucket.getBytes(stateBucketKey(state, prefix));
   if (bytes === null) return [];
   try {
     const parsed = JSON.parse(new TextDecoder('utf-8').decode(bytes)) as {
@@ -617,7 +744,34 @@ export const discoveredPayRegister: PayRegister = {
     };
   },
   async *rows(ctx: RunContext, state: string): AsyncIterable<RegisterRecord> {
-    const stored = await readStoredStateRecords(ctx, state);
+    const stored = await readStoredStateRecords(ctx, state, DISCOVERED_PAY_BUCKET_PREFIX);
+    for (const record of discoveredPayToRegisterRecords(stored)) {
+      yield record;
+    }
+  },
+  titleMap(): Promise<readonly TitleMapRow[]> {
+    return Promise.resolve(DISCOVERED_PAY_TITLE_MAP);
+  },
+};
+
+export const discoveredAfrPayRegister: PayRegister = {
+  id: DISCOVERED_AFR_PAY_REGISTER_ID,
+  states: PIPELINE_STATES.map((s) => s.code),
+  async fetch(ctx: RunContext): Promise<RegisterEdition | null> {
+    let totalRecords = 0;
+    for (const { code } of PIPELINE_STATES) {
+      const result = await fetchDiscoveredAfrPayForState(ctx, code);
+      totalRecords += result.records.length;
+    }
+    if (totalRecords === 0) return null;
+    return {
+      edition: ctx.today,
+      downloaded_on: ctx.today,
+      source_url: DISCOVERED_PAY_INDEX_URL,
+    };
+  },
+  async *rows(ctx: RunContext, state: string): AsyncIterable<RegisterRecord> {
+    const stored = await readStoredStateRecords(ctx, state, DISCOVERED_AFR_BUCKET_PREFIX);
     for (const record of discoveredPayToRegisterRecords(stored)) {
       yield record;
     }

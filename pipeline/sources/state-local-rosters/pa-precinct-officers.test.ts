@@ -6,7 +6,10 @@ import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import type { RunContext } from '../../lib/runner.ts';
 import type { OfficeRefRow } from '../../stages/shared/office-ref.ts';
 import type { DirectoryHolder } from '../../stages/local/state.ts';
-import { paPrecinctBoardSeats } from '../../stages/local/pa-precinct-officers.ts';
+import {
+  paMunicipalElectionSeats,
+  paPrecinctBoardSeats,
+} from '../../stages/local/pa-precinct-officers.ts';
 import {
   LEHIGH_PRECINCT_CODES,
   PA_COUNTY_RESULT_SPECS,
@@ -19,11 +22,13 @@ import {
   PA_REUSED_CODES_2025_2026,
   buildPaPrecinctIndex,
   confirmLancasterBoardHolders,
+  isDissolvedOrReused2025Precinct,
   isNov2025GeneralDocument,
   isUnnamedWriteInLabel,
   mergeLotsIntoContests,
   mergePaPrecinctOfficerRows,
   mergeWriteInContests,
+  municipalWinnersToDirectoryRows,
   municipalityKind,
   normalizeCountyPrecinctLabel,
   normalizeOfficerName,
@@ -36,6 +41,7 @@ import {
   parseClearVoteSovcLines,
   parseDauphinBoardHtml,
   parseDominionSummaryLines,
+  parseElectionwareMunicipalLines,
   parseElectionwareSummaryLines,
   parseElectionwareWriteInReportLines,
   parseForestResultsWorkbook,
@@ -44,6 +50,7 @@ import {
   parseLancasterApiJson,
   parseMonroeMunicipalityHtml,
   parseMontgomeryLotsLines,
+  parseMunicipalContestHeading,
   parseNorthumberlandWriteInWinnersLines,
   parsePerryAcceptedWriteInsWorkbook,
   parsePhiladelphiaBoardPage,
@@ -55,6 +62,7 @@ import {
   readLancasterBoardAgenda,
   readPaPrecinctOfficers,
   readPhiladelphiaElectionBoard,
+  resolvePaMunicipalContests,
   resolvePaPrecinctContests,
   stripPersonalContactFromCandidateText,
   type PaBoardContest,
@@ -85,11 +93,11 @@ describe('PA precinct election board officers — metadata & period', () => {
       'pa-precinct-officers',
       'pa-lancaster-board-agenda',
     ]);
-    expect(PA_COUNTY_RESULT_SPECS.length).toBeGreaterThanOrEqual(50);
-    // Robots-disallowed or 503 hosts must never be in PA_PRECINCT_OFFICER_LIVE_HOSTS.
-    expect(PA_PRECINCT_OFFICER_LIVE_HOSTS).not.toContain('schuylkillcountypa.gov');
-    expect(PA_PRECINCT_OFFICER_LIVE_HOSTS).not.toContain('www.co.somerset.pa.us');
-    expect(PA_PRECINCT_OFFICER_LIVE_HOSTS).not.toContain('records.ccpa.net');
+    expect(PA_COUNTY_RESULT_SPECS.length).toBeGreaterThanOrEqual(51);
+    expect(PA_PRECINCT_OFFICER_LIVE_HOSTS).toContain('clearfieldcountypa.gov');
+    expect(PA_PRECINCT_OFFICER_LIVE_HOSTS).toContain('schuylkillcountypa.gov');
+    expect(PA_PRECINCT_OFFICER_LIVE_HOSTS).toContain('www.co.somerset.pa.us');
+    expect(PA_PRECINCT_OFFICER_LIVE_HOSTS).toContain('records.ccpa.net');
     expect(Object.keys(LEHIGH_PRECINCT_CODES)).toHaveLength(158);
     expect(Object.keys(PA_REUSED_CODES_2025_2026)).toHaveLength(7);
     expect(PA_DISSOLVED_2025_PRECINCTS['42095']?.length).toBe(29);
@@ -1459,5 +1467,314 @@ describe('Live readers and s09-local placement', () => {
     expect(placed.get(delawareHolder)?.slug).toBe('pa-delaware-judge-darby-boro');
     expect(placed.get(lebanonHolder)?.slug).toBe('pa-lebanon-judge-w3');
     expect(placed.get(beaverHolder)?.slug).toBe('pa-beaver-judge-ambridge-1');
+  });
+
+  it('enables Clearfield, Cumberland, Schuylkill, and Somerset and holds Clearfield Sandy Township boards', () => {
+    const clearfield = PA_COUNTY_RESULT_SPECS.find((s) => s.countyGeoid === '42033');
+    const cumberland = PA_COUNTY_RESULT_SPECS.find((s) => s.countyGeoid === '42041');
+    const schuylkill = PA_COUNTY_RESULT_SPECS.find((s) => s.countyGeoid === '42107');
+    const somerset = PA_COUNTY_RESULT_SPECS.find((s) => s.countyGeoid === '42111');
+    expect(clearfield).toMatchObject({
+      countyName: 'Clearfield',
+      format: 'electionware-summary',
+      host: 'clearfieldcountypa.gov',
+      liveFetchEnabled: true,
+    });
+    expect(cumberland?.liveFetchEnabled).toBe(true);
+    expect(schuylkill?.liveFetchEnabled).toBe(true);
+    expect(somerset?.liveFetchEnabled).toBe(true);
+
+    expect(isDissolvedOrReused2025Precinct('42033', 'SANDY WEST')).toBe(true);
+    expect(isDissolvedOrReused2025Precinct('42033', 'SANDY TREASURE LAKE')).toBe(true);
+    expect(isDissolvedOrReused2025Precinct('42033', 'LAWRENCE HYDE')).toBe(false);
+    expect(municipalityKind('Darby Bor 1-1')).toBe('B');
+  });
+
+  it('parses Electionware township and borough ballot winners (never write-ins) and disambiguates kindless names', () => {
+    expect(parseMunicipalContestHeading('FRANKLIN SUPERVISOR 6 YEAR TERM')).toMatchObject({
+      role: 'supervisor',
+      rawMunicipality: 'FRANKLIN',
+      muniKind: null,
+      termYears: 6,
+    });
+    expect(parseMunicipalContestHeading('WASHINGTON MAYOR (4 Year Term)')).toMatchObject({
+      role: 'mayor',
+      rawMunicipality: 'WASHINGTON',
+      muniKind: null,
+      termYears: 4,
+    });
+    expect(parseMunicipalContestHeading('UNION TAX COLLECTOR')).toMatchObject({
+      role: 'tax_collector',
+      rawMunicipality: 'UNION',
+      muniKind: null,
+    });
+    expect(parseMunicipalContestHeading('Judge of Elections Franklin Township')).toBeNull();
+    expect(parseMunicipalContestHeading('County Commissioner')).toBeNull();
+
+    const spec = {
+      countyGeoid: '42001',
+      countyName: 'Adams',
+      url: 'https://adamscountypa.gov/results.pdf',
+    };
+    const contests = parseElectionwareMunicipalLines(
+      [
+        'Summary Results Report',
+        'November 4, 2025',
+        'FRANKLIN SUPERVISOR 6 YEAR TERM',
+        'Vote For 1',
+        'REP Avery Sample 420 350 70 0',
+        'DEM Jordan Rival 280 210 70 0',
+        'Write-In Totals 5 5 0 0',
+        'WASHINGTON MAYOR',
+        'Vote For 1',
+        'DEM Casey Miller 310 250 60 0',
+        'Write-In Totals 2 2 0 0',
+        'UNION TAX COLLECTOR',
+        'Vote For 1',
+        'REP Taylor Collector 190 160 30 0',
+        'Write-In Totals 1 1 0 0',
+        'FRANKLIN TAX COLLECTOR',
+        'Vote For 1',
+        'REP Morgan Ambiguous 150 120 30 0',
+        'Write-In Totals 0 0 0 0',
+        'BUTLER AUDITOR 6 YEAR TERM',
+        'Vote For 1',
+        'Write-In: Quinn Writein 45 45 0 0',
+        'Write-In Totals 45 45 0 0',
+        'LIBERTY COUNCIL',
+        'Vote For 2',
+        'REP Alex Parker 210 190 20 0',
+        'DEM Blake Reed 195 170 25 0',
+        'REP Drew Third 140 120 20 0',
+        'Write-In Totals 10 10 0 0',
+        'CONEWAGO AUDITOR',
+        'Vote For 1',
+        'REP Pat Threatened 20 20 0 0',
+        'Write-In Totals 30 30 0 0',
+        'Not Assigned 30 30 0 0',
+      ],
+      spec,
+    );
+
+    const resolved = resolvePaMunicipalContests(contests);
+    expect(resolved.winners.map((w) => [w.rawMunicipality, w.role, w.holder.full])).toEqual([
+      ['FRANKLIN', 'supervisor', 'Avery Sample'],
+      ['WASHINGTON', 'mayor', 'Casey Miller'],
+      ['UNION', 'tax_collector', 'Taylor Collector'],
+      ['FRANKLIN', 'tax_collector', 'Morgan Ambiguous'],
+      ['LIBERTY', 'council', 'Alex Parker'],
+      ['LIBERTY', 'council', 'Blake Reed'],
+    ]);
+    expect(resolved.held.map((h) => [h.rawMunicipality, h.reason])).toEqual([
+      ['BUTLER', 'no_ballot_winner'],
+      ['CONEWAGO', 'write_in_threat'],
+    ]);
+
+    const { rows } = municipalWinnersToDirectoryRows(
+      resolved.winners,
+      PA_PRECINCT_OFFICERS.key,
+      '2026-12-31',
+    );
+    const holders: DirectoryHolder[] = rows.map(
+      (r) =>
+        ({
+          directory: r.directory,
+          unit_name: r.unit.name,
+          unit_kind: r.unit.kind,
+          unit_county: r.unit.county,
+          office_title: r.officeTitle,
+          seat: r.seat,
+          name: r.holder?.full ?? null,
+          first: r.holder?.first ?? null,
+          middle: r.holder?.middle ?? null,
+          last: r.holder?.last ?? null,
+          suffix: r.holder?.suffix ?? null,
+          role: r.role,
+          roster_party: null,
+          read_on: r.readOn,
+          as_of: r.asOf,
+          source_url: r.sourceUrl,
+          quote: r.quote,
+        }) as unknown as DirectoryHolder,
+    );
+
+    const units: BJurisdiction[] = [
+      {
+        source_key: 'tiger:county:42001',
+        state: 'PA',
+        name: 'Adams County',
+        kind: 'county',
+        parent_key: 'state:PA',
+        census_active: true,
+        field_meta: {},
+      } as BJurisdiction,
+      {
+        source_key: 'census:4200101',
+        state: 'PA',
+        name: 'Franklin township',
+        kind: 'township',
+        parent_key: 'tiger:county:42001',
+        census_active: true,
+        field_meta: {},
+      } as BJurisdiction,
+      {
+        source_key: 'census:4200102',
+        state: 'PA',
+        name: 'Franklin borough',
+        kind: 'city',
+        parent_key: 'tiger:county:42001',
+        census_active: true,
+        field_meta: {},
+      } as BJurisdiction,
+      {
+        source_key: 'census:4200103',
+        state: 'PA',
+        name: 'Washington borough',
+        kind: 'city',
+        parent_key: 'tiger:county:42001',
+        census_active: true,
+        field_meta: {},
+      } as BJurisdiction,
+      {
+        source_key: 'census:4200104',
+        state: 'PA',
+        name: 'Union township',
+        kind: 'township',
+        parent_key: 'tiger:county:42001',
+        census_active: true,
+        field_meta: {},
+      } as BJurisdiction,
+    ];
+
+    const refs: OfficeRefRow[] = [
+      {
+        slug: 'pa-adams-county-comm',
+        jurisdiction_key: 'tiger:county:42001',
+        jurisdiction_kind: 'county',
+        county_geoid: '42001',
+        district_key: 'tiger:county:42001',
+        office_type_id: 'county-commission',
+        seats: 3,
+        origin: 's04-expand',
+      } as OfficeRefRow,
+      {
+        slug: 'pa-adams-franklin-twp-sup',
+        jurisdiction_key: 'census:4200101',
+        jurisdiction_kind: 'township',
+        county_geoid: '42001',
+        district_key: 'tiger:cousub:4200127312',
+        office_type_id: 'township-board',
+        seats: 3,
+        origin: 's04-expand',
+      } as OfficeRefRow,
+      {
+        slug: 'pa-adams-franklin-twp-tax',
+        jurisdiction_key: 'census:4200101',
+        jurisdiction_kind: 'township',
+        county_geoid: '42001',
+        district_key: 'tiger:cousub:4200127312',
+        office_type_id: 'township-officer',
+        seats: 1,
+        origin: 's04-expand',
+      } as OfficeRefRow,
+      {
+        slug: 'pa-adams-franklin-boro-tax',
+        jurisdiction_key: 'census:4200102',
+        jurisdiction_kind: 'city',
+        county_geoid: '42001',
+        district_key: 'tiger:place:4200127300',
+        office_type_id: 'city-officer',
+        seats: 1,
+        origin: 's04-expand',
+      } as OfficeRefRow,
+      {
+        slug: 'pa-adams-washington-boro-mayor',
+        jurisdiction_key: 'census:4200103',
+        jurisdiction_kind: 'city',
+        county_geoid: '42001',
+        district_key: 'tiger:place:4200181300',
+        office_type_id: 'mayor',
+        seats: 1,
+        origin: 's04-expand',
+      } as OfficeRefRow,
+      {
+        slug: 'pa-adams-union-twp-tax',
+        jurisdiction_key: 'census:4200104',
+        jurisdiction_kind: 'township',
+        county_geoid: '42001',
+        district_key: 'tiger:cousub:4200178200',
+        office_type_id: 'township-officer',
+        seats: 1,
+        origin: 's04-expand',
+      } as OfficeRefRow,
+    ];
+
+    const records = new Map<
+      string,
+      Pick<BOffice, 'title' | 'placeholder'> & Partial<Pick<BOffice, 'district_key' | 'partisan'>>
+    >([
+      [
+        'pa-adams-county-comm',
+        {
+          title: 'Adams County Commissioners',
+          placeholder: false,
+          district_key: 'tiger:county:42001',
+        },
+      ],
+      [
+        'pa-adams-franklin-twp-sup',
+        {
+          title: 'Franklin township Board of Supervisors',
+          placeholder: false,
+          district_key: 'tiger:cousub:4200127312',
+        },
+      ],
+      [
+        'pa-adams-franklin-twp-tax',
+        {
+          title: 'Franklin township Tax Collector',
+          placeholder: false,
+          district_key: 'tiger:cousub:4200127312',
+        },
+      ],
+      [
+        'pa-adams-franklin-boro-tax',
+        {
+          title: 'Franklin borough Tax Collector',
+          placeholder: false,
+          district_key: 'tiger:place:4200127300',
+        },
+      ],
+      [
+        'pa-adams-washington-boro-mayor',
+        {
+          title: 'Washington borough Mayor',
+          placeholder: false,
+          district_key: 'tiger:place:4200181300',
+        },
+      ],
+      [
+        'pa-adams-union-twp-tax',
+        {
+          title: 'Union township Tax Collector',
+          placeholder: false,
+          district_key: 'tiger:cousub:4200178200',
+        },
+      ],
+    ]);
+
+    const placed = paMunicipalElectionSeats({
+      rows: holders,
+      units,
+      refs,
+      records,
+      today: '2026-12-31',
+    });
+
+    const slugByPerson = new Map([...placed.entries()].map(([h, target]) => [h.name, target.slug]));
+    expect(slugByPerson.get('Avery Sample')).toBe('pa-adams-franklin-twp-sup');
+    expect(slugByPerson.get('Casey Miller')).toBe('pa-adams-washington-boro-mayor');
+    expect(slugByPerson.get('Taylor Collector')).toBe('pa-adams-union-twp-tax');
+    expect(slugByPerson.has('Morgan Ambiguous')).toBe(false);
   });
 });
