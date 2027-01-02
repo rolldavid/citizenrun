@@ -7,6 +7,7 @@ import {
 } from '../ops/collection/weekly-sweep.ts';
 import {
   allVacancyNewspaperHosts,
+  buildHeldBoardUnitKeyIndex,
   countyPapersForState,
   eligibleCountyVotePapers,
   hasUnreadHeldAddress,
@@ -19,6 +20,7 @@ import {
   loadOtherLaneUrls,
   loadSingleBoardWatches,
   loadVacancyNewspaperRssFeeds,
+  resolveHeldBoardUnitKey,
   vacancyRssFeedsForState,
 } from './held-discoveries.ts';
 
@@ -124,5 +126,110 @@ describe('held discovery registries', () => {
     );
     expect(gate.allowed).toEqual(['ca-brisbane-city-council-member', 'census:999999']);
     expect(gate.held).toEqual(['census:111616']);
+  });
+
+  it('resolves held-board-addresses.json entries without literal unit_key via office_slugs and unambiguous jurisdiction fallback', async () => {
+    const index = await loadHeldDiscoveries();
+    const piedmont = index.heldBoards.entries.find((e) =>
+      e.office_slugs.includes('ca-piedmont-city-council-member'),
+    );
+    expect(piedmont).toBeDefined();
+    if (piedmont === undefined) return;
+    expect(piedmont.unit_key).toBeUndefined();
+
+    // 1. Resolve via office_slugs -> jurisdiction_key
+    const slugResolver = buildHeldBoardUnitKeyIndex({
+      unitKeyByOfficeSlug: new Map([
+        ['ca-piedmont-city-council-member', 'census:101001'],
+        ['ca-huron-city-council-member', 'census:101002'],
+        ['ca-mendocino-unified-school-district-governing-board-member', 'census:101003'],
+      ]),
+    });
+    expect(resolveHeldBoardUnitKey(piedmont, slugResolver)).toBe('census:101001');
+
+    // Conflicting office_slugs never guess.
+    const conflictResolver = buildHeldBoardUnitKeyIndex({
+      unitKeyByOfficeSlug: new Map([
+        ['slug-a', 'census:200001'],
+        ['slug-b', 'census:200002'],
+      ]),
+    });
+    expect(
+      resolveHeldBoardUnitKey(
+        {
+          state: 'CA',
+          kind: 'city',
+          body: 'Sample City',
+          county: 'Sample County',
+          office_slugs: ['slug-a', 'slug-b'],
+        },
+        conflictResolver,
+      ),
+    ).toBeNull();
+
+    // 2. Unambiguous (state, kind, body[, county]) fallback when office_slugs are not yet indexed.
+    const fallbackResolver = buildHeldBoardUnitKeyIndex({
+      jurisdictions: [
+        {
+          source_key: 'census:300001',
+          state: 'CA',
+          kind: 'city',
+          name: 'Piedmont city',
+          county: 'Alameda County',
+        },
+        {
+          source_key: 'census:300002',
+          state: 'OH',
+          kind: 'township',
+          name: 'Washington township',
+          county: 'Franklin County',
+        },
+        {
+          source_key: 'census:300003',
+          state: 'OH',
+          kind: 'township',
+          name: 'Washington township',
+          county: 'Lucas County',
+        },
+      ],
+    });
+    expect(resolveHeldBoardUnitKey(piedmont, fallbackResolver)).toBe('census:300001');
+    // Ambiguous same-name township without county -> null; with county -> resolves cleanly.
+    expect(
+      resolveHeldBoardUnitKey(
+        {
+          state: 'OH',
+          kind: 'township',
+          body: 'Washington township',
+          county: '',
+          office_slugs: ['oh-washington-twp-trustee'],
+        },
+        fallbackResolver,
+      ),
+    ).toBeNull();
+    expect(
+      resolveHeldBoardUnitKey(
+        {
+          state: 'OH',
+          kind: 'township',
+          body: 'Washington township',
+          county: 'Lucas County',
+          office_slugs: ['oh-washington-twp-trustee'],
+        },
+        fallbackResolver,
+      ),
+    ).toBe('census:300003');
+
+    // 3. Resolved held-board entries enter heldDiscoveryCandidatesForState (upgrading http -> https).
+    const caCandidates = heldDiscoveryCandidatesForState('CA', index, undefined, slugResolver);
+    expect(
+      caCandidates.get('census:101001')?.some((c) => c.url === 'https://ci.piedmont.ca.us/'),
+    ).toBe(true);
+    expect(caCandidates.get('census:101002')?.some((c) => c.url === 'https://huronca.gov/')).toBe(
+      true,
+    );
+    expect(
+      caCandidates.get('census:101003')?.some((c) => c.url === 'https://mendocinousd.org/'),
+    ).toBe(true);
   });
 });
