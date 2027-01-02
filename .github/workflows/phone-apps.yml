@@ -29,8 +29,8 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       # The pin names the commit, its lock file and its toolchain, so another one is built anew. What comes
-      # out of the cache is held against the checksums of the pin like what was just built. It is kept before
-      # the app is compiled: one that does not compile costs no second build of the encryption.
+      # out of the cache is held against the checksums its own build wrote down. It is kept before the app is
+      # compiled: one that does not compile costs no second build of the encryption.
       - id: kept
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:

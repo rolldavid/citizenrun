@@ -53,8 +53,8 @@ function pin(change: object = {}): void {
       toolchain: '1.2.3',
       ndk: '27.0.1',
       cargoLock: sha256('lock'),
-      ios: { 'ProtectedCoreRust.xcframework/ios-arm64/lib.a': sha256('other') },
-      android: { [LIBRARY]: sha256('the library') },
+      ios: ['ProtectedCoreRust.xcframework/ios-arm64/lib.a'],
+      android: [LIBRARY],
       ...change,
     }),
   );
@@ -102,8 +102,8 @@ afterEach(() => {
 describe('the encryption for the phones', () => {
   it('has a pin that can be read, with libraries for both phones', () => {
     const real = readPin(repoRoot());
-    expect(Object.keys(real.ios).some((name) => name.includes('ios-arm64/'))).toBe(true);
-    expect(Object.keys(real.android).some((name) => name.startsWith('arm64-v8a/'))).toBe(true);
+    expect(real.ios.some((name) => name.includes('ios-arm64/'))).toBe(true);
+    expect(real.android.some((name) => name.startsWith('arm64-v8a/'))).toBe(true);
   });
 
   it('lays the module of the platform it built, and no other', async () => {
@@ -128,9 +128,19 @@ describe('the encryption for the phones', () => {
     expect(builds()).toBe(2);
   });
 
-  it('lays nothing when a library is not the one of the pin', async () => {
-    vi.stubEnv('WHAT', 'another library');
-    await expect(phoneCore(app, ['android'])).rejects.toThrow('has the checksum');
+  it('builds again for another pin, whatever lies there', async () => {
+    await phoneCore(app, ['android']);
+    put(source, 'packages/protected-core/expo/package.json', '{"a":1}');
+    git(source, 'commit', '--quiet', '-am', 'two');
+    pin();
+    await phoneCore(app, ['android']);
+    expect(builds()).toBe(2);
+    expect(readFileSync(join(app, MODULE, 'package.json'), 'utf8')).toBe('{"a":1}');
+  });
+
+  it('lays nothing when the build leaves another file than the pin names', async () => {
+    pin({ android: [LIBRARY, 'x86_64/lib.so'] });
+    await expect(phoneCore(app, ['android'])).rejects.toThrow('x86_64/lib.so is missing');
     expect(existsSync(join(app, MODULE))).toBe(false);
   });
 
@@ -153,7 +163,7 @@ describe('the encryption for the phones', () => {
 
   it('names a library that is missing, and one nobody expects', () => {
     put(base, 'libraries/x/b.so', 'b');
-    expect(libraryProblems(join(base, 'libraries'), { 'x/a.so': sha256('a') })).toEqual([
+    expect(libraryProblems(join(base, 'libraries'), ['x/a.so'])).toEqual([
       'x/a.so is missing',
       'x/b.so is not expected',
     ]);

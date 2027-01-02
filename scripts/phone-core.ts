@@ -1,7 +1,9 @@
 // Puts the encryption of the private chats into the phone apps: fetches its source at the commit that
-// apps/mobile/phone-core.json names, builds the libraries, holds each against its checksum there, and lays
-// the finished Expo module into apps/mobile/modules/protected-core, which is never committed. Without that
-// folder the apps build as before and have no private chats.
+// apps/mobile/phone-core.json names, builds the libraries and lays the finished Expo module into
+// apps/mobile/modules/protected-core, which is never committed. Without that folder the apps build as before
+// and have no private chats.
+// The pin fixes what goes in: the commit, its lock file, the Rust and the NDK. The libraries do not come out the
+// same in every place, so the build itself writes their checksums down beside them.
 //   pnpm phone:core ios|android|all
 // Libraries that were built before for the same pin are taken again. Prints what is wrong and exits 1.
 import { createHash } from 'node:crypto';
@@ -16,12 +18,13 @@ import {
 } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import { run } from './lib/exec.ts';
 import { repoRoot } from './lib/repo-root.ts';
 
 const Sha256 = z.string().regex(/^[0-9a-f]{64}$/);
-const Files = z.record(z.string().regex(/^[\w.-]+(?:\/[\w.-]+)+$/), Sha256);
+const FileName = z.string().regex(/^[\w.-]+(?:\/[\w.-]+)+$/);
 const Pin = z.strictObject({
   repository: z.string().regex(/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\.git$/),
   commit: z.string().regex(/^[0-9a-f]{40}$/),
@@ -29,10 +32,13 @@ const Pin = z.strictObject({
   toolchain: z.string().regex(/^\d+\.\d+\.\d+$/),
   ndk: z.string().regex(/^\d+\.\d+\.\d+$/),
   cargoLock: Sha256,
-  ios: Files,
-  android: Files,
+  /** The files each build leaves, and no other. */
+  ios: z.array(FileName).min(1),
+  android: z.array(FileName).min(1),
 });
 export type PhoneCorePin = z.infer<typeof Pin>;
+/** What a build writes beside its libraries: of which pin they are, and the checksum of each. */
+const Built = z.strictObject({ pin: Pin, files: z.record(FileName, Sha256) });
 
 export const PLATFORMS = ['ios', 'android'] as const;
 export type PhonePlatform = (typeof PLATFORMS)[number];
@@ -62,21 +68,26 @@ function filesIn(dir: string): string[] {
     .sort();
 }
 
-/** What is wrong with the libraries in `dir`: each against its checksum, and none that is not named. */
-export function libraryProblems(dir: string, sums: Readonly<Record<string, string>>): string[] {
+/** What is wrong with the names of the libraries in `dir`: one is missing, or one is not expected. */
+export function libraryProblems(dir: string, names: readonly string[]): string[] {
   const there = existsSync(dir) ? filesIn(dir) : [];
-  const problems: string[] = [];
-  for (const [name, sum] of Object.entries(sums)) {
-    if (!there.includes(name)) problems.push(`${name} is missing`);
-    else {
-      const is = sha256(join(dir, name));
-      if (is !== sum) problems.push(`${name} has the checksum ${is}, not ${sum}`);
-    }
-  }
-  for (const name of there) {
-    if (!(name in sums) && name !== UNCHECKED) problems.push(`${name} is not expected`);
-  }
-  return problems;
+  return [
+    ...names.filter((name) => !there.includes(name)).map((name) => `${name} is missing`),
+    ...there
+      .filter((name) => !names.includes(name) && name !== UNCHECKED)
+      .map((name) => `${name} is not expected`),
+  ];
+}
+
+const sumsOf = (dir: string, names: readonly string[]): Record<string, string> =>
+  Object.fromEntries(names.map((name) => [name, sha256(join(dir, name))]));
+
+/** Whether these libraries were built for this very pin, and are as the build left them. */
+function isBuilt(dir: string, platform: PhonePlatform, pin: PhoneCorePin): boolean {
+  const note = `${dir}.json`;
+  if (!existsSync(note) || libraryProblems(dir, pin[platform]).length > 0) return false;
+  const built = Built.safeParse(JSON.parse(readFileSync(note, 'utf8')));
+  return built.success && isDeepStrictEqual(built.data, { pin, files: sumsOf(dir, pin[platform]) });
 }
 
 class Problem extends Error {}
@@ -178,7 +189,7 @@ export async function phoneCore(root: string, wanted: readonly PhonePlatform[]):
   await fetchSource(pin, source);
   for (const platform of wanted) {
     const kept = keptIn(platform);
-    if (libraryProblems(kept, pin[platform]).length === 0) {
+    if (isBuilt(kept, platform, pin)) {
       console.log(`${platform}: taken again, built before`);
       continue;
     }
@@ -190,17 +201,21 @@ export async function phoneCore(root: string, wanted: readonly PhonePlatform[]):
       buildEnv(platform, pin),
     );
     rmSync(kept, { recursive: true, force: true });
+    rmSync(`${kept}.json`, { force: true });
     const made = join(expo, LIBRARIES[platform]);
     const isLibrary = (path: string): boolean =>
       platform === 'android' || path === made || path.includes('ProtectedCoreRust.xcframework');
     cpSync(made, kept, { recursive: true, filter: isLibrary });
     const problems = libraryProblems(kept, pin[platform]);
     if (problems.length > 0) throw new Problem(problems.join('\n'));
-    console.log(`${platform}: built, every checksum is right`);
+    const files = sumsOf(kept, pin[platform]);
+    writeFileSync(`${kept}.json`, `${JSON.stringify({ pin, files }, null, 2)}\n`);
+    for (const [name, sum] of Object.entries(files))
+      console.log(`${platform}: built ${name} ${sum}`);
   }
   // One that was laid for the other platform before stays.
   const built = PLATFORMS.map((platform) => ({ platform, dir: keptIn(platform) })).filter(
-    ({ platform, dir }) => libraryProblems(dir, pin[platform]).length === 0,
+    ({ platform, dir }) => isBuilt(dir, platform, pin),
   );
   await layModule(expo, join(root, MODULE), built);
 }
