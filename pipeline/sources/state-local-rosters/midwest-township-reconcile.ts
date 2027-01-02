@@ -17,6 +17,7 @@ import { nameKey } from '@citizenrun/shared';
 import type { RunContext } from '../../lib/runner.ts';
 import {
   cleanHolder,
+  cleanHolderWithNameFallback,
   finalizeDirectoryRead,
   isPdfBytes,
   normalizeCase,
@@ -25,7 +26,6 @@ import {
 } from './batch23-shared.ts';
 import {
   directoryRow,
-  holderName,
   readFailure,
   rowCarriesContact,
   words,
@@ -211,7 +211,7 @@ export type BentonReconciliationResult = {
 
 function normFirstLast(raw: string | null): string | null {
   if (!raw) return null;
-  const h = cleanHolder(raw) ?? holderName(raw);
+  const h = cleanHolderWithNameFallback(raw);
   if (!h?.first || !h.last) return null;
   return nameKey(h.first, h.last);
 }
@@ -433,7 +433,7 @@ export function parseKsRileyTownshipResults(
       const nameCandidate = words(candMatch[2]);
       if (/^(?:write[-\s]*in|total|over|under|blank|no\s+candidate)/iu.test(nameCandidate))
         continue;
-      const holder = cleanHolder(nameCandidate) ?? holderName(nameCandidate);
+      const holder = cleanHolderWithNameFallback(nameCandidate);
       if (holder === null) continue;
       candidates.push({
         name: holder.full,

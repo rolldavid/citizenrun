@@ -23,7 +23,7 @@ import {
   isDirectoryEditionCurrent,
 } from '../../stages/local/roster-retention.ts';
 import {
-  cleanHolder,
+  cleanHolderWithNameFallback,
   finalizeDirectoryRead,
   isPdfBytes,
   normalizeCase,
@@ -33,7 +33,6 @@ import {
 } from './batch23-shared.ts';
 import {
   directoryRow,
-  holderName,
   readFailure,
   rowCarriesContact,
   words,
@@ -168,7 +167,7 @@ export function parseMidAtlanticPerson(raw: string): HolderName | null {
   if (text === text.toUpperCase() && /[A-Z]{2}/u.test(text)) {
     text = normalizeCase(text);
   }
-  const clean = cleanHolder(text) ?? holderName(text);
+  const clean = cleanHolderWithNameFallback(text);
   if (clean === null || clean.first === '' || clean.last === '') return null;
   if (VACANT_RE.test(clean.full) || REJECT_ROLE_OR_BOILERPLATE_RE.test(clean.full)) return null;
   return clean;

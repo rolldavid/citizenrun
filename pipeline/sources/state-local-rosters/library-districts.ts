@@ -11,9 +11,13 @@
 //    explicit non-sequential position labels, position-specific expiration months, appointment-then-
 //    election histories (first-service date != current term start), untitled cards without invented
 //    titles, and separate explicit vacancies with check dates.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { load } from 'cheerio';
 import { looksPersonal, nameKey } from '@citizenrun/shared';
+import { z } from 'zod';
 import { isSuspiciousPage } from '../../crawlers/domain-guard.ts';
+import { dataDir } from '../../lib/paths.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import {
   cleanRows,
@@ -864,10 +868,99 @@ export function parseLibraryElectionNotice(input: {
   };
 }
 
+const NyLibraryFileSchema = z.object({
+  libraries: z.array(
+    z.object({
+      censusKey: z.string(),
+      name: z.string(),
+      county: z.string().nullable(),
+      elected: z.boolean(),
+      siteStatus: z.string(),
+      trusteePageUrl: z.string().nullable(),
+      trusteesChecked: z.number().int().positive().nullable().optional(),
+    }),
+  ),
+});
+
+const STATIC_LIBRARY_DISTRICT_TARGETS: readonly LibraryDistrictTarget[] = [
+  {
+    state: 'IL',
+    unitName: 'Bloomington Public Library',
+    county: 'McLean',
+    url: 'https://www.bloomingtonlibrary.org/gppld-board',
+    governanceText: 'Elected public library district board of trustees',
+    hostLibraryOverride: {
+      hostName: 'Bloomington Public Library',
+      targetUnitName: 'Golden Prairie Public Library District',
+    },
+    explicitBodySize: 7,
+  },
+  {
+    state: 'IL',
+    unitName: 'Orland Hills Public Library District',
+    county: 'Cook',
+    url: 'https://orlandhills.org/government/commissions-and-committees-mainmenu-33',
+    governanceText: 'Elected public library district board of trustees',
+    sectionHeading: 'Orland Hills Public Library District',
+  },
+  {
+    state: 'OR',
+    unitName: 'North Douglas Library District',
+    county: 'Douglas',
+    url: 'https://www.ndld.org/board',
+    governanceText: 'Elected public library district board of directors',
+  },
+  {
+    state: 'OR',
+    unitName: 'Josephine Community Library District',
+    county: 'Josephine',
+    url: 'https://josephinelibrary.org/board',
+    governanceText: 'Elected public library district board of directors',
+  },
+  {
+    state: 'ID',
+    unitName: 'Boundary County Library District',
+    county: 'Boundary',
+    url: 'https://www.boundarycountylibrary.com/',
+    governanceText: 'Elected public library district board of trustees',
+  },
+];
+
+const nyLibraryTargetsCache = new Map<string, readonly LibraryDistrictTarget[]>();
+
+/** Loads verified public library district board targets for `state` (`ID`, `IL`, `NY`, or `OR`). */
+export function loadLibraryDistrictTargets(
+  state?: string,
+  dir: string = dataDir(),
+): readonly LibraryDistrictTarget[] {
+  let nyTargets = nyLibraryTargetsCache.get(dir);
+  if (nyTargets === undefined) {
+    const raw = readFileSync(join(dir, 'ny-libraries.json'), 'utf8');
+    const parsed = NyLibraryFileSchema.parse(JSON.parse(raw));
+    nyTargets = parsed.libraries
+      .filter((lib) => lib.elected && lib.siteStatus === 'opens' && lib.trusteePageUrl !== null)
+      .map((lib): LibraryDistrictTarget => ({
+        unitKey: lib.censusKey,
+        state: 'NY',
+        unitName: lib.name,
+        county: lib.county?.replace(/\s+County$/iu, '') ?? null,
+        url: lib.trusteePageUrl as string,
+        governanceText: 'Elected public library district board of trustees',
+        explicitGovernance: 'elected_district',
+        ...(lib.trusteesChecked !== undefined && lib.trusteesChecked !== null
+          ? { explicitBodySize: lib.trusteesChecked }
+          : {}),
+      }));
+    nyLibraryTargetsCache.set(dir, nyTargets);
+  }
+  const all = [...STATIC_LIBRARY_DISTRICT_TARGETS, ...nyTargets];
+  return state ? all.filter((target) => target.state === state) : all;
+}
+
 /**
  * Live networked reader for verified public library district board pages.
  * Runs governance classification FIRST for every target and emits rows ONLY for confirmed
- * `elected_district` targets.
+ * `elected_district` targets. Calling with no targets fails instead of returning `ok` with 0 rows.
  */
 export async function readLibraryDistrictBoards(
   ctx: RunContext,
@@ -876,6 +969,13 @@ export async function readLibraryDistrictBoards(
 ): Promise<DirectoryRead> {
   const directory = LIBRARY_DISTRICT_BOARDS.key;
   const scoped = state ? targets.filter((t) => t.state === state) : targets;
+  if (scoped.length === 0) {
+    ctx.log.warn('roster.empty_targets', {
+      directory,
+      ...(state !== undefined ? { state } : {}),
+    });
+    return { kind: 'failed', directory };
+  }
   const rows: DirectoryRow[] = [];
   const unread: string[] = [];
   const refused: string[] = [];

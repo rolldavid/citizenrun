@@ -99,10 +99,12 @@ import {
 } from '../../../sources/state-local-rosters/ny-long-island-districts.ts';
 import {
   LIBRARY_DISTRICT_BOARDS,
+  loadLibraryDistrictTargets,
   readLibraryDistrictBoards,
 } from '../../../sources/state-local-rosters/library-districts.ts';
 import {
   NY_SCHOOL_DISTRICT_GUIDES,
+  loadNySchoolDistrictGuideTargets,
   readNySchoolDistrictGuides,
 } from '../../../sources/state-local-rosters/ny-district-guides.ts';
 import {
@@ -172,8 +174,14 @@ export const READERS: readonly DirectoryReader[] = [
   [NY_LONG_ISLAND_DISTRICTS.key, (ctx) => readNyLongIslandDistricts(ctx)],
   ...countyLocalDirectoryReaders('NY'),
   [NY_TOWN_HIGHWAYS.key, (ctx) => readNyTownHighways(ctx)],
-  [LIBRARY_DISTRICT_BOARDS.key, (ctx) => readLibraryDistrictBoards(ctx, 'NY')],
-  [NY_SCHOOL_DISTRICT_GUIDES.key, (ctx) => readNySchoolDistrictGuides(ctx)],
+  [
+    LIBRARY_DISTRICT_BOARDS.key,
+    (ctx) => readLibraryDistrictBoards(ctx, 'NY', loadLibraryDistrictTargets('NY')),
+  ],
+  [
+    NY_SCHOOL_DISTRICT_GUIDES.key,
+    (ctx) => readNySchoolDistrictGuides(ctx, loadNySchoolDistrictGuideTargets()),
+  ],
   [NY_NJ_PARTY_DISTRICTS.key, (ctx) => readNyNjPartyDistricts(ctx, 'NY')],
   [NY_LWV_EAST_NASSAU.key, (ctx) => readNyLwvEastNassau(ctx)],
 ];

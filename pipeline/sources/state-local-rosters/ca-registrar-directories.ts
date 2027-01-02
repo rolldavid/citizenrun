@@ -26,7 +26,7 @@ import {
   resolveBareYearTermEndIso,
 } from '../../stages/local/roster-retention.ts';
 import {
-  cleanHolder,
+  cleanHolderWithNameFallback,
   finalizeDirectoryRead,
   isPdfBytes,
   normalizeCase,
@@ -38,7 +38,6 @@ import { parseFresnoSpecialDistrictRoster } from './ca-fresno-districts.ts';
 import {
   cleanRows,
   directoryRow,
-  holderName,
   officialUrl,
   readFailure,
   rowCarriesContact,
@@ -112,7 +111,7 @@ function parseCaPerson(raw: string, opts?: { readonly lastFirst?: boolean }): Ho
   if (text === text.toUpperCase() && /[A-Z]{2}/u.test(text)) {
     text = normalizeCase(text);
   }
-  const holder = cleanHolder(text) ?? holderName(text);
+  const holder = cleanHolderWithNameFallback(text);
   if (holder === null || holder.first === null || holder.last === null) return null;
   return holder;
 }

@@ -28,6 +28,7 @@ import {
 } from '../../stages/local/roster-retention.ts';
 import {
   cleanHolder,
+  cleanHolderWithNameFallback,
   finalizeDirectoryRead,
   isPdfBytes,
   normalizeCase,
@@ -2233,7 +2234,7 @@ function parseGuardedHolder(
     diagnostics.refusedPlaceNames.push(nameText);
     return null;
   }
-  const holder = cleanHolder(nameText) ?? holderName(normalizeCase(nameText));
+  const holder = cleanHolderWithNameFallback(nameText);
   if (holder === null) return null;
   if (isOfficeTitleAsPersonName(holder.full)) return null;
   if (isHiredFirm(holder.full)) {
@@ -2982,7 +2983,7 @@ export function parseWaukeshaSchoolSection(options: {
     ) {
       return;
     }
-    const holder = cleanHolder(cleaned) ?? holderName(cleaned);
+    const holder = cleanHolderWithNameFallback(cleaned);
     if (holder === null || holder.first === null || holder.last === null || holder.last.length < 2)
       return;
 
@@ -8411,7 +8412,7 @@ export function parseYoloSpecialDistrictsHtml(
         continue;
       }
 
-      const holder = cleanHolder(officialRaw) ?? holderName(normalizeCase(officialRaw));
+      const holder = cleanHolderWithNameFallback(officialRaw);
       if (holder === null) {
         unreadLines.push(`${currentDistrict} | ${officialRaw}`);
         continue;

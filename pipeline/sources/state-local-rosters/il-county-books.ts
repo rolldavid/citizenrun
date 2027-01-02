@@ -15,7 +15,7 @@ import {
   resolveBareYearTermEndIso,
 } from '../../stages/local/roster-retention.ts';
 import {
-  cleanHolder,
+  cleanHolderWithNameFallback,
   finalizeDirectoryRead,
   isPdfBytes,
   normalizeCase,
@@ -26,7 +26,6 @@ import {
 } from './batch23-shared.ts';
 import {
   directoryRow,
-  holderName,
   readFailure,
   rowCarriesContact,
   withoutContact,
@@ -259,7 +258,7 @@ function parsePersonName(
   }
   text = words(text.replace(/[“”"]/gu, '').replace(/\s*\([^)]*\)\s*/gu, ' '));
   if (text === '' || /\d/u.test(text) || VACANT_RE.test(text) || FIRM_RE.test(text)) return null;
-  const direct = cleanHolder(text) ?? holderName(normalizeCase(text));
+  const direct = cleanHolderWithNameFallback(text);
   if (direct === null || FIRM_RE.test(direct.full)) return null;
   return direct;
 }

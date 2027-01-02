@@ -27,7 +27,7 @@ import { looksPersonal, nameKey } from '@citizenrun/shared';
 import type { CountyLocalDirectoryEntry } from '../../lib/data-files.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import {
-  cleanHolder,
+  cleanHolderWithNameFallback,
   finalizeDirectoryRead,
   isPdfBytes,
   normalizeCase,
@@ -37,7 +37,6 @@ import {
 } from './batch23-shared.ts';
 import {
   directoryRow,
-  holderName,
   isNonPersonDirectoryPhrase,
   isTermEndBeyondReaderFloor,
   readFailure,
@@ -155,7 +154,7 @@ export function parsePaCountyPerson(raw: string): HolderName | null {
   if (text === text.toUpperCase() && /[A-Z]{2}/u.test(text)) {
     text = normalizeCase(text);
   }
-  const clean = cleanHolder(text) ?? holderName(text);
+  const clean = cleanHolderWithNameFallback(text);
   if (clean === null || clean.first === null || clean.last === null) return null;
   if (
     PA_VACANT_RE.test(clean.full) ||

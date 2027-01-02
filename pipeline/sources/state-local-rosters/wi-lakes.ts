@@ -5,9 +5,13 @@
 // ALWAYS classify electorate eligibility FIRST via `classifyWiLakeElectorate`. Any seat or board
 // elected solely by landowners/property owners is classified `held_landowner_only` and NEVER
 // emitted into active `DirectoryRow`s. Town/county appointed delegates are excluded.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { load } from 'cheerio';
 import { looksPersonal, nameKey } from '@citizenrun/shared';
+import { z } from 'zod';
 import { isSuspiciousPage } from '../../crawlers/domain-guard.ts';
+import { dataDir } from '../../lib/paths.ts';
 import {
   assembleReadingLines,
   splitColumnsByX,
@@ -1682,15 +1686,49 @@ export function parseWiLakeBoardHtml(
   };
 }
 
+const WiLakeDistrictTargetSchema = z.strictObject({
+  taxCode: z.string().nullable(),
+  name: z.string().min(1),
+  counties: z.array(z.string().min(1)),
+  url: z.url(),
+  governanceText: z.string().min(1),
+  bylawText: z.string().nullable().optional(),
+  asOf: z.string().nullable().optional(),
+});
+
+const WiLakeDistrictTargetsFileSchema = z.strictObject({
+  targets: z.array(WiLakeDistrictTargetSchema),
+});
+
+const wiLakeTargetsCache = new Map<string, readonly WiLakeDistrictTarget[]>();
+
+/** Loads verified Wisconsin public inland lake district targets from `data/wi-lake-district-targets.json`. */
+export function loadWiLakeDistrictTargets(
+  dir: string = dataDir(),
+): readonly WiLakeDistrictTarget[] {
+  let cached = wiLakeTargetsCache.get(dir);
+  if (cached === undefined) {
+    const raw = readFileSync(join(dir, 'wi-lake-district-targets.json'), 'utf8');
+    cached = WiLakeDistrictTargetsFileSchema.parse(JSON.parse(raw)).targets;
+    wiLakeTargetsCache.set(dir, cached);
+  }
+  return cached;
+}
+
 /**
  * Live networked reader for verified Wisconsin public inland lake district boards.
  * Always checks electorate eligibility first and holds landowner-only boards out of active rows.
+ * Calling with no targets fails instead of returning `ok` with 0 rows.
  */
 export async function readWiLakeDistricts(
   ctx: RunContext,
   targets: readonly WiLakeDistrictTarget[] = [],
 ): Promise<DirectoryRead> {
   const directory = WI_LAKE_DISTRICTS.key;
+  if (targets.length === 0) {
+    ctx.log.warn('roster.empty_targets', { directory, state: 'WI' });
+    return { kind: 'failed', directory };
+  }
   const rows: DirectoryRow[] = [];
   const unread: string[] = [];
   const refused: string[] = [];

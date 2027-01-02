@@ -10,6 +10,7 @@ import type { AllDiscoveredRegistries } from '../lib/exa-discovered.ts';
 import type { LegistarDiscoveryClient } from '../lib/data-files-local.ts';
 import { runStage } from '../lib/runner.ts';
 import { loadStageRows } from '../stages/shared/stage-io.ts';
+import { captureLogger } from '../testing/capture-log.ts';
 import { writeStageOutput } from '../testing/filings.ts';
 import type { FakeAnswer } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { fixtureUnit } from './__fixtures__/inventory/zz-units.ts';
@@ -22,6 +23,7 @@ import {
   discoverBodies,
   discoverUnit,
   evaluateBoardMemberRosterGate,
+  evaluatePageGateShadow,
   findBodyName,
   findSiteContactPage,
   isCaSchoolBoardNonStaffClerkTitle,
@@ -2808,5 +2810,112 @@ describe('page-table proof words', () => {
     expect(withVacancy.members).toHaveLength(4);
     expect(withVacancy.includedClerks.map((c) => c.name)).toEqual(['Jordan Rivera']);
     expect(withVacancy.vacantSeats).toEqual([{ title: 'Trustee Area 5', termEndYear: 2028 }]);
+  });
+});
+
+describe('page gate and judge shadow run wiring', () => {
+  it('runs routeAndCheckPages in shadow mode inside discoverUnit and discoverBodies with zero-PII counts', async () => {
+    const base = 'https://www.shadowville.example.gov';
+    const cityUnit = fixtureUnit({
+      source_key: 'census:009901',
+      state: 'ZZ',
+      kind: 'city',
+      name: 'Shadowville city',
+      population: 12_000,
+      website: `${base}/`,
+    });
+    const homeHtml = `<!doctype html>
+      <html>
+        <head><title>City of Shadowville, ZZ</title></head>
+        <body>
+          <header><nav>
+            <a href="/city-council">City Council</a>
+            <a href="/terms">Terms</a>
+          </nav></header>
+          <main>
+            <h1>Welcome to the City of Shadowville</h1>
+            <p>Shadowville, ZZ 99901</p>
+          </main>
+        </body>
+      </html>`;
+    const councilHtml = `<!doctype html>
+      <html>
+        <head><title>City Council | City of Shadowville</title></head>
+        <body>
+          <header><nav>
+            <a href="/city-council">City Council</a>
+            <a href="/terms">Terms</a>
+          </nav></header>
+          <main>
+            <h1>City Council</h1>
+            <p>Mayor: Avery Quill</p>
+            <p>Council Member Ward 1: Jordan Brooks</p>
+            <p>Council Member Ward 2: Casey Mercer</p>
+            <p>City Manager: Pat Holloway</p>
+          </main>
+        </body>
+      </html>`;
+    const site: Record<string, FakeAnswer> = {
+      [`${base}/`]: html(homeHtml),
+      [`${base}/terms`]: page('Terms of Use', '<p>Public records for informational use.</p>'),
+      [`${base}/city-council`]: html(councilHtml),
+    };
+
+    const { ctx: baseCtx } = harness(site, NOW);
+    const { log, lines } = captureLogger();
+    const ctx = { ...baseCtx, log };
+    const units = unitsOf([cityUnit]);
+    const single = await discoverUnit(ctx, 'ZZ', only(units), REGISTERS);
+    expect(single.body).not.toBeNull();
+    expect(single.pageGateShadow).toBeDefined();
+    expect(single.pageGateShadow?.unitsEvaluated).toBe(1);
+    expect(single.pageGateShadow?.pagesSent).toBeGreaterThanOrEqual(1);
+    expect(single.pageGateShadow?.rowsExtracted).toBeGreaterThanOrEqual(3);
+    expect(single.pageGateShadow?.rowsKept).toBeGreaterThanOrEqual(2);
+    expect(single.pageGateShadow?.droppedStaff).toBeGreaterThanOrEqual(1);
+    // Zero-PII check: neither the discovered body nor unit record nor shadow summary holds names.
+    const serializedSingle = JSON.stringify(single);
+    expect(serializedSingle).not.toContain('Avery Quill');
+    expect(serializedSingle).not.toContain('Jordan Brooks');
+    expect(serializedSingle).not.toContain('Pat Holloway');
+
+    const batch = await discoverBodies(ctx, 'ZZ', units, {
+      registers: REGISTERS,
+      previous: { bodies: [], units: [] },
+      budgetMinutes: null,
+      unitsInFlight: 2,
+      refreshDays: 30,
+      clock: () => NOW.getTime(),
+    });
+    expect(batch.counts.pageGateShadow.unitsEvaluated).toBe(1);
+    expect(batch.counts.pageGateShadow.rowsKept).toBeGreaterThanOrEqual(2);
+    expect(batch.counts.pageGateShadow.droppedStaff).toBeGreaterThanOrEqual(1);
+    expect(batch.counts.pageGateShadow.byKind.city.units).toBe(1);
+    expect(batch.counts.pageGateShadow.byKind.city.rowsKept).toBeGreaterThanOrEqual(2);
+
+    const shadowLog = lines.find((line) => line.parsed.event === 'bodies.page_gate_shadow');
+    expect(shadowLog).toBeDefined();
+    expect(shadowLog?.parsed).toMatchObject({
+      state: 'ZZ',
+      units_evaluated: 1,
+      kind_city_units: 1,
+    });
+    expect(Number(shadowLog?.parsed['rows_kept'])).toBeGreaterThanOrEqual(2);
+    expect(Number(shadowLog?.parsed['dropped_staff'])).toBeGreaterThanOrEqual(1);
+    expect(JSON.stringify(shadowLog)).not.toContain('Avery Quill');
+    expect(JSON.stringify(shadowLog)).not.toContain('Pat Holloway');
+
+    // Direct helper check confirms evaluatePageGateShadow accepts home + walked pages cleanly.
+    const direct = evaluatePageGateShadow(only(units), 'ZZ', { url: `${base}/`, html: homeHtml }, [
+      {
+        url: `${base}/city-council`,
+        anchor: 'City Council',
+        title: 'City Council | City of Shadowville',
+        depth: 1,
+        html: councilHtml,
+      },
+    ]);
+    expect(direct.rowsKept).toBeGreaterThanOrEqual(2);
+    expect(direct.droppedStaff).toBeGreaterThanOrEqual(1);
   });
 });
