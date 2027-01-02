@@ -389,8 +389,9 @@ type PaMuniTarget = {
   readonly size: number;
   readonly countyGeoid: string;
   readonly role: PaMunicipalRole;
-  readonly kind: 'B' | 'T' | 'C';
+  readonly kind: 'B' | 'T' | 'C' | 'S';
   readonly baseKey: string;
+  readonly looseSchoolKey?: string;
 };
 
 /** Normalizes a Pennsylvania municipality name for county-scoped election result joins. */
@@ -399,7 +400,7 @@ export function normalizePaMunicipalityKey(raw: string): string {
     .toUpperCase()
     .replace(/['’]/gu, '')
     .replace(/[.,/-]+/gu, ' ')
-    .replace(/\b(?:TOWNSHIP|TWP|TWSP|BOROUGH|BORO|BOR|CITY|MUNICIPALITY|TOWN|CDP)\b/gu, ' ')
+    .replace(/\b(?:TOWNSHIP|TWP|TWSP|BOROUGH|BORO|BOR|CITY|MUNICIPALITY|TOWN|CDP|OF)\b/gu, ' ')
     .replace(/\bST\b/gu, 'SAINT')
     .replace(/\bMT\b/gu, 'MOUNT')
     .replace(/\bNO\b/gu, 'NORTH')
@@ -412,22 +413,61 @@ export function normalizePaMunicipalityKey(raw: string): string {
     .trim();
 }
 
+/** Normalizes a Pennsylvania school district name for Electionware school-director joins. */
+export function normalizePaSchoolDistrictKey(
+  raw: string,
+  opts: { readonly dropArea?: boolean } = {},
+): string {
+  let out = raw
+    .toUpperCase()
+    .replace(/['’]/gu, '')
+    .replace(/[.,/-]+/gu, ' ')
+    .replace(/\b(?:SCHOOL\s+DISTRICT|PUBLIC\s+SCHOOLS|SCHOOLS|DISTRICT|SD|ASD|AT\s+LARGE)\b/gu, ' ')
+    .replace(/\bST\b/gu, 'SAINT')
+    .replace(/\bMT\b/gu, 'MOUNT');
+  if (opts.dropArea === true) {
+    out = out.replace(/\b(?:AREA|CONSOLIDATED|JOINT|UNIFIED|REGIONAL|COUNTY)\b/gu, ' ');
+  }
+  return out.replace(/\s+/gu, ' ').trim();
+}
+
+const GENERIC_SCHOOL_KEYS: ReadonlySet<string> = new Set([
+  'CENTRAL',
+  'NORTHERN',
+  'SOUTHERN',
+  'EASTERN',
+  'WESTERN',
+  'NORTHWESTERN',
+  'NORTHEASTERN',
+  'SOUTHWESTERN',
+  'SOUTHEASTERN',
+  'UNION',
+  'VALLEY',
+  'HIGHLAND',
+  'RIVER',
+  'COUNTY',
+]);
+
 function paMunicipalRoleFromRow(officeTitle: string): PaMunicipalRole | null {
   const low = officeTitle.toLowerCase().trim();
   if (low === 'supervisor' || low === 'board of supervisors') return 'supervisor';
+  if (low === 'commissioner' || low === 'board of commissioners') return 'commissioner';
   if (low === 'auditor' || low === 'board of auditors') return 'auditor';
   if (low === 'tax collector') return 'tax_collector';
   if (low === 'council' || low === 'borough council' || low === 'city council') return 'council';
   if (low === 'mayor') return 'mayor';
+  if (low === 'school director' || low === 'board of school directors') return 'school_director';
   return null;
 }
 
 /**
- * Places Pennsylvania township and borough November 2025 Electionware ballot winners onto
- * municipal offices (`Supervisor`, `Auditor`, `Tax Collector`, `Council`, `Mayor`).
+ * Places Pennsylvania township, borough, city, and school-district November 2025 Electionware
+ * ballot winners onto municipal and school offices (`Supervisor`, `Commissioner`, `Auditor`,
+ * `Tax Collector`, `Council`, `Mayor`, `School Director`).
  * Disambiguates names printed without a municipality kind word (such as `Franklin`, `Union`,
- * `Washington`) by county, by role-implied kind (`Supervisor` -> Township; `Mayor`/`Council` ->
- * Borough/City), and by unique municipality match within the county; refuses ambiguous collisions.
+ * `Washington`) by county, by role-implied kind (`Supervisor`/`Commissioner` -> Township;
+ * `Mayor`/`Council` -> Borough/City), and by unique municipality or school-district match within
+ * the county; refuses ambiguous collisions.
  */
 export function paMunicipalElectionSeats(input: {
   readonly rows: readonly DirectoryHolder[];
@@ -453,6 +493,7 @@ export function paMunicipalElectionSeats(input: {
 
   const countyGeoidByName = new Map<string, string>();
   const targetsByCountyRole = new Map<string, PaMuniTarget[]>();
+  const allPaSchoolTargets: PaMuniTarget[] = [];
 
   for (const ref of input.refs) {
     const unit = paUnits.get(ref.jurisdiction_key);
@@ -476,6 +517,35 @@ export function paMunicipalElectionSeats(input: {
       continue;
     }
 
+    if (unit.kind === 'school_district') {
+      if (
+        ref.office_type_id !== 'school-board' ||
+        !record.title.startsWith(`${unit.name} `) ||
+        record.title.slice(unit.name.length + 1) !== 'Board of School Directors'
+      ) {
+        continue;
+      }
+      const baseKey = normalizePaSchoolDistrictKey(unit.name);
+      if (baseKey === '') continue;
+      const looseSchoolKey = normalizePaSchoolDistrictKey(unit.name, { dropArea: true });
+      const target: PaMuniTarget = {
+        unit: unit.source_key,
+        slug: ref.slug,
+        size: ref.seats,
+        countyGeoid,
+        role: 'school_director',
+        kind: 'S',
+        baseKey,
+        looseSchoolKey,
+      };
+      const bucketKey = `${countyGeoid}|school_director`;
+      const list = targetsByCountyRole.get(bucketKey);
+      if (list === undefined) targetsByCountyRole.set(bucketKey, [target]);
+      else list.push(target);
+      allPaSchoolTargets.push(target);
+      continue;
+    }
+
     const isTownship = unit.kind === 'township' && unit.name.endsWith(' township');
     const isBorough =
       unit.kind === 'city' &&
@@ -495,6 +565,8 @@ export function paMunicipalElectionSeats(input: {
     if (isTownship) {
       if (expected === 'Board of Supervisors' && ref.office_type_id === 'township-board') {
         role = 'supervisor';
+      } else if (expected === 'Board of Commissioners' && ref.office_type_id === 'township-board') {
+        role = 'commissioner';
       } else if (expected === 'Auditor' && ref.office_type_id === 'township-officer') {
         role = 'auditor';
       } else if (expected === 'Tax Collector' && ref.office_type_id === 'township-officer') {
@@ -554,37 +626,69 @@ export function paMunicipalElectionSeats(input: {
       countyGeoidByName.get(countyRaw.replace(/\s+COUNTY$/u, ''));
     if (!countyGeoid) continue;
 
-    const seatHint = row.seat?.trim() ?? '';
-    const explicitKind: MuniKind =
-      seatHint === '~B'
-        ? 'B'
-        : seatHint === '~T'
-          ? 'T'
-          : seatHint === '~C'
-            ? 'C'
-            : municipalityKind(row.unit_name);
+    let target: PaMuniTarget | undefined;
+    if (role === 'school_director') {
+      const exactKey = normalizePaSchoolDistrictKey(row.unit_name);
+      const looseKey = normalizePaSchoolDistrictKey(row.unit_name, { dropArea: true });
+      if (exactKey === '' && looseKey === '') continue;
+      const countySchools = targetsByCountyRole.get(`${countyGeoid}|school_director`) ?? [];
+      let matched = countySchools.filter((t) => t.baseKey === exactKey);
+      if (matched.length === 0 && looseKey !== '') {
+        matched = countySchools.filter((t) => t.looseSchoolKey === looseKey);
+      }
+      // Cross-county PA school districts: fall back to a unique statewide exact or specific loose
+      // match when the district's primary Census county differs from the reporting county.
+      if (matched.length === 0 && exactKey !== '' && !GENERIC_SCHOOL_KEYS.has(exactKey)) {
+        const statewideExact = allPaSchoolTargets.filter((t) => t.baseKey === exactKey);
+        if (statewideExact.length === 1) {
+          matched = statewideExact;
+        } else if (
+          statewideExact.length === 0 &&
+          looseKey !== '' &&
+          !GENERIC_SCHOOL_KEYS.has(looseKey) &&
+          (looseKey.includes(' ') || looseKey.length >= 8)
+        ) {
+          const statewideLoose = allPaSchoolTargets.filter((t) => t.looseSchoolKey === looseKey);
+          if (statewideLoose.length === 1) matched = statewideLoose;
+        }
+      }
+      if (matched.length !== 1) continue;
+      target = matched[0];
+    } else {
+      const seatHint = row.seat?.trim() ?? '';
+      const explicitKind: MuniKind =
+        seatHint === '~B'
+          ? 'B'
+          : seatHint === '~T'
+            ? 'T'
+            : seatHint === '~C'
+              ? 'C'
+              : municipalityKind(row.unit_name);
 
-    const baseKey = normalizePaMunicipalityKey(row.unit_name);
-    if (baseKey === '') continue;
+      const baseKey = normalizePaMunicipalityKey(row.unit_name);
+      if (baseKey === '') continue;
 
-    // Hold Sandy Township (Clearfield County), which merged into DuBois in January 2026.
-    if (countyGeoid === '42033' && baseKey === 'SANDY' && explicitKind !== 'B') continue;
+      // Hold Sandy Township (Clearfield County), which merged into DuBois in January 2026.
+      if (countyGeoid === '42033' && baseKey === 'SANDY' && explicitKind !== 'B') continue;
 
-    const targets = targetsByCountyRole.get(`${countyGeoid}|${role}`) ?? [];
-    let matched = targets.filter((t) => t.baseKey === baseKey);
+      const targets = targetsByCountyRole.get(`${countyGeoid}|${role}`) ?? [];
+      let matched = targets.filter((t) => t.baseKey === baseKey);
 
-    if (explicitKind !== null) {
-      matched = matched.filter((t) => t.kind === explicitKind);
-    } else if (role === 'supervisor') {
-      // Only townships have Supervisors in Pennsylvania.
-      matched = matched.filter((t) => t.kind === 'T');
-    } else if (role === 'mayor' || role === 'council') {
-      // Second Class townships do not have a Mayor or Council.
-      matched = matched.filter((t) => t.kind === 'B' || t.kind === 'C');
+      if (explicitKind !== null) {
+        matched = matched.filter((t) => t.kind === explicitKind);
+      } else if (role === 'supervisor' || role === 'commissioner') {
+        // Only townships have Supervisors (Second Class) or Township Commissioners (First Class).
+        matched = matched.filter((t) => t.kind === 'T');
+      } else if (role === 'mayor' || role === 'council') {
+        // Second Class townships do not have a Mayor or Council.
+        matched = matched.filter((t) => t.kind === 'B' || t.kind === 'C');
+      }
+
+      if (matched.length !== 1) continue;
+      target = matched[0];
     }
 
-    if (matched.length !== 1 || matched[0] === undefined) continue;
-    const target = matched[0];
+    if (target === undefined) continue;
 
     const pKey = nameKey(row.first, row.last);
     if (!pKey) continue;

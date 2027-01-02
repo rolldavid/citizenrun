@@ -242,6 +242,11 @@ terms:
     source: 3
     quote: TOWN OF HAW RIVER MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:110035
     office_type_id: city-council
     term_years: 4
@@ -260,6 +265,11 @@ terms:
     source: 5
     quote: TOWN OF SPARTA MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:110036
     office_type_id: city-council
     term_years: 2
@@ -277,6 +287,11 @@ terms:
     source: 5
     quote: TOWN OF LILESVILLE MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:110037
     office_type_id: city-council
     term_years: 4
@@ -295,6 +310,11 @@ terms:
     source: 3
     quote: TOWN OF WADESBORO MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:110038
     office_type_id: city-council
     term_years: 4
@@ -313,6 +333,11 @@ terms:
     source: 3
     quote: TOWN OF BANNER ELK MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:110039
     office_type_id: city-council
     term_years: 2
@@ -330,6 +355,11 @@ terms:
     source: 5
     quote: TOWN OF KELFORD MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:110040
     office_type_id: city-council
     term_years: 4
@@ -348,6 +378,11 @@ terms:
     source: 5
     quote: CITY OF NORTHWEST MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:110044
     office_type_id: city-council
     term_years: 4
@@ -366,6 +401,11 @@ terms:
     source: 4
     quote: TOWN OF MONTREAT MAYOR; term=4
     as_of: 2024
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2024
+    cycle_every: 4
+    valid_from: 2024-11-05
   - unit_key: census:110047
     office_type_id: city-council
     term_years: 4
@@ -384,6 +424,11 @@ terms:
     source: 5
     quote: CITY OF CONCORD MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:110050
     office_type_id: city-council
     term_years: 4
@@ -402,6 +447,11 @@ terms:
     source: 5
     quote: TOWN OF GAMEWELL MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
     staggered: true
   - unit_key: census:110051
     office_type_id: city-council
@@ -421,6 +471,11 @@ terms:
     source: 5
     quote: TOWN OF PINE KNOLL SHORES MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:110052
     office_type_id: city-council
     term_years: 4
@@ -439,6 +494,11 @@ terms:
     source: 5
     quote: TOWN OF GOLDSTON MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:110054
     office_type_id: city-council
     term_years: 4
@@ -457,6 +517,11 @@ terms:
     source: 5
     quote: TOWN OF LAWNDALE MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:110055
     office_type_id: city-council
     term_years: 4
@@ -487,6 +552,11 @@ terms:
     source: 5
     quote: TOWN OF FALLSTON MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:110059
     office_type_id: city-council
     term_years: 2
@@ -504,6 +574,11 @@ terms:
     source: 5
     quote: TOWN OF LINDEN MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:110060
     office_type_id: city-council
     term_years: 4
@@ -522,6 +597,11 @@ terms:
     source: 5
     quote: TOWN OF NAGS HEAD MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:110061
     office_type_id: city-council
     term_years: 4
@@ -540,6 +620,11 @@ terms:
     source: 3
     quote: TOWN OF MOCKSVILLE MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:110062
     office_type_id: city-council
     term_years: 4
@@ -558,6 +643,11 @@ terms:
     source: 5
     quote: TOWN OF FAISON MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:110063
     office_type_id: city-council
     term_years: 4
@@ -576,6 +666,11 @@ terms:
     source: 3
     quote: TOWN OF TEACHEY MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:110065
     office_type_id: city-council
     term_years: 4
@@ -593,6 +688,11 @@ terms:
     source: 3
     quote: TOWN OF LEGGETT MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:110067
     office_type_id: city-council
     term_years: 4
@@ -611,6 +711,11 @@ terms:
     source: 1
     quote: TOWN OF YOUNGSVILLE MAYOR; term=4
     as_of: 2021
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2021
+    cycle_every: 4
+    valid_from: 2021-11-02
   - unit_key: census:110069
     office_type_id: city-council
     term_years: 4
@@ -629,6 +734,11 @@ terms:
     source: 3
     quote: CITY OF LOWELL MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:110071
     office_type_id: city-council
     term_years: 4
@@ -647,6 +757,11 @@ terms:
     source: 5
     quote: CITY OF CREEDMOOR MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
     staggered: true
   - unit_key: census:110072
     office_type_id: city-council
@@ -666,6 +781,11 @@ terms:
     source: 5
     quote: TOWN OF SNOW HILL MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:110076
     office_type_id: city-council
     term_years: 4
@@ -684,6 +804,11 @@ terms:
     source: 3
     quote: TOWN OF HALIFAX MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
     staggered: true
   - unit_key: census:110080
     office_type_id: city-council
@@ -703,6 +828,11 @@ terms:
     source: 5
     quote: TOWN OF CANTON MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:110082
     office_type_id: city-council
     term_years: 4
@@ -721,6 +851,11 @@ terms:
     source: 3
     quote: TOWN OF AHOSKIE MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:110083
     office_type_id: city-council
     term_years: 4
@@ -738,6 +873,11 @@ terms:
     source: 5
     quote: TOWN OF COMO MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:110085
     office_type_id: city-council
     term_years: 4
@@ -756,6 +896,11 @@ terms:
     source: 4
     quote: TOWN OF LOVE VALLEY MAYOR; term=4
     as_of: 2024
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2024
+    cycle_every: 4
+    valid_from: 2024-11-05
     staggered: true
   - unit_key: census:110086
     office_type_id: city-council
@@ -775,6 +920,11 @@ terms:
     source: 5
     quote: TOWN OF BENSON MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:110088
     office_type_id: city-council
     term_years: 2
@@ -792,6 +942,11 @@ terms:
     source: 5
     quote: TOWN OF MICRO MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:110090
     office_type_id: city-council
     term_years: 4
@@ -809,6 +964,11 @@ terms:
     source: 5
     quote: TOWN OF JAMESVILLE MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:110092
     office_type_id: city-council
     term_years: 4
@@ -827,6 +987,11 @@ terms:
     source: 5
     quote: TOWN OF CANDOR MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:110093
     office_type_id: city-council
     term_years: 4
@@ -845,6 +1010,11 @@ terms:
     source: 5
     quote: TOWN OF ABERDEEN MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:110094
     office_type_id: city-council
     term_years: 4
@@ -875,6 +1045,11 @@ terms:
     source: 3
     quote: TOWN OF BAILEY MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:110096
     office_type_id: city-council
     term_years: 4
@@ -893,6 +1068,11 @@ terms:
     source: 5
     quote: TOWN OF SPRING HOPE MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:110097
     office_type_id: city-council
     term_years: 2
@@ -910,6 +1090,11 @@ terms:
     source: 5
     quote: TOWN OF RICHLANDS MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:110098
     office_type_id: city-council
     term_years: 2
@@ -927,6 +1112,11 @@ terms:
     source: 6
     quote: TOWN OF STONEWALL MAYOR; term=2
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+    valid_from: 2026-11-03
   - unit_key: census:110099
     office_type_id: city-council
     term_years: 4
@@ -945,6 +1135,11 @@ terms:
     source: 5
     quote: VILLAGE OF ST. HELENA MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:110100
     office_type_id: city-council
     term_years: 4
@@ -963,6 +1158,11 @@ terms:
     source: 4
     quote: TOWN OF COLUMBUS MAYOR; term=2
     as_of: 2024
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2024
+    cycle_every: 2
+    valid_from: 2024-11-05
   - unit_key: census:110101
     office_type_id: city-council
     term_years: 4
@@ -981,6 +1181,11 @@ terms:
     source: 5
     quote: TOWN OF ELLERBE MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:110102
     office_type_id: city-council
     term_years: 2
@@ -998,6 +1203,11 @@ terms:
     source: 5
     quote: TOWN OF HOFFMAN MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:110104
     office_type_id: city-council
     term_years: 4
@@ -1026,6 +1236,11 @@ terms:
     source: 5
     quote: TOWN OF MARIETTA MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:110106
     office_type_id: city-council
     term_years: 4
@@ -1044,6 +1259,11 @@ terms:
     source: 5
     quote: TOWN OF RENNERT MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:110108
     office_type_id: city-council
     term_years: 4
@@ -1062,6 +1282,11 @@ terms:
     source: 5
     quote: CITY OF SALISBURY MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
     staggered: true
   - unit_key: census:110110
     office_type_id: city-council
@@ -1081,6 +1306,11 @@ terms:
     source: 6
     quote: TOWN OF LAKE LURE MAYOR; term=2
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+    valid_from: 2026-11-03
   - unit_key: census:110111
     office_type_id: city-council
     term_years: 4
@@ -1099,6 +1329,11 @@ terms:
     source: 5
     quote: TOWN OF GARLAND MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:110112
     office_type_id: city-council
     term_years: 4
@@ -1117,6 +1352,11 @@ terms:
     source: 3
     quote: TOWN OF SALEMBURG MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:110113
     office_type_id: city-council
     term_years: 4
@@ -1135,6 +1375,11 @@ terms:
     source: 6
     quote: TOWN OF RICHFIELD MAYOR; term=4
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 4
+    valid_from: 2026-11-03
   - unit_key: census:110116
     office_type_id: city-council
     term_years: 4
@@ -1153,6 +1398,11 @@ terms:
     source: 3
     quote: TOWN OF ROSMAN MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:110117
     office_type_id: city-council
     term_years: 4
@@ -1171,6 +1421,11 @@ terms:
     source: 5
     quote: VILLAGE OF WESLEY CHAPEL MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:110118
     office_type_id: city-council
     term_years: 4
@@ -1189,6 +1444,11 @@ terms:
     source: 3
     quote: CITY OF HENDERSON MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal_runoff
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:110119
     office_type_id: city-council
     term_years: 4
@@ -1207,6 +1467,11 @@ terms:
     source: 5
     quote: TOWN OF HOLLY SPRINGS MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:110120
     office_type_id: city-council
     term_years: 4
@@ -1225,6 +1490,11 @@ terms:
     source: 5
     quote: TOWN OF WAKE FOREST MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:110121
     office_type_id: city-council
     term_years: 2
@@ -1242,6 +1512,11 @@ terms:
     source: 5
     quote: TOWN OF NORLINA MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:110123
     office_type_id: city-council
     term_years: 4
@@ -1272,6 +1547,11 @@ terms:
     source: 3
     quote: TOWN OF SIMS MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:110129
     office_type_id: water-district-board
     term_years: 4
@@ -1629,6 +1909,11 @@ terms:
     source: 3
     quote: TOWN OF TAYLORSVILLE MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:131693
     office_type_id: city-council
     term_years: 4
@@ -1647,6 +1932,11 @@ terms:
     source: 3
     quote: TOWN OF MORVEN MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:131694
     office_type_id: city-council
     term_years: 4
@@ -1665,6 +1955,11 @@ terms:
     source: 3
     quote: TOWN OF JEFFERSON MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:131695
     office_type_id: city-council
     term_years: 4
@@ -1683,6 +1978,11 @@ terms:
     source: 5
     quote: TOWN OF CROSSNORE MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:131696
     office_type_id: city-council
     term_years: 4
@@ -1701,6 +2001,11 @@ terms:
     source: 5
     quote: TOWN OF AURORA MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:131697
     office_type_id: city-council
     term_years: 4
@@ -1719,6 +2024,11 @@ terms:
     source: 5
     quote: TOWN OF CHOCOWINITY MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:131698
     office_type_id: city-council
     term_years: 4
@@ -1737,6 +2047,11 @@ terms:
     source: 5
     quote: TOWN OF BLADENBORO MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:131700
     office_type_id: city-council
     term_years: 4
@@ -1755,6 +2070,11 @@ terms:
     source: 5
     quote: VILLAGE OF BALD HEAD ISLAND MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:131701
     office_type_id: city-council
     term_years: 4
@@ -1773,6 +2093,11 @@ terms:
     source: 5
     quote: TOWN OF SUNSET BEACH MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:131702
     office_type_id: city-council
     term_years: 4
@@ -1791,6 +2116,11 @@ terms:
     source: 3
     quote: TOWN OF WOODFIN MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:131703
     office_type_id: city-council
     term_years: 4
@@ -1809,6 +2139,11 @@ terms:
     source: 6
     quote: TOWN OF HILDEBRAN MAYOR; term=4
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 4
+    valid_from: 2026-11-03
   - unit_key: census:131704
     office_type_id: city-council
     term_years: 4
@@ -1838,6 +2173,11 @@ terms:
     source: 5
     quote: TOWN OF ATLANTIC BEACH MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:131706
     office_type_id: city-council
     term_years: 4
@@ -1856,6 +2196,11 @@ terms:
     source: 3
     quote: TOWN OF CAPE CARTERET MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:131707
     office_type_id: city-council
     term_years: 4
@@ -1874,6 +2219,11 @@ terms:
     source: 5
     quote: TOWN OF LONG VIEW MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:131708
     office_type_id: city-council
     term_years: 4
@@ -1892,6 +2242,11 @@ terms:
     source: 5
     quote: TOWN OF PITTSBORO MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
     staggered: true
   - unit_key: census:131709
     office_type_id: city-council
@@ -1910,6 +2265,11 @@ terms:
     source: 5
     quote: TOWN OF MURPHY MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:131710
     office_type_id: city-council
     term_years: 4
@@ -1928,6 +2288,11 @@ terms:
     source: 3
     quote: TOWN OF GROVER MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:131711
     office_type_id: city-council
     term_years: 4
@@ -1946,6 +2311,11 @@ terms:
     source: 3
     quote: TOWN OF BELWOOD MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:131712
     office_type_id: city-council
     term_years: 4
@@ -1963,6 +2333,11 @@ terms:
     source: 5
     quote: TOWN OF EARL MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:131713
     office_type_id: city-council
     term_years: 4
@@ -1981,6 +2356,11 @@ terms:
     source: 5
     quote: TOWN OF BOLTON MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:131714
     office_type_id: city-council
     term_years: 4
@@ -1999,6 +2379,11 @@ terms:
     source: 5
     quote: TOWN OF LAKE WACCAMAW MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:131715
     office_type_id: city-council
     term_years: 4
@@ -2017,6 +2402,11 @@ terms:
     source: 3
     quote: TOWN OF SANDYFIELD MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:131716
     office_type_id: city-council
     term_years: 4
@@ -2035,6 +2425,11 @@ terms:
     source: 6
     quote: CITY OF HAVELOCK MAYOR; term=4
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 4
+    valid_from: 2026-11-03
   - unit_key: census:131717
     office_type_id: city-council
     term_years: 2
@@ -2052,6 +2447,11 @@ terms:
     source: 5
     quote: CITY OF FAYETTEVILLE MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal_primary
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:131718
     office_type_id: city-council
     term_years: 2
@@ -2069,6 +2469,11 @@ terms:
     source: 5
     quote: TOWN OF FALCON MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:131719
     office_type_id: city-council
     term_years: 4
@@ -2087,6 +2492,11 @@ terms:
     source: 3
     quote: TOWN OF KILL DEVIL HILLS MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
     staggered: true
   - unit_key: census:131720
     office_type_id: city-council
@@ -2106,6 +2516,11 @@ terms:
     source: 5
     quote: TOWN OF SOUTHERN SHORES MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:131721
     office_type_id: city-council
     term_years: 4
@@ -2124,6 +2539,11 @@ terms:
     source: 5
     quote: TOWN OF CALYPSO MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:131722
     office_type_id: city-council
     term_years: 4
@@ -2142,6 +2562,11 @@ terms:
     source: 5
     quote: TOWN OF ROSE HILL MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:131723
     office_type_id: city-council
     term_years: 4
@@ -2160,6 +2585,11 @@ terms:
     source: 3
     quote: TOWN OF GREENEVERS MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:131724
     office_type_id: city-council
     term_years: 4
@@ -2178,6 +2608,11 @@ terms:
     source: 5
     quote: TOWN OF MACCLESFIELD MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:131725
     office_type_id: city-council
     term_years: 4
@@ -2195,6 +2630,11 @@ terms:
     source: 3
     quote: TOWN OF SPEED MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:131726
     office_type_id: city-council
     term_years: 4
@@ -2213,6 +2653,11 @@ terms:
     source: 3
     quote: TOWN OF FRANKLINTON MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:131728
     office_type_id: city-council
     term_years: 4
@@ -2231,6 +2676,11 @@ terms:
     source: 5
     quote: TOWN OF CRAMERTON MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:131729
     office_type_id: city-council
     term_years: 4
@@ -2248,6 +2698,11 @@ terms:
     source: 5
     quote: TOWN OF GATESVILLE MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:131730
     office_type_id: city-council
     term_years: 4
@@ -2266,6 +2721,11 @@ terms:
     source: 5
     quote: TOWN OF STOVALL MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:131731
     office_type_id: city-council
     term_years: 4
@@ -2296,6 +2756,11 @@ terms:
     source: 5
     quote: TOWN OF SCOTLAND NECK MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:131733
     office_type_id: city-council
     term_years: 4
@@ -2314,6 +2779,11 @@ terms:
     source: 3
     quote: TOWN OF ANGIER MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:131734
     office_type_id: city-council
     term_years: 4
@@ -2343,6 +2813,11 @@ terms:
     source: 5
     quote: TOWN OF WINTON MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:131736
     office_type_id: city-council
     term_years: 4
@@ -2361,6 +2836,11 @@ terms:
     source: 5
     quote: TOWN OF SYLVA MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:131737
     office_type_id: city-council
     term_years: 2
@@ -2378,6 +2858,11 @@ terms:
     source: 5
     quote: TOWN OF PINE LEVEL MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:131738
     office_type_id: city-council
     term_years: 4
@@ -2395,6 +2880,11 @@ terms:
     source: 4
     quote: TOWN OF MAYSVILLE MAYOR; term=4
     as_of: 2024
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2024
+    cycle_every: 4
+    valid_from: 2024-11-05
   - unit_key: census:131739
     office_type_id: city-council
     term_years: 4
@@ -2413,6 +2903,11 @@ terms:
     source: 5
     quote: CITY OF KINSTON MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:131740
     office_type_id: city-council
     term_years: 4
@@ -2431,6 +2926,11 @@ terms:
     source: 5
     quote: TOWN OF FRANKLIN MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:131741
     office_type_id: city-council
     term_years: 2
@@ -2448,6 +2948,11 @@ terms:
     source: 5
     quote: TOWN OF OAK CITY MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:131742
     office_type_id: city-council
     term_years: 4
@@ -2465,6 +2970,11 @@ terms:
     source: 5
     quote: TOWN OF BEAR GRASS MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:131743
     office_type_id: city-council
     term_years: 4
@@ -2483,6 +2993,11 @@ terms:
     source: 5
     quote: TOWN OF DAVIDSON MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:131744
     office_type_id: city-council
     term_years: 4
@@ -2501,6 +3016,11 @@ terms:
     source: 5
     quote: TOWN OF MINT HILL MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
     staggered: true
   - unit_key: census:131745
     office_type_id: city-council
@@ -2520,6 +3040,11 @@ terms:
     source: 5
     quote: TOWN OF BISCOE MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:131746
     office_type_id: city-council
     term_years: 4
@@ -2538,6 +3063,11 @@ terms:
     source: 5
     quote: TOWN OF PINEBLUFF MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:131747
     office_type_id: city-council
     term_years: 4
@@ -2556,6 +3086,11 @@ terms:
     source: 5
     quote: TOWN OF VASS MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:131748
     office_type_id: city-council
     term_years: 4
@@ -2586,6 +3121,11 @@ terms:
     source: 5
     quote: TOWN OF CASTALIA MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:131750
     office_type_id: city-council
     term_years: 4
@@ -2604,6 +3144,11 @@ terms:
     source: 3
     quote: TOWN OF NASHVILLE MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:131751
     office_type_id: city-council
     term_years: 4
@@ -2622,6 +3167,11 @@ terms:
     source: 3
     quote: TOWN OF WHITAKERS MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:131752
     office_type_id: city-council
     term_years: 2
@@ -2639,6 +3189,11 @@ terms:
     source: 5
     quote: TOWN OF GARYSBURG MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:131753
     office_type_id: city-council
     term_years: 2
@@ -2656,6 +3211,11 @@ terms:
     source: 5
     quote: TOWN OF RICH SQUARE MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:131754
     office_type_id: city-council
     term_years: 4
@@ -2674,6 +3234,11 @@ terms:
     source: 3
     quote: TOWN OF WOODLAND MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:131755
     office_type_id: city-council
     term_years: 4
@@ -2692,6 +3257,11 @@ terms:
     source: 5
     quote: TOWN OF SWANSBORO MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:131756
     office_type_id: city-council
     term_years: 2
@@ -2709,6 +3279,11 @@ terms:
     source: 6
     quote: TOWN OF VANDEMERE MAYOR; term=2
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+    valid_from: 2026-11-03
   - unit_key: census:131757
     office_type_id: city-council
     term_years: 2
@@ -2744,6 +3319,11 @@ terms:
     source: 3
     quote: TOWN OF TOPSAIL BEACH MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:131759
     office_type_id: city-council
     term_years: 4
@@ -2761,6 +3341,11 @@ terms:
     source: 3
     quote: TOWN OF FALKLAND MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:131760
     office_type_id: city-council
     term_years: 2
@@ -2778,6 +3363,11 @@ terms:
     source: 6
     quote: VILLAGE OF SIMPSON MAYOR; term=2
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+    valid_from: 2026-11-03
   - unit_key: census:131761
     office_type_id: city-council
     term_years: 4
@@ -2796,6 +3386,11 @@ terms:
     source: 5
     quote: TOWN OF SEAGROVE MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:131762
     office_type_id: city-council
     term_years: 4
@@ -2814,6 +3409,11 @@ terms:
     source: 3
     quote: TOWN OF DOBBINS HEIGHTS MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal_runoff
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-10-10
   - unit_key: census:131763
     office_type_id: city-council
     term_years: 4
@@ -2832,6 +3432,11 @@ terms:
     source: 5
     quote: TOWN OF FAIRMONT MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:131764
     office_type_id: city-council
     term_years: 2
@@ -2849,6 +3454,11 @@ terms:
     source: 5
     quote: TOWN OF PARKTON MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:131765
     office_type_id: city-council
     term_years: 4
@@ -2867,6 +3477,11 @@ terms:
     source: 5
     quote: TOWN OF ROWLAND MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:131766
     office_type_id: city-council
     term_years: 4
@@ -2885,6 +3500,11 @@ terms:
     source: 5
     quote: CITY OF EDEN MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:131767
     office_type_id: city-council
     term_years: 4
@@ -2902,6 +3522,11 @@ terms:
     source: 4
     quote: TOWN OF RUTH MAYOR; term=4
     as_of: 2024
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2024
+    cycle_every: 4
+    valid_from: 2024-11-05
   - unit_key: census:131768
     office_type_id: city-council
     term_years: 4
@@ -2920,6 +3545,11 @@ terms:
     source: 3
     quote: TOWN OF ROSEBORO MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:131770
     office_type_id: city-council
     term_years: 4
@@ -2938,6 +3568,11 @@ terms:
     source: 4
     quote: TOWN OF NORWOOD MAYOR; term=4
     as_of: 2024
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2024
+    cycle_every: 4
+    valid_from: 2024-11-05
   - unit_key: census:131771
     office_type_id: city-council
     term_years: 4
@@ -2956,6 +3591,11 @@ terms:
     source: 6
     quote: TOWN OF PILOT MOUNTAIN MAYOR; term=4
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 4
+    valid_from: 2026-11-03
   - unit_key: census:131772
     office_type_id: city-council
     term_years: 4
@@ -2974,6 +3614,11 @@ terms:
     source: 3
     quote: TOWN OF WINGATE MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:131773
     office_type_id: city-council
     term_years: 4
@@ -2992,6 +3637,11 @@ terms:
     source: 5
     quote: TOWN OF MINERAL SPRINGS MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:131774
     office_type_id: city-council
     term_years: 4
@@ -3010,6 +3660,11 @@ terms:
     source: 5
     quote: TOWN OF UNIONVILLE MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:131775
     office_type_id: city-council
     term_years: 4
@@ -3028,6 +3683,11 @@ terms:
     source: 3
     quote: TOWN OF CARY MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal_runoff
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-10-10
   - unit_key: census:131776
     office_type_id: city-council
     term_years: 4
@@ -3046,6 +3706,11 @@ terms:
     source: 3
     quote: TOWN OF KNIGHTDALE MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:131777
     office_type_id: city-council
     term_years: 4
@@ -3064,6 +3729,11 @@ terms:
     source: 3
     quote: TOWN OF ROLESVILLE MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:131778
     office_type_id: city-council
     term_years: 2
@@ -3081,6 +3751,11 @@ terms:
     source: 5
     quote: TOWN OF MACON MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:131779
     office_type_id: city-council
     term_years: 2
@@ -3098,6 +3773,11 @@ terms:
     source: 5
     quote: TOWN OF PLYMOUTH MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:131780
     office_type_id: city-council
     term_years: 4
@@ -3115,6 +3795,11 @@ terms:
     source: 3
     quote: TOWN OF FREMONT MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:131781
     office_type_id: city-council
     term_years: 4
@@ -3133,6 +3818,11 @@ terms:
     source: 5
     quote: TOWN OF PIKEVILLE MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:131782
     office_type_id: city-council
     term_years: 4
@@ -3151,6 +3841,11 @@ terms:
     source: 4
     quote: TOWN OF RONDA MAYOR; term=4
     as_of: 2024
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2024
+    cycle_every: 4
+    valid_from: 2024-11-05
   - unit_key: census:131783
     office_type_id: city-council
     term_years: 4
@@ -3169,6 +3864,11 @@ terms:
     source: 3
     quote: TOWN OF LUCAMA MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:131784
     office_type_id: city-council
     term_years: 4
@@ -3187,6 +3887,11 @@ terms:
     source: 3
     quote: TOWN OF STANTONSBURG MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:131787
     office_type_id: soil-water-conservation-board
     term_years: 4
@@ -3245,6 +3950,11 @@ terms:
     source: 3
     quote: TOWN OF CEDAR POINT MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:139453
     office_type_id: city-council
     term_years: 4
@@ -3275,6 +3985,11 @@ terms:
     source: 5
     quote: TOWN OF PLEASANT GARDEN MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:139455
     office_type_id: city-council
     term_years: 4
@@ -3293,6 +4008,11 @@ terms:
     source: 5
     quote: TOWN OF WILSONS MILLS MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:139456
     office_type_id: city-council
     term_years: 4
@@ -3311,6 +4031,11 @@ terms:
     source: 5
     quote: TOWN OF NORTH TOPSAIL BEACH MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:139457
     office_type_id: city-council
     term_years: 4
@@ -3328,6 +4053,11 @@ terms:
     source: 3
     quote: TOWN OF GRANTSBORO MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:139458
     office_type_id: city-council
     term_years: 4
@@ -3346,6 +4076,11 @@ terms:
     source: 6
     quote: CITY OF TRINITY MAYOR; term=4
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 4
+    valid_from: 2026-11-03
   - unit_key: census:139477
     office_type_id: soil-water-conservation-board
     term_years: 4
@@ -3913,6 +4648,11 @@ terms:
     source: 5
     quote: CITY OF GRAHAM MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171125
     office_type_id: city-council
     term_years: 4
@@ -3931,6 +4671,11 @@ terms:
     source: 3
     quote: CITY OF MEBANE MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171126
     office_type_id: city-council
     term_years: 4
@@ -3949,6 +4694,11 @@ terms:
     source: 5
     quote: VILLAGE OF ALAMANCE MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171127
     office_type_id: city-council
     term_years: 4
@@ -3966,6 +4716,11 @@ terms:
     source: 3
     quote: TOWN OF ANSONVILLE MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171128
     office_type_id: city-council
     term_years: 4
@@ -3984,6 +4739,11 @@ terms:
     source: 3
     quote: TOWN OF PEACHLAND MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171129
     office_type_id: city-council
     term_years: 2
@@ -4001,6 +4761,11 @@ terms:
     source: 5
     quote: TOWN OF POLKTON MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171130
     office_type_id: city-council
     term_years: 4
@@ -4019,6 +4784,11 @@ terms:
     source: 3
     quote: TOWN OF LANSING MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171131
     office_type_id: city-council
     term_years: 4
@@ -4037,6 +4807,11 @@ terms:
     source: 3
     quote: VILLAGE OF SUGAR MOUNTAIN MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171132
     office_type_id: city-council
     term_years: 4
@@ -4055,6 +4830,11 @@ terms:
     source: 5
     quote: GRANDFATHER VILLAGE MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171133
     office_type_id: city-council
     term_years: 4
@@ -4073,6 +4853,11 @@ terms:
     source: 3
     quote: TOWN OF BATH MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171134
     office_type_id: city-council
     term_years: 2
@@ -4090,6 +4875,11 @@ terms:
     source: 5
     quote: TOWN OF ASKEWVILLE MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171135
     office_type_id: city-council
     term_years: 4
@@ -4108,6 +4898,11 @@ terms:
     source: 3
     quote: TOWN OF AULANDER MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171136
     office_type_id: city-council
     term_years: 2
@@ -4125,6 +4920,11 @@ terms:
     source: 5
     quote: TOWN OF POWELLSVILLE MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171137
     office_type_id: city-council
     term_years: 2
@@ -4142,6 +4942,11 @@ terms:
     source: 5
     quote: TOWN OF ROXOBEL MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171139
     office_type_id: city-council
     term_years: 4
@@ -4160,6 +4965,11 @@ terms:
     source: 3
     quote: TOWN OF WHITE LAKE MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171140
     office_type_id: city-council
     term_years: 4
@@ -4178,6 +4988,11 @@ terms:
     source: 5
     quote: CITY OF SOUTHPORT MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171141
     office_type_id: city-council
     term_years: 4
@@ -4196,6 +5011,11 @@ terms:
     source: 5
     quote: TOWN OF CAROLINA SHORES MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171142
     office_type_id: city-council
     term_years: 4
@@ -4214,6 +5034,11 @@ terms:
     source: 5
     quote: TOWN OF VARNAMTOWN MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171143
     office_type_id: city-council
     term_years: 4
@@ -4232,6 +5057,11 @@ terms:
     source: 5
     quote: TOWN OF SANDY CREEK MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171144
     office_type_id: city-council
     term_years: 4
@@ -4250,6 +5080,11 @@ terms:
     source: 5
     quote: TOWN OF OCEAN ISLE BEACH MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171145
     office_type_id: city-council
     term_years: 4
@@ -4268,6 +5103,11 @@ terms:
     source: 5
     quote: TOWN OF HOLDEN BEACH MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171146
     office_type_id: city-council
     term_years: 4
@@ -4286,6 +5126,11 @@ terms:
     source: 3
     quote: TOWN OF CALABASH MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171147
     office_type_id: city-council
     term_years: 4
@@ -4304,6 +5149,11 @@ terms:
     source: 3
     quote: TOWN OF CASWELL BEACH MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171148
     office_type_id: city-council
     term_years: 4
@@ -4322,6 +5172,11 @@ terms:
     source: 5
     quote: TOWN OF NAVASSA MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171149
     office_type_id: city-council
     term_years: 4
@@ -4353,6 +5208,11 @@ terms:
     source: 6
     quote: TOWN OF BLACK MOUNTAIN MAYOR; term=4
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 4
+    valid_from: 2026-11-03
   - unit_key: census:171151
     office_type_id: city-council
     term_years: 4
@@ -4371,6 +5231,11 @@ terms:
     source: 5
     quote: TOWN OF WEAVERVILLE MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171152
     office_type_id: city-council
     term_years: 4
@@ -4389,6 +5254,11 @@ terms:
     source: 5
     quote: TOWN OF GLEN ALPINE MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171153
     office_type_id: city-council
     term_years: 4
@@ -4407,6 +5277,11 @@ terms:
     source: 3
     quote: CITY OF MORGANTON MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171154
     office_type_id: city-council
     term_years: 4
@@ -4425,6 +5300,11 @@ terms:
     source: 5
     quote: TOWN OF CONNELLY SPRINGS MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171155
     office_type_id: city-council
     term_years: 4
@@ -4443,6 +5323,11 @@ terms:
     source: 6
     quote: TOWN OF RUTHERFORD COLLEGE MAYOR; term=4
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 4
+    valid_from: 2026-11-03
   - unit_key: census:171156
     office_type_id: city-council
     term_years: 4
@@ -4461,6 +5346,11 @@ terms:
     source: 5
     quote: TOWN OF HARRISBURG MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171157
     office_type_id: city-council
     term_years: 4
@@ -4479,6 +5369,11 @@ terms:
     source: 5
     quote: TOWN OF CEDAR ROCK MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171158
     office_type_id: city-council
     term_years: 4
@@ -4497,6 +5392,11 @@ terms:
     source: 5
     quote: TOWN OF RHODHISS MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171159
     office_type_id: city-council
     term_years: 4
@@ -4515,6 +5415,11 @@ terms:
     source: 5
     quote: TOWN OF NEWPORT MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171160
     office_type_id: city-council
     term_years: 4
@@ -4533,6 +5438,11 @@ terms:
     source: 3
     quote: TOWN OF PELETIER MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171161
     office_type_id: city-council
     term_years: 4
@@ -4551,6 +5461,11 @@ terms:
     source: 3
     quote: TOWN OF YANCEYVILLE MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171162
     office_type_id: city-council
     term_years: 4
@@ -4569,6 +5484,11 @@ terms:
     source: 5
     quote: TOWN OF MAIDEN MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171163
     office_type_id: city-council
     term_years: 4
@@ -4587,6 +5507,11 @@ terms:
     source: 5
     quote: TOWN OF ANDREWS MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171164
     office_type_id: city-council
     term_years: 4
@@ -4604,6 +5529,11 @@ terms:
     source: 5
     quote: TOWN OF HAYESVILLE MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171165
     office_type_id: city-council
     term_years: 4
@@ -4622,6 +5552,11 @@ terms:
     source: 5
     quote: TOWN OF BOILING SPRINGS MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171166
     office_type_id: city-council
     term_years: 4
@@ -4640,6 +5575,11 @@ terms:
     source: 3
     quote: TOWN OF WACO MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171167
     office_type_id: city-council
     term_years: 4
@@ -4658,6 +5598,11 @@ terms:
     source: 5
     quote: TOWN OF KINGSTOWN MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171168
     office_type_id: city-council
     term_years: 4
@@ -4676,6 +5621,11 @@ terms:
     source: 3
     quote: TOWN OF POLKVILLE MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171169
     office_type_id: city-council
     term_years: 4
@@ -4693,6 +5643,11 @@ terms:
     source: 5
     quote: TOWN OF CASAR MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171170
     office_type_id: city-council
     term_years: 4
@@ -4723,6 +5678,11 @@ terms:
     source: 3
     quote: TOWN OF CHADBOURN MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171172
     office_type_id: city-council
     term_years: 4
@@ -4741,6 +5701,11 @@ terms:
     source: 3
     quote: TOWN OF TABOR CITY MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171173
     office_type_id: city-council
     term_years: 4
@@ -4759,6 +5724,11 @@ terms:
     source: 5
     quote: CITY OF WHITEVILLE MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171174
     office_type_id: city-council
     term_years: 4
@@ -4776,6 +5746,11 @@ terms:
     source: 5
     quote: TOWN OF BOARDMAN MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171175
     office_type_id: city-council
     term_years: 4
@@ -4794,6 +5769,11 @@ terms:
     source: 5
     quote: TOWN OF CERRO GORDO MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171176
     office_type_id: city-council
     term_years: 2
@@ -4811,6 +5791,11 @@ terms:
     source: 6
     quote: TOWN OF BRIDGETON MAYOR; term=2
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+    valid_from: 2026-11-03
   - unit_key: census:171177
     office_type_id: city-council
     term_years: 4
@@ -4828,6 +5813,11 @@ terms:
     source: 4
     quote: TOWN OF VANCEBORO MAYOR; term=4
     as_of: 2024
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2024
+    cycle_every: 4
+    valid_from: 2024-11-05
   - unit_key: census:171178
     office_type_id: city-council
     term_years: 4
@@ -4845,6 +5835,11 @@ terms:
     source: 4
     quote: TOWN OF COVE CITY MAYOR; term=4
     as_of: 2024
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2024
+    cycle_every: 4
+    valid_from: 2024-11-05
   - unit_key: census:171179
     office_type_id: city-council
     term_years: 4
@@ -4863,6 +5858,11 @@ terms:
     source: 4
     quote: TOWN OF RIVER BEND MAYOR; term=4
     as_of: 2024
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2024
+    cycle_every: 4
+    valid_from: 2024-11-05
   - unit_key: census:171180
     office_type_id: city-council
     term_years: 4
@@ -4881,6 +5881,11 @@ terms:
     source: 5
     quote: TOWN OF SPRING LAKE MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
     staggered: true
   - unit_key: census:171181
     office_type_id: city-council
@@ -4900,6 +5905,11 @@ terms:
     source: 5
     quote: TOWN OF STEDMAN MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171182
     office_type_id: city-council
     term_years: 2
@@ -4917,6 +5927,11 @@ terms:
     source: 5
     quote: TOWN OF GODWIN MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171183
     office_type_id: city-council
     term_years: 4
@@ -4935,6 +5950,11 @@ terms:
     source: 5
     quote: TOWN OF MANTEO MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171184
     office_type_id: city-council
     term_years: 4
@@ -4953,6 +5973,11 @@ terms:
     source: 5
     quote: TOWN OF KITTY HAWK MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171185
     office_type_id: city-council
     term_years: 4
@@ -4971,6 +5996,11 @@ terms:
     source: 5
     quote: TOWN OF DENTON MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171186
     office_type_id: city-council
     term_years: 4
@@ -4989,6 +6019,11 @@ terms:
     source: 3
     quote: TOWN OF COOLEEMEE MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171187
     office_type_id: city-council
     term_years: 4
@@ -5007,6 +6042,11 @@ terms:
     source: 5
     quote: TOWN OF KENANSVILLE MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171188
     office_type_id: city-council
     term_years: 4
@@ -5025,6 +6065,11 @@ terms:
     source: 3
     quote: TOWN OF MAGNOLIA MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171189
     office_type_id: city-council
     term_years: 4
@@ -5043,6 +6088,11 @@ terms:
     source: 5
     quote: TOWN OF WARSAW MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171190
     office_type_id: city-council
     term_years: 4
@@ -5061,6 +6111,11 @@ terms:
     source: 3
     quote: TOWN OF PINETOPS MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171191
     office_type_id: city-council
     term_years: 4
@@ -5079,6 +6134,11 @@ terms:
     source: 5
     quote: TOWN OF PRINCEVILLE MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171192
     office_type_id: city-council
     term_years: 2
@@ -5096,6 +6156,11 @@ terms:
     source: 5
     quote: TOWN OF KERNERSVILLE MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal_partisan
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171193
     office_type_id: city-council
     term_years: 4
@@ -5114,6 +6179,11 @@ terms:
     source: 5
     quote: VILLAGE OF TOBACCOVILLE MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal_partisan
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171194
     office_type_id: city-council
     term_years: 4
@@ -5144,6 +6214,11 @@ terms:
     source: 5
     quote: TOWN OF BUNN MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171196
     office_type_id: city-council
     term_years: 4
@@ -5162,6 +6237,11 @@ terms:
     source: 5
     quote: CITY OF BELMONT MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171197
     office_type_id: city-council
     term_years: 4
@@ -5180,6 +6260,11 @@ terms:
     source: 5
     quote: CITY OF CHERRYVILLE MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171199
     office_type_id: city-council
     term_years: 4
@@ -5198,6 +6283,11 @@ terms:
     source: 3
     quote: CITY OF GASTONIA MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171200
     office_type_id: city-council
     term_years: 4
@@ -5216,6 +6306,11 @@ terms:
     source: 3
     quote: TOWN OF STANLEY MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171201
     office_type_id: city-council
     term_years: 4
@@ -5234,6 +6329,11 @@ terms:
     source: 5
     quote: TOWN OF RANLO MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171202
     office_type_id: city-council
     term_years: 4
@@ -5252,6 +6352,11 @@ terms:
     source: 5
     quote: CITY OF HIGH SHOALS MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171203
     office_type_id: city-council
     term_years: 4
@@ -5269,6 +6374,11 @@ terms:
     source: 5
     quote: TOWN OF ROBBINSVILLE MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171204
     office_type_id: city-council
     term_years: 2
@@ -5298,6 +6408,11 @@ terms:
     source: 5
     quote: TOWN OF STEM MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171206
     office_type_id: city-council
     term_years: 4
@@ -5316,6 +6431,11 @@ terms:
     source: 3
     quote: TOWN OF GIBSONVILLE MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171207
     office_type_id: city-council
     term_years: 4
@@ -5333,6 +6453,11 @@ terms:
     source: 5
     quote: CITY OF GREENSBORO MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal_primary
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171208
     office_type_id: city-council
     term_years: 4
@@ -5351,6 +6476,11 @@ terms:
     source: 5
     quote: TOWN OF STOKESDALE MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171209
     office_type_id: city-council
     term_years: 4
@@ -5369,6 +6499,11 @@ terms:
     source: 5
     quote: TOWN OF HOBGOOD MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171210
     office_type_id: city-council
     term_years: 4
@@ -5387,6 +6522,11 @@ terms:
     source: 5
     quote: TOWN OF WELDON MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171211
     office_type_id: city-council
     term_years: 4
@@ -5405,6 +6545,11 @@ terms:
     source: 5
     quote: TOWN OF COATS MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171212
     office_type_id: city-council
     term_years: 4
@@ -5422,6 +6567,11 @@ terms:
     source: 3
     quote: CITY OF DUNN MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal_runoff
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171213
     office_type_id: city-council
     term_years: 4
@@ -5440,6 +6590,11 @@ terms:
     source: 5
     quote: TOWN OF LILLINGTON MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171215
     office_type_id: city-council
     term_years: 4
@@ -5458,6 +6613,11 @@ terms:
     source: 3
     quote: TOWN OF WAYNESVILLE MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171216
     office_type_id: city-council
     term_years: 4
@@ -5476,6 +6636,11 @@ terms:
     source: 4
     quote: VILLAGE OF FLAT ROCK MAYOR; term=4
     as_of: 2024
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2024
+    cycle_every: 4
+    valid_from: 2024-11-05
   - unit_key: census:171217
     office_type_id: city-council
     term_years: 4
@@ -5494,6 +6659,11 @@ terms:
     source: 5
     quote: TOWN OF MURFREESBORO MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171218
     office_type_id: city-council
     term_years: 2
@@ -5511,6 +6681,11 @@ terms:
     source: 5
     quote: VILLAGE OF COFIELD MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171219
     office_type_id: city-council
     term_years: 4
@@ -5528,6 +6703,11 @@ terms:
     source: 5
     quote: TOWN OF DILLSBORO MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171220
     office_type_id: city-council
     term_years: 4
@@ -5546,6 +6726,11 @@ terms:
     source: 5
     quote: TOWN OF WEBSTER MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171221
     office_type_id: city-council
     term_years: 4
@@ -5564,6 +6749,11 @@ terms:
     source: 5
     quote: VILLAGE OF FOREST HILLS MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171222
     office_type_id: city-council
     term_years: 4
@@ -5582,6 +6772,11 @@ terms:
     source: 5
     quote: TOWN OF KENLY MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171223
     office_type_id: city-council
     term_years: 4
@@ -5600,6 +6795,11 @@ terms:
     source: 5
     quote: TOWN OF PRINCETON MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171224
     office_type_id: city-council
     term_years: 4
@@ -5618,6 +6818,11 @@ terms:
     source: 6
     quote: TOWN OF POLLOCKSVILLE MAYOR; term=4
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 4
+    valid_from: 2026-11-03
   - unit_key: census:171225
     office_type_id: city-council
     term_years: 4
@@ -5636,6 +6841,11 @@ terms:
     source: 3
     quote: TOWN OF LA GRANGE MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171226
     office_type_id: city-council
     term_years: 2
@@ -5653,6 +6863,11 @@ terms:
     source: 5
     quote: TOWN OF HOT SPRINGS MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal_partisan
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171227
     office_type_id: city-council
     term_years: 4
@@ -5671,6 +6886,11 @@ terms:
     source: 5
     quote: TOWN OF MARS HILL MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal_partisan
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171228
     office_type_id: city-council
     term_years: 2
@@ -5688,6 +6908,11 @@ terms:
     source: 5
     quote: TOWN OF HAMILTON MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171229
     office_type_id: mayor
     term_years: 2
@@ -5711,6 +6936,11 @@ terms:
     source: 3
     quote: TOWN OF PARMELE MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171231
     office_type_id: city-council
     term_years: 4
@@ -5728,6 +6958,11 @@ terms:
     source: 3
     quote: TOWN OF ROBERSONVILLE MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171232
     office_type_id: city-council
     term_years: 2
@@ -5745,6 +6980,11 @@ terms:
     source: 5
     quote: TOWN OF CORNELIUS MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171233
     office_type_id: city-council
     term_years: 2
@@ -5762,6 +7002,11 @@ terms:
     source: 5
     quote: TOWN OF HUNTERSVILLE MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171234
     office_type_id: city-council
     term_years: 2
@@ -5779,6 +7024,11 @@ terms:
     source: 5
     quote: TOWN OF MATTHEWS MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171235
     office_type_id: city-council
     term_years: 4
@@ -5797,6 +7047,11 @@ terms:
     source: 5
     quote: TOWN OF BAKERSVILLE MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171236
     office_type_id: city-council
     term_years: 4
@@ -5815,6 +7070,11 @@ terms:
     source: 5
     quote: TOWN OF SPRUCE PINE MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171237
     office_type_id: city-council
     term_years: 4
@@ -5833,6 +7093,11 @@ terms:
     source: 5
     quote: TOWN OF MOUNT GILEAD MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171238
     office_type_id: city-council
     term_years: 4
@@ -5851,6 +7116,11 @@ terms:
     source: 5
     quote: TOWN OF CAMERON MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171239
     office_type_id: city-council
     term_years: 4
@@ -5869,6 +7139,11 @@ terms:
     source: 3
     quote: TOWN OF CARTHAGE MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171240
     office_type_id: city-council
     term_years: 4
@@ -5887,6 +7162,11 @@ terms:
     source: 3
     quote: TOWN OF ROBBINS MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171241
     office_type_id: city-council
     term_years: 4
@@ -5905,6 +7185,11 @@ terms:
     source: 3
     quote: TOWN OF SOUTHERN PINES MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171242
     office_type_id: city-council
     term_years: 4
@@ -5923,6 +7208,11 @@ terms:
     source: 3
     quote: VILLAGE OF PINEHURST MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171244
     office_type_id: city-council
     term_years: 4
@@ -5941,6 +7231,11 @@ terms:
     source: 5
     quote: TOWN OF MIDDLESEX MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171245
     office_type_id: city-council
     term_years: 4
@@ -5959,6 +7254,11 @@ terms:
     source: 3
     quote: TOWN OF MOMEYER MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171246
     office_type_id: city-council
     term_years: 4
@@ -5977,6 +7277,11 @@ terms:
     source: 5
     quote: TOWN OF DORTCHES MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171247
     office_type_id: city-council
     term_years: 4
@@ -5995,6 +7300,11 @@ terms:
     source: 5
     quote: TOWN OF KURE BEACH MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171248
     office_type_id: city-council
     term_years: 4
@@ -6013,6 +7323,11 @@ terms:
     source: 5
     quote: CITY OF WILMINGTON MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171249
     office_type_id: city-council
     term_years: 4
@@ -6031,6 +7346,11 @@ terms:
     source: 5
     quote: TOWN OF CONWAY MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171250
     office_type_id: city-council
     term_years: 2
@@ -6048,6 +7368,11 @@ terms:
     source: 5
     quote: TOWN OF LASKER MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171251
     office_type_id: city-council
     term_years: 4
@@ -6066,6 +7391,11 @@ terms:
     source: 5
     quote: TOWN OF SEABOARD MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171252
     office_type_id: city-council
     term_years: 4
@@ -6084,6 +7414,11 @@ terms:
     source: 5
     quote: TOWN OF HOLLY RIDGE MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171255
     office_type_id: city-council
     term_years: 2
@@ -6112,6 +7447,11 @@ terms:
     source: 6
     quote: TOWN OF ARAPAHOE MAYOR; term=2
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+    valid_from: 2026-11-03
   - unit_key: census:171257
     office_type_id: city-council
     term_years: 4
@@ -6130,6 +7470,11 @@ terms:
     source: 5
     quote: TOWN OF ATKINSON MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171258
     office_type_id: city-council
     term_years: 4
@@ -6147,6 +7492,11 @@ terms:
     source: 5
     quote: TOWN OF WATHA MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171260
     office_type_id: city-council
     term_years: 4
@@ -6165,6 +7515,11 @@ terms:
     source: 3
     quote: TOWN OF HERTFORD MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171261
     office_type_id: city-council
     term_years: 4
@@ -6183,6 +7538,11 @@ terms:
     source: 3
     quote: TOWN OF AYDEN MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171262
     office_type_id: city-council
     term_years: 4
@@ -6200,6 +7560,11 @@ terms:
     source: 5
     quote: TOWN OF BETHEL MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171263
     office_type_id: city-council
     term_years: 4
@@ -6218,6 +7583,11 @@ terms:
     source: 5
     quote: TOWN OF FARMVILLE MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171264
     office_type_id: city-council
     term_years: 4
@@ -6236,6 +7606,11 @@ terms:
     source: 5
     quote: TOWN OF FOUNTAIN MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171265
     office_type_id: city-council
     term_years: 2
@@ -6265,6 +7640,11 @@ terms:
     source: 5
     quote: TOWN OF WINTERVILLE MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171267
     office_type_id: city-council
     term_years: 4
@@ -6283,6 +7663,11 @@ terms:
     source: 6
     quote: CITY OF SALUDA MAYOR; term=4
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 4
+    valid_from: 2026-11-03
   - unit_key: census:171268
     office_type_id: city-council
     term_years: 4
@@ -6301,6 +7686,11 @@ terms:
     source: 4
     quote: TOWN OF TRYON MAYOR; term=4
     as_of: 2024
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2024
+    cycle_every: 4
+    valid_from: 2024-11-05
   - unit_key: census:171269
     office_type_id: city-council
     term_years: 4
@@ -6319,6 +7709,11 @@ terms:
     source: 5
     quote: TOWN OF FRANKLINVILLE MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171270
     office_type_id: city-council
     term_years: 4
@@ -6337,6 +7732,11 @@ terms:
     source: 3
     quote: TOWN OF RAMSEUR MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171271
     office_type_id: city-council
     term_years: 4
@@ -6355,6 +7755,11 @@ terms:
     source: 5
     quote: CITY OF RANDLEMAN MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171272
     office_type_id: city-council
     term_years: 2
@@ -6372,6 +7777,11 @@ terms:
     source: 5
     quote: TOWN OF STALEY MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171273
     office_type_id: city-council
     term_years: 4
@@ -6390,6 +7800,11 @@ terms:
     source: 5
     quote: CITY OF HAMLET MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171274
     office_type_id: city-council
     term_years: 4
@@ -6408,6 +7823,11 @@ terms:
     source: 5
     quote: CITY OF ROCKINGHAM MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171275
     office_type_id: city-council
     term_years: 4
@@ -6426,6 +7846,11 @@ terms:
     source: 3
     quote: CITY OF LUMBERTON MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171276
     office_type_id: city-council
     term_years: 4
@@ -6444,6 +7869,11 @@ terms:
     source: 3
     quote: TOWN OF MAXTON MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171277
     office_type_id: city-council
     term_years: 4
@@ -6462,6 +7892,11 @@ terms:
     source: 3
     quote: TOWN OF PEMBROKE MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171278
     office_type_id: mayor
     term_years: 4
@@ -6485,6 +7920,11 @@ terms:
     source: 3
     quote: TOWN OF MCDONALD MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171280
     office_type_id: city-council
     term_years: 4
@@ -6502,6 +7942,11 @@ terms:
     source: 5
     quote: TOWN OF RAYNHAM MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171281
     office_type_id: city-council
     term_years: 4
@@ -6520,6 +7965,11 @@ terms:
     source: 5
     quote: TOWN OF MADISON MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
     staggered: true
   - unit_key: census:171282
     office_type_id: city-council
@@ -6539,6 +7989,11 @@ terms:
     source: 3
     quote: TOWN OF STONEVILLE MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171283
     office_type_id: city-council
     term_years: 4
@@ -6569,6 +8024,11 @@ terms:
     source: 5
     quote: TOWN OF EAST SPENCER MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171285
     office_type_id: city-council
     term_years: 4
@@ -6587,6 +8047,11 @@ terms:
     source: 6
     quote: TOWN OF BOSTIC MAYOR; term=4
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 4
+    valid_from: 2026-11-03
   - unit_key: census:171286
     office_type_id: city-council
     term_years: 4
@@ -6605,6 +8070,11 @@ terms:
     source: 6
     quote: TOWN OF RUTHERFORDTON MAYOR; term=4
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 4
+    valid_from: 2026-11-03
   - unit_key: census:171287
     office_type_id: city-council
     term_years: 4
@@ -6635,6 +8105,11 @@ terms:
     source: 5
     quote: TOWN OF NEWTON GROVE MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171289
     office_type_id: city-council
     term_years: 4
@@ -6653,6 +8128,11 @@ terms:
     source: 3
     quote: TOWN OF TURKEY MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171290
     office_type_id: city-council
     term_years: 4
@@ -6671,6 +8151,11 @@ terms:
     source: 3
     quote: CITY OF LAURINBURG MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171291
     office_type_id: city-council
     term_years: 4
@@ -6689,6 +8174,11 @@ terms:
     source: 4
     quote: TOWN OF OAKBORO MAYOR; term=4
     as_of: 2024
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2024
+    cycle_every: 4
+    valid_from: 2024-11-05
     staggered: true
   - unit_key: census:171292
     office_type_id: city-council
@@ -6708,6 +8198,11 @@ terms:
     source: 5
     quote: TOWN OF WALNUT COVE MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171293
     office_type_id: city-council
     term_years: 4
@@ -6726,6 +8221,11 @@ terms:
     source: 5
     quote: TOWN OF DANBURY MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171294
     office_type_id: city-council
     term_years: 4
@@ -6757,6 +8257,11 @@ terms:
     source: 3
     quote: TOWN OF BRYSON CITY MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171296
     office_type_id: city-council
     term_years: 4
@@ -6775,6 +8280,11 @@ terms:
     source: 3
     quote: TOWN OF INDIAN TRAIL MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171297
     office_type_id: city-council
     term_years: 4
@@ -6793,6 +8303,11 @@ terms:
     source: 5
     quote: VILLAGE OF MARVIN MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171298
     office_type_id: city-council
     term_years: 4
@@ -6811,6 +8326,11 @@ terms:
     source: 3
     quote: VILLAGE OF LAKE PARK MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
     staggered: true
   - unit_key: census:171299
     office_type_id: city-council
@@ -6849,6 +8369,11 @@ terms:
     source: 5
     quote: TOWN OF STALLINGS MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171301
     office_type_id: city-council
     term_years: 2
@@ -6866,6 +8391,11 @@ terms:
     source: 5
     quote: TOWN OF MIDDLEBURG MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171302
     office_type_id: city-council
     term_years: 4
@@ -6884,6 +8414,11 @@ terms:
     source: 3
     quote: TOWN OF APEX MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171303
     office_type_id: city-council
     term_years: 4
@@ -6902,6 +8437,11 @@ terms:
     source: 5
     quote: TOWN OF FUQUAY-VARINA MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171304
     office_type_id: city-council
     term_years: 4
@@ -6920,6 +8460,11 @@ terms:
     source: 3
     quote: TOWN OF GARNER MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171305
     office_type_id: mayor
     term_years: 4
@@ -6945,6 +8490,11 @@ terms:
     source: 3
     quote: TOWN OF WENDELL MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171308
     office_type_id: city-council
     term_years: 4
@@ -6963,6 +8513,11 @@ terms:
     source: 5
     quote: TOWN OF WARRENTON MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171309
     office_type_id: city-council
     term_years: 4
@@ -6981,6 +8536,11 @@ terms:
     source: 3
     quote: TOWN OF CRESWELL MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:171310
     office_type_id: city-council
     term_years: 4
@@ -6998,6 +8558,11 @@ terms:
     source: 5
     quote: TOWN OF EUREKA MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:171311
     office_type_id: city-council
     term_years: 2
@@ -7015,6 +8580,11 @@ terms:
     source: 5
     quote: TOWN OF MOUNT OLIVE MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171312
     office_type_id: city-council
     term_years: 4
@@ -7033,6 +8603,11 @@ terms:
     source: 5
     quote: TOWN OF SEVEN SPRINGS MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171313
     office_type_id: city-council
     term_years: 2
@@ -7050,6 +8625,11 @@ terms:
     source: 5
     quote: TOWN OF BLACK CREEK MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171314
     office_type_id: city-council
     term_years: 2
@@ -7067,6 +8647,11 @@ terms:
     source: 5
     quote: TOWN OF ELM CITY MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171315
     office_type_id: city-council
     term_years: 2
@@ -7084,6 +8669,11 @@ terms:
     source: 5
     quote: TOWN OF SARATOGA MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:171317
     office_type_id: city-council
     term_years: 4
@@ -7101,6 +8691,11 @@ terms:
     source: 5
     quote: TOWN OF BURNSVILLE MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:183716
     office_type_id: city-council
     term_years: 4
@@ -7119,6 +8714,11 @@ terms:
     source: 5
     quote: TOWN OF OAK ISLAND MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:183767
     office_type_id: school-board
     term_years: 4
@@ -7200,6 +8800,11 @@ terms:
     source: 5
     quote: CITY OF BURLINGTON MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal_primary
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:186772
     office_type_id: city-council
     term_years: 2
@@ -7217,6 +8822,11 @@ terms:
     source: 5
     quote: TOWN OF PANTEGO MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:186773
     office_type_id: city-council
     term_years: 4
@@ -7235,6 +8845,11 @@ terms:
     source: 3
     quote: TOWN OF EAST ARCADIA MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:186775
     office_type_id: city-council
     term_years: 4
@@ -7253,6 +8868,11 @@ terms:
     source: 5
     quote: TOWN OF DREXEL MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
     staggered: true
   - unit_key: census:186779
     office_type_id: city-council
@@ -7272,6 +8892,11 @@ terms:
     source: 5
     quote: CITY OF CLAREMONT MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:186780
     office_type_id: city-council
     term_years: 4
@@ -7290,6 +8915,11 @@ terms:
     source: 3
     quote: TOWN OF EDENTON MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:186781
     office_type_id: city-council
     term_years: 4
@@ -7308,6 +8938,11 @@ terms:
     source: 5
     quote: TOWN OF FAIR BLUFF MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:186782
     office_type_id: city-council
     term_years: 2
@@ -7325,6 +8960,11 @@ terms:
     source: 6
     quote: TOWN OF TRENT WOODS MAYOR; term=2
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+    valid_from: 2026-11-03
   - unit_key: census:186784
     office_type_id: city-council
     term_years: 4
@@ -7343,6 +8983,11 @@ terms:
     source: 3
     quote: TOWN OF CONETOE MAYOR; term=2
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 2
+    valid_from: 2023-11-07
   - unit_key: census:186786
     office_type_id: city-council
     term_years: 4
@@ -7361,6 +9006,11 @@ terms:
     source: 3
     quote: CITY OF BESSEMER CITY MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:186790
     office_type_id: city-council
     term_years: 4
@@ -7391,6 +9041,11 @@ terms:
     source: 5
     quote: TOWN OF LITTLETON MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:186792
     office_type_id: city-council
     term_years: 4
@@ -7409,6 +9064,11 @@ terms:
     source: 6
     quote: CITY OF HENDERSONVILLE MAYOR; term=4
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 4
+    valid_from: 2026-11-03
   - unit_key: census:186795
     office_type_id: city-council
     term_years: 4
@@ -7427,6 +9087,11 @@ terms:
     source: 3
     quote: TOWN OF BROADWAY MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:186796
     office_type_id: city-council
     term_years: 4
@@ -7445,6 +9110,11 @@ terms:
     source: 5
     quote: TOWN OF HIGHLANDS MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:186797
     office_type_id: city-council
     term_years: 4
@@ -7463,6 +9133,11 @@ terms:
     source: 5
     quote: TOWN OF CAROLINA BEACH MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:186802
     office_type_id: city-council
     term_years: 4
@@ -7481,6 +9156,11 @@ terms:
     source: 5
     quote: TOWN OF WAGRAM MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:186807
     office_type_id: city-council
     term_years: 4
@@ -7499,6 +9179,11 @@ terms:
     source: 6
     quote: TOWN OF BOONVILLE MAYOR; term=4
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 4
+    valid_from: 2026-11-03
   - unit_key: census:188456
     office_type_id: school-board
     term_years: 6
@@ -7605,6 +9290,11 @@ terms:
     source: 5
     quote: TOWN OF LEWISTON WOODVILLE MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:191043
     office_type_id: city-council
     term_years: 4
@@ -7623,6 +9313,11 @@ terms:
     source: 5
     quote: TOWN OF BELVILLE MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:191044
     office_type_id: city-council
     term_years: 4
@@ -7641,6 +9336,11 @@ terms:
     source: 3
     quote: TOWN OF MT. PLEASANT MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:191045
     office_type_id: city-council
     term_years: 4
@@ -7658,6 +9358,11 @@ terms:
     source: 3
     quote: TOWN OF MILTON MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:191046
     office_type_id: city-council
     term_years: 4
@@ -7676,6 +9381,11 @@ terms:
     source: 3
     quote: CITY OF SHELBY MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:191047
     office_type_id: city-council
     term_years: 2
@@ -7693,6 +9403,11 @@ terms:
     source: 6
     quote: TOWN OF DOVER MAYOR; term=2
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+    valid_from: 2026-11-03
   - unit_key: census:191048
     office_type_id: city-council
     term_years: 4
@@ -7711,6 +9426,11 @@ terms:
     source: 3
     quote: TOWN OF BERMUDA RUN MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal_primary
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:191049
     office_type_id: city-council
     term_years: 4
@@ -7729,6 +9449,11 @@ terms:
     source: 3
     quote: TOWN OF DALLAS MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:191050
     office_type_id: city-council
     term_years: 4
@@ -7747,6 +9472,11 @@ terms:
     source: 5
     quote: TOWN OF ERWIN MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal_runoff
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-10-07
   - unit_key: census:191051
     office_type_id: city-council
     term_years: 2
@@ -7764,6 +9494,11 @@ terms:
     source: 6
     quote: TOWN OF TRENTON MAYOR; term=2
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+    valid_from: 2026-11-03
   - unit_key: census:191052
     office_type_id: city-council
     term_years: 2
@@ -7781,6 +9516,11 @@ terms:
     source: 5
     quote: TOWN OF EVERETTS MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:191053
     office_type_id: city-council
     term_years: 4
@@ -7799,6 +9539,11 @@ terms:
     source: 5
     quote: TOWN OF SHARPSBURG MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:191054
     office_type_id: city-council
     term_years: 4
@@ -7817,6 +9562,11 @@ terms:
     source: 5
     quote: CITY OF REIDSVILLE MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:191056
     office_type_id: city-council
     term_years: 4
@@ -7835,6 +9585,11 @@ terms:
     source: 5
     quote: TOWN OF BOONE MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:191057
     office_type_id: city-council
     term_years: 4
@@ -7853,6 +9608,11 @@ terms:
     source: 6
     quote: TOWN OF EAST BEND MAYOR; term=2
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+    valid_from: 2026-11-03
   - unit_key: census:192180
     office_type_id: city-council
     term_years: 4
@@ -7911,6 +9671,11 @@ terms:
     source: 3
     quote: TOWN OF WEST JEFFERSON MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:193808
     office_type_id: city-council
     term_years: 4
@@ -7929,6 +9694,11 @@ terms:
     source: 3
     quote: TOWN OF CLARKTON MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:193809
     office_type_id: city-council
     term_years: 2
@@ -7946,6 +9716,11 @@ terms:
     source: 5
     quote: TOWN OF LATTIMORE MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:193810
     office_type_id: city-council
     term_years: 4
@@ -7975,6 +9750,11 @@ terms:
     source: 6
     quote: TOWN OF WALSTONBURG MAYOR; term=2
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+    valid_from: 2026-11-03
   - unit_key: census:193813
     office_type_id: city-council
     term_years: 4
@@ -7993,6 +9773,11 @@ terms:
     source: 5
     quote: CITY OF ROANOKE RAPIDS MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:193814
     office_type_id: city-council
     term_years: 4
@@ -8011,6 +9796,11 @@ terms:
     source: 6
     quote: TOWN OF STAR MAYOR; term=2
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+    valid_from: 2026-11-03
   - unit_key: census:193815
     office_type_id: city-council
     term_years: 4
@@ -8040,6 +9830,11 @@ terms:
     source: 3
     quote: TOWN OF NORMAN MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:193817
     office_type_id: city-council
     term_years: 4
@@ -8058,6 +9853,11 @@ terms:
     source: 3
     quote: TOWN OF ST. PAULS MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:193818
     office_type_id: city-council
     term_years: 4
@@ -8076,6 +9876,11 @@ terms:
     source: 5
     quote: TOWN OF CLEVELAND MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:193819
     office_type_id: city-council
     term_years: 4
@@ -8094,6 +9899,11 @@ terms:
     source: 6
     quote: TOWN OF FOREST CITY MAYOR; term=4
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 4
+    valid_from: 2026-11-03
   - unit_key: census:193820
     office_type_id: city-council
     term_years: 4
@@ -8112,6 +9922,11 @@ terms:
     source: 5
     quote: TOWN OF ROPER MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:193821
     office_type_id: city-council
     term_years: 4
@@ -8219,6 +10034,11 @@ terms:
     source: 5
     quote: CITY OF BOILING SPRING LAKES MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:194726
     office_type_id: city-council
     term_years: 2
@@ -8249,6 +10069,11 @@ terms:
     source: 5
     quote: VILLAGE OF CLEMMONS MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal_partisan
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:194728
     office_type_id: city-council
     term_years: 2
@@ -8266,6 +10091,11 @@ terms:
     source: 5
     quote: CITY OF ELIZABETH CITY MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal_runoff
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-10-07
   - unit_key: census:194729
     office_type_id: city-council
     term_years: 4
@@ -8284,6 +10114,11 @@ terms:
     source: 4
     quote: TOWN OF ELKIN MAYOR; term=4
     as_of: 2024
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2024
+    cycle_every: 4
+    valid_from: 2024-11-05
   - unit_key: census:194730
     office_type_id: city-council
     term_years: 4
@@ -8302,6 +10137,11 @@ terms:
     source: 5
     quote: TOWN OF ENFIELD MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:194731
     office_type_id: city-council
     term_years: 4
@@ -8320,6 +10160,11 @@ terms:
     source: 5
     quote: TOWN OF WEDDINGTON MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:194732
     office_type_id: city-council
     term_years: 4
@@ -8337,6 +10182,11 @@ terms:
     source: 3
     quote: CITY OF HIGH POINT MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal_primary
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:194733
     office_type_id: city-council
     term_years: 4
@@ -8355,6 +10205,11 @@ terms:
     source: 3
     quote: CITY OF KING MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:194734
     office_type_id: city-council
     term_years: 4
@@ -8373,6 +10228,11 @@ terms:
     source: 6
     quote: CITY OF LOCUST MAYOR; term=2
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+    valid_from: 2026-11-03
   - unit_key: census:194735
     office_type_id: city-council
     term_years: 4
@@ -8391,6 +10251,11 @@ terms:
     source: 3
     quote: CITY OF MOUNT HOLLY MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:194737
     office_type_id: city-council
     term_years: 4
@@ -8420,6 +10285,11 @@ terms:
     source: 6
     quote: TOWN OF ORIENTAL MAYOR; term=2
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+    valid_from: 2026-11-03
   - unit_key: census:194739
     office_type_id: city-council
     term_years: 4
@@ -8438,6 +10308,11 @@ terms:
     source: 5
     quote: TOWN OF ROCKWELL MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:194740
     office_type_id: city-council
     term_years: 4
@@ -8456,6 +10331,11 @@ terms:
     source: 5
     quote: TOWN OF SUMMERFIELD MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:194741
     office_type_id: city-council
     term_years: 4
@@ -8474,6 +10354,11 @@ terms:
     source: 5
     quote: TOWN OF VALDESE MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:194742
     office_type_id: city-council
     term_years: 4
@@ -8492,6 +10377,11 @@ terms:
     source: 3
     quote: TOWN OF WILKESBORO MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:194743
     office_type_id: city-council
     term_years: 4
@@ -8510,6 +10400,11 @@ terms:
     source: 3
     quote: CITY OF WILSON MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:194744
     office_type_id: city-council
     term_years: 4
@@ -8565,6 +10460,11 @@ terms:
     source: 5
     quote: TOWN OF MIDLAND MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:202285
     office_type_id: school-board
     term_years: 4
@@ -8653,6 +10553,11 @@ terms:
     source: 5
     quote: TOWN OF WINDSOR MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:202299
     office_type_id: city-council
     term_years: 4
@@ -8671,6 +10576,11 @@ terms:
     source: 3
     quote: TOWN OF LELAND MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:202300
     office_type_id: city-council
     term_years: 4
@@ -8689,6 +10599,11 @@ terms:
     source: 5
     quote: TOWN OF GRANITE FALLS MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:202301
     office_type_id: city-council
     term_years: 4
@@ -8707,6 +10622,11 @@ terms:
     source: 3
     quote: TOWN OF BEAUFORT MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
     staggered: true
   - unit_key: census:202302
     office_type_id: city-council
@@ -8725,6 +10645,11 @@ terms:
     source: 5
     quote: CITY OF NEW BERN MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal_runoff
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:202303
     office_type_id: city-council
     term_years: 4
@@ -8755,6 +10680,11 @@ terms:
     source: 3
     quote: TOWN OF WILLIAMSTON MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:202305
     office_type_id: city-council
     term_years: 4
@@ -8773,6 +10703,11 @@ terms:
     source: 5
     quote: TOWN OF GASTON MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:202306
     office_type_id: city-council
     term_years: 2
@@ -8790,6 +10725,11 @@ terms:
     source: 5
     quote: TOWN OF SEVERN MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:202307
     office_type_id: city-council
     term_years: 4
@@ -8808,6 +10748,11 @@ terms:
     source: 5
     quote: TOWN OF GRIFTON MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:202308
     office_type_id: city-council
     term_years: 4
@@ -8825,6 +10770,11 @@ terms:
     source: 3
     quote: CITY OF GOLDSBORO MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal_primary
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:203521
     office_type_id: school-board
     term_years: 4
@@ -8940,6 +10890,11 @@ terms:
     source: 5
     quote: TOWN OF BELHAVEN MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:205059
     office_type_id: city-council
     term_years: 4
@@ -8958,6 +10913,11 @@ terms:
     source: 3
     quote: TOWN OF ELIZABETHTOWN MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:205060
     office_type_id: city-council
     term_years: 2
@@ -8975,6 +10935,11 @@ terms:
     source: 5
     quote: TOWN OF BOLIVIA MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:205061
     office_type_id: city-council
     term_years: 4
@@ -8992,6 +10957,11 @@ terms:
     source: 4
     quote: TOWN OF BILTMORE FOREST MAYOR; term=4
     as_of: 2024
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2024
+    cycle_every: 4
+    valid_from: 2024-11-05
   - unit_key: census:205062
     office_type_id: city-council
     term_years: 4
@@ -9010,6 +10980,11 @@ terms:
     source: 3
     quote: TOWN OF HUDSON MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
     staggered: true
   - unit_key: census:205063
     office_type_id: city-council
@@ -9029,6 +11004,11 @@ terms:
     source: 5
     quote: TOWN OF BOGUE MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:205064
     office_type_id: city-council
     term_years: 4
@@ -9059,6 +11039,11 @@ terms:
     source: 3
     quote: TOWN OF CATAWBA MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:205066
     office_type_id: city-council
     term_years: 4
@@ -9077,6 +11062,11 @@ terms:
     source: 3
     quote: TOWN OF WALKERTOWN MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal_partisan
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:205067
     office_type_id: city-council
     term_years: 4
@@ -9095,6 +11085,11 @@ terms:
     source: 3
     quote: TOWN OF MCADENVILLE MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:205068
     office_type_id: city-council
     term_years: 4
@@ -9113,6 +11108,11 @@ terms:
     source: 5
     quote: CITY OF OXFORD MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:205069
     office_type_id: city-council
     term_years: 4
@@ -9131,6 +11131,11 @@ terms:
     source: 5
     quote: TOWN OF JAMESTOWN MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal_primary
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:205070
     office_type_id: city-council
     term_years: 4
@@ -9149,6 +11154,11 @@ terms:
     source: 3
     quote: TOWN OF MAGGIE VALLEY MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:205071
     office_type_id: city-council
     term_years: 4
@@ -9167,6 +11177,11 @@ terms:
     source: 5
     quote: CITY OF RAEFORD MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:205072
     office_type_id: city-council
     term_years: 4
@@ -9185,6 +11200,11 @@ terms:
     source: 3
     quote: TOWN OF CLAYTON MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:205073
     office_type_id: city-council
     term_years: 4
@@ -9203,6 +11223,11 @@ terms:
     source: 5
     quote: TOWN OF SMITHFIELD MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:205074
     office_type_id: city-council
     term_years: 4
@@ -9221,6 +11246,11 @@ terms:
     source: 5
     quote: CITY OF SANFORD MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal_partisan
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:205075
     office_type_id: city-council
     term_years: 4
@@ -9239,6 +11269,11 @@ terms:
     source: 3
     quote: TOWN OF PINK HILL MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:205076
     office_type_id: city-council
     term_years: 4
@@ -9257,6 +11292,11 @@ terms:
     source: 5
     quote: CITY OF MARION MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:205077
     office_type_id: city-council
     term_years: 4
@@ -9275,6 +11315,11 @@ terms:
     source: 3
     quote: TOWN OF SURF CITY MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:205078
     office_type_id: city-council
     term_years: 2
@@ -9292,6 +11337,11 @@ terms:
     source: 5
     quote: CITY OF GREENVILLE MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:205079
     office_type_id: city-council
     term_years: 4
@@ -9310,6 +11360,11 @@ terms:
     source: 5
     quote: CITY OF ASHEBORO MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal_primary
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:205080
     office_type_id: city-council
     term_years: 4
@@ -9328,6 +11383,11 @@ terms:
     source: 5
     quote: TOWN OF LUMBER BRIDGE MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:205081
     office_type_id: city-council
     term_years: 4
@@ -9357,6 +11417,11 @@ terms:
     source: 3
     quote: TOWN OF LANDIS MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:205083
     office_type_id: city-council
     term_years: 4
@@ -9375,6 +11440,11 @@ terms:
     source: 6
     quote: TOWN OF SPINDALE MAYOR; term=4
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 4
+    valid_from: 2026-11-03
   - unit_key: census:205084
     office_type_id: city-council
     term_years: 4
@@ -9393,6 +11463,11 @@ terms:
     source: 6
     quote: TOWN OF STANFIELD MAYOR; term=4
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 4
+    valid_from: 2026-11-03
   - unit_key: census:205085
     office_type_id: city-council
     term_years: 4
@@ -9411,6 +11486,11 @@ terms:
     source: 5
     quote: TOWN OF COLUMBIA MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:205086
     office_type_id: city-council
     term_years: 4
@@ -9429,6 +11509,11 @@ terms:
     source: 3
     quote: TOWN OF WAXHAW MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:205088
     office_type_id: water-district-board
     term_years: 2
@@ -9604,6 +11689,11 @@ terms:
     source: 3
     quote: TOWN OF MCFARLAN MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:208942
     office_type_id: city-council
     term_years: 4
@@ -9622,6 +11712,11 @@ terms:
     source: 5
     quote: TOWN OF ELK PARK MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
     staggered: true
   - unit_key: census:208943
     office_type_id: city-council
@@ -9641,6 +11736,11 @@ terms:
     source: 5
     quote: TOWN OF NEWLAND MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:208944
     office_type_id: city-council
     term_years: 2
@@ -9658,6 +11758,11 @@ terms:
     source: 5
     quote: CITY OF WASHINGTON MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:208945
     office_type_id: city-council
     term_years: 4
@@ -9675,6 +11780,11 @@ terms:
     source: 3
     quote: TOWN OF COLERAIN MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:208946
     office_type_id: city-council
     term_years: 4
@@ -9693,6 +11803,11 @@ terms:
     source: 5
     quote: TOWN OF DUBLIN MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:208947
     office_type_id: city-council
     term_years: 4
@@ -9710,6 +11825,11 @@ terms:
     source: 5
     quote: TOWN OF TAR HEEL MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:208948
     office_type_id: city-council
     term_years: 4
@@ -9728,6 +11848,11 @@ terms:
     source: 5
     quote: TOWN OF SHALLOTTE MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:208949
     office_type_id: city-council
     term_years: 4
@@ -9746,6 +11871,11 @@ terms:
     source: 5
     quote: CITY OF KANNAPOLIS MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:208950
     office_type_id: city-council
     term_years: 4
@@ -9764,6 +11894,11 @@ terms:
     source: 5
     quote: TOWN OF SAWMILLS MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:208951
     office_type_id: city-council
     term_years: 4
@@ -9800,6 +11935,11 @@ terms:
     source: 5
     quote: TOWN OF EMERALD ISLE MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:208953
     office_type_id: city-council
     term_years: 4
@@ -9818,6 +11958,11 @@ terms:
     source: 5
     quote: TOWN OF BROOKFORD MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:208954
     office_type_id: city-council
     term_years: 4
@@ -9836,6 +11981,11 @@ terms:
     source: 5
     quote: CITY OF HICKORY MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal_primary
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:208955
     office_type_id: city-council
     term_years: 4
@@ -9854,6 +12004,11 @@ terms:
     source: 3
     quote: CITY OF NEWTON MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:208956
     office_type_id: city-council
     term_years: 4
@@ -9872,6 +12027,11 @@ terms:
     source: 5
     quote: TOWN OF SILER CITY MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
     staggered: true
   - unit_key: census:208957
     office_type_id: city-council
@@ -9891,6 +12051,11 @@ terms:
     source: 3
     quote: CITY OF KINGS MOUNTAIN MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:208958
     office_type_id: city-council
     term_years: 2
@@ -9908,6 +12073,11 @@ terms:
     source: 5
     quote: TOWN OF WADE MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:208959
     office_type_id: city-council
     term_years: 4
@@ -9926,6 +12096,11 @@ terms:
     source: 5
     quote: CITY OF LEXINGTON MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:208960
     office_type_id: city-council
     term_years: 4
@@ -9944,6 +12119,11 @@ terms:
     source: 5
     quote: CITY OF THOMASVILLE MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:208961
     office_type_id: city-council
     term_years: 4
@@ -9962,6 +12142,11 @@ terms:
     source: 5
     quote: TOWN OF BEULAVILLE MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:208962
     office_type_id: city-council
     term_years: 4
@@ -9980,6 +12165,11 @@ terms:
     source: 5
     quote: TOWN OF WALLACE MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:208963
     office_type_id: city-council
     term_years: 4
@@ -9998,6 +12188,11 @@ terms:
     source: 5
     quote: CITY OF DURHAM MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal_primary
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:208964
     office_type_id: city-council
     term_years: 4
@@ -10016,6 +12211,11 @@ terms:
     source: 5
     quote: TOWN OF TARBORO MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:208965
     office_type_id: city-council
     term_years: 2
@@ -10033,6 +12233,11 @@ terms:
     source: 5
     quote: TOWN OF LEWISVILLE MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal_partisan
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:208966
     office_type_id: city-council
     term_years: 4
@@ -10051,6 +12256,11 @@ terms:
     source: 5
     quote: TOWN OF LOUISBURG MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-10-07
   - unit_key: census:208967
     office_type_id: city-council
     term_years: 4
@@ -10069,6 +12279,11 @@ terms:
     source: 3
     quote: TOWN OF CLYDE MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:208968
     office_type_id: city-council
     term_years: 4
@@ -10087,6 +12302,11 @@ terms:
     source: 4
     quote: TOWN OF LAUREL PARK MAYOR; term=4
     as_of: 2024
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2024
+    cycle_every: 4
+    valid_from: 2024-11-05
   - unit_key: census:208969
     office_type_id: city-council
     term_years: 4
@@ -10105,6 +12325,11 @@ terms:
     source: 6
     quote: TOWN OF FLETCHER MAYOR; term=4
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 4
+    valid_from: 2026-11-03
   - unit_key: census:208970
     office_type_id: city-council
     term_years: 4
@@ -10123,6 +12348,11 @@ terms:
     source: 4
     quote: TOWN OF HARMONY MAYOR; term=4
     as_of: 2024
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2024
+    cycle_every: 4
+    valid_from: 2024-11-05
     staggered: true
   - unit_key: census:208971
     office_type_id: city-council
@@ -10142,6 +12372,11 @@ terms:
     source: 5
     quote: CITY OF STATESVILLE MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal_runoff
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:208972
     office_type_id: city-council
     term_years: 4
@@ -10160,6 +12395,11 @@ terms:
     source: 5
     quote: TOWN OF FOUR OAKS MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:208973
     office_type_id: city-council
     term_years: 4
@@ -10178,6 +12418,11 @@ terms:
     source: 5
     quote: TOWN OF SELMA MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:208974
     office_type_id: city-council
     term_years: 4
@@ -10196,6 +12441,11 @@ terms:
     source: 5
     quote: TOWN OF OLD FORT MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:208975
     office_type_id: city-council
     term_years: 4
@@ -10214,6 +12464,11 @@ terms:
     source: 5
     quote: TOWN OF MARSHALL MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal_partisan
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:208976
     office_type_id: city-council
     term_years: 4
@@ -10232,6 +12487,11 @@ terms:
     source: 3
     quote: CITY OF ROCKY MOUNT MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal_runoff
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:208977
     office_type_id: city-council
     term_years: 4
@@ -10250,6 +12510,11 @@ terms:
     source: 5
     quote: TOWN OF WRIGHTSVILLE BEACH MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:208978
     office_type_id: city-council
     term_years: 4
@@ -10268,6 +12533,11 @@ terms:
     source: 3
     quote: TOWN OF JACKSON MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:208979
     office_type_id: city-council
     term_years: 4
@@ -10286,6 +12556,11 @@ terms:
     source: 3
     quote: CITY OF JACKSONVILLE MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:208981
     office_type_id: city-council
     term_years: 2
@@ -10303,6 +12578,11 @@ terms:
     source: 6
     quote: TOWN OF MINNESOTT BEACH MAYOR; term=2
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+    valid_from: 2026-11-03
   - unit_key: census:208982
     office_type_id: city-council
     term_years: 4
@@ -10321,6 +12601,11 @@ terms:
     source: 5
     quote: TOWN OF BURGAW MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:208983
     office_type_id: city-council
     term_years: 4
@@ -10339,6 +12624,11 @@ terms:
     source: 5
     quote: TOWN OF RED SPRINGS MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:208984
     office_type_id: city-council
     term_years: 4
@@ -10357,6 +12647,11 @@ terms:
     source: 5
     quote: TOWN OF MAYODAN MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:208985
     office_type_id: city-council
     term_years: 4
@@ -10375,6 +12670,11 @@ terms:
     source: 5
     quote: TOWN OF GRANITE QUARRY MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
     staggered: true
   - unit_key: census:208986
     office_type_id: city-council
@@ -10394,6 +12694,11 @@ terms:
     source: 4
     quote: TOWN OF ELLENBORO MAYOR; term=4
     as_of: 2024
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2024
+    cycle_every: 4
+    valid_from: 2024-11-05
   - unit_key: census:208987
     office_type_id: city-council
     term_years: 4
@@ -10412,6 +12717,11 @@ terms:
     source: 5
     quote: TOWN OF AUTRYVILLE MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:208988
     office_type_id: city-council
     term_years: 4
@@ -10442,6 +12752,11 @@ terms:
     source: 5
     quote: TOWN OF GIBSON MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:208990
     office_type_id: city-council
     term_years: 4
@@ -10460,6 +12775,11 @@ terms:
     source: 4
     quote: CITY OF ALBEMARLE MAYOR; term=4
     as_of: 2024
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2024
+    cycle_every: 4
+    valid_from: 2024-11-05
   - unit_key: census:208991
     office_type_id: city-council
     term_years: 4
@@ -10478,6 +12798,11 @@ terms:
     source: 6
     quote: TOWN OF NEW LONDON MAYOR; term=4
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 4
+    valid_from: 2026-11-03
   - unit_key: census:208992
     office_type_id: city-council
     term_years: 4
@@ -10508,6 +12833,11 @@ terms:
     source: 5
     quote: TOWN OF MORRISVILLE MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:208994
     office_type_id: city-council
     term_years: 4
@@ -10526,6 +12856,11 @@ terms:
     source: 5
     quote: TOWN OF ZEBULON MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:208995
     office_type_id: city-council
     term_years: 4
@@ -10544,6 +12879,11 @@ terms:
     source: 5
     quote: TOWN OF BLOWING ROCK MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:208996
     office_type_id: city-council
     term_years: 4
@@ -10574,6 +12914,11 @@ terms:
     source: 5
     quote: TOWN OF NORTH WILKESBORO MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:208998
     office_type_id: city-council
     term_years: 4
@@ -10592,6 +12937,11 @@ terms:
     source: 6
     quote: TOWN OF JONESVILLE MAYOR; term=4
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 4
+    valid_from: 2026-11-03
   - unit_key: census:211404
     office_type_id: county-commission
     term_years: 4
@@ -10624,6 +12974,11 @@ terms:
     source: 5
     quote: TOWN OF PINEVILLE MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:211407
     office_type_id: city-council
     term_years: 4
@@ -10641,6 +12996,11 @@ terms:
     source: 5
     quote: CITY OF ROXBORO MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal_runoff
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-10-07
   - unit_key: census:211408
     office_type_id: city-council
     term_years: 4
@@ -10659,6 +13019,11 @@ terms:
     source: 5
     quote: TOWN OF LIBERTY MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:211410
     office_type_id: water-district-board
     term_years: 4
@@ -10691,6 +13056,11 @@ terms:
     source: 3
     quote: TOWN OF TROUTMAN MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:211805
     office_type_id: city-council
     term_years: 4
@@ -10709,6 +13079,11 @@ terms:
     source: 6
     quote: TOWN OF TROY MAYOR; term=2
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+    valid_from: 2026-11-03
   - unit_key: census:211806
     office_type_id: city-council
     term_years: 4
@@ -10727,6 +13102,11 @@ terms:
     source: 5
     quote: TOWN OF CHAPEL HILL MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:211807
     office_type_id: city-council
     term_years: 4
@@ -10745,6 +13125,11 @@ terms:
     source: 6
     quote: CITY OF ARCHDALE MAYOR; term=2
     as_of: 2026
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2026
+    cycle_every: 2
+    valid_from: 2026-11-03
   - unit_key: census:211808
     office_type_id: city-council
     term_years: 4
@@ -10763,6 +13148,11 @@ terms:
     source: 5
     quote: CITY OF CLINTON MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:211809
     office_type_id: city-council
     term_years: 4
@@ -10781,6 +13171,11 @@ terms:
     source: 5
     quote: TOWN OF KITTRELL MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
     staggered: true
   - unit_key: census:212079
     office_type_id: county-commission
@@ -10806,6 +13201,11 @@ terms:
     source: 5
     quote: TOWN OF WASHINGTON PARK MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:212081
     office_type_id: city-council
     term_years: 4
@@ -10824,6 +13224,11 @@ terms:
     source: 5
     quote: TOWN OF YADKINVILLE MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:212213
     office_type_id: city-council
     term_years: 4
@@ -10842,6 +13247,11 @@ terms:
     source: 5
     quote: TOWN OF MARSHVILLE MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:212214
     office_type_id: city-council
     term_years: 4
@@ -10860,6 +13270,11 @@ terms:
     source: 5
     quote: TOWN OF HILLSBOROUGH MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:212215
     office_type_id: city-council
     term_years: 4
@@ -10878,6 +13293,11 @@ terms:
     source: 3
     quote: CITY OF LENOIR MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:212216
     office_type_id: city-council
     term_years: 4
@@ -10896,6 +13316,11 @@ terms:
     source: 5
     quote: TOWN OF MOORESVILLE MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal_primary
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:212218
     office_type_id: city-council
     term_years: 4
@@ -10914,6 +13339,11 @@ terms:
     source: 3
     quote: TOWN OF SPENCER MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
     staggered: true
   - unit_key: census:212835
     office_type_id: school-board
@@ -10947,6 +13377,11 @@ terms:
     source: 5
     quote: TOWN OF ELON MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:212956
     office_type_id: school-board
     term_years: 4
@@ -10972,6 +13407,11 @@ terms:
     source: 5
     quote: CITY OF CONOVER MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:212979
     office_type_id: city-council
     term_years: 2
@@ -10989,6 +13429,11 @@ terms:
     source: 5
     quote: TOWN OF HOPE MILLS MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:212980
     office_type_id: city-council
     term_years: 4
@@ -11007,6 +13452,11 @@ terms:
     source: 5
     quote: CITY OF BREVARD MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:213138
     office_type_id: city-council
     term_years: 4
@@ -11025,6 +13475,11 @@ terms:
     source: 3
     quote: TOWN OF WINFALL MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:213198
     office_type_id: school-board
     term_years: 4
@@ -11050,6 +13505,11 @@ terms:
     source: 3
     quote: TOWN OF FAIRVIEW MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:213309
     office_type_id: school-board
     term_years: 4
@@ -11075,6 +13535,11 @@ terms:
     source: 4
     quote: TOWN OF RED CROSS MAYOR; term=4
     as_of: 2024
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2024
+    cycle_every: 4
+    valid_from: 2024-11-05
   - unit_key: census:215228
     office_type_id: city-council
     term_years: 4
@@ -11093,6 +13558,11 @@ terms:
     source: 5
     quote: TOWN OF WALLBURG MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:215229
     office_type_id: city-council
     term_years: 4
@@ -11158,6 +13628,11 @@ terms:
     source: 5
     quote: TOWN OF RED OAK MAYOR; term=4
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
   - unit_key: census:221120
     office_type_id: city-council
     term_years: 4
@@ -11176,6 +13651,11 @@ terms:
     source: 5
     quote: TOWN OF BUTNER MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:221121
     office_type_id: city-council
     term_years: 4
@@ -11194,6 +13674,11 @@ terms:
     source: 5
     quote: TOWN OF EASTOVER MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04
   - unit_key: census:221122
     office_type_id: city-council
     term_years: 4
@@ -11212,6 +13697,11 @@ terms:
     source: 3
     quote: TOWN OF MIDWAY MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:224109
     office_type_id: city-council
     term_years: 4
@@ -11230,6 +13720,11 @@ terms:
     source: 3
     quote: TOWN OF ARCHER LODGE MAYOR; term=4
     as_of: 2023
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2023
+    cycle_every: 4
+    valid_from: 2023-11-07
   - unit_key: census:228312
     office_type_id: city-council
     term_years: 2
@@ -11247,3 +13742,8 @@ terms:
     source: 5
     quote: TOWN OF FONTANA DAM MAYOR; term=2
     as_of: 2025
+    schedule: nc_municipal
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 2
+    valid_from: 2025-11-04

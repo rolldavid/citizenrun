@@ -454,11 +454,11 @@ export function discoverDauphinPdfUrl(html: string, baseUrl: string): string | n
 }
 
 const DAUPHIN_LEADING_UNIT_RE =
-  /^((?:Borough|Township|City)\s+of\s+[A-Za-z][A-Za-z.' -]{1,40}|[A-Za-z][A-Za-z.' -]{1,40}?\s+(?:Borough|Boro\.?|Township|Twp\.?|City))\s+(.+)$/iu;
+  /^((?:Borough|Township|City)\s+of\s+[A-Za-z][A-Za-z.' -]{1,40}?|[A-Za-z][A-Za-z.' -]{1,40}?\s+(?:Borough|Boro\.?|Township|Twp\.?|City))\s+(.+)$/iu;
 
-const DAUPHIN_OFFICE_CORE = String.raw`(?:(?:Borough|City|Township|Elected|Board\s+of)\s+)?(?:Tax\s+Collector|Collector\s+of\s+Taxes|Supervisors?|Commissioners?|Council(?:\s+Members?|men|women|man|woman|person|persons|member)?|Auditors?|Mayor(?:\s*\/\s*Executive)?|Constables?|Judge\s+of\s+Elections?|(?:Majority\s+|Minority\s+)?Inspector\s+of\s+Elections?)`;
+const DAUPHIN_OFFICE_CORE = String.raw`(?:(?:Borough|City|Township|Elected|Board\s+of)\s+)?(?:Tax\s+Collector|Collector\s+of\s+Taxes|Supervisors?|Commissioners?|Council(?:\s+Members?|men|women|man|woman|person|persons|member)?|Auditors?|Mayor(?:\s*\/\s*Executive)?|Controller|Treasurer|Constables?|Judge\s+of\s+Elections?|(?:Majority\s+|Minority\s+)?Inspector\s+of\s+Elections?)`;
 
-const DAUPHIN_SEAT_QUALIFIER = String.raw`(?:\s*[-–—:,]?\s*(?:\((?:[^)]*(?:ward|district|precinct|seat|at[- ]large|year|yr|term)[^)]*)\)|(?:Ward|District|Precinct|Pct\.?|Seat|Pos(?:ition)?)\s+#?(?:\d+(?:-\d+)?|[A-Z])|(?:\d+(?:st|nd|rd|th)?|First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Tenth)\s+Ward|At[- ]Large))`;
+const DAUPHIN_SEAT_QUALIFIER = String.raw`(?:\s*[-–—:,/]?\s*(?:\((?:[^)]*(?:ward|district|precinct|seat|at[- ]large|year|yr|term)[^)]*)\)|(?:Ward|District|Precinct|Pct\.?|Seat|Pos(?:ition)?)\s+#?(?:\d+(?:-\d+)?|[A-Z])|(?:\d+(?:st|nd|rd|th)?|First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Tenth)\s+Ward|At[- ]Large))`;
 
 const DAUPHIN_OFFICE_BOUNDARY_RE = new RegExp(
   `^(${DAUPHIN_OFFICE_CORE})(${DAUPHIN_SEAT_QUALIFIER}?)(?:\\s*[-–—:]\\s*|\\s+)(.+)$`,
@@ -466,34 +466,105 @@ const DAUPHIN_OFFICE_BOUNDARY_RE = new RegExp(
 );
 
 const DAUPHIN_NON_ELECTED_LEADING_RE =
-  /^(?:(?:Borough|City|Township|Municipal|Water|Sewer|Sanitary)\s+)?(?:Authority|Planning\s+Commission|Zoning(?:\s+Hearing|\s+Board|\s+Officer)?|Solicitor|Engineer|Secretary|Manager|Administrator|Clerk|Police\s+Chief|Fire\s+Chief|Code\s+Enforcement|Building\s+Inspector|Emergency\s+Management|Roadmaster|Sewage\s+Enforcement|Appointed\s+Auditor|CPA\s+Firm|Deputy\s+(?:Constables?|Sheriffs?|Clerks?|Treasurers?|Auditors?|Tax\s+Collectors?|Mayors?))\b/iu;
+  /^(?:(?:Borough|City|Township|Municipal|Water|Sewer|Sanitary)\s+)?(?:Authority|Planning\s+Commission|Zoning(?:\s+Hearing|\s+Board|\s+Officer)?|Solicitor|Engineer|Sec\.?\/Treas\.?|Secretary|Manager|Administrator|Clerk|Police\s+Chief|Fire\s+Chief|Code\s+Enforcement|Building\s+Inspector|Emergency\s+Management|Roadmaster|Sewage\s+Enforcement|Appointed\s+Auditor|CPA\s+Firm|Deputy\s+(?:Constables?|Sheriffs?|Clerks?|Treasurers?|Auditors?|Tax\s+Collectors?|Mayors?))\b/iu;
+
+const DAUPHIN_ON_BALLOT_TAIL_RE =
+  /\s+On\s+(20\d{2})\s+Ballot(?:\s+for\s+\d+\s*-?\s*year\s+term)?\s*$/iu;
+
+const DAUPHIN_TRAILING_NO_AFF_RE = /\s+\(?(?:No\s+Aff(?:iliation)?|Non[- ]?Partisan|NP)\)?$/iu;
+
+const DAUPHIN_TRAILING_CROSSFILE_RE =
+  /\s+\(?(?:D\s*\/\s*R|R\s*\/\s*D|Dem\s*\/\s*Rep|Rep\s*\/\s*Dem)\)?$/iu;
 
 const DAUPHIN_TRAILING_PARTY_RE =
-  /\s+\(?(R|D|I|L|Rep\.?|Dem\.?|Ind\.?|Lib\.?|Republican|Democratic|Democrat|Independent|Libertarian)\)?$/u;
+  /\s+\(?(R|D|I|L|Rep\.?|Dem\.?|Ind\.?|Lib\.?|GRN|Republican|Democratic|Democrat|Independent|Libertarian|Green)\)?$/iu;
 
 const DAUPHIN_BARE_TREASURER_RE = /^(?:county\s+)?treasurer(?:'?s?\s+office)?$/iu;
+
+function stripDauphinTrailingParty(raw: string): {
+  readonly rest: string;
+  readonly party: string | null;
+  readonly matched: boolean;
+} {
+  const noAff = DAUPHIN_TRAILING_NO_AFF_RE.exec(raw);
+  if (noAff !== null) {
+    return { rest: words(raw.slice(0, noAff.index)), party: null, matched: true };
+  }
+  const cross = DAUPHIN_TRAILING_CROSSFILE_RE.exec(raw);
+  if (cross !== null) {
+    return { rest: words(raw.slice(0, cross.index)), party: 'D/R', matched: true };
+  }
+  const partyMatch = DAUPHIN_TRAILING_PARTY_RE.exec(raw);
+  if (partyMatch?.[1] !== undefined) {
+    const token = partyMatch[1].replace(/\.$/u, '');
+    const upper = token.toUpperCase();
+    const parsedParty = upper === 'GRN' || upper === 'GREEN' ? 'Green' : normalizePartyCode(token);
+    if (parsedParty !== null) {
+      return { rest: words(raw.slice(0, partyMatch.index)), party: parsedParty, matched: true };
+    }
+  }
+  return { rest: raw, party: null, matched: false };
+}
 
 function extractDauphinTrailingYearsAndParty(raw: string): {
   readonly name: string;
   readonly party: string | null;
   readonly years: readonly number[];
 } {
+  let working = words(raw);
+  let nextBallotYear: number | null = null;
+  const ballotMatch = DAUPHIN_ON_BALLOT_TAIL_RE.exec(working);
+  if (ballotMatch?.[1] !== undefined) {
+    nextBallotYear = Number(ballotMatch[1]);
+    working = words(working.slice(0, ballotMatch.index));
+  }
+
+  let party: string | null = null;
+  const firstParty = stripDauphinTrailingParty(working);
+  if (firstParty.matched) {
+    party = firstParty.party;
+    working = firstParty.rest;
+  }
+
   const years: number[] = [];
-  for (const m of raw.matchAll(/\b(20\d{2})\b/gu)) {
+  for (const m of working.matchAll(/\b(20\d{2})\b/gu)) {
     years.push(Number(m[1]));
   }
-  let name = words(raw.replace(/\b20\d{2}\b/gu, '').replace(/\s*[-–—/]\s*$/u, ''));
-  let party: string | null = null;
-  const partyMatch = DAUPHIN_TRAILING_PARTY_RE.exec(name);
-  if (partyMatch?.[1] !== undefined) {
-    const token = partyMatch[1].replace(/\.$/u, '');
-    const parsedParty = normalizePartyCode(token);
-    if (parsedParty !== null) {
-      party = parsedParty;
-      name = words(name.slice(0, partyMatch.index));
+  if (nextBallotYear !== null) {
+    years.push(nextBallotYear);
+  }
+  let name = words(
+    working
+      .replace(/\b20\d{2}\b/gu, '')
+      .replace(/\s*[-–—/]\s*$/u, '')
+      .replace(/\*+\s*$/u, ''),
+  );
+  if (party === null) {
+    const secondParty = stripDauphinTrailingParty(name);
+    if (secondParty.matched) {
+      party = secondParty.party;
+      name = words(secondParty.rest.replace(/\*+\s*$/u, ''));
     }
   }
   return { name, party, years };
+}
+
+function normalizeDauphinOffice(
+  officeCore: string,
+  unitKind: DirectoryUnitKind,
+  hasTermYears: boolean,
+): { readonly officeTitle: string; readonly bodyName: string | null } | null {
+  const standard = normalizePaMunicipalOffice(officeCore, unitKind);
+  if (standard !== null) return standard;
+  if (unitKind === 'city' && hasTermYears) {
+    if (/^(?:city\s+)?controller$/iu.test(officeCore)) {
+      return { officeTitle: 'Controller', bodyName: null };
+    }
+    if (/^(?:city\s+)?treasurer$/iu.test(officeCore)) {
+      return { officeTitle: 'Treasurer', bodyName: null };
+    }
+  }
+  return null;
 }
 
 /**
@@ -640,12 +711,12 @@ export function parsePaDauphinDirectoryLines(
         const officeCore = words(officeBoundary[1]);
         const seatPart = words(officeBoundary[2] ?? '');
         const restPart = words(officeBoundary[3]);
-        const parsedOffice = normalizePaMunicipalOffice(officeCore, currentUnit.kind);
+        const { name, party, years } = extractDauphinTrailingYearsAndParty(restPart);
+        const parsedOffice = normalizeDauphinOffice(officeCore, currentUnit.kind, years.length > 0);
         if (parsedOffice === null) continue;
         currentOffice = parsedOffice;
         inExcludedSection = false;
         const seat = extractSeatOrWard(`${officeCore} ${seatPart}`);
-        const { name, party, years } = extractDauphinTrailingYearsAndParty(restPart);
         emitDauphinSeat({
           unit: currentUnit,
           office: currentOffice,
@@ -1794,8 +1865,6 @@ export async function readPaCountyDirectory(
     const landing = await streamTransient(ctx, entry.landing_url, 'PA', maxBytes);
     if (landing.kind !== 'ok') return readFailure(entry.directory, landing);
     documents += 1;
-    const html = landing.bytes.toString('utf8');
-    const pdfUrl = discoverDauphinPdfUrl(html, landing.finalUrl);
     const parseCtx: PaCountyParseContext = {
       directory: entry.directory,
       county: entry.county,
@@ -1803,6 +1872,16 @@ export async function readPaCountyDirectory(
       readOn: ctx.today,
       asOf: entry.edition_date,
     };
+    if (isPdfBytes(landing.bytes)) {
+      const pages = await pdfPageLines(new Uint8Array(landing.bytes));
+      const rows = parsePaDauphinDirectoryLines(pdfPagesToTextLines(pages), parseCtx);
+      if (rows.length === 0) {
+        return { kind: 'format', directory: entry.directory, url: landing.finalUrl };
+      }
+      return finalizeDirectoryRead(entry.directory, landing.finalUrl, rows, documents);
+    }
+    const html = landing.bytes.toString('utf8');
+    const pdfUrl = discoverDauphinPdfUrl(html, landing.finalUrl);
     if (pdfUrl !== null) {
       const pdfRes = await streamTransient(ctx, pdfUrl, 'PA', maxBytes);
       if (pdfRes.kind === 'ok' && isPdfBytes(pdfRes.bytes)) {
