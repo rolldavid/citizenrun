@@ -3,6 +3,7 @@
 // journal HTM files (`/documents/<session>/Journal/<House|Senate>/htm/<year>-<HJ|SJ>-<mm>-<dd>-<num>.htm`,
 // allowed under robots.txt; `/Home/GetObject` is never fetched) with stated vs listed tally verification.
 import { load } from 'cheerio';
+import { appendAll } from '../../../../lib/arrays.ts';
 import { bump } from '../../../openstates-build.ts';
 import type { Counts } from '../../../openstates-build.ts';
 import { OwnSiteFormatError, assembleRows } from '../common.ts';
@@ -382,7 +383,7 @@ export function parseRollCalls(
       bump(counts, 'unofficial_host_skipped');
       continue;
     }
-    parsedCalls.push(...parseMiDocument(doc, ctx, counts));
+    appendAll(parsedCalls, parseMiDocument(doc, ctx, counts));
   }
 
   return assembleRows(
