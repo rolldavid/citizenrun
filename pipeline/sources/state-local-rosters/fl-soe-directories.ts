@@ -20,7 +20,7 @@ import {
   isDirectoryEditionCurrent,
 } from '../../stages/local/roster-retention.ts';
 import {
-  cleanHolder,
+  cleanHolderWithNameFallback,
   finalizeDirectoryRead,
   isPdfBytes,
   normalizeCase,
@@ -31,7 +31,6 @@ import {
 } from './batch23-shared.ts';
 import {
   directoryRow,
-  holderName,
   officialUrl,
   readFailure,
   rowCarriesContact,
@@ -189,7 +188,7 @@ export function parseFlPerson(raw: string): HolderName | null {
   // Fix uppercase suffix like ", JR" -> ", Jr."
   text = text.replace(/,\s*JR$/u, ', Jr.').replace(/,\s*SR$/u, ', Sr.');
 
-  const holder = cleanHolder(text) ?? holderName(text);
+  const holder = cleanHolderWithNameFallback(text);
   if (holder === null || holder.first === null || holder.last === null) return null;
   if (MENU_OR_BOILERPLATE_RE.test(holder.full) || VACANT_RE.test(holder.full)) return null;
   return holder;

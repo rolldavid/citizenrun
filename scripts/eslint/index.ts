@@ -8,6 +8,7 @@ import { noPlatformBranching } from './rules/no-platform-branching.ts';
 import { noPlatformSuffix } from './rules/no-platform-suffix.ts';
 import { noReaderTermEndDrop } from './rules/no-reader-term-end-drop.ts';
 import { noRuleSuppression } from './rules/no-rule-suppression.ts';
+import { noWeakHolderFallback } from './rules/no-weak-holder-fallback.ts';
 import { tokensOnly } from './rules/tokens-only.ts';
 
 const all: Linter.RulesRecord = {
@@ -19,6 +20,7 @@ const all: Linter.RulesRecord = {
   'citizenrun/no-brand-literal': 'error',
   'citizenrun/no-reader-term-end-drop': 'error',
   'citizenrun/no-rule-suppression': 'error',
+  'citizenrun/no-weak-holder-fallback': 'error',
   'citizenrun/map-style-portable': 'error',
   'citizenrun/message-body-module': 'error',
 };
@@ -46,6 +48,7 @@ export const citizenrun = {
     'no-brand-literal': noBrandLiteral,
     'no-reader-term-end-drop': noReaderTermEndDrop,
     'no-rule-suppression': noRuleSuppression,
+    'no-weak-holder-fallback': noWeakHolderFallback,
     'map-style-portable': mapStylePortable,
     'message-body-module': messageBodyModule,
   },

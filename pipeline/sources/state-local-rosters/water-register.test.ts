@@ -12,6 +12,7 @@ import {
   buildWaterSystemDetailUrl,
   corroborateWaterRegisterRows,
   isOkWaterRegisterMayorCurrent,
+  loadWaterRegisterTargets,
   parseWaterRegisterSearchResults,
   parseWaterSystemDetailHtml,
   readWaterRegisterState,
@@ -44,11 +45,13 @@ function mockContext(
   fetchSpy: ReturnType<typeof vi.fn>;
   downloadSpy: ReturnType<typeof vi.fn>;
   bucketPutSpy: ReturnType<typeof vi.fn>;
+  warnSpy: ReturnType<typeof vi.fn>;
 } {
   const requests: FetchRequest[] = [];
   const fetchSpy = vi.fn();
   const downloadSpy = vi.fn();
   const bucketPutSpy = vi.fn();
+  const warnSpy = vi.fn();
   const fetcher: Fetcher = {
     fetch: fetchSpy,
     download: downloadSpy,
@@ -80,9 +83,9 @@ function mockContext(
     now: new Date(`${today}T12:00:00Z`),
     fetcher,
     bucket: { put: bucketPutSpy, getBytes: vi.fn() },
-    log: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
+    log: { info: vi.fn(), warn: warnSpy, error: vi.fn() },
   } as unknown as RunContext;
-  return { ctx, requests, fetchSpy, downloadSpy, bucketPutSpy };
+  return { ctx, requests, fetchSpy, downloadSpy, bucketPutSpy, warnSpy };
 }
 
 describe('State drinking water register reader', () => {
@@ -431,5 +434,21 @@ describe('State drinking water register reader', () => {
         ['Achille', 'Jordan Ellis', true],
       ]);
     }
+  });
+
+  it('loads verified water register targets for all five states and fails instead of returning ok on empty targets', async () => {
+    for (const st of ['GA', 'IL', 'MS', 'OK', 'WY'] as const) {
+      const targets = loadWaterRegisterTargets(st);
+      expect(targets.length, st).toBeGreaterThan(0);
+      expect(targets.every((t) => t.state === st && t.pageQuery.length > 0)).toBe(true);
+    }
+
+    const emptyMock = mockContext(() => ({ status: 200, body: '' }));
+    const res = await readWaterRegisterState(emptyMock.ctx, 'OK');
+    expect(res).toEqual({ kind: 'failed', directory: OK_WATER_REGISTER.key });
+    expect(emptyMock.warnSpy).toHaveBeenCalledWith('roster.empty_targets', {
+      directory: OK_WATER_REGISTER.key,
+      state: 'OK',
+    });
   });
 });

@@ -4,7 +4,7 @@
 import { looksPersonal } from '@citizenrun/shared';
 import type { RunContext } from '../../lib/runner.ts';
 import {
-  cleanHolder,
+  cleanHolderWithNameFallback,
   normalizeCase,
   streamTransient,
 } from '../state-local-rosters/batch23-shared.ts';
@@ -12,7 +12,6 @@ import {
   cleanRows,
   countsOf,
   hasUnsafeComma,
-  holderName,
   isExplicitVacancyText,
   officialUrl,
   withoutContact,
@@ -200,7 +199,7 @@ export function parseAfrHolderName(raw: string): {
     return { holder: null, vacant: false, piiStripped };
   }
 
-  const parsed = holderName(candidate) ?? cleanHolder(candidate);
+  const parsed = cleanHolderWithNameFallback(candidate);
   if (
     parsed === null ||
     parsed.first === null ||
