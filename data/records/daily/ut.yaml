@@ -29,6 +29,6 @@ own_source:
   host: le.utah.gov
   listing_url: 'https://le.utah.gov/asp/schedule/journal.asp'
   format: pdf
-  parser: null
-  reason: 'pdf journals: the House and Senate journals, which carry the roll calls, are PDF files'
+  parser: ut-journals
+  reason: null
 chambers: [ut-house, ut-senate]

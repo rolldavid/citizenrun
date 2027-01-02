@@ -25,6 +25,6 @@ own_source:
   host: leg.colorado.gov
   listing_url: 'https://leg.colorado.gov/bills/bill-search'
   format: html
-  parser: null
-  reason: "needs a search: the legislature posts no roll-call listing; each floor and committee vote is an HTML page linked from its bill's page, and the journals are PDF files"
+  parser: co-votes
+  reason: null
 chambers: [co-house, co-senate]
