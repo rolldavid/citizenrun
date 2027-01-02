@@ -752,7 +752,7 @@ const NOT_CLOSED: ClosedChats = { canBeLetIn: false, until: null, isOver: false 
 function closedOf(said: unknown): ClosedChats {
   const { state, until, canBeLetIn } = (said ?? {}) as Partial<Record<string, unknown>>;
   return {
-    canBeLetIn: canBeLetIn === true,
+    canBeLetIn: state === 'aside' && canBeLetIn === true,
     until: typeof until === 'string' ? until : null,
     isOver: state === 'over',
   };
