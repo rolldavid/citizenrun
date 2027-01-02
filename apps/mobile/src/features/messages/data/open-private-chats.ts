@@ -545,28 +545,32 @@ function run(account: string, begins: 'kept' | 'fresh' | 'new' | 'looks'): void 
     isShown = true;
     showPrivateChats({ status: 'open', open });
   };
+  /** As the Me of this account says it. While another signs in, theirs may stand there already. */
+  const areKept = (): boolean => {
+    const me = readMe();
+    return me?.id === account && passkeysKeepChats(me);
+  };
   /**
    * The pages hear of the passkey once passkeys keep chats, and where the account has one: then the chats
    * can come back with it, whatever the server lets anybody make now.
    */
   const offerPasskey = (): void => {
     if (passkey === null || isOver || open.passkey !== undefined) return;
-    if (!passkeysKeepChats(readMe()) && passkey.now().hasPasskey !== true) return;
+    if (!areKept() && passkey.now().hasPasskey !== true) return;
     open = { ...open, passkey };
     if (isShown) showPrivateChats({ status: 'open', open });
   };
   offerPasskey();
   // An open page takes the switch up with the next Me.
-  let wereKept = passkeysKeepChats(readMe());
+  let wereKept = areKept();
   const asksMe = hashKey(liveKeys.me());
   const stopMe = queryClient
     .get()
     .getQueryCache()
     .subscribe(({ type, query }) => {
       if (type !== 'updated' || query.queryHash !== asksMe) return;
-      const areKept = passkeysKeepChats(readMe());
-      if (areKept === wereKept) return;
-      wereKept = areKept;
+      if (readMe()?.id !== account || areKept() === wereKept) return;
+      wereKept = areKept();
       offerPasskey();
       passkey?.read().catch(nothing);
     });

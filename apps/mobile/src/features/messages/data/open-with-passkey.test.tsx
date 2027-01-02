@@ -2,7 +2,7 @@ import type * as clientPackage from '@citizenrun/messaging/protected/client';
 import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { writeMeToCache } from '@/features/system';
+import { adoptMe, writeMeToCache } from '@/features/system';
 import { withoutChats } from '@/lib/chats-questions';
 import { passkeyOf } from '@/lib/chats-passkey';
 import { holdForChats, takeForChats } from '@/lib/chats-secret';
@@ -278,6 +278,19 @@ describe('the passkey of chats that are open', () => {
     openPrivateChats(FIXTURE_USER_ID);
     expect(passkeyOf(await opened())).toBeNull();
     writeMeToCache(queryClient.get(), fixtureMeKeeping());
+    expect(passkeyOf(now())).not.toBeNull();
+  });
+
+  it('stays away when the Me of somebody else comes while these chats are still open', async () => {
+    writeMeToCache(queryClient.get(), fixtureMe());
+    client({ device: { state: 'active', hasPasskey: false } });
+    privateCoreFake.keep(FIXTURE_USER_ID);
+    openPrivateChats(FIXTURE_USER_ID);
+    await opened();
+    adoptMe(queryClient.get(), { ...fixtureMeKeeping(), id: 'somebody-else' });
+    expect(passkeyOf(now())).toBeNull();
+    // Their own brings it, as ever.
+    adoptMe(queryClient.get(), fixtureMeKeeping());
     expect(passkeyOf(now())).not.toBeNull();
   });
 
