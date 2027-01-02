@@ -367,7 +367,7 @@ export async function readGeoJsonLayer(
         throw new LayerFieldError(opts.layer, field);
       }
     }
-    dissolveCmd = ` -dissolve ${dissolve.join(',')}`;
+    dissolveCmd = ` -dissolve fields=${dissolve.join(',')}`;
   }
   const cleaned = await runMapshaper(
     `-i layer.json ${INPUT_PRECISION} -clean${dissolveCmd} -o out.json format=geojson ${OUTPUT_PRECISION}`,

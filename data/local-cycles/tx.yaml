@@ -107,7 +107,7 @@
   every: 2
   election_date: 2027-05-01
   source_url: https://www.balchspringstx.gov/700/2027-Election
-  quote: 'General Election is scheduled for Saturday, May 1, 2027, and is for the purpose of electing the following positions: Mayor, Place 3, Place 5 and Place 7.'
+  quote: 'The City’s General and Special Election is scheduled for Saturday, May 1, 2027, and is for the purpose of electing the offices of Mayor (At-Large), Council Member Place 3, Council Member Place 5 and Council Member Place 7'
   read_on: 2026-12-27
 - state: TX
   unit_key: census:194960
@@ -1528,7 +1528,7 @@
   election_date: 2027-05-01
   seats_up: 3
   source_url: https://www.balchspringstx.gov/700/2027-Election
-  quote: 'General Election is scheduled for Saturday, May 1, 2027, and is for the purpose of electing the following positions: Mayor, Place 3, Place 5 and Place 7.'
+  quote: 'The City’s General and Special Election is scheduled for Saturday, May 1, 2027, and is for the purpose of electing the offices of Mayor (At-Large), Council Member Place 3, Council Member Place 5 and Council Member Place 7'
   read_on: 2026-12-28
 - state: TX
   unit_key: census:176149

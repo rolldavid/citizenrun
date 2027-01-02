@@ -183,15 +183,46 @@ function buildUnitLookup(entry: BoundarySource): Map<string, string> | null {
   return map;
 }
 
+const GEOJSON_ROOT_TYPES: ReadonlySet<string> = new Set([
+  'FeatureCollection',
+  'Feature',
+  'GeometryCollection',
+  'Polygon',
+  'MultiPolygon',
+]);
+
+function geoJsonObjectError(json: unknown): string | null {
+  if (typeof json !== 'object' || json === null || Array.isArray(json)) {
+    return 'the layer is not a GeoJSON object';
+  }
+  const record = json as Record<string, unknown>;
+  if (typeof record['error'] === 'object' && record['error'] !== null) {
+    return 'the layer answered an error';
+  }
+  const type = record['type'];
+  if (typeof type !== 'string' || !GEOJSON_ROOT_TYPES.has(type)) {
+    return 'the layer is not a GeoJSON object';
+  }
+  if (type === 'FeatureCollection' && !Array.isArray(record['features'])) {
+    return 'the layer is not a GeoJSON object';
+  }
+  return null;
+}
+
 async function toWardDistricts(
   keyed: readonly { key: string; jurisdictionKey: string; feature: LayerFeature }[],
   entry: BoundarySource,
   ctx: { stateFips: string; mask: MultiPolygonCoords },
 ): Promise<{ districts: WardDistrict[] } | WardFailure> {
-  const clipped = await displayLayer(
-    keyed.map(({ feature }) => feature),
-    ctx.mask,
-  );
+  let clipped: ReadonlyMap<string, MultiPolygonCoords | null>;
+  try {
+    clipped = await displayLayer(
+      keyed.map(({ feature }) => feature),
+      ctx.mask,
+    );
+  } catch {
+    return { layer: entry.key, reason: 'a feature has no valid polygon' };
+  }
   const districts: WardDistrict[] = [];
   for (const { key, jurisdictionKey, feature } of keyed) {
     const display = clipped.get(key) ?? null;
@@ -202,6 +233,12 @@ async function toWardDistricts(
     const outline = outlineFor(shifted);
     const wkb = multiPolygonToWkb(feature.coords);
     const lookupWkbHex = toHex(wkb);
+    let point: [number, number];
+    try {
+      point = await labelPoint(shifted);
+    } catch {
+      return { layer: entry.key, reason: 'a feature has no valid polygon' };
+    }
     districts.push({
       key,
       jurisdictionKey,
@@ -216,7 +253,7 @@ async function toWardDistricts(
         source_key: key,
         lookup_wkb: lookupWkbHex,
         display_wkb: toHex(multiPolygonToWkb(display)),
-        label_point: await labelPoint(shifted),
+        label_point: point,
         outline_svg: outline?.outline_svg ?? null,
         outline_bbox: outline?.outline_bbox ?? null,
         geom_hash: geomHash(wkb),
@@ -246,6 +283,10 @@ export async function wardLayerDistricts(
   if (unitGeoid === null) {
     return { layer: entry.key, reason: 'multi-unit layer requires unitOwners' };
   }
+  const geoJsonError = geoJsonObjectError(json);
+  if (geoJsonError !== null) {
+    return { layer: entry.key, reason: geoJsonError };
+  }
   let read: { features: LayerFeature[]; invalid: string[] };
   try {
     read = await readGeoJsonLayer(json, {
@@ -257,7 +298,7 @@ export async function wardLayerDistricts(
     if (error instanceof LayerFieldError) {
       return { layer: entry.key, reason: 'a feature has no label' };
     }
-    throw error;
+    return { layer: entry.key, reason: 'the layer could not be read as GeoJSON' };
   }
   if (read.invalid.length > 0 && entry.skip_invalid_features !== true) {
     return { layer: entry.key, reason: 'a feature has no valid polygon' };
@@ -310,6 +351,10 @@ export async function multiUnitWardLayerDistricts(
   if (entry.unit_field === undefined) {
     return { layer: entry.key, reason: 'multi-unit layer has no unit_field' };
   }
+  const geoJsonError = geoJsonObjectError(json);
+  if (geoJsonError !== null) {
+    return { layer: entry.key, reason: geoJsonError };
+  }
   const dissolveFields =
     entry.dissolve_field === undefined ? undefined : [entry.unit_field, entry.dissolve_field];
   let read: { features: LayerFeature[]; invalid: string[] };
@@ -323,7 +368,7 @@ export async function multiUnitWardLayerDistricts(
     if (error instanceof LayerFieldError) {
       return { layer: entry.key, reason: 'a feature has no label' };
     }
-    throw error;
+    return { layer: entry.key, reason: 'the layer could not be read as GeoJSON' };
   }
   if (read.invalid.length > 0 && entry.skip_invalid_features !== true) {
     return { layer: entry.key, reason: 'a feature has no valid polygon' };
@@ -881,8 +926,9 @@ async function fetchLayerGeoJson(
     } catch {
       return { reason: 'the layer is not JSON' };
     }
-    if (typeof json !== 'object' || json === null || Array.isArray(json)) {
-      return { reason: 'the layer is not a GeoJSON object' };
+    const geoJsonError = geoJsonObjectError(json);
+    if (geoJsonError !== null) {
+      return { reason: geoJsonError };
     }
     return { json: json as Record<string, unknown> };
   };
@@ -972,12 +1018,13 @@ function multiLayerUnitsOf(entries: readonly BoundarySource[]): Set<string> {
     counts.set(geoid, (counts.get(geoid) ?? 0) + 1);
   };
   for (const entry of entries) {
+    const excluded = new Set(entry.exclude_geoids ?? []);
     const singleGeoid = boundaryUnitGeoid(entry);
     if (singleGeoid !== null) {
-      bump(singleGeoid);
+      if (!excluded.has(singleGeoid)) bump(singleGeoid);
     } else if (entry.unit_map !== undefined) {
       for (const geoid of new Set(Object.values(entry.unit_map))) {
-        bump(geoid);
+        if (!excluded.has(geoid)) bump(geoid);
       }
     }
   }
@@ -1018,6 +1065,7 @@ export async function buildWardDistricts(
   preserved?: WardPreserved[];
 }> {
   const districts: WardDistrict[] = [];
+  const seenKeys = new Set<string>();
   const failures: WardFailure[] = [];
   const preserved: WardPreserved[] = [];
   const countyOwners = input.countyOwners ?? new Map<string, string>();
@@ -1027,6 +1075,63 @@ export async function buildWardDistricts(
     ...countyOwners,
     ...schoolOwners,
   ]);
+
+  /**
+   * Appends districts for one layer while guaranteeing every emitted `district.key` is unique
+   * across layers (first/higher-priority layer wins deterministically). If any district of a
+   * `(unit, layer)` group collides with an already-emitted key, the entire colliding unit group
+   * from the lower-priority layer is skipped so partial layers are never mixed.
+   */
+  const appendUniqueDistricts = (layerKey: string, incoming: readonly WardDistrict[]): void => {
+    if (incoming.length === 0) return;
+    const byGroup = new Map<string, WardDistrict[]>();
+    const ungrouped: WardDistrict[] = [];
+    for (const district of incoming) {
+      const groupKey = wardGroupKey(district);
+      if (groupKey === null) {
+        ungrouped.push(district);
+        continue;
+      }
+      const list = byGroup.get(groupKey) ?? [];
+      list.push(district);
+      byGroup.set(groupKey, list);
+    }
+    let duplicateCount = 0;
+    let sampleKey: string | null = null;
+    for (const groupList of byGroup.values()) {
+      const colliding = groupList.find((d) => seenKeys.has(d.key));
+      if (colliding !== undefined) {
+        duplicateCount += groupList.length;
+        sampleKey ??= colliding.key;
+        continue;
+      }
+      for (const district of groupList) {
+        if (seenKeys.has(district.key)) {
+          duplicateCount += 1;
+          sampleKey ??= district.key;
+          continue;
+        }
+        seenKeys.add(district.key);
+        districts.push(district);
+      }
+    }
+    for (const district of ungrouped) {
+      if (seenKeys.has(district.key)) {
+        duplicateCount += 1;
+        sampleKey ??= district.key;
+        continue;
+      }
+      seenKeys.add(district.key);
+      districts.push(district);
+    }
+    if (duplicateCount > 0) {
+      ctx.log.warn('wards.duplicate_key', {
+        layer: layerKey,
+        duplicates: duplicateCount,
+        sampleKey,
+      });
+    }
+  };
 
   const keepPreviousForUnits = (
     entry: BoundarySource,
@@ -1044,8 +1149,9 @@ export async function buildWardDistricts(
         entry.office_types,
       );
       if (prev.length === 0) continue;
+      if (prev.some((row) => seenKeys.has(row.key))) continue;
       const fetchedCount = nextList?.length ?? 0;
-      appendAll(districts, toPreservedDistricts(prev, entry));
+      appendUniqueDistricts(entry.key, toPreservedDistricts(prev, entry));
       preserved.push({
         layer: entry.key,
         unitGeoid,
@@ -1071,20 +1177,22 @@ export async function buildWardDistricts(
       input.previousWards,
     );
     if (prevUnits.length === 0) {
-      appendAll(districts, fetched);
+      appendUniqueDistricts(entry.key, fetched);
       return;
     }
     const fetchedByUnit = new Map<string, WardDistrict[]>();
+    const ungrouped: WardDistrict[] = [];
     for (const district of fetched) {
       const unit = wardUnitFromKey(district.key);
       if (unit === null) {
-        districts.push(district);
+        ungrouped.push(district);
         continue;
       }
       const list = fetchedByUnit.get(unit) ?? [];
       list.push(district);
       fetchedByUnit.set(unit, list);
     }
+    appendUniqueDistricts(entry.key, ungrouped);
     const allUnits = new Set([...fetchedByUnit.keys(), ...prevUnits]);
     for (const unitGeoid of [...allUnits].sort()) {
       const nextList = fetchedByUnit.get(unitGeoid) ?? [];
@@ -1101,7 +1209,7 @@ export async function buildWardDistricts(
         keepPreviousForUnits(entry, [unitGeoid], reason, new Map([[unitGeoid, nextList]]));
         continue;
       }
-      appendAll(districts, nextList);
+      appendUniqueDistricts(entry.key, nextList);
     }
   };
 

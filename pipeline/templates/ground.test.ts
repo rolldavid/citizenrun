@@ -282,6 +282,48 @@ describe('groundCited', () => {
     ]);
   });
 
+  it('grounds structured CSV and JSON exports only when allowStructuredText is enabled', async () => {
+    const csvUrl = 'https://example.test/zz/results/2025.csv';
+    const aspxCsvUrl = 'https://example.test/zz/resultsCSV.aspx?eid=1';
+    const jsonUrl = 'https://example.test/zz/results/export.json';
+    const { ctx } = setup({
+      [csvUrl]: {
+        body: '"County","Race"\n"Fixture","Fixture County Commissioner District 1"\n',
+        contentType: 'binary/octet-stream',
+      },
+      [aspxCsvUrl]: {
+        body: '100,"CITY OF FIXTURE DISTRICT 3 COUNCILOR",1\n',
+        contentType: 'application/text',
+      },
+      [jsonUrl]: {
+        body: JSON.stringify({ ballotItems: [{ name: 'Fixture City Mayor' }] }),
+        contentType: 'application/octet-stream',
+      },
+    });
+    const items = [
+      item('csv', 'Fixture County Commissioner District 1', csvUrl),
+      item('aspx', 'CITY OF FIXTURE DISTRICT 3 COUNCILOR', aspxCsvUrl),
+      item('json', 'Fixture City Mayor', jsonUrl),
+    ];
+    const defaultMarks = await groundCited(ctx, items, { state: 'ZZ', previous: null });
+    expect([
+      defaultMarks['csv']?.reason,
+      defaultMarks['aspx']?.reason,
+      defaultMarks['json']?.reason,
+    ]).toEqual(['unsupported_type', 'unsupported_type', 'unsupported_type']);
+
+    const structuredMarks = await groundCited(ctx, items, {
+      state: 'ZZ',
+      previous: null,
+      allowStructuredText: true,
+    });
+    expect([
+      structuredMarks['csv']?.reason,
+      structuredMarks['aspx']?.reason,
+      structuredMarks['json']?.reason,
+    ]).toEqual(['grounded', 'grounded', 'grounded']);
+  });
+
   it('logs one line per URL with the host, result and quote count, never a quote', async () => {
     const bucket = createMemoryBucket();
     const { log, lines } = captureLogger();

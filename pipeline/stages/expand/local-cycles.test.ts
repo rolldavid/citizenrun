@@ -1548,4 +1548,35 @@ describe('mergeCycles', () => {
       expect(paraphrases, state).toHaveLength(0);
     }
   });
+
+  it('grounds CSV and JSON election exports in checkLocalCycles', async () => {
+    const csvUrl = 'https://example.test/zz/exports/AllCounties.csv';
+    const jsonUrl = 'https://example.test/zz/exports/nov2025.json';
+    const { ctx } = setup({
+      [csvUrl]: {
+        body: '"County","Race"\n"Fixture","Fixture County Commissioner District 1"\n',
+        contentType: 'application/octet-stream',
+      },
+      [jsonUrl]: {
+        body: JSON.stringify({ ballotItems: [{ name: 'Fixture City Mayor' }] }),
+        contentType: 'application/json',
+      },
+    });
+    const result = await checkLocalCycles(ctx, 'WA', [
+      row({
+        state: 'WA',
+        seat_label: 'District 1',
+        source_url: csvUrl,
+        quote: 'Fixture County Commissioner District 1',
+      }),
+      row({
+        state: 'WA',
+        office_type_id: 'mayor',
+        seat_label: null,
+        source_url: jsonUrl,
+        quote: 'Fixture City Mayor',
+      }),
+    ]);
+    expect(result).toMatchObject({ rows: 2, grounded: 2, failed: [], unchecked: [] });
+  });
 });
