@@ -476,4 +476,32 @@ describe('extractUnitHomePageContacts (rev-35 collector rules)', () => {
       )?.value,
     ).toBe('(540) 555-2300');
   });
+
+  it('terminates on lines with multiple unlabeled non-fax phone numbers without re-matching', () => {
+    const html = `<!doctype html><html><head><title>City of Oakridge, VA - Official Website</title></head><body><footer>
+      <p>Phone: (540) 555-2300 / (540) 555-2301</p>
+      <p>City Hall Main Office: (540) 555-2400</p>
+    </footer></body></html>`;
+
+    const result = extractUnitHomePageContacts({
+      html,
+      pageUrl: 'https://oakridge.example.invalid/',
+      ownerKey: 'census:510003',
+      unitName: 'Oakridge city',
+      unitState: 'VA',
+      checkedAt: '2027-01-02',
+    });
+
+    expect(result.phone).toBe('(540) 555-2400');
+
+    const unlabeledOnly = extractUnitHomePageContacts({
+      html: `<!doctype html><html><head><title>City of Oakridge, VA - Official Website</title></head><body><footer><p>Phone: (540) 555-2300 / (540) 555-2301</p></footer></body></html>`,
+      pageUrl: 'https://oakridge.example.invalid/',
+      ownerKey: 'census:510003',
+      unitName: 'Oakridge city',
+      unitState: 'VA',
+      checkedAt: '2027-01-02',
+    });
+    expect(unlabeledOnly.phone).toBeNull();
+  });
 });
