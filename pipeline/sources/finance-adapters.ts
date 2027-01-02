@@ -42,6 +42,11 @@ import {
   resolveNeFinanceOffice,
 } from './finance/ne-summary.ts';
 import {
+  ensureSdFinanceEdition,
+  resolveSdFinanceOffice,
+  sdSosFinance,
+} from './finance/sd-summary.ts';
+import {
   ensureVtFinanceEdition,
   resolveVtFinanceOffice,
   vtSosFinance,
@@ -107,6 +112,11 @@ export const FINANCE_ADAPTERS: readonly RegisteredFinanceAdapter[] = [
     adapter: neNadcFinance,
     resolveOffice: resolveNeFinanceOffice,
     ensureEdition: ensureNeFinanceEdition,
+  },
+  {
+    adapter: sdSosFinance,
+    resolveOffice: resolveSdFinanceOffice,
+    ensureEdition: ensureSdFinanceEdition,
   },
   { adapter: txTecFinance, resolveOffice: resolveTxTecOffice, ensureEdition: ensureTxTecEdition },
   {

@@ -1,192 +1,288 @@
 import { describe, expect, it } from 'vitest';
 import type { ContestOffice } from '../../filings/types.ts';
 import {
+  SD_API_BASE,
+  SD_SEARCH_URL,
   SD_SUMMARY_SOURCE_ID,
   SOURCE_IDS,
   buildSdSummaryRow,
-  parseSdCommitteeFilingsHtml,
-  parseSdCommitteeListHtml,
-  parseSdPdfSummaryText,
+  matchSdCommitteesToOfficeholders,
+  parseSdCommitteesPage,
+  parseSdFilingRecord,
   resolveSdFinanceOffice,
-  sdDocumentUrl,
+  sdCommitteeFilingsUrl,
+  sdCommitteePageUrl,
+  sdCommitteesPageUrl,
+  sdFilingRecordUrl,
+  selectSdNewestDisclosure,
 } from './sd-summary.ts';
 import { datedCashBalance } from './common.ts';
 import { emptySummaryCounts } from './types.ts';
 
-const TODAY = '2026-12-24';
+const TODAY = '2026-12-31';
 
 describe('sd-summary', () => {
-  it('declares registered source id and builds root /Document.aspx URLs (never under /Search/)', () => {
+  it('declares registered source id and targets the new official South Dakota API', () => {
     expect(SOURCE_IDS).toEqual([SD_SUMMARY_SOURCE_ID]);
-    expect(sdDocumentUrl('98765')).toBe(
-      'https://sdcfr.sdsos.gov/Document.aspx?DocumentID=98765&type=doc',
+    expect(SD_SEARCH_URL).toBe('https://api.sdcfr.sdsos.gov/v1/public/south_dakota/committees');
+    expect(sdCommitteesPageUrl(3)).toBe(`${SD_API_BASE}/committees?page=3`);
+    expect(sdCommitteeFilingsUrl('fixture-house-committee', 1)).toBe(
+      `${SD_API_BASE}/filings?committee=fixture-house-committee&page=1`,
     );
-    expect(sdDocumentUrl('98765')).not.toContain('/Search/Document.aspx');
+    expect(sdFilingRecordUrl('filing-9001')).toBe(`${SD_API_BASE}/filings/filing-9001/record`);
+    expect(sdCommitteePageUrl('fixture-house-committee')).toBe(
+      'https://sdcfr.sdsos.gov/committees/fixture-house-committee',
+    );
   });
 
-  it('parses committee list, flags type=img scans, and verifies PDF balance arithmetic', () => {
-    const searchHtml = `
-      <table>
-        <tr><td><a href="SearchResults.aspx?cid=421">Fixture House Candidate</a></td><td>State Representative</td><td>District 27</td></tr>
-        <tr><td><a href="SearchResults.aspx?cid=422">private.email@example.test</a></td><td>State Senator</td><td>District 15</td></tr>
-      </table>
-    `;
-    const committees = parseSdCommitteeListHtml(searchHtml);
-    expect(committees).toHaveLength(1);
-    expect(committees[0]).toMatchObject({
-      cid: '421',
-      name: 'Fixture House Candidate',
-      officeText: 'State Representative',
-      district: '27',
-    });
+  it('filters candidate committees, picks newest disclosure with periodEnd, and parses balanced records', () => {
+    const counts = emptySummaryCounts();
+    const page = parseSdCommitteesPage(
+      {
+        data: [
+          {
+            committeeType: 'Legislative Committee',
+            name: 'Friends of Morgan Prairie',
+            office: 'State Representative',
+            slug: 'friends-of-morgan-prairie',
+            email: 'private.sd@example.test',
+            phone: '605-555-0199',
+            address: '100 Capitol Ave, Pierre SD 57501',
+          },
+          {
+            committeeType: 'Statewide Candidate Committee',
+            name: 'Casey Badlands for Governor',
+            office: 'Governor',
+            slug: 'casey-badlands-for-governor',
+          },
+          {
+            committeeType: 'Political Action Committee',
+            name: 'Plains Civic PAC',
+            office: 'Statewide',
+            slug: 'plains-civic-pac',
+          },
+          {
+            committeeType: 'Legislative Committee',
+            name: 'bad.email@example.test',
+            office: 'State Senator',
+            slug: 'bad-email-committee',
+          },
+        ],
+        meta: { currentPage: 1, lastPage: 23 },
+      },
+      1,
+      counts,
+    );
+    expect(page).not.toBeNull();
+    expect(page?.hasMore).toBe(true);
+    expect(page?.committees).toHaveLength(2);
+    expect(counts.personalDataRejected).toBe(1);
+    expect(JSON.stringify(page)).not.toContain('private.sd@example.test');
+    expect(JSON.stringify(page)).not.toContain('605-555-0199');
+    expect(JSON.stringify(page)).not.toContain('100 Capitol Ave');
 
-    const filingsHtml = `
-      <table>
-        <tr><td><a href="/Document.aspx?DocumentID=9002&type=img">2026 Pre-General Scan</a></td><td>10/20/2026</td></tr>
-        <tr><td><a href="/Document.aspx?DocumentID=9001&type=doc">2026 Pre-General Report</a></td><td>10/19/2026</td></tr>
-      </table>
-    `;
-    const filings = parseSdCommitteeFilingsHtml(filingsHtml, TODAY);
-    expect(filings).toHaveLength(2);
-    expect(filings.find((f) => f.documentId === '9002')?.isScan).toBe(true);
-    const docFiling = filings.find((f) => f.documentId === '9001');
-    expect(docFiling?.isScan).toBe(false);
-
-    // Balanced PDF text matching samples.csv (SD House 27: 6546.63 + 1100.00 - 500.00 = 7146.63).
-    const balancedPdfText = `
-      2026 Pre-General Campaign Finance Disclosure Statement
-      Reporting Period Ending: 10/19/2026
-      Beginning Balance: $6,546.63
-      Total Contributions: $1,100.00
-      Total Expenditures: $500.00
-      Ending Cash Balance: $7,146.63
-    `;
-    const parsed = parseSdPdfSummaryText(balancedPdfText, TODAY);
-    expect(parsed).toMatchObject({
-      openingCents: 654663,
-      raisedCents: 110000,
-      spentCents: 50000,
-      closingCents: 714663,
-      reportDate: '2026-10-19',
+    // Filings: supplemental without periodEnd is excluded; newest periodEnd then newest filed wins.
+    const newest = selectSdNewestDisclosure(
+      {
+        data: [
+          {
+            id: 'supp-99',
+            type: 'supplemental',
+            periodEnd: null,
+            filed: '2026-11-01',
+          },
+          {
+            id: 'disc-old',
+            type: 'disclosure',
+            periodStart: '2026-01-01',
+            periodEnd: '2026-05-18',
+            filed: '2026-05-20',
+          },
+          {
+            id: 'disc-orig',
+            type: 'disclosure',
+            periodStart: '2026-05-19',
+            periodEnd: '2026-10-19',
+            filed: '2026-10-20',
+          },
+          {
+            id: 'disc-amended',
+            type: 'disclosure',
+            periodStart: '2026-05-19',
+            periodEnd: '2026-10-19',
+            filed: '2026-10-25',
+          },
+        ],
+      },
+      TODAY,
+    );
+    expect(newest).toMatchObject({
+      id: 'disc-amended',
+      periodEnd: '2026-10-19',
+      filedDate: '2026-10-25',
       electionYear: 2026,
-      balancesWithinTolerance: true,
     });
 
-    const [firstCommittee] = committees;
-    expect(firstCommittee).toBeDefined();
-    expect(docFiling).toBeDefined();
-    expect(parsed).not.toBeNull();
-    if (firstCommittee === undefined || docFiling === undefined || parsed === null) {
+    const parsedRecord = parseSdFilingRecord({
+      balanceOpening: '6546.63',
+      receipts: '1100.00',
+      disbursements: '500.00',
+      balanceClosing: '7146.63',
+    });
+    expect(parsedRecord).toEqual({
+      kind: 'record',
+      record: {
+        openingCents: 654663,
+        receiptsCents: 110000,
+        disbursementsCents: 50000,
+        closingCents: 714663,
+        balancesWithinTolerance: true,
+      },
+    });
+
+    const committee = page?.committees.find((c) => c.slug === 'friends-of-morgan-prairie');
+    expect(committee).toBeDefined();
+    expect(newest).not.toBeNull();
+    if (committee === undefined || newest === null || parsedRecord.kind !== 'record') {
       return;
     }
-    const counts = emptySummaryCounts();
     const row = buildSdSummaryRow({
-      committee: firstCommittee,
-      filing: docFiling,
-      pdf: parsed,
+      committee,
+      filing: newest,
+      record: parsedRecord.record,
       counts,
     });
     expect(row).toMatchObject({
       state: 'SD',
-      filerId: '421',
+      filerId: 'friends-of-morgan-prairie',
       raisedCents: 110000,
       spentCents: 50000,
       cashOnHandCents: 714663,
       reportDate: '2026-10-19',
     });
-    expect(row).not.toBeNull();
     if (row !== null) {
       expect(datedCashBalance(row, TODAY)).not.toBeNull();
     }
   });
 
-  it('skips unbalanced PDFs and withholds negative closing balances without clamping to 0', () => {
-    const unbalancedText = `
-      2026 Pre-General Report
-      Reporting Period Ending: 10/19/2026
-      Beginning Balance: $1,000.00
-      Total Contributions: $500.00
-      Total Expenditures: $200.00
-      Ending Cash Balance: $9,999.00
-    `;
-    const unbalanced = parseSdPdfSummaryText(unbalancedText, TODAY);
-    expect(unbalanced?.balancesWithinTolerance).toBe(false);
+  it('treats empty record figures as paper scans, skips unbalanced records, and withholds negative closing cash', () => {
+    // Paper scan -> empty figures MUST NOT become 0.
+    expect(
+      parseSdFilingRecord({
+        balanceOpening: null,
+        receipts: '',
+        disbursements: null,
+        balanceClosing: '',
+      }),
+    ).toEqual({ kind: 'scan' });
+
+    // Unbalanced record -> skipped and counted.
+    const unbalanced = parseSdFilingRecord({
+      balanceOpening: 1000,
+      receipts: 500,
+      disbursements: 200,
+      balanceClosing: 9999,
+    });
+    expect(unbalanced.kind).toBe('record');
+    if (unbalanced.kind === 'record') {
+      expect(unbalanced.record.balancesWithinTolerance).toBe(false);
+    }
 
     const counts = emptySummaryCounts();
     const committee = {
-      cid: '421',
-      name: 'Fixture House Candidate',
-      officeText: 'State Representative',
-      district: '27',
+      slug: 'fixture-senator-committee',
+      committeeType: 'Legislative Committee',
+      name: 'Taylor Dakota for Senate',
+      office: 'State Senator',
+      district: null,
     };
     const filing = {
-      documentId: '9001',
-      reportName: '2026 Pre-General Report',
-      filedDate: '2026-10-19',
-      isScan: false,
-      url: sdDocumentUrl('9001'),
+      id: 'disc-1',
+      type: 'disclosure',
+      periodStart: '2026-01-01',
+      periodEnd: '2026-10-19',
+      filedDate: '2026-10-20',
+      electionYear: 2026,
     };
-    expect(unbalanced).not.toBeNull();
-    if (unbalanced !== null) {
-      expect(buildSdSummaryRow({ committee, filing, pdf: unbalanced, counts })).toBeNull();
+    if (unbalanced.kind === 'record') {
+      expect(
+        buildSdSummaryRow({ committee, filing, record: unbalanced.record, counts }),
+      ).toBeNull();
+      expect(counts.unbalancedSkipped).toBe(1);
     }
-    expect(counts.unbalancedSkipped).toBe(1);
 
-    // Negative closing cash balances arithmetically (0 + 100 - 250 = -150) -> cash withheld as null!
-    const negativeText = `
-      2026 Pre-General Report
-      Reporting Period Ending: 10/19/2026
-      Beginning Balance: $0.00
-      Total Contributions: $100.00
-      Total Expenditures: $250.00
-      Ending Cash Balance: -$150.00
-    `;
-    const negParsed = parseSdPdfSummaryText(negativeText, TODAY);
-    expect(negParsed?.balancesWithinTolerance).toBe(true);
-    expect(negParsed).not.toBeNull();
-    if (negParsed !== null) {
-      const negRow = buildSdSummaryRow({ committee, filing, pdf: negParsed, counts });
+    // Negative closing cash balances arithmetically (0 + 100 - 250 = -150) -> withheld as null!
+    const negative = parseSdFilingRecord({
+      balanceOpening: 0,
+      receipts: 100,
+      disbursements: 250,
+      balanceClosing: -150,
+    });
+    expect(negative.kind).toBe('record');
+    if (negative.kind === 'record') {
+      const negRow = buildSdSummaryRow({ committee, filing, record: negative.record, counts });
       expect(negRow?.cashOnHandCents).toBeNull();
       expect(negRow?.reportDate).toBeNull();
+      expect(counts.negativeWithheld).toBe(1);
     }
-    expect(counts.negativeWithheld).toBe(1);
   });
 
-  it('refuses and strips personal contact data (email, phone, home address) from PDF text and HTML', () => {
-    const pdfWithPii = `
-      2026 Pre-General Campaign Finance Disclosure Statement
-      Candidate Email: private.sd@example.test
-      Treasurer Phone: 605-555-0177
-      Home Address: 200 Capitol Avenue, Pierre SD 57501
-      Reporting Period Ending: 10/19/2026
-      Beginning Balance: $573.05
-      Total Contributions: $530.00
-      Total Expenditures: $128.49
-      Ending Cash Balance: $974.56
-    `;
-    const parsed = parseSdPdfSummaryText(pdfWithPii, TODAY);
-    expect(parsed?.closingCents).toBe(97456);
-    if (parsed === null) {
-      return;
-    }
-    const row = buildSdSummaryRow({
-      committee: { cid: '500', name: 'Clean Senator', officeText: 'State Senator', district: '15' },
-      filing: {
-        documentId: '9050',
-        reportName: '2026 Pre-General',
-        filedDate: '2026-10-19',
-        isScan: false,
-        url: sdDocumentUrl('9050'),
+  it('joins by full name and chamber and holds family-name-only matches for manual review', () => {
+    const committees = [
+      {
+        slug: 'friends-of-morgan-prairie',
+        committeeType: 'Legislative Committee',
+        name: 'Friends of Morgan Prairie for House',
+        office: 'House',
+        district: null,
       },
-      pdf: parsed,
+      {
+        slug: 'dakota-for-senate',
+        committeeType: 'Legislative Committee',
+        name: 'Dakota for Senate',
+        office: 'Senate',
+        district: null,
+      },
+      {
+        slug: 'wrong-chamber-prairie',
+        committeeType: 'Legislative Committee',
+        name: 'Morgan Prairie for Senate',
+        office: 'Senate',
+        district: null,
+      },
+    ];
+    const officeholders = [
+      {
+        sourceKey: 'sd:leg:1',
+        officeSlug: 'sd-house-27',
+        officeTypeId: 'state-house',
+        firstName: 'Morgan',
+        lastName: 'Prairie',
+        current: true,
+      },
+      {
+        sourceKey: 'sd:leg:2',
+        officeSlug: 'sd-senate-15',
+        officeTypeId: 'state-senate',
+        firstName: 'Jordan',
+        lastName: 'Dakota',
+        current: true,
+      },
+    ];
+    const result = matchSdCommitteesToOfficeholders(committees, officeholders);
+    expect(result.matched).toHaveLength(1);
+    expect(result.matched[0]?.holder.sourceKey).toBe('sd:leg:1');
+    // Family-name-only ("Dakota for Senate") MUST NOT auto-link; held for manual review.
+    expect(result.forManualReview).toHaveLength(1);
+    expect(result.forManualReview[0]).toMatchObject({
+      reason: 'family_name_only',
+      committee: { slug: 'dakota-for-senate' },
     });
-    const body = JSON.stringify(row);
-    expect(body).not.toContain('private.sd@example.test');
-    expect(body).not.toContain('605-555-0177');
-    expect(body).not.toContain('200 Capitol Avenue');
+    // Wrong chamber ("Morgan Prairie for Senate") does not cross-match a House member.
+    expect(result.unmatched.map((c) => c.slug)).toEqual(['wrong-chamber-prairie']);
   });
 
-  it('resolves South Dakota legislative and statewide offices', () => {
+  it('resolves South Dakota statewide offices cleanly', () => {
     const offices: ContestOffice[] = [
       {
         slug: 'sd-attorney-general',

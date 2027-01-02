@@ -225,13 +225,14 @@ export type PersonCycleFigures = {
   readonly heldCount: number;
 };
 
-/** Which state register produced a per-person no-report mark (DN-231). */
+/** Which state register produced a per-person no-report mark. */
 export type StateNoReportMarkKind =
   | 'ky_kref_exemption'
   | 'mt_copp_under_500'
   | 'wa_pdc_mini_reporting'
   | 'nc_sbe_threshold_cert'
-  | 'fl_dos_waiver';
+  | 'fl_dos_waiver'
+  | 'nj_elec_under_limit';
 
 /**
  * Candidate-specific official mark printed by a state register explaining why no campaign finance

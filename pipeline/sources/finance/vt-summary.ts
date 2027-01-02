@@ -16,6 +16,7 @@ import {
   isTransferText,
   normaliseDistrictToken,
   oneSpace,
+  parseMoneyCents,
   readStoredSummaryBalances,
   resolveSummaryOffice,
   stringField,
@@ -76,11 +77,32 @@ export type VtCandidateListing = {
   readonly jurisdictionText: string | null;
   /** Strictly parsed from `electionCycle` (NEVER `electionYear`, which is registration year). */
   readonly electionYear: number | null;
+  /** Raised total reported in the candidate list, used when the detail call omits raised. */
+  readonly listRaisedCents: number | null;
+  /** Spent total reported in the candidate list, used when the detail call omits spent. */
+  readonly listSpentCents: number | null;
 };
+
+function firstListMoney(
+  item: Readonly<Record<string, unknown>>,
+  keys: readonly string[],
+): number | null {
+  for (const key of keys) {
+    if (Object.hasOwn(item, key)) {
+      const parsed = parseMoneyCents(item[key]);
+      if (parsed !== null) {
+        return parsed;
+      }
+    }
+  }
+  return null;
+}
 
 /**
  * Parses Vermont candidate rows strictly reading `electionCycle` and NEVER `electionYear`
- * (registration year). Keeps the newest `electionCycle` per filer.
+ * (registration year). Reads current API key names (`entityID`, `registrationGuid`, `town`)
+ * with fallbacks to prior names (`filerEntityId`, `filingEntityId`, `filerRegistrationGuid`,
+ * `jurisdiction`). Keeps the newest `electionCycle` per filer.
  */
 export function selectVtNewestCandidates(
   items: readonly Record<string, unknown>[],
@@ -97,8 +119,13 @@ export function selectVtNewestCandidates(
       counts.transfersDropped += 1;
       continue;
     }
-    const filerId = stringField(item, 'filerEntityId') || stringField(item, 'filingEntityId');
-    const guid = stringField(item, 'filerRegistrationGuid');
+    const filerId =
+      stringField(item, 'entityID') ||
+      stringField(item, 'entityId') ||
+      stringField(item, 'filerEntityId') ||
+      stringField(item, 'filingEntityId');
+    const guid =
+      stringField(item, 'registrationGuid') || stringField(item, 'filerRegistrationGuid');
     const office = stringField(item, 'office') || stringField(item, 'officeSought');
     if (filerId === '' || guid === '' || office === '') {
       counts.incompleteSkipped += 1;
@@ -107,7 +134,7 @@ export function selectVtNewestCandidates(
     const filerName = formatCandidateName(
       item['candidateFirstName'],
       item['candidateLastName'],
-      item['filerName'] ?? item['candidateName'],
+      item['filerName'] ?? item['candidateName'] ?? item['name'],
     );
     if (filerName === null) {
       counts.personalDataRejected += 1;
@@ -115,7 +142,7 @@ export function selectVtNewestCandidates(
     }
     // NEVER read item['electionYear'] — in Vermont that is the registration year, not election cycle.
     const rawCycle = validElectionCycleYear(item['electionCycle'], today);
-    const electionYear = rawCycle !== null && rawCycle <= currentYear ? rawCycle : null;
+    const electionYear = rawCycle !== null && rawCycle <= currentYear + 2 ? rawCycle : null;
 
     const rawDistrict =
       typeof item['districtName'] === 'string'
@@ -126,9 +153,28 @@ export function selectVtNewestCandidates(
     const district = normaliseDistrictToken(rawDistrict);
     const isState = VT_STATE_OFFICES.has(office);
     const scope: FinanceSummaryScope = isState ? 'state' : 'local';
+    const rawTown = typeof item['town'] === 'string' ? oneSpace(item['town']) : '';
     const rawJurisdiction =
-      typeof item['jurisdiction'] === 'string' ? oneSpace(item['jurisdiction']) : '';
+      rawTown !== ''
+        ? rawTown
+        : typeof item['jurisdiction'] === 'string'
+          ? oneSpace(item['jurisdiction'])
+          : '';
     const jurisdictionText = scope === 'local' && rawJurisdiction !== '' ? rawJurisdiction : null;
+
+    const listRaisedCents = firstListMoney(item, [
+      'totalContributions',
+      'totalReceipts',
+      'totalRaised',
+      'contributionsTotal',
+      'raised',
+    ]);
+    const listSpentCents = firstListMoney(item, [
+      'totalExpenditures',
+      'totalSpent',
+      'expendituresTotal',
+      'spent',
+    ]);
 
     const candidate: VtCandidateListing = {
       filerId,
@@ -139,6 +185,8 @@ export function selectVtNewestCandidates(
       district,
       jurisdictionText,
       electionYear,
+      listRaisedCents,
+      listSpentCents,
     };
 
     const existing = byFiler.get(filerId);
@@ -157,8 +205,10 @@ export function selectVtNewestCandidates(
 
 /**
  * Combines Vermont candidates with per-filer summary responses (`GetFinancialSummaryDetails`) and
- * filing end dates (`GetPublicFilerProfileFiling`). Raised, spent, and cash come strictly from the
- * summary call (not the candidate list); undated cash is held back as null.
+ * filing end dates (`GetPublicFilerProfileFiling`). Raised and spent prefer the detail summary and
+ * fall back to the candidate list totals; closing cash comes strictly from `endBalance` on the
+ * detail call (NEVER computed as raised minus spent, because carry-over balances are common), and
+ * undated cash is held back as null.
  */
 export function buildVtSummaryRows(input: {
   readonly candidates: readonly VtCandidateListing[];
@@ -175,12 +225,18 @@ export function buildVtSummaryRows(input: {
     const reportDate =
       summary?.reportDate ?? input.reportDatesByGuid?.get(candidate.filerRegistrationGuid) ?? null;
 
-    const raisedCents = withholdNegative(summary?.raisedCents ?? null, () => {
-      counts.negativeWithheld += 1;
-    });
-    const spentCents = withholdNegative(summary?.spentCents ?? null, () => {
-      counts.negativeWithheld += 1;
-    });
+    const raisedCents = withholdNegative(
+      summary?.raisedCents ?? candidate.listRaisedCents ?? null,
+      () => {
+        counts.negativeWithheld += 1;
+      },
+    );
+    const spentCents = withholdNegative(
+      summary?.spentCents ?? candidate.listSpentCents ?? null,
+      () => {
+        counts.negativeWithheld += 1;
+      },
+    );
     let cashOnHandCents = withholdNegative(summary?.cashOnHandCents ?? null, () => {
       counts.negativeWithheld += 1;
     });
@@ -244,6 +300,7 @@ async function fetchVtSummaryPayload(ctx: RunContext): Promise<StoredSummaryPayl
   const reportDatesByGuid = new Map<string, string>();
 
   for (const candidate of candidates) {
+    let hasSummaryDate = false;
     const summaryText = await postJsonText({
       fetcher: ctx.fetcher,
       url: VT_SUMMARY_URL,
@@ -254,22 +311,29 @@ async function fetchVtSummaryPayload(ctx: RunContext): Promise<StoredSummaryPayl
       const parsed = parseVendorSummary(summaryText, ctx.today);
       if (parsed !== null) {
         summariesByGuid.set(candidate.filerRegistrationGuid, parsed);
+        hasSummaryDate = parsed.reportDate !== null;
       }
     }
-    const filingText = await postJsonText({
-      fetcher: ctx.fetcher,
-      url: VT_FILINGS_URL,
-      state: 'VT',
-      body: { filerRegistrationGuid: candidate.filerRegistrationGuid, pageNumber: 1, pageSize: 20 },
-    });
-    if (filingText !== null) {
-      const date = parseVendorLatestReportDate(
-        filingText,
-        ctx.today,
-        candidate.filerRegistrationGuid,
-      );
-      if (date !== null) {
-        reportDatesByGuid.set(candidate.filerRegistrationGuid, date);
+    if (!hasSummaryDate) {
+      const filingText = await postJsonText({
+        fetcher: ctx.fetcher,
+        url: VT_FILINGS_URL,
+        state: 'VT',
+        body: {
+          filerRegistrationGuid: candidate.filerRegistrationGuid,
+          pageNumber: 1,
+          pageSize: 20,
+        },
+      });
+      if (filingText !== null) {
+        const date = parseVendorLatestReportDate(
+          filingText,
+          ctx.today,
+          candidate.filerRegistrationGuid,
+        );
+        if (date !== null) {
+          reportDatesByGuid.set(candidate.filerRegistrationGuid, date);
+        }
       }
     }
   }
@@ -287,6 +351,9 @@ async function fetchVtSummaryPayload(ctx: RunContext): Promise<StoredSummaryPayl
     if (balance !== null) {
       balances.push(balance);
     }
+  }
+  if (counts.rowsRead > 0 && counts.rowsEmitted === 0) {
+    ctx.log.warn('vt_finance.all_rows_skipped', { ...counts });
   }
   ctx.log.info('vt_finance.summary', { ...counts, balances: balances.length });
   return {

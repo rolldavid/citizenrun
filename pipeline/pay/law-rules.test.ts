@@ -3,19 +3,24 @@ import {
   PayLawRuleEntrySchema,
   isRuleOnlyPayForm,
   loadPayLawRules,
+  resolvePayLawAuthorityFallback,
   resolvePayLawRule,
   summarizePayCoverage,
 } from './law-rules.ts';
 
 describe('statutory pay law rules (data/pay/law-rules.yaml)', () => {
-  it('loads all 205 statutory pay rules cleanly, keeps 12 unverified lines non-live, and reaches 85%+ verified coverage', async () => {
+  it('loads all 204 verified statutory pay rules cleanly, keeps 12 unverified lines non-live, and reaches 85%+ verified coverage', async () => {
     const file = await loadPayLawRules();
     expect(file.schema_version).toBe(1);
-    expect(file.entries).toHaveLength(205);
+    expect(file.entries).toHaveLength(204);
+    expect(file.entries.some((e) => e.key === 'me-school')).toBe(false);
+    expect(
+      file.entries.find((e) => e.key === 'il-special-district-water-supply')?.offices_covered,
+    ).toBe(25);
 
     const liveEntries = file.entries.filter((e) => e.live);
     const heldEntries = file.entries.filter((e) => !e.live);
-    expect(liveEntries).toHaveLength(193);
+    expect(liveEntries).toHaveLength(192);
     expect(heldEntries).toHaveLength(12);
 
     // Every unverified line must stay held (live: false) until its official statute text is opened.
@@ -28,7 +33,7 @@ describe('statutory pay law rules (data/pay/law-rules.yaml)', () => {
       totalOffices: 181_286,
       officesWithAmount: 43_509,
     });
-    expect(summary.liveRuleLines).toBe(193);
+    expect(summary.liveRuleLines).toBe(192);
     expect(summary.heldRuleLines).toBe(12);
     expect(summary.officesWithAmount).toBe(43_509);
     expect(summary.officesWithRuleOnly).toBeGreaterThan(80_000);
@@ -69,6 +74,36 @@ describe('statutory pay law rules (data/pay/law-rules.yaml)', () => {
 
     // An entry marked needs_statute_open (e.g. AR city) stays non-live and is never returned.
     expect(resolvePayLawRule(entries, { state: 'AR', officeKind: 'city' })).toBeNull();
+
+    // Live pay-authority fallback produces valid FieldMetaRow proof and refuses held/unpaid/placeholder entries.
+    const fallback = resolvePayLawAuthorityFallback(
+      entries,
+      {
+        state: 'IL',
+        jurisdiction_kind: 'city',
+        office_type_id: 'city-council',
+        special_district_function: null,
+        placeholder: false,
+      },
+      new Date('2026-12-30T12:00:00.000Z'),
+    );
+    expect(fallback?.set_by).toBe('council');
+    expect(fallback?.meta.source_url).toBe(
+      'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm',
+    );
+    expect(
+      resolvePayLawAuthorityFallback(
+        entries,
+        {
+          state: 'AR',
+          jurisdiction_kind: 'city',
+          office_type_id: 'city-council',
+          special_district_function: null,
+          placeholder: false,
+        },
+        new Date('2026-12-30T12:00:00.000Z'),
+      ),
+    ).toBeNull();
   });
 
   it('schema refuses promoting a needs_statute_open entry to live', () => {

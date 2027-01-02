@@ -13,11 +13,13 @@ import {
   evaluateSweepSiteCheck,
   extractSanitizedSweepLinks,
   formatDeadAddressesReport,
+  heldDiscoverySweepTargets,
   loadCountyDocSnapshotsFromBucket,
   parseKnownSweepAddressesCsv,
   parseNewSweepAddressesCsv,
   persistWeeklySweepCountyDocsReport,
   persistWeeklySweepDiscoveredReport,
+  runWeeklySweepVacancyRss,
   selectWeeklySweepShard,
   shardIndexForAddress,
   summarizeDeadAddressesByState,
@@ -496,5 +498,43 @@ describe('weekly known-address sweep engine', () => {
       mode: 'county-docs',
       counts: { filesFound: 1 },
     });
+  });
+
+  it('includes vacancy RSS feeds in heldDiscoverySweepTargets when includeRssFeeds is enabled and runs runWeeklySweepVacancyRss cleanly', async () => {
+    const withoutRss = heldDiscoverySweepTargets({ state: 'CA' });
+    const withRss = heldDiscoverySweepTargets({ state: 'CA', includeRssFeeds: true });
+    expect(withRss.length).toBeGreaterThan(withoutRss.length);
+
+    const sampleXml = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Sample CA Local News</title>
+<item>
+  <title>Sample City Council member resigns from California seat</title>
+  <link>https://sample-news.example.invalid/council-resignation</link>
+  <description>The councilmember submitted a resignation letter in California.</description>
+  <pubDate>Tue, 29 Dec 2026 12:00:00 GMT</pubDate>
+</item>
+</channel></rss>`;
+
+    let fetchedCount = 0;
+    const outcome = await runWeeklySweepVacancyRss({
+      state: 'CA',
+      fetchFn: (url) => {
+        fetchedCount += 1;
+        if (fetchedCount === 1) {
+          return Promise.resolve({
+            status: 200,
+            contentType: 'application/rss+xml',
+            body: sampleXml,
+            finalUrl: url,
+          });
+        }
+        return Promise.resolve({ status: 404, body: '', finalUrl: url });
+      },
+    });
+    expect(outcome.totalNewspapers).toBeGreaterThan(0);
+    expect(outcome.report.hostsAttempted).toBeGreaterThan(0);
+    expect(outcome.report.hostsSucceeded).toBe(1);
+    expect(outcome.report.triggers.length).toBeGreaterThanOrEqual(1);
+    expect(outcome.report.triggers[0]?.changesHolderDirectly).toBe(false);
   });
 });

@@ -208,3 +208,194 @@ export function loadDiscoveredLegistarClientsSync(
     existingClients,
   );
 }
+
+export type LegistarUnitRef = {
+  readonly source_key: string;
+  readonly state: string;
+  readonly kind: string;
+  readonly name: string;
+  readonly website?: string | null;
+};
+
+const LEGISTAR_LEADING_WORDS: ReadonlySet<string> = new Set([
+  'city of',
+  'town of',
+  'village of',
+  'borough of',
+  'township of',
+  'county of',
+]);
+const LEGISTAR_TRAILING_WORDS: ReadonlySet<string> = new Set([
+  'city',
+  'town',
+  'village',
+  'borough',
+  'township',
+  'county',
+  'parish',
+]);
+
+function legistarCoreWords(name: string): string[] {
+  const folded = name
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .replaceAll('&', ' and ')
+    .replace(/\s+/gu, ' ')
+    .replace(/[^a-z0-9 ]/gu, '')
+    .replace(/ +/gu, ' ')
+    .trim();
+  let words = folded === '' ? [] : folded.split(' ');
+  if (words.length > 2 && LEGISTAR_LEADING_WORDS.has(`${words[0] ?? ''} ${words[1] ?? ''}`)) {
+    words = words.slice(2);
+  }
+  if (words.length > 1 && LEGISTAR_TRAILING_WORDS.has(words.at(-1) ?? '')) {
+    words = words.slice(0, -1);
+  }
+  return words;
+}
+
+function legistarWebsiteLabel(website: string | null | undefined): string | null {
+  if (website === null || website === undefined || website.trim() === '') return null;
+  const trimmed = website.trim();
+  const withScheme = /^[a-z][a-z0-9+.-]*:\/\//iu.test(trimmed) ? trimmed : `https://${trimmed}`;
+  let host: string;
+  try {
+    host = new URL(withScheme).hostname.toLowerCase().replace(/\.$/u, '');
+  } catch {
+    return null;
+  }
+  if (host.startsWith('www.')) host = host.slice(4);
+  const labels = host.split('.');
+  const last = labels.at(-1) ?? '';
+  if (labels.length < 2 || labels.some((label) => label === '') || /^\d+$/u.test(last)) {
+    return null;
+  }
+  if (last === 'us' && labels.length >= 4) return labels[labels.length - 3] ?? null;
+  if (last === 'us' && labels.length === 3) return labels[0] ?? null;
+  return labels[labels.length - 2] ?? null;
+}
+
+function legistarCandidateSlugsForUnit(unit: LegistarUnitRef): readonly string[] {
+  const words = legistarCoreWords(unit.name);
+  const joined = words.join('');
+  const hyphen = words.join('-');
+  const st = unit.state.toLowerCase();
+  const raw: (string | null)[] = [];
+  if (joined !== '') {
+    if (unit.kind === 'county') {
+      raw.push(
+        joined,
+        `${joined}county`,
+        `${hyphen}-county`,
+        `${joined}county${st}`,
+        `${joined}co`,
+        `co${joined}${st}`,
+        `${joined}${st}`,
+      );
+    } else if (unit.kind === 'city' || unit.kind === 'township') {
+      raw.push(
+        joined,
+        hyphen,
+        `cityof${joined}`,
+        `townof${joined}`,
+        `${joined}${st}`,
+        `${hyphen}-${st}`,
+        `${joined}gov`,
+      );
+      if (unit.kind === 'township') {
+        raw.push(`${joined}township`, `${hyphen}-township`);
+      }
+    }
+  }
+  raw.push(legistarWebsiteLabel(unit.website));
+  const out: string[] = [];
+  for (const candidate of raw) {
+    if (candidate !== null && LEGISTAR_CLIENT_NAME.test(candidate) && !out.includes(candidate)) {
+      out.push(candidate);
+    }
+  }
+  return out;
+}
+
+/**
+ * Resolves net-new US discovered Legistar clients (`loadDiscoveredLegistarClients`) to canonical
+ * `census:<PID6>` jurisdictions in `state`, deduplicating strictly by client slug and jurisdiction
+ * against already-listed `data/legistar-discovery.yaml` clients. Only official `*.legistar.com`
+ * hosts in US states with an unambiguous single-unit match are emitted.
+ */
+export function resolveDiscoveredLegistarClientsForState(
+  state: string,
+  discovered: readonly DiscoveredLegistarClient[],
+  units: readonly LegistarUnitRef[],
+  existingClients: readonly Pick<LegistarDiscoveryClient, 'client' | 'jurisdiction'>[] = [],
+  checkedOn: string = new Date().toISOString().slice(0, 10),
+): readonly LegistarDiscoveryClient[] {
+  const upper = state.trim().toUpperCase();
+  if (!StateCodeSchema.safeParse(upper).success) return [];
+  const lowerState = upper.toLowerCase();
+
+  const knownClients = new Set(existingClients.map((c) => c.client.toLowerCase()));
+  const knownJurisdictions = new Set(existingClients.map((c) => c.jurisdiction));
+
+  const unitsBySlug = new Map<string, LegistarUnitRef[]>();
+  for (const unit of units) {
+    if (unit.state.trim().toUpperCase() !== upper) continue;
+    if (!/^census:\d{6}$/u.test(unit.source_key)) continue;
+    if (unit.kind !== 'city' && unit.kind !== 'county' && unit.kind !== 'township') continue;
+    for (const slug of legistarCandidateSlugsForUnit(unit)) {
+      const list = unitsBySlug.get(slug);
+      if (list === undefined) {
+        unitsBySlug.set(slug, [unit]);
+      } else if (!list.some((item) => item.source_key === unit.source_key)) {
+        list.push(unit);
+      }
+    }
+  }
+
+  const resolved: LegistarDiscoveryClient[] = [];
+  const seenClients = new Set<string>(knownClients);
+  const seenJurisdictions = new Set<string>(knownJurisdictions);
+
+  for (const entry of discovered) {
+    const client = entry.client.trim().toLowerCase();
+    const host = entry.host.trim().toLowerCase();
+    if (
+      !LEGISTAR_CLIENT_NAME.test(client) ||
+      LEGISTAR_GENERIC_SLUGS.has(client) ||
+      !host.endsWith('.legistar.com') ||
+      isForbiddenDiscoveredHost(host) ||
+      !isOfficialDiscoveredEntry({ host }) ||
+      seenClients.has(client)
+    ) {
+      continue;
+    }
+
+    const entryState = entry.state?.trim().toUpperCase() ?? null;
+    if (entryState !== null && !StateCodeSchema.safeParse(entryState).success) continue;
+    const slugHasStateSuffix =
+      client.endsWith(`-${lowerState}`) ||
+      (client.length > lowerState.length + 2 && client.endsWith(lowerState));
+    if (entryState !== upper && !slugHasStateSuffix) continue;
+
+    const matches = unitsBySlug.get(client);
+    if (matches === undefined || matches.length !== 1) continue;
+    const unit = matches[0];
+    if (unit === undefined || seenJurisdictions.has(unit.source_key)) continue;
+
+    seenClients.add(client);
+    seenJurisdictions.add(unit.source_key);
+    resolved.push({
+      client,
+      pid6: unit.source_key.slice('census:'.length),
+      jurisdiction: unit.source_key,
+      state: upper,
+      answer: 'ok',
+      events_365: null,
+      last_event_on: null,
+      checked_on: checkedOn,
+    });
+  }
+
+  return resolved.sort((a, b) => a.client.localeCompare(b.client));
+}

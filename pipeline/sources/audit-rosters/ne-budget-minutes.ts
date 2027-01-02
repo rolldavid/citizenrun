@@ -31,6 +31,7 @@ import {
   holderName,
   readFailure,
   rowCarriesContact,
+  selectRotatingSlice,
   words,
   type DirectoryRead,
   type DirectoryRow,
@@ -40,6 +41,7 @@ import {
   NE_AUDITOR_BASE_URL,
   NE_AUDITOR_INDEX_URL,
   neAuditorReportUrl,
+  parseNeAuditorIndexHtml,
 } from './ne-auditor-reports.ts';
 import {
   applyAnnualMeetingElectionReplacements,
@@ -52,6 +54,9 @@ import {
 export const SOURCE_IDS = ['ne-budget-minutes'] as const;
 
 export const NE_BUDGET_MINUTES_KEY = 'ne-budget-minutes';
+
+/** Default nightly rotating paper budget so ~525 district filings stay inside nightly timeouts. */
+export const DEFAULT_NE_BUDGET_MAX_REPORTS = 60;
 
 export const NE_BUDGET_SUBTYPE_FIRE = 'Fire Districts';
 export const NE_BUDGET_SUBTYPE_CEMETERY = 'Cemetery Districts';
@@ -179,16 +184,71 @@ function normalizeCountyName(raw: string): string | null {
 
 /**
  * Parses HTML returned by `POST https://www.nebraska.gov/auditor/reports/index.cgi` (`type=budget`).
- * Handles both standard row-oriented budget result tables and transposed tables.
+ * Handles both the portal's live transposed sideways table (`tr` with `<th>County Name</th>` and
+ * `<td>` cells, via `parseNeAuditorIndexHtml`) and standard row-oriented budget result tables.
  */
 export function parseNeBudgetIndexHtml(
   html: string,
   baseUrl = NE_AUDITOR_BASE_URL,
+  fallbackBudgetYear?: string,
 ): readonly NeBudgetIndexEntry[] {
   const $ = load(html);
   const entries: NeBudgetIndexEntry[] = [];
   const seen = new Set<string>();
 
+  // Preserve full `YYYY-YYYY` budget year strings by report URL when present in transposed tables.
+  const yearTextByUrl = new Map<string, string>();
+  $('table').each((_tIdx, table) => {
+    const trList = $(table).find('tr').toArray();
+    const rowMap = new Map<string, ReturnType<typeof $>>();
+    for (const tr of trList) {
+      const ths = $(tr).children('th');
+      const tds = $(tr).children('td');
+      if (ths.length === 1 && tds.length >= 1) {
+        const label = words(ths.first().text()).toLowerCase();
+        if (label !== '') rowMap.set(label, tds);
+      }
+    }
+    const findRow = (pattern: RegExp): ReturnType<typeof $> | null => {
+      for (const [label, tds] of rowMap.entries()) {
+        if (pattern.test(label)) return tds;
+      }
+      return null;
+    };
+    const linkCells = findRow(/link\s+to\s+(?:report|budget)|^report$|^pdf$/u);
+    const yearCells = findRow(/fiscal\s+year|budget\s+year|^year$/u);
+    if (linkCells !== null && yearCells !== null) {
+      const count = Math.min(linkCells.length, yearCells.length);
+      for (let i = 0; i < count; i += 1) {
+        const href = linkCells.eq(i).find('a[href]').first().attr('href') ?? '';
+        const reportUrl = neAuditorReportUrl(href, baseUrl);
+        const rawYear = words(yearCells.eq(i).text());
+        if (reportUrl !== null && /^\d{4}(?:-\d{4})?$/u.test(rawYear)) {
+          yearTextByUrl.set(reportUrl.toLowerCase(), rawYear);
+        }
+      }
+    }
+  });
+
+  // 1. Parse transposed sideways tables (and standard tables) via `parseNeAuditorIndexHtml`.
+  for (const item of parseNeAuditorIndexHtml(html, baseUrl)) {
+    const rawYear =
+      yearTextByUrl.get(item.reportUrl.toLowerCase()) ??
+      fallbackBudgetYear ??
+      `${String(item.fiscalYear)}-${String(item.fiscalYear + 1)}`;
+    const urlKey = item.reportUrl.toLowerCase();
+    if (seen.has(urlKey)) continue;
+    seen.add(urlKey);
+    entries.push({
+      county: item.county,
+      subdivisionType: item.subdivisionType,
+      entityName: item.entityName,
+      budgetYear: rawYear,
+      reportUrl: item.reportUrl,
+    });
+  }
+
+  // 2. Standard row-oriented tables (captures any rows whose column labels omit "Fiscal Year").
   $('table').each((_tIdx, table) => {
     const headers: string[] = [];
     $(table)
@@ -230,14 +290,14 @@ export function parseNeBudgetIndexHtml(
       const reportUrl = neAuditorReportUrl(href, baseUrl);
       if (reportUrl === null) return;
 
-      const budgetYear = cellText(yearCol);
+      const budgetYear = cellText(yearCol) || fallbackBudgetYear || '';
       if (!/^\d{4}(?:-\d{4})?$/u.test(budgetYear)) return;
 
       const subdivisionType = cellText(typeCol);
       const county = normalizeCountyName(cellText(countyCol));
-      const key = `${entityName.toLowerCase()}|${reportUrl.toLowerCase()}`;
-      if (seen.has(key)) return;
-      seen.add(key);
+      const urlKey = reportUrl.toLowerCase();
+      if (seen.has(urlKey)) return;
+      seen.add(urlKey);
 
       entries.push({
         county,
@@ -1098,6 +1158,12 @@ export type ReadNeBudgetMinutesOptions = {
   readonly subtypes?: readonly NeBudgetSubtype[];
   readonly entries?: readonly NeBudgetIndexEntry[];
   readonly maxReports?: number;
+  /** Rotate slices deterministically by `ctx.today` when `maxReports < eligible.length` (default true for live index queries). */
+  readonly rotateByDay?: boolean;
+  /** Optional already-checked report URLs to skip ahead of slicing. */
+  readonly skipReportUrls?: ReadonlySet<string>;
+  /** Optional callback invoked for each budget PDF URL actually fetched and read. */
+  readonly onReportRead?: (url: string) => void;
   readonly wasOnNovemberBallot?: (entityName: string, memberFullName: string) => boolean;
   readonly extractPages?: (bytes: Uint8Array) => Promise<readonly string[]>;
   /** Optional multi-year fallback depth (1-4 years) for Fire Districts; defaults to 4 when enabled. */
@@ -1110,6 +1176,37 @@ export type ReadNeBudgetMinutesOptions = {
   /** Optional output sink populated with dead PDF links (HTTP 200 HTML shells) and county fallbacks. */
   readonly onBrokenLink?: (broken: BrokenNeBudgetLink) => void;
 };
+
+type NeBudgetMergeRow = {
+  readonly unit_name: string;
+  readonly unit_county?: string | null | undefined;
+  readonly source_url: string;
+};
+
+/**
+ * Merges freshly read Nebraska budget-minutes rows into previously stored rows across nightly
+ * rotating slices: replaces districts updated in `freshRows` while carrying forward stored rows
+ * for districts outside tonight's slice.
+ */
+export function mergeNeBudgetMinutesRows<T extends NeBudgetMergeRow>(
+  priorRows: readonly T[],
+  freshRows: readonly T[],
+): T[] {
+  if (freshRows.length === 0) return [...priorRows];
+  const replacedDistricts = new Set<string>();
+  const replacedUrls = new Set<string>();
+  for (const row of freshRows) {
+    replacedDistricts.add(
+      `${(row.unit_county ?? '').toLowerCase()}|${normalizeEntityMatchKey(row.unit_name)}`,
+    );
+    replacedUrls.add(row.source_url);
+  }
+  const retained = priorRows.filter((row) => {
+    const dKey = `${(row.unit_county ?? '').toLowerCase()}|${normalizeEntityMatchKey(row.unit_name)}`;
+    return !replacedDistricts.has(dKey) && !replacedUrls.has(row.source_url);
+  });
+  return [...freshRows, ...retained];
+}
 
 function normalizeEntityMatchKey(name: string): string {
   return name
@@ -1161,7 +1258,7 @@ export async function readNeBudgetMinutes(
           continue;
         }
         const html = Buffer.from(idxRes.bytes).toString('utf8');
-        collectedEntries.push(...parseNeBudgetIndexHtml(html, NE_AUDITOR_BASE_URL));
+        collectedEntries.push(...parseNeBudgetIndexHtml(html, NE_AUDITOR_BASE_URL, queryYear));
       }
     }
 
@@ -1177,8 +1274,17 @@ export async function readNeBudgetMinutes(
   const eligible = collectedEntries.filter(
     (entry) => classifyNeBudgetEntity(entry.subdivisionType, entry.entityName) !== null,
   );
-  const limit = options.maxReports ?? eligible.length;
-  const targets = eligible.slice(0, Math.max(0, limit));
+  const unread =
+    options.skipReportUrls !== undefined && options.skipReportUrls.size > 0
+      ? eligible.filter((entry) => !options.skipReportUrls?.has(entry.reportUrl))
+      : eligible;
+  const defaultLimit =
+    options.entries !== undefined ? unread.length : DEFAULT_NE_BUDGET_MAX_REPORTS;
+  const limit = Math.max(0, options.maxReports ?? defaultLimit);
+  const shouldRotate = options.rotateByDay ?? options.entries === undefined;
+  const targets = shouldRotate
+    ? selectRotatingSlice(unread, limit, ctx.today)
+    : unread.slice(0, limit);
 
   const countyIndexCache = new Map<string, readonly NeBudgetIndexEntry[]>();
   const rows: DirectoryRow[] = [];
@@ -1261,6 +1367,7 @@ export async function readNeBudgetMinutes(
     }
 
     documents += 1;
+    options.onReportRead?.(pdfUrl);
     const pages = await extractPages(pdfRes.bytes);
 
     if (
