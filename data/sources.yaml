@@ -63661,12 +63661,12 @@
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: pr-oce
-  kind: crawl_host
+  kind: dataset
   name: 'Puerto Rico Office of the Election Comptroller Published Donor Search'
   publisher: 'Office of the Election Comptroller of Puerto Rico (OCE)'
   url: https://serviciosenlinea.oce.pr.gov/PublishedDonor/Search
-  terms_url: null
-  terms_read_on: null
+  terms_url: https://www.oce.pr.gov/
+  terms_read_on: 2026-12-25
   basis: 'Official public Circular 2019-04 campaign contribution disclosures published by the Office of the Election Comptroller of Puerto Rico.'
   licence_spdx: null
   attribution: 'Office of the Election Comptroller of Puerto Rico'
@@ -89103,3 +89103,39 @@
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     { name: 'Tennessee County Election Commission certified canvass reports', every_days: 730 }
+
+- id: il-sbe-campaign-finance
+  kind: dataset
+  name: 'Illinois State Board of Elections Campaign Disclosure Bulk Files'
+  publisher: 'Illinois State Board of Elections'
+  url: https://www.elections.il.gov/CampaignDisclosure/
+  terms_url: https://www.elections.il.gov/abouttheboard/privacy.aspx
+  terms_read_on: 2026-12-29
+  basis: 'Public records of the Illinois State Board of Elections (5 ILCS 140; 10 ILCS 5/9); privacy notice places no limit on automated reading.'
+  licence_spdx: null
+  attribution: 'Illinois State Board of Elections'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IL
+  fetch_class: dataset
+  notes: 'Official Illinois State Board of Elections D-2 campaign finance summary bulk downloads.'
+  cadence: daily
+  schedule: { workflow: pipeline-money.yml, job: money-state, cron: '0 6 * * *' }
+
+- id: ca-oak-ethics
+  kind: dataset
+  name: 'Oakland Public Ethics Commission Form 460 Campaign Finance Summaries'
+  publisher: 'Oakland Public Ethics Commission'
+  url: https://data.oaklandca.gov/resource/rsxe-vvuw.json
+  terms_url: https://www.oaklandca.gov/Government/Digital-Services/Oak-Wifi/Online-Privacy-and-Security-Policy
+  terms_read_on: 2026-12-29
+  basis: 'Official City of Oakland Public Ethics Commission open-data Form 460 summary records.'
+  licence_spdx: null
+  attribution: 'Oakland Public Ethics Commission'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: CA
+  fetch_class: api
+  notes: 'Summary-only Form 460 campaign finance totals published via the City of Oakland Socrata API.'
+  cadence: daily
+  schedule: { workflow: pipeline-money.yml, job: money-state, cron: '0 6 * * *' }

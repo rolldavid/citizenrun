@@ -34,6 +34,8 @@ export const STATE_ITEMISATION_THRESHOLDS_CENTS: Readonly<Record<string, number>
   CA: 10_000,
   // L.A.M.C. 49.7.1; Cal. Gov. Code 84211(f) ($100 cumulative)
   'CA-LAC': 10_000,
+  // Oakland Mun. Code 3.12; Cal. Gov. Code 84211(f) ($100 cumulative)
+  'CA-OAK': 10_000,
   // S.F. C&GCC 1.106; Cal. Gov. Code 84211(f) ($100 cumulative)
   'CA-SF': 10_000,
   // C.R.S. 1-45-108(1)(a)(I) ($20 or more in a reporting period)
@@ -52,6 +54,8 @@ export const STATE_ITEMISATION_THRESHOLDS_CENTS: Readonly<Record<string, number>
   IA: 2_500,
   // Idaho Code 67-6612(1)(a) ($50 aggregate in a calendar year)
   ID: 5_000,
+  // 10 ILCS 5/9-11(b)(1) ($150 aggregate in a reporting period)
+  IL: 15_000,
   // K.S.A. 25-4148(b)(2) ($50 aggregate in a reporting period)
   KS: 5_000,
   // KRS 121.180(3)(a)(2) ($100 aggregate in an election)
@@ -82,6 +86,8 @@ export const STATE_ITEMISATION_THRESHOLDS_CENTS: Readonly<Record<string, number>
   'NY-NYC': 0,
   // 25 P.S. 3246(b)(1)-(2) ($50 aggregate in a reporting period)
   PA: 5_000,
+  // Puerto Rico Law 222-2011 Art. 7.000 ($200 aggregate)
+  PR: 20_000,
   // S.C. Code Ann. 8-13-1308(F)(1) ($100 aggregate in an election cycle)
   SC: 10_000,
   // T.C.A. 2-10-107(a)(2)(A)(i) ($100 aggregate per reporting period)

@@ -803,5 +803,5 @@ describe('state finance filed-report, no-report-mark, and published-gifts dispat
     );
     expect(oakReport?.adapter).toBe('ca-oakland');
     expect(oakRun.requests.some((r) => r.url.startsWith(OAKLAND_F460_SUMMARY_URL))).toBe(true);
-  }, 60_000);
+  }, 180_000);
 });

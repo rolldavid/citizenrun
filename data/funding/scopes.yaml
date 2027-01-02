@@ -182,7 +182,7 @@
   topics_matched_on: null
   official_hosts: [www.elections.il.gov, elections.il.gov]
   totals_as_filed: false
-  state_site_url: https://www.elections.il.gov/CampaignDisclosure/
+  state_site_url: https://www.elections.il.gov/
   itemisation_threshold_cents: 15000
   itemisation_rule_url: https://www.elections.il.gov/CampaignDisclosure/
   auto_link: true

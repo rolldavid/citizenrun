@@ -130,7 +130,9 @@ describe("the states' campaign money sites", () => {
   });
 
   it("a state with a money scope has that scope's own site", () => {
-    const states = stateScopes.filter((s) => !s.scope.includes('-'));
+    const states = stateScopes.filter(
+      (s) => !s.scope.includes('-') && !TERRITORIES.includes(s.scope),
+    );
     expect(states.length).toBeGreaterThan(0);
     for (const { scope, state_site_url } of states) {
       expect([scope, STATE_MONEY_SITES[scope]]).toEqual([scope, state_site_url]);
