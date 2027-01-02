@@ -443,9 +443,12 @@ import {
   heldDiscoverySweepTargets,
   planCountyDocCenterWalks,
   planWeeklySweepEngineDispatch,
+  runWeeklySweepVacancyRss,
 } from './ops/collection/weekly-sweep.ts';
 import { walkCountyDocCenters } from './sources/county-doc-center-walker.ts';
 import type { CountyDocWalkResponse } from './sources/county-doc-center-walker.ts';
+import { loadVacancyMonitorInventory } from './sources/vacancy-rss-monitor.ts';
+import type { FeedProbeResponse } from './sources/vacancy-rss-monitor.ts';
 import { OfficeSpineWatchSchema } from './ops/collection/engine-spine.ts';
 import type { SiteHealthSnapshot } from './ops/collection/site-health.ts';
 import { publishPriorities } from './ops/office-scan.ts';
@@ -8893,7 +8896,7 @@ function spikeFecSelftestCommand(): Command {
 }
 
 const WEEKLY_SWEEP_USAGE =
-  'weekly-sweep (--input <csv> | --discovered | --county-docs) [--new-input <csv>] [--shard <0-6>] [--day <YYYY-MM-DD>] [--state <ST>] [--execute] [--limit <n>]';
+  'weekly-sweep (--input <csv> | --discovered | --county-docs | --vacancy-rss) [--new-input <csv>] [--shard <0-6>] [--day <YYYY-MM-DD>] [--state <ST>] [--execute] [--limit <n>] [--probe]';
 
 async function boundedLiveSweepFetch(url: string): Promise<SweepFetchResponse> {
   const controller = new AbortController();
@@ -8941,6 +8944,16 @@ async function boundedCountyDocFetch(url: string): Promise<CountyDocWalkResponse
   return { status: res.status, body: res.html, finalUrl: url };
 }
 
+async function boundedVacancyRssFetch(url: string): Promise<FeedProbeResponse> {
+  const res = await boundedLiveSweepFetch(url);
+  return {
+    status: res.status,
+    body: res.html,
+    ...(res.contentType !== undefined ? { contentType: res.contentType } : {}),
+    finalUrl: url,
+  };
+}
+
 function weeklySweepCommand(): Command {
   return {
     name: 'weekly-sweep',
@@ -8952,6 +8965,8 @@ function weeklySweepCommand(): Command {
       const newInputPath = args.flags.get('new-input');
       const discovered = args.flags.get('discovered') === SWITCH_ON;
       const countyDocs = args.flags.get('county-docs') === SWITCH_ON;
+      const vacancyRss = args.flags.get('vacancy-rss') === SWITCH_ON;
+      const probe = args.flags.get('probe') === SWITCH_ON;
       const day = args.flags.get('day') ?? new Date().toISOString().slice(0, 10);
       const shardRaw = args.flags.get('shard');
       const execute = args.flags.get('execute') === SWITCH_ON;
@@ -8963,7 +8978,7 @@ function weeklySweepCommand(): Command {
           : Number.parseInt(shardRaw, 10);
       const hasCsvInput = inputPath !== undefined && existsSync(inputPath);
       if (
-        (!hasCsvInput && !discovered && !countyDocs) ||
+        (!hasCsvInput && !discovered && !countyDocs && !vacancyRss) ||
         (inputPath !== undefined && !existsSync(inputPath)) ||
         !Number.isInteger(shard) ||
         shard < 0 ||
@@ -8973,6 +8988,30 @@ function weeklySweepCommand(): Command {
       ) {
         console.error(`usage: pnpm run pipeline ${WEEKLY_SWEEP_USAGE}`);
         return 2;
+      }
+
+      if (vacancyRss) {
+        const targetState =
+          args.states !== null && args.states.length === 1 ? args.states[0] : undefined;
+        const inventory = loadVacancyMonitorInventory(
+          targetState !== undefined ? { state: targetState } : {},
+        );
+        if (execute) {
+          const result = await runWeeklySweepVacancyRss({
+            ...(targetState !== undefined ? { state: targetState } : {}),
+            fetchFn: boundedVacancyRssFetch,
+            probeUntestedHosts: probe,
+            maxProbes: limit,
+          });
+          console.log(
+            `weekly-sweep vacancy-rss day=${day} newspapers=${String(result.totalNewspapers)} feeds=${String(result.report.hostsAttempted)} ok=${String(result.report.hostsSucceeded)} failed=${String(result.report.hostsIsolatedErrors)} triggers=${String(result.report.triggers.length)} probes=${String(result.probes.length)}`,
+          );
+          return 0;
+        }
+        console.log(
+          `weekly-sweep vacancy-rss day=${day} newspapers=${String(inventory.totalNewspapers)} working_feeds=${String(inventory.workingFeeds.length)} candidate_hosts=${String(inventory.candidateHostsToProbe.length)}`,
+        );
+        return 0;
       }
 
       if (countyDocs) {
@@ -9013,23 +9052,24 @@ function weeklySweepCommand(): Command {
           : null;
       const discoveredIngest = discovered
         ? ingestSweepAddressRows(
-            heldDiscoverySweepTargets({ includeCivicWebPortals: true }).map(
-              (target, idx): RawSweepAddressRow => ({
-                rowId: `discovered:${String(idx)}`,
-                address: target.url,
-                state: target.state,
-                unitKey: target.unitKey,
-                addressClass: target.addressClass,
-                turn: target.turn,
-                openSeats: target.openSeats,
-                hostInCode: target.hostInCode,
-                ...(target.officeFamily !== undefined ? { officeFamily: target.officeFamily } : {}),
-                ...(target.newAddressKind !== undefined
-                  ? { newAddressKind: target.newAddressKind }
-                  : {}),
-                requiresSiteCheck: target.requiresSiteCheck,
-              }),
-            ),
+            heldDiscoverySweepTargets({
+              includeCivicWebPortals: true,
+              includeRssFeeds: true,
+            }).map((target, idx): RawSweepAddressRow => ({
+              rowId: `discovered:${String(idx)}`,
+              address: target.url,
+              state: target.state,
+              unitKey: target.unitKey,
+              addressClass: target.addressClass,
+              turn: target.turn,
+              openSeats: target.openSeats,
+              hostInCode: target.hostInCode,
+              ...(target.officeFamily !== undefined ? { officeFamily: target.officeFamily } : {}),
+              ...(target.newAddressKind !== undefined
+                ? { newAddressKind: target.newAddressKind }
+                : {}),
+              requiresSiteCheck: target.requiresSiteCheck,
+            })),
             { day },
           )
         : null;
@@ -9593,7 +9633,10 @@ export async function main(
     executeSwitch === null ? null : takeSwitch(executeSwitch.argv, 'discovered');
   const countyDocsSwitch =
     discoveredSwitch === null ? null : takeSwitch(discoveredSwitch.argv, 'county-docs');
-  const replayState = countyDocsSwitch === null ? null : takeReplayState(countyDocsSwitch.argv);
+  const vacancyRssSwitch =
+    countyDocsSwitch === null ? null : takeSwitch(countyDocsSwitch.argv, 'vacancy-rss');
+  const probeSwitch = vacancyRssSwitch === null ? null : takeSwitch(vacancyRssSwitch.argv, 'probe');
+  const replayState = probeSwitch === null ? null : takeReplayState(probeSwitch.argv);
   if (
     help === null ||
     check === null ||
@@ -9639,6 +9682,8 @@ export async function main(
     executeSwitch === null ||
     discoveredSwitch === null ||
     countyDocsSwitch === null ||
+    vacancyRssSwitch === null ||
+    probeSwitch === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -9716,6 +9761,8 @@ export async function main(
       [executeSwitch.on, 'execute'],
       [discoveredSwitch.on, 'discovered'],
       [countyDocsSwitch.on, 'county-docs'],
+      [vacancyRssSwitch.on, 'vacancy-rss'],
+      [probeSwitch.on, 'probe'],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {

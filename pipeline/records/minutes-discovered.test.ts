@@ -4,6 +4,7 @@ import {
   deriveMeetingListUrl,
   discoveredMinutesBodySeedsByState,
   enforceMinutesVoteMode,
+  loadDiscoveredCivicLaneMinutesSeeds,
   loadDiscoveredMinutesLinks,
   seedMinutesBodiesFromDiscovered,
 } from './minutes-discovered.ts';
@@ -110,5 +111,87 @@ describe('discovered council/board minutes & votes collection registry', () => {
     const stored = await readMinutesBodies(ctx.bucket, 'WI');
     expect(stored).not.toBeNull();
     expect(stored?.bodies.some((b) => b.jurisdiction_key === 'census:177137')).toBe(true);
+  });
+
+  it('expands seedMinutesBodiesFromDiscovered with canonical official HTML minutes index URLs from exa-civic-lanes.json while enforcing no-pdf and deduplication', async () => {
+    const civicByState = loadDiscoveredCivicLaneMinutesSeeds({ states: 'all' });
+    let totalCivicSeeds = 0;
+    for (const seeds of civicByState.values()) {
+      totalCivicSeeds += seeds.length;
+      for (const seed of seeds) {
+        expect(seed.jurisdictionKey).toMatch(/^census:\d{6}$/u);
+        expect(seed.minutesUrl.toLowerCase()).not.toMatch(/\.pdf(?:\?|$)/u);
+      }
+    }
+    expect(totalCivicSeeds).toBeGreaterThan(500);
+
+    // Custom civic lanes verifying PDF exclusion, unofficial exclusion, blocked unit_key exclusion,
+    // and deduplication with council-minutes-urls.json precedence.
+    const bucket = createMemoryBucket();
+    const ctx = s09Context(
+      bucket,
+      scriptFetcher(bucket, () => undefined),
+      { now: '2026-12-30T15:00:00.000Z' },
+    );
+    const seeded = await seedMinutesBodiesFromDiscovered(ctx, {
+      states: ['AL'],
+      civicLanes: [
+        {
+          state: 'AL',
+          unitKey: 'census:100025',
+          name: 'CITY OF ANNISTON',
+          bucket: 'city_minutes_votes',
+          url: 'https://annistonal.gov/city-council-agendas-minutes/',
+          host: 'annistonal.gov',
+          isPdf: false,
+        },
+        {
+          state: 'AL',
+          unitKey: 'census:100025',
+          name: 'CITY OF ANNISTON DUP',
+          bucket: 'city_minutes_votes',
+          url: 'https://annistonal.gov/city-council-agendas-minutes',
+          host: 'annistonal.gov',
+          isPdf: false,
+        },
+        {
+          state: 'AL',
+          unitKey: 'census:100026',
+          name: 'SAMPLE PDF CITY',
+          bucket: 'city_minutes_votes',
+          url: 'https://samplecity.example.gov/minutes/2026-12.pdf',
+          host: 'samplecity.example.gov',
+          isPdf: true,
+        },
+        {
+          state: 'AL',
+          unitKey: 'census:100027',
+          name: 'UNOFFICIAL CITY',
+          bucket: 'city_minutes_votes',
+          url: 'https://countycommons.us/us/al/sample',
+          host: 'countycommons.us',
+          isPdf: false,
+          official: false,
+        },
+        {
+          state: 'AL',
+          unitKey: 'census:100028',
+          unitKeyStatus: 'blocked',
+          unitKeyReason: 'no_unique_key',
+          name: 'BLOCKED CITY',
+          bucket: 'city_minutes_votes',
+          url: 'https://blockedcity.example.gov/minutes',
+          host: 'blockedcity.example.gov',
+          isPdf: false,
+        },
+      ],
+    });
+    expect(seeded.civicLaneSeededCount).toBe(1);
+    const stored = await readMinutesBodies(ctx.bucket, 'AL');
+    expect(stored).not.toBeNull();
+    expect(stored?.bodies.some((b) => b.jurisdiction_key === 'census:100025')).toBe(true);
+    expect(stored?.bodies.some((b) => b.jurisdiction_key === 'census:100026')).toBe(false);
+    expect(stored?.bodies.some((b) => b.jurisdiction_key === 'census:100027')).toBe(false);
+    expect(stored?.bodies.some((b) => b.jurisdiction_key === 'census:100028')).toBe(false);
   });
 });

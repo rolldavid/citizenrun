@@ -3,7 +3,8 @@
 // dollar pay amounts, refuses to promote unverified entries (`verification: 'needs_statute_open'`)
 // to live status, and computes coverage reports that print amounts and rules apart.
 import { join } from 'node:path';
-import { LocalSetBySchema, SafeUrlSchema, text } from '@citizenrun/shared';
+import { FieldMetaRowSchema, LocalSetBySchema, SafeUrlSchema, text } from '@citizenrun/shared';
+import type { FieldMetaRow, LocalSetBy } from '@citizenrun/shared';
 import { z } from 'zod';
 import { dataDir } from '../lib/paths.ts';
 import { DataFileError, readYamlFile } from '../lib/yaml.ts';
@@ -169,6 +170,106 @@ export function resolvePayLawRule(
       return key.length >= 4 && norm.includes(key);
     }) ?? null
   );
+}
+
+/**
+ * Resolves a live `data/pay/law-rules.yaml` entry into a `pay_set_by` fallback with proof metadata
+ * when `authority-rules.yaml` has no applicable fallback. Requires `live: true`, an official
+ * `source_url`, a non-null `set_by`, and a non-`none` rule form.
+ */
+export function resolvePayLawAuthorityFallback(
+  entries: readonly PayLawRuleEntry[],
+  office: {
+    readonly state: string;
+    readonly jurisdiction_kind: string;
+    readonly office_type_id: string;
+    readonly special_district_function: string | null;
+    readonly placeholder: boolean;
+  },
+  now: Date = new Date(),
+): {
+  readonly rule: PayLawRuleEntry;
+  readonly set_by: LocalSetBy;
+  readonly meta: FieldMetaRow;
+} | null {
+  if (office.placeholder) return null;
+  if (
+    office.office_type_id === 'party-precinct-committee' ||
+    office.office_type_id === 'party-committee'
+  ) {
+    return null;
+  }
+  const officeKind = mapOfficeToLawKind(office.jurisdiction_kind, office.office_type_id);
+  if (officeKind === null) return null;
+  const matched = resolvePayLawRule(entries, {
+    state: office.state,
+    officeKind,
+    districtFunction: office.special_district_function,
+  });
+  if (
+    matched === null ||
+    !matched.live ||
+    matched.form === 'none' ||
+    matched.set_by === null ||
+    matched.source_url === null
+  ) {
+    return null;
+  }
+  const meta = FieldMetaRowSchema.parse({
+    source_url: matched.source_url,
+    quote: null,
+    confidence: 'low',
+    checked_at: now.toISOString(),
+    rule_citation: matched.citation,
+  });
+  return { rule: matched, set_by: matched.set_by, meta };
+}
+
+function mapOfficeToLawKind(
+  jurisdictionKind: string,
+  officeTypeId: string,
+): PayLawOfficeKind | null {
+  if (
+    jurisdictionKind === 'state' ||
+    jurisdictionKind === 'federal' ||
+    jurisdictionKind === 'nation'
+  ) {
+    return null;
+  }
+  if (
+    (officeTypeId === 'trial-judge' ||
+      officeTypeId === 'state-appellate-judge' ||
+      officeTypeId === 'justice-of-the-peace' ||
+      officeTypeId === 'municipal-judge' ||
+      officeTypeId === 'probate-judge' ||
+      officeTypeId === 'magistrate' ||
+      officeTypeId === 'district-judge' ||
+      officeTypeId === 'county-judge') &&
+    jurisdictionKind !== 'city' &&
+    jurisdictionKind !== 'township'
+  ) {
+    return 'courts';
+  }
+  switch (jurisdictionKind) {
+    case 'city':
+      return 'city';
+    case 'township':
+      return 'township';
+    case 'county':
+      return officeTypeId === 'county-commission' ||
+        officeTypeId === 'county-board' ||
+        officeTypeId === 'county-council' ||
+        officeTypeId === 'county-legislature' ||
+        officeTypeId === 'county-supervisor'
+        ? 'county_board'
+        : 'county_officers';
+    case 'school_district':
+      return 'school';
+    case 'special_district':
+      return 'special_district';
+    default:
+      return null;
+  }
 }
 
 /**

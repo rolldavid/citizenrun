@@ -12,10 +12,12 @@ import {
   compareCandidateListSections,
   diffFederalDotGovDomains,
   diffParentPageLinks,
+  discoveredFilingOffices,
   extractCandidateListSection,
   inspectFilingOfficePages,
   isParkedLanderResponse,
   isSequentialIdWalk,
+  mergeDiscoveredFilingOffices,
   parseSpringfieldCouncilNewsHtml,
   parseWildwoodMunicipalFilingsHtml,
   readWatchedSnapshotPointers,
@@ -25,6 +27,7 @@ import {
   routeChangedCandidateListPage,
   runFilingOfficeWatchStep,
   toPublicRegistrationPageChange,
+  watchedDiscoveredFilingUrls,
   watchedRegistrationChanges,
   watchedRegistrationSnapshots,
   writeWatchedSnapshotPointers,
@@ -924,5 +927,55 @@ describe('parent-page link watching and 4-outcome list-vs-result reconciliation'
     });
     expect(fanOut.orderedPointers.length).toBeGreaterThan(0);
     expect(fanOut.orderedPointers[0]?.site_key).toBe('filing-office:mo-sample-proven-clerk');
+  });
+
+  it('wires official discovered filing URLs from other-lane-urls.json into the filing office watch list without duplicating curated URLs', async () => {
+    const discoveredEntries = watchedDiscoveredFilingUrls();
+    expect(discoveredEntries.length).toBeGreaterThan(30);
+
+    const converted = discoveredFilingOffices(discoveredEntries);
+    expect(converted.length).toBeGreaterThan(30);
+    expect(converted.every((entry) => entry.watch_url !== null && !entry.proven)).toBe(true);
+
+    // Curated office URL takes precedence over duplicate discovered URL.
+    const first = discoveredEntries[0];
+    expect(first).toBeDefined();
+    if (first === undefined) return;
+    const curated: FilingOfficeEntry = {
+      id: 'curated-existing-office',
+      state: first.state,
+      name: 'Curated Existing Clerk',
+      jurisdiction_key: null,
+      level: 'city',
+      contests_covered: ['local'],
+      watch_url: first.url,
+      first_signal_route: null,
+      proof_route: null,
+      backup_route: null,
+      link_watch_mode: 'fixed_url',
+      last_checked_on: null,
+      last_new_candidate_on: null,
+      seats_estimated: 5,
+      proven: true,
+    };
+    const merged = mergeDiscoveredFilingOffices([curated], discoveredEntries);
+    expect(merged).toHaveLength(1 + converted.length - 1);
+    expect(merged[0]?.id).toBe('curated-existing-office');
+
+    // runFilingOfficeWatchStep loads discovered URLs when includeDiscoveredFilingUrls is true.
+    const bucket = createMemoryBucket();
+    const ctx = fixtureContext({
+      bucket,
+      fetcher: NO_FETCHER,
+      now: new Date('2027-01-04T15:29:00.000Z'),
+      runId: 'discovered-filing-watch-test',
+    });
+    const res = await runFilingOfficeWatchStep(ctx, {
+      offices: [],
+      includeDiscoveredFilingUrls: true,
+      maxRequests: 0,
+      zoneOf: () => 'America/Chicago',
+    });
+    expect(res.officesLoaded).toBe(converted.length);
   });
 });

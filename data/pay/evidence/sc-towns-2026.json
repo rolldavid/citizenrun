@@ -1,0 +1,1923 @@
+{
+  "schema_version": 1,
+  "table_id": "sc-towns-2026",
+  "basis": "reported_salary",
+  "year": 2026,
+  "source": "Municipal Association of South Carolina Compensation Survey",
+  "source_url": "https://apps.masc.sc/CompensationSurvey/Reports/",
+  "covers": "Reported annual municipal salary; per-member figure for council.",
+  "rows": [
+    {
+      "slug": "sc-aiken-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1500000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-aiken-city-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 900640,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-anderson-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1591362,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-anderson-city-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1060912,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-barnwell-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 460000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-barnwell-city-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 350000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-batesburg-leesville-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 240000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-batesburg-leesville-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 240000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-belton-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 118900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-belton-city-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 50860,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-bennettsville-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 862080,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-bennettsville-city-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1150080,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-blenheim-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 100000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-blenheim-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 50000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-bluffton-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 3500000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-bluffton-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2500000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-blythewood-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1080000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-blythewood-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 720000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-branchville-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-branchville-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-brunson-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-brunson-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 75000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-campobello-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 102000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-campobello-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 50400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-carlisle-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1186000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-carlisle-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 80000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-cayce-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1800000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-cayce-city-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1500000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-chapin-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1420000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-chapin-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 200000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-charleston-city-city-council-district-1",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2530098,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-charleston-city-city-council-district-10",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2530098,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-charleston-city-city-council-district-11",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2530098,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-charleston-city-city-council-district-12",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2530098,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-charleston-city-city-council-district-2",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2530098,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-charleston-city-city-council-district-3",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2530098,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-charleston-city-city-council-district-4",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2530098,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-charleston-city-city-council-district-5",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2530098,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-charleston-city-city-council-district-6",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2530098,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-charleston-city-city-council-district-7",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2530098,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-charleston-city-city-council-district-8",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2530098,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-charleston-city-city-council-district-9",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2530098,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-charleston-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 23654907,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-cheraw-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 556200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-cheraw-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 494400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-clemson-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1000000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-clemson-city-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-columbia-city-city-council-at-large",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2050000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-columbia-city-city-council-district-1",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2050000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-columbia-city-city-council-district-2",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2050000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-columbia-city-city-council-district-3",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2050000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-columbia-city-city-council-district-4",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2050000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-columbia-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7500000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-conway-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1600000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-conway-city-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1000000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-cordova-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 160000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-cordova-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 0,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-cottageville-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 0,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-cottageville-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 0,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-coward-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 240000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-coward-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-cross-hill-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 148800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-cross-hill-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 90000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-darlington-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 906581,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-darlington-city-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 533284,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-edgefield-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 480000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-edgefield-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 240000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-elloree-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 720000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-elloree-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 840000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-eutawville-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 480000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-eutawville-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 180000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-florence-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1826600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-florence-city-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1581000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-forest-acres-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 780000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-forest-acres-city-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 660000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-fort-lawn-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 264000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-fort-lawn-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 480000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-fort-mill-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1060000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-fort-mill-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 700000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-furman-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 0,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-furman-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 0,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-georgetown-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 820000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-georgetown-city-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 560000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-gilbert-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 250000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-gilbert-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 250000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-gray-court-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1020000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-gray-court-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 255000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-greenville-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2400000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-greenville-city-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1500000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-greenwood-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1440000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-greenwood-city-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 720000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-greer-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2100000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-greer-city-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1500000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-hanahan-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 720000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-hanahan-city-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-hardeeville-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1400000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-hardeeville-city-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1050000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-harleyville-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 300000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-harleyville-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-hartsville-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 811200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-hartsville-city-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 509604,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-heath-springs-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 640000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-heath-springs-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 640000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-hemingway-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 240000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-hemingway-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-hickory-grove-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 100000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-hickory-grove-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 50000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-hilton-head-island-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2500000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-hilton-head-island-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2334500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-inman-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 618000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-inman-city-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 309000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-irmo-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1650000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-jamestown-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 36000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-jamestown-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 24000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-jonesville-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 900000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-jonesville-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 180000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-kiawah-island-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 0,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-kiawah-island-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 0,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-kingstree-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 980000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-kingstree-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 490000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-kline-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 0,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-kline-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 0,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-lake-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2750200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-lake-city-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 960000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-lake-view-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-lake-view-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 480000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-lancaster-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1500000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-lancaster-city-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1300000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-landrum-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 300000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-landrum-city-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 180000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-lincolnville-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2700000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-lincolnville-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 240000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-lyman-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 496468,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-lyman-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 496468,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-manning-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1140000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-manning-city-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 660000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-marion-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1450000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-mauldin-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1500000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-mauldin-city-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-mcclellanville-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 0,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-mcclellanville-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 0,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-mccormick-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 984000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-mccormick-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 385000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-meggett-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2500000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-meggett-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 720000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-moncks-corner-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2964600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-moncks-corner-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 968900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-mount-croghan-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-mount-croghan-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 100000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-mount-pleasant-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 4200014,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-myrtle-beach-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 5000320,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-myrtle-beach-city-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1499680,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-neeses-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-neeses-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 60000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-north-myrtle-beach-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 5764296,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-north-myrtle-beach-city-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2891400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-north-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 100000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-north-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 36000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-norway-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 0,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-norway-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 12000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-olar-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 150000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-olar-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 60000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-pacolet-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 100000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-pacolet-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 80000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-parksville-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 0,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-parksville-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 0,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-patrick-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-patrick-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 240000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-pelzer-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 240000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-pelzer-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-perry-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 160000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-perry-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 40000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-port-royal-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1500000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-port-royal-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-prosperity-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1170000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-prosperity-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 702000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-quinby-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 0,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-quinby-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 0,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-ravenel-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1800000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-ravenel-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-reidville-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 50000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-reidville-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 50000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-richburg-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 540000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-richburg-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 480000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-ridge-spring-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 480000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-ridge-spring-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 200000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-ridgeland-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 952900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-ridgeland-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 714700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-rock-hill-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2802384,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-rock-hill-city-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1784432,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-saluda-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 756920,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-saluda-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 496920,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-seabrook-island-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 0,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-seabrook-island-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 0,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-sellers-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 480000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-sellers-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-smyrna-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 0,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-smyrna-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 0,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-snelling-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-snelling-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 100000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-society-hill-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-society-hill-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-south-congaree-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 300000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-south-congaree-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 150000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-spartanburg-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2163000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-spartanburg-city-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1442000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-springfield-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 60000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-springfield-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 0,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-st-george-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 480000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-st-george-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 240000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-summit-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 75000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-summit-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 50000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-surfside-beach-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 960000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-surfside-beach-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-tega-cay-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-tega-cay-city-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-turbeville-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 0,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-turbeville-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 0,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-union-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1500000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-union-city-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 850000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-wagener-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-wagener-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 960000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-walterboro-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1273100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-walterboro-city-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 636500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-waterloo-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 450000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-waterloo-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1030000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-westminster-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-westminster-city-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 720000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-whitmire-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 480000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-whitmire-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 240000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sc-williamston-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2400000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-williamston-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 720000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-williston-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 50000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-williston-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 30000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-windsor-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 0,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-windsor-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 0,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-yemassee-town-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-yemassee-town-municipal-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 480000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-york-city-mayor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1070000,
+      "period": "year",
+      "year": 2026
+    }
+  ]
+}
