@@ -5,7 +5,7 @@ import { useNeedsEmail } from '@/features/auth';
 import { useOtherPlaces } from '@/features/sealed';
 import type { ChatsCard, ChatsSeal, LockedChats, StillYours } from '@/features/sealed';
 import { useMe } from '@/features/system';
-import { usePasskeyStanding } from '@/lib/chats-passkey';
+import { passkeysKeepChats, usePasskeyStanding } from '@/lib/chats-passkey';
 import type { ChatsPasskey } from '@/lib/chats-passkey';
 import {
   noteAwayTold,
@@ -151,15 +151,18 @@ function useLocked({
   way,
   person,
   device,
+  isKept,
   fresh: { sync, onSync, starting },
 }: {
   way: ChatsPasskey | null;
   person: string | null;
   device: DeviceNow | undefined;
+  /** Whether the server lets passkeys open chats now. */
+  isKept: boolean;
   fresh: Fresh;
 }): { locked: LockedChats | null; onLed: () => void } {
   const { hasPasskey } = usePasskeyStanding(way);
-  const { state, isAsked, onOpen, onNotNow, onArrived } = useOpening(way, person);
+  const { state, isAsked, onOpen, onNotNow, onArrived } = useOpening(way, person, isKept);
   const [led, setLed] = useState(0);
   // While the chats are on their way the server may know this place before its own list does.
   const without = withoutChats(device);
@@ -199,19 +202,23 @@ function useLocked({
                 : null,
               // The code for another device comes with connecting two of them.
               scan: null,
-              startOver: {
-                isAsking: sync?.open === true,
-                startsAt,
-                isBusy: sync?.isBusy === true,
-                isFailed: sync?.isBroken === true,
-                onAsk: () => {
-                  // The question was answered before the hour; now the server wants to see who it is.
-                  if (wantsSignIn) starting.onStart();
-                  else onSync(false);
-                },
-                onCancel: () => sync?.onClose(),
-                onConfirm: () => sync?.onFresh(),
-              },
+              // Waiting is enough then: nobody gives their chats up for it.
+              startOver:
+                state === 'paused' && startsAt === null
+                  ? null
+                  : {
+                      isAsking: sync?.open === true,
+                      startsAt,
+                      isBusy: sync?.isBusy === true,
+                      isFailed: sync?.isBroken === true,
+                      onAsk: () => {
+                        // The question was answered before the hour; now the server wants to see who it is.
+                        if (wantsSignIn) starting.onStart();
+                        else onSync(false);
+                      },
+                      onCancel: () => sync?.onClose(),
+                      onConfirm: () => sync?.onFresh(),
+                    },
               led,
             },
     [
@@ -254,7 +261,10 @@ export function useSealedInboxViewModel(
   const { me } = useMe();
   const person = me?.id ?? null;
   const { hasPasskey, canMake } = usePasskeyStanding(way);
-  const { locked, onLed } = useLocked({ way, person, device, fresh });
+  const { locked, onLed } = useLocked({
+    ...{ way, person, device, fresh },
+    isKept: passkeysKeepChats(me),
+  });
   const { stillYours, added } = useOtherPlaces(way, person, state === 'active');
   const missing = useMissing(way, person);
   const away = useAway(way, person);

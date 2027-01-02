@@ -52,6 +52,8 @@ export type LeavingHere = {
   state: PressState | 'keeping' | 'refused' | NoSecret;
   /** The newest messages are or may be kept nowhere else: known after an answer, and said before all that goes on. */
   isBehind: boolean;
+  /** A text still waits to be sent, and goes with the chats. Where a passkey keeps them, `isBehind` says it. */
+  hasUnsent: boolean;
   onCancel: () => void;
   /** Makes the passkey; the chats stay. Null where none can be made. Asked for only where there is none. */
   onKeep: (() => void) | null;

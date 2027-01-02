@@ -359,6 +359,7 @@ export function SettingsList({
               }
             },
           }}
+          person={data?.me.id ?? null}
           removal={{
             open: isRemoving,
             onClose: keepChats,

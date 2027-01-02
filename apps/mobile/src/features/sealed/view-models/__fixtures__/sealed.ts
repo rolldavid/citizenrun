@@ -230,6 +230,7 @@ const PLACES: PlacesReady = {
 const LEAVING = {
   state: 'resting',
   isBehind: false,
+  hasUnsent: false,
   onCancel: noop,
   onKeep: noop,
   onConfirm: noop,
@@ -279,6 +280,7 @@ export const pages = {
   }),
   placesLeavingBehind: page({ leaving: { ...LEAVING, isBehind: true } }),
   placesLeavingUnkept: page({ passkeys: [], leaving: LEAVING }),
+  placesLeavingUnsent: page({ passkeys: [], leaving: { ...LEAVING, hasUnsent: true } }),
   placesLeavingLost: page({ passkeys: [], leaving: { ...LEAVING, onKeep: null } }),
   placesLeavingUnkeptFailed: page({ passkeys: [], leaving: { ...LEAVING, state: 'failed' } }),
   scanCamera: camera({}),

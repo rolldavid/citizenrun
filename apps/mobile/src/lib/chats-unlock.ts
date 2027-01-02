@@ -3,18 +3,30 @@ import { useCallback, useMemo, useSyncExternalStore } from 'react';
 
 import type { ChatsPasskey, NoSecret } from './chats-passkey';
 import { noteChatsBack } from './chats-places-note';
+import { isPausedNow } from './chats-questions';
+import { liveKeys } from './realtime/query-keys';
 import type { ChatsSecret } from '@/platform/passkey';
+import { queryClient } from '@/platform/query-client';
 
 // Opening the private chats in a browser that does not have them. The list of chats and an open chat both
 // offer it, so how the press stands is one for the two.
 
-/** 'opening': the passkey fitted, and the chats are on their way. */
-export type OpeningState = 'resting' | 'busy' | 'failed' | 'opening' | NoSecret;
+/**
+ * 'opening': the passkey fitted, and the chats are on their way. 'paused': the server opens none just now, so
+ * nobody is led to give them up meanwhile.
+ */
+export type OpeningState = 'resting' | 'busy' | 'failed' | 'paused' | 'opening' | NoSecret;
 
 /** A touch that has signed somebody in with the passkey of another device, and may open their chats. */
 type Offer = { secret: ChatsSecret; open: ChatsPasskey['open']; stop: () => void };
 
-type Press = { state: OpeningState; offer: Offer | null; listeners: Set<() => void> };
+type Press = {
+  state: OpeningState;
+  offer: Offer | null;
+  listeners: Set<() => void>;
+  /** Ends the newest pause. */
+  pause?: ReturnType<typeof setTimeout>;
+};
 const presses = new WeakMap<ChatsPasskey, Press>();
 
 function pressOf(way: ChatsPasskey): Press {
@@ -86,6 +98,23 @@ function touchOf(way: ChatsPasskey): ChatsPasskey['open'] {
   return offer.open;
 }
 
+/** Me speaks of a pause only once it has lasted for a minute. From then on it is believed again. */
+export const PAUSE_TOLD_MS = 70_000;
+
+/** It ends by itself: somebody whose passkey is lost has nothing to press that would end it. */
+function paused(press: Press): void {
+  tell(press, 'paused');
+  clearTimeout(press.pause);
+  press.pause = setTimeout(() => {
+    void queryClient
+      .get()
+      .invalidateQueries({ queryKey: liveKeys.me() })
+      .finally(() => {
+        if (press.state === 'paused') tell(press, 'resting');
+      });
+  }, PAUSE_TOLD_MS);
+}
+
 /** `isPressed`: whoever did not ask for it hears nothing where it does not open. */
 function openChats(
   way: ChatsPasskey,
@@ -94,12 +123,14 @@ function openChats(
   isPressed: boolean,
 ): void {
   const press = pressOf(way);
-  if (press.state === 'busy' || press.state === 'opening') return;
+  const before = press.state;
+  if (before === 'busy' || before === 'opening') return;
   tell(press, 'busy');
   const failed = isPressed ? 'failed' : 'resting';
   open().then(
     (answer) => {
-      if (answer === 'closed') tell(press, 'resting');
+      // The server was not asked: what it said before stands.
+      if (answer === 'closed') tell(press, before === 'paused' ? 'paused' : 'resting');
       else if (typeof answer === 'string') tell(press, answer);
       else if (!answer.opens) tell(press, failed);
       else {
@@ -107,8 +138,9 @@ function openChats(
         tell(press, 'opening');
       }
     },
-    () => {
-      tell(press, failed);
+    (error: unknown) => {
+      if (isPausedNow(error)) paused(press);
+      else tell(press, failed);
     },
   );
 }
@@ -133,7 +165,12 @@ export type Opening = {
 
 const none = (): void => undefined;
 
-export function useOpening(way: ChatsPasskey | null, person: string | null): Opening {
+/** `isKept`: whether the server lets passkeys open chats now, as far as the page knows without asking. */
+export function useOpening(
+  way: ChatsPasskey | null,
+  person: string | null,
+  isKept: boolean,
+): Opening {
   const subscribe = useCallback(
     (listener: () => void) => {
       if (way === null) return none;
@@ -146,7 +183,8 @@ export function useOpening(way: ChatsPasskey | null, person: string | null): Ope
     [way],
   );
   const read = (): OpeningState => (way === null ? 'resting' : pressOf(way).state);
-  const state = useSyncExternalStore(subscribe, read, () => 'resting' as const);
+  const pressed = useSyncExternalStore(subscribe, read, () => 'resting' as const);
+  const state = pressed === 'resting' && !isKept ? 'paused' : pressed;
   const readAsked = (): boolean => way !== null && pressOf(way).offer !== null;
   const isAsked = useSyncExternalStore(subscribe, readAsked, () => false);
   useFocusEffect(

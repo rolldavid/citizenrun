@@ -12,10 +12,13 @@ type KeepBefore = ComponentProps<Parts['KeepChatsDialog']>['before'];
 export function KeepChatsPart({
   vm: { open, busy, isFailed, cannot = null, onClose, onKeep, onLeave },
   before,
+  hasUnsent = false,
   onMissing: onPlain,
 }: {
   vm: KeepFirst;
   before: KeepBefore;
+  /** A text that still waits to be sent goes with them. */
+  hasUnsent?: boolean;
   /** Asks the plain question instead, should the code not come. */
   onMissing?: () => void;
 }): JSX.Element | null {
@@ -35,6 +38,7 @@ export function KeepChatsPart({
       busy={busy}
       isFailed={isFailed}
       cannot={cannot}
+      hasUnsent={hasUnsent}
       onClose={onClose}
       onKeep={onKeep}
       onLeave={onLeave}

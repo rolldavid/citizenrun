@@ -29,6 +29,11 @@ const PASSKEYS_PATH = '/settings/account';
 type Leaving = { leaving: LeavingHere; title: string; hasPasskey: boolean };
 
 /** The question before the chats leave this place. Who has no passkey is asked to keep them. */
+function UnsentNotice(): JSX.Element {
+  const { t } = useSealedCtx();
+  return <Notice kind="warning" text={t('places:unsent')} testID="sealed.leave-unsent" />;
+}
+
 function LeaveDialog({ asked }: { asked: Leaving | null }): JSX.Element | null {
   const { t } = useSealedCtx();
   // A dialog that is closing keeps its question.
@@ -37,7 +42,7 @@ function LeaveDialog({ asked }: { asked: Leaving | null }): JSX.Element | null {
   const shown = asked ?? last;
   if (shown === null) return null;
   const { title, hasPasskey } = shown;
-  const { state, isBehind, onCancel, onKeep, onConfirm, onHere = null } = shown.leaving;
+  const { state, isBehind, hasUnsent, onCancel, onKeep, onConfirm, onHere = null } = shown.leaving;
   const isOpen = asked !== null;
   if (onHere !== null && (state === 'refused' || state === 'failed')) {
     return (
@@ -66,6 +71,7 @@ function LeaveDialog({ asked }: { asked: Leaving | null }): JSX.Element | null {
         {isBehind && hasPasskey ? (
           <Notice kind="warning" text={t('places:behind')} testID="sealed.here-behind" />
         ) : null}
+        {hasUnsent ? <UnsentNotice /> : null}
       </Dialog>
     );
   }
@@ -77,6 +83,7 @@ function LeaveDialog({ asked }: { asked: Leaving | null }): JSX.Element | null {
         busy={!isOpen ? null : state === 'busy' ? 'leave' : state === 'keeping' ? 'keep' : null}
         isFailed={state === 'failed'}
         cannot={state === 'cannotThis' || state === 'cannotHere' ? state : null}
+        hasUnsent={hasUnsent}
         onClose={onCancel}
         onKeep={onKeep}
         onLeave={onConfirm}
@@ -114,6 +121,7 @@ function LeaveDialog({ asked }: { asked: Leaving | null }): JSX.Element | null {
       ]}
       testID="sealed.leave-dialog"
     >
+      {hasUnsent ? <UnsentNotice /> : null}
       {state === 'failed' ? (
         <Notice kind="error" text={t('errors:generic')} testID="sealed.leave-failed" />
       ) : null}

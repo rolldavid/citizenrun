@@ -166,6 +166,18 @@ describe('LockedChatsPart', () => {
     expect(onOpen).toHaveBeenCalledTimes(1);
   });
 
+  it("says that it can't be done right now, tries again, and offers nothing that loses them", async () => {
+    const onOpen = vi.fn();
+    await draw(<LockedChatsPart vm={{ ...locks.lockedPaused, onOpen }} />);
+    expect(screen.getByTestId('unlock.paused').textContent).toBe(
+      "Your chats can't be opened right now.",
+    );
+    expect(screen.queryByTestId('unlock.start-over')).toBeNull();
+    expect(screen.getByTestId('unlock.open').textContent).toBe('Try again');
+    press('unlock.open');
+    expect(onOpen).toHaveBeenCalledTimes(1);
+  });
+
   it('shows the code under the button, and its place while it is made', async () => {
     const { unmount } = await draw(<LockedChatsPart vm={locks.lockedCode} />);
     expect(screen.getByRole('img', { name: 'or scan with your phone' })).toBeTruthy();

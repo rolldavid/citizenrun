@@ -19,7 +19,7 @@ it('asks for as long as the secret is good, which began before it was asked', ()
   const secret = new ChatsSecret({ type: 'asked', id: 'a name' });
   const open = vi.fn<ChatsPasskey['open']>();
   vi.advanceTimersByTime(SECRET_KEPT_MS - 1_000);
-  const { result } = renderHook(() => useOpening(way, 'somebody'));
+  const { result } = renderHook(() => useOpening(way, 'somebody', true));
   expect(result.current.isAsked).toBe(false);
   act(() => {
     askWithSignIn(way, secret, open);
