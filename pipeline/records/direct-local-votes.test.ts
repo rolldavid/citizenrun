@@ -122,7 +122,6 @@ function emptyFilesForStates(states: readonly string[]): LoadedRecordsFiles {
     priorOffice: null,
     localSalience: [],
     motionRules: new Map(),
-    rubric: null,
     screenKeywords: null,
     fecMapping: new Map(),
     labelOverrides: null,
@@ -554,7 +553,12 @@ describe('wired local vote and veto parsers', () => {
               },
             ],
           }),
-        ice: () => Promise.resolve({ kind: 'not_modified' }),
+        ice: () =>
+          Promise.resolve({
+            kind: 'not_modified',
+            pageUrl: 'https://www.ice.gov/identify-and-arrest/287g',
+            fileUrl: 'https://www.ice.gov/doclib/about/offices/ero/287g/participatingAgencies.xlsx',
+          }),
         legistarClients: () => [],
         governorOrders: () => Promise.resolve([]),
       },

@@ -667,7 +667,7 @@ export async function readCivicWebPortalRoster(
 ): Promise<DirectoryRead> {
   const listRes = await fetchCivicWebHtml(ctx, portal.meetingTypeListUrl, unit.state);
   if (listRes.kind === 'deferred') {
-    return { kind: 'deferred', directory: ICOMPASS_CIVICWEB_KEY, url: portal.meetingTypeListUrl };
+    return { kind: 'deferred', directory: ICOMPASS_CIVICWEB_KEY };
   }
   if (listRes.kind === 'refused') {
     return {
