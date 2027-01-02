@@ -112,3 +112,113 @@ entries:
     full_time: null
     hours_per_week: null
     note: 'Massachusetts housing authority member cap ($40/day; chair $50/day), applicable only for work on projects initiated before July 1, 1965.'
+  - key: ma-governor-statutory-base
+    office_types: ['governor']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^governor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 18500000
+      period: year
+      annual_floor_cents: 18500000
+      source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter6/Section1
+      quote: 'The governor shall receive a salary of $185,000 and an additional amount to be adjusted biennially to reflect the aggregate quarterly change in salaries and wages in the commonwealth for the most recent 8 quarters as determined by the Bureau of Economic Analysis in the United States Department of Commerce.'
+      citation: 'M.G.L. c. 6, § 1(a)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base salary floor before biennial Bureau of Economic Analysis wage adjustments and separate $65,000 annual housing expense allowance.'
+  - key: ma-lieutenant-governor-statutory-base
+    office_types: ['statewide-executive-other']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^lieutenant-governor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 16500000
+      period: year
+      annual_floor_cents: 16500000
+      source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter6/Section2
+      quote: 'The lieutenant governor shall receive a salary of $165,000 and an additional amount to be adjusted biennially to reflect the aggregate quarterly change in salaries and wages in the commonwealth for the most recent 8 quarters as determined by the Bureau of Economic Analysis in the United States Department of Commerce.'
+      citation: 'M.G.L. c. 6, § 2(a)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base salary floor before biennial Bureau of Economic Analysis wage adjustments.'
+  - key: ma-state-treasurer-statutory-base
+    office_types: ['state-treasurer']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^treasurer-and-receiver-general$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 17500000
+      period: year
+      annual_floor_cents: 17500000
+      source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter10/Section1
+      quote: 'The state treasurer shall receive a salary of $175,000 and an additional amount to be adjusted biennially to reflect the aggregate quarterly change in salaries and wages in the commonwealth for the most recent 8 quarters as determined by the Bureau of Economic Analysis in the United States Department of Commerce.'
+      citation: 'M.G.L. c. 10, § 1(a)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base salary floor before biennial Bureau of Economic Analysis wage adjustments.'
+  - key: ma-state-auditor-statutory-base
+    office_types: ['statewide-executive-other']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^state-auditor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 16500000
+      period: year
+      annual_floor_cents: 16500000
+      source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter11/Section1
+      quote: 'The state auditor shall receive a salary of $165,000 and an additional amount to be adjusted biennially to reflect the aggregate quarterly change in salaries and wages in the commonwealth for the most recent 8 quarters as determined by the Bureau of Economic Analysis in the United States Department of Commerce.'
+      citation: 'M.G.L. c. 11, § 1(a)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base salary floor before biennial Bureau of Economic Analysis wage adjustments.'
+  - key: ma-attorney-general-statutory-base
+    office_types: ['attorney-general']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^attorney-general$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 17500000
+      period: year
+      annual_floor_cents: 17500000
+      source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section1
+      quote: 'The attorney general shall receive a salary of $175,000 and an additional amount to be adjusted biennially to reflect the aggregate quarterly change in salaries and wages in the commonwealth for the most recent 8 quarters as determined by the Bureau of Economic Analysis in the United States Department of Commerce.'
+      citation: 'M.G.L. c. 12, § 1(a)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base salary floor before biennial Bureau of Economic Analysis wage adjustments.'

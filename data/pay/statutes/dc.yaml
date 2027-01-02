@@ -15,11 +15,11 @@ entries:
       population_max: null
     pay:
       kind: salary
-      amount_cents: 25000000
+      amount_cents: 28800000
       period: year
-      source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-611.09
-      quote: In accordance with § 1-204.21(d), effective January 2, 2023, the Mayor shall receive annual compensation in the amount of $250,000, which shall be payable in equal and periodic installments. The compensation shall not be subject to step, cost of living, or other increases.
-      citation: D.C. Code § 1-611.09(a-1)
+      source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-611.09#a-1-2027
+      quote: In accordance with § 1-204.21(d), effective January 2, 2027, the Mayor shall receive annual compensation in the amount of $288,000, which shall be payable in equal and periodic installments. The compensation shall not be subject to step, cost of living, or other increases.
+      citation: D.C. Code § 1-611.09(a-1) (effective January 2, 2027)
     pay_max: null
     benefits: null
     full_time: null
@@ -37,11 +37,11 @@ entries:
       population_max: null
     pay:
       kind: salary
-      amount_cents: 24000000
+      amount_cents: 27800000
       period: year
-      source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-204.03
+      source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-204.03#d-2027
       quote: Notwithstanding subsection (a), as of December 21, 2001, the Chairman shall receive compensation, payable in equal installments, at a rate equal to $10,000 less than the annual compensation of the Mayor.
-      citation: D.C. Code § 1-204.03(d) ($10,000 less than the Mayor's $250,000 annual compensation under § 1-611.09(a-1))
+      citation: D.C. Code § 1-204.03(d) ($10,000 less than the Mayor's $288,000 annual compensation under § 1-611.09(a-1) effective January 2, 2027)
     pay_max: null
     benefits: null
     full_time: null
@@ -59,11 +59,11 @@ entries:
       population_max: null
     pay:
       kind: salary
-      amount_cents: 24000000
+      amount_cents: 27800000
       period: year
-      source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-611.09
+      source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-611.09#a-1-2027
       quote: In accordance with § 1-301.85, the Attorney General shall receive compensation in an amount equal to the Chairman of the Council.
-      citation: D.C. Code § 1-611.09(b-1) and § 1-301.85(b) (equal to Chairman of the Council under § 1-204.03(d))
+      citation: D.C. Code § 1-611.09(b-1) and § 1-301.85(b) (equal to Chairman of the Council under § 1-204.03(d), $278,000 effective January 2, 2027)
     pay_max: null
     benefits: null
     full_time:
@@ -117,3 +117,95 @@ entries:
     full_time: null
     hours_per_week: null
     note: Advisory Neighborhood Commissioners serve without compensation under D.C. Code § 1-309.13(o).
+  - key: dc-council-at-large
+    office_types:
+      - state-senate
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^council-at-large$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 11500000
+      period: year
+      annual_floor_cents: 11500000
+      source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-611.09#b-1
+      quote: 'Members of the Council shall receive compensation in the amount of $115,000 per year; except that the Chairman shall receive compensation pursuant to § 1-204.03(d), which shall be payable in equal and periodic installments. The compensation shall be subject to cost of living increases, but not to step or other increases.'
+      citation: D.C. Code § 1-611.09(b)(1) ($115,000 statutory base, adjusted annually by CPI-U)
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Statutory base compensation for at-large Councilmembers is $115,000 per year plus annual Washington-area CPI-U adjustments; recorded as a statutory floor so it never conflicts with actual CPI-adjusted Schedule A or payroll figures.
+  - key: dc-council-ward
+    office_types:
+      - state-senate
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^council-ward-[1-8]$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 11500000
+      period: year
+      annual_floor_cents: 11500000
+      source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-611.09#b-1
+      quote: 'Members of the Council shall receive compensation in the amount of $115,000 per year; except that the Chairman shall receive compensation pursuant to § 1-204.03(d), which shall be payable in equal and periodic installments. The compensation shall be subject to cost of living increases, but not to step or other increases.'
+      citation: D.C. Code § 1-611.09(b)(1) ($115,000 statutory base, adjusted annually by CPI-U)
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Statutory base compensation for Ward 1-8 Councilmembers is $115,000 per year plus annual Washington-area CPI-U adjustments; recorded as a statutory floor.
+  - key: dc-state-board-of-education-ward
+    office_types:
+      - state-education-board
+    applies_to:
+      jurisdiction_kind: city
+      template_key_pattern: ^state-board-of-education-ward-[1-8]$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 2000000
+      period: year
+      annual_floor_cents: 2000000
+      source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-611.10
+      quote: 'Notwithstanding any other provision of law, each member of the State Board of Education ("SBOE") shall, in 2024, receive an annual salary of $20,000; except, the President of the SBOE shall, in 2024, receive an annual salary of $21,000. In each subsequent year, the annual salary of each member and the President of the SBOE shall be increased by a percentage equal to the percentage by which the Consumer Price Index for All Urban Consumers for the Washington-Arlington-Alexandria, DC-MD-VA-WV Metropolitan Statistical Area'
+      citation: D.C. Code § 1-611.10(a) (2024 statutory base of $20,000, adjusted annually by CPI-U)
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Ward 1-8 State Board of Education members receive a 2024 statutory base salary of $20,000 adjusted annually by Washington-area CPI-U under D.C. Code § 1-611.10(a).
+  - key: dc-state-board-of-education-president
+    office_types:
+      - state-education-board
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^state-board-of-education-president$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 2100000
+      period: year
+      annual_floor_cents: 2100000
+      source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-611.10
+      quote: 'Notwithstanding any other provision of law, each member of the State Board of Education ("SBOE") shall, in 2024, receive an annual salary of $20,000; except, the President of the SBOE shall, in 2024, receive an annual salary of $21,000.'
+      citation: D.C. Code § 1-611.10(a) (2024 statutory base of $21,000 for SBOE President, adjusted annually by CPI-U)
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: The President of the D.C. State Board of Education receives a 2024 statutory base salary of $21,000 adjusted annually by Washington-area CPI-U under D.C. Code § 1-611.10(a).

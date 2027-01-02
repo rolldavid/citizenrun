@@ -4,10 +4,11 @@ schema_version: 1
 state: SC
 entries:
   - key: sc-solicitors-full-time
-    office_types: ['district-attorney']
+    office_types:
+      - district-attorney
     applies_to:
       jurisdiction_kind: state
-      template_key_pattern: '^solicitor-circuit-\d+$'
+      template_key_pattern: ^solicitor-circuit-\d+$
       special_district_functions: null
       name_pattern: null
       population_min: null
@@ -18,12 +19,13 @@ entries:
     full_time:
       value: true
       source_url: https://www.scstatehouse.gov/code/t01c007.php
-      quote: 'The solicitors of this state shall be full-time employees of the State of South Carolina'
-      citation: 'S.C. Code § 1-7-325'
+      quote: The solicitors of this state shall be full-time employees of the State of South Carolina
+      citation: S.C. Code § 1-7-325
     hours_per_week: null
     note: null
   - key: sc-soil-water-commissioner-unpaid
-    office_types: ['soil-water-conservation-board']
+    office_types:
+      - soil-water-conservation-board
     applies_to:
       jurisdiction_kind: special_district
       special_district_functions: null
@@ -35,10 +37,368 @@ entries:
       amount_cents: 0
       period: year
       source_url: https://www.scstatehouse.gov/code/t48c009.php
-      quote: 'A commissioner shall receive no compensation for his services, but he shall be entitled to expenses, including travel expenses, necessarily incurred in the discharge of his duties.'
-      citation: 'S.C. Code § 48-9-1240'
+      quote:
+        A commissioner shall receive no compensation for his services, but he shall be entitled to
+        expenses, including travel expenses, necessarily incurred in the discharge of his duties.
+      citation: S.C. Code § 48-9-1240
     pay_max: null
     benefits: null
     full_time: null
     hours_per_week: null
-    note: 'South Carolina soil and water conservation district commissioners serve without compensation; reimbursement of necessary travel expenses applies.'
+    note:
+      South Carolina soil and water conservation district commissioners serve without compensation;
+      reimbursement of necessary travel expenses applies.
+  - key: sc-state-senate
+    office_types:
+      - state-senate
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^state-senate$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 1040000
+      period: year
+      source_url: https://www.scstatehouse.gov/code/t02c003.php
+      quote:
+        Beginning with the 128th General Assembly, members of the General Assembly shall annually receive
+        as legislative compensation fifteen thousand dollars at a daily remuneration rate in accordance
+        with Article III, Section 9 of the State Constitution and an in-district legislative service allowance
+        of thirty-two thousand five hundred dollars as adjusted pursuant to subsection (C).
+      citation:
+        S.C. Code § 2-3-20 (as amended by 2026 Act No. 200); S.C. Act 259 of 2026, Part IA, § 91A.I
+        ($10,400 FY 2026-27 base salary)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note:
+      FY 2026-27 base salary is $10,400; 2026 Act No. 200 sets legislative compensation at $15,000 plus
+      a $32,500 in-district legislative service allowance beginning with the 128th General Assembly (with
+      biennial chained-CPI adjustments capped at 5%).
+  - key: sc-governor
+    office_types:
+      - governor
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^governor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 10607800
+      period: year
+      source_url: https://www.scstatehouse.gov/sess126_2025-2026/prever/5018_20260402
+      quote:
+        The current salaries for the Governor and Lieutenant Governor were last changed on July 1,
+        1994, and are $106,078 for the Governor and $46,545 for the Lieutenant Governor.
+      citation:
+        S.C. Revenue and Fiscal Affairs Office, Fiscal Impact Statement on H. 5018 (Apr. 2, 2026);
+        S.C. Code § 1-1-1210
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note:
+      Statutory annual salary of the Governor of South Carolina ($106,078 under S.C. Code § 1-1-1210
+      as compounded through July 1, 1994).
+  - key: sc-lieutenant-governor
+    office_types:
+      - statewide-executive-other
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^lieutenant-governor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 4654500
+      period: year
+      source_url: https://www.scstatehouse.gov/sess126_2025-2026/prever/5018_20260402
+      quote:
+        The current salaries for the Governor and Lieutenant Governor were last changed on July 1,
+        1994, and are $106,078 for the Governor and $46,545 for the Lieutenant Governor.
+      citation:
+        S.C. Revenue and Fiscal Affairs Office, Fiscal Impact Statement on H. 5018 (Apr. 2, 2026);
+        S.C. Code § 1-1-1210
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note:
+      Statutory annual salary of the Lieutenant Governor of South Carolina ($46,545 under S.C. Code
+      § 1-1-1210 as compounded through July 1, 1994).
+  - key: sc-secretary-of-state
+    office_types:
+      - secretary-of-state
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^secretary-of-state$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 13500000
+      period: year
+      source_url: https://scvotes.gov/wp-content/uploads/2026/01/2026-Filing-Fee-Scheduled-update-1.15.2026.pdf
+      quote: State Secretary of State $135,000.00 $5,400.00
+      citation: S.C. State Election Commission, 2026 Filing Fee Schedule (Jan. 15, 2026); S.C. Code § 1-1-1210(D)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Annual salary of the South Carolina Secretary of State ($135,000).
+  - key: sc-attorney-general
+    office_types:
+      - attorney-general
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^attorney-general$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 20800000
+      period: year
+      source_url: https://scvotes.gov/wp-content/uploads/2026/01/2026-Filing-Fee-Scheduled-update-1.15.2026.pdf
+      quote: State Attorney General $208,000.00 $8,320.00
+      citation: S.C. State Election Commission, 2026 Filing Fee Schedule (Jan. 15, 2026); S.C. Code § 1-1-1210(D)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Annual salary of the South Carolina Attorney General ($208,000).
+  - key: sc-state-treasurer
+    office_types:
+      - state-treasurer
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^state-treasurer$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 16400000
+      period: year
+      source_url: https://scvotes.gov/wp-content/uploads/2026/01/2026-Filing-Fee-Scheduled-update-1.15.2026.pdf
+      quote: State State Treasurer $164,000.00 $6,560.00
+      citation: S.C. State Election Commission, 2026 Filing Fee Schedule (Jan. 15, 2026); S.C. Code § 1-1-1210(D)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Annual salary of the South Carolina State Treasurer ($164,000).
+  - key: sc-comptroller-general
+    office_types:
+      - state-treasurer
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^comptroller-general$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 15100000
+      period: year
+      source_url: https://scvotes.gov/wp-content/uploads/2026/01/2026-Filing-Fee-Scheduled-update-1.15.2026.pdf
+      quote: State Comptroller General $151,000.00 $6,040.00
+      citation: S.C. State Election Commission, 2026 Filing Fee Schedule (Jan. 15, 2026); S.C. Code § 1-1-1210(D)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Annual salary of the South Carolina Comptroller General ($151,000).
+  - key: sc-commissioner-of-agriculture
+    office_types:
+      - statewide-executive-other
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^commissioner-of-agriculture$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 16200000
+      period: year
+      source_url: https://scvotes.gov/wp-content/uploads/2026/01/2026-Filing-Fee-Scheduled-update-1.15.2026.pdf
+      quote: State Commissioner of Agriculture $162,000.00 $6,480.00
+      citation: S.C. State Election Commission, 2026 Filing Fee Schedule (Jan. 15, 2026); S.C. Code § 1-1-1210(D)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Annual salary of the South Carolina Commissioner of Agriculture ($162,000).
+  - key: sc-state-superintendent-of-education
+    office_types:
+      - state-education-board
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^state-superintendent-of-education$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 21400000
+      period: year
+      source_url: https://scvotes.gov/wp-content/uploads/2026/01/2026-Filing-Fee-Scheduled-update-1.15.2026.pdf
+      quote: State State Superintendent of Education $214,000.00 $8,560.00
+      citation: S.C. State Election Commission, 2026 Filing Fee Schedule (Jan. 15, 2026); S.C. Code § 1-1-1210(D)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Annual salary of the South Carolina State Superintendent of Education ($214,000).
+  - key: sc-supreme-court-chief-justice
+    office_types:
+      - state-appellate-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^supreme-court-chief-justice$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 24528600
+      period: year
+      source_url: https://www.scstatehouse.gov/sess126_2025-2026/appropriations2026/tap1a.htm
+      quote: CHIEF JUSTICE 245,286 245,286 (1.00) (1.00)
+      citation:
+        South Carolina FY 2026-27 General Appropriations Act, Part IA, Section 57 (Judicial Department,
+        Supreme Court Chief Justice)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note:
+      FY 2026-27 appropriated annual salary for the Chief Justice of the South Carolina Supreme Court
+      ($245,286).
+  - key: sc-supreme-court-associate-justice
+    office_types:
+      - state-appellate-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^supreme-court-associate-justice$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 23360600
+      period: year
+      source_url: https://www.scstatehouse.gov/sess126_2025-2026/appropriations2026/tap1a.htm
+      quote: ASSOCIATE JUSTICE 934,424 934,424 (4.00) (4.00)
+      citation:
+        South Carolina FY 2026-27 General Appropriations Act, Part IA, Section 57 (4 Associate Justices
+        at $233,606 each)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note:
+      FY 2026-27 appropriated annual salary for Associate Justices of the South Carolina Supreme Court
+      ($233,606 each across 4.00 FTE).
+  - key: sc-court-of-appeals-judge
+    office_types:
+      - state-appellate-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^court-of-appeals-judge$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 22776500
+      period: year
+      source_url: https://www.scstatehouse.gov/sess126_2025-2026/appropriations2026/tap1a.htm
+      quote: ASSOCIATE APPEALS COURT JUDGE 1,822,120 1,822,120 (8.00) (8.00)
+      citation:
+        South Carolina FY 2026-27 General Appropriations Act, Part IA, Section 57 (8 Associate Appeals
+        Court Judges at $227,765 each; Chief Judge $231,269)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note:
+      FY 2026-27 appropriated annual salary for South Carolina Court of Appeals Associate Judges ($227,765;
+      Chief Judge $231,269).
+  - key: sc-circuit-court-judge
+    office_types:
+      - trial-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^circuit-court-judge$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 22192500
+      period: year
+      source_url: https://www.scstatehouse.gov/sess126_2025-2026/appropriations2026/tap1a.htm
+      quote: CIRCUIT COURT JUDGE 11,762,025 11,762,025 (53.00) (53.00)
+      citation:
+        South Carolina FY 2026-27 General Appropriations Act, Part IA, Section 57 (53 Circuit Court
+        Judges at $221,925 each)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note:
+      FY 2026-27 appropriated annual salary for South Carolina Circuit Court Judges ($221,925 each across
+      53.00 FTE).
+  - key: sc-state-house
+    office_types:
+      - state-house
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^state-house$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 1040000
+      period: year
+      source_url: https://www.scstatehouse.gov/code/t02c003.php
+      quote:
+        Beginning with the 128th General Assembly, members of the General Assembly shall annually receive
+        as legislative compensation fifteen thousand dollars at a daily remuneration rate in accordance
+        with Article III, Section 9 of the State Constitution and an in-district legislative service allowance
+        of thirty-two thousand five hundred dollars as adjusted pursuant to subsection (C).
+      citation:
+        S.C. Code § 2-3-20 (as amended by 2026 Act No. 200); S.C. Act 259 of 2026, Part IA, § 91B.I
+        ($10,400 FY 2026-27 base salary)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note:
+      FY 2026-27 base salary is $10,400; 2026 Act No. 200 sets legislative compensation at $15,000 plus
+      a $32,500 in-district legislative service allowance beginning with the 128th General Assembly (with
+      biennial chained-CPI adjustments capped at 5%).

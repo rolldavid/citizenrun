@@ -58,3 +58,225 @@ entries:
     full_time: null
     hours_per_week: null
     note: 'The statute also sets a floor of $10 a meeting; the rate within the range is set by the unit voters on the directors recommendation (20-A M.R.S. 1471(3)(A), (B)).'
+
+  - key: 'me-governor'
+    office_types: ['governor']
+    applies_to:
+      jurisdiction_kind: 'state'
+      template_key_pattern: '^governor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 12500000
+      period: 'year'
+      source_url: 'https://legislature.maine.gov/statutes/2/title2sec1.html'
+      quote: 'Beginning the first Wednesday of January 2027, the Governor is entitled to receive an annual salary of $125,000.'
+      citation: '2 M.R.S. § 1 (PL 2023, c. 488, § 1)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory annual salary of the Governor of Maine increases from $70,000 to $125,000 beginning the first Wednesday of January 2027 (January 6, 2027).'
+
+  - key: 'me-state-senate'
+    office_types: ['state-senate']
+    applies_to:
+      jurisdiction_kind: 'state'
+      template_key_pattern: '^state-senate$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 2250000
+      period: 'year'
+      source_url: 'https://legislature.maine.gov/statutes/3/title3sec2.html'
+      quote: 'Beginning with the first Wednesday of December 2024, each member of the Senate and House of Representatives is entitled to $25,000 in the first year and $20,000 in the 2nd year of each biennium, except that if a Legislator who is a recipient of retirement benefits from the federal Social Security Administration files a written request with the Executive Director of the Legislative Council within one week after the biennium commences, the Legislator is entitled to $22,500 in each year of the biennium.'
+      citation: '3 M.R.S. § 2 ($25,000 first year / $20,000 second year biennial base; $22,500 equalized annual base plus annual CPI COLA capped at 3%)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Biennial statutory base is $25,000 in year 1 and $20,000 in year 2 ($22,500 equalized annual base), adjusted each December 1 by CPI up to 3%; presiding officers receive 150% and floor leaders receive 125%.'
+
+  - key: 'me-state-house'
+    office_types: ['state-house']
+    applies_to:
+      jurisdiction_kind: 'state'
+      template_key_pattern: '^state-house$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 2250000
+      period: 'year'
+      source_url: 'https://legislature.maine.gov/statutes/3/title3sec2.html'
+      quote: 'Beginning with the first Wednesday of December 2024, each member of the Senate and House of Representatives is entitled to $25,000 in the first year and $20,000 in the 2nd year of each biennium, except that if a Legislator who is a recipient of retirement benefits from the federal Social Security Administration files a written request with the Executive Director of the Legislative Council within one week after the biennium commences, the Legislator is entitled to $22,500 in each year of the biennium.'
+      citation: '3 M.R.S. § 2 ($25,000 first year / $20,000 second year biennial base; $22,500 equalized annual base plus annual CPI COLA capped at 3%)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Biennial statutory base is $25,000 in year 1 and $20,000 in year 2 ($22,500 equalized annual base), adjusted each December 1 by CPI up to 3%; presiding officers receive 150% and floor leaders receive 125%.'
+
+  - key: 'me-supreme-judicial-court-chief-justice'
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: 'state'
+      template_key_pattern: '^supreme-judicial-court-chief-justice$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 11100000
+      period: 'year'
+      annual_floor_cents: 11100000
+      source_url: 'https://legislature.maine.gov/statutes/4/title4sec4.html'
+      quote: 'The Chief Justice of the Supreme Judicial Court is entitled to receive a salary, for fiscal year 1998-99 and thereafter, of $111,000, to be paid biweekly.'
+      citation: '4 M.R.S. § 4(1), (2-A) ($111,000 statutory base adjusted annually by CPI up to 3%)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base floor ($111,000) subject to annual July 1 CPI adjustments capped at 3% under 4 M.R.S. § 4(2-A).'
+
+  - key: 'me-supreme-judicial-court-associate-justice'
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: 'state'
+      template_key_pattern: '^supreme-judicial-court-associate-justice$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 9600000
+      period: 'year'
+      annual_floor_cents: 9600000
+      source_url: 'https://legislature.maine.gov/statutes/4/title4sec4.html'
+      quote: 'Each Associate Justice of the Supreme Judicial Court shall receive a salary as follows: A. For fiscal year 1998-99 and thereafter, $96,000, to be paid biweekly.'
+      citation: '4 M.R.S. § 4(2)(A), (2-A) ($96,000 statutory base adjusted annually by CPI up to 3%)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base floor ($96,000) subject to annual July 1 CPI adjustments capped at 3% under 4 M.R.S. § 4(2-A).'
+
+  - key: 'me-superior-court-chief-justice'
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: 'state'
+      template_key_pattern: '^superior-court-chief-justice$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 9400000
+      period: 'year'
+      annual_floor_cents: 9400000
+      source_url: 'https://legislature.maine.gov/statutes/4/title4sec102.html'
+      quote: 'The Chief Justice of the Superior Court is entitled to receive a salary, for fiscal year 1998-99 and thereafter, of $94,000, to be paid biweekly.'
+      citation: '4 M.R.S. § 102(1), (2-A) ($94,000 statutory base adjusted annually by CPI up to 3%)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base floor ($94,000) subject to annual July 1 CPI adjustments under 4 M.R.S. § 4(2-A).'
+
+  - key: 'me-superior-court-associate-justice'
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: 'state'
+      template_key_pattern: '^superior-court-associate-justice$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 9000000
+      period: 'year'
+      annual_floor_cents: 9000000
+      source_url: 'https://legislature.maine.gov/statutes/4/title4sec102.html'
+      quote: 'Each Justice of the Superior Court shall receive a salary as follows: A. For fiscal year 1998-99 and thereafter, $90,000, to be paid biweekly.'
+      citation: '4 M.R.S. § 102(2)(A), (2-A) ($90,000 statutory base adjusted annually by CPI up to 3%)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base floor ($90,000) subject to annual July 1 CPI adjustments under 4 M.R.S. § 4(2-A).'
+
+  - key: 'me-district-attorneys-full-time'
+    office_types: ['district-attorney']
+    applies_to:
+      jurisdiction_kind: 'county'
+      template_key_pattern: '^district-attorney-prosecutorial-district-[1-8]$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec256.html'
+      quote: 'Engage in the private practice of law nor be a partner or associate of any person engaged in the private practice of law'
+      citation: '30-A M.R.S. §§ 255, 256 (full-time district attorneys placed in salary range 90)'
+    hours_per_week: null
+    note: 'Elected Maine District Attorneys across Prosecutorial Districts 1-8 are full-time state-paid officers barred from private law practice under 30-A M.R.S. § 256 and placed in salary range 90 under § 255.'
+
+  - key: 'me-knox-budget-committee-unpaid'
+    office_types: ['county-row-other']
+    applies_to:
+      jurisdiction_kind: 'county'
+      template_key_pattern: '^knox-budget-committee-district-[1-9]$'
+      special_district_functions: null
+      name_pattern: '^Knox County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec751.html'
+      quote: 'Members serve without compensation.'
+      citation: '30-A M.R.S. § 751(1)(E)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Knox County Budget Committee members serve without compensation under 30-A M.R.S. § 751(1)(E).'
+
+  - key: 'me-aroostook-finance-committee-unpaid'
+    office_types: ['county-row-other']
+    applies_to:
+      jurisdiction_kind: 'county'
+      template_key_pattern: '^aroostook-finance-committee$'
+      special_district_functions: null
+      name_pattern: '^Aroostook County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec739.html'
+      quote: 'Members shall serve without compensation.'
+      citation: '30-A M.R.S. § 739(1)(E)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Aroostook County Finance Committee members serve without compensation under 30-A M.R.S. § 739(1)(E).'

@@ -35,6 +35,13 @@ entries:
       population_max: null
     pay: null
     pay_max: null
+    pay_min:
+      amount_cents: 14000000
+      period: year
+      annual_floor_cents: 14000000
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-1
+      quote: (4) A circuit judge’s initial salary shall be one hundred forty thousand dollars ($140,000).
+      citation: Code of Ala. 1975, § 12-10B-1(a)(4)
     benefits: null
     full_time:
       value: true
@@ -42,7 +49,7 @@ entries:
       quote: No judge of any court of this state shall, during his continuance in office, engage in the practice of law or receive any remuneration for his judicial service except the salary and allowances authorized by law. (b) No judge, except a judge of a probate court, shall seek or accept any nonjudicial elective office, or hold any other office of public trust, excepting service in the military forces of the state or federal governments.
       citation: Ala. Const. § 147(a), (b)
     hours_per_week: null
-    note: Circuit judges may not engage in the practice of law while in office under Ala. Const. § 147(a).
+    note: Initial statutory salary floor ($140,000/year as of Oct. 1, 2021) subject to Administrative Office of Courts COLA adjustments and 7.5% bench-experience step increases under Code of Ala. 1975, § 12-10B-1(b)–(c). Circuit judges may not practice law under Ala. Const. § 147(a).
   - key: al-district-probate-judges-full-time
     office_types:
       - trial-judge
@@ -85,3 +92,210 @@ entries:
     full_time: null
     hours_per_week: null
     note: Statutory meeting per diem for the Cullman County Commission on Education under Code of Ala. 1975, § 45-22-100.03.
+  - key: al-supreme-court-chief-justice-floor
+    office_types:
+      - state-appellate-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^supreme-court-chief-justice$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 17600000
+      period: year
+      annual_floor_cents: 17600000
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-1
+      quote: (1) The chief justice of the supreme court’s initial salary shall be one hundred seventy-six thousand dollars ($176,000).
+      citation: Code of Ala. 1975, § 12-10B-1(a)(1)
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Initial statutory salary floor ($176,000/year as of Oct. 1, 2021) subject to Administrative Office of Courts COLA adjustments under Code of Ala. 1975, § 12-10B-1(b).
+  - key: al-supreme-court-associate-justice-floor
+    office_types:
+      - state-appellate-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^supreme-court-associate-justice$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 17500000
+      period: year
+      annual_floor_cents: 17500000
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-1
+      quote: (2) An associate supreme court justice’s initial salary shall be one hundred seventy-five thousand dollars ($175,000).
+      citation: Code of Ala. 1975, § 12-10B-1(a)(2)
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Initial statutory salary floor ($175,000/year as of Oct. 1, 2021) subject to Administrative Office of Courts COLA adjustments under Code of Ala. 1975, § 12-10B-1(b).
+  - key: al-appellate-court-judge-floor
+    office_types:
+      - state-appellate-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^court-of-(?:criminal|civil)-appeals-judge$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 17400000
+      period: year
+      annual_floor_cents: 17400000
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-1
+      quote: (3) An appellate court judge’s initial salary shall be one hundred seventy-four thousand dollars ($174,000). The presiding judge of any appellate court shall receive additional compensation of five hundred dollars ($500) per year.
+      citation: Code of Ala. 1975, § 12-10B-1(a)(3)
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Initial statutory salary floor ($174,000/year as of Oct. 1, 2021) subject to Administrative Office of Courts COLA adjustments under Code of Ala. 1975, § 12-10B-1(b); excludes $500 presiding-judge supplement.
+  - key: al-district-judge-floor
+    office_types:
+      - trial-judge
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: ^district-judge(?:-[a-z-]+)?$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 13900000
+      period: year
+      annual_floor_cents: 13900000
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-1
+      quote: (5) A district judge’s initial salary shall be one hundred thirty-nine thousand dollars ($139,000).
+      citation: Code of Ala. 1975, § 12-10B-1(a)(5)
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Initial statutory salary floor ($139,000/year as of Oct. 1, 2021) subject to Administrative Office of Courts COLA adjustments and 7.5% bench-experience step increases under Code of Ala. 1975, § 12-10B-1(b)–(c).
+  - key: al-attorney-general-floor
+    office_types:
+      - attorney-general
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^attorney-general$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 17600000
+      period: year
+      annual_floor_cents: 17600000
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=36-15-3
+      quote: (2) Commencing upon the next term of office of the Attorney General after October 1, 2021, he or she shall receive a salary in an amount equal to the salary of the Chief Justice of the Supreme Court of Alabama.
+      citation: Code of Ala. 1975, § 36-15-3(a)(2) and § 12-10B-1(a)(1) (Attorney General equals Chief Justice initial base $176,000 plus COLAs)
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Statutory salary floor tied to the Chief Justice of the Supreme Court of Alabama ($176,000 initial base under § 12-10B-1(a)(1) plus COLAs).
+  - key: al-district-attorney-floor
+    office_types:
+      - district-attorney
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^district-attorney-circuit-\d+$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 14000000
+      period: year
+      annual_floor_cents: 14000000
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-182
+      quote: (b)(1) Notwithstanding subsection (a), any district attorney newly appointed or elected after October 1, 2021, shall receive an initial salary of one hundred forty thousand dollars ($140,000). This amount shall be adjusted to reflect any cost-of-living adjustment enacted by the Legislature on or after October 1, 2021.
+      citation: Code of Ala. 1975, § 12-17-182(b)(1)
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Statutory initial salary floor ($140,000/year as of Oct. 1, 2021) for district attorneys across all 40 Alabama judicial circuits, subject to legislative COLAs and 7.5% multi-term step increases under § 12-17-182(b)(2).
+  - key: al-sheriff-minimum
+    office_types:
+      - sheriff
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: ^sheriff$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 3500000
+      period: year
+      annual_floor_cents: 3500000
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=36-22-16
+      quote: The annual salary of the sheriff shall be $35,000.00, commencing with the next term of office, unless a higher salary is specifically provided for by law by general or local act hereafter enacted.
+      citation: Code of Ala. 1975, § 36-22-16(a)
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Statewide statutory annual minimum salary floor ($35,000/year) for Alabama county sheriffs; most counties set higher salaries by local act.
+  - key: al-psc-president-floor
+    office_types:
+      - utility-commission
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^public-service-commission-president$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 7500000
+      period: year
+      annual_floor_cents: 7500000
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=37-1-11
+      quote: Effective at the beginning of the next term of office of any member of the commission, the President of the Public Service Commission shall receive a salary of seventy-five thousand dollars ($75,000) per year and the Associate Commissioners of the Public Service Commission shall receive a salary of seventy thousand dollars ($70,000) per year, and shall not receive a monthly expense allowance.
+      citation: Code of Ala. 1975, § 37-1-11
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Codified statutory salary floor ($75,000/year) prior to subsequent legislative cost-of-living adjustments.
+  - key: al-psc-associate-commissioner-floor
+    office_types:
+      - utility-commission
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^public-service-commission-place-[12]$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 7000000
+      period: year
+      annual_floor_cents: 7000000
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=37-1-11
+      quote: Effective at the beginning of the next term of office of any member of the commission, the President of the Public Service Commission shall receive a salary of seventy-five thousand dollars ($75,000) per year and the Associate Commissioners of the Public Service Commission shall receive a salary of seventy thousand dollars ($70,000) per year, and shall not receive a monthly expense allowance.
+      citation: Code of Ala. 1975, § 37-1-11
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Codified statutory salary floor ($70,000/year) prior to subsequent legislative cost-of-living adjustments.

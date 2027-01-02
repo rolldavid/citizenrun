@@ -314,3 +314,272 @@
   watch_signal: 'Daily check for a new official candidate list file on the Honolulu Neighborhood Commission Office run page'
   verified_on: '2026-12-30'
   notes: 'Candidate filing opened December 18, 2026 and closes February 19, 2027 for 33 Honolulu Neighborhood Boards (438 seats); withdrawal deadline is March 1, 2027, official candidate list publishes March 8, 2027, and voting runs April 23 to May 21, 2027. Never touch the candidate sign-up form and never automate web5.hnl.info/nbe (requires scripts and loads a robot check; human review only).'
+
+- id: wi-2027-04-06-spring-election
+  state: WI
+  place: 'Wisconsin municipal and county spring elections'
+  jurisdiction_key: null
+  election_date: '2027-04-06'
+  general_date: null
+  election_kind: general
+  offices_summary: 'Municipal mayors, alders, village trustees, town officers, school boards, and local judicial seats on the April 6, 2027 Spring Election ballot'
+  office_count: 500
+  opens_on: '2026-12-01'
+  closes_on: '2027-01-05'
+  closes_time: '17:00'
+  hourly_watch_from: '2027-01-04'
+  hourly_watch_to: '2027-01-08'
+  follow_up_dates:
+    - '2027-01-21'
+    - '2027-02-16'
+  list_url: https://www.cityofmadison.com/clerk/elections-voting/candidates
+  readers:
+    - wi-local-2027
+    - wi-notices
+  watch_signal: 'Municipal and county clerk candidate lists and EL-163 noncandidacy extension filings through January 8, 2027 at 5:00 p.m. CT'
+  verified_on: '2027-01-02'
+  notes: 'Statutory Wisconsin spring election nomination paper circulation runs December 1, 2026 to January 5, 2027 at 5:00 p.m. CT (Wis. Stat. § 8.10); failure of an incumbent to file noncandidacy extends filing to January 8 at 5:00 p.m. CT. Municipal caucus window runs January 2 to January 21, 2027; spring primary is February 16, 2027.'
+
+- id: mo-2027-04-06-st-louis-city
+  state: MO
+  place: 'St. Louis, Missouri'
+  jurisdiction_key: 'census:169159'
+  election_date: '2027-04-06'
+  general_date: null
+  election_kind: general
+  offices_summary: 'Board of Aldermen (including Ward 3 unexpired term), Board of Education, and municipal offices for the March 2 primary and April 6, 2027 general election'
+  office_count: 10
+  opens_on: '2026-11-23'
+  closes_on: '2027-01-05'
+  closes_time: '17:00'
+  hourly_watch_from: '2027-01-04'
+  hourly_watch_to: '2027-01-06'
+  follow_up_dates:
+    - '2027-01-26'
+    - '2027-03-02'
+  list_url: https://www.stlouis-mo.gov/government/departments/board-election-commissioners/
+  readers:
+    - mo-st-louis-2027
+  watch_signal: 'Revised candidate filing PDFs on the St. Louis Board of Election Commissioners site for the March 2 primary and April 6 general election'
+  verified_on: '2027-01-02'
+  notes: 'St. Louis municipal primary filing closes January 4-5, 2027 at 5:00 p.m. CT; primary election is March 2, 2027 and general/school board election is April 6, 2027.'
+
+- id: co-2027-04-06-denver-municipal
+  state: CO
+  place: 'Denver, Colorado'
+  jurisdiction_key: 'census:194647'
+  election_date: '2027-04-06'
+  general_date: null
+  election_kind: general
+  offices_summary: 'Mayor, Auditor, Clerk and Recorder, 2 At-Large City Council seats, and 11 District City Council seats'
+  office_count: 16
+  opens_on: '2026-12-16'
+  closes_on: '2027-01-21'
+  closes_time: '17:00'
+  hourly_watch_from: '2027-01-20'
+  hourly_watch_to: '2027-01-22'
+  follow_up_dates:
+    - '2027-01-25'
+    - '2027-03-22'
+  list_url: https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Denver-Clerk-and-Recorder/Elections-Division/Campaign-Candidate-Resources/Candidate-and-Initiative-Tracking
+  readers:
+    - co-denver-candidates
+  watch_signal: 'Affidavit filings, petition submissions, withdrawals, and Qualified for Ballot status updates in Denver Clerk and Recorder tracking table'
+  verified_on: '2027-01-02'
+  notes: 'Denver 2027 municipal general election is April 6, 2027 (potential runoff June 1, 2027). Candidate petition qualification closes January 21, 2027; write-in declaration closes March 22, 2027.'
+
+- id: il-2027-04-06-consolidated
+  state: IL
+  place: 'Illinois consolidated local elections (LaSalle, Kane, Winnebago, Kankakee, Macoupin, Logan, and Lee counties)'
+  jurisdiction_key: null
+  election_date: '2027-04-06'
+  general_date: null
+  election_kind: general
+  offices_summary: 'Municipal, township, school board, library, park, fire protection, and community college offices across Illinois consolidated counties'
+  office_count: 500
+  opens_on: '2026-12-07'
+  closes_on: '2027-02-04'
+  closes_time: '17:00'
+  hourly_watch_from: '2027-02-03'
+  hourly_watch_to: '2027-02-05'
+  follow_up_dates:
+    - '2027-02-23'
+    - '2027-03-16'
+  list_url: https://www.lasallecountyil.gov/247/Elections-Voting
+  readers:
+    - il-county-2027
+  watch_signal: 'County clerk consolidated candidate lists, objection rulings, and write-in declaration updates across the seven-county 2027 consolidated reader'
+  verified_on: '2027-01-02'
+  notes: 'Regular consolidated nonpartisan filing closed December 14, 2026; statutory write-in declaration closes February 4, 2027 (10 ILCS 5/17-16.1); consolidated primary is February 23, 2027 and consolidated general election is April 6, 2027.'
+
+- id: mt-2027-05-04-school-districts
+  state: MT
+  place: 'Montana school districts (Yellowstone County and local districts)'
+  jurisdiction_key: null
+  election_date: '2027-05-04'
+  general_date: null
+  election_kind: general
+  offices_summary: 'Public school district trustee seats across Yellowstone County and participating Montana school districts'
+  office_count: 50
+  opens_on: '2026-12-10'
+  closes_on: '2027-02-08'
+  closes_time: '17:00'
+  hourly_watch_from: '2027-02-07'
+  hourly_watch_to: '2027-02-09'
+  follow_up_dates:
+    - '2027-03-01'
+    - '2027-03-25'
+    - '2027-04-02'
+  list_url: https://www.yellowstonecountymt.gov/Elections/Candidates/Filings/2027SchoolDistrictFilings.xlsx
+  readers:
+    - mt-school-2027
+  watch_signal: 'Yellowstone County 2027SchoolDistrictFilings.xlsx tab updates, write-in declarations (March 1), ballot certifications (March 25), and acclamation cancellation notices (April 2)'
+  verified_on: '2027-01-02'
+  notes: 'Montana school trustee regular filing and withdrawal close February 8, 2027 at 5:00 p.m. MT; write-in filing closes March 1, 2027; ballot certification is March 25, 2027; cancellation by acclamation deadline is April 2, 2027; election day is May 4, 2027.'
+
+- id: tx-2027-05-01-uniform-municipal-isd
+  state: TX
+  place: 'Texas uniform municipal and school district elections'
+  jurisdiction_key: null
+  election_date: '2027-05-01'
+  general_date: null
+  election_kind: general
+  offices_summary: 'City mayors, city council members, independent school district trustees, and special district directors on the May 1, 2027 uniform election ballot'
+  office_count: 1000
+  opens_on: '2027-01-13'
+  closes_on: '2027-02-12'
+  closes_time: '17:00'
+  hourly_watch_from: '2027-02-11'
+  hourly_watch_to: '2027-02-13'
+  follow_up_dates:
+    - '2027-02-16'
+    - '2027-02-19'
+  list_url: https://www.sos.state.tx.us/elections/voter/important-election-dates.shtml
+  readers:
+    - tx-county-local
+    - tx-finance
+  watch_signal: 'County and municipal candidate lists, Texas Ethics Commission campaign treasurer appointments, write-in filings (February 16), and withdrawal cutoff (February 19)'
+  verified_on: '2027-01-02'
+  notes: 'Texas uniform May 1, 2027 local election filing opens January 13, 2027 and closes February 12, 2027 at 5:00 p.m. local time (Tex. Elec. Code § 143.007); write-in declarations close February 16, 2027 and withdrawals close February 19, 2027.'
+
+- id: pa-2027-05-18-municipal-primary
+  state: PA
+  place: 'Pennsylvania statewide and Philadelphia municipal primary'
+  jurisdiction_key: null
+  election_date: '2027-05-18'
+  general_date: '2027-11-02'
+  election_kind: primary
+  offices_summary: 'Judicial retention/openings, Philadelphia municipal offices (Mayor, City Council, City Controller, District Attorney, City Commissioners, Sheriff, Register of Wills), and county/local offices'
+  office_count: 500
+  opens_on: '2027-02-16'
+  closes_on: '2027-03-09'
+  closes_time: '17:00'
+  hourly_watch_from: '2027-03-08'
+  hourly_watch_to: '2027-03-10'
+  follow_up_dates:
+    - '2027-03-16'
+    - '2027-03-25'
+  list_url: https://www.phila.gov/documents/reported-candidate-committee-campaign-finance-information/
+  readers:
+    - pa-notices
+    - pa-phila-boe-candidates
+  watch_signal: 'Philadelphia Board of Ethics candidate register PDF updates and Pennsylvania county primary notice/candidate list updates through March 9 petition close and March 25 ballot drawing'
+  verified_on: '2027-01-02'
+  notes: 'Statutory PA municipal primary petition period runs February 16 to March 9, 2027 at 5:00 p.m. ET; objection deadline is March 16, 2027 and withdrawal/ballot position updates follow through March 25, 2027. Note pa-dos remains blocked so county notices (pa-notices) and Philadelphia Board of Ethics (pa-phila-boe-candidates) serve as active registered readers.'
+
+- id: ms-2027-08-03-statewide-county
+  state: MS
+  place: 'Mississippi statewide, legislative, and county elections'
+  jurisdiction_key: null
+  election_date: '2027-08-03'
+  general_date: '2027-11-02'
+  election_kind: primary
+  offices_summary: 'Statewide constitutional offices, State Senate, State House, District Attorneys, and county/county-district offices across 82 Mississippi counties'
+  office_count: 1500
+  opens_on: '2027-01-04'
+  closes_on: '2027-02-01'
+  closes_time: '17:00'
+  hourly_watch_from: '2027-01-31'
+  hourly_watch_to: '2027-02-02'
+  follow_up_dates:
+    - '2027-02-03'
+  list_url: https://www.sos.ms.gov/content/documents/elections/2027%20Elections%20Calendar%20final.12.9.2026.pdf
+  readers:
+    - ms-notices
+  watch_signal: 'Qualifying deadline on February 1, 2027 at 5:00 p.m. CT and State Executive Committee candidate lists transmitted to MSOS by February 3, 2027 at 5:00 p.m. CT'
+  verified_on: '2027-01-02'
+  notes: 'Mississippi Secretary of State 2027 Elections Calendar (final 12/9/2026): qualifying opens January 4, 2027 and closes February 1, 2027 at 5:00 p.m. CT (Miss. Code Ann. §§ 23-15-299, 23-15-359); state party lists due February 3, 2027; Primary Election is August 3, 2027 (runoff August 24) and General Election is November 2, 2027.'
+
+- id: va-2027-06-15-general-assembly-local
+  state: VA
+  place: 'Virginia General Assembly and local offices'
+  jurisdiction_key: null
+  election_date: '2027-06-15'
+  general_date: '2027-11-02'
+  election_kind: primary
+  offices_summary: 'Senate of Virginia, Virginia House of Delegates, and county/city constitutional and local offices on the June 15 primary and November 2, 2027 general election ballots'
+  office_count: 1000
+  opens_on: '2027-01-04'
+  closes_on: '2027-04-01'
+  closes_time: '17:00'
+  hourly_watch_from: '2027-03-31'
+  hourly_watch_to: '2027-04-02'
+  follow_up_dates:
+    - '2027-04-06'
+    - '2027-06-15'
+  list_url: https://www.elections.virginia.gov/candidatepac-info/becoming-a-candidate/
+  readers:
+    - va-elections
+  watch_signal: 'Virginia Department of Elections (ELECT) qualified candidate lists for the June 15, 2027 primary (close April 1 at 5:00 p.m. ET, 5-day incumbent extension through April 6) and November 2, 2027 general election (independent close June 15 at 7:00 p.m. ET)'
+  verified_on: '2027-01-02'
+  notes: 'Virginia ELECT 2027 General Assembly Candidate Bulletin (Rev. 1/2027): ELECT-501 and SOEI filing opens January 4, 2027, primary declarations open March 15 at noon, and primary filing closes Thursday, April 1, 2027 at 5:00 p.m. ET (Va. Code §§ 24.2-503, 24.2-522, 24.2-524); Primary Election is June 15, 2027 and General Election is November 2, 2027.'
+
+- id: wa-2027-08-03-statewide-local
+  state: WA
+  place: 'Washington statewide and local elections'
+  jurisdiction_key: null
+  election_date: '2027-08-03'
+  general_date: '2027-11-02'
+  election_kind: primary
+  offices_summary: 'City, town, school district, fire, port, hospital, and special purpose district offices across all 39 Washington counties'
+  office_count: 2500
+  opens_on: '2027-05-03'
+  closes_on: '2027-05-07'
+  closes_time: '17:00'
+  hourly_watch_from: '2027-05-03'
+  hourly_watch_to: '2027-05-08'
+  follow_up_dates:
+    - '2027-05-10'
+    - '2027-05-11'
+  list_url: https://www.sos.wa.gov/elections/calendar
+  readers:
+    - wa-sos
+    - wa-finance
+  watch_signal: 'Washington Secretary of State candidate filing export and Public Disclosure Commission candidate registrations across official filing week May 3-7, 2027'
+  verified_on: '2027-01-02'
+  notes: 'Washington Secretary of State 2027 Elections Calendar: Official Candidate Filing Week opens Monday, May 3, 2027 and closes Friday, May 7, 2027 (RCW 29A.24.050); candidate withdrawal deadline is May 10, SOS certifies candidates May 11, Primary Election is Tuesday, August 3, 2027, and General Election is Tuesday, November 2, 2027.'
+
+- id: nc-2027-11-02-municipal
+  state: NC
+  place: 'North Carolina municipal elections'
+  jurisdiction_key: null
+  election_date: '2027-11-02'
+  general_date: null
+  election_kind: general
+  offices_summary: 'Mayors, city and town council members, aldermen, commissioners, and municipal boards across 550+ North Carolina municipalities'
+  office_count: 2000
+  opens_on: '2027-07-02'
+  closes_on: '2027-07-16'
+  closes_time: '12:00'
+  hourly_watch_from: '2027-07-15'
+  hourly_watch_to: '2027-07-17'
+  follow_up_dates:
+    - '2027-07-19'
+    - '2027-09-14'
+    - '2027-10-05'
+  list_url: https://www.ncsbe.gov/voting/upcoming-election
+  readers:
+    - nc-sbe
+  watch_signal: 'NC State Board of Elections 2027 municipal candidate list CSV/PDF updates across the July 2-16, 2027 filing window and September 14 / October 5 / November 2 municipal election dates'
+  verified_on: '2027-01-02'
+  notes: 'NCSBE 2027 Municipal Elections page: municipal candidate filing runs July 2 to July 16, 2027 (noon close under N.C.G.S. § 163-294.2); partisan primaries are September 14, 2027, October primaries/elections are October 5, 2027, and municipal general elections/runoffs are Tuesday, November 2, 2027.'

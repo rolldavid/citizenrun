@@ -34,6 +34,8 @@ import {
 import { SOURCE_IDS as WPRDC_ALLEGHENY_IDS, wprdcAlleghenyRegister } from './wprdc-allegheny.ts';
 import { SOURCE_IDS as TN_CTAS_IDS, tnCtasRegister } from './tn-ctas.ts';
 import { SOURCE_IDS as NJ_DCA_UFB_IDS, njDcaUfbRegister } from './nj-dca-ufb.ts';
+import { SOURCE_IDS as BOSTON_EARNINGS_IDS, bostonEarningsRegister } from './boston-earnings.ts';
+import { SOURCE_IDS as DC_ARCGIS_PAYROLL_IDS, dcArcgisPayrollRegister } from './arcgis-payroll.ts';
 import { SOCRATA_PAYROLL_ENTRIES } from './socrata-payroll.ts';
 import { STATE_PAYROLL_ENTRIES } from '../state-payrolls.ts';
 
@@ -55,6 +57,8 @@ export const PAY_REGISTER_ENTRIES: readonly RegisteredPayRegister[] = Object.fre
   { register: wprdcAlleghenyRegister, sourceIds: WPRDC_ALLEGHENY_IDS },
   { register: tnCtasRegister, sourceIds: TN_CTAS_IDS },
   { register: njDcaUfbRegister, sourceIds: NJ_DCA_UFB_IDS },
+  { register: bostonEarningsRegister, sourceIds: BOSTON_EARNINGS_IDS },
+  { register: dcArcgisPayrollRegister, sourceIds: DC_ARCGIS_PAYROLL_IDS },
   // One register per payroll dataset, each mapped by its own positions.
   ...SOCRATA_PAYROLL_ENTRIES,
   { register: flEdrRegister, sourceIds: FL_EDR_IDS },

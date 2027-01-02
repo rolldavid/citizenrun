@@ -147,6 +147,25 @@ const EXPECTED: Readonly<Record<(typeof STATES)[number], Readonly<Record<string,
       pay_max: { amount_cents: 1500, period: 'day', annual_cap_cents: null },
       citation: 'G.S. 139-7; G.S. 138-5(a)(1)',
     },
+    'nc-governor-statutory-floor': {
+      office_types: ['governor'],
+      pay: null,
+      pay_max: null,
+      pay_min: { amount_cents: 20307300, period: 'year', annual_floor_cents: 20307300 },
+      citation: 'N.C.G.S. § 147-11(a)',
+    },
+    'nc-state-senate': {
+      office_types: ['state-senate'],
+      pay: { kind: 'salary', amount_cents: 1395100, period: 'year' },
+      pay_max: null,
+      citation: 'N.C.G.S. § 120-3(b)',
+    },
+    'nc-state-house': {
+      office_types: ['state-house'],
+      pay: { kind: 'salary', amount_cents: 1395100, period: 'year' },
+      pay_max: null,
+      citation: 'N.C.G.S. § 120-3(b)',
+    },
   },
   TX: {
     'district-attorney-1-97': {
@@ -223,6 +242,88 @@ const EXPECTED: Readonly<Record<(typeof STATES)[number], Readonly<Record<string,
       pay_max: { amount_cents: 160000, period: 'month', annual_cap_cents: null },
       citation: 'La. R.S. 33:1233(A)(2)(b)(ii)',
     },
+    'la-governor': {
+      office_types: ['governor'],
+      pay: { kind: 'salary', amount_cents: 13_000_000, period: 'year' },
+      pay_max: null,
+      citation: 'La. R.S. 36:10(A)',
+    },
+    'la-lieutenant-governor': {
+      office_types: ['statewide-executive-other'],
+      pay: { kind: 'salary', amount_cents: 11_500_000, period: 'year' },
+      pay_max: null,
+      citation: 'La. R.S. 36:10(B)',
+    },
+    'la-secretary-of-state': {
+      office_types: ['secretary-of-state'],
+      pay: { kind: 'salary', amount_cents: 11_500_000, period: 'year' },
+      pay_max: null,
+      citation: 'La. R.S. 36:10(B)',
+    },
+    'la-attorney-general': {
+      office_types: ['attorney-general'],
+      pay: { kind: 'salary', amount_cents: 11_500_000, period: 'year' },
+      pay_max: null,
+      citation: 'La. R.S. 36:10(B)',
+    },
+    'la-treasurer': {
+      office_types: ['state-treasurer'],
+      pay: { kind: 'salary', amount_cents: 11_500_000, period: 'year' },
+      pay_max: null,
+      citation: 'La. R.S. 36:10(B)',
+    },
+    'la-commissioner-of-insurance': {
+      office_types: ['insurance-commissioner'],
+      pay: { kind: 'salary', amount_cents: 11_500_000, period: 'year' },
+      pay_max: null,
+      citation: 'La. R.S. 36:10(B)',
+    },
+    'la-public-service-commission': {
+      office_types: ['utility-commission'],
+      pay: { kind: 'salary', amount_cents: 4_500_000, period: 'year' },
+      pay_max: null,
+      citation: 'La. R.S. 45:1162',
+    },
+    'la-state-senate': {
+      office_types: ['state-senate'],
+      pay: { kind: 'salary', amount_cents: 1_680_000, period: 'year' },
+      pay_max: null,
+      citation: 'La. R.S. 24:31.1(A)',
+    },
+    'la-state-house': {
+      office_types: ['state-house'],
+      pay: { kind: 'salary', amount_cents: 1_680_000, period: 'year' },
+      pay_max: null,
+      citation: 'La. R.S. 24:31.1(A)',
+    },
+    'la-supreme-court-justice': {
+      office_types: ['state-appellate-judge'],
+      pay: { kind: 'salary', amount_cents: 19_706_000, period: 'year' },
+      pay_max: null,
+      citation:
+        '2026 La. Acts No. 910 (HB 983) and R.S. 13:102 (FY 2026-27 Associate Justice rate $197,060; Chief Justice receives up to 5% differential)',
+    },
+    'la-district-court-judge': {
+      office_types: ['trial-judge'],
+      pay: { kind: 'salary', amount_cents: 17_706_400, period: 'year' },
+      pay_max: null,
+      citation:
+        '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)',
+    },
+    'la-district-attorney-state-base': {
+      office_types: ['district-attorney'],
+      pay: null,
+      pay_max: null,
+      pay_min: { amount_cents: 5_500_000, period: 'year', annual_floor_cents: 5_500_000 },
+      citation: 'La. R.S. 16:10(A)(2)',
+    },
+    'la-clerk-of-court-statutory-minimum': {
+      office_types: ['county-clerk'],
+      pay: null,
+      pay_max: null,
+      pay_min: { amount_cents: 90_000, period: 'month', annual_floor_cents: 1_080_000 },
+      citation: 'La. R.S. 13:782(D)',
+    },
   },
   VA: {
     'soil-water-director-unpaid': {
@@ -245,6 +346,58 @@ const EXPECTED: Readonly<Record<(typeof STATES)[number], Readonly<Record<string,
       full_time: true,
       citation: 'Va. Code § 15.2-1630',
     },
+    'va-state-senate': {
+      office_types: ['state-senate'],
+      pay: { kind: 'salary', amount_cents: 1_800_000, period: 'year' },
+      pay_max: null,
+      citation: 'Va. Code § 30-19.11; 2026 Va. Acts Spec. Sess. I, ch. 1 (HB 30), Item 1 B.1',
+    },
+    'va-house-of-delegates': {
+      office_types: ['state-house'],
+      pay: { kind: 'salary', amount_cents: 1_764_000, period: 'year' },
+      pay_max: null,
+      citation: 'Va. Code § 30-19.11; 2026 Va. Acts Spec. Sess. I, ch. 1 (HB 30), Item 1 B.1',
+    },
+    'va-sheriff-floor-pop-under-70k': {
+      office_types: ['sheriff'],
+      pay: null,
+      pay_max: null,
+      pay_min: { amount_cents: 11_712_800, period: 'year', annual_floor_cents: 11_712_800 },
+      citation:
+        'Va. Code § 15.2-1609.2; 2026 Va. Acts Spec. Sess. I, ch. 1 (HB 30), Item 60 A.1 (pop. 0-69,999 FY2027 floor $117,128)',
+    },
+    'va-sheriff-floor-pop-70k-99k': {
+      office_types: ['sheriff'],
+      pay: null,
+      pay_max: null,
+      pay_min: { amount_cents: 13_014_300, period: 'year', annual_floor_cents: 13_014_300 },
+      citation:
+        'Va. Code § 15.2-1609.2; 2026 Va. Acts Spec. Sess. I, ch. 1 (HB 30), Item 60 A.1 (pop. 70,000-99,999 FY2027 floor $130,143)',
+    },
+    'va-sheriff-floor-pop-100k-174k': {
+      office_types: ['sheriff'],
+      pay: null,
+      pay_max: null,
+      pay_min: { amount_cents: 14_460_000, period: 'year', annual_floor_cents: 14_460_000 },
+      citation:
+        'Va. Code § 15.2-1609.2; 2026 Va. Acts Spec. Sess. I, ch. 1 (HB 30), Item 60 A.1 (pop. 100,000-174,999 FY2027 floor $144,600)',
+    },
+    'va-sheriff-floor-pop-175k-249k': {
+      office_types: ['sheriff'],
+      pay: null,
+      pay_max: null,
+      pay_min: { amount_cents: 15_220_900, period: 'year', annual_floor_cents: 15_220_900 },
+      citation:
+        'Va. Code § 15.2-1609.2; 2026 Va. Acts Spec. Sess. I, ch. 1 (HB 30), Item 60 A.1 (pop. 175,000-249,999 FY2027 floor $152,209)',
+    },
+    'va-sheriff-floor-pop-250k-plus': {
+      office_types: ['sheriff'],
+      pay: null,
+      pay_max: null,
+      pay_min: { amount_cents: 17_096_400, period: 'year', annual_floor_cents: 17_096_400 },
+      citation:
+        'Va. Code § 15.2-1609.2; 2026 Va. Acts Spec. Sess. I, ch. 1 (HB 30), Item 60 A.1 (pop. 250,000+ FY2027 floor $170,964)',
+    },
   },
   IN: {
     'in-prosecuting-attorney-floor': {
@@ -262,6 +415,85 @@ const EXPECTED: Readonly<Record<(typeof STATES)[number], Readonly<Record<string,
       pay_min: { amount_cents: 11050000, period: 'year', annual_floor_cents: 11050000 },
       citation: 'IC 33-38-5-6(a)',
     },
+    'in-governor': {
+      office_types: ['governor'],
+      pay: { kind: 'salary', amount_cents: 22_102_400, period: 'year' },
+      pay_max: null,
+      citation:
+        'IC 4-2-1-1(a) (Governor annual salary equals 100% of a Supreme Court Justice beginning January 13, 2025) and Chief Justice letter to State Budget Agency (March 5, 2024)',
+    },
+    'in-lieutenant-governor': {
+      office_types: ['statewide-executive-other'],
+      pay: { kind: 'salary', amount_cents: 19_450_112, period: 'year' },
+      pay_max: null,
+      citation:
+        'IC 4-2-1-1.5(a)(1) (Lieutenant Governor: 88% of Supreme Court justice salary $221,024)',
+    },
+    'in-attorney-general': {
+      office_types: ['attorney-general'],
+      pay: { kind: 'salary', amount_cents: 18_344_992, period: 'year' },
+      pay_max: null,
+      citation:
+        'IC 4-2-1-1.5(a)(2) (Attorney General: 83% of Supreme Court justice salary $221,024)',
+    },
+    'in-state-comptroller': {
+      office_types: ['statewide-executive-other'],
+      pay: { kind: 'salary', amount_cents: 14_587_584, period: 'year' },
+      pay_max: null,
+      citation:
+        'IC 4-2-1-1.5(a)(3) (State Comptroller: 66% of Supreme Court justice salary $221,024)',
+    },
+    'in-treasurer-of-state': {
+      office_types: ['state-treasurer'],
+      pay: { kind: 'salary', amount_cents: 14_587_584, period: 'year' },
+      pay_max: null,
+      citation:
+        'IC 4-2-1-1.5(a)(4) (Treasurer of State: 66% of Supreme Court justice salary $221,024)',
+    },
+    'in-secretary-of-state': {
+      office_types: ['secretary-of-state'],
+      pay: { kind: 'salary', amount_cents: 14_587_584, period: 'year' },
+      pay_max: null,
+      citation:
+        'IC 4-2-1-1.5(a)(5) (Secretary of State: 66% of Supreme Court justice salary $221,024)',
+    },
+    'in-state-senate': {
+      office_types: ['state-senate'],
+      pay: { kind: 'salary', amount_cents: 3_303_234, period: 'year' },
+      pay_max: null,
+      citation:
+        'IC 2-3-1-1(a), (c) (18% of FY2025 trial judge salary $183,513; frozen for FY2026 and FY2027 by P.L. 213-2025, SEC. 35)',
+    },
+    'in-state-house': {
+      office_types: ['state-house'],
+      pay: { kind: 'salary', amount_cents: 3_303_234, period: 'year' },
+      pay_max: null,
+      citation:
+        'IC 2-3-1-1(a), (c) (18% of FY2025 trial judge salary $183,513; frozen for FY2026 and FY2027 by P.L. 213-2025, SEC. 35)',
+    },
+    'in-supreme-court-justice': {
+      office_types: ['state-appellate-judge'],
+      pay: { kind: 'salary', amount_cents: 22_102_400, period: 'year' },
+      pay_max: null,
+      pay_min: { amount_cents: 13_360_000, period: 'year', annual_floor_cents: 13_360_000 },
+      citation:
+        'IC 33-38-5-8(a), as adjusted under IC 33-38-5-8.1; Chief Justice of Indiana letter to State Budget Agency (March 5, 2024)',
+    },
+    'in-court-of-appeals-judge': {
+      office_types: ['state-appellate-judge'],
+      pay: { kind: 'salary', amount_cents: 21_485_200, period: 'year' },
+      pay_max: null,
+      pay_min: { amount_cents: 12_980_000, period: 'year', annual_floor_cents: 12_980_000 },
+      citation:
+        'IC 33-38-5-8(b), as adjusted under IC 33-38-5-8.1; Chief Justice of Indiana letter to State Budget Agency (March 5, 2024)',
+    },
+    'in-tax-court-judge': {
+      office_types: ['state-appellate-judge'],
+      pay: { kind: 'salary', amount_cents: 21_485_200, period: 'year' },
+      pay_max: null,
+      citation:
+        'IC 33-26-2-5 and IC 33-38-5-8(b), as adjusted under IC 33-38-5-8.1; Chief Justice of Indiana letter to State Budget Agency (March 5, 2024)',
+    },
   },
 };
 
@@ -271,7 +503,7 @@ const HOSTS: Readonly<Record<(typeof STATES)[number], readonly string[]>> = {
   NC: ['www.ncleg.gov'],
   TX: ['tcss.legis.texas.gov', 'www.txcourts.gov', 'www.lbb.texas.gov'],
   LA: ['legis.la.gov'],
-  VA: ['law.lis.virginia.gov'],
+  VA: ['law.lis.virginia.gov', 'budget.lis.virginia.gov'],
   IN: ['iga.in.gov', 'www.in.gov'],
 };
 
@@ -476,6 +708,21 @@ describe('the statute pay files of WA, NC, TX, LA, VA and IN', () => {
     const governor = template.statewide.find((e) => e.key === 'governor')?.pay;
     if (!governor || !('amount_cents' in governor)) throw new Error('missing NC governor salary');
     expect(payForRules(governor.amount_cents, governor.source_url)).toBe(governor.amount_cents);
+
+    // G.S. 147-11(a) governor codified floor and G.S. 120-3(b) General Assembly member salary.
+    const govFloor = rate({ ...office, template_key: 'governor', office_type_id: 'governor' });
+    expect(govFloor.columns.pay_annual_cents).toBeNull();
+    expect(govFloor.columns.pay_min_annual_cents).toBe(20_307_300);
+    expect(govFloor.meta['pay_min_cents']?.source_url).toBe(
+      'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_147/GS_147-11.html',
+    );
+    for (const chamber of ['state-senate', 'state-house'] as const) {
+      const member = rate({ ...office, template_key: chamber, office_type_id: chamber });
+      expect(member.columns.pay_annual_cents, chamber).toBe(1_395_100);
+      expect(member.meta['pay_annual_cents']?.source_url).toBe(
+        'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_120/GS_120-3.html',
+      );
+    }
   });
 
   it('limits the Texas state prosecutor base to § 46.002(1) during the 2026–27 biennium', async () => {
@@ -658,6 +905,7 @@ function groundedRows(file: StatutePayFile, checkedAt: string): StatutePayRow[] 
     const parts: Partial<Record<StatutePart, unknown>> = {
       pay: entry.pay,
       pay_max: entry.pay_max,
+      pay_min: entry.pay_min ?? null,
       service_basis: entry.service_basis ?? null,
       'benefits.health': entry.benefits?.health ?? null,
       'benefits.retirement': entry.benefits?.retirement ?? null,

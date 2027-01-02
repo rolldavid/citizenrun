@@ -132,3 +132,171 @@ entries:
     full_time: null
     hours_per_week: null
     note: 'Nebraska local school board members receive no per diem compensation; reimbursement of actual duties-related expenses and mileage is permitted.'
+  - key: ne-governor
+    office_types: ['governor']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^governor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 10500000
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=84-101.01
+      quote: 'Commencing January 4, 2007, the annual salary of the Governor shall be one hundred five thousand dollars.'
+      citation: 'Neb. Rev. Stat. § 84-101.01'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Payable in equal monthly installments.'
+  - key: ne-attorney-general
+    office_types: ['attorney-general']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^attorney-general$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 9500000
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=84-201.01
+      quote: 'Commencing January 4, 2007, the annual salary of the Attorney General shall be ninety-five thousand dollars.'
+      citation: 'Neb. Rev. Stat. § 84-201.01'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Payable in equal monthly installments.'
+  - key: ne-secretary-of-state
+    office_types: ['secretary-of-state']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^secretary-of-state$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 8500000
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=84-721
+      quote: 'Commencing January 4, 2007, there shall be paid as salaries to certain constitutional officers as follows: Secretary of State, the sum of eighty-five thousand dollars per year; Auditor of Public Accounts, the sum of eighty-five thousand dollars per year; State Treasurer, the sum of eighty-five thousand dollars per year; and Lieutenant Governor, the sum of seventy-five thousand dollars per year.'
+      citation: 'Neb. Rev. Stat. § 84-721'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Payable in equal monthly installments.'
+  - key: ne-auditor-of-public-accounts
+    office_types: ['statewide-executive-other']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^auditor-of-public-accounts$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 8500000
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=84-721
+      quote: 'Commencing January 4, 2007, there shall be paid as salaries to certain constitutional officers as follows: Secretary of State, the sum of eighty-five thousand dollars per year; Auditor of Public Accounts, the sum of eighty-five thousand dollars per year; State Treasurer, the sum of eighty-five thousand dollars per year; and Lieutenant Governor, the sum of seventy-five thousand dollars per year.'
+      citation: 'Neb. Rev. Stat. § 84-721'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Payable in equal monthly installments.'
+  - key: ne-state-treasurer
+    office_types: ['state-treasurer']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^state-treasurer$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 8500000
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=84-721
+      quote: 'Commencing January 4, 2007, there shall be paid as salaries to certain constitutional officers as follows: Secretary of State, the sum of eighty-five thousand dollars per year; Auditor of Public Accounts, the sum of eighty-five thousand dollars per year; State Treasurer, the sum of eighty-five thousand dollars per year; and Lieutenant Governor, the sum of seventy-five thousand dollars per year.'
+      citation: 'Neb. Rev. Stat. § 84-721'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Payable in equal monthly installments.'
+  - key: ne-lieutenant-governor
+    office_types: ['statewide-executive-other']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^lieutenant-governor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 7500000
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=84-721
+      quote: 'Commencing January 4, 2007, there shall be paid as salaries to certain constitutional officers as follows: Secretary of State, the sum of eighty-five thousand dollars per year; Auditor of Public Accounts, the sum of eighty-five thousand dollars per year; State Treasurer, the sum of eighty-five thousand dollars per year; and Lieutenant Governor, the sum of seventy-five thousand dollars per year.'
+      citation: 'Neb. Rev. Stat. § 84-721'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Payable in equal monthly installments.'
+  - key: ne-supreme-court
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^(?:chief-justice-of-the-supreme-court|supreme-court-judge)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 23185765
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=24-201.01
+      quote: 'On July 1, 2026, the salary of the Chief Justice and the judges of the Supreme Court shall be two hundred thirty-one thousand eight hundred fifty-seven dollars and sixty-five cents.'
+      citation: 'Neb. Rev. Stat. § 24-201.01 (effective July 1, 2026)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Payable in equal monthly installments; base rate for Chief Justice and Associate Judges of the Nebraska Supreme Court.'
+  - key: ne-state-senators-maximum
+    office_types: ['state-senate']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^state-senate$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 100000
+      period: month
+      annual_cap_cents: 1200000
+      source_url: https://nebraskalegislature.gov/laws/articles.php?article=III-7
+      quote: 'Each member of the Legislature shall receive a salary of not to exceed one thousand dollars per month during the term of his or her office.'
+      citation: 'Neb. Const. art. III, § 7'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Constitutional salary ceiling for members of the Nebraska Unicameral Legislature ($1,000/month, $12,000/year).'

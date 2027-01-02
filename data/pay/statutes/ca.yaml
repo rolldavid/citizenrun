@@ -109,3 +109,276 @@ entries:
     full_time: null
     hours_per_week: null
     note: null
+  - key: ca-governor
+    office_types: ['governor']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^governor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 24592900
+      period: year
+      source_url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-03-candidate-filing-information.pdf
+      quote: 'Governor $245,929 $4,918.58 (2%) 6,000'
+      citation: 'California Secretary of State, Candidate Filing Information, June 2, 2026 (salaries effective December 1, 2025; Cal. Const. art. III, § 8)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Annual salary of the Governor of California set by the California Citizens Compensation Commission effective December 1, 2025.'
+  - key: ca-lieutenant-governor
+    office_types: ['statewide-executive-other']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^lieutenant-governor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 18444700
+      period: year
+      source_url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-03-candidate-filing-information.pdf
+      quote: 'Lieutenant Governor $184,447 $3,688.94 (2%) 6,000'
+      citation: 'California Secretary of State, Candidate Filing Information, June 2, 2026 (salaries effective December 1, 2025; Cal. Const. art. III, § 8)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Annual salary of the Lieutenant Governor of California effective December 1, 2025.'
+  - key: ca-secretary-of-state
+    office_types: ['secretary-of-state']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^secretary-of-state$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 18444700
+      period: year
+      source_url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-03-candidate-filing-information.pdf
+      quote: 'Secretary of State $184,447 $3,688.94 (2%) 6,000'
+      citation: 'California Secretary of State, Candidate Filing Information, June 2, 2026 (salaries effective December 1, 2025; Cal. Const. art. III, § 8)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Annual salary of the California Secretary of State effective December 1, 2025.'
+  - key: ca-controller
+    office_types: ['state-treasurer']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^controller$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 19674300
+      period: year
+      source_url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-03-candidate-filing-information.pdf
+      quote: 'Controller $196,743 $3,934.86 (2%) 6,000'
+      citation: 'California Secretary of State, Candidate Filing Information, June 2, 2026 (salaries effective December 1, 2025; Cal. Const. art. III, § 8)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Annual salary of the California State Controller effective December 1, 2025.'
+  - key: ca-treasurer
+    office_types: ['state-treasurer']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^treasurer$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 19674300
+      period: year
+      source_url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-03-candidate-filing-information.pdf
+      quote: 'Treasurer $196,743 $3,934.86 (2%) 6,000'
+      citation: 'California Secretary of State, Candidate Filing Information, June 2, 2026 (salaries effective December 1, 2025; Cal. Const. art. III, § 8)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Annual salary of the California State Treasurer effective December 1, 2025.'
+  - key: ca-attorney-general
+    office_types: ['attorney-general']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^attorney-general$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 21361700
+      period: year
+      source_url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-03-candidate-filing-information.pdf
+      quote: 'Attorney General $213,617 $4,272.34 (2%) 6,000'
+      citation: 'California Secretary of State, Candidate Filing Information, June 2, 2026 (salaries effective December 1, 2025; Cal. Const. art. III, § 8)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Annual salary of the California Attorney General effective December 1, 2025.'
+  - key: ca-insurance-commissioner
+    office_types: ['insurance-commissioner']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^insurance-commissioner$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 19674300
+      period: year
+      source_url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-03-candidate-filing-information.pdf
+      quote: 'Insurance Commissioner $196,743 $3,934.86 (2%) 6,000'
+      citation: 'California Secretary of State, Candidate Filing Information, June 2, 2026 (salaries effective December 1, 2025; Cal. Const. art. III, § 8)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Annual salary of the California Insurance Commissioner effective December 1, 2025.'
+  - key: ca-superintendent-of-public-instruction
+    office_types: ['state-education-board']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^superintendent-of-public-instruction$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 21361700
+      period: year
+      source_url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-03-candidate-filing-information.pdf
+      quote: 'Superintendent of Public Instruction $213,617 $4,272.34 (2%) 6,000'
+      citation: 'California Secretary of State, Candidate Filing Information, June 2, 2026 (salaries effective December 1, 2025; Cal. Const. art. III, § 8)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Annual salary of the California Superintendent of Public Instruction effective December 1, 2025.'
+  - key: ca-board-of-equalization
+    office_types: ['statewide-executive-other']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^board-of-equalization$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 18444700
+      period: year
+      source_url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-03-candidate-filing-information.pdf
+      quote: 'Member, State Board of Equalization (All Districts) $184,447 $1,844.47 (1%) 4,743'
+      citation: 'California Secretary of State, Candidate Filing Information, June 2, 2026 (salaries effective December 1, 2025; Cal. Const. art. III, § 8)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Annual salary of Members of the California State Board of Equalization effective December 1, 2025.'
+  - key: ca-state-senate
+    office_types: ['state-senate']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^state-senate$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 13469400
+      period: year
+      source_url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-03-candidate-filing-information.pdf
+      quote: 'Member of the State Senate $134,694 $1,346.94 (1%) 1,714'
+      citation: 'California Secretary of State, Candidate Filing Information, June 2, 2026 (salaries effective December 1, 2025; Cal. Const. art. III, § 8)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Annual salary of Members of the California State Senate effective December 1, 2025 (excludes leadership adjustments and per diem).'
+  - key: ca-state-house
+    office_types: ['state-house']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^state-house$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 13469400
+      period: year
+      source_url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-03-candidate-filing-information.pdf
+      quote: 'Member of the Assembly $134,694 $1,346.94 (1%) 857'
+      citation: 'California Secretary of State, Candidate Filing Information, June 2, 2026 (salaries effective December 1, 2025; Cal. Const. art. III, § 8)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Annual salary of Members of the California State Assembly effective December 1, 2025 (excludes leadership adjustments and per diem).'
+  - key: ca-supreme-court
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^supreme-court$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 29872100
+      period: year
+      source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+      quote: 'Statute establishes judges’ base salaries and governs annual raises. The California Department of Human Resources (CalHR) calculates annual increases in judges’ salaries, which take effect July 1.'
+      citation: 'Cal. Gov. Code §§ 68201(a), 68203; LAO Oct. 21, 2026 (2026-27 Supreme Court Associate Justice base salary $298,721)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY 2026-27 California Supreme Court Associate Justice annual base salary ($298,721; excludes Chief Justice).'
+  - key: ca-court-of-appeal
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^court-of-appeal-district-[1-6]$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 28005200
+      period: year
+      source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+      quote: 'Statute establishes judges’ base salaries and governs annual raises. The California Department of Human Resources (CalHR) calculates annual increases in judges’ salaries, which take effect July 1.'
+      citation: 'Cal. Gov. Code §§ 68201(b), 68203; LAO Oct. 21, 2026 (2026-27 Court of Appeal Justice base salary $280,052)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY 2026-27 California Court of Appeal Justice annual base salary ($280,052) across Appellate Districts 1-6.'

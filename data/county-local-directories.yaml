@@ -8868,12 +8868,12 @@
   county: Kittson
   county_geoid: '27069'
   publisher: Kittson County Auditor-Treasurer
-  enabled: false
-  landing_url: https://www.co.kittson.mn.us/2024%20Twp-City%20List.xlsx
+  enabled: true
+  landing_url: https://webgen1files1.revize.com/kittsoncntymn/2024%20Twp-City%20List.xlsx
   edition_link:
     href_pattern: null
     text_pattern: null
-    direct_url: https://www.co.kittson.mn.us/2024%20Twp-City%20List.xlsx
+    direct_url: https://webgen1files1.revize.com/kittsoncntymn/2024%20Twp-City%20List.xlsx
     pick: direct
   format: xlsx
   shape: table
@@ -20819,3 +20819,123 @@
   name_order: first_last
   enabled: false
   notes: 'Private League of Women Voters of the Wilkes-Barre Area 2026 Directory PDF: second source only (disabled for primary ingestion; confirm on official township sites); prints supervisors and tax collectors, no auditors.'
+
+- directory: pa-lawrence-township-supervisors
+  state: PA
+  county: Lawrence
+  county_geoid: '42073'
+  publisher: Lawrence County Voter Services
+  landing_url: https://lawrencecountypa.gov/departments/voter-elections/elected-officials
+  edition_link:
+    href_pattern: 'Township-Supervisors\.pdf'
+    text_pattern: null
+    direct_url: https://lawrencecountypa.gov/getmedia/412d7bec-2c30-4633-b14f-f2e3adf34997/Township-Supervisors.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: after_name
+  skip_words:
+    - appointed
+    - solicitor
+    - secretary
+    - engineer
+    - deputy
+  expected_refresh_by: '2027-01-31'
+  edition_date: '2024'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: 'Lawrence County Voter Services Township Supervisors PDF covering 16 townships with staggered 6-year terms (2026 expired filtered; 2028 and 2030 continuing seats emitted; addresses stripped).'
+
+- directory: pa-lawrence-school-boards
+  state: PA
+  county: Lawrence
+  county_geoid: '42073'
+  publisher: Lawrence County Voter Services
+  landing_url: https://lawrencecountypa.gov/departments/voter-elections/elected-officials
+  edition_link:
+    href_pattern: 'School-Boards\.pdf'
+    text_pattern: null
+    direct_url: https://lawrencecountypa.gov/getmedia/cfe9f1be-d15c-4c86-a9aa-753f80d6a725/School-Boards.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: after_name
+  skip_words:
+    - appointed
+    - solicitor
+    - secretary
+    - superintendent
+    - deputy
+  expected_refresh_by: '2027-01-31'
+  edition_date: '2024'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - school_district
+  column_split: false
+  name_order: first_last
+  notes: 'Lawrence County Voter Services School Boards PDF covering 8 school districts (2025 expired seats filtered; 2027 continuing school directors through December 2027 emitted; addresses stripped).'
+
+- directory: pa-lawrence-mayors
+  state: PA
+  county: Lawrence
+  county_geoid: '42073'
+  publisher: Lawrence County Voter Services
+  landing_url: https://lawrencecountypa.gov/departments/voter-elections/elected-officials
+  edition_link:
+    href_pattern: 'Mayors\.pdf'
+    text_pattern: null
+    direct_url: https://lawrencecountypa.gov/getmedia/03201aa7-2693-4f9e-b3d1-92a530201d11/Mayors.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: after_name
+  skip_words:
+    - appointed
+    - solicitor
+    - secretary
+    - deputy
+  expected_refresh_by: '2027-01-31'
+  edition_date: '2024'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - city
+    - borough
+  column_split: false
+  name_order: first_last
+  notes: 'Lawrence County Voter Services Mayors PDF covering City of New Castle (2028 continuing) and 10 boroughs (2026 expired filtered until refreshed; addresses and phones stripped).'
+
+- directory: pa-lawrence-tax-collectors
+  state: PA
+  county: Lawrence
+  county_geoid: '42073'
+  publisher: Lawrence County Voter Services
+  landing_url: https://lawrencecountypa.gov/departments/voter-elections/elected-officials
+  edition_link:
+    href_pattern: 'Tax-Collectors\.pdf'
+    text_pattern: null
+    direct_url: https://lawrencecountypa.gov/getmedia/efda8391-6b63-48ad-8447-2368abbae7af/Tax-Collectors.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: after_name
+  skip_words:
+    - appointed
+    - solicitor
+    - secretary
+    - deputy
+  expected_refresh_by: '2027-01-31'
+  edition_date: '2024'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - borough
+    - township
+  column_split: false
+  name_order: first_last
+  notes: 'Lawrence County Voter Services Tax Collectors PDF covering boroughs and townships; reads header expiration year and holds expired January 1, 2026 terms until refreshed.'

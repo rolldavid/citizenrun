@@ -698,6 +698,10 @@ export const SOURCE_IDS = [
   'pa-northumberland-local-directory',
   'pa-fulton-local-directory',
   'pa-luzerne-lwv-directory',
+  'pa-lawrence-township-supervisors',
+  'pa-lawrence-school-boards',
+  'pa-lawrence-mayors',
+  'pa-lawrence-tax-collectors',
 ] as const;
 
 export type CountyLocalDirectoryId = (typeof SOURCE_IDS)[number];
@@ -3740,6 +3744,435 @@ function parseRoseauTownshipDirectory(
   };
 }
 
+const KITTSON_TOWNSHIP_NAMES: ReadonlyMap<string, string> = new Map([
+  ['arveson', 'Arveson'],
+  ['cannon', 'Cannon'],
+  ['caribou', 'Caribou'],
+  ['clow', 'Clow'],
+  ['davis', 'Davis'],
+  ['deerwood', 'Deerwood'],
+  ['granville', 'Granville'],
+  ['hallock', 'Hallock'],
+  ['hampden', 'Hampden'],
+  ['hazelton', 'Hazelton'],
+  ['hill', 'Hill'],
+  ['jupiter', 'Jupiter'],
+  ['norway', 'Norway'],
+  ['pelan', 'Pelan'],
+  ['percy', 'Percy'],
+  ['poppleton', 'Poppleton'],
+  ['richardville', 'Richardville'],
+  ['skane', 'Skane'],
+  ['s red river', 'South Red River'],
+  ['south red river', 'South Red River'],
+  ['springbrook', 'Springbrook'],
+  ['st joseph', 'St. Joseph'],
+  ['st. joseph', 'St. Joseph'],
+  ['st vincent', 'St. Vincent'],
+  ['st. vincent', 'St. Vincent'],
+  ['svea', 'Svea'],
+  ['tegner', 'Tegner'],
+  ['teien', 'Teien'],
+  ['thompson', 'Thompson'],
+]);
+
+const KITTSON_CITY_NAMES: ReadonlyMap<string, string> = new Map([
+  ['donaldson', 'Donaldson'],
+  ['hallock', 'Hallock'],
+  ['halma', 'Halma'],
+  ['humboldt', 'Humboldt'],
+  ['karlstad', 'Karlstad'],
+  ['kennedy', 'Kennedy'],
+  ['lk bronson', 'Lake Bronson'],
+  ['lake bronson', 'Lake Bronson'],
+  ['lancaster', 'Lancaster'],
+  ['st vincent', 'St. Vincent'],
+  ['st. vincent', 'St. Vincent'],
+]);
+
+/**
+ * Parses Kittson County's `2024 Twp-City List.xlsx` pipe-delimited rows produced by
+ * `extractXlsxLines`, keeping only continuing elected township seats past `readOn`, holding
+ * pre-2027 cities until a post-handover edition, and enforcing Minnesota's March 2027 township
+ * turnover hold.
+ */
+function parseKittsonLocalDirectory(
+  options: ParseCountyDirectoryOptions,
+  editionDate: string | null,
+  isUndated: boolean,
+): CountyDirectoryParseResult {
+  const { entry, lines, sourceUrl, readOn } = options;
+  const turnoverHoldOn = entry.turnover_hold_on ?? null;
+  const editionIso =
+    editionDate !== null ? (normalizeTermEndIso(editionDate) ?? editionDate) : null;
+  const turnoverHoldActive =
+    turnoverHoldOn !== null &&
+    readOn >= turnoverHoldOn &&
+    (editionIso === null || editionIso < turnoverHoldOn);
+
+  const mnCityHandoverOn = '2027-01-04';
+  const mnCityEffectiveOn = '2027-01-05';
+  const isMnPostHandoverEdition =
+    editionDate !== null &&
+    ((/^\d{4}$/u.test(editionDate) && Number(editionDate) >= 2027) ||
+      (editionIso !== null && editionIso > mnCityHandoverOn));
+  const mnCityHoldActive = !isMnPostHandoverEdition || readOn < mnCityEffectiveOn;
+
+  const rows: DirectoryRow[] = [];
+  const seen = new Set<string>();
+  let expiredTermRows = 0;
+  let heldTurnoverRows = 0;
+  let inCities = false;
+
+  for (const rawLine of lines) {
+    const parts = rawLine.split('|').map((c) => words(c));
+    if (parts.length < 3) continue;
+    const rawUnit = parts[0] ?? '';
+    const rawOffice = parts[1] ?? '';
+    const rawHolder = parts[2] ?? '';
+    const rawTerm = parts[3] ?? '';
+    if (rawUnit === '' || rawOffice === '' || rawHolder === '') continue;
+    if (/@|\bappt\b|\bappointed\b|\boffice\s+clerk\b/iu.test(`${rawOffice} ${rawHolder}`)) {
+      continue;
+    }
+
+    const unitKey = rawUnit
+      .toLowerCase()
+      .replace(/\s+(?:township|twp\.?|city)$/iu, '')
+      .trim();
+    if (unitKey === 'donaldson' || /\b(?:mayor|council)\b/iu.test(rawOffice)) {
+      inCities = true;
+    }
+
+    const unitKind: DirectoryUnitKind | null = inCities
+      ? KITTSON_CITY_NAMES.has(unitKey)
+        ? 'city'
+        : null
+      : KITTSON_TOWNSHIP_NAMES.has(unitKey)
+        ? 'township'
+        : KITTSON_CITY_NAMES.has(unitKey)
+          ? 'city'
+          : null;
+    if (unitKind === null) continue;
+    const canonicalName =
+      unitKind === 'city'
+        ? (KITTSON_CITY_NAMES.get(unitKey) ?? normalizeCase(rawUnit))
+        : (KITTSON_TOWNSHIP_NAMES.get(unitKey) ?? normalizeCase(rawUnit));
+
+    if (unitKind === 'city' && mnCityHoldActive) {
+      heldTurnoverRows += 1;
+      continue;
+    }
+
+    const cleanedOffice = rawOffice.toLowerCase();
+    let officeTitle: string;
+    let bodyName: string | null = null;
+    if (/^supervisor\b/iu.test(cleanedOffice)) {
+      officeTitle = 'Supervisor';
+      bodyName = 'Town Board of Supervisors';
+    } else if (/^clerk\s*\/\s*treas/iu.test(cleanedOffice)) {
+      officeTitle = 'Clerk-Treasurer';
+    } else if (/^clerk$/iu.test(cleanedOffice)) {
+      officeTitle = 'Clerk';
+    } else if (/^treas(?:urer)?$/iu.test(cleanedOffice)) {
+      officeTitle = 'Treasurer';
+    } else if (/^mayor$/iu.test(cleanedOffice)) {
+      officeTitle = 'Mayor';
+    } else if (/^council/iu.test(cleanedOffice)) {
+      officeTitle = 'Council Member';
+      bodyName = 'City Council';
+    } else {
+      continue;
+    }
+
+    const cleanHolder = withoutContact([rawHolder]).join(' ').trim();
+    const holder = holderName(cleanHolder);
+    if (holder === null || isNonPersonDirectoryPhrase(holder.full)) continue;
+
+    const termEnd =
+      rawTerm !== ''
+        ? (parseCountyTermEnd(rawTerm, { state: 'MN', unitKind }) ??
+          (/^\d{4}-\d{2}-\d{2}$/u.test(rawTerm) ? rawTerm : null))
+        : null;
+    if (termEnd === null) {
+      expiredTermRows += 1;
+      continue;
+    }
+    const normEnd = normalizeTermEndIso(termEnd, { state: 'MN', unitKind }) ?? termEnd;
+    if (normEnd <= readOn) {
+      expiredTermRows += 1;
+      continue;
+    }
+    if (unitKind === 'township' && turnoverHoldActive) {
+      heldTurnoverRows += 1;
+      continue;
+    }
+
+    const dedupe = `${unitKind}|${canonicalName}|${officeTitle}|${holder.full.toLowerCase()}|${normEnd}`;
+    if (seen.has(dedupe)) continue;
+    seen.add(dedupe);
+
+    rows.push(
+      directoryRow({
+        directory: entry.directory,
+        unit: {
+          state: 'MN',
+          name: unitKind === 'township' ? `${canonicalName} Township` : canonicalName,
+          kind: unitKind,
+          county: entry.county,
+        },
+        officeTitle,
+        bodyName,
+        seat: null,
+        holder,
+        role: null,
+        party: null,
+        termStart: null,
+        termEnd: normEnd,
+        termYears: null,
+        staggered: null,
+        selection: null,
+        sourceUrl,
+        quote:
+          `${canonicalName} ${unitKind === 'township' ? 'Township' : ''} | ${officeTitle} | ${holder.full} | ${normEnd}`.replace(
+            /\s+\|/gu,
+            ' |',
+          ),
+        readOn,
+        asOf: isUndated ? null : editionDate,
+      }),
+    );
+  }
+
+  return {
+    rows,
+    unreadLines: [],
+    diagnostics: {
+      editionDate,
+      refusedPreElectionEdition: false,
+      heldFutureEdition: false,
+      turnoverHoldActive,
+      heldTurnoverRows,
+      expiredTermRows,
+      refusedPlaceNames: [],
+      rejectedFirms: [],
+      missingPlacesInText: [],
+      overSeatBodies: [],
+      countyBoard: null,
+      guardFailed: false,
+    },
+  };
+}
+
+const PA_LAWRENCE_SCHOOL_DISTRICTS: ReadonlyMap<string, string> = new Map([
+  ['new castle area', 'New Castle Area School District'],
+  ['ellwood city area', 'Ellwood City Area School District'],
+  ['laurel', 'Laurel School District'],
+  ['mohawk area', 'Mohawk Area School District'],
+  ['neshannock township', 'Neshannock Township School District'],
+  ['shenango area', 'Shenango Area School District'],
+  ['union area', 'Union Area School District'],
+  ['wilmington area', 'Wilmington Area School District'],
+]);
+
+function stripPaLawrenceHolderPii(raw: string): string {
+  // Cut before street numbers, PO boxes, municipal building labels, phone numbers, and `(Appt. ...)` tags.
+  let cleaned = raw.replace(/\(\s*app(?:t\.?|ointed)?[^)]*\)?/giu, ' ');
+  cleaned = cleaned.replace(
+    /\b(?:city\s+building|municipal\s+bldg\.?|borough\s+bldg\.?|borough\s+building|s\.n\.p\.j\.\s+recreation\s+center|p\.?\s*o\.?\s*box|\d{1,5}\s+[A-Za-z0-9]+|\d{3}[-.\s]?\d{3}[-.\s]?\d{4}).*$/iu,
+    '',
+  );
+  // Also cut bare street-number starts like `724946-2560`.
+  cleaned = cleaned.replace(/\b\d{3,}.*$/u, '');
+  return words(cleaned).replace(/[,;:\s]+$/u, '');
+}
+
+/**
+ * Parses Lawrence County, PA official Voter Services PDFs (`Township-Supervisors.pdf`,
+ * `School-Boards.pdf`, `Mayors.pdf`, `Tax-Collectors.pdf`). Strips all residential addresses and
+ * phone numbers in memory and filters out every expired term relative to `readOn`.
+ */
+function parsePaLawrencePdfDirectory(
+  options: ParseCountyDirectoryOptions,
+  editionDate: string | null,
+  isUndated: boolean,
+): CountyDirectoryParseResult {
+  const { entry, lines, sourceUrl, readOn } = options;
+  const rows: DirectoryRow[] = [];
+  const seen = new Set<string>();
+  let expiredTermRows = 0;
+
+  let currentUnit: { readonly name: string; readonly kind: DirectoryUnitKind } | null = null;
+  let headerTermEnd: string | null = null;
+  let pendingNamePrefix: string | null = null;
+
+  const isSchool = entry.directory === 'pa-lawrence-school-boards';
+  const isMayor = entry.directory === 'pa-lawrence-mayors';
+  const isTax = entry.directory === 'pa-lawrence-tax-collectors';
+
+  for (const rawLine of lines) {
+    const line = words(rawLine);
+    if (line === '') continue;
+
+    // Header lines (e.g. `TAX COLLECTORS: TERMS EXPIRE JANUARY 1, 2026`, `TOWNSHIP SUPERVISORS`,
+    // `SCHOOL DIRECTORS: TERM EXPIRES 1ST MONDAY OF DECEMBER OF THE YEAR SHOWN`, `MAYORS: ...`).
+    const taxHeader =
+      /^TAX\s+COLLECTORS\s*:\s*TERMS?\s+EXPIRE\s+JANUARY\s+1,?\s*(20\d{2})\b/iu.exec(line);
+    if (taxHeader?.[1] !== undefined) {
+      headerTermEnd = `${taxHeader[1]}-01-01`;
+      pendingNamePrefix = null;
+      continue;
+    }
+    if (
+      /^(?:TOWNSHIP\s+SUPERVISORS|SCHOOL\s+DIRECTORS\b|MAYORS\b|TAX\s+COLLECTORS\b)/iu.test(line)
+    ) {
+      pendingNamePrefix = null;
+      continue;
+    }
+    // Skip address continuation lines that start with a street number, PO Box, or building number.
+    if (/^(?:\d{1,5}\s+|p\.?\s*o\.?\s*box\b)/iu.test(line)) {
+      pendingNamePrefix = null;
+      continue;
+    }
+
+    // Check municipality or school district heading.
+    if (isSchool) {
+      const schoolKey = line.toLowerCase();
+      const schoolName = PA_LAWRENCE_SCHOOL_DISTRICTS.get(schoolKey);
+      if (schoolName !== undefined) {
+        currentUnit = { name: schoolName, kind: 'school_district' };
+        pendingNamePrefix = null;
+        continue;
+      }
+    } else {
+      const cityMatch = /^CITY\s+OF\s+([A-Z][A-Z .'-]+?)(?:\s+ADDRESS\b.*)?$/iu.exec(line);
+      if (cityMatch?.[1] !== undefined) {
+        currentUnit = { name: normalizeCase(words(cityMatch[1])), kind: 'city' };
+        pendingNamePrefix = null;
+        continue;
+      }
+      const twpMatch = /^([A-Z][A-Z .'-]+?)\s+TOWNSHIP$/iu.exec(line);
+      if (twpMatch?.[1] !== undefined) {
+        currentUnit = { name: `${normalizeCase(words(twpMatch[1]))} Township`, kind: 'township' };
+        pendingNamePrefix = null;
+        continue;
+      }
+      const boroMatch = /^([A-Z][A-Z0-9 .'-]+?)\s+BOROUGH$/iu.exec(line);
+      if (boroMatch?.[1] !== undefined) {
+        const rawBoro = words(boroMatch[1]);
+        const boroName = /^s\.n\.p\.j\.$/iu.test(rawBoro) ? 'S.N.P.J.' : normalizeCase(rawBoro);
+        currentUnit = { name: `${boroName} Borough`, kind: 'borough' };
+        pendingNamePrefix = null;
+        continue;
+      }
+    }
+
+    if (currentUnit === null) continue;
+
+    // Handle split uppercase person-name wrap inside School-Boards.pdf (e.g. `S. SET` / `H HILL 1144 ... 2027`).
+    if (!/\d/u.test(line) && /^[A-Z][A-Z.\s'-]{1,18}$/u.test(line)) {
+      pendingNamePrefix = pendingNamePrefix !== null ? `${pendingNamePrefix}${line}` : line;
+      continue;
+    }
+
+    const combinedLine = pendingNamePrefix !== null ? `${pendingNamePrefix}${line}` : line;
+    pendingNamePrefix = null;
+
+    let termEnd: string | null = null;
+    if (isTax) {
+      termEnd = headerTermEnd;
+    } else {
+      const yearMatch = /\b(20\d{2})\s*$/u.exec(combinedLine);
+      if (yearMatch?.[1] === undefined) continue;
+      const year = yearMatch[1];
+      termEnd = isSchool ? `${year}-12-06` : `${year}-01-01`;
+    }
+    if (termEnd === null) continue;
+
+    const rawName = stripPaLawrenceHolderPii(combinedLine);
+    const holder = holderName(normalizeCase(rawName));
+    if (holder === null || isNonPersonDirectoryPhrase(holder.full)) continue;
+
+    if (
+      !isSeatNotVotedSinceEdition({
+        editionDate: entry.edition_date ?? editionDate,
+        lastElectionDate: entry.last_election_date,
+        termEnd,
+        readOn,
+        state: 'PA',
+        unitKind: currentUnit.kind,
+      }) ||
+      isTermEndBeyondReaderFloor(termEnd, readOn)
+    ) {
+      expiredTermRows += 1;
+      continue;
+    }
+
+    const officeTitle = isSchool
+      ? 'School Director'
+      : isMayor
+        ? 'Mayor'
+        : isTax
+          ? 'Tax Collector'
+          : 'Township Supervisor';
+    const bodyName = isSchool
+      ? 'Board of School Directors'
+      : !isMayor && !isTax
+        ? 'Board of Supervisors'
+        : null;
+
+    const dedupe = `${currentUnit.kind}|${currentUnit.name}|${officeTitle}|${holder.full.toLowerCase()}|${termEnd}`;
+    if (seen.has(dedupe)) continue;
+    seen.add(dedupe);
+
+    rows.push(
+      directoryRow({
+        directory: entry.directory,
+        unit: {
+          state: 'PA',
+          name: currentUnit.name,
+          kind: currentUnit.kind,
+          county: entry.county,
+        },
+        officeTitle,
+        bodyName,
+        seat: null,
+        holder,
+        role: null,
+        party: null,
+        termStart: null,
+        termEnd,
+        termYears: null,
+        staggered: null,
+        selection: null,
+        sourceUrl,
+        quote: `${currentUnit.name} | ${officeTitle} | ${holder.full} | ${termEnd}`,
+        readOn,
+        asOf: isUndated ? null : editionDate,
+      }),
+    );
+  }
+
+  return {
+    rows,
+    unreadLines: [],
+    diagnostics: {
+      editionDate,
+      refusedPreElectionEdition: false,
+      heldFutureEdition: false,
+      turnoverHoldActive: false,
+      heldTurnoverRows: 0,
+      expiredTermRows,
+      refusedPlaceNames: [],
+      rejectedFirms: [],
+      missingPlacesInText: [],
+      overSeatBodies: [],
+      countyBoard: null,
+      guardFailed: false,
+    },
+  };
+}
+
 export function parseCountyLocalDirectory(
   options: ParseCountyDirectoryOptions,
 ): CountyDirectoryParseResult {
@@ -3794,6 +4227,19 @@ export function parseCountyLocalDirectory(
 
   if (entry.directory === 'mn-roseau-local-directory') {
     return parseRoseauTownshipDirectory(options, editionDate, isUndated);
+  }
+
+  if (entry.directory === 'mn-kittson-local-directory') {
+    return parseKittsonLocalDirectory(options, editionDate, isUndated);
+  }
+
+  if (
+    entry.directory === 'pa-lawrence-township-supervisors' ||
+    entry.directory === 'pa-lawrence-school-boards' ||
+    entry.directory === 'pa-lawrence-mayors' ||
+    entry.directory === 'pa-lawrence-tax-collectors'
+  ) {
+    return parsePaLawrencePdfDirectory(options, editionDate, isUndated);
   }
 
   // Hold future editions whose effective date has not arrived yet (e.g. Warren NY for 2027).
@@ -6948,11 +7394,18 @@ export async function extractXlsxLines(bytes: Uint8Array): Promise<string[]> {
     });
 
     // Carry forward the township/unit name on continuation rows where the town stands only in its first row.
+    // Never let parenthetical codes like `(MB)`, notes, or meeting-hall footer rows clobber `lastUnit`.
     if (activeMap.unitCol >= 0) {
       const cellUnit = words(formattedCells[activeMap.unitCol] ?? '');
-      if (cellUnit !== '' && !/^upd\.?\b/iu.test(cellUnit)) {
+      const hasRoleOrName =
+        (activeMap.officeCol >= 0 && words(formattedCells[activeMap.officeCol] ?? '') !== '') ||
+        (activeMap.nameCol >= 0 && words(formattedCells[activeMap.nameCol] ?? '') !== '') ||
+        (activeMap.firstNameCol >= 0 && words(formattedCells[activeMap.firstNameCol] ?? '') !== '');
+      const isNonUnitMarker =
+        /^(?:upd\.?\b|\([^)]+\)$|note:|voting\b|bldg\b|to\s+zoning\b|["'])/iu.test(cellUnit);
+      if (cellUnit !== '' && !isNonUnitMarker && hasRoleOrName) {
         lastUnit = cellUnit;
-      } else if (cellUnit === '' && lastUnit !== '') {
+      } else if (lastUnit !== '' && (cellUnit === '' || isNonUnitMarker)) {
         formattedCells[activeMap.unitCol] = lastUnit;
       }
     }

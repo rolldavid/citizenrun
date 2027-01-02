@@ -15,7 +15,12 @@ beforeAll(async () => {
   rows = file.entries.map((entry) => ({
     ...entry,
     state: 'MA',
-    grounded: entry.full_time === null ? { pay: mark } : { pay: mark, full_time: mark },
+    grounded: {
+      ...(entry.pay !== null ? { pay: mark } : {}),
+      ...(entry.pay_max !== null ? { pay_max: mark } : {}),
+      ...(entry.pay_min !== null && entry.pay_min !== undefined ? { pay_min: mark } : {}),
+      ...(entry.full_time !== null ? { full_time: mark } : {}),
+    },
   }));
 });
 
@@ -107,6 +112,30 @@ describe('Massachusetts county offices attached to state districts', () => {
     expect(apply({})).toMatchObject({ pay_annual_cents: null, full_time: null });
     expect(apply({ full_time: mark })).toMatchObject({ pay_annual_cents: null, full_time: true });
     expect(apply({ pay: mark })).toMatchObject({ pay_annual_cents: 22_344_200, full_time: null });
+  });
+
+  it('applies M.G.L. statutory base salary floors to the five constitutional executives without fabricating adjusted pay', () => {
+    const executives = [
+      ['governor', 'governor', 18_500_000, 'Chapter6/Section1'],
+      ['lieutenant-governor', 'statewide-executive-other', 16_500_000, 'Chapter6/Section2'],
+      ['treasurer-and-receiver-general', 'state-treasurer', 17_500_000, 'Chapter10/Section1'],
+      ['state-auditor', 'statewide-executive-other', 16_500_000, 'Chapter11/Section1'],
+      ['attorney-general', 'attorney-general', 17_500_000, 'Chapter12/Section1'],
+    ] as const;
+    for (const [templateKey, officeType, expectedFloor, section] of executives) {
+      const res = applySalary(templateKey, officeType);
+      expect(res.conflicts, templateKey).toEqual([]);
+      expect(res.columns, templateKey).toMatchObject({
+        pay_kind: null,
+        pay_annual_cents: null,
+        pay_min_cents: expectedFloor,
+        pay_min_period: 'year',
+        pay_min_annual_cents: expectedFloor,
+      });
+      expect(res.meta['pay_min_cents']?.source_url).toBe(
+        `https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/${section}`,
+      );
+    }
   });
 });
 

@@ -163,7 +163,7 @@ describe('Jan-1 judges, Arizona county courts, and silent county list diagnostic
     );
   });
 
-  it('enriches units with county parent_key, diagnoses empty directory lines, enables Roseau, and keeps Kittson disabled', () => {
+  it('enriches units with county parent_key, diagnoses empty directory lines, enables Roseau, and enables Kittson', () => {
     const roseau = countyLocalDirectories('MN').find(
       (e) => e.directory === 'mn-roseau-local-directory',
     );
@@ -171,7 +171,7 @@ describe('Jan-1 judges, Arizona county courts, and silent county list diagnostic
       (e) => e.directory === 'mn-kittson-local-directory',
     );
     expect(roseau?.enabled).toBe(true);
-    expect(kittson?.enabled).toBe(false);
+    expect(kittson?.enabled).toBe(true);
 
     const units = [
       {

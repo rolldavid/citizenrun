@@ -235,3 +235,606 @@ datasets:
           title_contains: 'public advocate',
         }
       - { position: 'COUNCIL MEMBER', office_type_id: city-council, title_contains: null }
+
+  - id: socrata-pay-controllerdatalacityorg-i2m4-kg2v
+    domain: controllerdata.lacity.org
+    dataset_id: i2m4-kg2v
+    jurisdiction_key: 'census:161174'
+    title_column: title
+    amount_column: annual_rate
+    rate_kind: rate
+    period: year
+    year_column: null
+    year_values: null
+    positions:
+      - { position: 'Mayor', office_type_id: mayor, title_contains: null }
+      - { position: 'City Attorney', office_type_id: city-officer, title_contains: 'city attorney' }
+      - { position: 'Controller', office_type_id: city-officer, title_contains: 'controller' }
+      - { position: 'Council Member', office_type_id: city-council, title_contains: null }
+
+  - id: socrata-pay-datasfgovorg-88g8-5mnd
+    domain: data.sfgov.org
+    dataset_id: 88g8-5mnd
+    jurisdiction_key: 'census:161258'
+    title_column: job
+    amount_column: salaries
+    rate_kind: paid
+    period: year
+    year_column: year
+    year_values: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+    filter_column: year_type
+    filter_value: Fiscal
+    positions:
+      - { position: 'Mayor', office_type_id: mayor, title_contains: null }
+      - {
+          position: 'Member, Board of Supervisors',
+          office_type_id: city-council,
+          title_contains: null,
+        }
+      - { position: 'District Attorney', office_type_id: district-attorney, title_contains: null }
+      - { position: 'Sheriff', office_type_id: sheriff, title_contains: null }
+      - { position: 'City Attorney', office_type_id: city-officer, title_contains: 'city attorney' }
+      - { position: 'Assessor', office_type_id: county-assessor, title_contains: null }
+      - { position: 'Treasurer', office_type_id: county-treasurer, title_contains: null }
+      - {
+          position: 'Public Defender',
+          office_type_id: county-row-other,
+          title_contains: 'public defender',
+        }
+
+  - id: socrata-pay-datanygov-jie5-3b37
+    domain: data.ny.gov
+    dataset_id: jie5-3b37
+    jurisdiction_key: 'census:131191'
+    title_column: position_title
+    amount_column: regular_earnings
+    rate_kind: paid
+    period: year
+    year_column: earnings_year
+    year_values: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]
+    positions:
+      - { position: 'County Executive', office_type_id: county-executive, title_contains: null }
+      - { position: 'Sheriff', office_type_id: sheriff, title_contains: null }
+      - { position: 'District Attorney', office_type_id: district-attorney, title_contains: null }
+      - { position: 'County Clerk', office_type_id: county-clerk, title_contains: null }
+      - { position: 'Legislator', office_type_id: county-commission, title_contains: null }
+
+  - id: socrata-pay-dataseattlegov-2khk-5ukd
+    domain: data.seattle.gov
+    dataset_id: 2khk-5ukd
+    jurisdiction_key: 'census:184255'
+    title_column: job_title
+    amount_column: hourly_rate
+    rate_kind: rate
+    period: year
+    year_column: null
+    year_values: null
+    annualize_hourly_2080: true
+    positions:
+      - { position: 'Mayor', office_type_id: mayor, title_contains: null }
+      - { position: 'City Attorney', office_type_id: city-officer, title_contains: 'city attorney' }
+      - { position: 'Councilmember - At Large', office_type_id: city-council, title_contains: null }
+      - { position: 'Councilmember - District', office_type_id: city-council, title_contains: null }
+
+  - id: socrata-pay-datanjgov-iqwc-r2w7
+    domain: data.nj.gov
+    dataset_id: iqwc-r2w7
+    jurisdiction_key: 'state:NJ'
+    title_column: master_title_desc
+    amount_column: salary_hourly_rate
+    rate_kind: rate
+    period: year
+    year_column: calendar_year
+    year_values: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+    filter_column: record_type
+    filter_value: MASTER
+    positions:
+      - { position: 'GOVERNOR', office_type_id: governor, title_contains: null }
+      - { position: 'SENATOR', office_type_id: state-senate, title_contains: null }
+      - { position: 'ASSEMBLY MEMBER', office_type_id: state-house, title_contains: null }
+
+  - id: socrata-pay-illinois-edpdatasocratacom-iu6r-a89d
+    domain: illinois-edp.data.socrata.com
+    dataset_id: iu6r-a89d
+    jurisdiction_key: 'state:IL'
+    title_column: position_title
+    amount_column: period_pay_rate
+    rate_kind: rate
+    period: year
+    year_column: null
+    year_values: null
+    annualize_semimonthly_24: true
+    filter_column: agency_division
+    filter_value: CONSTITUTIONAL ELECTED STATE OFFICIALS
+    positions:
+      - { position: 'ATTORNEY GENERAL', office_type_id: attorney-general, title_contains: null }
+      - { position: 'SECRETARY OF STATE', office_type_id: secretary-of-state, title_contains: null }
+      - { position: 'STATE TREASURER', office_type_id: state-treasurer, title_contains: null }
+      - {
+          position: 'COMPTROLLER',
+          office_type_id: statewide-executive-other,
+          title_contains: 'comptroller',
+        }
+      - {
+          position: 'LT GOVERNOR',
+          office_type_id: statewide-executive-other,
+          title_contains: 'lieutenant governor',
+        }
+
+  - id: socrata-pay-sharefultonfultoncountygagov-y3b5-dyn6
+    domain: sharefulton.fultoncountyga.gov
+    dataset_id: y3b5-dyn6
+    jurisdiction_key: 'census:124409'
+    title_column: title
+    amount_column: base_pay
+    rate_kind: rate
+    period: year
+    year_column: calendar_year
+    year_values: [2022, 2023, 2024, 2025, 2026]
+    positions:
+      - { position: 'Sheriff', office_type_id: sheriff, title_contains: null }
+      - {
+          position: 'Tax Commissioner',
+          office_type_id: county-treasurer,
+          title_contains: 'Tax Commissioner',
+        }
+      - {
+          position: 'Clerk Superior Court',
+          office_type_id: county-row-other,
+          title_contains: 'Clerk of Superior Court',
+        }
+      - { position: 'Commissioner', office_type_id: county-commission, title_contains: null }
+
+  - id: socrata-pay-datamarincountygov-w7uw-fvda
+    domain: data.marincounty.gov
+    dataset_id: w7uw-fvda
+    jurisdiction_key: 'census:100630'
+    title_column: title
+    amount_column: max_yearly
+    rate_kind: rate
+    period: year
+    year_column: null
+    year_values: null
+    positions:
+      - { position: 'SHERIFF-CORONER', office_type_id: sheriff, title_contains: null }
+      - { position: 'DISTRICT ATTORNEY', office_type_id: district-attorney, title_contains: null }
+      - {
+          position: 'ASSESSOR-RECORDER-COUNTY CLERK',
+          office_type_id: county-assessor,
+          title_contains: null,
+        }
+
+  - id: socrata-pay-datacityofchicagoorg-v2t2-vajc
+    domain: data.cityofchicago.org
+    dataset_id: v2t2-vajc
+    jurisdiction_key: 'census:162236'
+    title_column: title_description
+    amount_column: budgeted_pay_rate
+    rate_kind: rate
+    period: year
+    year_column: null
+    year_values: null
+    positions:
+      - { position: 'Mayor', office_type_id: mayor, title_contains: null }
+      - { position: 'City Clerk', office_type_id: city-officer, title_contains: 'clerk' }
+      - { position: 'City Treasurer', office_type_id: city-officer, title_contains: 'treasurer' }
+      - { position: 'Alderman - 1st Ward', office_type_id: city-council, title_contains: 'Ward 1' }
+      - { position: 'Alderman - 2nd Ward', office_type_id: city-council, title_contains: 'Ward 2' }
+      - { position: 'Alderman - 3rd Ward', office_type_id: city-council, title_contains: 'Ward 3' }
+      - { position: 'Alderman - 4th Ward', office_type_id: city-council, title_contains: 'Ward 4' }
+      - { position: 'Alderman - 5th Ward', office_type_id: city-council, title_contains: 'Ward 5' }
+      - { position: 'Alderman - 6th Ward', office_type_id: city-council, title_contains: 'Ward 6' }
+      - { position: 'Alderman - 7th Ward', office_type_id: city-council, title_contains: 'Ward 7' }
+      - { position: 'Alderman - 8th Ward', office_type_id: city-council, title_contains: 'Ward 8' }
+      - { position: 'Alderman - 9th Ward', office_type_id: city-council, title_contains: 'Ward 9' }
+      - {
+          position: 'Alderman - 10th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 10',
+        }
+      - {
+          position: 'Alderman - 11th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 11',
+        }
+      - {
+          position: 'Alderman - 12th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 12',
+        }
+      - {
+          position: 'Alderman - 13th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 13',
+        }
+      - {
+          position: 'Alderman - 14th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 14',
+        }
+      - {
+          position: 'Alderman - 15th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 15',
+        }
+      - {
+          position: 'Alderman - 16th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 16',
+        }
+      - {
+          position: 'Alderman - 17th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 17',
+        }
+      - {
+          position: 'Alderman - 18th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 18',
+        }
+      - {
+          position: 'Alderman - 19th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 19',
+        }
+      - {
+          position: 'Alderman - 20th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 20',
+        }
+      - {
+          position: 'Alderman - 21st Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 21',
+        }
+      - {
+          position: 'Alderman - 22nd Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 22',
+        }
+      - {
+          position: 'Alderman - 23rd Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 23',
+        }
+      - {
+          position: 'Alderman - 24th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 24',
+        }
+      - {
+          position: 'Alderman - 25th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 25',
+        }
+      - {
+          position: 'Alderman - 26th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 26',
+        }
+      - {
+          position: 'Alderman - 27th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 27',
+        }
+      - {
+          position: 'Alderman - 28th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 28',
+        }
+      - {
+          position: 'Alderman - 29th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 29',
+        }
+      - {
+          position: 'Alderman - 30th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 30',
+        }
+      - {
+          position: 'Alderman - 31st Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 31',
+        }
+      - {
+          position: 'Alderman - 32nd Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 32',
+        }
+      - {
+          position: 'Alderman - 33rd Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 33',
+        }
+      - {
+          position: 'Alderman - 34th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 34',
+        }
+      - {
+          position: 'Alderman - 35th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 35',
+        }
+      - {
+          position: 'Alderman - 36th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 36',
+        }
+      - {
+          position: 'Alderman - 37th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 37',
+        }
+      - {
+          position: 'Alderman - 38th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 38',
+        }
+      - {
+          position: 'Alderman - 39th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 39',
+        }
+      - {
+          position: 'Alderman - 40th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 40',
+        }
+      - {
+          position: 'Alderman - 41st Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 41',
+        }
+      - {
+          position: 'Alderman - 42nd Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 42',
+        }
+      - {
+          position: 'Alderman - 43rd Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 43',
+        }
+      - {
+          position: 'Alderman - 44th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 44',
+        }
+      - {
+          position: 'Alderman - 45th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 45',
+        }
+      - {
+          position: 'Alderman - 46th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 46',
+        }
+      - {
+          position: 'Alderman - 47th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 47',
+        }
+      - {
+          position: 'Alderman - 48th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 48',
+        }
+      - {
+          position: 'Alderman - 49th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 49',
+        }
+      - {
+          position: 'Alderman - 50th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 50',
+        }
+
+  - id: socrata-pay-cookcountydatasocratacom-h548-w4m3
+    domain: cookcounty.data.socrata.com
+    dataset_id: h548-w4m3
+    jurisdiction_key: 'census:102545'
+    title_column: job_title
+    amount_column: sum_of_total_comp
+    rate_kind: rate
+    period: year
+    year_column: null
+    year_values: null
+    filter_column: fiscal_year
+    filter_value: FY26
+    positions:
+      - {
+          position: '0013-Pres Board of County Commissio',
+          office_type_id: county-executive,
+          title_contains: null,
+        }
+      - {
+          position: '0006-County Commissioner',
+          office_type_id: county-commission,
+          title_contains: null,
+        }
+      - { position: '0004-County Assessor', office_type_id: county-assessor, title_contains: null }
+      - { position: '0005-County Clerk', office_type_id: county-clerk, title_contains: null }
+      - {
+          position: '0002-Clerk of the Circuit Court',
+          office_type_id: county-row-other,
+          title_contains: 'clerk of the circuit court',
+        }
+      - {
+          position: '0008-County Treasurer',
+          office_type_id: county-treasurer,
+          title_contains: null,
+        }
+      - {
+          position: '0009-Commissioner/Board of Review',
+          office_type_id: board-of-review,
+          title_contains: null,
+        }
+      - { position: '0015-Sheriff', office_type_id: sheriff, title_contains: null }
+      - {
+          position: "0016-State's Attorney",
+          office_type_id: district-attorney,
+          title_contains: null,
+        }
+
+  - id: socrata-pay-datahubsmcgovorg-29rh-6e32
+    domain: datahub.smcgov.org
+    dataset_id: 29rh-6e32
+    jurisdiction_key: 'census:123088'
+    title_column: job_title
+    amount_column: regular_pay
+    rate_kind: paid
+    period: year
+    year_column: date
+    year_column_kind: date
+    year_values: [2018, 2019, 2020, 2021, 2022, 2023, 2025]
+    positions:
+      - {
+          position: 'Assessor - County Clerk - Recorder - Elective',
+          office_type_id: county-assessor,
+          title_contains: null,
+        }
+      - {
+          position: 'Controller - Elective',
+          office_type_id: county-row-other,
+          title_contains: 'auditor',
+        }
+      - {
+          position: 'Coroner - Elective',
+          office_type_id: county-row-other,
+          title_contains: 'coroner',
+        }
+      - {
+          position: 'District Attorney - Elective',
+          office_type_id: district-attorney,
+          title_contains: null,
+        }
+      - { position: 'Sheriff - Elective', office_type_id: sheriff, title_contains: null }
+      - {
+          position: 'Tax Collector - Treasurer - Elective',
+          office_type_id: county-treasurer,
+          title_contains: null,
+        }
+      - {
+          position: 'Supervisor 1st Supervisorial District - Elective',
+          office_type_id: county-commission,
+          title_contains: null,
+        }
+      - {
+          position: 'Supervisor 2nd Supervisorial District - Elective',
+          office_type_id: county-commission,
+          title_contains: null,
+        }
+      - {
+          position: 'Supervisor 3rd Supervisorial District - Elective',
+          office_type_id: county-commission,
+          title_contains: null,
+        }
+      - {
+          position: 'Supervisor 4th Supervisorial District - Elective',
+          office_type_id: county-commission,
+          title_contains: null,
+        }
+      - {
+          position: 'Supervisor 5th Supervisorial District - Elective',
+          office_type_id: county-commission,
+          title_contains: null,
+        }
+
+  - id: socrata-pay-dataramseycountymngov-j6yb-2znn
+    domain: data.ramseycountymn.gov
+    dataset_id: j6yb-2znn
+    jurisdiction_key: 'census:106736'
+    title_column: job_title
+    amount_column: reg_base_pay
+    rate_kind: paid
+    period: year
+    year_column: year
+    year_values: [2021, 2022, 2023, 2024, 2025]
+    positions:
+      - {
+          position: 'County Commissioner - Uncl',
+          office_type_id: county-commission,
+          title_contains: null,
+        }
+      - { position: 'County Sheriff - Uncl', office_type_id: sheriff, title_contains: null }
+      - {
+          position: 'County Attorney - Uncl',
+          office_type_id: district-attorney,
+          title_contains: null,
+        }
+
+  - id: socrata-pay-controllerdatalacityorg-g9h8-fvhu
+    domain: controllerdata.lacity.org
+    dataset_id: g9h8-fvhu
+    jurisdiction_key: 'census:161174'
+    title_column: job_title
+    amount_column: total_pay
+    rate_kind: paid
+    period: year
+    year_column: pay_year
+    year_values: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+    positions:
+      - { position: 'MAYOR', office_type_id: mayor, title_contains: null }
+      - { position: 'CITY ATTORNEY', office_type_id: city-officer, title_contains: 'city attorney' }
+      - { position: 'CONTROLLER', office_type_id: city-officer, title_contains: 'controller' }
+      - { position: 'COUNCIL MEMBER', office_type_id: city-council, title_contains: null }
+
+  - id: socrata-pay-datavermontgov-g7qe-dtz3
+    domain: data.vermont.gov
+    dataset_id: g7qe-dtz3
+    jurisdiction_key: 'state:VT'
+    title_column: job_title
+    amount_column: pay
+    rate_kind: paid
+    period: year
+    year_column: fy
+    year_values: [2025, 2026]
+    positions:
+      - { position: 'Governor', office_type_id: governor, title_contains: null }
+      - {
+          position: 'Lieutenant Governor',
+          office_type_id: statewide-executive-other,
+          title_contains: 'lieutenant governor',
+        }
+      - { position: 'Secretary Of State', office_type_id: secretary-of-state, title_contains: null }
+      - { position: 'Treasurer', office_type_id: state-treasurer, title_contains: null }
+      - {
+          position: 'Auditor Of Accounts',
+          office_type_id: statewide-executive-other,
+          title_contains: 'auditor of accounts',
+        }
+      - { position: 'Attorney General', office_type_id: attorney-general, title_contains: null }
+      - { position: 'State Senator', office_type_id: state-senate, title_contains: null }
+      - { position: 'State Representative', office_type_id: state-house, title_contains: null }
+
+  - id: socrata-pay-datavermontgov-2is8-zt8g
+    domain: data.vermont.gov
+    dataset_id: 2is8-zt8g
+    jurisdiction_key: 'state:VT'
+    title_column: job_title
+    amount_column: pay
+    rate_kind: paid
+    period: year
+    year_column: fiscal_year
+    year_values: [2020, 2021, 2022, 2023, 2024]
+    positions:
+      - { position: 'Governor', office_type_id: governor, title_contains: null }
+      - {
+          position: 'Lieutenant Governor',
+          office_type_id: statewide-executive-other,
+          title_contains: 'lieutenant governor',
+        }
+      - { position: 'Secretary Of State', office_type_id: secretary-of-state, title_contains: null }
+      - { position: 'Treasurer', office_type_id: state-treasurer, title_contains: null }
+      - {
+          position: 'Auditor Of Accounts',
+          office_type_id: statewide-executive-other,
+          title_contains: 'auditor of accounts',
+        }
+      - { position: 'Attorney General', office_type_id: attorney-general, title_contains: null }
+      - { position: 'State Senator', office_type_id: state-senate, title_contains: null }
+      - { position: 'State Representative', office_type_id: state-house, title_contains: null }

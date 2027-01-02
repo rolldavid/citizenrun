@@ -23,17 +23,32 @@ import { appendAll } from '../../lib/arrays.ts';
 
 /** The data/sources.yaml ids of data/pay/socrata-payroll.yaml's datasets (a test holds them equal). */
 export const SOURCE_IDS = [
+  'socrata-pay-controllerdatalacityorg-g9h8-fvhu',
+  'socrata-pay-controllerdatalacityorg-i2m4-kg2v',
+  'socrata-pay-cookcountydatasocratacom-h548-w4m3',
   'socrata-pay-cthrudatasocratacom-9ttk-7vz6',
   'socrata-pay-databloomingtoningov-fcnf-g862',
   'socrata-pay-databrlagov-g9vh-zeiw',
   'socrata-pay-datacambridgemagov-ixg8-tyau',
   'socrata-pay-datacincinnati-ohgov-wmj4-ygbf',
+  'socrata-pay-datacityofchicagoorg-v2t2-vajc',
   'socrata-pay-datacityofchicagoorg-xzkq-xp2w',
   'socrata-pay-datacityofnewyorkus-k397-673e',
+  'socrata-pay-datahubsmcgovorg-29rh-6e32',
   'socrata-pay-datamacoupincountyilgov-mvgg-3mfu',
+  'socrata-pay-datamarincountygov-w7uw-fvda',
+  'socrata-pay-datanjgov-iqwc-r2w7',
   'socrata-pay-datanorfolkgov-4fsk-z8s8',
+  'socrata-pay-datanygov-jie5-3b37',
   'socrata-pay-dataoregongov-4cmg-5yp4',
+  'socrata-pay-dataramseycountymngov-j6yb-2znn',
+  'socrata-pay-dataseattlegov-2khk-5ukd',
+  'socrata-pay-datasfgovorg-88g8-5mnd',
+  'socrata-pay-datavermontgov-2is8-zt8g',
+  'socrata-pay-datavermontgov-g7qe-dtz3',
   'socrata-pay-datavermontgov-jgqy-2smf',
+  'socrata-pay-illinois-edpdatasocratacom-iu6r-a89d',
+  'socrata-pay-sharefultonfultoncountygagov-y3b5-dyn6',
 ] as const;
 
 /** The row limit of one request: far above the rows of the mapped titles of one year. */
@@ -113,7 +128,10 @@ function mappedTitles(dataset: SocrataPayrollDataset): string[] {
  */
 export function payrollWhere(dataset: SocrataPayrollDataset, year?: number): string {
   const title = fieldName(dataset.title_column);
-  const where = `${title} in(${mappedTitles(dataset).map(soqlText).join(', ')})`;
+  let where = `${title} in(${mappedTitles(dataset).map(soqlText).join(', ')})`;
+  if (dataset.filter_column !== undefined && dataset.filter_value !== undefined) {
+    where = `${where} and ${fieldName(dataset.filter_column)} = ${soqlText(dataset.filter_value)}`;
+  }
   if (dataset.year_column === null) {
     return where;
   }
@@ -228,12 +246,16 @@ export function parsePayrollAnswer(
     // A zero amount is not a stated pay: payrolls leave the column at 0 where the position's
     // pay is kept elsewhere, so 0 reads as unknown, never as an unpaid office.
     const rawGiven = amountCents(cells[dataset.amount_column]);
-    const given =
+    const scaled =
       rawGiven === null
         ? null
-        : dataset.round_to_dollar
-          ? Math.round(rawGiven / 100) * 100
-          : rawGiven;
+        : dataset.annualize_hourly_2080
+          ? rawGiven * 2080
+          : dataset.annualize_semimonthly_24
+            ? rawGiven * 24
+            : rawGiven;
+    const given =
+      scaled === null ? null : dataset.round_to_dollar ? Math.round(scaled / 100) * 100 : scaled;
     const amount = given === null || given === 0 ? null : given;
     let rate: RegisterRate | null = null;
     let paid: number | null = null;

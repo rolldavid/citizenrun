@@ -48,3 +48,259 @@ entries:
     full_time: null
     hours_per_week: null
     note: Statutory state base salary floor for full-time circuit, superior, and probate court judges prior to annual statutory adjustments under IC 33-38-5-8.1 and optional county supplements.
+  - key: in-governor
+    office_types:
+      - governor
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^governor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 22102400
+      period: year
+      source_url: 'https://www.in.gov/dA/d6aeeba643/CJ-letter-to-SBA-MAR-2024-03.05.24-FINAL.pdf?language_id=1'
+      quote: 'Supreme Court $214,586 $221,024'
+      citation: 'IC 4-2-1-1(a) (Governor annual salary equals 100% of a Supreme Court Justice beginning January 13, 2025) and Chief Justice letter to State Budget Agency (March 5, 2024)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Governor annual salary equals 100% of an Indiana Supreme Court Justice salary under IC 4-2-1-1(a) as adjusted under IC 33-38-5-8.1.
+  - key: in-lieutenant-governor
+    office_types:
+      - statewide-executive-other
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^lieutenant-governor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 19450112
+      period: year
+      source_url: https://iga.in.gov/ic/2026/Title_4/Article_2/Chapter_1.pdf
+      quote: '(1) For the lieutenant governor, an amount equal to eighty-eight percent (88%) of the annual salary of a supreme court justice under IC 33-38-5-8, as adjusted under IC 33-38-5-8.1.'
+      citation: 'IC 4-2-1-1.5(a)(1) (Lieutenant Governor: 88% of Supreme Court justice salary $221,024)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Excludes $12,000 annual housing maintenance allowance under IC 4-2-1-3(b).
+  - key: in-attorney-general
+    office_types:
+      - attorney-general
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^attorney-general$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 18344992
+      period: year
+      source_url: https://iga.in.gov/ic/2026/Title_4/Article_2/Chapter_1.pdf
+      quote: '(2) For the attorney general, an amount equal to eighty-three percent (83%) of the annual salary of a supreme court justice under IC 33-38-5-8, as adjusted under IC 33-38-5-8.1.'
+      citation: 'IC 4-2-1-1.5(a)(2) (Attorney General: 83% of Supreme Court justice salary $221,024)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Excludes $12,000 annual housing maintenance allowance under IC 4-2-1-3(b).
+  - key: in-state-comptroller
+    office_types:
+      - statewide-executive-other
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^state-comptroller$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 14587584
+      period: year
+      source_url: https://iga.in.gov/ic/2026/Title_4/Article_2/Chapter_1.pdf
+      quote: '(3) For the state comptroller, an amount equal to sixty-six percent (66%) of the annual salary of a supreme court justice under IC 33-38-5-8, as adjusted under IC 33-38-5-8.1.'
+      citation: 'IC 4-2-1-1.5(a)(3) (State Comptroller: 66% of Supreme Court justice salary $221,024)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Excludes $12,000 annual housing maintenance allowance under IC 4-2-1-3(b).
+  - key: in-treasurer-of-state
+    office_types:
+      - state-treasurer
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^treasurer-of-state$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 14587584
+      period: year
+      source_url: https://iga.in.gov/ic/2026/Title_4/Article_2/Chapter_1.pdf
+      quote: '(4) For the treasurer of state, an amount equal to sixty-six percent (66%) of the annual salary of a supreme court justice under IC 33-38-5-8, as adjusted under IC 33-38-5-8.1.'
+      citation: 'IC 4-2-1-1.5(a)(4) (Treasurer of State: 66% of Supreme Court justice salary $221,024)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Excludes $12,000 annual housing maintenance allowance under IC 4-2-1-3(b).
+  - key: in-secretary-of-state
+    office_types:
+      - secretary-of-state
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^secretary-of-state$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 14587584
+      period: year
+      source_url: https://iga.in.gov/ic/2026/Title_4/Article_2/Chapter_1.pdf
+      quote: '(5) For the secretary of state, an amount equal to sixty-six percent (66%) of the annual salary of a supreme court justice under IC 33-38-5-8, as adjusted under IC 33-38-5-8.1.'
+      citation: 'IC 4-2-1-1.5(a)(5) (Secretary of State: 66% of Supreme Court justice salary $221,024)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Excludes $12,000 annual housing maintenance allowance under IC 4-2-1-3(b).
+  - key: in-state-senate
+    office_types:
+      - state-senate
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^state-senate$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 3303234
+      period: year
+      source_url: https://iga.in.gov/ic/2026/Title_2/Article_3/Chapter_1.pdf
+      quote: 'Sec. 1. (a) Except as provided in subsection (c), the annual salary of the members of the general assembly shall be an amount equal to eighteen percent (18%) of the annual salary of a judge under IC 33-38-5-6, as adjusted under IC 33-38-5-8.1.'
+      citation: 'IC 2-3-1-1(a), (c) (18% of FY2025 trial judge salary $183,513; frozen for FY2026 and FY2027 by P.L. 213-2025, SEC. 35)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: General Assembly base annual salary (18% of IC 33-38-5-6 trial judge salary $183,513 = $33,032.34, frozen through June 30, 2027 under IC 2-3-1-1(c)); excludes per diem and leadership allowances.
+  - key: in-state-house
+    office_types:
+      - state-house
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^state-house$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 3303234
+      period: year
+      source_url: https://iga.in.gov/ic/2026/Title_2/Article_3/Chapter_1.pdf
+      quote: 'Sec. 1. (a) Except as provided in subsection (c), the annual salary of the members of the general assembly shall be an amount equal to eighteen percent (18%) of the annual salary of a judge under IC 33-38-5-6, as adjusted under IC 33-38-5-8.1.'
+      citation: 'IC 2-3-1-1(a), (c) (18% of FY2025 trial judge salary $183,513; frozen for FY2026 and FY2027 by P.L. 213-2025, SEC. 35)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: General Assembly base annual salary (18% of IC 33-38-5-6 trial judge salary $183,513 = $33,032.34, frozen through June 30, 2027 under IC 2-3-1-1(c)); excludes per diem and leadership allowances.
+  - key: in-supreme-court-justice
+    office_types:
+      - state-appellate-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^supreme-court-justice$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 22102400
+      period: year
+      source_url: 'https://www.in.gov/dA/d6aeeba643/CJ-letter-to-SBA-MAR-2024-03.05.24-FINAL.pdf?language_id=1'
+      quote: 'Supreme Court $214,586 $221,024'
+      citation: 'IC 33-38-5-8(a), as adjusted under IC 33-38-5-8.1; Chief Justice of Indiana letter to State Budget Agency (March 5, 2024)'
+    pay_max: null
+    pay_min:
+      amount_cents: 13360000
+      period: year
+      annual_floor_cents: 13360000
+      source_url: https://iga.in.gov/ic/2026/Title_33/Article_38/Chapter_5.pdf
+      quote: 'Sec. 8. (a) The annual salary for each justice of the supreme court is one hundred thirty-three thousand six hundred dollars ($133,600), as adjusted after June 30, 2006, under section 8.1 of this chapter.'
+      citation: IC 33-38-5-8(a)
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Excludes annual subsistence allowance ($5,500 Chief Justice; $3,000 Associate Justices) under IC 33-38-5-8(d).
+  - key: in-court-of-appeals-judge
+    office_types:
+      - state-appellate-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^court-of-appeals-judge-district-[1-5]$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 21485200
+      period: year
+      source_url: 'https://www.in.gov/dA/d6aeeba643/CJ-letter-to-SBA-MAR-2024-03.05.24-FINAL.pdf?language_id=1'
+      quote: 'Court of Appeals $208,594 $214,852'
+      citation: 'IC 33-38-5-8(b), as adjusted under IC 33-38-5-8.1; Chief Justice of Indiana letter to State Budget Agency (March 5, 2024)'
+    pay_max: null
+    pay_min:
+      amount_cents: 12980000
+      period: year
+      annual_floor_cents: 12980000
+      source_url: https://iga.in.gov/ic/2026/Title_33/Article_38/Chapter_5.pdf
+      quote: '(b) The annual salary for each judge of the court of appeals is one hundred twenty-nine thousand eight hundred dollars ($129,800), as adjusted after June 30, 2006, under section 8.1 of this chapter.'
+      citation: IC 33-38-5-8(b)
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Excludes annual subsistence allowance ($5,500 Chief Judge; $3,000 Associate Judges) under IC 33-38-5-8(d).
+  - key: in-tax-court-judge
+    office_types:
+      - state-appellate-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^tax-court-judge$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 21485200
+      period: year
+      source_url: 'https://www.in.gov/dA/d6aeeba643/CJ-letter-to-SBA-MAR-2024-03.05.24-FINAL.pdf?language_id=1'
+      quote: 'Tax Court $208,594 $214,852'
+      citation: 'IC 33-26-2-5 and IC 33-38-5-8(b), as adjusted under IC 33-38-5-8.1; Chief Justice of Indiana letter to State Budget Agency (March 5, 2024)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Tax Court Judge receives the same annual salary as a Judge of the Court of Appeals under IC 33-26-2-5.

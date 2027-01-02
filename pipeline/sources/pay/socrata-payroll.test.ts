@@ -17,8 +17,10 @@ import { runStage } from '../../lib/runner.ts';
 import type { RunContext, StageModule, StageResult } from '../../lib/runner.ts';
 import { loadSocrataPayroll } from '../../pay/data-files.ts';
 import type { SocrataPayrollDataset } from '../../pay/data-files.ts';
+import { groupRegister } from '../../pay/group.ts';
 import { PAY_FILES, PayRegisterRowSchema } from '../../pay/schema.ts';
 import { buildUnitIndex } from '../../pay/units.ts';
+import { officePay } from '../../stages/expand/pay.ts';
 import { makeS03Pay } from '../../stages/s03-pay.ts';
 import { repoRoot } from '../../stages/shared/repo.ts';
 import { loadStageRows } from '../../stages/shared/stage-io.ts';
@@ -655,5 +657,278 @@ describe('a dataset in the pay stage', () => {
         2026,
       ),
     ).toThrow(SocrataPayrollError);
+  });
+
+  it('annualizes hourly rates by 2080 hours when annualize_hourly_2080 is enabled and applies filter_column without selecting it', () => {
+    const hourlyDataset: SocrataPayrollDataset = {
+      ...FIXTURE_DATASET,
+      amount_column: 'hourly_rate',
+      year_column: null,
+      year_values: null,
+      annualize_hourly_2080: true,
+      positions: [
+        { position: 'Mayor', office_type_id: 'mayor', title_contains: null },
+        {
+          position: 'Councilmember - At Large',
+          office_type_id: 'city-council',
+          title_contains: null,
+        },
+      ],
+    };
+    const parsed = parsePayrollAnswer(
+      hourlyDataset,
+      [
+        { job_title: 'Mayor', hourly_rate: '130.93' },
+        { job_title: 'Councilmember - At Large', hourly_rate: '84.63' },
+      ],
+      2026,
+    );
+    expect(parsed.map((r) => [r.position, r.rate])).toEqual([
+      ['Mayor', { kind: 'salary', amount_cents: 27_233_440, period: 'year' }],
+      ['Councilmember - At Large', { kind: 'salary', amount_cents: 17_603_040, period: 'year' }],
+    ]);
+
+    const filteredDataset: SocrataPayrollDataset = {
+      ...FIXTURE_DATASET,
+      filter_column: 'year_type',
+      filter_value: 'Fiscal',
+    };
+    const url = new URL(payrollUrl(filteredDataset, 2026));
+    expect(url.searchParams.get('$select')).toBe('job_title,annual_rate,year');
+    expect(url.searchParams.get('$where')).toBe(
+      "job_title in('Clerk''s Office Head', 'Council Member', 'Mayor') and year_type = 'Fiscal' and year::text = '2026'",
+    );
+  });
+
+  it('registers LA, SF, Broome County, and Seattle Socrata payrolls with strictly zero-PII SoQL columns', async () => {
+    const piiColumns =
+      /(?:^|,)(?:name|first_name|last_name|employee_name|employee_identifier|name_first|name_last|mid_init)(?:,|$)/i;
+    for (const [id, expectedJurisdiction, expectedSelect] of [
+      ['socrata-pay-controllerdatalacityorg-i2m4-kg2v', 'census:161174', 'title,annual_rate'],
+      ['socrata-pay-datasfgovorg-88g8-5mnd', 'census:161258', 'job,salaries,year'],
+      [
+        'socrata-pay-datanygov-jie5-3b37',
+        'census:131191',
+        'position_title,regular_earnings,earnings_year',
+      ],
+      ['socrata-pay-dataseattlegov-2khk-5ukd', 'census:184255', 'job_title,hourly_rate'],
+    ] as const) {
+      const dataset = await realDataset(id);
+      expect(dataset.jurisdiction_key).toBe(expectedJurisdiction);
+      const url = new URL(payrollUrl(dataset));
+      const select = url.searchParams.get('$select') ?? '';
+      expect(select).toBe(expectedSelect);
+      expect(piiColumns.test(select)).toBe(false);
+    }
+    const sf = await realDataset('socrata-pay-datasfgovorg-88g8-5mnd');
+    expect(new URL(payrollUrl(sf, 2026)).searchParams.get('$where')).toContain(
+      "year_type = 'Fiscal'",
+    );
+    const seattle = await realDataset('socrata-pay-dataseattlegov-2khk-5ukd');
+    expect(seattle.annualize_hourly_2080).toBe(true);
+  });
+
+  it('registers NJ and IL state payrolls with strictly zero-PII SoQL columns and semi-monthly annualization', async () => {
+    const piiColumns =
+      /(?:^|,)(?:name|first_name|last_name|full_name|middle_initial|employee_name|payroll_id)(?:,|$)/i;
+
+    const nj = await realDataset('socrata-pay-datanjgov-iqwc-r2w7');
+    expect(nj.jurisdiction_key).toBe('state:NJ');
+    const njUrl = new URL(payrollUrl(nj, 2026));
+    expect(njUrl.searchParams.get('$select')).toBe(
+      'master_title_desc,salary_hourly_rate,calendar_year',
+    );
+    expect(piiColumns.test(njUrl.searchParams.get('$select') ?? '')).toBe(false);
+    expect(njUrl.searchParams.get('$where')).toBe(
+      "master_title_desc in('ASSEMBLY MEMBER', 'GOVERNOR', 'SENATOR') and record_type = 'MASTER' and calendar_year::text = '2026'",
+    );
+    expect(nj.positions.map((p) => p.position)).toEqual(['GOVERNOR', 'SENATOR', 'ASSEMBLY MEMBER']);
+
+    const il = await realDataset('socrata-pay-illinois-edpdatasocratacom-iu6r-a89d');
+    expect(il.jurisdiction_key).toBe('state:IL');
+    expect(il.annualize_semimonthly_24).toBe(true);
+    const ilUrl = new URL(payrollUrl(il));
+    expect(ilUrl.searchParams.get('$select')).toBe('position_title,period_pay_rate');
+    expect(piiColumns.test(ilUrl.searchParams.get('$select') ?? '')).toBe(false);
+    expect(ilUrl.searchParams.get('$where')).toContain(
+      "agency_division = 'CONSTITUTIONAL ELECTED STATE OFFICIALS'",
+    );
+
+    const ilParsed = parsePayrollAnswer(
+      il,
+      [
+        { position_title: 'ATTORNEY GENERAL', period_pay_rate: '9100.00' },
+        { position_title: 'SECRETARY OF STATE', period_pay_rate: '9100.00' },
+        { position_title: 'STATE TREASURER', period_pay_rate: '8000.00' },
+        { position_title: 'COMPTROLLER', period_pay_rate: '8000.00' },
+        { position_title: 'LT GOVERNOR', period_pay_rate: '8000.00' },
+      ],
+      2026,
+    );
+    expect(ilParsed.map((r) => [r.position, r.unit, r.rate?.amount_cents])).toEqual([
+      ['ATTORNEY GENERAL', { state: 'IL' }, 21_840_000],
+      ['SECRETARY OF STATE', { state: 'IL' }, 21_840_000],
+      ['STATE TREASURER', { state: 'IL' }, 19_200_000],
+      ['COMPTROLLER', { state: 'IL' }, 19_200_000],
+      ['LT GOVERNOR', { state: 'IL' }, 19_200_000],
+    ]);
+  });
+
+  it('registers Fulton GA, Marin CA, and Chicago 2026 Budget Ordinance payrolls with zero-PII columns and exact ward isolation', async () => {
+    const piiColumns =
+      /(?:^|,)(?:name|first_name|last_name|full_name|employee_id|employee_name|postal)(?:,|$)/i;
+
+    const fulton = await realDataset('socrata-pay-sharefultonfultoncountygagov-y3b5-dyn6');
+    expect(fulton.jurisdiction_key).toBe('census:124409');
+    expect(fulton.year_values).toEqual([2022, 2023, 2024, 2025, 2026]);
+    const fultonUrl = new URL(payrollUrl(fulton, 2026));
+    expect(fultonUrl.searchParams.get('$select')).toBe('title,base_pay,calendar_year');
+    expect(piiColumns.test(fultonUrl.searchParams.get('$select') ?? '')).toBe(false);
+    expect(fulton.positions.map((p) => p.position)).toEqual([
+      'Sheriff',
+      'Tax Commissioner',
+      'Clerk Superior Court',
+      'Commissioner',
+    ]);
+
+    const marin = await realDataset('socrata-pay-datamarincountygov-w7uw-fvda');
+    expect(marin.jurisdiction_key).toBe('census:100630');
+    expect(marin.year_column).toBeNull();
+    const marinUrl = new URL(payrollUrl(marin));
+    expect(marinUrl.searchParams.get('$select')).toBe('title,max_yearly');
+    expect(piiColumns.test(marinUrl.searchParams.get('$select') ?? '')).toBe(false);
+    expect(marin.positions.map((p) => p.position)).toEqual([
+      'SHERIFF-CORONER',
+      'DISTRICT ATTORNEY',
+      'ASSESSOR-RECORDER-COUNTY CLERK',
+    ]);
+
+    const chicagoBudget = await realDataset('socrata-pay-datacityofchicagoorg-v2t2-vajc');
+    expect(chicagoBudget.jurisdiction_key).toBe('census:162236');
+    expect(chicagoBudget.year_column).toBeNull();
+    const chicagoUrl = new URL(payrollUrl(chicagoBudget));
+    expect(chicagoUrl.searchParams.get('$select')).toBe('title_description,budgeted_pay_rate');
+    expect(piiColumns.test(chicagoUrl.searchParams.get('$select') ?? '')).toBe(false);
+    expect(chicagoBudget.positions).toHaveLength(53);
+
+    // Verify Ward 1 ($142,020) and Ward 10 ($155,688) never collide on title_contains matching.
+    const parsed = parsePayrollAnswer(
+      chicagoBudget,
+      [
+        { title_description: 'Mayor', budgeted_pay_rate: '221052.00' },
+        { title_description: 'Alderman - 1st Ward', budgeted_pay_rate: '142020.00' },
+        { title_description: 'Alderman - 10th Ward', budgeted_pay_rate: '155688.00' },
+        { title_description: 'Alderman - 50th Ward', budgeted_pay_rate: '155688.00' },
+      ],
+      2026,
+    );
+    const grouped = groupRegister(
+      parsed.map((row) => ({
+        year: row.year,
+        jurisdiction_key: 'census:162236',
+        position: row.position,
+        rate: row.rate,
+        paid_cents: row.paid_cents,
+        health_cents: row.health_cents,
+        retirement_cents: row.retirement_cents,
+        source_url: row.source_url,
+      })),
+      titleMapOf(chicagoBudget),
+      new Map(),
+      { register: chicagoBudget.id, checkedAt: NOW.toISOString() },
+    );
+    for (const [officeType, title, expectedAnnual] of [
+      ['mayor', 'Chicago city Mayor', 22_105_200],
+      ['city-council', 'Chicago city Alderperson, Ward 1', 14_202_000],
+      ['city-council', 'Chicago city Alderperson, Ward 10', 15_568_800],
+      ['city-council', 'Chicago city Alderperson, Ward 50', 15_568_800],
+    ] as const) {
+      const joined = officePay({
+        office: {
+          source_key: `chicago-fixture-${title}`,
+          jurisdiction_key: 'census:162236',
+          jurisdiction_kind: 'city',
+          special_district_function: null,
+          unit_name: 'Chicago city',
+          population: 2_700_000,
+          office_type_id: officeType,
+          title,
+          placeholder: false,
+        },
+        template: [],
+        county: null,
+        inputs: { register: grouped.rows, statute: [] },
+        now: NOW,
+      });
+      expect(joined.conflicts, title).toEqual([]);
+      expect(joined.columns.pay_annual_cents, title).toBe(expectedAnnual);
+    }
+  });
+
+  it('wires Cook County FY26, San Mateo, Ramsey, LA Current, and VT FY20-26 payrolls with zero-PII projections', async () => {
+    const piiColumns = /\b(?:name|first_name|last_name|middle|employee|email|phone|address|ssn)\b/i;
+
+    const cook = await realDataset('socrata-pay-cookcountydatasocratacom-h548-w4m3');
+    expect(cook.jurisdiction_key).toBe('census:102545');
+    expect(cook.filter_column).toBe('fiscal_year');
+    expect(cook.filter_value).toBe('FY26');
+    const cookUrl = new URL(payrollUrl(cook));
+    expect(cookUrl.searchParams.get('$select')).toBe('job_title,sum_of_total_comp');
+    expect(cookUrl.searchParams.get('$where')).toContain("fiscal_year = 'FY26'");
+    expect(piiColumns.test(cookUrl.searchParams.get('$select') ?? '')).toBe(false);
+    expect(cook.positions).toHaveLength(9);
+    const cookRows = parsePayrollAnswer(
+      cook,
+      [
+        { job_title: '0013-Pres Board of County Commissio', sum_of_total_comp: '204339.95' },
+        { job_title: '0015-Sheriff', sum_of_total_comp: '192319.95' },
+        { job_title: "0016-State's Attorney", sum_of_total_comp: '253944.00' },
+      ],
+      2026,
+    );
+    expect(cookRows.map((r) => [r.position, r.rate?.amount_cents])).toEqual([
+      ['0013-Pres Board of County Commissio', 20_433_995],
+      ['0015-Sheriff', 19_231_995],
+      ["0016-State's Attorney", 25_394_400],
+    ]);
+
+    const sanMateo = await realDataset('socrata-pay-datahubsmcgovorg-29rh-6e32');
+    expect(sanMateo.jurisdiction_key).toBe('census:123088');
+    expect(sanMateo.year_column_kind).toBe('date');
+    expect(sanMateo.year_values).toEqual([2018, 2019, 2020, 2021, 2022, 2023, 2025]);
+    const smUrl = new URL(payrollUrl(sanMateo, 2025));
+    expect(smUrl.searchParams.get('$select')).toBe('job_title,regular_pay,date');
+    expect(smUrl.searchParams.get('$where')).toContain('date_extract_y(date) = 2025');
+    expect(piiColumns.test(smUrl.searchParams.get('$select') ?? '')).toBe(false);
+
+    const ramsey = await realDataset('socrata-pay-dataramseycountymngov-j6yb-2znn');
+    expect(ramsey.jurisdiction_key).toBe('census:106736');
+    expect(ramsey.year_values).toEqual([2021, 2022, 2023, 2024, 2025]);
+    const ramseyUrl = new URL(payrollUrl(ramsey, 2025));
+    expect(ramseyUrl.searchParams.get('$select')).toBe('job_title,reg_base_pay,year');
+    expect(piiColumns.test(ramseyUrl.searchParams.get('$select') ?? '')).toBe(false);
+
+    const laCurr = await realDataset('socrata-pay-controllerdatalacityorg-g9h8-fvhu');
+    expect(laCurr.jurisdiction_key).toBe('census:161174');
+    expect(laCurr.year_values).toEqual([2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]);
+    const laCurrUrl = new URL(payrollUrl(laCurr, 2025));
+    expect(laCurrUrl.searchParams.get('$select')).toBe('job_title,total_pay,pay_year');
+    expect(piiColumns.test(laCurrUrl.searchParams.get('$select') ?? '')).toBe(false);
+
+    const vt25 = await realDataset('socrata-pay-datavermontgov-g7qe-dtz3');
+    expect(vt25.jurisdiction_key).toBe('state:VT');
+    expect(vt25.year_values).toEqual([2025, 2026]);
+    const vt25Url = new URL(payrollUrl(vt25, 2026));
+    expect(vt25Url.searchParams.get('$select')).toBe('job_title,pay,fy');
+    expect(piiColumns.test(vt25Url.searchParams.get('$select') ?? '')).toBe(false);
+    expect(vt25.positions.map((p) => p.position)).toContain('State Senator');
+    expect(vt25.positions.map((p) => p.position)).toContain('State Representative');
+
+    const vt20 = await realDataset('socrata-pay-datavermontgov-2is8-zt8g');
+    expect(vt20.jurisdiction_key).toBe('state:VT');
+    expect(vt20.year_values).toEqual([2020, 2021, 2022, 2023, 2024]);
+    const vt20Url = new URL(payrollUrl(vt20, 2024));
+    expect(vt20Url.searchParams.get('$select')).toBe('job_title,pay,fiscal_year');
+    expect(piiColumns.test(vt20Url.searchParams.get('$select') ?? '')).toBe(false);
   });
 });

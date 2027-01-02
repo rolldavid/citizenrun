@@ -206,8 +206,12 @@ describe('the statute pay files of FL, CA, OH and CO', () => {
     expect(file('FL').entries).toHaveLength(12);
     expect(file('OH').entries).toHaveLength(15);
     expect(file('CO').entries).toHaveLength(38);
-    // Only the five Superior Court scopes documented in the Legislative Analyst's schedule.
-    expect(file('CA').entries.map((row) => row.key)).toEqual([
+    // The five Superior Court scopes documented in the Legislative Analyst's schedule.
+    expect(
+      file('CA')
+        .entries.filter((row) => row.key.startsWith('superior-court-'))
+        .map((row) => row.key),
+    ).toEqual([
       'superior-court-san-francisco',
       'superior-court-a-k',
       'superior-court-l-r',

@@ -88,3 +88,239 @@ entries:
     full_time: null
     hours_per_week: null
     note: null
+  - key: ny-governor
+    office_types: ['governor']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^governor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 25000000
+      period: year
+      source_url: https://www.osc.ny.gov/files/retirement/resources/pdf/actuarial-assumptions-2025.pdf
+      quote: 'When calculating a Tier 6 member’s FAS, each year’s salary is capped at the Governor’s salary, which increased to $250,000 in 2021. While it has not increased since 2021'
+      citation: 'Office of the New York State Comptroller, Annual Report to the Comptroller on Actuarial Assumptions (2025); N.Y. Const. art. IV, § 3'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Annual salary fixed by concurrent resolution of the Senate and Assembly under N.Y. Const. art. IV, § 3 ($250,000 since 2021).
+  - key: ny-lieutenant-governor
+    office_types: ['statewide-executive-other']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^lieutenant-governor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 22000000
+      period: year
+      source_url: https://legislation.nysenate.gov/pdf/laws/CNSA4S6/
+      quote: 'The lieutenant-governor shall receive for his or her services an annual salary to be fixed by joint resolution of the senate and assembly.'
+      citation: 'N.Y. Const. art. IV, § 6; fixed at $220,000 by concurrent resolution effective 2021'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ny-attorney-general
+    office_types: ['attorney-general']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^attorney-general$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 22000000
+      period: year
+      source_url: https://legislation.nysenate.gov/pdf/laws/EXC60/
+      quote: 'The head of the department of law shall be the attorney-general who shall receive an annual salary of one hundred fifty-one thousand five hundred dollars.'
+      citation: 'N.Y. Executive Law § 60, as superseded to $220,000 under L. 2018, ch. 59, Part HHH (Committee on Legislative and Executive Compensation, Dec. 10, 2018)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ny-comptroller
+    office_types: ['state-treasurer']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^comptroller$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 22000000
+      period: year
+      source_url: https://legislation.nysenate.gov/pdf/laws/EXC40/
+      quote: 'The head of the department of audit and control shall be the comptroller. He shall be paid an annual salary of one hundred fifty-one thousand five hundred dollars.'
+      citation: 'N.Y. Executive Law § 40(1), as superseded to $220,000 under L. 2018, ch. 59, Part HHH (Committee on Legislative and Executive Compensation, Dec. 10, 2018)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ny-state-senate
+    office_types: ['state-senate']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^state-senate$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 14200000
+      period: year
+      source_url: https://legislation.nysenate.gov/pdf/laws/LEG5/
+      quote: '1. Effective January first, two thousand twenty-three, each member of the legislature shall receive a salary of one hundred forty-two thousand dollars per annum.'
+      citation: 'N.Y. Legislative Law § 5(1)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Ordinary member statutory annual salary payable in 26 bi-weekly installments; excludes per diem and leadership allowances.
+  - key: ny-state-assembly
+    office_types: ['state-house']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^state-house$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 14200000
+      period: year
+      source_url: https://legislation.nysenate.gov/pdf/laws/LEG5/
+      quote: '1. Effective January first, two thousand twenty-three, each member of the legislature shall receive a salary of one hundred forty-two thousand dollars per annum.'
+      citation: 'N.Y. Legislative Law § 5(1)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Ordinary member statutory annual salary payable in 26 bi-weekly installments; excludes per diem and leadership allowances.
+  - key: ny-county-court-judge-floor
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: '^county-court-.+$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 11980000
+      period: year
+      annual_floor_cents: 11980000
+      source_url: https://legislation.nysenate.gov/pdf/laws/JUD221-D/
+      quote: '§ 221-d. Salary of judges of the county court. The annual salary of each judge of a county court shall be as follows: County Albany 131,400 Allegany 119,800'
+      citation: 'N.Y. Judiciary Law § 221-d (codified statutory county-schedule floor $119,800; raised to $225,600-$237,300 under OSC Bulletin UCS-360 effective April 1, 2026)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Codified Judiciary Law § 221-d minimum county tier ($119,800/year); Special Commission on Judicial Compensation orders set actual April 1, 2026 salaries between $225,600 and $237,300 depending on county.
+  - key: ny-family-court-judge-floor
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: '^family-court-.+$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 11980000
+      period: year
+      annual_floor_cents: 11980000
+      source_url: https://legislation.nysenate.gov/pdf/laws/JUD221-E/
+      quote: '§ 221-e. Salary of judges of the family court. The annual salary of each judge of a family court shall be as follows: County Albany 119,800'
+      citation: 'N.Y. Judiciary Law § 221-e (codified statutory county-schedule floor $119,800; raised to $225,600-$237,300 under OSC Bulletin UCS-360 effective April 1, 2026)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Codified Judiciary Law § 221-e minimum county tier ($119,800/year); Special Commission on Judicial Compensation orders set actual April 1, 2026 salaries between $225,600 and $237,300 depending on county.
+  - key: ny-surrogate-court-judge-floor
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: '^surrogate-.+$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 11980000
+      period: year
+      annual_floor_cents: 11980000
+      source_url: https://legislation.nysenate.gov/pdf/laws/JUD221-F/
+      quote: "§ 221-f. Salary of judges of the surrogate's court. The annual salary of each judge of a surrogate's court shall be as follows: County Albany 119,800"
+      citation: 'N.Y. Judiciary Law § 221-f (codified statutory county-schedule floor $119,800; raised to $225,600-$237,300 under OSC Bulletin UCS-360 effective April 1, 2026)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Codified Judiciary Law § 221-f minimum county tier ($119,800/year); Special Commission on Judicial Compensation orders set actual April 1, 2026 salaries between $225,600 and $237,300 depending on county.
+  - key: ny-district-attorney-over-500k-floor
+    office_types: ['district-attorney']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^district-attorney$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 500001
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 23730000
+      period: year
+      annual_floor_cents: 23730000
+      source_url: https://legislation.nysenate.gov/pdf/laws/JUD183-A/
+      quote: 'the district attorney of each county having a population of more than five hundred thousand according to the last federal census, exclusive of the counties of New York, Bronx, Kings, Queens and Richmond, shall receive an annual salary equivalent to that of a justice of the state supreme court together with such additional compensation as the legislative body of such county may provide by local law.'
+      citation: 'N.Y. Judiciary Law § 183-a (equals State Supreme Court Justice salary $237,300 under OSC Bulletin UCS-360 effective April 1, 2026, plus optional county local-law supplement)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Statutory floor equal to a State Supreme Court Justice ($237,300 effective April 1, 2026) for non-NYC counties over 500,000 population; counties may pay additional compensation by local law.
+  - key: ny-district-attorney-100k-500k-floor
+    office_types: ['district-attorney']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^district-attorney$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 100001
+      population_max: 500000
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 11980000
+      period: year
+      annual_floor_cents: 11980000
+      source_url: https://legislation.nysenate.gov/pdf/laws/JUD183-A/
+      quote: 'the district attorney of each county having a population of more than one hundred thousand and less than five hundred thousand according to the last federal census, exclusive of the county of Richmond, and the district attorney of any county, the board of supervisors of which has designated such office as a full-time position pursuant to subdivision eight of section seven hundred of the county law, shall receive an annual salary equivalent to that of county judge in the county in which the district attorney is elected or appointed, together with such additional compensation as the legislative body of such county may provide by local law.'
+      citation: 'N.Y. Judiciary Law § 183-a and § 221-d (equals county court judge salary; codified floor $119,800, raised to at least $225,600 under OSC Bulletin UCS-360 effective April 1, 2026)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Statutory floor tied to county court judge salary for counties of 100,001 to 500,000 population (plus any full-time designated county DA); counties may add local-law compensation.

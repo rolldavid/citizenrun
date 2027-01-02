@@ -10,10 +10,14 @@ let rows: StatutePayRow[];
 beforeAll(async () => {
   const file = await loadStatutePayFile('OR');
   if (!file) throw new Error('Missing Oregon district limits');
+  const mark = { grounded: true, reason: 'grounded', checked_at } as const;
   rows = file.entries.map((row) => ({
     ...row,
     state: 'OR',
-    grounded: { pay_max: { grounded: true, reason: 'grounded', checked_at } },
+    grounded: {
+      ...(row.pay !== null ? { pay: mark } : {}),
+      ...(row.pay_max !== null ? { pay_max: mark } : {}),
+    },
   }));
 });
 function limit(
@@ -144,5 +148,53 @@ describe('ORS 198.180 and 198.190 governing body service', () => {
     expect(columns.pay_annual_cents).toBe(90000);
     expect(columns.pay_max_annual_cents).toBeNull();
     expect(conflicts).toEqual([]);
+  });
+});
+
+describe('Oregon statewide executive and judicial statutory schedules (ORS ch. 292)', () => {
+  function evalState(template_key: string, office_type_id: string) {
+    return officePay({
+      office: {
+        source_key: `or-fixture-${template_key}`,
+        jurisdiction_kind: 'state',
+        jurisdiction_key: 'state:OR',
+        template_key,
+        office_type_id,
+        unit_name: 'Oregon',
+        special_district_function: null,
+        population: null,
+        title: `Oregon ${template_key}`,
+        placeholder: false,
+      },
+      county: null,
+      template: [],
+      inputs: { register: [], statute: rows },
+      now: new Date(checked_at),
+    });
+  }
+
+  it('applies ORS 292.311 statewide executives and ORS 292.406/411/416/426 judicial rates', () => {
+    const cases = [
+      ['governor', 'governor', 9_860_000, 'ORS 292.311(1)'],
+      ['secretary-of-state', 'secretary-of-state', 7_700_000, 'ORS 292.311(2)'],
+      ['state-treasurer', 'state-treasurer', 7_700_000, 'ORS 292.311(3)'],
+      ['attorney-general', 'attorney-general', 8_220_000, 'ORS 292.311(4)'],
+      ['labor-commissioner', 'labor-commissioner', 7_700_000, 'ORS 292.311(5)'],
+      ['supreme-court-justice', 'state-appellate-judge', 22_059_600, 'ORS 292.411(2)(c)'],
+      ['court-of-appeals-judge', 'state-appellate-judge', 21_633_600, 'ORS 292.406(2)(c)'],
+      ['circuit-judge-1', 'trial-judge', 20_406_000, 'ORS 292.416(3)'],
+      ['circuit-judge-27', 'trial-judge', 20_406_000, 'ORS 292.416(3)'],
+      ['tax-court-judge', 'trial-judge', 20_953_200, 'ORS 292.426(3)'],
+    ] as const;
+    for (const [templateKey, officeType, expectedCents, citationPart] of cases) {
+      const res = evalState(templateKey, officeType);
+      expect(res.conflicts, templateKey).toEqual([]);
+      expect(res.columns.pay_annual_cents, templateKey).toBe(expectedCents);
+      expect(res.meta['pay_annual_cents']?.source_url).toBe(
+        'https://www.oregonlegislature.gov/bills_laws/ors/ors292.html',
+      );
+      expect(res.meta['pay_annual_cents']?.rule_citation).toContain(citationPart);
+    }
+    expect(evalState('circuit-judge-28', 'trial-judge').columns.pay_annual_cents).toBeNull();
   });
 });

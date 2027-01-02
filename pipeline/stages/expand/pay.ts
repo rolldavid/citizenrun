@@ -432,6 +432,22 @@ function isUnnamedBoardOffice(office: DraftOfficeForPay): boolean {
   return trimmedTitle === '' || (trimmedUnit !== '' && trimmedTitle === trimmedUnit);
 }
 
+function titleContainsMatch(titleLower: string, fragment: string): boolean {
+  const needle = fragment.toLowerCase();
+  if (!/\d$/u.test(needle)) {
+    return titleLower.includes(needle);
+  }
+  let idx = titleLower.indexOf(needle);
+  while (idx !== -1) {
+    const next = titleLower[idx + needle.length];
+    if (next === undefined || !/[0-9]/u.test(next)) {
+      return true;
+    }
+    idx = titleLower.indexOf(needle, idx + 1);
+  }
+  return false;
+}
+
 /** The register rows of the office's unit and type whose title fragment its title holds, every year. */
 function matchedRegisterRows(
   rows: readonly PayRegisterRow[],
@@ -447,7 +463,7 @@ function matchedRegisterRows(
       arkansasOffice(row, office) &&
       nhOffice(row, office) &&
       (row.title_contains === null ||
-        title.includes(row.title_contains.toLowerCase()) ||
+        titleContainsMatch(title, row.title_contains) ||
         (unnamedBoard && GENERIC_BOARD_TITLE_FRAGMENT_RE.test(row.title_contains.trim()))),
   );
 }

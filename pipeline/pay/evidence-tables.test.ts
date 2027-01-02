@@ -15,11 +15,38 @@ import { officePay } from '../stages/expand/pay.ts';
 const NOW_FY27 = new Date('2026-12-30T12:00:00.000Z');
 
 describe('verified official pay evidence tables', () => {
-  it('loads all 15 verified zero-PII tables with strict board-aggregate separation and precedence', () => {
+  it('loads all 17 verified zero-PII tables with strict board-aggregate separation and precedence', () => {
     const index = loadPayEvidenceTables();
-    expect(index.tables.length).toBe(15);
-    expect(index.bySlug.size).toBeGreaterThan(8_500);
+    expect(index.tables.length).toBe(17);
+    expect(index.bySlug.size).toBeGreaterThan(11_400);
     expect(index.boardAggregatesBySlug.size).toBeGreaterThan(2_300);
+
+    // TX 2026 County Salary Survey (2,153 offices: exact + normalized ranges).
+    const txAndersonClerk = selectEvidenceForOfficeSlug(index, 'tx-anderson-county-clerk');
+    expect(txAndersonClerk.pay).toMatchObject({
+      table_id: 'tx-survey-2026',
+      form: 'exact',
+      amount_cents: 6_706_300,
+      year: 2026,
+    });
+    const txAndrewsConstableEntries = index.bySlug.get('tx-andrews-county-constable') ?? [];
+    expect(txAndrewsConstableEntries[0]).toMatchObject({
+      table_id: 'tx-survey-2026',
+      form: 'range',
+      amount_cents: 8_228_200,
+      max_amount_cents: 8_282_800,
+      year: 2026,
+    });
+
+    // GA 2027 statutory county officer floors (770 offices from ACCG 2027 County Salary Guide).
+    const gaApplingSheriff = selectEvidenceForOfficeSlug(index, 'ga-appling-county-sheriff');
+    expect(gaApplingSheriff.pay).toBeNull();
+    expect(gaApplingSheriff.min).toMatchObject({
+      table_id: 'ga-floors-2027',
+      form: 'minimum',
+      amount_cents: 7_544_191,
+      year: 2027,
+    });
 
     // Every loaded single-person entry is non-aggregate, HTTPS, and free of personal contact data.
     for (const entries of index.bySlug.values()) {

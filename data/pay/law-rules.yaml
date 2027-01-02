@@ -474,8 +474,8 @@ entries:
     set_by: town_board
     summary: the town board
     citation: Minn. Stat. 367.05
-    source_url: null
-    verification: plan_cited
+    source_url: https://www.revisor.mn.gov/statutes/cite/367.05
+    verification: official_text
     live: true
     offices_covered: 5325
   - key: mi-township

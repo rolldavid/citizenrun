@@ -16,13 +16,15 @@ let rows: StatutePayRow[];
 beforeAll(async () => {
   const file = await loadStatutePayFile('NE');
   if (!file) throw new Error('Missing Nebraska judicial bases');
-  rows = file.entries
-    .filter((r) => r.pay !== null)
-    .map((entry) => ({
-      ...entry,
-      state: 'NE',
-      grounded: { pay: { grounded: true, reason: 'grounded', checked_at: checked } },
-    }));
+  const mark = { grounded: true, reason: 'grounded', checked_at: checked } as const;
+  rows = file.entries.map((entry) => ({
+    ...entry,
+    state: 'NE',
+    grounded: {
+      ...(entry.pay !== null ? { pay: mark } : {}),
+      ...(entry.pay_max !== null ? { pay_max: mark } : {}),
+    },
+  }));
 });
 
 function rate(
@@ -83,32 +85,43 @@ describe('Nebraska court annual statutory percentages', () => {
     for (const office of template.statewide) {
       const { columns, meta } = rate(office.key, office.office_type);
       const base =
-        office.key.startsWith('district-court-judge-') ||
-        office.key.startsWith('separate-juvenile-court-judge-')
-          ? 21_446_833
-          : office.key.startsWith('county-court-judge-')
-            ? 20_867_189
-            : office.key === 'court-of-appeals-judge'
-              ? 22_026_477
-              : null;
+        office.key === 'chief-justice-of-the-supreme-court' || office.key === 'supreme-court-judge'
+          ? 23_185_765
+          : office.key.startsWith('district-court-judge-') ||
+              office.key.startsWith('separate-juvenile-court-judge-')
+            ? 21_446_833
+            : office.key.startsWith('county-court-judge-')
+              ? 20_867_189
+              : office.key === 'court-of-appeals-judge'
+                ? 22_026_477
+                : null;
       expect(columns.pay_annual_cents, office.key).toBe(base);
       if (base === null) continue;
       const proof = meta['pay_annual_cents'];
-      expect(proof?.source_url).toBe(NE_COURTS);
-      expect(proof?.rule_citation).toContain('§ 24-201.01 base of $231,857.65');
-      expect(proof?.rule_citation).toContain(
-        base === 21_446_833
-          ? '§ 24-301.01, 92.5%'
-          : base === 20_867_189
-            ? '§ 24-513, 90%'
-            : '§ 24-1101(3), 95%',
-      );
-      expect(proof?.quote).toContain('percent of the salary set');
-      expect(payForRules(base, proof?.source_url)).toBeNull();
+      if (base === 23_185_765) {
+        expect(proof?.source_url).toBe(
+          'https://nebraskalegislature.gov/laws/statutes.php?statute=24-201.01',
+        );
+        expect(proof?.rule_citation).toContain('§ 24-201.01');
+        expect(proof?.quote).toContain('two hundred thirty-one thousand eight hundred fifty-seven');
+      } else {
+        expect(proof?.source_url).toBe(NE_COURTS);
+        expect(proof?.rule_citation).toContain('§ 24-201.01 base of $231,857.65');
+        expect(proof?.rule_citation).toContain(
+          base === 21_446_833
+            ? '§ 24-301.01, 92.5%'
+            : base === 20_867_189
+              ? '§ 24-513, 90%'
+              : '§ 24-1101(3), 95%',
+        );
+        expect(proof?.quote).toContain('percent of the salary set');
+        expect(payForRules(base, proof?.source_url)).toBeNull();
+      }
       groups.set(base, (groups.get(base) ?? 0) + 1);
     }
     expect(groups).toEqual(
       new Map([
+        [23_185_765, 2],
         [21_446_833, 15],
         [20_867_189, 12],
         [22_026_477, 1],
@@ -147,5 +160,37 @@ describe('Nebraska court annual statutory percentages', () => {
       rate(countyCourt, type, checked, { jurisdiction_key: 'state:KS' }).columns.pay_kind,
     ).toBeNull();
     expect(rate('county-court-judge-13', type).columns.pay_kind).toBeNull();
+  });
+
+  it('applies Nebraska statewide executive salaries (§§ 84-101.01, 84-201.01, 84-721) and the art. III § 7 legislative ceiling', () => {
+    const executives = [
+      ['governor', 'governor', 10_500_000, '84-101.01'],
+      ['attorney-general', 'attorney-general', 9_500_000, '84-201.01'],
+      ['secretary-of-state', 'secretary-of-state', 8_500_000, '84-721'],
+      ['auditor-of-public-accounts', 'statewide-executive-other', 8_500_000, '84-721'],
+      ['state-treasurer', 'state-treasurer', 8_500_000, '84-721'],
+      ['lieutenant-governor', 'statewide-executive-other', 7_500_000, '84-721'],
+    ] as const;
+    for (const [templateKey, officeType, expectedCents, section] of executives) {
+      const res = rate(templateKey, officeType);
+      expect(res.conflicts, templateKey).toEqual([]);
+      expect(res.columns.pay_annual_cents, templateKey).toBe(expectedCents);
+      expect(res.meta['pay_annual_cents']?.source_url).toBe(
+        `https://nebraskalegislature.gov/laws/statutes.php?statute=${section}`,
+      );
+    }
+
+    const senator = rate('state-senate', 'state-senate');
+    expect(senator.conflicts).toEqual([]);
+    expect(senator.columns).toMatchObject({
+      pay_kind: null,
+      pay_annual_cents: null,
+      pay_max_cents: 100_000,
+      pay_max_period: 'month',
+      pay_max_annual_cents: 1_200_000,
+    });
+    expect(senator.meta['pay_max_cents']?.source_url).toBe(
+      'https://nebraskalegislature.gov/laws/articles.php?article=III-7',
+    );
   });
 });

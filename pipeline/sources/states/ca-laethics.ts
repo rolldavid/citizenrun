@@ -36,18 +36,29 @@ import type {
   StateAdapterProfile,
   StateClassifier,
   StateContributionRow,
+  StateExpenditureTotal,
   StateFiler,
   StateMoneyAdapter,
   StateWindow,
 } from '../../money/state/types.ts';
 
 export const LAC_CF_DATASET = 'ca-laethics-cf';
-export const SOURCE_IDS = [LAC_CF_DATASET] as const;
+export const LAC_EXP_DATASET = 'ca-laethics-expenditures';
+export const LAC_STMTS_DATASET = 'ca-laethics-statements';
+export const SOURCE_IDS = [LAC_CF_DATASET, LAC_EXP_DATASET, LAC_STMTS_DATASET] as const;
 export const LAC_SCOPE = 'CA-LAC';
 
 export const LAC_CF_ID = 'm6g2-gc6c';
 export const LAC_CF = 'https://data.lacity.org/resource/m6g2-gc6c.json';
 export const LAC_METADATA = 'https://data.lacity.org/api/views/m6g2-gc6c.json';
+
+export const LAC_EXP_ID = '5mrt-4zhe';
+export const LAC_EXP = 'https://data.lacity.org/resource/5mrt-4zhe.json';
+export const LAC_EXP_METADATA = 'https://data.lacity.org/api/views/5mrt-4zhe.json';
+
+export const LAC_STMTS_ID = 'br3a-db9a';
+export const LAC_STMTS = 'https://data.lacity.org/resource/br3a-db9a.json';
+export const LAC_STMTS_METADATA = 'https://data.lacity.org/api/views/br3a-db9a.json';
 
 /** SoQL `$limit` per request. */
 export const SOCRATA_PAGE_ROWS = 50_000;
@@ -179,7 +190,7 @@ function columnOf(item: string): string {
   return item.split(' ')[0] ?? item;
 }
 
-/** Every column of the dataset this adapter names in a query. */
+/** Every column of the contributions dataset this adapter names in a query. */
 export const LAC_COLUMNS: readonly string[] = [
   ...new Set(
     [...FILER_SELECT, ...SUM_SELECT, ...WHERE_COLUMNS]
@@ -187,6 +198,64 @@ export const LAC_COLUMNS: readonly string[] = [
       .filter((column) => column !== ''),
   ),
 ];
+
+/** Expenditure sums per committee, statement period, expenditure type, and sign (zero payee PII). */
+export const EXP_SUM_GROUP = [
+  'cmt_id',
+  'per_beg_date',
+  'per_end_date',
+  'exp_type',
+  'positive',
+] as const;
+export const EXP_SUM_SELECT = [
+  'cmt_id',
+  'per_beg_date',
+  'per_end_date',
+  'exp_type',
+  'exp_amount > 0 AS positive',
+  'sum(exp_amount) AS amount_sum',
+  'count(*) AS row_count',
+  'max(exp_date) AS last_date',
+] as const;
+const EXP_WHERE_COLUMNS = ['cmt_type', 'seat_desc'] as const;
+
+/** Every column of `5mrt-4zhe` (Campaign Expenditures) this adapter names in a query. */
+export const LAC_EXP_COLUMNS: readonly string[] = [
+  ...new Set(
+    [...EXP_SUM_SELECT, ...EXP_WHERE_COLUMNS].map(columnOf).filter((column) => column !== ''),
+  ),
+];
+
+/** Payee/intermediary PII columns never requested from `5mrt-4zhe`. */
+export const LAC_EXP_NEVER_READ = [
+  'payee_name',
+  'payee_fname',
+  'payee_lname',
+  'payee_addr_cty',
+  'payee_addr_st',
+  'payee_addr_zip',
+  'int_name',
+  'memo',
+  'exp_desc',
+] as const;
+
+/** Filed statement columns requested from `br3a-db9a` (zero personal contact info). */
+export const STMT_SELECT = [
+  'cmt_id',
+  'cmt_type_desc',
+  'filing_type_desc',
+  'period_from_date',
+  'period_to_date',
+  'election_date',
+  'primary_general_flg',
+  'stmt_link',
+] as const;
+
+/** Every column of `br3a-db9a` (Campaign Statements Filed) this adapter names in a query. */
+export const LAC_STMT_COLUMNS: readonly string[] = [...STMT_SELECT];
+
+/** The `cmt_type_desc` value of a candidate committee in `br3a-db9a`. */
+export const LAC_STMT_CANDIDATE_TYPE = 'Candidate';
 
 // ---------------------------------------------------------------------------------------------
 // Errors
@@ -245,7 +314,7 @@ export const caLaethicsProfile: StateAdapterProfile = {
   reportUrl: () => null,
   nameFormat: 'last_first',
   stateNameTokens: ['LOS ANGELES', 'LA', 'LAUSD'],
-  datasets: [LAC_CF_DATASET],
+  datasets: [LAC_CF_DATASET, LAC_EXP_DATASET, LAC_STMTS_DATASET],
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -573,6 +642,198 @@ export function totalsOf(
 }
 
 // ---------------------------------------------------------------------------------------------
+// Expenditures (`5mrt-4zhe`) and Filed Statements (`br3a-db9a`)
+
+/** Classifies a Form 460 `exp_type` label into either an included expenditure or a drop reason. */
+export function classifyLaExpenditureType(
+  expType: string | null,
+): { readonly kind: 'expenditure' } | { readonly kind: 'drop'; readonly reason: string } {
+  if (expType === null) return { kind: 'drop', reason: 'exp_type_other' };
+  const upper = oneSpace(expType).toUpperCase();
+  if (upper.includes('SCHEDULE E') || upper.includes('SCHEDULE G')) {
+    return { kind: 'expenditure' };
+  }
+  if (upper.includes('SCHEDULE F')) return { kind: 'drop', reason: 'debt_incurred' };
+  if (upper.includes('SCHEDULE H')) return { kind: 'drop', reason: 'loan_made' };
+  if (upper.includes('SCHEDULE D')) return { kind: 'drop', reason: 'contribution_other_committee' };
+  return { kind: 'drop', reason: 'exp_type_other' };
+}
+
+/**
+ * Parses server-grouped expenditure sums from `5mrt-4zhe` into per-statement `StateExpenditureTotal`
+ * rows (aggregating Schedule E and Schedule G payments per committee and statement period end).
+ * Never reads payee names, addresses, intermediary names, memos, or descriptions.
+ */
+export function parseExpenditureSumRows(
+  rows: readonly unknown[],
+  filerOf: (committeeId: string) => string | null,
+): { totals: StateExpenditureTotal[]; dropped: Record<string, number> } {
+  const dropped: Record<string, number> = {};
+  const byReport = new Map<
+    string,
+    {
+      readonly filerId: string;
+      readonly reportId: string;
+      readonly periodTo: string;
+      totalCents: number;
+    }
+  >();
+  for (const raw of rows) {
+    const row = asRecord(raw);
+    const count = row === null ? 1 : Math.max(rowCount(row), 1);
+    const committeeId = row === null ? null : text(row, 'cmt_id');
+    const periodEnd = row === null ? null : dateOf(text(row, 'per_end_date'));
+    const expType = row === null ? null : text(row, 'exp_type');
+    if (
+      row === null ||
+      committeeId === null ||
+      !COMMITTEE_ID.test(committeeId) ||
+      periodEnd === null
+    ) {
+      bump(dropped, 'exp_row_invalid', count);
+      continue;
+    }
+    const kind = classifyLaExpenditureType(expType);
+    if (kind.kind === 'drop') {
+      bump(dropped, kind.reason, count);
+      continue;
+    }
+    const positive = text(row, 'positive');
+    if (positive === 'false') {
+      bump(
+        dropped,
+        cleanAmount(text(row, 'amount_sum')) === 0 ? 'zero_amount' : 'exp_refund',
+        count,
+      );
+      continue;
+    }
+    if (positive !== 'true') {
+      bump(dropped, 'exp_row_invalid', count);
+      continue;
+    }
+    const filerId = filerOf(committeeId);
+    if (filerId === null) {
+      bump(dropped, 'filer_not_listed', count);
+      continue;
+    }
+    const amountCents = cleanAmount(text(row, 'amount_sum'));
+    if (amountCents === null) {
+      throw new CaLaethicsError('amount_format');
+    }
+    const reportId = lacReportId(committeeId, periodEnd);
+    const key = `${filerId}\u0000${reportId}`;
+    const existing = byReport.get(key);
+    if (existing === undefined) {
+      byReport.set(key, { filerId, reportId, periodTo: periodEnd, totalCents: amountCents });
+    } else {
+      existing.totalCents += amountCents;
+    }
+  }
+  const totals: StateExpenditureTotal[] = [...byReport.values()]
+    .map((entry) => ({
+      filerId: entry.filerId,
+      reportId: entry.reportId,
+      periodTo: entry.periodTo,
+      totalCents: entry.totalCents,
+    }))
+    .sort((a, b) => byteOrder(a.filerId, b.filerId) || byteOrder(a.reportId, b.reportId));
+  return { totals, dropped };
+}
+
+/** One filed Form 460 campaign statement from `br3a-db9a`. */
+export type LacFiledStatement = {
+  readonly filerId: string;
+  readonly reportId: string;
+  readonly committeeId: string;
+  readonly filingType: string | null;
+  readonly periodFrom: string;
+  readonly periodTo: string;
+  readonly electionDate: string;
+  readonly primaryGeneralFlag: string | null;
+  readonly statementUrl: string | null;
+};
+
+function statementLinkOf(value: unknown): string | null {
+  const candidate =
+    typeof value === 'string'
+      ? value.trim()
+      : typeof value === 'object' && value !== null && !Array.isArray(value)
+        ? text(value as Record<string, unknown>, 'url')
+        : null;
+  if (candidate === null) return null;
+  return candidate.startsWith('https://') ? candidate : null;
+}
+
+/**
+ * Parses candidate campaign statement records from `br3a-db9a`. Keeps Candidate committee filings
+ * matched to a known filer and deduplicates repeated rows for the same `(filerId, reportId)`
+ * deterministically.
+ */
+export function parseStatementRows(
+  rows: readonly unknown[],
+  filerOf: (committeeId: string, year: number) => string | null,
+): { statements: LacFiledStatement[]; dropped: Record<string, number> } {
+  const dropped: Record<string, number> = {};
+  const byReport = new Map<string, LacFiledStatement>();
+  for (const raw of rows) {
+    const row = asRecord(raw);
+    const committeeId = row === null ? null : text(row, 'cmt_id');
+    const cmtTypeDesc = row === null ? null : text(row, 'cmt_type_desc');
+    const periodFrom = row === null ? null : dateOf(text(row, 'period_from_date'));
+    const periodTo = row === null ? null : dateOf(text(row, 'period_to_date'));
+    const electionDate = row === null ? null : dateOf(text(row, 'election_date'));
+    if (
+      row === null ||
+      committeeId === null ||
+      !COMMITTEE_ID.test(committeeId) ||
+      periodFrom === null ||
+      periodTo === null ||
+      periodTo < periodFrom ||
+      electionDate === null
+    ) {
+      bump(dropped, 'stmt_invalid');
+      continue;
+    }
+    if (cmtTypeDesc !== null && oneSpace(cmtTypeDesc).toUpperCase() !== 'CANDIDATE') {
+      bump(dropped, 'stmt_not_candidate');
+      continue;
+    }
+    const filerId = filerOf(committeeId, Number(electionDate.slice(0, 4)));
+    if (filerId === null) {
+      bump(dropped, 'filer_not_listed');
+      continue;
+    }
+    const reportId = lacReportId(committeeId, periodTo);
+    const key = `${filerId}\u0000${reportId}`;
+    const statement: LacFiledStatement = {
+      filerId,
+      reportId,
+      committeeId,
+      filingType: text(row, 'filing_type_desc'),
+      periodFrom,
+      periodTo,
+      electionDate,
+      primaryGeneralFlag: text(row, 'primary_general_flg'),
+      statementUrl: statementLinkOf(row['stmt_link']),
+    };
+    const existing = byReport.get(key);
+    if (
+      existing === undefined ||
+      (existing.statementUrl === null && statement.statementUrl !== null) ||
+      (statement.statementUrl !== null &&
+        existing.statementUrl !== null &&
+        byteOrder(statement.statementUrl, existing.statementUrl) > 0)
+    ) {
+      byReport.set(key, statement);
+    }
+  }
+  const statements = [...byReport.values()].sort(
+    (a, b) => byteOrder(a.filerId, b.filerId) || byteOrder(a.reportId, b.reportId),
+  );
+  return { statements, dropped };
+}
+
+// ---------------------------------------------------------------------------------------------
 // Fetching
 
 /** The UTC date of an HTTP date header; null when absent or unreadable. */
@@ -654,30 +915,45 @@ async function streamJson(
   return { json: got.json, lastModified: got.lastModified };
 }
 
-/** The dataset's recorded `fields` list in data/sources.yaml, or null when its entry has none. */
-async function recordedFieldsFromRegister(): Promise<readonly string[] | null> {
+/** A dataset's recorded `fields` list in data/sources.yaml, or null when its entry has none. */
+async function recordedFieldsFor(datasetId: string): Promise<readonly string[] | null> {
   const sources = await loadSources();
-  return sources.find((entry) => entry.id === LAC_CF_DATASET)?.fields ?? null;
+  return sources.find((entry) => entry.id === datasetId)?.fields ?? null;
 }
 
 export type CaLaethicsAdapterOptions = {
-  /** The dataset's recorded `fields` list; read from data/sources.yaml when absent. */
+  /** The contributions dataset's recorded `fields` list; read from data/sources.yaml when absent. */
   readonly recordedFields?: () => Promise<readonly string[] | null>;
+  /** The expenditures dataset's recorded `fields` list; read from data/sources.yaml when absent. */
+  readonly recordedExpenditureFields?: () => Promise<readonly string[] | null>;
+  /** The statements dataset's recorded `fields` list; read from data/sources.yaml when absent. */
+  readonly recordedStatementFields?: () => Promise<readonly string[] | null>;
   /** The run's classifier pass: nothing of the dataset reaches it, as no class is filed. */
   readonly classifier?: StateClassifier;
 };
 
-type CaLaethicsAdapter = StateMoneyAdapter & { report(): AdapterReport };
+export type CaLaethicsAdapter = StateMoneyAdapter & {
+  filedStatements(ctx: RunContext, window: StateWindow): AsyncIterable<LacFiledStatement>;
+  report(): AdapterReport;
+};
 
-/** One fresh `ca-laethics` adapter: it remembers its field check, its filers and its counts. */
+/** One fresh `ca-laethics` adapter: it remembers its field checks, its filers and its counts. */
 export function createCaLaethicsAdapter(options: CaLaethicsAdapterOptions = {}): CaLaethicsAdapter {
-  const loadFields = options.recordedFields ?? recordedFieldsFromRegister;
+  const loadFields = options.recordedFields ?? (() => recordedFieldsFor(LAC_CF_DATASET));
+  const loadExpFields =
+    options.recordedExpenditureFields ?? (() => recordedFieldsFor(LAC_EXP_DATASET));
+  const loadStmtFields =
+    options.recordedStatementFields ?? (() => recordedFieldsFor(LAC_STMTS_DATASET));
   const tally = new CategoryCentsTally();
   const dropped: Record<string, number> = {};
   let fieldsChecked: Promise<void> | null = null;
+  let expFieldsChecked: Promise<void> | null = null;
+  let stmtFieldsChecked: Promise<void> | null = null;
   let filerList: Promise<LacFiler[]> | null = null;
   let today: string | null = null;
   let edition: string | null | undefined;
+  let expEdition: string | null | undefined;
+  let stmtEdition: string | null | undefined;
   let rowsRead = 0;
   let requests = 0;
 
@@ -685,23 +961,38 @@ export function createCaLaethicsAdapter(options: CaLaethicsAdapterOptions = {}):
     for (const [reason, count] of Object.entries(counts)) bump(dropped, reason, count);
   };
 
-  const request = async (ctx: RunContext, url: string, data: boolean): Promise<unknown> => {
+  const request = async (
+    ctx: RunContext,
+    url: string,
+    dataset: 'cf' | 'exp' | 'stmts' | null,
+  ): Promise<unknown> => {
     today = ctx.today;
     requests += 1;
     const answer = await streamJson(ctx, url);
-    if (data && edition === undefined) {
+    if (dataset === 'cf' && edition === undefined) {
       edition = headerDate(answer.lastModified);
+    } else if (dataset === 'exp' && expEdition === undefined) {
+      expEdition = headerDate(answer.lastModified);
+    } else if (dataset === 'stmts' && stmtEdition === undefined) {
+      stmtEdition = headerDate(answer.lastModified);
     }
     return answer.json;
   };
 
-  /** 08's field check: every column named is in the metadata and in the recorded field list. */
-  const checkFields = async (ctx: RunContext): Promise<void> => {
-    const listed = await loadFields();
-    const json = asRecord(await request(ctx, LAC_METADATA, false));
+  const verifyMetadataFields = async (
+    ctx: RunContext,
+    spec: {
+      readonly socrataId: string;
+      readonly metadataUrl: string;
+      readonly requiredColumns: readonly string[];
+      readonly loadRecorded: () => Promise<readonly string[] | null>;
+    },
+  ): Promise<void> => {
+    const listed = await spec.loadRecorded();
+    const json = asRecord(await request(ctx, spec.metadataUrl, null));
     const columns = json?.['columns'];
     if (!Array.isArray(columns)) {
-      throw new CaLaethicsError('response_invalid', `${LAC_CF_ID} metadata`);
+      throw new CaLaethicsError('response_invalid', `${spec.socrataId} metadata`);
     }
     const present = new Set(
       columns
@@ -712,32 +1003,59 @@ export function createCaLaethicsAdapter(options: CaLaethicsAdapterOptions = {}):
       bump(dropped, 'fields_unrecorded');
     }
     const recorded = listed === null ? null : new Set(listed);
-    for (const column of LAC_COLUMNS) {
+    for (const column of spec.requiredColumns) {
       if (!present.has(column) || (recorded !== null && !recorded.has(column))) {
-        throw new CaLaethicsFieldsChanged(LAC_CF_ID, column);
+        throw new CaLaethicsFieldsChanged(spec.socrataId, column);
       }
     }
   };
 
   const ensureFields = (ctx: RunContext): Promise<void> => {
-    fieldsChecked ??= checkFields(ctx);
+    fieldsChecked ??= verifyMetadataFields(ctx, {
+      socrataId: LAC_CF_ID,
+      metadataUrl: LAC_METADATA,
+      requiredColumns: LAC_COLUMNS,
+      loadRecorded: loadFields,
+    });
     return fieldsChecked;
   };
 
+  const ensureExpFields = (ctx: RunContext): Promise<void> => {
+    expFieldsChecked ??= verifyMetadataFields(ctx, {
+      socrataId: LAC_EXP_ID,
+      metadataUrl: LAC_EXP_METADATA,
+      requiredColumns: LAC_EXP_COLUMNS,
+      loadRecorded: loadExpFields,
+    });
+    return expFieldsChecked;
+  };
+
+  const ensureStmtFields = (ctx: RunContext): Promise<void> => {
+    stmtFieldsChecked ??= verifyMetadataFields(ctx, {
+      socrataId: LAC_STMTS_ID,
+      metadataUrl: LAC_STMTS_METADATA,
+      requiredColumns: LAC_STMT_COLUMNS,
+      loadRecorded: loadStmtFields,
+    });
+    return stmtFieldsChecked;
+  };
+
   /** Every page of a query: a page of exactly SOCRATA_PAGE_ROWS rows asks for the next. */
-  async function* pages(
+  async function* pagesFor(
     ctx: RunContext,
+    resourceUrl: string,
+    dataset: 'cf' | 'exp' | 'stmts',
     params: Readonly<Record<string, string>>,
   ): AsyncIterable<unknown[]> {
     for (let offset = 0; ; offset += SOCRATA_PAGE_ROWS) {
       const json = await request(
         ctx,
-        buildSoqlUrl(LAC_CF, {
+        buildSoqlUrl(resourceUrl, {
           ...params,
           $limit: String(SOCRATA_PAGE_ROWS),
           $offset: String(offset),
         }),
-        true,
+        dataset,
       );
       if (!Array.isArray(json)) {
         throw new CaLaethicsError('response_invalid', 'not a row set');
@@ -759,7 +1077,7 @@ export function createCaLaethicsAdapter(options: CaLaethicsAdapterOptions = {}):
       await ensureFields(ctx);
       const lastYear = Number(ctx.today.slice(0, 4));
       const rows: unknown[] = [];
-      for await (const page of pages(ctx, {
+      for await (const page of pagesFor(ctx, LAC_CF, 'cf', {
         $select: FILER_SELECT.join(','),
         $where: `${CANDIDATE_WHERE} AND ${electionYearsWhere(STATE_MONEY_FIRST_YEAR, lastYear)}`,
         $group: FILER_GROUP.join(','),
@@ -777,6 +1095,38 @@ export function createCaLaethicsAdapter(options: CaLaethicsAdapterOptions = {}):
       return parsed.filers;
     })();
     return filerList;
+  };
+
+  const windowCommittees = async (
+    ctx: RunContext,
+    window: StateWindow,
+  ): Promise<{
+    readonly year: number;
+    readonly committees: readonly string[];
+    readonly byCommittee: ReadonlyMap<string, string>;
+    readonly byCommitteeYear: ReadonlyMap<string, string>;
+  } | null> => {
+    if (window.rule !== 'latest_campaign') {
+      throw new CaLaethicsError('window_rule_unsupported');
+    }
+    const year = window.cycle;
+    if (year > Number(ctx.today.slice(0, 4))) {
+      return null;
+    }
+    const wanted = new Set(window.filerIds);
+    const filers = (await readFilers(ctx)).filter(
+      (filer) => wanted.has(filer.filerId) && filer.electionYear === year,
+    );
+    const byCommittee = new Map<string, string>();
+    const byCommitteeYear = new Map<string, string>();
+    for (const filer of filers) {
+      for (const id of filer.committeeIds) {
+        byCommittee.set(id, filer.filerId);
+        byCommitteeYear.set(`${id}|${String(year)}`, filer.filerId);
+      }
+    }
+    const committees = [...new Set(filers.flatMap((filer) => filer.committeeIds))].sort(byteOrder);
+    return { year, committees, byCommittee, byCommitteeYear };
   };
 
   const adapter: CaLaethicsAdapter = {
@@ -797,33 +1147,16 @@ export function createCaLaethicsAdapter(options: CaLaethicsAdapterOptions = {}):
     },
 
     async *contributions(ctx, window: StateWindow) {
-      if (window.rule !== 'latest_campaign') {
-        throw new CaLaethicsError('window_rule_unsupported');
-      }
-      const year = window.cycle;
-      if (year > Number(ctx.today.slice(0, 4))) {
-        return;
-      }
-      const wanted = new Set(window.filerIds);
-      const filers = (await readFilers(ctx)).filter(
-        (filer) => wanted.has(filer.filerId) && filer.electionYear === year,
-      );
-      const byCommittee = new Map<string, string>();
-      for (const filer of filers) {
-        for (const id of filer.committeeIds)
-          byCommittee.set(`${id}|${String(year)}`, filer.filerId);
-      }
+      const scope = await windowCommittees(ctx, window);
+      if (scope === null) return;
       const filerOf = (committeeId: string, election: number): string | null =>
-        byCommittee.get(`${committeeId}|${String(election)}`) ?? null;
-      const committees = [...new Set(filers.flatMap((filer) => filer.committeeIds))].sort(
-        byteOrder,
-      );
+        scope.byCommitteeYear.get(`${committeeId}|${String(election)}`) ?? null;
       const parts: LacPart[] = [];
-      for (let at = 0; at < committees.length; at += COMMITTEE_CHUNK) {
-        const ids = committeeList(committees.slice(at, at + COMMITTEE_CHUNK));
-        for await (const page of pages(ctx, {
+      for (let at = 0; at < scope.committees.length; at += COMMITTEE_CHUNK) {
+        const ids = committeeList(scope.committees.slice(at, at + COMMITTEE_CHUNK));
+        for await (const page of pagesFor(ctx, LAC_CF, 'cf', {
           $select: SUM_SELECT.join(','),
-          $where: `${CANDIDATE_WHERE} AND cmt_id in(${ids}) AND ${electionYearsWhere(year, year)}`,
+          $where: `${CANDIDATE_WHERE} AND cmt_id in(${ids}) AND ${electionYearsWhere(scope.year, scope.year)}`,
           $group: SUM_GROUP.join(','),
           $order: SUM_GROUP.join(','),
         })) {
@@ -833,6 +1166,51 @@ export function createCaLaethicsAdapter(options: CaLaethicsAdapterOptions = {}):
         }
       }
       yield* totalsOf(parts, tally);
+    },
+
+    async *expenditureTotals(ctx, window: StateWindow) {
+      const scope = await windowCommittees(ctx, window);
+      if (scope === null || scope.committees.length === 0) return;
+      await ensureExpFields(ctx);
+      const filerOf = (committeeId: string): string | null =>
+        scope.byCommittee.get(committeeId) ?? null;
+      const rawRows: unknown[] = [];
+      for (let at = 0; at < scope.committees.length; at += COMMITTEE_CHUNK) {
+        const ids = committeeList(scope.committees.slice(at, at + COMMITTEE_CHUNK));
+        for await (const page of pagesFor(ctx, LAC_EXP, 'exp', {
+          $select: EXP_SUM_SELECT.join(','),
+          $where: `${CANDIDATE_WHERE} AND cmt_id in(${ids})`,
+          $group: EXP_SUM_GROUP.join(','),
+          $order: EXP_SUM_GROUP.join(','),
+        })) {
+          for (const row of page) rawRows.push(row);
+        }
+      }
+      const parsed = parseExpenditureSumRows(rawRows, filerOf);
+      addDropped(parsed.dropped);
+      yield* parsed.totals;
+    },
+
+    async *filedStatements(ctx, window: StateWindow) {
+      const scope = await windowCommittees(ctx, window);
+      if (scope === null || scope.committees.length === 0) return;
+      await ensureStmtFields(ctx);
+      const filerOf = (committeeId: string, election: number): string | null =>
+        scope.byCommitteeYear.get(`${committeeId}|${String(election)}`) ?? null;
+      const rawRows: unknown[] = [];
+      for (let at = 0; at < scope.committees.length; at += COMMITTEE_CHUNK) {
+        const ids = committeeList(scope.committees.slice(at, at + COMMITTEE_CHUNK));
+        for await (const page of pagesFor(ctx, LAC_STMTS, 'stmts', {
+          $select: STMT_SELECT.join(','),
+          $where: `cmt_type_desc=${quoted([LAC_STMT_CANDIDATE_TYPE])} AND cmt_id in(${ids}) AND ${electionYearsWhere(scope.year, scope.year)}`,
+          $order: 'cmt_id,period_to_date',
+        })) {
+          for (const row of page) rawRows.push(row);
+        }
+      }
+      const parsed = parseStatementRows(rawRows, filerOf);
+      addDropped(parsed.dropped);
+      yield* parsed.statements;
     },
 
     report() {
@@ -845,6 +1223,20 @@ export function createCaLaethicsAdapter(options: CaLaethicsAdapterOptions = {}):
           edition: edition ?? today,
           downloaded_on: today,
           source_url: LAC_CF,
+        };
+      }
+      if (today !== null && expEdition !== undefined) {
+        datasets[LAC_EXP_DATASET] = {
+          edition: expEdition ?? today,
+          downloaded_on: today,
+          source_url: LAC_EXP,
+        };
+      }
+      if (today !== null && stmtEdition !== undefined) {
+        datasets[LAC_STMTS_DATASET] = {
+          edition: stmtEdition ?? today,
+          downloaded_on: today,
+          source_url: LAC_STMTS,
         };
       }
       return {

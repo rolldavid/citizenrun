@@ -213,6 +213,10 @@ export const OLD_EDITION_PARTIAL_READ_DIRECTORIES: ReadonlySet<string> = new Set
   'mn-traverse-local-directory',
   'nd-pembina-townships-directory',
   'mn-olmsted-march-2024-townships',
+  'pa-lawrence-township-supervisors',
+  'pa-lawrence-school-boards',
+  'pa-lawrence-mayors',
+  'pa-lawrence-tax-collectors',
 ]);
 
 /**

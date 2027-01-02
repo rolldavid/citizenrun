@@ -114,3 +114,70 @@ entries:
       citation: 'N.C.G.S. § 7A-61'
     hours_per_week: null
     note: null
+
+  - key: nc-governor-statutory-floor
+    office_types: ['governor']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^governor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 20307300
+      period: year
+      annual_floor_cents: 20307300
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_147/GS_147-11.html
+      quote: '(a) The salary of the Governor shall be two hundred three thousand seventy-three dollars ($203,073) annually, payable monthly.'
+      citation: 'N.C.G.S. § 147-11(a)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Codified statutory baseline in G.S. 147-11(a) ($203,073/year, excluding the $11,500 expense allowance); N.C. S.L. 2026-41 § 41.4(a) sets the FY 2026-27 salary at $209,165.'
+
+  - key: nc-state-senate
+    office_types: ['state-senate']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^state-senate$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 1395100
+      period: year
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_120/GS_120-3.html
+      quote: 'every other member of the General Assembly shall be paid an annual salary of thirteen thousand nine hundred fifty-one dollars ($13,951) payable monthly'
+      citation: 'N.C.G.S. § 120-3(b)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Ordinary member statutory annual salary payable monthly; excludes monthly expense allowance ($559/month), per diem, and higher leadership rates under G.S. 120-3(a).'
+
+  - key: nc-state-house
+    office_types: ['state-house']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^state-house$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 1395100
+      period: year
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_120/GS_120-3.html
+      quote: 'every other member of the General Assembly shall be paid an annual salary of thirteen thousand nine hundred fifty-one dollars ($13,951) payable monthly'
+      citation: 'N.C.G.S. § 120-3(b)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Ordinary member statutory annual salary payable monthly; excludes monthly expense allowance ($559/month), per diem, and higher leadership rates under G.S. 120-3(a).'

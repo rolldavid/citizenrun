@@ -40869,6 +40869,65 @@
     - primary_general_flg
     - election_date
 
+- id: ca-laethics-expenditures
+  kind: dataset
+  name: 'Los Angeles City Campaign Expenditures, 5mrt-4zhe'
+  publisher: 'Los Angeles City Ethics Commission'
+  url: https://data.lacity.org/resource/5mrt-4zhe.json
+  terms_url: https://data.lacity.org/d/5mrt-4zhe
+  terms_read_on: 2027-01-02
+  basis: 'Published by the Los Angeles City Ethics Commission on data.lacity.org; the City disclaimer (https://disclaimer.lacity.gov/disclaimer.htm) limits liability and places no restriction on automated reading.'
+  licence_spdx: null
+  attribution: 'Los Angeles City Ethics Commission'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: CA
+  robots_decisions:
+    - {
+        url: 'https://data.lacity.org/resource/5mrt-4zhe.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2027-01-02,
+      }
+  hosts: [data.lacity.org]
+  notes: 'Socrata SoQL. Metadata https://data.lacity.org/api/views/5mrt-4zhe.json lists 29 columns for Form 460 candidate campaign expenditures (Schedules D, E, F, G, H). The adapter queries only grouped sums per committee, statement period, and expenditure type, never selecting payee names, addresses, intermediary names, memos, or free-text descriptions.'
+  fetch_class: api
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the scope's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml.",
+    }
+  fields:
+    - cand_lname
+    - cand_fname
+    - cand_name
+    - cmt_id
+    - cmt_name
+    - cmt_type
+    - office_typ
+    - dist_num
+    - seat_desc
+    - form
+    - exp_date
+    - payee_name
+    - payee_fname
+    - payee_lname
+    - payee_cmt_id
+    - payee_addr_cty
+    - payee_addr_st
+    - payee_addr_zip
+    - int_name
+    - exp_type
+    - exp_desc
+    - exp_amount
+    - amt_outstd_beg
+    - amt_incurred
+    - amt_received
+    - amt_outstd_end
+    - per_beg_date
+    - per_end_date
+    - memo
+
 - id: ca-sfethics-cf
   kind: dataset
   name: 'San Francisco Campaign Finance - Transactions, pitq-e56w'
@@ -41328,6 +41387,47 @@
     - compensation_amount
     - client_id
     - client_name
+    - created_date
+
+- id: il-chicago-lobby-contributions
+  kind: dataset
+  name: 'Chicago Lobbyist Data - Contributions, p9p7-vfqc'
+  publisher: 'City of Chicago Board of Ethics'
+  url: https://data.cityofchicago.org/resource/p9p7-vfqc.json
+  terms_url: https://www.chicago.gov/city/en/narr/foia/data_disclaimer.html
+  terms_read_on: 2027-01-02
+  basis: 'City of Chicago Data Terms of Use: the City provides the data "as a service to the public" on an "as is" basis; no term limits automated reading. SoQL queries aggregate strictly by recipient and reporting period, never selecting lobbyist names or identifiers.'
+  licence_spdx: null
+  attribution: 'City of Chicago'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: IL
+  robots_decisions:
+    - {
+        url: 'https://data.cityofchicago.org/resource/p9p7-vfqc.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2027-01-02,
+      }
+  hosts: [data.cityofchicago.org]
+  notes: 'Socrata SoQL. Metadata https://data.cityofchicago.org/api/views/p9p7-vfqc.json lists 10 columns for quarterly lobbyist campaign contributions from 2014 onward. The reader queries only grouped sums per recipient and reporting period (period_start, period_end) and never selects lobbyist_id, lobbyist_first_name, or lobbyist_last_name.'
+  fetch_class: api
+  credit: false
+  cadence: weekly
+  schedule:
+    {
+      none: 'Read by a city lobbying run once the lobbying registry has a local scope; until then the reader is built and tested only.',
+    }
+  fields:
+    - contribution_id
+    - period_start
+    - period_end
+    - contribution_date
+    - recipient
+    - amount
+    - lobbyist_id
+    - lobbyist_first_name
+    - lobbyist_last_name
     - created_date
 
 - id: md-moco-lobby-activity
@@ -70207,19 +70307,19 @@
   kind: crawl_host
   name: 'Kittson County Township and City Officers List'
   publisher: 'Kittson County Auditor-Treasurer'
-  url: https://www.co.kittson.mn.us/2024%20Twp-City%20List.xlsx
+  url: https://webgen1files1.revize.com/kittsoncntymn/2024%20Twp-City%20List.xlsx
   terms_url: null
-  terms_read_on: 2026-12-26
+  terms_read_on: 2027-01-02
   basis: 'Official Minnesota county auditor-treasurer XLSX directory; keeps only continuing elected township terms and strips all contact columns.'
   licence_spdx: null
   attribution: 'Kittson County Auditor-Treasurer'
-  robots_checked_on: 2026-12-26
+  robots_checked_on: 2027-01-02
   ci_status: unknown
   state: MN
   county_geoid: '27069'
-  hosts: [www.co.kittson.mn.us]
+  hosts: [webgen1files1.revize.com]
   fetch_class: adapter
-  notes: 'Kittson County 2024 Twp-City List XLSX; keeps only continuing township terms past read date and holds pre-2027 cities.'
+  notes: 'Kittson County 2024 Twp-City List XLSX hosted on Revize; keeps only continuing township terms past read date and holds pre-2027 cities.'
   cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -90374,6 +90474,86 @@
   cadence: yearly
   schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
 
+- id: socrata-pay-controllerdatalacityorg-i2m4-kg2v
+  kind: dataset
+  name: 'City of Los Angeles Salary Rate for Elected Officials'
+  publisher: 'Office of the Los Angeles City Controller'
+  url: https://controllerdata.lacity.org/resource/i2m4-kg2v.json
+  terms_url: https://controllerdata.lacity.org/
+  terms_read_on: 2027-01-02
+  basis: 'Published by the Los Angeles City Controller on its official open data portal; the dataset contains no employee name column, and SoQL requests select strictly title and annual_rate for elected city officials.'
+  licence_spdx: null
+  attribution: 'Office of the Los Angeles City Controller'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: CA
+  hosts: [controllerdata.lacity.org]
+  fetch_class: api
+  fields: [title, annual_rate]
+  notes: 'Queries strictly title and annual_rate for Mayor, City Attorney, Controller, and Council Member; dataset contains no personal identifiers.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-datasfgovorg-88g8-5mnd
+  kind: dataset
+  name: 'City and County of San Francisco Employee Compensation'
+  publisher: 'City and County of San Francisco Office of the Controller'
+  url: https://data.sfgov.org/resource/88g8-5mnd.json
+  terms_url: https://data.sfgov.org/
+  terms_read_on: 2027-01-02
+  basis: 'Published by the City and County of San Francisco under the Open Data Commons Public Domain Dedication and License (PDDL); SoQL requests select strictly job, salaries, and year filtered to fiscal-year records for elected city/county titles so no employee identifier is ever requested.'
+  licence_spdx: PDDL-1.0
+  attribution: 'City and County of San Francisco'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: CA
+  hosts: [data.sfgov.org]
+  fetch_class: api
+  fields: [job, salaries, year]
+  notes: 'Queries strictly job, salaries, and year with year_type = Fiscal for Mayor, Member Board of Supervisors, District Attorney, Sheriff, City Attorney, Assessor, Treasurer, and Public Defender; employee_identifier is never selected.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-datanygov-jie5-3b37
+  kind: dataset
+  name: 'Broome County Annual Employee Earnings'
+  publisher: 'Broome County, New York (via Open NY)'
+  url: https://data.ny.gov/resource/jie5-3b37.json
+  terms_url: https://data.ny.gov/download/77gx-ii52/application/pdf
+  terms_read_on: 2027-01-02
+  basis: 'Published by Broome County via Open NY; SoQL requests select strictly position_title, regular_earnings, and earnings_year filtered to elected county titles so employee_name is never requested.'
+  licence_spdx: null
+  attribution: 'Broome County, New York'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: NY
+  hosts: [data.ny.gov]
+  fetch_class: api
+  fields: [position_title, regular_earnings, earnings_year]
+  notes: 'Queries strictly position_title, regular_earnings, and earnings_year for County Executive, Sheriff, District Attorney, County Clerk, and Legislator; employee_name is never requested.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-dataseattlegov-2khk-5ukd
+  kind: dataset
+  name: 'City of Seattle Wage Data'
+  publisher: 'City of Seattle'
+  url: https://data.seattle.gov/resource/2khk-5ukd.json
+  terms_url: https://data.seattle.gov/
+  terms_read_on: 2027-01-02
+  basis: 'Published by the City of Seattle as Public Domain on Seattle Open Data; SoQL requests select strictly job_title and hourly_rate filtered to elected city titles and annualize by 2,080 hours so employee first_name and last_name are never requested.'
+  licence_spdx: null
+  attribution: 'City of Seattle'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: WA
+  hosts: [data.seattle.gov]
+  fetch_class: api
+  fields: [job_title, hourly_rate]
+  notes: 'Queries strictly job_title and hourly_rate for Mayor, City Attorney, Councilmember - At Large, and Councilmember - District, annualizing hourly rates by 2,080 hours; first_name and last_name are never requested.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
 - id: ak-matsu-gis
   kind: crawl_host
   name: 'Matanuska-Susitna Borough Open Data GIS Server'
@@ -90729,3 +90909,351 @@
   credit: false
   cadence: weekly
   schedule: { none: 'Read by the local records stage, whose workflow is not yet in place.' }
+- id: socrata-pay-datanjgov-iqwc-r2w7
+  kind: dataset
+  name: 'New Jersey YourMoney Agency Payroll (Elected Officials)'
+  publisher: 'State of New Jersey Department of the Treasury'
+  url: https://data.nj.gov/resource/iqwc-r2w7.json
+  terms_url: https://data.nj.gov/
+  terms_read_on: 2027-01-02
+  basis: 'Official State of New Jersey open data payroll dataset on data.nj.gov; SoQL requests select strictly master_title_desc, salary_hourly_rate, and calendar_year filtered to record_type = MASTER and elected titles GOVERNOR, SENATOR, and ASSEMBLY MEMBER so no employee name or payroll_id is ever requested.'
+  licence_spdx: null
+  attribution: 'State of New Jersey'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: NJ
+  hosts: [data.nj.gov]
+  fetch_class: api
+  fields: [master_title_desc, salary_hourly_rate, calendar_year]
+  notes: 'Queries strictly master_title_desc, salary_hourly_rate, and calendar_year for GOVERNOR, SENATOR, and ASSEMBLY MEMBER with record_type = MASTER; excludes appointed judges and department heads; never selects employee names or payroll_id.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-illinois-edpdatasocratacom-iu6r-a89d
+  kind: dataset
+  name: 'Illinois State Employee Pay (Constitutional Elected State Officials)'
+  publisher: 'Illinois Office of the Comptroller'
+  url: https://illinois-edp.data.socrata.com/resource/iu6r-a89d.json
+  terms_url: https://illinois-edp.data.socrata.com/
+  terms_read_on: 2027-01-02
+  basis: 'Official State of Illinois Comptroller open payroll dataset; SoQL requests select strictly position_title and period_pay_rate filtered to agency_division = CONSTITUTIONAL ELECTED STATE OFFICIALS and annualize semi-monthly rates by 24 pay periods so employee_name is never requested.'
+  licence_spdx: null
+  attribution: 'Illinois Office of the Comptroller'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: IL
+  hosts: [illinois-edp.data.socrata.com]
+  fetch_class: api
+  fields: [position_title, period_pay_rate]
+  notes: 'Queries strictly position_title and period_pay_rate for Attorney General, Secretary of State, State Treasurer, Comptroller, and Lt Governor with semi-monthly 24-period annualization; employee_name is never requested.'
+  cadence: weekly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: ma-boston-earnings
+  kind: dataset
+  name: 'City of Boston Employee Earnings Report (Elected Officials)'
+  publisher: 'City of Boston'
+  url: https://data.boston.gov/api/3/action/package_show?id=employee-earnings-report
+  terms_url: https://data.boston.gov/
+  terms_read_on: 2027-01-02
+  basis: 'Official City of Boston Analyze Boston public earnings dataset; uses CKAN package_show plus direct CSV download URLs (never /datastore/*, disallowed by robots.txt) and retains strictly TITLE, REGULAR, and TOTAL GROSS for Mayor and City Councilor while discarding NAME and POSTAL immediately.'
+  licence_spdx: null
+  attribution: 'City of Boston'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: MA
+  hosts: [data.boston.gov]
+  fetch_class: dataset
+  credit: false
+  notes: 'Reads newest direct employee-earnings-report-YYYY.csv download via CKAN package_show for census:128108 (Mayor and City Councilor); never touches /datastore/* and strips NAME and POSTAL in memory.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: pa-lawrence-township-supervisors
+  kind: crawl_host
+  name: 'Lawrence County Township Supervisors Directory'
+  publisher: 'Lawrence County Voter Services'
+  url: https://lawrencecountypa.gov/getmedia/412d7bec-2c30-4633-b14f-f2e3adf34997/Township-Supervisors.pdf
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official Lawrence County Voter Services elected officials PDF directory; keeps only continuing township supervisor terms past read date and strips all residential addresses.'
+  licence_spdx: null
+  attribution: 'Lawrence County Voter Services'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: PA
+  county_geoid: '42073'
+  hosts: [lawrencecountypa.gov]
+  fetch_class: adapter
+  notes: 'Verified 2027-01-02: lawrencecountypa.gov/robots.txt allows /getmedia/. Emits continuing 2028 and 2030 township supervisors across 16 Lawrence County townships and filters expired 2026 terms.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-lawrence-school-boards
+  kind: crawl_host
+  name: 'Lawrence County School Boards Directory'
+  publisher: 'Lawrence County Voter Services'
+  url: https://lawrencecountypa.gov/getmedia/cfe9f1be-d15c-4c86-a9aa-753f80d6a725/School-Boards.pdf
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official Lawrence County Voter Services elected school directors PDF directory; keeps only continuing terms past read date and strips all residential addresses.'
+  licence_spdx: null
+  attribution: 'Lawrence County Voter Services'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: PA
+  county_geoid: '42073'
+  hosts: [lawrencecountypa.gov]
+  fetch_class: adapter
+  notes: 'Verified 2027-01-02: lawrencecountypa.gov/robots.txt allows /getmedia/. Emits continuing 2027 school directors across 8 Lawrence County school districts and filters expired 2025 terms.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-lawrence-mayors
+  kind: crawl_host
+  name: 'Lawrence County Mayors Directory'
+  publisher: 'Lawrence County Voter Services'
+  url: https://lawrencecountypa.gov/getmedia/03201aa7-2693-4f9e-b3d1-92a530201d11/Mayors.pdf
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official Lawrence County Voter Services elected mayors PDF directory; keeps only continuing terms past read date and strips all addresses and phone numbers.'
+  licence_spdx: null
+  attribution: 'Lawrence County Voter Services'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: PA
+  county_geoid: '42073'
+  hosts: [lawrencecountypa.gov]
+  fetch_class: adapter
+  notes: 'Verified 2027-01-02: lawrencecountypa.gov/robots.txt allows /getmedia/. Emits continuing 2028 Mayor of New Castle and filters expired 2026 borough mayors until refreshed.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-lawrence-tax-collectors
+  kind: crawl_host
+  name: 'Lawrence County Tax Collectors Directory'
+  publisher: 'Lawrence County Voter Services'
+  url: https://lawrencecountypa.gov/getmedia/efda8391-6b63-48ad-8447-2368abbae7af/Tax-Collectors.pdf
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official Lawrence County Voter Services elected tax collectors PDF directory; parses header expiration year, holds expired terms, and strips all addresses and phone numbers.'
+  licence_spdx: null
+  attribution: 'Lawrence County Voter Services'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: PA
+  county_geoid: '42073'
+  hosts: [lawrencecountypa.gov]
+  fetch_class: adapter
+  notes: 'Verified 2027-01-02: lawrencecountypa.gov/robots.txt allows /getmedia/. Holds expired January 1, 2026 tax collector terms until Lawrence County publishes the renewed edition.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: socrata-pay-sharefultonfultoncountygagov-y3b5-dyn6
+  kind: dataset
+  name: 'Fulton County Payroll Public Dataset (Elected Officials)'
+  publisher: 'Fulton County Government, Georgia'
+  url: https://sharefulton.fultoncountyga.gov/resource/y3b5-dyn6.json
+  terms_url: https://sharefulton.fultoncountyga.gov/
+  terms_read_on: 2027-01-02
+  basis: 'Official Fulton County, Georgia open data payroll dataset on sharefulton.fultoncountyga.gov; SoQL requests select strictly title, base_pay, and calendar_year filtered to elected county offices so employee_id and all other fields are never requested.'
+  licence_spdx: null
+  attribution: 'Fulton County Government (GA)'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: GA
+  county_geoid: '13121'
+  hosts: [sharefulton.fultoncountyga.gov]
+  fetch_class: api
+  fields: [title, base_pay, calendar_year]
+  notes: 'Queries strictly title, base_pay, and calendar_year (2022-2026) for Sheriff, Tax Commissioner, Clerk Superior Court, and Commissioner (census:124409); excludes District Attorney and judge county-only supplements; never selects employee_id or personal identifiers.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-datamarincountygov-w7uw-fvda
+  kind: dataset
+  name: 'Marin County Job Classifications and Pay Rates (Elected Officials)'
+  publisher: 'County of Marin, California'
+  url: https://data.marincounty.gov/resource/w7uw-fvda.json
+  terms_url: https://data.marincounty.gov/
+  terms_read_on: 2027-01-02
+  basis: 'Official County of Marin public job classification pay schedule on data.marincounty.gov; SoQL requests select strictly title and max_yearly for elected county officer classifications containing zero employee PII.'
+  licence_spdx: null
+  attribution: 'County of Marin, CA'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: CA
+  county_geoid: '06041'
+  hosts: [data.marincounty.gov]
+  fetch_class: api
+  fields: [title, max_yearly]
+  notes: 'Queries strictly title and max_yearly for SHERIFF-CORONER, DISTRICT ATTORNEY, and ASSESSOR-RECORDER-COUNTY CLERK (census:100630); classification schedule contains no individual employee records.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-datacityofchicagoorg-v2t2-vajc
+  kind: dataset
+  name: 'City of Chicago 2026 Budget Ordinance — Positions and Salaries'
+  publisher: 'City of Chicago, Illinois'
+  url: https://data.cityofchicago.org/resource/v2t2-vajc.json
+  terms_url: https://www.chicago.gov/city/en/narr/foia/data_disclaimer.html
+  terms_read_on: 2027-01-02
+  basis: 'Official City of Chicago 2026 Annual Appropriation Ordinance position schedule on data.cityofchicago.org; SoQL requests select strictly title_description and budgeted_pay_rate for Mayor, City Clerk, City Treasurer, and all 50 Ward Aldermen with zero employee PII.'
+  licence_spdx: null
+  attribution: 'City of Chicago'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: IL
+  hosts: [data.cityofchicago.org]
+  fetch_class: api
+  credit: false
+  fields: [title_description, budgeted_pay_rate]
+  notes: 'Queries strictly title_description and budgeted_pay_rate for Mayor, City Clerk, City Treasurer, and Alderman - 1st Ward through Alderman - 50th Ward (census:162236); budgeted position ordinance contains no employee names or identifiers.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: dc-arcgis-public-employee-salary
+  kind: crawl_host
+  name: 'District of Columbia Public Employee Salary (Elected Officials)'
+  publisher: 'District of Columbia Office of the Chief Technology Officer (DC GIS)'
+  url: https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Government_Operations/MapServer/35/query
+  terms_url: https://opendata.dc.gov/pages/terms-of-use
+  terms_read_on: 2027-01-02
+  basis: 'Official District of Columbia DC GIS ArcGIS REST public employee salary layer; queries strictly outFields=JOBTITLE,COMPRATE,DESCRSHORT filtered to elected titles with returnGeometry=false so FIRST_NAME, LAST_NAME, and all other fields are never requested.'
+  licence_spdx: null
+  attribution: 'District of Columbia Office of the Chief Technology Officer'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: DC
+  hosts: [maps2.dcgis.dc.gov]
+  fetch_class: api
+  fields: [JOBTITLE, COMPRATE, DESCRSHORT]
+  notes: 'Verified 2027-01-02: maps2.dcgis.dc.gov/robots.txt returns 404 (no crawl restriction). Requests strictly JOBTITLE, COMPRATE, and DESCRSHORT for MAYOR, COUNCILMEMBER, CHAIRMAN, and ATTORNEY GENERAL (state:DC) and refuses any unexpected attribute field.'
+  cadence: weekly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-cookcountydatasocratacom-h548-w4m3
+  kind: dataset
+  name: 'Cook County Budgeted Position Salaries (FY26 Elected Officials)'
+  publisher: 'Cook County Government, Illinois'
+  url: https://cookcounty.data.socrata.com/resource/h548-w4m3.json
+  terms_url: https://datacatalog.cookcountyil.gov/
+  terms_read_on: 2027-01-02
+  basis: 'Official Cook County FY2026 budgeted position salary schedule on cookcounty.data.socrata.com; dataset contains zero employee names or personal identifiers, and SoQL requests select strictly job_title and sum_of_total_comp filtered to elected county positions.'
+  licence_spdx: null
+  attribution: 'Cook County Government (IL)'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: IL
+  county_geoid: '17031'
+  hosts: [cookcounty.data.socrata.com]
+  fetch_class: api
+  fields: [job_title, sum_of_total_comp]
+  notes: 'Queries strictly job_title and sum_of_total_comp filtered to fiscal_year=FY26 for Board President, 16 Commissioners, Assessor, County Clerk, Clerk of the Circuit Court, Treasurer, 3 Board of Review Commissioners, Sheriff, and States Attorney (census:102545); excludes $500 county-only judicial supplements.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-datahubsmcgovorg-29rh-6e32
+  kind: dataset
+  name: 'San Mateo County Employee Salary Data (Elected Officials)'
+  publisher: 'County of San Mateo, California'
+  url: https://datahub.smcgov.org/resource/29rh-6e32.json
+  terms_url: https://datahub.smcgov.org/
+  terms_read_on: 2027-01-02
+  basis: 'Official County of San Mateo open data salary dataset on datahub.smcgov.org; SoQL requests select strictly job_title, regular_pay, and date filtered to Elective county titles so employee name and all other columns are never requested.'
+  licence_spdx: null
+  attribution: 'County of San Mateo, CA'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: CA
+  county_geoid: '06081'
+  hosts: [datahub.smcgov.org]
+  fetch_class: api
+  fields: [job_title, regular_pay, date]
+  notes: 'Queries strictly job_title, regular_pay, and date (2018-2023, 2025; excludes 2024 department-name rows) for elected Assessor-County Clerk-Recorder, Controller, Coroner, District Attorney, Sheriff, Tax Collector-Treasurer, and Supervisors (census:123088); never selects employee name.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-dataramseycountymngov-j6yb-2znn
+  kind: dataset
+  name: 'Ramsey County Employee Compensation (Elected Officials)'
+  publisher: 'Ramsey County, Minnesota'
+  url: https://data.ramseycountymn.gov/resource/j6yb-2znn.json
+  terms_url: https://data.ramseycountymn.gov/
+  terms_read_on: 2027-01-02
+  basis: 'Official Ramsey County open data compensation dataset on data.ramseycountymn.gov; SoQL requests select strictly job_title, reg_base_pay, and year filtered to elected County Commissioner, County Sheriff, and County Attorney titles so name columns are never requested.'
+  licence_spdx: null
+  attribution: 'Ramsey County, MN'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: MN
+  county_geoid: '27123'
+  hosts: [data.ramseycountymn.gov]
+  fetch_class: api
+  fields: [job_title, reg_base_pay, year]
+  notes: 'Queries strictly job_title, reg_base_pay, and year (2021-2025) for County Commissioner - Uncl, County Sheriff - Uncl, and County Attorney - Uncl (census:106736); never selects first_name, middle, or last.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-controllerdatalacityorg-g9h8-fvhu
+  kind: dataset
+  name: 'City of Los Angeles City Employee Payroll (Current, Elected Officials)'
+  publisher: 'Office of the Los Angeles City Controller'
+  url: https://controllerdata.lacity.org/resource/g9h8-fvhu.json
+  terms_url: https://controllerdata.lacity.org/
+  terms_read_on: 2027-01-02
+  basis: 'Official Los Angeles City Controller current payroll dataset on controllerdata.lacity.org; SoQL requests select strictly job_title, total_pay, and pay_year filtered to elected city titles so first_name, last_name, and all other fields are never requested.'
+  licence_spdx: null
+  attribution: 'Office of the Los Angeles City Controller'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: CA
+  hosts: [controllerdata.lacity.org]
+  fetch_class: api
+  credit: false
+  fields: [job_title, total_pay, pay_year]
+  notes: 'Queries strictly job_title, total_pay, and pay_year (2018-2026) for MAYOR, CITY ATTORNEY, CONTROLLER, and COUNCIL MEMBER (census:161174); never selects personal name or demographic columns.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-datavermontgov-g7qe-dtz3
+  kind: dataset
+  name: 'State of Vermont Total Compensation and Expenses FY2025-2026 (Elected Officials)'
+  publisher: 'State of Vermont Agency of Administration'
+  url: https://data.vermont.gov/resource/g7qe-dtz3.json
+  terms_url: https://data.vermont.gov/
+  terms_read_on: 2027-01-02
+  basis: 'Official State of Vermont FY2025-2026 compensation dataset on data.vermont.gov; SoQL requests select strictly job_title, pay, and fy filtered to elected statewide executive and General Assembly titles so employee name is never requested.'
+  licence_spdx: null
+  attribution: 'State of Vermont'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: VT
+  hosts: [data.vermont.gov]
+  fetch_class: api
+  credit: false
+  fields: [job_title, pay, fy]
+  notes: 'Queries strictly job_title, pay, and fy (2025-2026) for Governor, Lieutenant Governor, Secretary Of State, Treasurer, Auditor Of Accounts, Attorney General, State Senator, and State Representative (state:VT); complements jgqy-2smf.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-datavermontgov-2is8-zt8g
+  kind: dataset
+  name: 'State of Vermont Total Compensation and Expenses FY2020-2024 (Elected Officials)'
+  publisher: 'State of Vermont Agency of Administration'
+  url: https://data.vermont.gov/resource/2is8-zt8g.json
+  terms_url: https://data.vermont.gov/
+  terms_read_on: 2027-01-02
+  basis: 'Official State of Vermont FY2020-2024 compensation dataset on data.vermont.gov; SoQL requests select strictly job_title, pay, and fiscal_year filtered to elected statewide executive and General Assembly titles so employee name is never requested.'
+  licence_spdx: null
+  attribution: 'State of Vermont'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: VT
+  hosts: [data.vermont.gov]
+  fetch_class: api
+  credit: false
+  fields: [job_title, pay, fiscal_year]
+  notes: 'Queries strictly job_title, pay, and fiscal_year (2020-2024) for Governor, Lieutenant Governor, Secretary Of State, Treasurer, Auditor Of Accounts, Attorney General, State Senator, and State Representative (state:VT); historical counterpart to g7qe-dtz3.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }

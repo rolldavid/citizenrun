@@ -29,11 +29,13 @@ rules:
     population_max: null
     form: rule
     set_by: school_board
-    who_sets_summary: no amount in the law
-    citation: AS 14.14.140(c)
+    who_sets_summary: the school board, by resolution (no statutory dollar limit)
+    citation: Alaska Stat. § 14.14.140(c)
     source_url: https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.14.140&secEnd=14.14.140
-    quote: null
-    verified: plan_verified
+    quote:
+      A school board member may receive compensation for time spent in the performance of duties as
+      a school board member if the compensation is authorized by resolution adopted by the school board.
+    verified: official_text
     open_offices_answered: 54
     note: null
   - key: al-city
@@ -90,10 +92,13 @@ rules:
     form: cap
     set_by: school_board
     who_sets_summary: at most $900 a month, more by local act
-    citation: Act 2024-331, Code 16-1-26
+    citation: Ala. Code § 16-1-26 (Act 2024-331 / SB 175, eff. Oct. 1, 2024)
     source_url: https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2024RS/SB175-enr.pdf
-    quote: null
-    verified: plan_verified
+    quote:
+      Members of local boards of education are authorized to receive reasonable compensation for their
+      services, not to exceed nine hundred dollars ($900) per month, unless set at a higher figure by a
+      local act, upon approval by a majority vote of the members at the board's annual meeting.
+    verified: official_text
     open_offices_answered: 126
     note: null
     amount_cents: 90000
@@ -246,10 +251,14 @@ rules:
     form: cap
     set_by: school_board
     who_sets_summary: $600 to $4,500 a month, from 1 January 2026
-    citation: Education Code 35120
+    citation: Cal. Educ. Code § 35120 (as amended by AB 1390, eff. Jan. 1, 2026)
     source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=35120.
-    quote: null
-    verified: plan_verified
+    quote:
+      In a school district that is not located in a city and county, and in which the average daily
+      attendance for the prior school year exceeded 60,000, the governing board may prescribe, as compensation
+      for the services of each regular member of the board who attends all meetings held, a sum not to exceed
+      four thousand five hundred dollars (,500) in any month.
+    verified: official_text
     open_offices_answered: 1112
     note: null
     amount_min_cents: 60000
@@ -272,8 +281,7 @@ rules:
     quote: null
     verified: plan_verified
     open_offices_answered: 47
-    note: Board may adjust the statutory base up to 5 percent per year; shown only as statutory cap
-      authority.
+    note: Board may adjust the statutory base up to 5 percent per year; shown only as statutory cap authority.
   - key: ca-special-district-local-fire
     state: CA
     office_kind: special_district
@@ -285,13 +293,16 @@ rules:
     who_sets_summary:
       $100 a day or meeting, usually 6 a month; the board can raise it 5 percent a year,
       so the page must say "from"
-    citation: Health and Safety Code 13857
+    citation: Cal. Health & Safety Code § 13857
     source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=13857.
-    quote: null
-    verified: plan_verified
+    quote:
+      Subject to subdivision (b), each member of the district board may receive compensation in an
+      amount set by the district board not to exceed one hundred dollars () for attending each meeting of
+      the district board. The number of meetings for which a member of the board of directors may receive
+      compensation shall not exceed six meetings in any calendar month.
+    verified: official_text
     open_offices_answered: 322
-    note: Board may adjust the statutory base up to 5 percent per year; shown only as statutory cap
-      authority.
+    note: Board may adjust the statutory base up to 5 percent per year; shown only as statutory cap authority.
   - key: ca-special-district-other-multi
     state: CA
     office_kind: special_district
@@ -303,13 +314,16 @@ rules:
     who_sets_summary:
       $100 a day or meeting, usually 6 a month; the board can raise it 5 percent a year,
       so the page must say "from"
-    citation: Gov. Code 61047
+    citation: Cal. Gov. Code § 61047
     source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=61047.
-    quote: null
-    verified: plan_verified
+    quote:
+      The board of directors may provide, by ordinance or resolution, that each of its members may
+      receive compensation in an amount not to exceed one hundred dollars () for each day of service. A
+      member of the board of directors shall not receive compensation for more than six days of service
+      in a month.
+    verified: official_text
     open_offices_answered: 278
-    note: Board may adjust the statutory base up to 5 percent per year; shown only as statutory cap
-      authority.
+    note: Board may adjust the statutory base up to 5 percent per year; shown only as statutory cap authority.
   - key: ca-special-district-parks
     state: CA
     office_kind: special_district
@@ -326,8 +340,7 @@ rules:
     quote: null
     verified: plan_verified
     open_offices_answered: 101
-    note: Board may adjust the statutory base up to 5 percent per year; shown only as statutory cap
-      authority.
+    note: Board may adjust the statutory base up to 5 percent per year; shown only as statutory cap authority.
   - key: ca-special-district-sewerage
     state: CA
     office_kind: special_district
@@ -344,8 +357,7 @@ rules:
     quote: null
     verified: plan_verified
     open_offices_answered: 90
-    note: Board may adjust the statutory base up to 5 percent per year; shown only as statutory cap
-      authority.
+    note: Board may adjust the statutory base up to 5 percent per year; shown only as statutory cap authority.
   - key: ca-special-district-soil
     state: CA
     office_kind: special_district
@@ -355,13 +367,15 @@ rules:
     form: none
     set_by: null
     who_sets_summary: no pay
-    citation: Public Resources Code 9303
-    source_url: null
-    quote: null
-    verified: plan_verified
+    citation: Cal. Pub. Res. Code § 9303
+    source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PRC&sectionNum=9303.
+    quote:
+      The directors shall receive no compensation for their services as such, but each shall be allowed
+      reasonable and necessary expenses incurred in attendance at meetings of the directors or when otherwise
+      engaged in the work of the district at the direction of the board of directors.
+    verified: official_text
     open_offices_answered: 94
-    note: Board may adjust the statutory base up to 5 percent per year; shown only as statutory cap
-      authority.
+    note: null
     amount_cents: 0
     period: year
     annual_limit_cents: 0
@@ -376,13 +390,15 @@ rules:
     who_sets_summary:
       $100 a day or meeting, usually 6 a month; the board can raise it 5 percent a year,
       so the page must say "from"
-    citation: Water Code 71255, 30507, 34741
+    citation: Cal. Water Code §§ 71255, 30507, 34741
     source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=71255.
-    quote: null
-    verified: plan_verified
+    quote:
+      Each director shall receive compensation in an amount not to exceed one hundred dollars () per
+      day for each day’s attendance at meetings of the board or for each day’s service rendered as a director
+      by request of the board, not exceeding a total of six days in any calendar month
+    verified: official_text
     open_offices_answered: 546
-    note: Board may adjust the statutory base up to 5 percent per year; shown only as statutory cap
-      authority.
+    note: Board may adjust the statutory base up to 5 percent per year; shown only as statutory cap authority.
   - key: co-city
     state: CO
     office_kind: city
@@ -390,14 +406,21 @@ rules:
     population_min: null
     population_max: null
     form: rule
-    set_by: town_board
-    who_sets_summary: the council or town board, by ordinance
-    citation: C.R.S. 31-4-109, 31-4-301
-    source_url: null
-    quote: null
-    verified: unverified
+    set_by: governing_body
+    who_sets_summary: the city council or town board of trustees, by ordinance before the election
+    citation: C.R.S. §§ 31-4-109, 31-4-301(4)
+    source_url: https://leg.colorado.gov/sites/default/files/images/olls/crs2024-title-31.pdf
+    quote:
+      The city council, at least as early as the last monthly meeting before such regular municipal
+      election, shall fix by ordinance the compensation and fees of members of the city council, including
+      the compensation of the mayor and councilmen, for the period for which they will be elected or appointed
+      if any change in said compensation is desirable. The city council shall neither increase nor diminish
+      the compensation of any councilman or mayor during his term of office.
+    verified: official_text
     open_offices_answered: 505
-    note: null
+    note:
+      Statutory towns are governed by C.R.S. § 31-4-301(4) (mayor and trustees receive compensation
+      fixed by ordinance).
   - key: co-school-district
     state: CO
     office_kind: school_district
@@ -407,10 +430,13 @@ rules:
     form: cap
     set_by: school_board
     who_sets_summary: at most $150 a day
-    citation: C.R.S. 22-32-104(6)
-    source_url: https://leg.colorado.gov/colorado-revised-statutes
-    quote: null
-    verified: plan_verified
+    citation: C.R.S. § 22-32-104(5), (6) (HB 21-1055)
+    source_url: https://leg.colorado.gov/sites/default/files/2021a_1055_signed.pdf
+    quote:
+      COMPENSATION PROVIDED TO OFFICERS AND MEMBERS OF THE BOARD PURSUANT TO SECTION 22-32-104 (5)
+      SHALL NOT BE HIGHER THAN ONE HUNDRED FIFTY DOLLARS PER DAY FOR NOT MORE THAN FIVE DAYS OF SERVICE
+      PER WEEK, EXCLUDING FEDERAL AND STATE HOLIDAYS.
+    verified: official_text
     open_offices_answered: 185
     note: null
     amount_cents: 15000
@@ -427,9 +453,10 @@ rules:
     who_sets_summary: the legislative body, with the budget authority
     citation: C.G.S. 7-460
     source_url: https://www.cga.ct.gov/current/pub/chap_113.htm
-    quote: Unless otherwise specifically provided in the general statutes, any municipality or
-      subdivision thereof, through its legislative body, may fix the compensation of its officials
-      and employees, subject to the approval of its budget authority.
+    quote:
+      Unless otherwise specifically provided in the general statutes, any municipality or subdivision
+      thereof, through its legislative body, may fix the compensation of its officials and employees, subject
+      to the approval of its budget authority.
     verified: official_text
     open_offices_answered: 61
     note: null
@@ -442,10 +469,13 @@ rules:
     form: none
     set_by: null
     who_sets_summary: $0
-    citation: 10-225, chapter 170
-    source_url: null
-    quote: null
-    verified: plan_verified
+    citation: Conn. Gen. Stat. § 10-225
+    source_url: https://www.cga.ct.gov/current/pub/chap_170.htm
+    quote:
+      provided no member of the board of education shall receive any compensation for services rendered
+      as such member, but such member may be paid necessary expenses when performing a duty delegated by
+      said board.
+    verified: official_text
     open_offices_answered: 17
     note: null
     amount_cents: 0
@@ -462,8 +492,9 @@ rules:
     who_sets_summary: the district, by ordinance defining duties and compensation of its officers
     citation: C.G.S. 7-328
     source_url: https://www.cga.ct.gov/current/pub/chap_105.htm
-    quote: The district may adopt ordinances, with penalties to secure their enforcement, for the
-      purpose of regulating the carrying out of the provisions of sections 7-324 to 7-329
+    quote:
+      The district may adopt ordinances, with penalties to secure their enforcement, for the purpose
+      of regulating the carrying out of the provisions of sections 7-324 to 7-329
     verified: official_text
     open_offices_answered: 283
     note: Village, fire, sewer, lighting, beach, and improvement districts under C.G.S. ch. 105.
@@ -478,9 +509,10 @@ rules:
     who_sets_summary: the legislative body, with the budget authority
     citation: C.G.S. 7-460
     source_url: https://www.cga.ct.gov/current/pub/chap_113.htm
-    quote: Unless otherwise specifically provided in the general statutes, any municipality or
-      subdivision thereof, through its legislative body, may fix the compensation of its officials
-      and employees, subject to the approval of its budget authority.
+    quote:
+      Unless otherwise specifically provided in the general statutes, any municipality or subdivision
+      thereof, through its legislative body, may fix the compensation of its officials and employees, subject
+      to the approval of its budget authority.
     verified: official_text
     open_offices_answered: 1112
     note: null
@@ -493,10 +525,10 @@ rules:
     form: none
     set_by: null
     who_sets_summary: $0
-    citation: 14 Del.C. 1046
-    source_url: null
-    quote: null
-    verified: plan_verified
+    citation: 14 Del. C. § 1046
+    source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+    quote: A school board member shall receive no compensation for that member’s services.
+    verified: official_text
     open_offices_answered: 11
     note: null
     amount_cents: 0
@@ -510,11 +542,16 @@ rules:
     population_max: null
     form: schedule
     set_by: school_board
-    who_sets_summary: base salary by county population, groups $5,000 to $10,000, raised every year
-    citation: F.S. 1001.395
+    who_sets_summary:
+      statutory base salary by county population ($5,000 to $10,000 base), adjusted annually
+      under § 145.19 and capped at beginning teacher salary; members may voluntarily reduce
+    citation: Fla. Stat. § 1001.395
     source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.395.html
-    quote: null
-    verified: plan_verified
+    quote:
+      Each member of the district school board shall receive a base salary, the amounts indicated in
+      this section, based on the population of the county the district school board member serves. The adjusted
+      base salaries of district school board members shall be increased annually as provided for in s. 145.19.
+    verified: official_text
     open_offices_answered: 66
     note: null
     amount_min_cents: 500000
@@ -545,10 +582,12 @@ rules:
     form: min
     set_by: county_board
     who_sets_summary: at least the amount for the population class; local acts may add
-    citation: O.C.G.A. titles 15, 48; county salary guide
-    source_url: null
-    quote: null
-    verified: plan_verified
+    citation: O.C.G.A. §§ 15-6-88, 15-16-20, 48-5-183; ACCG 2027 County Salary Guide
+    source_url: https://www.accg.org/links/2027%20County%20Salary%20Guide.pdf
+    quote:
+      The officials are paid according to the higher of the two calculations. O.C.G.A. §§ 15-16-20(a)(1)
+      (sheriffs), 15-6-88(a) (superior court clerks), 48-5-183(b)(1) (tax commissioners).
+    verified: official_text
     open_offices_answered: 612
     note: null
   - key: ga-courts
@@ -560,10 +599,12 @@ rules:
     form: min
     set_by: governing_body
     who_sets_summary: at least the amount for the population class
-    citation: O.C.G.A. 15-9-63, 15-10-23; county salary guide
-    source_url: null
-    quote: null
-    verified: plan_verified
+    citation: O.C.G.A. §§ 15-9-63, 15-10-23; ACCG 2027 County Salary Guide
+    source_url: https://www.accg.org/links/2027%20County%20Salary%20Guide.pdf
+    quote:
+      O.C.G.A. §§ 15-10-23(a)(6) (magistrate judges), 15-9-63(a)(1) (probate judges); officials are
+      paid according to the higher of local legislation and the state minimum salary.
+    verified: official_text
     open_offices_answered: 337
     note: null
   - key: ga-school-district
@@ -590,10 +631,15 @@ rules:
     form: rule
     set_by: council
     who_sets_summary: the council, by ordinance, for the next term
-    citation: Iowa Code 372.13(8)
+    citation: Iowa Code § 372.13(8)
     source_url: https://www.legis.iowa.gov/docs/code/372.13.pdf
-    quote: null
-    verified: plan_verified
+    quote:
+      By ordinance, the council shall prescribe the compensation of the mayor, council members, and
+      other elected city officers, but a change in the compensation of the mayor does not become effective
+      during the term in which the change is adopted, and the council shall not adopt an ordinance changing
+      the compensation of the mayor, council members, or other elected officers during the months of November
+      and December in the year of a regular city election.
+    verified: official_text
     open_offices_answered: 1882
     note: null
   - key: ia-county-board
@@ -605,10 +651,13 @@ rules:
     form: rule
     set_by: county_board
     who_sets_summary: the supervisors after advice of the compensation board
-    citation: Iowa Code 331.907
+    citation: Iowa Code § 331.907(1)–(3)
     source_url: https://www.legis.iowa.gov/docs/code/331.907.pdf
-    quote: null
-    verified: plan_verified
+    quote:
+      The annual compensation of the auditor, treasurer, recorder, sheriff, county attorney, and supervisors
+      shall be determined as provided in this section. The board of supervisors shall review the recommended
+      compensation schedule for the elected county officers and determine the final compensation schedule.
+    verified: official_text
     open_offices_answered: 113
     note: null
   - key: ia-county-officers
@@ -620,10 +669,13 @@ rules:
     form: rule
     set_by: county_board
     who_sets_summary: the supervisors after advice of the compensation board
-    citation: Iowa Code 331.907
+    citation: Iowa Code § 331.907(1)–(2)
     source_url: https://www.legis.iowa.gov/docs/code/331.907.pdf
-    quote: null
-    verified: plan_verified
+    quote:
+      The annual compensation of the auditor, treasurer, recorder, sheriff, county attorney, and supervisors
+      shall be determined as provided in this section. The board of supervisors shall review the recommended
+      compensation schedule for the elected county officers and determine the final compensation schedule.
+    verified: official_text
     open_offices_answered: 495
     note: null
   - key: ia-school-district
@@ -635,10 +687,13 @@ rules:
     form: none
     set_by: null
     who_sets_summary: $0
-    citation: '277.27'
-    source_url: null
-    quote: null
-    verified: plan_verified
+    citation: Iowa Code § 277.27
+    source_url: https://www.legis.iowa.gov/docs/code/277.pdf
+    quote:
+      Notwithstanding any contrary provision of the Code, a member of the board of directors of a school
+      district shall not receive compensation directly from the school board unless the compensation is
+      for part-time or temporary employment and does not exceed the limitation set forth in section 279.7A.
+    verified: official_text
     open_offices_answered: 31
     note: null
     amount_cents: 0
@@ -697,11 +752,15 @@ rules:
     population_max: null
     form: none
     set_by: null
-    who_sets_summary: $0, the quoted sentence is weak proof
-    citation: 33-507
-    source_url: null
-    quote: null
-    verified: plan_verified
+    who_sets_summary: no compensation for services rendered as a trustee
+    citation: Idaho Code § 33-507(1)
+    source_url: https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH5/SECT33-507/
+    quote:
+      It shall be unlawful for any trustee to have pecuniary interest, directly or indirectly, in any
+      contract or other transaction pertaining to the maintenance or conduct of the school district or to
+      accept any reward or compensation for services rendered as a trustee except as may be otherwise provided
+      in this section.
+    verified: official_text
     open_offices_answered: 1
     note: null
     amount_cents: 0
@@ -718,10 +777,11 @@ rules:
     who_sets_summary: at most $25 a day and $1,000 a year
     citation: Idaho Code 27-119
     source_url: https://legislature.idaho.gov/statutesrules/idstat/Title27/T27CH1/SECT27-119/
-    quote: The cemetery maintenance board commissioners may receive compensation of not more than
-      twenty-five dollars ($25.00) per day for each day spent engaged in meetings or on district
-      business authorized by the board; provided that no commissioner shall receive per diem
-      payments totaling more than one thousand dollars ($1,000) during any fiscal year
+    quote:
+      The cemetery maintenance board commissioners may receive compensation of not more than twenty-five
+      dollars ($25.00) per day for each day spent engaged in meetings or on district business authorized
+      by the board; provided that no commissioner shall receive per diem payments totaling more than one
+      thousand dollars ($1,000) during any fiscal year
     verified: official_text
     open_offices_answered: 183
     note: null
@@ -818,9 +878,11 @@ rules:
     set_by: null
     who_sets_summary: $0
     citation: 105 ILCS 5/10-10
-    source_url: null
-    quote: null
-    verified: plan_verified
+    source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K10-10.htm
+    quote:
+      shall be governed by a board of education consisting of 7 members, serving without compensation
+      except as herein provided.
+    verified: official_text
     open_offices_answered: 4
     note: null
     amount_cents: 0
@@ -837,10 +899,11 @@ rules:
     who_sets_summary: at most $1,000 to $2,000 a year
     citation: 70 ILCS 705/6(c)
     source_url: https://ilga.gov/Documents/legislation/ilcs/documents/007007050K6.htm
-    quote: in a district having fewer than 4 full time paid firemen, a sum not to exceed $1,000 per
-      annum; in a district having more than 3 but less than 10 full time paid firemen, a sum not to
-      exceed $1,500 per annum; in a district having either 10 or more full time paid firemen, a sum
-      not to exceed $2,000 per annum
+    quote:
+      in a district having fewer than 4 full time paid firemen, a sum not to exceed $1,000 per annum;
+      in a district having more than 3 but less than 10 full time paid firemen, a sum not to exceed $1,500
+      per annum; in a district having either 10 or more full time paid firemen, a sum not to exceed $2,000
+      per annum
     verified: official_text
     open_offices_answered: 844
     note: null
@@ -870,6 +933,7 @@ rules:
     state: IL
     office_kind: special_district
     district_function: WATER SUPPLY
+    name_pattern: public water district
     population_min: null
     population_max: null
     form: cap
@@ -877,12 +941,12 @@ rules:
     who_sets_summary: at most $1,200 a year (public water districts, terms after 2009)
     citation: 70 ILCS 3705/4
     source_url: https://ilga.gov/Documents/legislation/ilcs/documents/007037050K4.htm
-    quote: For terms commencing on or after the effective date of this amendatory Act of the 96th
-      General Assembly, the trustees shall be paid a sum of not to exceed $1,200 per annum
+    quote:
+      For terms commencing on or after the effective date of this amendatory Act of the 96th General
+      Assembly, the trustees shall be paid a sum of not to exceed $1,200 per annum
     verified: official_text
     open_offices_answered: 25
     note: Narrowed to Illinois public water districts under 70 ILCS 3705/4 (25 districts by name).
-    name_pattern: public water district
     amount_cents: 120000
     period: year
     annual_limit_cents: 120000
@@ -895,8 +959,8 @@ rules:
     form: rule
     set_by: township_board
     who_sets_summary:
-      the township board, 180 days before the term; highway commissioner a day rate or
-      at least $3,000 a year
+      the township board, 180 days before the term; highway commissioner a day rate or at
+      least $3,000 a year
     citation: 60 ILCS 1/65-20; 605 ILCS 5/6-207
     source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K65-20.htm
     quote: null
@@ -956,11 +1020,18 @@ rules:
     population_max: null
     form: cap
     set_by: school_board
-    who_sets_summary: at most 10% of the lowest teacher starting salary of the district a year, plus a per diem
-    citation: IC 20-26-4-7, changed by P.L.195-2025
+    who_sets_summary:
+      at most 10% of the lowest teacher starting salary of the district a year, plus a per
+      diem
+    citation: Ind. Code § 20-26-4-7 (as amended by P.L. 195-2025)
     source_url: https://iga.in.gov/ic/2026/Title_20/Article_26/Chapter_4.pdf
-    quote: null
-    verified: plan_verified
+    quote:
+      'The governing body of a school corporation by resolution has the power to pay each member of
+      the governing body a reasonable amount for service as a member. Except as provided in IC 20-25-3-3,
+      an amount paid to a member under this subsection may include not more than the following: (1) An annual
+      amount not to exceed ten percent (10%) of the lowest starting salary of a teacher employed by the
+      school corporation in which the member serves on the governing body.'
+    verified: official_text
     open_offices_answered: 290
     note: null
   - key: in-township
@@ -994,8 +1065,9 @@ rules:
       by ordinance may abolish any office created by the council whenever deemed expedient.
     verified: official_text
     open_offices_answered: 281
-    note: Applies to Kansas cities of the second class; K.S.A. 15-204 and 14-1501 cover appointed
-      officers only.
+    note:
+      Applies to Kansas cities of the second class; K.S.A. 15-204 and 14-1501 cover appointed officers
+      only.
   - key: ks-city-third-class-no-pay-law
     state: KS
     office_kind: city
@@ -1010,9 +1082,7 @@ rules:
     quote: null
     verified: official_text
     open_offices_answered: 1012
-    note:
-      K.S.A. 15-201 names no pay; do not label as unpaid and do not apply K.S.A. 15-204 (appointed
-      officers).
+    note: K.S.A. 15-201 names no pay; do not label as unpaid and do not apply K.S.A. 15-204 (appointed officers).
   - key: ks-school-district
     state: KS
     office_kind: school_district
@@ -1049,6 +1119,7 @@ rules:
     state: KS
     office_kind: special_district
     district_function: FLOOD
+    name_pattern: watershed
     population_min: null
     population_max: null
     form: none
@@ -1060,7 +1131,6 @@ rules:
     verified: official_text
     open_offices_answered: 72
     note: Applies to Kansas watershed districts under K.S.A. 24-1210, not drainage districts.
-    name_pattern: watershed
     amount_cents: 0
     period: year
     annual_limit_cents: 0
@@ -1074,9 +1144,11 @@ rules:
     set_by: null
     who_sets_summary: no pay
     citation: K.S.A. 2-1907
-    source_url: null
-    quote: null
-    verified: plan_verified
+    source_url: https://www.ksrevisor.gov/statutes/chapters/ch02/002_019_0007.html
+    quote:
+      A supervisor shall receive no compensation for services, but may be entitled to expenses, including
+      traveling expenses, necessarily incurred in the discharge of duties.
+    verified: official_text
     open_offices_answered: 5
     note: null
     amount_cents: 0
@@ -1094,8 +1166,8 @@ rules:
     citation: K.S.A. 80-207
     source_url: https://www.ksrevisor.gov/statutes/chapters/ch80/080_002_0007.html
     quote:
-      Members of the township board shall receive compensation for their services while actually
-      and necessarily conducting township business.
+      Members of the township board shall receive compensation for their services while actually and
+      necessarily conducting township business.
     verified: official_text
     open_offices_answered: 3636
     note: null
@@ -1107,11 +1179,16 @@ rules:
     population_max: null
     form: rule
     set_by: council
-    who_sets_summary: the council, by ordinance, under a yearly state limit
-    citation: KRS 83A.070, 83A.075
-    source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=44542
-    quote: null
-    verified: plan_verified
+    who_sets_summary:
+      the city legislative body by ordinance before the first Monday in May of the election
+      year, within the annual CPI-adjusted state limit
+    citation: KRS §§ 83A.070, 83A.075
+    source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=25172
+    quote:
+      The legislative body of each city shall by ordinance fix the compensation of every elected city
+      officer not later than the first Monday in May in the year the officer is elected. An elected officer's
+      compensation shall not be changed after his election or during his term of office.
+    verified: official_text
     open_offices_answered: 17
     note: null
   - key: ky-county-officers
@@ -1124,9 +1201,12 @@ rules:
     set_by: county_board
     who_sets_summary: the law, by population, with a yearly state table
     citation: KRS 64.5275
-    source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=48850
-    quote: null
-    verified: plan_verified
+    source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=23271
+    quote:
+      the maximum salary of county judges/executive, county clerks, jailers who operate a full service
+      jail, and sheriffs shall be fixed by the Department for Local Government according to a salary schedule
+      in accordance with Section 246 of the Kentucky Constitution.
+    verified: official_text
     open_offices_answered: 236
     note: null
   - key: ky-school-district
@@ -1138,10 +1218,15 @@ rules:
     form: cap
     set_by: school_board
     who_sets_summary: $150 a day, at most $6,000 a year
-    citation: KRS 160.280
-    source_url: null
-    quote: null
-    verified: plan_verified
+    citation: KRS 160.280(1)
+    source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=49406
+    quote:
+      Members of boards of education shall receive no salaries, but members of boards of education
+      may receive, for each day a regular or special meeting is attended, a per diem of one hundred fifty
+      dollars ($150) and their actual expenses. Members shall receive this same per diem for training required
+      by KRS 160.180. In no case shall the expenses incurred within the district or per diem of any member
+      exceed six thousand dollars ($6,000) in any calendar year.
+    verified: official_text
     open_offices_answered: 15
     note: null
     amount_cents: 15000
@@ -1170,28 +1255,47 @@ rules:
     population_max: null
     form: rule
     set_by: county_board
-    who_sets_summary: the police jury, by ordinance
-    citation: R.S. 33:1233
-    source_url: https://www.legis.la.gov/legis/Law.aspx?d=89288
-    quote: null
-    verified: plan_verified
+    who_sets_summary:
+      the police jury by ordinance (up to $50/day for 144 days/year or up to $1,600/month
+      salary, president +$400/month); charter parishes under their charters
+    citation: La. R.S. § 33:1233(A)
+    source_url: https://www.legis.la.gov/legis/Law.aspx?d=88699
+    quote:
+      Every parish governing authority in Louisiana organized under the police jury system of government
+      shall, by ordinance approved by a majority of the elected members of the governing authority in open
+      public meeting, after public hearing which has been advertised in the official journal of the parish
+      on at least two separate occasions within a period of fifteen days preceding the open meeting, provide
+      for the method and amount of compensation and mileage to and from the meeting place to be paid the
+      member of the police jury of that parish.
+    verified: official_text
     open_offices_answered: 60
-    note: null
+    note:
+      Police juries may pay up to $50/day (max 144 days/year) or elect a salary basis up to $1,600/month
+      ($2,000/month for president) under La. R.S. § 33:1233(A)(2); home rule charter parishes set salaries
+      under their charters.
   - key: la-county-officers
     state: LA
     office_kind: county_officers
     district_function: null
     population_min: null
     population_max: null
-    form: rule
+    form: schedule
     set_by: county_board
-    who_sets_summary: the law by population; other officers by the parish
-    citation: R.S. 13:782, 47:1907, 13:5521
-    source_url: https://www.legis.la.gov/legis/Law.aspx?d=77920
-    quote: null
-    verified: plan_verified
+    who_sets_summary:
+      statutory population schedules for clerks of court, assessors, and sheriffs (with
+      annual percentage adjustments)
+    citation: La. R.S. §§ 13:782, 13:5521, 47:1907
+    source_url: https://www.legis.la.gov/legis/Law.aspx?d=78084
+    quote:
+      Clerks of district courts of the various parishes shall establish their own rates of annual compensation
+      for their services, payable out of the clerk's salary fund, which rates shall not exceed the following
+      amounts based on the applicable population of the respective parishes
+    verified: official_text
     open_offices_answered: 60
-    note: null
+    note:
+      Clerks of district courts (La. R.S. § 13:782) and assessors (La. R.S. § 47:1907) follow statutory
+      population schedules with annual percentage adjustments; sheriffs' salaries may only be increased
+      by legislative act (La. R.S. § 13:5521).
   - key: ma-city
     state: MA
     office_kind: city
@@ -1214,14 +1318,24 @@ rules:
     population_min: null
     population_max: null
     form: rule
-    set_by: null
-    who_sets_summary: $0 by default
-    citation: c.71 s.52
+    set_by: governing_body
+    who_sets_summary: unpaid by default unless authorized and set by vote of the city council or town meeting
+    citation: Mass. Gen. Laws ch. 71, § 52
     source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter71/Section52
-    quote: null
-    verified: plan_verified
+    quote:
+      The school committee shall serve without compensation, except that a member of a school committee
+      of a city, town, regional school district or superintendency union may be compensated for his services
+      by a majority vote of the city council in a city having a Plan D or Plan E charter; in a city not
+      having a Plan D or Plan E charter by vote of the city council, subject to the provisions of the charter
+      of such a city; in a town by a majority vote at a town meeting; and in a regional school district
+      or school superintendency by a majority vote of the voting member towns authorized at their respective
+      town meetings, the amount of such compensation, in each case, to be set by the respective cities,
+      towns or groups of towns.
+    verified: official_text
     open_offices_answered: 334
-    note: null
+    note:
+      Default unpaid under M.G.L. c. 71, § 52, but cities and towns may vote compensation; not a statewide
+      unpaid mandate.
   - key: ma-special-district-housing
     state: MA
     office_kind: special_district
@@ -1234,8 +1348,8 @@ rules:
     citation: G.L. c.121B s.7
     source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter121B/Section7
     quote:
-      Such compensation shall not exceed fifty dollars a day for the chairman and forty dollars a
-      day for a member other than the chairman
+      Such compensation shall not exceed fifty dollars a day for the chairman and forty dollars a day
+      for a member other than the chairman
     verified: official_text
     open_offices_answered: 206
     note: null
@@ -1265,11 +1379,18 @@ rules:
     population_max: null
     form: rule
     set_by: county_board
-    who_sets_summary: the law or the county, by county
-    citation: Courts and Judicial Proceedings 2-504, 15-400s; county survey
-    source_url: null
-    quote: null
-    verified: plan_verified
+    who_sets_summary:
+      state law or county governing body by county; circuit court clerks set by the Board
+      of Public Works up to State grade 26, step 20
+    citation: Md. Code, Cts. & Jud. Proc. § 2-504
+    source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=2-504
+    quote:
+      The clerk of each circuit court shall receive an annual salary of not more than the salary of
+      a State employee at grade 26, step 20 of the State of Maryland Standard and Bargaining Salary Scale
+      in effect on the day before the day that the clerk begins a new term of office. The salary of the
+      clerk of each circuit court shall be set by the Board of Public Works on the basis of the relative
+      volume of business and receipts in the clerk’s office.
+    verified: official_text
     open_offices_answered: 81
     note: null
   - key: md-courts
@@ -1294,18 +1415,18 @@ rules:
     population_min: null
     population_max: null
     form: schedule
-    set_by: school_board
-    who_sets_summary: by county, about $2,000 to $27,000
-    citation: Education Article, by county
-    source_url: null
-    quote: null
-    verified: plan_verified
+    set_by: null
+    who_sets_summary:
+      no compensation unless otherwise provided by county-specific state statutes in Education
+      Article Title 3
+    citation: Md. Code, Educ. § 4-107(e); Title 3, Subtitles 2–14
+    source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=4-107
+    quote: Except as otherwise provided in this article, a member of a county board may not receive compensation.
+    verified: official_text
     open_offices_answered: 20
-    note: null
-    amount_min_cents: 200000
-    amount_cents: 2700000
-    period: year
-    annual_limit_cents: null
+    note:
+      Education Article § 4-107(e)(1) bars compensation unless provided elsewhere in the article; county-specific
+      statutes in Title 3, Subtitles 2–14 set or delegate salaries county by county.
   - key: me-special-district-sewerage
     state: ME
     office_kind: special_district
@@ -1314,14 +1435,16 @@ rules:
     population_max: null
     form: rule
     set_by: district_board
-    who_sets_summary: recommended by the trustees and approved by municipal officers representing a
-      majority of district population
+    who_sets_summary:
+      recommended by the trustees and approved by municipal officers representing a majority
+      of district population
     citation: 38 M.R.S. 1036(7)
     source_url: https://legislature.maine.gov/statutes/38/title38sec1036.html
-    quote: The trustees of a sewer district receive compensation as recommended by the trustees and
-      approved by majority vote of the municipal officers in municipalities representing a majority
-      of the population within the sewer district, including compensation for any duties they
-      perform as officers, as well as for their duties as trustees.
+    quote:
+      The trustees of a sewer district receive compensation as recommended by the trustees and approved
+      by majority vote of the municipal officers in municipalities representing a majority of the population
+      within the sewer district, including compensation for any duties they perform as officers, as well
+      as for their duties as trustees.
     verified: official_text
     open_offices_answered: 73
     note: null
@@ -1336,9 +1459,10 @@ rules:
     who_sets_summary: recommended by the trustees and approved by a majority of the municipal officers
     citation: 35-A M.R.S. 6410(7)
     source_url: https://legislature.maine.gov/statutes/35-A/title35-Asec6410.html
-    quote: The trustees of a water district receive compensation as recommended by the trustees and
-      approved by a majority of the municipal officers of the municipality, including compensation
-      for any duties they perform as officers, as well as for their duties as trustees.
+    quote:
+      The trustees of a water district receive compensation as recommended by the trustees and approved
+      by a majority of the municipal officers of the municipality, including compensation for any duties
+      they perform as officers, as well as for their duties as trustees.
     verified: official_text
     open_offices_answered: 73
     note: null
@@ -1365,11 +1489,13 @@ rules:
     population_max: null
     form: rule
     set_by: governing_body
-    who_sets_summary: the charter, or the local officers compensation commission
-    citation: MCL 117.3(d), 117.5c
-    source_url: null
-    quote: null
-    verified: unverified
+    who_sets_summary: the city charter or a local officers compensation commission established by ordinance
+    citation: MCL §§ 117.3(d), 117.5c
+    source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3
+    quote:
+      "Each city charter shall provide for all of the following: (d) The qualifications, duties, and
+      compensation of the city's officers."
+    verified: official_text
     open_offices_answered: 930
     note: null
   - key: mi-county-board
@@ -1380,11 +1506,17 @@ rules:
     population_max: null
     form: rule
     set_by: county_board
-    who_sets_summary: the county board or a compensation commission
-    citation: MCL 46.415
-    source_url: null
-    quote: null
-    verified: unverified
+    who_sets_summary:
+      the county board of commissioners by resolution, or a county officers compensation
+      commission
+    citation: MCL § 46.415(1)
+    source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-415
+    quote:
+      A member of the county board of commissioners shall receive the compensation and mileage reimbursement
+      fixed by resolution of the county board of commissioners or for a county which has a county officers
+      compensation commission, fixed by a determination of the county officers compensation commission which
+      is not rejected.
+    verified: official_text
     open_offices_answered: 135
     note: null
   - key: mi-county-officers
@@ -1395,11 +1527,18 @@ rules:
     population_max: null
     form: rule
     set_by: county_board
-    who_sets_summary: the county board or the compensation commission
-    citation: MCL 45.401, 45.421, 45.473
-    source_url: null
-    quote: null
-    verified: unverified
+    who_sets_summary:
+      the county board of commissioners at its October annual meeting, or a county officers
+      compensation commission
+    citation: MCL §§ 45.401, 45.421, 45.473
+    source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-45-401
+    quote:
+      The county board of commissioners of each county in this state may direct the payment to the
+      sheriff, under-sheriff, and deputy sheriffs and to the county clerk, county treasurer, register of
+      deeds, and their deputies out of the general fund in the treasury of the county, salaries as the board
+      considers proper. The salaries may be fixed and determined by the county board of commissioners at
+      its annual meeting held in October before the commencement of the terms of the officers.
+    verified: official_text
     open_offices_answered: 582
     note: null
   - key: mi-township
@@ -1409,12 +1548,20 @@ rules:
     population_min: null
     population_max: null
     form: rule
-    set_by: town_meeting
-    who_sets_summary: the township board, by resolution 30 days before the yearly meeting
-    citation: MCL 41.95
+    set_by: township_board
+    who_sets_summary:
+      the township board, by resolution at least 30 days before the annual meeting (alterable
+      by electors at the annual meeting)
+    citation: MCL § 41.95
     source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-41-95
-    quote: null
-    verified: plan_verified
+    quote:
+      In a township that holds an annual meeting of the electors of the township as provided in section
+      8, the officers composing the township board are entitled to the salary as determined by resolution
+      adopted by the township board at least 30 days prior to the annual meeting of the township electors.
+      The resolution shall establish the effective date of the salary, which shall be during the next fiscal
+      year. The electors at the subsequent annual meeting of the electors may alter the amount of salary
+      fixed by the resolution.
+    verified: official_text
     open_offices_answered: 4846
     note: null
   - key: mn-city
@@ -1426,10 +1573,15 @@ rules:
     form: rule
     set_by: council
     who_sets_summary: the council, by ordinance, after the next city election
-    citation: Minn. Stat. 415.11
+    citation: Minn. Stat. § 415.11, subds. 1–2
     source_url: https://www.revisor.mn.gov/statutes/cite/415.11
-    quote: null
-    verified: plan_verified
+    quote:
+      Notwithstanding the provisions of any general or special law, charter, or ordinance, the governing
+      body of any statutory or home rule charter city of the second, third or fourth class may by ordinance
+      fix their own salaries as members of such governing body, and the salary of the chief elected executive
+      officer of such city, in such amount as they deem reasonable. No change in salary shall take effect
+      until after the next succeeding municipal election.
+    verified: official_text
     open_offices_answered: 1724
     note: null
   - key: mn-county-board
@@ -1471,10 +1623,13 @@ rules:
     form: rule
     set_by: school_board
     who_sets_summary: set by the board
-    citation: 123B.09 subd. 12
+    citation: Minn. Stat. § 123B.09, subd. 12
     source_url: https://www.revisor.mn.gov/statutes/cite/123B.09
-    quote: null
-    verified: plan_verified
+    quote:
+      The clerk, treasurer, and superintendent of any district shall receive such compensation as may
+      be fixed by the board. Unless otherwise provided by law, the other members of the board shall also
+      receive such compensation as may be fixed by the board.
+    verified: official_text
     open_offices_answered: 335
     note: null
   - key: mn-township
@@ -1488,9 +1643,10 @@ rules:
     who_sets_summary: the town board
     citation: Minn. Stat. 367.05
     source_url: https://www.revisor.mn.gov/statutes/cite/367.05
-    quote: The town board shall set the compensation of supervisors, town assessors, the treasurer,
-      clerk, deputy clerk, if one is employed, deputy treasurer, if one is employed, and other
-      employees of the town.
+    quote:
+      The town board shall set the compensation of supervisors, town assessors, the treasurer, clerk,
+      deputy clerk, if one is employed, deputy treasurer, if one is employed, and other employees of the
+      town.
     verified: official_text
     open_offices_answered: 5325
     note: null
@@ -1548,10 +1704,12 @@ rules:
     form: none
     set_by: null
     who_sets_summary: $0
-    citation: '162.013'
-    source_url: null
-    quote: null
-    verified: plan_verified
+    citation: RSMo 162.013
+    source_url: https://revisor.mo.gov/main/OneSection.aspx?section=162.013
+    quote:
+      Notwithstanding other sections of the school laws which provide that members of school boards
+      shall serve without compensation, the school board of any school district in the state
+    verified: official_text
     open_offices_answered: 13
     note: null
     amount_cents: 0
@@ -1570,10 +1728,9 @@ rules:
     source_url: https://revisor.mo.gov/main/OneSection.aspx?section=321.190
     quote:
       Each member of the board may receive an attendance fee not to exceed one hundred dollars for
-      attending each regularly called board meeting, or special meeting, but shall not be paid for
-      attending more than two in any calendar month, except that in a county of the first class
-      having a charter form of government, he shall not be paid for attending more than four in any
-      calendar month.
+      attending each regularly called board meeting, or special meeting, but shall not be paid for attending
+      more than two in any calendar month, except that in a county of the first class having a charter form
+      of government, he shall not be paid for attending more than four in any calendar month.
     verified: official_text
     open_offices_answered: 427
     note: null
@@ -1588,11 +1745,16 @@ rules:
     population_max: null
     form: rule
     set_by: township_board
-    who_sets_summary: $50 for the first meeting, $20 for each further one
-    citation: RSMo 65.230
+    who_sets_summary:
+      at most $50 for the first meeting each month and $20 for each further meeting, plus
+      treasurer commission and board-set labor wage
+    citation: Mo. Rev. Stat. § 65.230
     source_url: https://revisor.mo.gov/main/OneSection.aspx?section=65.230
-    quote: null
-    verified: plan_verified
+    quote:
+      The township clerk, as clerk, the township trustee, as trustee, members of the township board,
+      shall each receive a maximum amount of fifty dollars per day for the first meeting each month and
+      a maximum amount of twenty dollars for each meeting thereafter during the month;
+    verified: official_text
     open_offices_answered: 283
     note: null
   - key: ms-county-board
@@ -1604,10 +1766,10 @@ rules:
     form: schedule
     set_by: county_board
     who_sets_summary: the law, by assessed value
-    citation: Miss. Code 25-3-13
-    source_url: null
-    quote: null
-    verified: plan_verified
+    citation: Miss. Code § 25-3-13 (Laws 2022, SB 2719)
+    source_url: https://billstatus.ls.state.ms.us/documents/2022/html/SB/2700-2799/SB2719SG.htm
+    quote: not to exceed Fifty-four Thousand Dollars (,000.00)
+    verified: official_text
     open_offices_answered: 410
     note: null
   - key: ms-county-officers
@@ -1696,8 +1858,9 @@ rules:
     population_max: null
     form: rule
     set_by: county_commission
-    who_sets_summary: the commissioners after advice of the compensation board; one base for all row
-      officers, sheriff $2,000 more
+    who_sets_summary:
+      the commissioners after advice of the compensation board; one base for all row officers,
+      sheriff $2,000 more
     citation: MCA 7-4-2503
     source_url: https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0250/section_0030/0070-0040-0250-0030.html
     quote: null
@@ -1728,10 +1891,13 @@ rules:
     form: none
     set_by: null
     who_sets_summary: $0
-    citation: 20-3-311
-    source_url: null
-    quote: null
-    verified: plan_verified
+    citation: MCA § 20-3-311
+    source_url: https://archive.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0110/0200-0030-0030-0110.html
+    quote:
+      The members of the trustees of any district may not receive compensation for their services as
+      trustees, except that the secretary of the trustees of a high school district operating a county high
+      school or the secretary of a joint board of trustees may be compensated for services as the secretary.
+    verified: official_text
     open_offices_answered: 57
     note: null
     amount_cents: 0
@@ -1773,18 +1939,21 @@ rules:
     district_function: SOIL
     population_min: null
     population_max: null
-    form: none
-    set_by: null
-    who_sets_summary: no pay for regular meetings
-    citation: MCA 76-15-313
-    source_url: null
-    quote: null
-    verified: plan_verified
+    form: rule
+    set_by: district_board
+    who_sets_summary: unanimous board approval for services; no pay for regular meetings
+    citation: Mont. Code Ann. § 76-15-313(3)
+    source_url: https://archive.legmt.gov/bills/mca/title_0760/chapter_0150/part_0030/section_0130/0760-0150-0030-0130.html
+    quote:
+      Upon the unanimous approval of the board of supervisors, a supervisor may receive compensation
+      for the supervisor's services, including travel expenses as provided for in 2-18-501 through 2-18-503,
+      incurred in the discharge of the supervisor's duties. However, a supervisor may not receive compensation
+      for attendance at a regularly scheduled meeting of the board of supervisors.
+    verified: official_text
     open_offices_answered: 55
-    note: null
-    amount_cents: 0
-    period: year
-    annual_limit_cents: 0
+    note:
+      Supervisors cannot be paid for attending regularly scheduled board meetings, but may receive compensation
+      for services upon unanimous board approval.
   - key: mt-special-district-water-supply
     state: MT
     office_kind: special_district
@@ -1809,10 +1978,14 @@ rules:
     form: rule
     set_by: council
     who_sets_summary: the council, in the budget ordinance
-    citation: G.S. 160A-64
+    citation: N.C. Gen. Stat. § 160A-64(a)
     source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_160A/GS_160A-64.html
-    quote: null
-    verified: plan_verified
+    quote:
+      The council may fix its own compensation and the compensation of the mayor and any other elected
+      officers of the city by adoption of the annual budget ordinance, but the salary of an elected officer
+      other than a member of the council may not be reduced during the then-current term of office unless
+      he agrees thereto.
+    verified: official_text
     open_offices_answered: 564
     note: null
   - key: nc-county-board
@@ -1824,10 +1997,12 @@ rules:
     form: rule
     set_by: county_commission
     who_sets_summary: the commissioners, in the budget
-    citation: G.S. 153A-28
+    citation: N.C. Gen. Stat. § 153A-28(a)
     source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_153A/GS_153A-28.html
-    quote: null
-    verified: plan_verified
+    quote:
+      The board of commissioners may fix the compensation and allowances of the chair and other members
+      of the board by inclusion of the compensation and allowances in and adoption of the budget ordinance.
+    verified: official_text
     open_offices_answered: 100
     note: null
   - key: nc-county-officers
@@ -1839,10 +2014,13 @@ rules:
     form: rule
     set_by: county_commission
     who_sets_summary: the county commissioners, in the budget
-    citation: G.S. 153A-92
+    citation: N.C. Gen. Stat. § 153A-92(a)
     source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_153A/GS_153A-92.html
-    quote: null
-    verified: plan_verified
+    quote:
+      Subject to the limitations set forth in subsection (b) of this section, the board of commissioners
+      shall fix or approve the schedule of pay, expense allowances, and other compensation of all county
+      officers and employees, whether elected or appointed, and may adopt position classification plans.
+    verified: official_text
     open_offices_answered: 200
     note: null
   - key: nc-school-district
@@ -1858,8 +2036,8 @@ rules:
     source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_115C/GS_115C-38.html
     quote:
       The tax-levying authority for a local school administrative unit may, under the procedures of
-      G.S. 153A-92, fix the compensation and expense allowances paid members of the board of
-      education of that local school administrative unit.
+      G.S. 153A-92, fix the compensation and expense allowances paid members of the board of education of
+      that local school administrative unit.
     verified: official_text
     open_offices_answered: 116
     note: null
@@ -1917,10 +2095,14 @@ rules:
     form: rule
     set_by: school_board
     who_sets_summary: set by each board
-    citation: 15.1-09-06
+    citation: N.D.C.C. § 15.1-09-06
     source_url: https://ndlegis.gov/cencode/t15-1c09.pdf
-    quote: null
-    verified: plan_verified
+    quote:
+      Each school board shall set a level of compensation for services payable to its members. In addition
+      to compensation for services, each member may be reimbursed for all necessary meals and lodging and
+      travel expenses actually incurred while engaged in official business of the board, at the same rate
+      as provided for state officers and employees.
+    verified: official_text
     open_offices_answered: 172
     note: null
   - key: nd-special-district-parks
@@ -1947,10 +2129,15 @@ rules:
     form: rule
     set_by: township_board
     who_sets_summary: the township supervisors (assessor)
-    citation: N.D.C.C. 58-09-02
+    citation: N.D.C.C. § 58-09-02
     source_url: https://ndlegis.gov/cencode/t58c09.pdf
-    quote: null
-    verified: plan_verified
+    quote:
+      The township assessor is entitled to compensation for services in the sum determined by the board
+      of township supervisors for the time actually and necessarily employed in making and completing the
+      assessment of the township and mileage at a rate not exceeding the allowable mileage rate accepted
+      by the United States internal revenue service for each mile [1.61 kilometers] necessarily traveled
+      in the performance of the duties of office.
+    verified: official_text
     open_offices_answered: 1303
     note: null
   - key: ne-county-board
@@ -1961,11 +2148,18 @@ rules:
     population_max: null
     form: rule
     set_by: county_board
-    who_sets_summary: the county board, before the filing days
-    citation: Neb. Rev. Stat. 23-1112, 23-1114
+    who_sets_summary:
+      the county board by resolution before January 15 of the election year (increases capped
+      at CPI plus 1% every two fiscal years unless approved by voters)
+    citation: Neb. Rev. Stat. § 23-1114(1), (4)
     source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=23-1114
-    quote: null
-    verified: plan_verified
+    quote:
+      Except as otherwise provided in subsection (4) of this section, the salaries of all elected officers
+      of the county shall be fixed by the county board prior to January 15 of the year in which a general
+      election will be held for the respective offices. The salaries of the members of the county board
+      shall be established by resolution by the members of the county board subject to the requirements
+      in this section.
+    verified: official_text
     open_offices_answered: 345
     note: null
   - key: ne-county-officers
@@ -1977,10 +2171,13 @@ rules:
     form: min
     set_by: county_board
     who_sets_summary: the county board before the filing days, not below the lowest pay of the class
-    citation: Neb. Rev. Stat. 23-1114
+    citation: Neb. Rev. Stat. § 23-1114; §§ 23-1114.02 to 23-1114.07
     source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=23-1114
-    quote: null
-    verified: plan_verified
+    quote:
+      Except as otherwise provided in subsection (4) of this section, the salaries of all elected officers
+      of the county shall be fixed by the county board prior to January 15 of the year in which a general
+      election will be held for the respective offices.
+    verified: official_text
     open_offices_answered: 587
     note: null
   - key: ne-special-district-electric
@@ -1991,16 +2188,29 @@ rules:
     population_max: null
     form: cap
     set_by: district_board
-    who_sets_summary: at most $13,440 a year
-    citation: Neb. Rev. Stat. 70-624.02
+    who_sets_summary:
+      the board of directors, up to $13,440/year (<$500M gross revenue) or $26,880/year
+      ($500M+ gross revenue); president up to $15,120 or $30,240/year
+    citation: Neb. Rev. Stat. § 70-624.02
     source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=70-624.02
-    quote: null
-    verified: plan_verified
+    quote:
+      The boards of directors of those districts with gross revenue of less than five hundred million
+      dollars may fix compensation at not to exceed thirteen thousand four hundred forty dollars per year
+      as to all members except the president and not exceeding fifteen thousand one hundred twenty dollars
+      a year as to the president. The boards of directors of those districts with gross revenue of five
+      hundred million dollars or more may fix compensation at not to exceed twenty-six thousand eight hundred
+      eighty dollars per year as to all members except the president or chairperson of the board and not
+      exceeding thirty thousand two hundred forty dollars per year as to the president or chairperson of
+      the board.
+    verified: official_text
     open_offices_answered: 31
-    note: null
-    amount_cents: 1344000
+    note:
+      Board of directors cap is $13,440/yr ($15,120/yr for president) in districts with <$500M gross
+      revenue and $26,880/yr ($30,240/yr for president/chair) in districts with $500M+ gross revenue.
+    amount_min_cents: 1344000
+    amount_cents: 2688000
     period: year
-    annual_limit_cents: 1344000
+    annual_limit_cents: 2688000
   - key: ne-township
     state: NE
     office_kind: township
@@ -2013,8 +2223,8 @@ rules:
     citation: Neb. Rev. Stat. 23-260, 23-224
     source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=23-260
     quote:
-      The members of the town board shall be entitled to a per diem as fixed by the town board at
-      its annual meeting.
+      The members of the town board shall be entitled to a per diem as fixed by the town board at its
+      annual meeting.
     verified: official_text
     open_offices_answered: 321
     note: null
@@ -2027,10 +2237,13 @@ rules:
     form: rule
     set_by: county_board
     who_sets_summary: the county convention
-    citation: RSA 23:7
+    citation: N.H. Rev. Stat. Ann. § 23:7
     source_url: https://gc.nh.gov/rsa/html/II/23/23-7.htm
-    quote: null
-    verified: plan_verified
+    quote:
+      Every county convention shall have the power to establish salaries, benefits and other compensation
+      paid to elected county officers including the county attorney, sheriff, register of deeds, treasurer,
+      and county commissioners.
+    verified: official_text
     open_offices_answered: 30
     note: null
   - key: nh-county-officers
@@ -2042,10 +2255,15 @@ rules:
     form: rule
     set_by: county_board
     who_sets_summary: the county convention, before the filing days
-    citation: RSA 23:7
+    citation: N.H. Rev. Stat. Ann. § 23:7
     source_url: https://gc.nh.gov/rsa/html/II/23/23-7.htm
-    quote: null
-    verified: plan_verified
+    quote:
+      Every county convention shall have the power to establish salaries, benefits and other compensation
+      paid to elected county officers including the county attorney, sheriff, register of deeds, treasurer,
+      and county commissioners. Said compensation shall be established biennially by the county convention
+      prior to the filing date required under RSA 655:14 for the elected offices listed in this section,
+      upon recommendation of the executive committee which shall remain in effect during their term of office.
+    verified: official_text
     open_offices_answered: 40
     note: null
   - key: nh-school-district
@@ -2056,11 +2274,13 @@ rules:
     population_max: null
     form: rule
     set_by: voters
-    who_sets_summary: set by voters
-    citation: RSA 194:10
+    who_sets_summary: voters at the annual school district meeting
+    citation: N.H. Rev. Stat. Ann. § 194:10
     source_url: https://gc.nh.gov/rsa/html/XV/194/194-10.htm
-    quote: null
-    verified: plan_verified
+    quote:
+      At its annual meeting each school district shall determine the salaries of its school board and
+      other district officers, and the district clerk shall certify the same to the selectmen.
+    verified: official_text
     open_offices_answered: 177
     note: null
   - key: nj-city
@@ -2072,10 +2292,14 @@ rules:
     form: rule
     set_by: governing_body
     who_sets_summary: the governing body, by ordinance
-    citation: N.J.S.A. 40A:9-165
-    source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll?f=templates&fn=default.htm&vid=Publish:10.1048/Enu
-    quote: null
-    verified: plan_verified
+    citation: N.J.S.A. § 40A:9-165
+    source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38720
+    quote:
+      The governing body of a municipality, by ordinance, unless otherwise provided by law, shall fix
+      and determine the salaries, wages or compensation to be paid to the officers and employees of the
+      municipality, including the members of the governing body and the mayor or other chief executive,
+      who by law are entitled to salaries, wages, or compensation.
+    verified: official_text
     open_offices_answered: 800
     note: null
   - key: nj-special-district-local-fire
@@ -2085,12 +2309,14 @@ rules:
     population_min: null
     population_max: null
     form: rule
-    set_by: voters
-    who_sets_summary: the voters or the town
-    citation: N.J.S.A. 40A:14-88
-    source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll?f=templates&fn=default.htm&vid=Publish:10.1048/Enu
-    quote: null
-    verified: plan_verified
+    set_by: district_board
+    who_sets_summary: the board of fire commissioners, subject to review by the municipal governing body
+    citation: N.J.S.A. § 40A:14-88
+    source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39237
+    quote:
+      Each member of the board of fire commissioners shall receive as compensation such amounts as
+      the board shall fix subject to review by the governing body wherein the fire district is located.
+    verified: official_text
     open_offices_answered: 170
     note: null
   - key: nj-township
@@ -2102,10 +2328,14 @@ rules:
     form: rule
     set_by: governing_body
     who_sets_summary: the governing body, by ordinance
-    citation: N.J.S.A. 40A:9-165
-    source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll?f=templates&fn=default.htm&vid=Publish:10.1048/Enu
-    quote: null
-    verified: plan_verified
+    citation: N.J.S.A. § 40A:9-165
+    source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38720
+    quote:
+      The governing body of a municipality, by ordinance, unless otherwise provided by law, shall fix
+      and determine the salaries, wages or compensation to be paid to the officers and employees of the
+      municipality, including the members of the governing body and the mayor or other chief executive,
+      who by law are entitled to salaries, wages, or compensation.
+    verified: official_text
     open_offices_answered: 240
     note: null
   - key: nm-city
@@ -2147,10 +2377,10 @@ rules:
     form: none
     set_by: null
     who_sets_summary: $0
-    citation: 22-5-5
-    source_url: null
-    quote: null
-    verified: plan_verified
+    citation: NMSA 1978, § 22-5-5(A)
+    source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do
+    quote: The members of a local school board shall serve without compensation.
+    verified: official_text
     open_offices_answered: 31
     note: null
     amount_cents: 0
@@ -2164,11 +2394,19 @@ rules:
     population_max: null
     form: schedule
     set_by: county_board
-    who_sets_summary: the law, by county class
-    citation: NRS 245.043
+    who_sets_summary:
+      statutory CPI-adjusted base salary (or 3% above highest supervised employee), with
+      optional 2% annual COLA by the board of county commissioners
+    citation: NRS § 245.043
     source_url: https://www.leg.state.nv.us/nrs/nrs-245.html
-    quote: null
-    verified: plan_verified
+    quote:
+      each elected officer of a county of this State is entitled to receive for Fiscal Year 2025-2026,
+      an annual salary in the base amount as determined pursuant to subsection 3 or an amount that is calculated
+      to be 3 percent more than the salary of the employee under the supervision of the elected officer
+      who has the highest salary of all employees under the supervision of the elected officer, as determined
+      by the salaries of all employees under the supervision of the elected officer on January 1, 2025,
+      whichever is higher.
+    verified: official_text
     open_offices_answered: 99
     note: null
   - key: nv-special-district-other-multi
@@ -2179,16 +2417,26 @@ rules:
     population_max: null
     form: cap
     set_by: district_board
-    who_sets_summary: at most $6,000 a year
-    citation: NRS 318.085
+    who_sets_summary:
+      the board of trustees, up to $6,000/year (or up to $14,500/year for districts granted
+      NRS 318.140, 318.142, and 318.144 powers)
+    citation: NRS § 318.085(6)
     source_url: https://www.leg.state.nv.us/nrs/nrs-318.html
-    quote: null
-    verified: plan_verified
+    quote:
+      each member of a board of trustees of a district organized or reorganized pursuant to this chapter
+      may receive as compensation for his or her service not more than $6,000 per year. Each member of a
+      board of trustees of a district that is organized or reorganized pursuant to this chapter and which
+      is granted the powers set forth in NRS 318.140, 318.142 and 318.144 may receive as compensation for
+      his or her service not more than $14,500 per year.
+    verified: official_text
     open_offices_answered: 13
-    note: null
-    amount_cents: 600000
+    note:
+      Standard general improvement district trustees are capped at $6,000/yr; trustees of districts
+      granted NRS 318.140, 318.142, and 318.144 powers are capped at $14,500/yr (amended 2025).
+    amount_min_cents: 600000
+    amount_cents: 1450000
     period: year
-    annual_limit_cents: 600000
+    annual_limit_cents: 1450000
   - key: ny-city
     state: NY
     office_kind: city
@@ -2248,9 +2496,7 @@ rules:
     quote: null
     verified: official_text
     open_offices_answered: 685
-    note:
-      Only the student member is named as unpaid; never label elected members as unpaid without a
-      statute.
+    note: Only the student member is named as unpaid; never label elected members as unpaid without a statute.
   - key: ny-special-district-librar
     state: NY
     office_kind: special_district
@@ -2262,7 +2508,10 @@ rules:
     who_sets_summary: no pay for trustees
     citation: Education Law 226(7)
     source_url: https://legislation.nysenate.gov/pdf/laws/EDN226/
-    quote: null
+    quote:
+      Appoint and fix the salaries of such officers and employees as they shall deem necessary who,
+      unless employed under special contract, shall hold their offices during the pleasure of the trustees;
+      but no trustee shall receive compensation as such.
     verified: official_text
     open_offices_answered: 207
     note: null
@@ -2307,11 +2556,18 @@ rules:
     population_max: null
     form: rule
     set_by: governing_body
-    who_sets_summary: the village legislative authority
-    citation: R.C. 731.13 (villages); 731.07 (cities)
+    who_sets_summary:
+      the village or city legislative authority, before the filing deadline and unchanged
+      during the term
+    citation: Ohio Rev. Code §§ 731.13 (villages), 731.07 (cities)
     source_url: https://codes.ohio.gov/ohio-revised-code/section-731.13
-    quote: null
-    verified: plan_verified
+    quote:
+      The legislative authority of a village shall fix the compensation and bonds of all officers,
+      clerks, and employees of the village except as otherwise provided by law. The legislative authority
+      shall, in the case of elective officers, fix their compensation for the ensuing term of office at
+      a meeting held not later than five days prior to the last day fixed by law for filing as a candidate
+      for such office.
+    verified: official_text
     open_offices_answered: 5366
     note: null
   - key: oh-county-officers
@@ -2323,10 +2579,13 @@ rules:
     form: schedule
     set_by: county_board
     who_sets_summary: the law, by population class
-    citation: R.C. 325.03 to 325.18
+    citation: Ohio Rev. Code §§ 325.03 to 325.18
     source_url: https://codes.ohio.gov/ohio-revised-code/section-325.03
-    quote: null
-    verified: plan_verified
+    quote:
+      Each county auditor shall be classified, for salary purposes, according to the population of
+      the county. All county auditors shall receive annual compensation in accordance with the following
+      schedules and in accordance with section 325.18 of the Revised Code
+    verified: official_text
     open_offices_answered: 264
     note: null
   - key: oh-school-district
@@ -2338,10 +2597,15 @@ rules:
     form: cap
     set_by: school_board
     who_sets_summary: $125 a meeting, at most $5,000 a year
-    citation: R.C. 3313.12
+    citation: R.C. 3313.12(B)
     source_url: https://codes.ohio.gov/ohio-revised-code/section-3313.12
-    quote: null
-    verified: plan_verified
+    quote:
+      The board of education of any city, local, or exempted village school district may provide by
+      resolution for compensation of its members, provided that such compensation shall not exceed one hundred
+      twenty-five dollars per member for meetings attended. No member of a school district board of education
+      shall receive in compensation under this division a total amount greater than five thousand dollars
+      per year for service on the board of education.
+    verified: official_text
     open_offices_answered: 5
     note: null
     amount_cents: 12500
@@ -2371,9 +2635,12 @@ rules:
     form: range
     set_by: county_board
     who_sets_summary: the county board inside a range by valuation and population
-    citation: 19 O.S. 180.62, 180.63
+    citation: 19 O.S. §§ 180.62, 180.63
     source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf
-    quote: null
+    quote:
+      The board of county commissioners, or if the county has elected to come under the County Budget
+      Act, the budget board members of the county, shall set the salaries for all elected county officials
+      within the limits allowed by law.
     verified: official_text
     open_offices_answered: 231
     note: null
@@ -2388,9 +2655,15 @@ rules:
     who_sets_summary:
       'the county board inside a range: $19,000 to $49,500 (sheriff $44,000 to $74,500)
       plus steps by valuation and population'
-    citation: 19 O.S. 180.62, 180.63
+    citation: 19 O.S. §§ 180.62, 180.63
     source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf
-    quote: null
+    quote:
+      The basic salaries of county officers upon which all salaries and future increases or decreases
+      thereof shall not be less than Nineteen Thousand Dollars (,000.00) per annum nor shall they exceed
+      Forty-nine Thousand Five Hundred Dollars (,500.00) per annum, provided the basic salary for the sheriff,
+      which shall be no less than other salaries for county officers controlled by this section, shall not
+      be less than Forty-four Thousand Dollars (,000.00) per annum nor shall it exceed Seventy-four Thousand
+      Five Hundred Dollars (,500.00) per annum.
     verified: official_text
     open_offices_answered: 385
     note: null
@@ -2403,10 +2676,13 @@ rules:
     form: cap
     set_by: school_board
     who_sets_summary: $25 a meeting, at most 4 a month
-    citation: 70 O.S. 5-118(D)
+    citation: 70 O.S. § 5-118(D)
     source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os70.pdf
-    quote: null
-    verified: plan_verified
+    quote:
+      may be paid from the district's general fund a stipend of Twenty-five Dollars (.00) for each
+      regular, special or adjourned meeting of the board of education that he or she attends, but not for
+      more than four meetings in any calendar month.
+    verified: official_text
     open_offices_answered: 537
     note: null
     amount_cents: 2500
@@ -2423,8 +2699,9 @@ rules:
     who_sets_summary: stipend at most $500 a month, raised with prices
     citation: ORS 332.018(3)
     source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors332.html
-    quote: A district school board may choose to provide each director who is a voting member of the
-      board with a stipend in an amount determined by the board, not to exceed $500 per month
+    quote:
+      A district school board may choose to provide each director who is a voting member of the board
+      with a stipend in an amount determined by the board, not to exceed $500 per month
     verified: official_text
     open_offices_answered: 206
     note: null
@@ -2579,14 +2856,25 @@ rules:
     population_max: null
     form: rule
     set_by: council
-    who_sets_summary: the council, by ordinance inside limits; tax collectors by a share of the tax;
-      constables by a fee table
-    citation: 8 Pa.C.S. 1001(e), 10A04; 72 P.S. 5511.34 and 5511.35; 44 Pa.C.S. 7161
-    source_url: https://www.legis.state.pa.us/cfdocs/legis/LI/consCheck.cfm?txtType=HTM&ttl=08&div=0&chpt=10
-    quote: null
-    verified: plan_verified
+    who_sets_summary:
+      the council by ordinance within statutory population limits ($3,145 to $8,385 a year
+      for borough council); tax collectors by taxing authority rate; constables by state fee table
+    citation: 8 Pa.C.S. §§ 1001(e), 10A04; 72 P.S. §§ 5511.34, 5511.35; 44 Pa.C.S. § 7161
+    source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/08/00.010..HTM
+    quote:
+      'Members of council may receive compensation to be fixed by ordinance as follows: (1) In boroughs
+      with a population of less than 5,000, a maximum of $3,145 per year. (2) In boroughs with a population
+      of 5,000 or more but less than 10,000, a maximum of $4,190 per year. (3) In boroughs with a population
+      of 10,000 or more but less than 15,000, a maximum of $5,450 per year. (4) In boroughs with a population
+      of 15,000 or more but less than 25,000, a maximum of $6,915 per year. (5) In boroughs with a population
+      of 25,000 or more but less than 35,000, a maximum of $7,335 per year. (6) In boroughs with a population
+      of 35,000 or more, a maximum of $8,385 per year.'
+    verified: official_text
     open_offices_answered: 2222
-    note: null
+    note:
+      Borough council maximums under 8 Pa.C.S. § 1001(e) and mayor maximums under 8 Pa.C.S. § 10A04
+      were updated by Act 131 of 2024; cities set compensation by ordinance under their municipal codes
+      or charters.
   - key: pa-county-board
     state: PA
     office_kind: county_board
@@ -2595,11 +2883,16 @@ rules:
     population_max: null
     form: rule
     set_by: county_board
-    who_sets_summary: the county, by class
-    citation: 16 Pa.C.S.
-    source_url: https://www.legis.state.pa.us/cfdocs/legis/LI/consCheck.cfm?txtType=HTM&ttl=16
-    quote: null
-    verified: plan_verified
+    who_sets_summary:
+      the county commissioners by public meeting resolution above statutory floors by county
+      class
+    citation: 16 P.S. §§ 11011-1, 11011-10.1 (Act 113 of 1971)
+    source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1971/0/0113..HTM
+    quote:
+      From and after the effective date of this section, the county commissioners shall have the power
+      to fix the salary of all county officers governed by the provisions of this act. The county commissioners
+      shall not reduce the salary of any county officer below the amount set forth in this act.
+    verified: official_text
     open_offices_answered: 66
     note: null
   - key: pa-county-officers
@@ -2610,13 +2903,20 @@ rules:
     population_max: null
     form: rule
     set_by: county_commission
-    who_sets_summary: the county salary board or commissioners, by class
-    citation: 16 Pa.C.S. 14722 to 14725
-    source_url: https://www.legis.state.pa.us/cfdocs/legis/LI/consCheck.cfm?txtType=HTM&ttl=16&div=0&chpt=147
-    quote: null
-    verified: plan_verified
+    who_sets_summary:
+      the county commissioners for elected county officers (above statutory floors), and
+      the county salary board for appointed officers and deputies
+    citation: 16 P.S. § 11011-10.1 (Act 113 of 1971); 16 Pa.C.S. §§ 14720, 14722–14723
+    source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1971/0/0113..HTM
+    quote:
+      From and after the effective date of this section, the county commissioners shall have the power
+      to fix the salary of all county officers governed by the provisions of this act. The county commissioners
+      shall not reduce the salary of any county officer below the amount set forth in this act.
+    verified: official_text
     open_offices_answered: 457
-    note: null
+    note:
+      Elected county officers are governed by Act 113 of 1971 (16 P.S. § 11011-10.1); appointed officers
+      and employees are fixed by the county salary board under 16 Pa.C.S. §§ 14720, 14722–14723.
   - key: pa-school-district
     state: PA
     office_kind: school_district
@@ -2626,10 +2926,12 @@ rules:
     form: none
     set_by: null
     who_sets_summary: $0
-    citation: 24 P.S. 3-321
-    source_url: null
-    quote: null
-    verified: plan_verified
+    citation: 24 P.S. § 3-321
+    source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1949/0/0014..HTM
+    quote:
+      All persons elected or appointed as school directors shall serve without pay except as hereinafter
+      provided.
+    verified: official_text
     open_offices_answered: 2
     note: null
     amount_cents: 0
@@ -2643,13 +2945,25 @@ rules:
     population_max: null
     form: rule
     set_by: township_board
-    who_sets_summary: tax collectors a share of the tax set by the township; constables a state fee table
-    citation: 72 P.S. 5511.34 and 5511.35; 44 Pa.C.S. 7161
-    source_url: https://www.legis.state.pa.us/cfdocs/legis/LI/consCheck.cfm?txtType=HTM&ttl=44&div=0&chpt=71
-    quote: null
-    verified: plan_verified
+    who_sets_summary:
+      the township board by ordinance within population maximums ($3,145 to $8,385 a year
+      for second-class supervisors); tax collectors by township rate up to 5% or 10%; constables by state
+      fee table
+    citation:
+      53 P.S. § 65606 (Second Class Township Code § 606); 72 P.S. §§ 5511.34, 5511.35; 44 Pa.C.S.
+      § 7161
+    source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+    quote:
+      'Supervisors may receive as compensation an amount established by ordinance not in excess of
+      the following: Township Population Annual Maximum Compensation not more than 4,999 $3,145 5,000 to
+      9,999 $4,190 10,000 to 14,999 $5,450 15,000 to 24,999 $6,915 25,000 to 34,999 $7,335 35,000 or more
+      $8,385'
+    verified: official_text
     open_offices_answered: 3086
-    note: null
+    note:
+      Second-class township supervisor caps updated by Act 94 of 2024 (53 P.S. § 65606); tax collectors
+      are compensated under the Local Tax Collection Law (72 P.S. §§ 5511.34, 5511.35) and constables under
+      the statutory fee table (44 Pa.C.S. § 7161).
   - key: sc-city
     state: SC
     office_kind: city
@@ -2718,11 +3032,17 @@ rules:
     population_max: null
     form: rule
     set_by: school_board
-    who_sets_summary: set locally
-    citation: 59-1-350
+    who_sets_summary:
+      may serve without pay or receive per diem and mileage for meeting attendance, as set
+      locally or by local act
+    citation: S.C. Code Ann. § 59-1-350
     source_url: https://www.scstatehouse.gov/code/t59c001.php
-    quote: null
-    verified: plan_verified
+    quote:
+      Members of the county board of education or board of trustees may serve without pay. Each member
+      of the board may receive a per diem for attendance at board meetings and may be paid mileage to and
+      from such meetings. No member may receive per diem and mileage unless in actual attendance upon a
+      meeting of the board.
+    verified: official_text
     open_offices_answered: 92
     note: null
   - key: sd-city
@@ -2764,9 +3084,12 @@ rules:
     form: min
     set_by: county_commission
     who_sets_summary: the commissioners, not below the lowest pay by population
-    citation: 'SDCL 7-7-9.1, 7-7-12, 7-12-15; list in the minutes: 6-1-10'
-    source_url: https://sdlegislature.gov/api/Statutes/6-1-10.html
-    quote: null
+    citation: SDCL §§ 7-7-9.1, 7-7-12, 7-12-15, 6-1-10
+    source_url: https://sdlegislature.gov/api/Statutes/7-7-9.1.html
+    quote:
+      The board of county commissioners shall establish, by resolution, the salary payable to the county
+      treasurer, county auditor, and county register of deeds. The salary payable may not be less than the
+      following schedule as based upon the most recent decennial federal census of population for counties
     verified: official_text
     open_offices_answered: 390
     note: null
@@ -2781,10 +3104,11 @@ rules:
     who_sets_summary: at most $166 a day
     citation: 13-8-37
     source_url: https://sdlegislature.gov/Statutes/13-8-37
-    quote: Each local school board shall set the amount of per diem that each member of that local
-      school board may receive. However, the amount of per diem set by the local school board may
-      not exceed the per diem authorized for the members of the South Dakota Board of Education
-      Standards, pursuant to § 4-7-10.4.
+    quote:
+      Each local school board shall set the amount of per diem that each member of that local school
+      board may receive. However, the amount of per diem set by the local school board may not exceed the
+      per diem authorized for the members of the South Dakota Board of Education Standards, pursuant to
+      § 4-7-10.4.
     verified: official_text
     open_offices_answered: 148
     note: null
@@ -2798,12 +3122,17 @@ rules:
     population_min: null
     population_max: null
     form: rule
-    set_by: voters
-    who_sets_summary: the voters or the board, no amount
-    citation: SDCL 38-8-46
-    source_url: https://sdlegislature.gov/Statutes/38-8-46
-    quote: null
-    verified: plan_verified
+    set_by: district_board
+    who_sets_summary:
+      conservation district board; statute authorizes compensation and expenses with no
+      fixed amount
+    citation: S.D. Codified Laws § 38-8-46
+    source_url: https://sdlegislature.gov/api/Statutes/38-8-46.html
+    quote:
+      A supervisor of a conservation district may receive compensation for his services and he shall
+      be entitled to expenses, including traveling expenses, necessarily incurred in the discharge of his
+      duties.
+    verified: official_text
     open_offices_answered: 68
     note: null
   - key: sd-township
@@ -2862,10 +3191,10 @@ rules:
     form: min
     set_by: county_board
     who_sets_summary: at least the amount for the population class
-    citation: T.C.A. 8-24-102
-    source_url: null
-    quote: null
-    verified: plan_verified
+    citation: Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule
+    source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+    quote: '"populationLower":920000,"populationUpper":99999999,"countyMayor":211706,"highway":201625,"sheriff":201625,"feeOfficial":183295,"assessor":183295'
+    verified: official_text
     open_offices_answered: 654
     note: null
   - key: tn-school-district
@@ -2877,10 +3206,14 @@ rules:
     form: range
     set_by: county_commission
     who_sets_summary: at least $4 a day, at most the pay of county commissioners
-    citation: 49-2-202
+    citation: Tenn. Code Ann. § 49-2-202
     source_url: https://ctas.tennessee.edu/node/86/printable/print
-    quote: null
-    verified: plan_verified
+    quote:
+      The compensation for the board of education members for attending regular and special meetings
+      and performing duties cannot exceed the compensation fixed by the county legislative body and must
+      be included in the school district budget submitted to the county legislative body. School board members
+      may not receive less than four dollars (.00) per day for the member's services. T.C.A. § 49-2-202.
+    verified: official_text
     open_offices_answered: 150
     note: null
     amount_min_cents: 400
@@ -2956,9 +3289,11 @@ rules:
     form: none
     set_by: null
     who_sets_summary: no pay (general law districts)
-    citation: Health and Safety Code 286.050
+    citation: Tex. Health & Safety Code § 286.050(a)
     source_url: https://tcss.legis.texas.gov/resources/HS/htm/HS.286.htm
-    quote: null
+    quote:
+      (a) Directors and officers serve without compensation but may be reimbursed for actual expenses
+      incurred in the performance of official duties.
     verified: official_text
     open_offices_answered: 118
     note: null
@@ -2973,14 +3308,20 @@ rules:
     population_max: null
     form: cap
     set_by: district_board
-    who_sets_summary: emergency services district commissioners capped at $7,200 a year under Water Code 49.060
+    who_sets_summary:
+      emergency services district commissioners capped at $7,200 a year under Water Code
+      49.060
     citation: Tex. Health & Safety Code 775.038(a-1)
     source_url: https://tcss.legis.texas.gov/resources/HS/htm/HS.775.htm
-    quote: A commissioner of a district is entitled to receive compensation in the same manner and
-      amount as are provided by Section 49.060, Water Code.
+    quote:
+      A commissioner of a district is entitled to receive compensation in the same manner and amount
+      as are provided by Section 49.060, Water Code.
     verified: official_text
     open_offices_answered: 38
     note: null
+    amount_cents: 720000
+    period: year
+    annual_limit_cents: 720000
   - key: tx-special-district-natural
     state: TX
     office_kind: special_district
@@ -2989,16 +3330,19 @@ rules:
     population_max: null
     form: cap
     set_by: district_board
-    who_sets_summary: $250 a day (groundwater)
-    citation: Water Code 36.060
-    source_url: null
-    quote: null
-    verified: plan_verified
+    who_sets_summary: $250 a day, at most $9,000 a year (groundwater)
+    citation: Tex. Water Code § 36.060(a)
+    source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.36.htm
+    quote:
+      (a) A director is entitled to receive fees of office of not more than $250 a day for each day
+      the director actually spends performing the duties of a director. The fees of office may not exceed
+      $9,000 a year.
+    verified: official_text
     open_offices_answered: 18
     note: null
     amount_cents: 25000
     period: day
-    annual_limit_cents: null
+    annual_limit_cents: 900000
   - key: tx-special-district-water-utility
     state: TX
     office_kind: special_district
@@ -3012,8 +3356,8 @@ rules:
     source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
     quote:
       Except for a district that is a special water authority engaged in the distribution and sale
-      of electric energy to the public, a district may not set the annual limit at an amount greater
-      than $7,200.
+      of electric energy to the public, a district may not set the annual limit at an amount greater than
+      $7,200.
     verified: official_text
     open_offices_answered: 240
     note: Excludes landowner-elected irrigation and water improvement districts on hold.
@@ -3029,10 +3373,13 @@ rules:
     form: rule
     set_by: governing_body
     who_sets_summary: the governing body, by ordinance after a hearing
-    citation: Utah Code 10-3-818
-    source_url: https://le.utah.gov/xcode/Title10/Chapter3/10-3-S818.html
-    quote: null
-    verified: plan_verified
+    citation: Utah Code § 10-3-818(1)
+    source_url: https://le.utah.gov/xcode/Title10/Chapter3/C10-3-S818_2024050120240501.html
+    quote:
+      The elective and statutory officers of municipalities shall receive the compensation for their
+      services that the governing body fixes by ordinance adopting compensation or compensation schedules
+      enacted after public hearing.
+    verified: official_text
     open_offices_answered: 516
     note: null
   - key: ut-county-officers
@@ -3043,11 +3390,17 @@ rules:
     population_max: null
     form: rule
     set_by: county_board
-    who_sets_summary: the county legislative body, by ordinance after a hearing
-    citation: Utah Code 17 (county pay)
-    source_url: null
-    quote: null
-    verified: unverified
+    who_sets_summary:
+      the county legislative body (with separate public hearing before executive county
+      officer increases)
+    citation:
+      Utah Code § 17-66-401 (renumbered from § 17-16-14 by 2025 Spec. Sess. 1, Ch. 13, eff. Nov.
+      6, 2025)
+    source_url: https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S401_2025110620251206.html
+    quote:
+      The annual salaries of county officers shall be set by the respective county legislative bodies,
+      subject to the requirements of this part.
+    verified: official_text
     open_offices_answered: 234
     note: null
   - key: ut-school-district
@@ -3058,11 +3411,14 @@ rules:
     population_max: null
     form: rule
     set_by: school_board
-    who_sets_summary: schedule adopted by the board
-    citation: 53G-4-204
+    who_sets_summary: compensation schedule adopted by the local school board after public hearing
+    citation: Utah Code § 53G-4-204(1)
     source_url: https://le.utah.gov/xcode/Title53G/Chapter4/C53G-4-S204_2023050320230503.html
-    quote: null
-    verified: plan_verified
+    quote:
+      Each member of a local school board, except the student member, shall receive compensation for
+      services and for necessary expenses in accordance with compensation schedules adopted by the local
+      school board in accordance with the provisions of this section.
+    verified: official_text
     open_offices_answered: 41
     note: null
   - key: va-city
@@ -3104,10 +3460,15 @@ rules:
     form: rule
     set_by: school_board
     who_sets_summary: set locally inside limits, chair up to $2,000 more
-    citation: 22.1-32
+    citation: Va. Code Ann. § 22.1-32
     source_url: https://law.lis.virginia.gov/vacode/title22.1/chapter5/section22.1-32/
-    quote: null
-    verified: plan_verified
+    quote:
+      'Any elected or appointed school board may pay each of its members an annual salary that is consistent
+      with the salary procedures and no more than the salary limits provided for local governments in Article
+      1.1 (§ 15.2-1414.1 et seq.) of Chapter 14 of Title 15.2 or as provided by charter, provided that:
+      1. Any school board may pay the chairman of the school board an additional salary not exceeding $2,000
+      per year upon passage of an appropriate resolution'
+    verified: official_text
     open_offices_answered: 172
     note: null
   - key: vt-city
@@ -3131,15 +3492,24 @@ rules:
     district_function: null
     population_min: null
     population_max: null
-    form: rule
+    form: schedule
     set_by: governing_body
-    who_sets_summary: a day rate in law for assistant and probate judges
-    citation: 32 V.S.A. 1141
+    who_sets_summary:
+      statutory daily rate for assistant judges ($245.82/day from July 12, 2026; $250.74/day
+      from Jan. 10, 2027; $263.03/day from July 11, 2027) and statutory schedule for probate judges
+    citation: 32 V.S.A. §§ 1141, 1142
     source_url: https://legislature.vermont.gov/statutes/section/32/015/01141
-    quote: null
-    verified: plan_verified
+    quote:
+      Each assistant judge of the Superior Court shall be entitled to receive compensation in the amount
+      of $245.82 a day as of July 12, 2026, $250.74 a day as of January 10, 2027, and $263.03 a day as of
+      July 11, 2027, for time spent in the performance of official duties and necessary expenses as allowed
+      to classified State employees.
+    verified: official_text
     open_offices_answered: 261
     note: null
+    amount_min_cents: 24582
+    amount_cents: 26303
+    period: day
   - key: vt-school-district
     state: VT
     office_kind: school_district
@@ -3148,11 +3518,13 @@ rules:
     population_max: null
     form: rule
     set_by: voters
-    who_sets_summary: set by voters
-    citation: 16 V.S.A. 562(5)
+    who_sets_summary: voters at the school district meeting
+    citation: 16 V.S.A. § 562(5)
     source_url: https://legislature.vermont.gov/statutes/section/16/009/00562
-    quote: null
-    verified: plan_verified
+    quote:
+      'At a school district meeting, the electorate: (5) May vote annual salaries for school board
+      members.'
+    verified: official_text
     open_offices_answered: 122
     note: null
   - key: vt-special-district-local-fire-no-pay-law
@@ -3226,7 +3598,11 @@ rules:
     who_sets_summary: the county board or a salary commission, not below the old lowest pay
     citation: RCW 36.17.020
     source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.17.020
-    quote: null
+    quote:
+      The county legislative authority of each county or a county commissioner or councilmember salary
+      commission which conforms with RCW 36.17.024 is authorized to establish the salaries of the elected
+      officials of the county. The annual salary of a county elected official shall not be less than the
+      following
     verified: official_text
     open_offices_answered: 242
     note: null
@@ -3260,8 +3636,8 @@ rules:
     citation: RCW 70.44.050
     source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=70.44.050
     quote:
-      the total compensation paid to such commissioner during any one year shall not exceed eight
-      thousand six hundred forty dollars.
+      the total compensation paid to such commissioner during any one year shall not exceed eight thousand
+      six hundred forty dollars.
     verified: official_text
     open_offices_answered: 11
     note: Adjusted for inflation by the Washington Office of Financial Management.
@@ -3329,11 +3705,14 @@ rules:
     population_max: null
     form: rule
     set_by: county_board
-    who_sets_summary: the county board at its annual meeting by two-thirds vote of all members for the next term
+    who_sets_summary:
+      the county board at its annual meeting by two-thirds vote of all members for the next
+      term
     citation: Wis. Stat. 59.10(3)(f)
     source_url: https://docs.legis.wisconsin.gov/statutes/statutes/59/iii/10
-    quote: Any board may, at its annual meeting, by a two-thirds vote of all the members, fix the
-      compensation of the board members to be next elected.
+    quote:
+      Any board may, at its annual meeting, by a two-thirds vote of all the members, fix the compensation
+      of the board members to be next elected.
     verified: official_text
     open_offices_answered: 71
     note: Milwaukee County is governed by Wis. Stat. 59.10(2)(c)1.
@@ -3348,11 +3727,11 @@ rules:
     who_sets_summary: the county board, for the whole term, before the first filing day
     citation: Wis. Stat. 59.22(1)
     source_url: https://docs.legis.wisconsin.gov/statutes/statutes/59/iv/22
-    quote: The board shall, before the earliest time for filing nomination papers for any elective
-      office to be voted on in the county, other than supervisors and circuit judges, which officer
-      is paid in whole or part from the county treasury, establish the total annual compensation for
-      services to be paid to the officer exclusive of reimbursements for expenses out-of-pocket
-      provided for in sub. (3).
+    quote:
+      The board shall, before the earliest time for filing nomination papers for any elective office
+      to be voted on in the county, other than supervisors and circuit judges, which officer is paid in
+      whole or part from the county treasury, establish the total annual compensation for services to be
+      paid to the officer exclusive of reimbursements for expenses out-of-pocket provided for in sub. (3).
     verified: official_text
     open_offices_answered: 400
     note: null
@@ -3363,12 +3742,15 @@ rules:
     population_min: null
     population_max: null
     form: rule
-    set_by: school_board
-    who_sets_summary: set locally
-    citation: 120.10(3)
+    set_by: voters
+    who_sets_summary: voters at the annual school district meeting (annual salary or per-meeting amount)
+    citation: Wis. Stat. § 120.10(3)
     source_url: https://docs.legis.wisconsin.gov/statutes/statutes/120/i/10/3
-    quote: null
-    verified: plan_verified
+    quote:
+      'The annual meeting of a common or union high school district may: (3) Salaries of school board
+      members. Vote annual salaries for school board members or an amount for each school board meeting
+      the member actually attends.'
+    verified: official_text
     open_offices_answered: 429
     note: null
   - key: wi-special-district-other-natural
@@ -3425,10 +3807,14 @@ rules:
     form: rule
     set_by: governing_body
     who_sets_summary: the governing body, by ordinance
-    citation: W. Va. Code 8-5-12
+    citation: W. Va. Code § 8-5-12(a)
     source_url: https://code.wvlegislature.gov/8-5-12/
-    quote: null
-    verified: plan_verified
+    quote:
+      'Notwithstanding any charter provision to the contrary, the governing body of every municipality
+      shall by ordinance fix or cause to be fixed the salary or compensation of every municipal officer
+      and employee: Provided, That the salary of any officer shall not be increased or diminished during
+      his or her term.'
+    verified: official_text
     open_offices_answered: 687
     note: null
   - key: wy-city
@@ -3457,12 +3843,17 @@ rules:
     form: cap
     set_by: county_commission
     who_sets_summary: the commissioners by 1 June every fourth year, not above a circuit judge
-    citation: W.S. 18-3-107
+    citation: W.S. 18-3-107(a)(i)(D)
     source_url: https://wyoleg.gov/statutes/compress/title18.pdf
-    quote: null
-    verified: plan_verified
+    quote:
+      (D) From and after January 2, 2023 not more than the salary authorized for a circuit court judge
+      in W.S. 5-1-110.
+    verified: official_text
     open_offices_answered: 159
     note: null
+    amount_cents: 15370000
+    period: year
+    annual_limit_cents: 15370000
   - key: wy-school-district
     state: WY
     office_kind: school_district
@@ -3472,10 +3863,13 @@ rules:
     form: none
     set_by: null
     who_sets_summary: $0
-    citation: title 21
-    source_url: null
-    quote: null
-    verified: plan_verified
+    citation: W.S. 21-3-107
+    source_url: https://wyoleg.gov/statutes/compress/title21.pdf
+    quote:
+      The members of the boards of trustees of each school district shall serve without compensation;
+      provided, that the members may receive mileage to and from board meetings at a rate not to exceed
+      the maximum allowed by law for state employees.
+    verified: official_text
     open_offices_answered: 8
     note: null
     amount_cents: 0
@@ -3490,10 +3884,13 @@ rules:
     form: none
     set_by: null
     who_sets_summary: no pay
-    citation: W.S. 35-9-213
-    source_url: null
-    quote: null
-    verified: plan_verified
+    citation: W.S. 35-9-202(a)
+    source_url: https://wyoleg.gov/statutes/compress/title35.pdf
+    quote:
+      There shall be elected a board of directors consisting of either three (3) or five (5) members,
+      the number of which is to be designated by the county commissioners pursuant to subsection (e) of
+      this section, who are residents living within the district who shall serve without compensation.
+    verified: official_text
     open_offices_answered: 65
     note: null
     amount_cents: 0
@@ -3508,10 +3905,12 @@ rules:
     form: none
     set_by: null
     who_sets_summary: no pay
-    citation: W.S. 18-12-114
-    source_url: null
-    quote: null
-    verified: plan_verified
+    citation: W.S. 18-12-114(a)
+    source_url: https://wyoleg.gov/statutes/compress/title18.pdf
+    quote:
+      (a) The members of the board shall serve without compensation but shall receive reimbursement
+      for actual and necessary expenses incurred in connection with the performance of their duties.
+    verified: official_text
     open_offices_answered: 72
     note: null
     amount_cents: 0
@@ -3526,10 +3925,12 @@ rules:
     form: none
     set_by: null
     who_sets_summary: no pay
-    citation: W.S. 18-12-114
-    source_url: null
-    quote: null
-    verified: plan_verified
+    citation: W.S. 18-12-114(a)
+    source_url: https://wyoleg.gov/statutes/compress/title18.pdf
+    quote:
+      (a) The members of the board shall serve without compensation but shall receive reimbursement
+      for actual and necessary expenses incurred in connection with the performance of their duties.
+    verified: official_text
     open_offices_answered: 92
     note: null
     amount_cents: 0

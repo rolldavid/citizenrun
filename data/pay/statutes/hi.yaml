@@ -113,3 +113,135 @@ entries:
     full_time: null
     hours_per_week: null
     note: Honolulu neighborhood board members serve without compensation under Neighborhood Plan § 2-12-105.
+  - key: hi-state-senate
+    office_types:
+      - state-senate
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^state-senate$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 9789600
+      period: year
+      source_url: https://dhrd.hawaii.gov/wp-content/uploads/2025/03/2025-0313-COS-FINAL-Report-Appendices-1.pdf#page=23
+      quote: 'Figure 3 - Legislative Salary Recommendations Position No. of Pos 1/1/2027 1/1/2028 1/1/2029 1/1/2030 House Speaker/ Senate President 2 109,632 114,012 118,572 128,052 Representative/Senator 74 97,896 101,808 105,876 114,348'
+      citation: Haw. Const. art. XVI, § 3.5, Commission on Salaries 2025 report, figure 3, annual salary effective January 1, 2027 through December 31, 2027
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Annual salary for Hawaii State Senators ($97,896 effective January 1, 2027; excludes Senate President $109,632).
+  - key: hi-state-house
+    office_types:
+      - state-house
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^state-house$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 9789600
+      period: year
+      source_url: https://dhrd.hawaii.gov/wp-content/uploads/2025/03/2025-0313-COS-FINAL-Report-Appendices-1.pdf#page=23
+      quote: 'Figure 3 - Legislative Salary Recommendations Position No. of Pos 1/1/2027 1/1/2028 1/1/2029 1/1/2030 House Speaker/ Senate President 2 109,632 114,012 118,572 128,052 Representative/Senator 74 97,896 101,808 105,876 114,348'
+      citation: Haw. Const. art. XVI, § 3.5, Commission on Salaries 2025 report, figure 3, annual salary effective January 1, 2027 through December 31, 2027
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Annual salary for Hawaii State Representatives ($97,896 effective January 1, 2027; excludes House Speaker $109,632).
+  - key: hi-supreme-court-associate-justice
+    office_types:
+      - state-appellate-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^supreme-court-associate-justice$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 29001600
+      period: year
+      source_url: https://dhrd.hawaii.gov/wp-content/uploads/2025/03/2025-0313-COS-FINAL-Report-Appendices-1.pdf#page=21
+      quote: 'Associate Justice, Supreme 4 263,652 290,016 313,212 325,740 338,772 352,320'
+      citation: Haw. Const. art. XVI, § 3.5, Commission on Salaries 2025 report, figure 2, annual salary from July 1, 2026 through June 30, 2027
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Annual salary for Associate Justices of the Supreme Court of Hawaii ($290,016 effective July 1, 2026; Chief Justice $300,240).
+  - key: hi-intermediate-court-of-appeals-judge
+    office_types:
+      - state-appellate-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^intermediate-court-of-appeals-judge$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 26959200
+      period: year
+      source_url: https://dhrd.hawaii.gov/wp-content/uploads/2025/03/2025-0313-COS-FINAL-Report-Appendices-1.pdf#page=21
+      quote: 'Associate Judge, Intermediate 6 245,088 269,592 293,856 305,616 317,844 330,552'
+      citation: Haw. Const. art. XVI, § 3.5, Commission on Salaries 2025 report, figure 2, annual salary from July 1, 2026 through June 30, 2027
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Annual salary for Associate Judges of the Hawaii Intermediate Court of Appeals ($269,592 effective July 1, 2026; Chief Judge $279,840).
+  - key: hi-circuit-court-judge
+    office_types:
+      - trial-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^circuit-court-judge$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 26746800
+      period: year
+      source_url: https://dhrd.hawaii.gov/wp-content/uploads/2025/03/2025-0313-COS-FINAL-Report-Appendices-1.pdf#page=21
+      quote: 'Circuit Court Judge 33 243,156 267,468 291,540 303,204 315,336 327,948'
+      citation: Haw. Const. art. XVI, § 3.5, Commission on Salaries 2025 report, figure 2, annual salary from July 1, 2026 through June 30, 2027
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Annual salary for Hawaii Circuit Court Judges ($267,468 effective July 1, 2026).
+  - key: hi-district-court-judge
+    office_types:
+      - trial-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^district-court-judge$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 24841200
+      period: year
+      source_url: https://dhrd.hawaii.gov/wp-content/uploads/2025/03/2025-0313-COS-FINAL-Report-Appendices-1.pdf#page=21
+      quote: 'District/Family/Per Diem Court Judge 50 225,828 248,412 268,284 279,012 290,172 301,776'
+      citation: Haw. Const. art. XVI, § 3.5, Commission on Salaries 2025 report, figure 2, annual salary from July 1, 2026 through June 30, 2027
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Annual salary for Hawaii District and Family Court Judges ($248,412 effective July 1, 2026).

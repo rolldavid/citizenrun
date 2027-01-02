@@ -180,6 +180,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - New York City Campaign Finance Board: https://www.nyccfb.info/
 - Los Angeles City Ethics Commission: https://data.lacity.org/
 - Los Angeles City Ethics Commission: https://data.lacity.org/
+- Los Angeles City Ethics Commission: https://data.lacity.org/
 - San Francisco Ethics Commission: https://data.sf.gov/
 - San Francisco Ethics Commission: https://data.sf.gov/
 - San Francisco Ethics Commission: https://data.sf.gov/
@@ -236,3 +237,14 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - State of Vermont: https://data.vermont.gov/
 - State of Oregon: https://data.oregon.gov/
 - Office of the Comptroller of the Commonwealth of Massachusetts: https://cthru.data.socrata.com/
+- Office of the Los Angeles City Controller: https://controllerdata.lacity.org/
+- City and County of San Francisco: https://data.sfgov.org/
+- Broome County, New York: https://data.ny.gov/
+- City of Seattle: https://data.seattle.gov/
+- State of New Jersey: https://data.nj.gov/
+- Illinois Office of the Comptroller: https://illinois-edp.data.socrata.com/
+- Fulton County Government (GA): https://sharefulton.fultoncountyga.gov/
+- County of Marin, CA: https://data.marincounty.gov/
+- Cook County Government (IL): https://cookcounty.data.socrata.com/
+- County of San Mateo, CA: https://datahub.smcgov.org/
+- Ramsey County, MN: https://data.ramseycountymn.gov/

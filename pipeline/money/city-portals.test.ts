@@ -14,7 +14,11 @@ import {
   AUS_SCOPE,
   AUS_SUMMARY_SELECT,
   AUS_TRANSACTIONS,
+  CHI_CONTRIB_NAMED_COLUMNS,
+  CHI_CONTRIB_NEVER_SELECTED,
   CHI_LOBBY_COMPENSATION,
+  CHI_LOBBY_CONTRIBUTIONS,
+  CHI_LOBBY_CONTRIBUTIONS_ID,
   CHI_NAMED_COLUMNS,
   CITY_FINANCE_ADAPTERS,
   CITY_LOBBYING_ADAPTERS,
@@ -32,8 +36,10 @@ import {
   SOURCE_IDS,
   austinCfProfile,
   austinLocalOfficeOf,
+  chiLobbyContribParams,
   createAustinCfAdapter,
   createChicagoLobbyAdapter,
+  createChicagoLobbyContributionsReader,
   createDallasCfAdapter,
   createMocoLobbyAdapter,
   dallasFilerId,
@@ -208,6 +214,12 @@ describe('the city portal survey', () => {
     }
     const chicago = await fieldsOf(CHI_LOBBY_COMPENSATION);
     for (const column of CHI_NAMED_COLUMNS) expect(chicago.has(column), column).toBe(true);
+    const chicagoContrib = await fieldsOf(CHI_LOBBY_CONTRIBUTIONS);
+    for (const column of CHI_CONTRIB_NAMED_COLUMNS)
+      expect(chicagoContrib.has(column), column).toBe(true);
+    for (const forbidden of CHI_CONTRIB_NEVER_SELECTED) {
+      expect(CHI_CONTRIB_NAMED_COLUMNS).not.toContain(forbidden);
+    }
     const moco = await fieldsOf(MOCO_LOBBY_ACTIVITY);
     for (const column of MOCO_NAMED_COLUMNS) expect(moco.has(column), column).toBe(true);
   });
@@ -1235,6 +1247,129 @@ describe('the Chicago lobbying adapter', () => {
       [CHI_LOBBY_COMPENSATION]: new Date(EDITION * 1000).toISOString(),
     });
     expect(await adapter.changed(ctx)).toBe(false);
+  });
+});
+
+describe('the Chicago lobbyist contributions reader (p9p7-vfqc)', () => {
+  const rows = [
+    {
+      recipient: 'CITIZENS FOR FIXTURE ONE',
+      period_start: '2025-01-01T00:00:00.000',
+      period_end: '2025-03-31T00:00:00.000',
+      amount_total: '4500.50',
+      row_count: '4',
+    },
+    {
+      recipient: 'FRIENDS OF FIXTURE TWO',
+      period_start: '2025-04-01T00:00:00.000',
+      period_end: '2025-06-30T00:00:00.000',
+      amount_total: '1200',
+      row_count: '2',
+    },
+    {
+      recipient: 'ZERO RECIPIENT',
+      period_start: '2025-04-01T00:00:00.000',
+      period_end: '2025-06-30T00:00:00.000',
+      amount_total: '0',
+      row_count: '1',
+    },
+    {
+      recipient: 'NEGATIVE RECIPIENT',
+      period_start: '2025-04-01T00:00:00.000',
+      period_end: '2025-06-30T00:00:00.000',
+      amount_total: '-250',
+      row_count: '1',
+    },
+    {
+      recipient: 'BAD FRACTION RECIPIENT',
+      period_start: '2025-07-01T00:00:00.000',
+      period_end: '2025-09-30T00:00:00.000',
+      amount_total: '10.123',
+      row_count: '1',
+    },
+    {
+      recipient: 'EARLY YEAR RECIPIENT',
+      period_start: '2020-01-01T00:00:00.000',
+      period_end: '2020-03-31T00:00:00.000',
+      amount_total: '500',
+      row_count: '1',
+    },
+  ];
+
+  it('aggregates strictly by recipient and reporting period with zero lobbyist PII in SoQL queries', async () => {
+    const params = chiLobbyContribParams([2025, 2026]);
+    const joined = Object.values(params).join(' ');
+    for (const forbidden of CHI_CONTRIB_NEVER_SELECTED) {
+      expect(joined).not.toContain(forbidden);
+    }
+
+    const fields = (await registered(CHI_LOBBY_CONTRIBUTIONS)).fields ?? [];
+    const fetcher = lobbyFetcher('data.cityofchicago.org', CHI_LOBBY_CONTRIBUTIONS_ID, fields, [
+      rows.slice(0, 4),
+      rows.slice(4),
+    ]);
+    const ctx = contextOf(fetcher);
+    const reader = createChicagoLobbyContributionsReader({ sources, pageRows: 4 });
+    const totals = await all(reader.aggregates(ctx, [2025, 2026]));
+    expect(totals).toEqual([
+      {
+        recipient: 'CITIZENS FOR FIXTURE ONE',
+        periodStart: '2025-01-01',
+        periodEnd: '2025-03-31',
+        year: 2025,
+        amountCents: 450_050,
+        contributionCount: 4,
+        sourceUrl: 'https://data.cityofchicago.org/resource/p9p7-vfqc.json',
+      },
+      {
+        recipient: 'FRIENDS OF FIXTURE TWO',
+        periodStart: '2025-04-01',
+        periodEnd: '2025-06-30',
+        year: 2025,
+        amountCents: 120_000,
+        contributionCount: 2,
+        sourceUrl: 'https://data.cityofchicago.org/resource/p9p7-vfqc.json',
+      },
+    ]);
+    expect(reader.report().rowsDropped).toEqual([
+      { reason: 'negative_amount', count: 1 },
+      { reason: 'row_unreadable', count: 1 },
+      { reason: 'unparsable_amount', count: 1 },
+      { reason: 'zero_amount', count: 1 },
+    ]);
+    const queries = fetcher.requests.filter((req) => req.url.includes('/resource/'));
+    expect(queries.map((req) => paramsOf(req.url).get('$offset'))).toEqual(['0', '4']);
+    for (const req of queries) {
+      expect(paramsOf(req.url).get('$select')).not.toMatch(/lobbyist_/);
+    }
+  });
+
+  it('fails as fields_changed when columns drift and detects edition changes', async () => {
+    const changedSources = await withFields(CHI_LOBBY_CONTRIBUTIONS, (fields) => fields.slice(1));
+    const fields = (await registered(CHI_LOBBY_CONTRIBUTIONS)).fields ?? [];
+    const reader = createChicagoLobbyContributionsReader({ sources: changedSources });
+    const error = await rejection(
+      all(
+        reader.aggregates(
+          contextOf(lobbyFetcher('data.cityofchicago.org', CHI_LOBBY_CONTRIBUTIONS_ID, fields, [])),
+          [2025],
+        ),
+      ),
+    );
+    expect(error).toBeInstanceOf(LobbyDatasetError);
+    expect((error as LobbyDatasetError).reason).toBe('fields_changed');
+
+    const bucket = createMemoryBucket();
+    const ctx = contextOf(
+      lobbyFetcher('data.cityofchicago.org', CHI_LOBBY_CONTRIBUTIONS_ID, fields, []),
+      bucket,
+    );
+    const liveReader = createChicagoLobbyContributionsReader({ sources });
+    expect(await liveReader.changed(ctx)).toBe(true);
+    await writeStateEditions(ctx, 'IL', {
+      [CHI_LOBBY_CONTRIBUTIONS]: new Date(EDITION * 1000).toISOString(),
+    });
+    expect(await liveReader.changed(ctx)).toBe(false);
   });
 });
 

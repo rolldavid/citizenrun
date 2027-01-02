@@ -91,3 +91,157 @@ entries:
       citation: 'W. Va. Code § 7-7-4'
     hours_per_week: null
     note: 'Applies to assessors and sheriffs in the 6 Class VI through Class IX counties.'
+
+  - key: 'wv-governor'
+    office_types: ['governor']
+    applies_to:
+      jurisdiction_kind: 'state'
+      template_key_pattern: '^governor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19042400
+      period: 'year'
+      source_url: 'https://code.wvlegislature.gov/6-7-2/'
+      quote: 'The salary of the Governor shall be equal to the amount set as Grade 15, Step 10 on the Salary Table For Locality Pay Area of Rest of U.S. at the beginning of that calendar year and shall not be increased or diminished for the duration of the four year term of office beginning in that calendar year.'
+      citation: 'W. Va. Code § 6-7-2(c); OPM Salary Table 2025-RUS, Grade 15 Step 10 ($190,424 for 2025-2028 term)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Indexed to OPM Locality Pay Area of Rest of U.S. Grade 15, Step 10 at the start of each four-year term beginning calendar year 2025.'
+
+  - key: 'wv-secretary-of-state'
+    office_types: ['secretary-of-state']
+    applies_to:
+      jurisdiction_kind: 'state'
+      template_key_pattern: '^secretary-of-state$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 13764600
+      period: 'year'
+      source_url: 'https://code.wvlegislature.gov/6-7-2/'
+      quote: 'The salary of the Attorney General, Auditor, Secretary of State, Commissioner of Agriculture, and the Treasurer shall be equal to the amount set as Grade 15, Step 4 on the Salary Table General Schedule Increase at the beginning of that calendar year and shall not be increased or diminished for the duration of the four year terms of each of those offices beginning in that calendar year.'
+      citation: 'W. Va. Code § 6-7-2(d); OPM Salary Table 2025-GS, Grade 15 Step 4 ($137,646 for 2025-2028 term)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+
+  - key: 'wv-attorney-general'
+    office_types: ['attorney-general']
+    applies_to:
+      jurisdiction_kind: 'state'
+      template_key_pattern: '^attorney-general$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 13764600
+      period: 'year'
+      source_url: 'https://code.wvlegislature.gov/6-7-2/'
+      quote: 'The salary of the Attorney General, Auditor, Secretary of State, Commissioner of Agriculture, and the Treasurer shall be equal to the amount set as Grade 15, Step 4 on the Salary Table General Schedule Increase at the beginning of that calendar year and shall not be increased or diminished for the duration of the four year terms of each of those offices beginning in that calendar year.'
+      citation: 'W. Va. Code § 6-7-2(d); OPM Salary Table 2025-GS, Grade 15 Step 4 ($137,646 for 2025-2028 term)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+
+  - key: 'wv-state-treasurer'
+    office_types: ['state-treasurer']
+    applies_to:
+      jurisdiction_kind: 'state'
+      template_key_pattern: '^state-treasurer$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 13764600
+      period: 'year'
+      source_url: 'https://code.wvlegislature.gov/6-7-2/'
+      quote: 'The salary of the Attorney General, Auditor, Secretary of State, Commissioner of Agriculture, and the Treasurer shall be equal to the amount set as Grade 15, Step 4 on the Salary Table General Schedule Increase at the beginning of that calendar year and shall not be increased or diminished for the duration of the four year terms of each of those offices beginning in that calendar year.'
+      citation: 'W. Va. Code § 6-7-2(d); OPM Salary Table 2025-GS, Grade 15 Step 4 ($137,646 for 2025-2028 term)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+
+  - key: 'wv-state-auditor'
+    office_types: ['statewide-executive-other']
+    applies_to:
+      jurisdiction_kind: 'state'
+      template_key_pattern: '^state-auditor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 13764600
+      period: 'year'
+      source_url: 'https://code.wvlegislature.gov/6-7-2/'
+      quote: 'The salary of the Attorney General, Auditor, Secretary of State, Commissioner of Agriculture, and the Treasurer shall be equal to the amount set as Grade 15, Step 4 on the Salary Table General Schedule Increase at the beginning of that calendar year and shall not be increased or diminished for the duration of the four year terms of each of those offices beginning in that calendar year.'
+      citation: 'W. Va. Code § 6-7-2(d); OPM Salary Table 2025-GS, Grade 15 Step 4 ($137,646 for 2025-2028 term)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+
+  - key: 'wv-commissioner-of-agriculture'
+    office_types: ['statewide-executive-other']
+    applies_to:
+      jurisdiction_kind: 'state'
+      template_key_pattern: '^commissioner-of-agriculture$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 13764600
+      period: 'year'
+      source_url: 'https://code.wvlegislature.gov/6-7-2/'
+      quote: 'The salary of the Attorney General, Auditor, Secretary of State, Commissioner of Agriculture, and the Treasurer shall be equal to the amount set as Grade 15, Step 4 on the Salary Table General Schedule Increase at the beginning of that calendar year and shall not be increased or diminished for the duration of the four year terms of each of those offices beginning in that calendar year.'
+      citation: 'W. Va. Code § 6-7-2(d); OPM Salary Table 2025-GS, Grade 15 Step 4 ($137,646 for 2025-2028 term)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+
+  - key: 'wv-state-legislature'
+    office_types: ['state-senate', 'state-house']
+    applies_to:
+      jurisdiction_kind: 'state'
+      template_key_pattern: '^(?:state-senate|state-house)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 2400000
+      period: 'year'
+      source_url: 'https://code.wvlegislature.gov/4-2A-2/'
+      quote: 'Beginning in the calendar year 2025 and for each calendar year after that, each member of the Legislature shall receive as basic compensation for his or her services, per calendar year, the amount equal to 75 percent of the per capita income in West Virginia as reported by the US Census Bureau on June 30 of the prior year, rounded down to the nearest $1,000, to be paid as provided in subsection (b) of this section.'
+      citation: 'W. Va. Code § 4-2A-2(a); 2026 Running for Office Guide ($24,000 basic annual compensation; excludes leadership and interim compensation under §§ 4-2A-3 through 4-2A-5)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Basic annual compensation is indexed to 75% of West Virginia per capita income reported by the U.S. Census Bureau on June 30 of the prior year, rounded down to the nearest $1,000.'
