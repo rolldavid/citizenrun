@@ -134,7 +134,7 @@ function openChats(
       else if (typeof answer === 'string') tell(press, answer);
       else if (!answer.opens) tell(press, failed);
       else {
-        noteChatsBack(person);
+        if (answer.wasHere !== true) noteChatsBack(person);
         tell(press, 'opening');
       }
     },

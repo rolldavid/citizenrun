@@ -1,17 +1,27 @@
 import {
+  askedParts,
   indexedDbStore,
+  passkeyStore,
   removeEndedSession,
+  storeNumber,
   tabSession,
 } from '@citizenrun/messaging/protected/client';
-import type { TabStorage } from '@citizenrun/messaging/protected/client';
+import type { DeviceStore, TabStorage } from '@citizenrun/messaging/protected/client';
+import type { PasskeySecret } from '@citizenrun/messaging/protected';
 import { connect, openBy, startWorker } from '@citizenrun/messaging/protected/core';
 import { PROTECTED_CORE_WORKER_URL } from '@citizenrun/shared';
 
-import { openOrBeginAnew, privateStoreName, SESSION_STORE_NAME, tabKeyName } from './kept-here';
+import {
+  forgetPrivateChats,
+  openOrBeginAnew,
+  privateStoreName,
+  SESSION_STORE_NAME,
+  tabKeyName,
+} from './kept-here';
 import { moveRows } from './move-rows';
 import { PRIVATE_CORE_RUNS_HERE } from './runs-here';
 import { runsInOf } from './runs-in';
-import type { PrivateCoreModule } from './types';
+import type { PrivateCoreModule, PrivateParts } from './types';
 
 // The core runs in a worker of its own, from files beside the bundle whose answers carry their own
 // policy. Only the code of open private chats imports this module, so no other page loads any of it.
@@ -26,6 +36,26 @@ const tabStorage = (account: string): TabStorage => ({
     window.sessionStorage.removeItem(tabKeyName(account));
   },
 });
+/** Opens the store with a passkey. The core that does it holds nothing of the chats, and keeps nothing. */
+async function openTouched(
+  account: string,
+  openCore: PrivateParts['openCore'],
+  secret: PasskeySecret,
+): Promise<DeviceStore> {
+  const core = await openCore({
+    ...{ account, deviceClass: 'web', keep: 'session' },
+    ...{ records: [], log: null },
+  });
+  try {
+    return await passkeyStore({
+      ...{ host: database(), name: privateStoreName(account), core, secret },
+      now: () => Math.floor(Date.now() / 1_000),
+    });
+  } finally {
+    await core.close();
+  }
+}
+
 const database = () => ({
   factory: window.indexedDB,
   range: window.IDBKeyRange,
@@ -67,26 +97,38 @@ export const privateCore: PrivateCoreModule = {
       return false; // a browser that stores nothing keeps nothing
     }
   },
-  parts: (account) => {
+  storeOf: async (account) => {
+    const held = await storeNumber({ factory: window.indexedDB }, privateStoreName(account));
+    if (held === null) return null;
+    const { store, version, passkeys } = held;
+    return { store, version, passkeys };
+  },
+  forget: async (account) => {
+    if (!(await forgetPrivateChats(account))) throw new Error('refused');
+  },
+  parts: (account, ask) => {
     const name = privateStoreName(account);
+    const openCore = openBy(() => connect(startWorker(PROTECTED_CORE_WORKER_URL)));
     const session = tabSession({ ...database(), storage: tabStorage(account) });
-    const openLasting = () => indexedDbStore(database(), name);
+    const openLasting = () => indexedDbStore(database(), name, askedParts(ask));
     return {
       name,
       deviceClass: 'web',
       runsIn: runsInOf(navigator.userAgent, navigator.maxTouchPoints),
-      openCore: openBy(() => connect(startWorker(PROTECTED_CORE_WORKER_URL))),
-      openStore: () =>
-        openOrBeginAnew(account, false, async () =>
-          hasTabKey(account)
-            ? moveRows(
-                window.indexedDB,
-                { from: SESSION_STORE_NAME, to: name },
-                await session.open(),
-                openLasting,
-              )
-            : openLasting(),
-        ),
+      openCore,
+      openStore: (touched) =>
+        touched !== undefined
+          ? openTouched(account, openCore, touched)
+          : openOrBeginAnew(account, false, async () =>
+              hasTabKey(account)
+                ? moveRows(
+                    window.indexedDB,
+                    { from: SESSION_STORE_NAME, to: name },
+                    await session.open(),
+                    openLasting,
+                  )
+                : openLasting(),
+            ),
       // All tabs share one store, and so one engine.
       locks: navigator.locks,
       openChannel: (channel) => new BroadcastChannel(channel),
