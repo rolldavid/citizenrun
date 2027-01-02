@@ -2,12 +2,13 @@ import { generateKeyPairSync } from 'node:crypto';
 
 import { MeSchema } from '@citizenrun/shared';
 import { expect, test } from '@playwright/test';
-import type { CDPSession, Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
 import { signUpThroughApi } from './helpers/accounts.ts';
 import { apiHeaders, operationPath } from './helpers/api.ts';
+import { authenticator } from './helpers/authenticator.ts';
 import { t } from './helpers/catalog.ts';
 import { expectNoCspViolations, watchCsp } from './helpers/csp.ts';
 import { readCode } from './helpers/mailbox.ts';
@@ -23,24 +24,6 @@ const JOURNEY_TIMEOUT_MS = 120_000;
 test.beforeEach(async ({ page }) => {
   await page.setExtraHTTPHeaders({ 'x-real-ip': clientAddress(newRunId()) });
 });
-
-async function authenticator(page: Page): Promise<{ client: CDPSession; authenticatorId: string }> {
-  const client = await page.context().newCDPSession(page);
-  await client.send('WebAuthn.enable');
-  const { authenticatorId } = await client.send('WebAuthn.addVirtualAuthenticator', {
-    options: {
-      protocol: 'ctap2',
-      ctap2Version: 'ctap2_1',
-      transport: 'internal',
-      hasResidentKey: true,
-      hasUserVerification: true,
-      isUserVerified: true,
-      automaticPresenceSimulation: true,
-      hasPrf: true,
-    },
-  });
-  return { client, authenticatorId };
-}
 
 /** The account of the page's session, and how many passkeys it has. */
 async function account(page: Page): Promise<{ id: string; passkeyCount: number }> {

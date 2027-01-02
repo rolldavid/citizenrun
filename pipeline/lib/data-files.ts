@@ -2563,6 +2563,7 @@ export const SpecialElectionEntrySchema = z
     kind: z.enum(['special', 'general', 'primary']).default('special'),
     election_date: CalendarDateSchema.nullable(),
     primary_date: CalendarDateSchema.nullable().default(null),
+    primary_conditional: z.boolean().default(false),
     party: PartySchema.nullable().default(null),
     elects_outright: z.boolean().default(true),
     vacant: z.boolean().optional(),

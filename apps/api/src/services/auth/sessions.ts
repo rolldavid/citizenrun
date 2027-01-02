@@ -86,7 +86,8 @@ export async function deleteSession(
 
 /**
  * Who shows an older way in has not lost it: ends the new one that waits, and the session that asked for
- * it unless it is `sessionId`, the one at hand (D-1248).
+ * it unless it is `sessionId`, the one at hand (D-1248). A way goes with that session, so its device keeps
+ * what it has, closed (D-1264).
  */
 export async function answerWaitingWayIn(
   tx: Tx,
@@ -94,7 +95,7 @@ export async function answerWaitingWayIn(
 ): Promise<void> {
   const askedBy = await endWaitingWayIn(tx, userId);
   if (askedBy !== null && askedBy !== sessionId) {
-    await deleteSession(tx, askedBy, { isClosed: true });
+    await deleteSession(tx, askedBy, { isClosed: true, reason: 'way_in_removed' });
   }
 }
 

@@ -56,6 +56,13 @@ export type StateFiler = {
   readonly jurisdictionText?: string | null;
   /** Optional source register person identifier when the filing source provides one. */
   readonly registerId?: string | null;
+  /** Optional filer role when the register separates candidate records from committees. */
+  readonly filerKind?: 'candidate' | 'committee';
+  /**
+   * Candidate full name propagated from a unique matching candidate record when a committee record
+   * names no office or district of its own; preserves `candidateName` as the committee's name.
+   */
+  readonly linkedCandidateName?: string | null;
 };
 
 /** A spending row; `date` (YYYY-MM-DD) is null when the source gives none. */

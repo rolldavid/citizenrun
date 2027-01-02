@@ -1954,6 +1954,31 @@ export function parseMoCarrollTownshipsHtml(
   let currentTwp = '';
   let pendingName: string | null = null;
 
+  const CARROLL_TOWNSHIP_NAMES = new Set([
+    'carrollton',
+    'cherry valley',
+    'combs',
+    'dewitt',
+    'de witt',
+    'egypt',
+    'eugene',
+    'fairfield',
+    'hill',
+    'hurricane',
+    'leslie',
+    'miami',
+    'moss creek',
+    'prairie',
+    'ridge',
+    'rockford',
+    'stokes mound',
+    'sugartree',
+    'trotter',
+    'van horn',
+    'wakenda',
+    'washington',
+  ]);
+
   const isCarrollTwpHeading = (line: string): string | null => {
     const withWord = /^([A-Z][A-Z .'-]{1,28}?)\s+TOWNSHIP(?:\s+BOARD|\s+OFFICIALS)?$/u.exec(line);
     if (withWord?.[1]) {
@@ -1963,6 +1988,14 @@ export function parseMoCarrollTownshipsHtml(
     const titleCase = /^([A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,2})\s+Township$/u.exec(line);
     if (titleCase?.[1] && !/^(?:Carroll|County|Missouri)$/iu.test(titleCase[1])) {
       return titleCase[1];
+    }
+    const bare = words(line).replace(/[:–—-]+$/u, '');
+    const bareLower = bare.toLowerCase();
+    if (
+      CARROLL_TOWNSHIP_NAMES.has(bareLower) &&
+      (bare === bare.toUpperCase() || !bare.includes(' '))
+    ) {
+      return normalizeCase(bare);
     }
     return null;
   };

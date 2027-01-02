@@ -211,6 +211,11 @@ describe('what ends a new way in that waits', () => {
     await expectStatus(await askWithKey(thief, newKey()), 204);
     await expectStatus(await touchToSignIn(testApp, key, { auth, intent: 'reauth' }), 200);
     expect([await read(thief), await read(bystander)]).toEqual([401, 200]);
+    // A way went with it, so its device keeps what it has (D-1264).
+    await expectError(
+      await testApp.request.get('/v1/me', { auth: thief, ip: passkeyIp() }),
+      'session_closed_way_removed',
+    );
     // Taking it back asks for no sign-in, so it ends nobody's session.
     await expectStatus(await askWithKey(bystander, newKey()), 204);
     const again = await signIn(db, { id: userId }, 'bearer');

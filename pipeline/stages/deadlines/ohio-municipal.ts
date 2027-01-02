@@ -1,17 +1,27 @@
-// Ohio municipal ballot-type guard and Franklin County 2027 Primary Schedule overrides.
-// Only the 41 Ohio places confirmed from official 2023/2025 county results to print party labels
+// Ohio municipal ballot-type guard, Franklin County 2027 Primary Schedule overrides, and Trumbull
+// County 2027 Primary Signature Requirements overrides. Only the 49 Ohio places confirmed from
+// official 2023/2025 county results and county 2027 primary schedules to print party labels
 // receive partisan primary and independent routes (R.C. 3513.01(B)); all other cities and larger
-// villages receive a nonpartisan general filing window across all years, preserving write-ins.
+// villages receive a nonpartisan general filing window stating both possible deadlines and asking
+// candidates to confirm with the county board of elections, preserving write-ins.
 // Franklin County Board of Elections, 2027 Primary Schedule:
 // https://www.vote.franklincountyohio.gov/getmedia/fa98e7a3-6a24-4a58-af62-6dd0e918ff4e/2027-Primary-Schedule
+// Trumbull County Board of Elections, 2027 Primary Signature Requirements:
+// https://boe.co.trumbull.oh.gov/pdfs/Sig%20Requirements%202027P.pdf
 import { daysBefore, openingNotSet } from '@citizenrun/rules';
 import type { Citation, SignatureRule, TrackOut } from '@citizenrun/rules';
-import { OHIO_PARTISAN_PLACES } from '@citizenrun/rules/states/oh/municipal-ballot';
+import {
+  OHIO_NEWTON_FALLS_UNIT_KEY,
+  OHIO_PARTISAN_PLACES,
+  OHIO_TRUMBULL_PARTISAN_CITIES,
+  OHIO_TRUMBULL_PARTISAN_VILLAGES,
+} from '@citizenrun/rules/states/oh/municipal-ballot';
 import type { BElection } from '@citizenrun/shared';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 
 const PRIMARY_2027 =
   'https://www.vote.franklincountyohio.gov/getmedia/fa98e7a3-6a24-4a58-af62-6dd0e918ff4e/2027-Primary-Schedule';
+const TRUMBULL_PRIMARY_2027 = 'https://boe.co.trumbull.oh.gov/pdfs/Sig%20Requirements%202027P.pdf';
 const ORC_3513_01 = 'https://codes.ohio.gov/ohio-revised-code/section-3513.01';
 const COLUMBUS_SCHOOL_SLUG = 'oh-columbus-city-school-district-board-of-education';
 
@@ -19,7 +29,7 @@ const NONPARTISAN_PLACE_CITATION: Citation = {
   citation: 'R.C. 3513.01(B); R.C. 3513.251 (nonpartisan municipal nominating petition)',
   sourceUrl: ORC_3513_01,
   quote:
-    'Municipal nominating petitions generally close 90 days before the November general election (4 August in 2027), but charter cities holding a nonpartisan primary may close as early as 90 days before the May primary (3 February in 2027). Confirm local charter rules with the county board of elections.',
+    'Municipal nominating petitions close 90 days before the May primary (3 February in 2027) in partisan or charter-primary places and 90 days before the November general election (4 August in 2027) in nonpartisan November places; ask the county board of elections which one applies.',
   validFrom: '2010-07-02',
   validTo: null,
 };
@@ -107,6 +117,7 @@ export type MunicipalReview =
   | 'nonpartisan_place'
   | 'partisan_place'
   | 'franklin_primary_2027'
+  | 'trumbull_primary_2027'
   | 'Hilliard'
   | 'Reynoldsburg';
 
@@ -206,6 +217,13 @@ export function ohioMunicipalReview(
       }
       return 'partisan_place';
     }
+    if (
+      (OHIO_TRUMBULL_PARTISAN_CITIES.has(ref.jurisdiction_key) ||
+        OHIO_TRUMBULL_PARTISAN_VILLAGES.has(ref.jurisdiction_key)) &&
+      (is2027Primary || is2027General)
+    ) {
+      return 'trumbull_primary_2027';
+    }
     return 'partisan_place';
   }
 
@@ -235,10 +253,72 @@ function nonpartisanPlaceTrack(electionDate: string): TrackOut {
     alternatives: [],
     whereToFile: {
       value:
-        'the county board of elections (confirm charter deadline: papers may close as early as 3 February, usually 4 August)',
+        'the county board of elections (3 February or 4 August — ask the county board of elections which one applies)',
       citation: NONPARTISAN_PLACE_CITATION,
     },
     withdrawalDeadline: null,
+  };
+}
+
+function isWardOfficeRef(ref: OfficeRefRow): boolean {
+  const tpl = ref.template_key ?? '';
+  return (
+    /^city-council-\d+-wards$/.test(tpl) ||
+    tpl.includes('ward') ||
+    /:ward-\d+$/iu.test(ref.district_key)
+  );
+}
+
+function trumbullPrimary2027Track(out: TrackOut, ref: OfficeRefRow, election: BElection): TrackOut {
+  if (out.track === 'write_in') return out;
+  if (out.track !== 'party_primary' && out.track !== 'independent') return out;
+  const isCity = OHIO_TRUMBULL_PARTISAN_CITIES.has(ref.jurisdiction_key);
+  const feeCents = isCity ? 4500 : 3000;
+  const isWard = isWardOfficeRef(ref);
+  const signatures: SignatureRule = isWard
+    ? { kind: 'range', min: 25, max: 75 }
+    : { kind: 'range', min: 50, max: 150 };
+  const feeCitation: Citation = {
+    citation: `Trumbull County Board of Elections, 2027 Primary Signature Requirements (${isCity ? 'city' : 'village'})`,
+    sourceUrl: TRUMBULL_PRIMARY_2027,
+    quote: isCity
+      ? 'Trumbull County 2027 municipal primary: city filing fee $45.00; 50 to 150 valid signatures citywide, 25 to 75 by ward.'
+      : 'Trumbull County 2027 municipal primary: village filing fee $30.00; 50 to 150 valid signatures at-large, 25 to 75 by ward.',
+    validFrom: '2027-01-01',
+    validTo: '2027-12-31',
+  };
+  const isNewtonFallsGeneral =
+    ref.jurisdiction_key === OHIO_NEWTON_FALLS_UNIT_KEY &&
+    election.kind === 'general' &&
+    out.track === 'independent';
+  const newtonFallsDue = isNewtonFallsGeneral
+    ? {
+        value: '2027-02-03',
+        citation: {
+          citation:
+            'Newton Falls Charter; Trumbull County Board of Elections 2027 Primary Signature Requirements',
+          sourceUrl: TRUMBULL_PRIMARY_2027,
+          quote:
+            'Newton Falls charter requires nonpartisan/independent candidates to file by February 3, 2027 at 4:00 p.m.',
+          validFrom: '2027-01-01',
+          validTo: '2027-12-31',
+        },
+      }
+    : null;
+  return {
+    ...out,
+    ...(newtonFallsDue !== null
+      ? {
+          closesOn: newtonFallsDue,
+          closesTime: { value: '16:00', citation: newtonFallsDue.citation },
+          petitionDue: newtonFallsDue,
+        }
+      : {}),
+    fee: { value: { kind: 'fixed', cents: feeCents }, citation: feeCitation },
+    signatures:
+      out.track === 'party_primary' || isNewtonFallsGeneral
+        ? { value: signatures, citation: feeCitation }
+        : out.signatures,
   };
 }
 
@@ -288,6 +368,10 @@ export function reviewedMunicipalTrack(
     if (out.track !== 'nonpartisan' && out.track !== 'independent') return null;
     const spec = ref === undefined ? null : franklinPrimary2027Spec(ref);
     return spec === null ? null : franklinPrimary2027Track(spec);
+  }
+  if (review === 'trumbull_primary_2027') {
+    if (ref === undefined || election === undefined) return out;
+    return trumbullPrimary2027Track(out, ref, election);
   }
   if (
     (review !== 'Hilliard' && review !== 'Reynoldsburg') ||

@@ -1901,7 +1901,10 @@ export function parseTnScottSchoolBoard(
 }
 
 const SCOTT_TOWN_STOP_RE =
-  /^(?:town\s+(?:recorder|clerk|attorney|hall|administrator|manager)|city\s+(?:recorder|clerk|attorney|manager)|recorder|clerk|police\s+chief|fire\s+chief|public\s+works|utilities|meeting\s+schedule|contact|office\s+hours|municipal\s+court|judge|director\s+of\s+schools|superintendent)/iu;
+  /^(?:town\s+(?:recorder|clerk|attorney|hall|administrator|manager)|city\s+(?:recorder|clerk|attorney|manager)|recorder|clerk|police\s+chief|fire\s+chief|public\s+works|utilities|meeting\s+schedule|contact|office\s+hours|municipal\s+court|judge|director\s+of\s+schools|superintendent|google\s+sites|report\s+abuse|page\s+(?:details|updated)|search\s+this\s+site|skip\s+to\s+(?:main\s+content|navigation)|embedded\s+files)/iu;
+
+const SCOTT_BOILERPLATE_OR_BUILDING_RE =
+  /\b(?:google\s+sites?|report\s+abuse|page\s+(?:details|updated)|search\s+this\s+site|municipal\s+(?:building|bldg|center|complex)|office\s+(?:building|bldg|complex)|town\s+hall|city\s+hall|civic\s+center|community\s+center|justice\s+center|courthouse|annex|building|bldg\.?)\b/iu;
 
 const SCOTT_CONTACT_LINE_RE =
   /(?:\(\d{3}\)\s*\d{3}|\d{3}[-.]\d{3}[-.]\d{4}|\bTN\s+\d{5}\b|@|https?:\/\/|www\.|\bP\.?\s*O\.?\s*Box\b|\b(?:Highway|Hwy|Street|St\.|Road|Rd\.|Drive|Dr\.|Avenue|Ave\.|Courthouse|Plaza|Main\s+St)\b)/iu;
@@ -1997,27 +2000,37 @@ export function parseTnScottTownDirectory(
       continue;
     }
 
-    // Inline labeled forms: "Mayor: Name" / "Mayor - Name" / "Alderman: Name" / "Vice Mayor: Name"
+    // Inline labeled forms: "Mayor: Name" / "Mayor - Name" / "Mayor Name" / "Alderman: Name" / "Vice Mayor: Name"
     const inlineMayor = /^(?:Town\s+)?Mayor\s*[:–—-]\s*(.+)$/iu.exec(line);
     if (inlineMayor?.[1]) {
-      pushTownRow('Mayor', inlineMayor[1], 'Mayor', null);
+      if (!SCOTT_BOILERPLATE_OR_BUILDING_RE.test(inlineMayor[1])) {
+        pushTownRow('Mayor', inlineMayor[1], 'Mayor', null);
+      }
+      continue;
+    }
+    const barePrefixedMayor =
+      /^(?:Town\s+)?Mayor\s+([A-Z][A-Za-z.'-]+(?:\s+[A-Z][A-Za-z.'-]+){1,3})$/u.exec(line);
+    if (barePrefixedMayor?.[1] && !SCOTT_BOILERPLATE_OR_BUILDING_RE.test(barePrefixedMayor[1])) {
+      pushTownRow('Mayor', barePrefixedMayor[1], 'Mayor', null);
       continue;
     }
     const inlineAlderman =
       /^(Vice\s+Mayor|Alderman|Alderwoman|Board\s+Member)\s*[:–—-]\s*(.+)$/iu.exec(line);
     if (inlineAlderman?.[2]) {
-      const rawRole = stripZeroWidth(inlineAlderman[1] ?? '');
-      pushTownRow(
-        'Board of Aldermen',
-        inlineAlderman[2],
-        /^Vice\s+Mayor$/iu.test(rawRole) ? 'Vice Mayor' : null,
-        null,
-      );
+      if (!SCOTT_BOILERPLATE_OR_BUILDING_RE.test(inlineAlderman[2])) {
+        const rawRole = stripZeroWidth(inlineAlderman[1] ?? '');
+        pushTownRow(
+          'Board of Aldermen',
+          inlineAlderman[2],
+          /^Vice\s+Mayor$/iu.test(rawRole) ? 'Vice Mayor' : null,
+          null,
+        );
+      }
       continue;
     }
 
     if (section === '' || section === 'skip') continue;
-    if (SCOTT_CONTACT_LINE_RE.test(line)) continue;
+    if (SCOTT_CONTACT_LINE_RE.test(line) || SCOTT_BOILERPLATE_OR_BUILDING_RE.test(line)) continue;
     if (/\b(?:recorder|clerk|attorney|superintendent|chief|manager|treasurer)\b/iu.test(line)) {
       continue;
     }
