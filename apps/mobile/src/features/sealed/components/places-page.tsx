@@ -137,6 +137,8 @@ export function PlacesPage({ data, stale }: { data: PlacesReady; stale: boolean 
   const here = places.find(({ isThis }) => isThis);
   const words = here === undefined ? null : hereText(here.name, t);
   const canChange = !stale && waitsUntil === null;
+  // A touch is taken while the list waits for somebody's hour: that is what it is for.
+  const onNow = { canPress: !stale, onPress: data.onRemoveNow };
 
   return (
     <View style={PAGE}>
@@ -151,6 +153,7 @@ export function PlacesPage({ data, stale }: { data: PlacesReady; stale: boolean 
               place={place}
               canRemove={canChange}
               onAskRemove={data.onAskRemove}
+              onNow={onNow}
             />
           ))}
         </View>
@@ -175,7 +178,7 @@ export function PlacesPage({ data, stale }: { data: PlacesReady; stale: boolean 
         <View>
           <SectionHeader label={t('places:passkeys')} level={2} />
           {passkeys.map((passkey) => (
-            <PasskeyRow key={passkey.id} passkey={passkey} href={PASSKEYS_PATH} />
+            <PasskeyRow key={passkey.id} passkey={passkey} href={PASSKEYS_PATH} onNow={onNow} />
           ))}
         </View>
       )}

@@ -170,6 +170,11 @@ export const over = {
   addedRemoving: withNew({ removing: { ...REMOVING, name: NEW.place } }),
   addedRemoved: withNew({ state: 'removed' }),
   addedLeaving: withNew({ state: 'leaving' }),
+  addedLeavingNow: withNew({
+    state: 'leaving',
+    waitsUntil: '2026-11-16T17:42:00.000Z',
+    onNow: { isBusy: false, onPress: noop },
+  }),
   addedLeavingHour: withNew({ state: 'leaving', waitsUntil: '2026-11-16T17:42:00.000Z' }),
   replaced: {
     arriving: false,
@@ -225,6 +230,7 @@ const PLACES: PlacesReady = {
   scan: null,
   onScan: null,
   onAskRemove: noop,
+  onRemoveNow: noop,
   onAskLeave: noop,
 };
 const LEAVING = {
@@ -268,6 +274,11 @@ export const pages = {
   }),
   placesUnsure: page({ isUnsure: true }),
   placesWaiting: onPhone({ waitsUntil: '2026-11-16T17:42:00.000Z' }),
+  placesLeavingNow: page({
+    places: [THIS_BROWSER, { ...PHONE, isLeaving: true, now: 'resting' }, LAPTOP],
+    passkeys: [PASSKEY, { ...OLD_PASSKEY, isLeaving: true, now: 'resting' }],
+    waitsUntil: '2026-11-16T17:42:00.000Z',
+  }),
   placesRemoving: page({ removing: REMOVING }),
   placesRemovingPasskey: page({ removing: { ...REMOVING, passkeys: [PASSKEY] } }),
   placesRemovingBusy: page({ removing: { ...REMOVING, passkeys: [PASSKEY], state: 'busy' } }),

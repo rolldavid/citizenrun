@@ -404,6 +404,43 @@ describe('taking something off the list', () => {
       expect(made.way.now().keys?.leaving).toEqual(['other']);
     });
 
+    it('takes off at once what waits for the hour, each time a touch is given for it', async () => {
+      const made = await passkeyOf(stranger(600));
+      holdTheHour(made);
+      made.window.open.mockResolvedValueOnce({ kind: 'closed' });
+      await expect(made.way.remove(['other'])).resolves.toBe('waits');
+      expect(made.way.now().keys?.hurried).toEqual(['other']);
+      // Without the touch nothing is asked of the server again: it waits as before.
+      made.chats.removeDevice.mockClear();
+      made.window.open.mockResolvedValueOnce({ kind: 'closed' });
+      await expect(made.way.remove(['other'])).resolves.toBe('closed');
+      made.window.open.mockResolvedValueOnce({ kind: 'cannotThis' });
+      await expect(made.way.remove(['other'])).resolves.toBe('cannotThis');
+      expect(made.chats.removeDevice).not.toHaveBeenCalled();
+      await expect(made.way.remove(['other'])).resolves.toBe('removed');
+      expect(made.chats.removeDevice).toHaveBeenCalledOnce();
+      expect(made.way.now().keys?.hurried).toBeUndefined();
+      expectWiped(made.secrets);
+    });
+
+    it('hurries nothing that waits for a connection, nor where no passkey can be touched', async () => {
+      const going = { addedBy: 'pass', isLeaving: true };
+      const devices = (ago: number) => [
+        ownDevice('here', { isThis: true }),
+        ownDevice('other', { ...going, since: now_() - ago }),
+      ];
+      const late = await passkeyOf({ devices: devices(4_000), passkeys: [copyPasskey('pass')] });
+      const none = await passkeyOf({
+        devices: devices(600),
+        passkeys: [copyPasskey('pass', { isLeaving: true })],
+      });
+      for (const { way, window } of [late, none]) {
+        expect(way.now().keys?.hurried).toBeUndefined();
+        await expect(way.remove(['other'])).resolves.toBe('waits');
+        expect(window.open).not.toHaveBeenCalled();
+      }
+    });
+
     it('asks for it too while another place has the hour, and not for what is older', async () => {
       const made = await passkeyOf({ ...two, device: { changesFrom: now_() + 900 } });
       holdTheHour(made);

@@ -727,6 +727,48 @@ describe('the other places of the chats', () => {
     expect(again().seal?.card).toBeNull();
   });
 
+  it('take one off at once that waits for the hour, with a touch', async () => {
+    const way = chatsPasskey(keysOf(HERE, LATER));
+    way.remove.mockResolvedValueOnce('waits');
+    const data = await render(privateChats(FIXTURE_USER_ID), INBOX, way);
+    const card = () => {
+      const now = data().seal?.card;
+      if (now?.kind !== 'added') throw new Error('no new place');
+      return now;
+    };
+    act(() => {
+      card().onNo();
+    });
+    act(() => card().removing?.onConfirm([]));
+    await flush();
+    way.prepare.mockClear();
+    act(() => {
+      const { keys } = keysOf(HERE, LATER);
+      way.become({ keys: { ...keys, leaving: ['later'], hurried: ['later'] } });
+    });
+    // The window opens with the press itself.
+    expect(way.prepare).toHaveBeenCalled();
+    way.remove.mockClear();
+    way.remove.mockResolvedValueOnce('closed');
+    act(() => card().onNow?.onPress());
+    expect(card().onNow?.isBusy).toBe(true);
+    await flush();
+    expect(way.remove.mock.calls).toEqual([[['later']]]);
+    expect(card()).toMatchObject({ state: 'leaving', removing: null, onNow: { isBusy: false } });
+    // What did not go is said in the question, whose button tries again.
+    way.remove.mockResolvedValueOnce('cannotThis');
+    act(() => card().onNow?.onPress());
+    await flush();
+    expect(card().removing).toMatchObject({ state: 'cannotThis', name: card().place });
+    act(() => card().removing?.onCancel());
+    act(() => card().onNow?.onPress());
+    await flush();
+    act(() => {
+      way.become(keysOf(HERE));
+    });
+    expect(card()).toMatchObject({ state: 'removed', onNow: null });
+  });
+
   it('take a new one off after a No and a question, and say that it is done until that is closed', async () => {
     const way = chatsPasskey(keysOf(HERE, LATER));
     const data = await render(privateChats(FIXTURE_USER_ID), INBOX, way);
@@ -748,7 +790,7 @@ describe('the other places of the chats', () => {
       const { keys } = keysOf(HERE, LATER);
       way.become({ keys: { ...keys, leaving: ['later'], only: { until, isThis: false } } });
     });
-    expect(card()).toMatchObject({ state: 'leaving', waitsUntil: until });
+    expect(card()).toMatchObject({ state: 'leaving', waitsUntil: until, onNow: null });
     act(() => {
       way.become(keysOf(HERE));
     });

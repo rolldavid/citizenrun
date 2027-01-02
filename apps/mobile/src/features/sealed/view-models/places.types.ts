@@ -20,6 +20,8 @@ export type OwnPlace = {
   isThis: boolean;
   /** It was removed here, and that is not yet confirmed. */
   isLeaving: boolean;
+  /** It waits for the end of an hour, and a touch of a passkey takes it off at once. 'busy': it is asked for. */
+  now?: 'resting' | 'busy' | null;
 };
 
 export type OwnPasskey = {
@@ -29,6 +31,8 @@ export type OwnPasskey = {
   place: PlaceName | null;
   /** It was removed here, and that is not yet confirmed. */
   isLeaving: boolean;
+  /** It waits for the end of an hour, and a touch of a passkey takes it off at once. 'busy': it is asked for. */
+  now?: 'resting' | 'busy' | null;
 };
 
 /** How a press stands. After 'failed' it can be pressed again. */
@@ -77,6 +81,8 @@ export type PlacesReady = {
   /** Null where no code can be scanned. */
   onScan: (() => void) | null;
   onAskRemove: (id: string) => void;
+  /** "Remove now", for what has `now`. */
+  onRemoveNow: (id: string) => void;
   onAskLeave: () => void;
 };
 
@@ -111,6 +117,8 @@ export type NewPlace = {
   state: 'new' | 'leaving' | 'removed';
   /** With 'leaving': until then the list changes only with a passkey, or not from here. */
   waitsUntil?: string | null;
+  /** With 'leaving': a touch of a passkey takes it off at once. */
+  onNow?: { isBusy: boolean; onPress: () => void } | null;
   /** What "No" asks before anything happens. */
   removing: RemovingPlace | null;
   /** "Yes": it was this person. */

@@ -29,9 +29,12 @@ export const places = {
   passkeys: 'Passkeys',
   passkey: 'Passkey',
   remove: 'Remove',
+  removeNow: 'Remove now',
   removeNamed: 'Remove {{name}}',
+  removeNowNamed: 'Remove {{name}} now',
   removeTitle: 'Remove {{name}}?',
   passkeyNamed: 'Remove the passkey from {{day}}',
+  passkeyNowNamed: 'Remove the passkey from {{day}} now',
   passkeyTitle: 'Remove the passkey from {{day}}?',
   passkeyToo: 'Also remove the passkey from {{day}}',
   here: {

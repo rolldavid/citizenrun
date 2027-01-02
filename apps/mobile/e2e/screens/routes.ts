@@ -4447,6 +4447,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'settings-private-chats-places-leaving-now',
+    path: '/dev/screens/settings-private-chats/placesLeavingNow',
+    auth: 'none',
+  },
+  {
     id: 'settings-private-chats-places-leaving-unsent',
     path: '/dev/screens/settings-private-chats/placesLeavingUnsent',
     auth: 'none',
@@ -7893,6 +7898,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'messages-inbox-seal-added-leaving',
     path: '/dev/screens/messages/inboxSealAddedLeaving',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-seal-added-leaving-now',
+    path: '/dev/screens/messages/inboxSealAddedLeavingNow',
     auth: 'none',
   },
   {
