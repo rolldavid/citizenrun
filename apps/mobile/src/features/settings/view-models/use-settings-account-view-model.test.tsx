@@ -249,7 +249,9 @@ describe('useSettingsAccountViewModel', () => {
     await waitFor(() => {
       expect(routerCalls).toEqual([{ op: 'dismissTo', path: '/' }]);
     });
-    expect(requestsTo('POST', '/v1/auth/logout-all').map((request) => request.body)).toEqual([{}]);
+    expect(requestsTo('POST', '/v1/auth/logout-all').map((request) => request.body)).toEqual([
+      { store: null },
+    ]);
     expect(sessionFake.calls.filter((call) => call.op === 'endLocal')).toEqual([
       { op: 'endLocal', reason: 'logout_all' },
     ]);
@@ -419,7 +421,7 @@ describe('the ways in', () => {
       expect(dataOf(hook.result.current).logoutAll.othersOut).toBe(true);
     });
     expect(dataOf(hook.result.current).reauth.open).toBe(false);
-    expect(requestsTo('POST', path).at(-1)?.body).toEqual({ keepThis: true });
+    expect(requestsTo('POST', path).at(-1)?.body).toEqual({ keepThis: true, store: null });
     expect(sessionFake.calls.filter((call) => call.op === 'endLocal')).toEqual([]);
   });
 
@@ -472,8 +474,8 @@ describe('the ways in', () => {
     await press();
     expect(dataOf(hook.result.current).logoutAll).toMatchObject({ othersOut: true, stays: null });
     expect(requestsTo('POST', path).map(({ body }) => body)).toEqual([
-      { keepThis: true },
-      { keepThis: true },
+      { keepThis: true, store: null },
+      { keepThis: true, store: null },
     ]);
     // One that was taken off the account is not asked for, and nothing is asked for the chats.
     const touches = passkeyFake.calls.filter((call) => call.op === 'touch');
