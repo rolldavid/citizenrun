@@ -113,8 +113,14 @@ async function somebody(browser: Browser, sent: string[]): Promise<Person> {
   const page = context.pages()[0] ?? (await context.newPage());
   context.on('request', (request) => sent.push(request.postData() ?? ''));
   await expect
-    .poll(async () => (await me(page)).flags.protectedChats.enabled, { timeout: SWITCHED_MS })
-    .toBe(true);
+    .poll(
+      async () => {
+        const { protectedChats, protectedRecovery } = (await me(page)).flags;
+        return { isOpen: protectedChats.enabled, hasPasskeys: protectedRecovery.enabled };
+      },
+      { timeout: SWITCHED_MS },
+    )
+    .toEqual({ isOpen: true, hasPasskeys: false });
   return { id: (await me(page)).id, handle, email, context, page };
 }
 
