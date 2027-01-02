@@ -497,6 +497,25 @@ describe('candidate-list section diff and universal routing', () => {
     });
     expect(unmatched.accepted).toEqual([]);
     expect(unmatched.needsReaderAlarm).toBe(true);
+
+    // An image-only or unreadable candidate PDF raises needsReaderAlarm instead of throwing.
+    const unreadablePdf = await routeChangedCandidateListPage({
+      pointer,
+      currentBody: new TextEncoder().encode('%PDF-1.4\n%%EOF\n'),
+      previousBody: null,
+      parse: sampleParseContext(),
+      electionDate: '2027-04-06',
+      jurisdictionKey: 'census:990001',
+    });
+    expect(unreadablePdf).toEqual({
+      routed: true,
+      sectionChanged: true,
+      sectionSha256: null,
+      accepted: [],
+      rejectedContests: [],
+      explicitNoCandidateContests: [],
+      needsReaderAlarm: true,
+    });
   });
 });
 
