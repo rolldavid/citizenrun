@@ -29,8 +29,11 @@ export type PdfLine = readonly PdfItem[];
 
 const DEFAULT_MAX_BYTES = 8_000_000;
 
-const REJECT_NAME =
-  /\b(?:vacant|vacancy|open|unfilled|none|pending|tbd|unknown|former|retired|resigned|deceased|county\s+contract|appointed\s+by|appraisal|consultants?|associates?|agency|llc|inc\.?|corp\.?|company|services|department|office|courthouse|municipality|township|village|city\s+hall|town\s+hall|school\s+district|board\s+of|contact|email|phone|fax|website|address|street|road|ave|avenue|blvd|drive|lane|hwy|highway|box|po\s+box|zip|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|june|july|august|september|october|november|december|dissolved|see\s+above|n\/a)\b/iu;
+const REJECT_OFFICE_OR_PAGE =
+  /\b(?:vacant|vacancy|open|unfilled|none|pending|tbd|unknown|former|retired|resigned|deceased|county\s+contract|appointed\s+by|appraisal|consultants?|associates?|agency|llc|inc\.?|corp\.?|company|services|department|office|bldg\.?|building|courthouse|municipality|township|village|city\s+hall|town\s+hall|school\s+district|board\s+of|contact|email|phone|fax|website|address|box|po\s+box|zip|dissolved|see\s+above|n\/a|sitemap|navigation|accessibility|login)\b/iu;
+
+const REJECT_MONTH_OR_STREET =
+  /\b(?:street|road|ave|avenue|blvd|drive|lane|hwy|highway|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|june|july|august|september|october|november|december)\b/iu;
 
 const SUFFIX_CANON = new Map<string, string>([
   ['jr', 'Jr.'],
@@ -227,7 +230,7 @@ function titleWord(word: string, index: number): string {
 export function normalizeCase(raw: string): string {
   const text = words(raw);
   if (text === '') return '';
-  if (/[a-z]/u.test(text)) return text;
+  if (/\p{Ll}/u.test(text)) return text;
   return text
     .split(' ')
     .map((tok, i) => titleWord(tok, i))
@@ -290,15 +293,31 @@ export function extractHolderAndParty(raw: string): {
   return { holder, party: extractInlinePartyTag(raw) };
 }
 
+/** Why `checkHolder` refused a raw name string. */
+export type CleanHolderRejection =
+  | 'status'
+  | 'empty'
+  | 'digit_or_email'
+  | 'office_or_page'
+  | 'month_or_street'
+  | 'unparseable'
+  | 'unsafe_comma'
+  | 'missing_name_part';
+
+/** Structured outcome of `checkHolder`, explaining why a candidate was refused. */
+export type CleanHolderResult =
+  | { readonly ok: true; readonly holder: HolderName }
+  | { readonly ok: false; readonly reason: CleanHolderRejection; readonly normalized: string };
+
 /**
- * Parses and validates a sitting officer's name, stripping honorifics, party tags, and inline role
- * notes, normalizing ALL-CAPS names, and rejecting vacancies, organizations, or contact tokens.
+ * Parses and validates a sitting officer's name with an explicit refusal reason so callers can
+ * distinguish hard office/page/status refusals from month/street words that may be real names.
  */
-export function cleanHolder(raw: string): HolderName | null {
+export function checkHolder(raw: string): CleanHolderResult {
   if (
     /\b(?:resigned|vacant|deceased|retired|former|acting|interim|associate|pro\s+tem)\b/iu.test(raw)
   ) {
-    return null;
+    return { ok: false, reason: 'status', normalized: '' };
   }
   let text = words(raw)
     .replace(/^\*+\s*/u, '')
@@ -317,13 +336,52 @@ export function cleanHolder(raw: string): HolderName | null {
     .replace(/\s+-\s+(?:Rep\.?|Dem\.?|Ind\.?)$/iu, '')
     .replace(/\s*[,;:]+$/u, '')
     .trim();
-  if (text === '' || /\d/u.test(text) || /@/u.test(text) || REJECT_NAME.test(text)) return null;
+  if (text === '') return { ok: false, reason: 'empty', normalized: '' };
+  if (/\d/u.test(text) || /@/u.test(text)) {
+    return { ok: false, reason: 'digit_or_email', normalized: '' };
+  }
+  if (REJECT_OFFICE_OR_PAGE.test(text)) {
+    return { ok: false, reason: 'office_or_page', normalized: '' };
+  }
   text = normalizeCase(text);
   // Canonicalize trailing generational suffix spacing
   text = text.replace(/,\s*(Jr\.?|Sr\.?|II|III|IV|V)$/u, ', $1');
+  if (REJECT_MONTH_OR_STREET.test(text)) {
+    return { ok: false, reason: 'month_or_street', normalized: text };
+  }
   const parsed = holderName(text);
-  if (parsed === null || hasUnsafeComma(text, parsed)) return null;
-  if (parsed.first === null || parsed.last === null) return null;
+  if (parsed === null) return { ok: false, reason: 'unparseable', normalized: text };
+  if (hasUnsafeComma(text, parsed)) return { ok: false, reason: 'unsafe_comma', normalized: text };
+  if (parsed.first === null || parsed.last === null) {
+    return { ok: false, reason: 'missing_name_part', normalized: text };
+  }
+  return { ok: true, holder: parsed };
+}
+
+/**
+ * Parses and validates a sitting officer's name, stripping honorifics, party tags, and inline role
+ * notes, normalizing ALL-CAPS names, and rejecting vacancies, organizations, or contact tokens.
+ */
+export function cleanHolder(raw: string): HolderName | null {
+  const checked = checkHolder(raw);
+  return checked.ok ? checked.holder : null;
+}
+
+/**
+ * Strict holder parser that falls back to `holderName` ONLY when `checkHolder` refused solely
+ * because of a month/street word (e.g. April, June, Lane) or an internal comma format (e.g.
+ * `Last, First` or a source-typo middle-initial comma). Refusals for status, office, organization,
+ * contact, digit, email, or page words always stop and return `null`.
+ */
+export function cleanHolderWithNameFallback(raw: string): HolderName | null {
+  const checked = checkHolder(raw);
+  if (checked.ok) return checked.holder;
+  if (checked.reason !== 'month_or_street' && checked.reason !== 'unsafe_comma') return null;
+  const parsed = holderName(checked.normalized);
+  if (parsed === null || parsed.first === null || parsed.last === null) return null;
+  if (checked.reason === 'month_or_street' && hasUnsafeComma(checked.normalized, parsed)) {
+    return null;
+  }
   return parsed;
 }
 

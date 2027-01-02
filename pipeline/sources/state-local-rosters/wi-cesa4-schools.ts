@@ -14,7 +14,7 @@
 import { load } from 'cheerio';
 import type { RunContext } from '../../lib/runner.ts';
 import {
-  cleanHolder,
+  cleanHolderWithNameFallback,
   finalizeDirectoryRead,
   isPdfBytes,
   normalizeCase,
@@ -24,7 +24,6 @@ import {
 } from './batch23-shared.ts';
 import {
   directoryRow,
-  holderName,
   isTermEndBeyondReaderFloor,
   readFailure,
   rowCarriesContact,
@@ -137,7 +136,7 @@ function cleanSchoolMemberName(raw: string): HolderName | null {
     text = normalizeCase(text);
   }
   if (/^wi\b|\bschool$/iu.test(text)) return null;
-  const holder = cleanHolder(text) ?? holderName(text);
+  const holder = cleanHolderWithNameFallback(text);
   if (holder === null || holder.first === null || holder.last === null) return null;
   if (VACANT_RE.test(holder.full)) return null;
   return holder;

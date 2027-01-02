@@ -89,6 +89,7 @@ import {
 import { WI_TOWN_CAUCUS_KEY, readWiTownCaucus } from '../../../sources/wi-town-caucus.ts';
 import {
   WI_LAKE_DISTRICTS,
+  loadWiLakeDistrictTargets,
   readWiLakeDistricts,
 } from '../../../sources/state-local-rosters/wi-lakes.ts';
 import {
@@ -131,7 +132,7 @@ export const READERS: readonly DirectoryReader[] = [
   ...countyLocalDirectoryReaders('WI'),
   [WI_TYPE_A_SPRING_NOTICES.key, (ctx) => readWiSpringNotices(ctx)],
   [WI_CESA_SCHOOL_BOARDS.key, (ctx) => readWiCesaSchoolBoards(ctx)],
-  [WI_LAKE_DISTRICTS.key, (ctx) => readWiLakeDistricts(ctx)],
+  [WI_LAKE_DISTRICTS.key, (ctx) => readWiLakeDistricts(ctx, loadWiLakeDistrictTargets())],
   [WI_PSC_UTILITY_REPORTS.key, (ctx) => readWiPscUtilityReports(ctx)],
 ];
 

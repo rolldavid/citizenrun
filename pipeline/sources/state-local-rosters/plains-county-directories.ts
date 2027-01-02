@@ -36,7 +36,7 @@ import {
   normalizeTermEndIso,
 } from '../../stages/local/roster-retention.ts';
 import {
-  cleanHolder,
+  cleanHolderWithNameFallback,
   finalizeDirectoryRead,
   isPdfBytes,
   normalizeCase,
@@ -57,7 +57,6 @@ import {
 } from './midwest-plains-directories.ts';
 import {
   directoryRow,
-  holderName,
   readFailure,
   rowCarriesContact,
   withoutContact,
@@ -505,7 +504,7 @@ export function parsePlainsPersonName(
     return null;
   }
   const normalized = /^[A-Z\s.'-]+$/u.test(text) ? normalizeCase(text) : text;
-  const parsed = cleanHolder(normalized) ?? holderName(normalized);
+  const parsed = cleanHolderWithNameFallback(normalized);
   if (parsed === null || parsed.first === null || parsed.last === null) return null;
   if (NON_PERSON_RE.test(parsed.full) || VACANT_RE.test(parsed.full)) return null;
   return parsed;
