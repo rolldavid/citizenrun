@@ -1,8 +1,14 @@
+import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
+import type { Fetcher } from '../../lib/fetch/types.ts';
+import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
   NY_ELECTION_LAW_6_160_BASIS,
+  NY_UNCONTESTED_PARTY_POSITIONS,
   classifyNyPrimaryContest,
   parseNyUncontestedList,
+  readNyUncontestedPartyPositions,
 } from './ny-uncontested.ts';
 
 describe('NY Election Law 6-160 uncontested primary and party position engine', () => {
@@ -102,5 +108,66 @@ describe('NY Election Law 6-160 uncontested primary and party position engine', 
     expect(contestedByList.rejected.some((r) => r.reason === 'present_in_contested_ballot')).toBe(
       true,
     );
+  });
+
+  it('readNyUncontestedPartyPositions defers without targets and emits ONLY party positions (never public offices) when streaming certified CSVs', async () => {
+    const bucket = createMemoryBucket();
+    const baseCtx = fixtureContext({
+      bucket,
+      fetcher: fakeFetcher(bucket, {}),
+      now: new Date('2026-05-10T00:00:00.000Z'),
+    });
+    expect(await readNyUncontestedPartyPositions(baseCtx)).toEqual({
+      kind: 'deferred',
+      directory: NY_UNCONTESTED_PARTY_POSITIONS.key,
+    });
+
+    const fetcher: Fetcher = {
+      ...fakeFetcher(bucket, {}),
+      async stream(req, consume) {
+        expect(req.transientStream).toBe(true);
+        const bytes = Buffer.from(SAMPLE_CSV, 'utf8');
+        await consume(Readable.from([bytes]), {
+          status: 200,
+          contentType: 'text/csv',
+          etag: null,
+          lastModified: null,
+          contentRange: null,
+          contentLength: bytes.length,
+        });
+        return {
+          kind: 'streamed',
+          bytes: bytes.length,
+          finalUrl: req.url,
+          status: 200,
+          aborted: false,
+        };
+      },
+    };
+    const ctx = fixtureContext({
+      bucket,
+      fetcher,
+      now: new Date('2026-05-10T00:00:00.000Z'),
+    });
+    const read = await readNyUncontestedPartyPositions(ctx, [
+      {
+        county: 'Monroe County',
+        url: SOURCE_URL,
+        electionDate: '2026-06-23',
+        certificationDate: '2026-05-05',
+      },
+    ]);
+    expect(read.kind).toBe('ok');
+    if (read.kind !== 'ok') return;
+    expect(read.rows.map((r) => [r.officeTitle, r.seat, r.holder?.full, r.party])).toEqual([
+      ['County Committee Member', 'AD 137 ED 012', 'Jordan Rivera', 'democratic'],
+      ['County Committee Member', 'AD 137 ED 012', 'Casey Patel', 'democratic'],
+      ['County Committee Member', 'AD 137 ED 013', 'Morgan Lee', 'democratic'],
+      ['Member of State Committee', 'AD 137', 'Dana Morales', 'democratic'],
+    ]);
+    // Public-office designee ("Mayor City of Rochester" / Avery Grant) MUST NEVER appear in directory rows.
+    expect(read.rows.some((r) => /Mayor|Avery Grant/iu.test(JSON.stringify(r)))).toBe(false);
+    // Personal contact and voter-ID columns MUST NEVER leak into rows.
+    expect(JSON.stringify(read.rows)).not.toMatch(/Main St|example\.com|NY1234/iu);
   });
 });

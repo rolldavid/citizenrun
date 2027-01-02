@@ -16,6 +16,7 @@ on:
         options:
           [
             base,
+            base-refresh,
             known,
             coops,
             people,
@@ -63,7 +64,7 @@ env:
 
 jobs:
   plan:
-    if: vars.RAILWAY_STAGING_READY == 'true' && (((github.event.schedule == '23 6 20 10 *' || inputs.catch_up == '23 6 20 10 *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'base')) || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'lean') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'wards') || ((github.event.schedule == '13 4 1 * *' || inputs.catch_up == '13 4 1 * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'websites')) || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'wards-refresh'))
+    if: vars.RAILWAY_STAGING_READY == 'true' && (((github.event.schedule == '23 6 20 10 *' || inputs.catch_up == '23 6 20 10 *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'base')) || ((github.event.schedule == '41 5 * * *' || inputs.catch_up == '41 5 * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'base-refresh')) || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'lean') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'wards') || ((github.event.schedule == '13 4 1 * *' || inputs.catch_up == '13 4 1 * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'websites')) || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'wards-refresh'))
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 15
@@ -77,18 +78,26 @@ jobs:
       PIPELINE_HOST_DAILY_CAP: '0'
       STATES: ${{ inputs.states || 'all' }}
     outputs:
-      states: ${{ steps.plan.outputs.states }}
+      states: ${{ steps.plan-changed.outputs.states || steps.plan-full.outputs.states }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      - id: plan
+      - id: plan-full
+        if: ${{ (github.event.schedule != '41 5 * * *' && inputs.catch_up != '41 5 * * *') && !((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'base-refresh') }}
         run: |
           pnpm run pipeline "${{ inputs.command == 'lean' && 'lean' || 'base' }}" --state "$STATES" --plan-out "$RUNNER_TEMP/plan.json"
+          echo "states=$(jq -c .states "$RUNNER_TEMP/plan.json")" >> "$GITHUB_OUTPUT"
+      # Daily or dispatched config-hash check: plans only states whose data/unit-overrides.yaml or
+      # data/precinct-maps.yaml slice changed since their last s01-base run.
+      - id: plan-changed
+        if: ${{ (github.event.schedule == '41 5 * * *' || inputs.catch_up == '41 5 * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'base-refresh') }}
+        run: |
+          pnpm run pipeline base --state "$STATES" --only-changed --plan-out "$RUNNER_TEMP/plan.json"
           echo "states=$(jq -c .states "$RUNNER_TEMP/plan.json")" >> "$GITHUB_OUTPUT"
 
   base:
     needs: plan
-    if: vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '23 6 20 10 *' || inputs.catch_up == '23 6 20 10 *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'base')) && needs.plan.outputs.states != '[]'
+    if: vars.RAILWAY_STAGING_READY == 'true' && (((github.event.schedule == '23 6 20 10 *' || inputs.catch_up == '23 6 20 10 *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'base')) || ((github.event.schedule == '41 5 * * *' || inputs.catch_up == '41 5 * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'base-refresh'))) && needs.plan.outputs.states != '[]'
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 360
