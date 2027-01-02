@@ -91,6 +91,9 @@ export function placeNameOf(
   }
 }
 
+/** Whether an entry can be hurried, by its id. */
+type NowOf = (id: string) => Pick<OwnPlace, 'now'>;
+
 /** Where the own chats are open: this place first, then by the time they were added. */
 export function placesOf({
   list,
@@ -98,6 +101,7 @@ export function placesOf({
   names,
   used,
   leaving,
+  nowOf = () => ({}),
 }: {
   list: readonly Listed[];
   own: string;
@@ -106,6 +110,7 @@ export function placesOf({
   /** When each was last used, where that is known. */
   used: Readonly<Record<string, string | null>>;
   leaving: ReadonlySet<string>;
+  nowOf?: NowOf;
 }): OwnPlace[] {
   return [...list]
     .sort((a, b) => Number(b.device === own) - Number(a.device === own) || a.since - b.since)
@@ -120,6 +125,7 @@ export function placesOf({
               usedAt: used[device] ?? null,
               isThis: device === own,
               isLeaving: leaving.has(device),
+              ...nowOf(device),
             },
           ],
     );
@@ -130,11 +136,13 @@ export function passkeysOf({
   list,
   madeOn = {},
   leaving = new Set(),
+  nowOf = () => ({}),
 }: {
   list: readonly Listed[];
   /** The place each was made on, where that is known. */
   madeOn?: Readonly<Record<string, PlaceName | null>>;
   leaving?: ReadonlySet<string>;
+  nowOf?: NowOf;
 }): OwnPasskey[] {
   return list
     .filter(({ deviceClass }) => deviceClass === 'recovery')
@@ -144,6 +152,7 @@ export function passkeysOf({
       addedAt: isoOf(since),
       place: madeOn[device] ?? null,
       isLeaving: leaving.has(device),
+      ...nowOf(device),
     }));
 }
 

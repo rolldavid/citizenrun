@@ -818,6 +818,8 @@ export const chatStores = pgTable(
     accountId: uuid('account_id').notNull(),
     id: uuid('id').notNull(),
     sessionId: uuid('session_id'),
+    /** The device of the list that this browser was last, also after its session and the device are gone. */
+    deviceId: uuid('device_id'),
     /** Since when it is set aside. */
     asideAt: timestamp('aside_at', { withTimezone: true, mode: 'date' }),
     /** The list of devices of then: a device of that list may give it back. */

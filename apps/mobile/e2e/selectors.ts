@@ -414,6 +414,11 @@ export const SELECTORS = {
     reportConfirm: 'sealed.report-confirm',
     // The answer to the question whose the other places are.
     stillDone: 'sealed.still-done',
+    // A new place on the others: whose it is, the question before it goes, and taking it off at once.
+    cardNo: 'sealed.card-no',
+    removeConfirm: 'sealed.remove-confirm',
+    cardLeaving: 'sealed.card-leaving',
+    cardNow: 'sealed.card-now',
   },
   unlock: {
     // The two answers in the sheet of a first private chat.
@@ -423,6 +428,9 @@ export const SELECTORS = {
     open: 'unlock.open',
     startOver: 'unlock.start-over',
     startOverConfirm: 'unlock.start-over-confirm',
+    // The locked part itself, and the card that offers a passkey.
+    locked: 'unlock.locked',
+    card: 'unlock.card',
   },
   profile: {
     screen: 'profile.screen',
@@ -529,6 +537,8 @@ export const SELECTORS = {
     rowAppearance: 'settings.row-appearance',
     rowExport: 'settings.row-export',
     rowDeleteAccount: 'settings.row-delete-account',
+    // The page of the places with private chats, which stands there once passkeys keep them.
+    rowPrivateChats: 'settings.row-private-chats',
     removeChats: 'settings.remove-chats',
     removeChatsConfirm: 'settings.remove-chats-confirm',
     rowAbout: 'settings.row-about',

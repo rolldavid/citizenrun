@@ -510,7 +510,7 @@ function usePrivateRoom(
   const shut = useShut({
     reason: isPaused ? 'paused' : (ofDevice ?? (ofGroup === 'undecided' ? null : ofGroup)),
     device: device.data,
-    account,
+    me,
     hasThemHere: place === 'here' && device.data?.state !== 'new',
     onSync,
     keeping,

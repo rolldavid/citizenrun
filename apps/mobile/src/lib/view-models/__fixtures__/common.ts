@@ -93,6 +93,12 @@ export function fixtureMe(overrides: Partial<Me> = {}): Me {
   };
 }
 
+/** The same once passkeys keep private chats. */
+export function fixtureMeKeeping(overrides: Partial<Me> = {}): Me {
+  const me = fixtureMe(overrides);
+  return { ...me, flags: { ...me.flags, protectedRecovery: { enabled: true, message: null } } };
+}
+
 // 03a 2.1, the avatar form
 export function fixtureAvatar(): Media {
   return {
@@ -111,6 +117,7 @@ export function fixtureAvatar(): Media {
 export function fixtureSessionInfo(overrides: Partial<SessionInfo> = {}): SessionInfo {
   return {
     token: 'f'.repeat(43),
+    mark: null,
     expiresAt: '2027-04-15T12:00:00.000Z',
     created: false,
     me: fixtureMe(),

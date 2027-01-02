@@ -4,6 +4,7 @@ import {
   chatPasskeyKeys,
   chatStores,
   closedSessions,
+  passkeys,
   sessions,
   users,
 } from '@citizenrun/db';
@@ -17,7 +18,12 @@ import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { FakePasskey } from '../../testing/fakes/passkey.ts';
 import { queuedJobs } from '../../testing/jobs.ts';
-import { expectStatus, removeAfterTouch, touchToAdd } from '../../testing/passkeys.ts';
+import {
+  expectStatus,
+  removeAfterTouch,
+  touchToAdd,
+  touchToProve,
+} from '../../testing/passkeys.ts';
 import { openProtected } from '../../testing/protected-chats.ts';
 import { TestPhone, hashOfText, some, wire } from '../../testing/protected-phone.ts';
 import type { TestAuth } from '../../testing/request.ts';
@@ -124,7 +130,7 @@ async function person() {
     );
     last = entry;
   }
-  return { ann, kept, lost, ids, tablet, stores };
+  return { ann, kept, lost, ids, tablet, stores, last };
 }
 
 describe('a passkey that is taken off the account', () => {
@@ -247,7 +253,7 @@ describe('a stranger who added a way and began private chats anew', () => {
   it('gives nothing back that its person has closed since', async () => {
     const { ann, stores, press } = await intruded();
     const own = await ann.another();
-    await expectStatus(await own.post('/auth/logout-all', { keepThis: true }), 204);
+    await expectStatus(await own.post('/auth/logout-all', { keepThis: true, store: null }), 204);
     expect(await causeOf(stores.mine)).toBe('person');
     expect(await press()).toMatchObject({ state: 'done' });
     expect(await causeOf(stores.mine)).toBe('person');
@@ -270,11 +276,168 @@ describe('a log-out of every other device', () => {
     expect(logged.toSorted()).toEqual([stores.tablets, stores.lefts].toSorted());
   });
 
-  it('closes them where no store is named too, and never that of its own session', async () => {
+  it('closes them for a page that has none too, and never that of its own session', async () => {
     const { ann, stores } = await person();
-    await others(ann, {});
+    await others(ann, { store: null });
     expect(await asks(ann, stores.mine)).toBe('open');
     expect(await isAside(stores.tablets)).toBe(true);
     expect(await isAside(stores.lefts)).toBe(true);
+  });
+
+  const HOUR_MS = 60 * MINUTE_MS;
+
+  /** The same person, and a phone that came back with the passkey, with a browser of its own. */
+  async function cameBack() {
+    const all = await person();
+    const { ann, ids } = all;
+    const phone = await ann.another();
+    const store = randomUUID();
+    expect(await asks(phone, store)).toBe('open');
+    const entry = ann.entry({
+      ...{ number: 4, previous: hashOfText(all.last), action: 'add' },
+      ...{ device: phone.device, by: ids.kept },
+    });
+    const body = { entry, expected: 3, device: null };
+    await phone.took(await phone.post('/chat-devices/entries', body));
+    const until = new Date(testApp.deps.clock.now().getTime() + HOUR_MS).toISOString();
+    return { ...all, phone, store, until };
+  }
+  const press = (by: TestPhone) => by.post('/auth/logout-all', { keepThis: true, store: null });
+
+  it('leaves the place that came back less than an hour ago, and says until when', async () => {
+    const { ann, tablet, phone, store, stores, until } = await cameBack();
+    testApp.deps.clock.advance(HOUR_MS - 1);
+    const answer = await press(ann);
+    await expectStatus(answer, 200);
+    expect(await answer.json()).toEqual({ keptUntil: until });
+    expect(await closedFor(phone.auth)).toBeUndefined();
+    expect(await closedFor(tablet.auth)).toEqual({ reason: null });
+    expect(await asks(phone, store)).toBe('open');
+    expect(await asks(ann, stores.mine)).toBe('open');
+    for (const gone of [stores.tablets, stores.lefts]) expect(await isAside(gone)).toBe(true);
+    const logged = (await logOf('stores_aside')).flatMap((job) => job.stores ?? []);
+    expect(logged).not.toContain(store);
+
+    // The hour is over.
+    testApp.deps.clock.advance(1);
+    await expectStatus(await press(ann), 204);
+    expect(await closedFor(phone.auth)).toEqual({ reason: null });
+    expect(await isAside(store)).toBe(true);
+  });
+
+  it('takes that one too where a passkey of the account was just touched, and no other', async () => {
+    const { ann, kept, lost, phone, store } = await cameBack();
+    await expectStatus(await touchToProve(testApp, ann.auth, lost), 204);
+    const isOff = { removedAt: testApp.deps.clock.now() };
+    await getTestDb().update(passkeys).set(isOff).where(eq(passkeys.credentialId, lost.id));
+    await expectStatus(await press(ann), 200);
+    await expectStatus(await touchToProve(testApp, ann.auth, kept), 204);
+    testApp.deps.clock.advance(MINUTE_MS);
+    await expectStatus(await press(ann), 200);
+    expect(await closedFor(phone.auth)).toBeUndefined();
+
+    await expectStatus(await touchToProve(testApp, ann.auth, kept), 204);
+    await expectStatus(await press(ann), 204);
+    expect(await closedFor(phone.auth)).toEqual({ reason: null });
+    expect(await isAside(store)).toBe(true);
+  });
+
+  it('takes every other one where the place that came back asks, or "everywhere" is meant', async () => {
+    const first = await cameBack();
+    await expectStatus(await press(first.phone), 204);
+    expect(await closedFor(first.ann.auth)).toEqual({ reason: null });
+    expect(await closedFor(first.phone.auth)).toBeUndefined();
+    const second = await cameBack();
+    await expectStatus(await second.ann.post('/auth/logout-all', { store: null }), 204);
+    expect(await closedFor(second.phone.auth)).toEqual({ reason: null });
+  });
+
+  it('has nobody to leave where that place has logged out itself', async () => {
+    const { ann, phone } = await cameBack();
+    await expectStatus(await phone.post('/auth/logout', {}), 204);
+    await expectStatus(await press(ann), 204);
+  });
+});
+
+describe('a browser whose device is taken off the list', () => {
+  const HOUR_MS = 60 * MINUTE_MS;
+  /** Somebody, and two more browsers that came onto the list an hour and more ago, each with its chats. */
+  async function listedBrowsers() {
+    const { ann, ids, last: before } = await person();
+    let [number, last] = [3, before];
+    const signs = async (by: TestPhone, change: Parameters<TestPhone['entry']>[0]) => {
+      const entry = ann.entry({ number: number + 1, previous: hashOfText(last), ...change });
+      const body = { entry, expected: number, device: null };
+      await by.took(await by.post('/chat-devices/entries', body));
+      [number, last] = [number + 1, entry];
+    };
+    const comes = async () => {
+      const phone = await ann.another();
+      const store = randomUUID();
+      await signs(phone, { action: 'add', device: phone.device, by: ids.kept });
+      expect(await asks(phone, store)).toBe('open');
+      testApp.deps.clock.advance(HOUR_MS);
+      return { phone, store };
+    };
+    const [laptop, other] = [await comes(), await comes()];
+    const takesOff = (device: string) => signs(ann, { action: 'remove', device });
+    return { ann, laptop, other, signs, takesOff };
+  }
+  const deviceOf = async (store: string) => {
+    const [row] = await getTestDb().select().from(chatStores).where(eq(chatStores.id, store));
+    return row?.deviceId;
+  };
+
+  it('is closed where its person had logged out there before', async () => {
+    const { ann, laptop, other, takesOff } = await listedBrowsers();
+    await expectStatus(await laptop.phone.post('/auth/logout', {}), 204);
+    expect(await asks(await ann.another(), laptop.store)).toBe('open');
+    await takesOff(laptop.phone.device);
+    // Whoever has it and can sign in gets no part of the key.
+    expect(await asks(await ann.another(), laptop.store)).toBe('aside');
+    // For a restore too, and with no cause: its person did it, so nothing gives it back by itself.
+    const logged = await logOf('stores_aside');
+    expect(logged).toMatchObject([{ stores: [laptop.store] }]);
+    expect(logged[0]).not.toHaveProperty('cause');
+    expect(await isAside(other.store)).toBe(false);
+  });
+
+  it('is closed where somebody has signed in there again and is no device yet', async () => {
+    const { ann, laptop, takesOff } = await listedBrowsers();
+    const later = await ann.another();
+    expect(await asks(later, laptop.store)).toBe('open');
+    expect(await deviceOf(laptop.store)).toBe(laptop.phone.device);
+    await takesOff(laptop.phone.device);
+    expect(await asks(later, laptop.store)).toBe('aside');
+  });
+
+  it('is known by its new keys too', async () => {
+    const { laptop, signs, takesOff } = await listedBrowsers();
+    const renewed = randomUUID();
+    const { device } = laptop.phone;
+    await signs(laptop.phone, { action: 'replace', device: renewed, by: device });
+    expect(await isAside(laptop.store)).toBe(false);
+    expect(await deviceOf(laptop.store)).toBe(renewed);
+    await expectStatus(await laptop.phone.post('/auth/logout', {}), 204);
+    await takesOff(renewed);
+    expect(await isAside(laptop.store)).toBe(true);
+  });
+
+  it('is closed by a fresh start as well, with that cause, and the one that starts stays', async () => {
+    const { ann, laptop } = await listedBrowsers();
+    await expectStatus(await laptop.phone.post('/auth/logout', {}), 204);
+    const starts = await ann.another();
+    const own = randomUUID();
+    expect(await asks(starts, own)).toBe('open');
+    await getTestDb()
+      .update(sessions)
+      .set({ authenticatedAt: testApp.deps.clock.now() })
+      .where(eq(sessions.tokenHash, sha256Hex(starts.auth.token)));
+    const entry = starts.entry({ identity: hashOfText(some()) });
+    await starts.took(await starts.post('/chat-devices/reset', { entry }));
+    const row = async (store: string) =>
+      (await getTestDb().select().from(chatStores).where(eq(chatStores.id, store)))[0];
+    expect(await row(laptop.store)).toMatchObject({ asideCause: 'fresh_start' });
+    expect(await row(own)).toMatchObject({ asideAt: null, deviceId: starts.device });
   });
 });

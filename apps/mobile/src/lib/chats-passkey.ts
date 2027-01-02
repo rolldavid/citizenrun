@@ -31,6 +31,8 @@ export type OwnKeys = {
   used: Readonly<Record<string, string | null>>;
   /** Taken off here, and that is not yet confirmed. */
   leaving?: readonly string[];
+  /** Of those, what waits for the end of an hour alone: a touch of a passkey takes it off at once. */
+  hurried?: readonly string[];
   /** The list cannot be relied on now. */
   isUnsure: boolean;
   /** The time after a passkey opened the chats in which one place alone may change the list. */
@@ -101,12 +103,16 @@ export function passkeyOf(open: OpenChats): ChatsPasskey | null {
   return CHATS_PASSKEY_OPEN ? (open.passkey ?? null) : null;
 }
 
-/** Passkeys keep chats for this person now, and this app can use one. */
-export function mayKeepChats(me: Me | null | undefined): boolean {
+/** Passkeys keep chats for this person now. Until then the app says nothing of them beside the chats. */
+export function passkeysKeepChats(me: Me | null | undefined): boolean {
   const flags: Partial<Me['flags']> & { protectedRecovery?: { enabled: boolean } } =
     me?.flags ?? {};
-  return CHATS_PASSKEY_OPEN && flags.protectedRecovery?.enabled === true && passkey.isSupported();
+  return CHATS_PASSKEY_OPEN && flags.protectedRecovery?.enabled === true;
 }
+
+/** The same, and this app can use one. */
+export const mayKeepChats = (me: Me | null | undefined): boolean =>
+  passkeysKeepChats(me) && passkey.isSupported();
 
 const UNKNOWN: PasskeyStanding = { hasPasskey: null, canMake: false, keys: null, copy: null };
 const none = (): void => undefined;

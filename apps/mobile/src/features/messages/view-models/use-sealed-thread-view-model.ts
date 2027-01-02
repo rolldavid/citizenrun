@@ -513,7 +513,7 @@ export function useSealedThreadViewModel(
   const shutSeal = useShut({
     reason: shut,
     device: device.data,
-    account,
+    me,
     hasThemHere,
     onSync,
     keeping,

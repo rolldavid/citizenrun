@@ -142,6 +142,67 @@ test('it stays there as the window is turned, made smaller and taken by a keyboa
     .toBeLessThanOrEqual(TOLERANCE);
 });
 
+/** What happens in one frame: the page is this much taller than its window, or the reader goes up. */
+type Step = { taller?: number; up?: number; frames?: number };
+
+/** The list has come to its end after it was opened, and nothing moves it any more. */
+const AT_REST: Step = { frames: 30 };
+
+/** Lets the steps follow each other, a frame each, or as many as said, and waits for what they do. */
+async function play(page: Page, steps: readonly Step[]): Promise<void> {
+  await page.getByTestId(messages.thread).evaluate(async (thread, all) => {
+    const root = document.getElementById('root');
+    const list = [...thread.querySelectorAll('*')].find((one) => one.scrollTop > 0);
+    if (root === null || list === undefined) throw new Error('no list to scroll');
+    const { height } = root.getBoundingClientRect();
+    root.style.flex = 'none';
+    root.style.height = `${String(height)}px`;
+    for (const { taller, up = 0, frames = 1 } of all) {
+      if (taller !== undefined) root.style.height = `${String(height + taller)}px`;
+      if (up > 0) list.scrollTop -= up;
+      for (let frame = 0; frame < frames; frame += 1) {
+        await new Promise((done) => requestAnimationFrame(done));
+        // The frame is laid out and drawn, and the next one has not begun.
+        await new Promise((done) => setTimeout(done, 0));
+      }
+    }
+  }, steps);
+}
+
+const underBar = async (page: Page): Promise<number> =>
+  (await newestFoot(page)) - (await boxOf(page, messages.bar)).top;
+
+test('a window that is taller for a moment leaves the newest message over the bar', async ({
+  page,
+}) => {
+  for (const after of [0, 100]) {
+    await open(page, MANY);
+    // The browser takes the list up by itself, and tells of it when the next height is there.
+    await play(page, [AT_REST, { taller: 336 }, { taller: after, frames: 10 }]);
+    await expect.poll(() => underBar(page)).toBeLessThanOrEqual(TOLERANCE);
+    await play(page, [{ taller: -KEYBOARD, frames: 10 }]);
+    await expect
+      .poll(() => underBar(page), { message: 'the newest message stands over a keyboard' })
+      .toBeLessThanOrEqual(TOLERANCE);
+  }
+});
+
+test('a reader who goes up after the window grew is left there', async ({ page }) => {
+  const readers: readonly (readonly Step[])[] = [
+    [{ taller: 200, frames: 3 }, { up: 400 }, { up: 400, frames: 10 }],
+    [
+      { taller: 200, frames: 5 },
+      { up: 800, frames: 10 },
+    ],
+  ];
+  for (const steps of readers) {
+    await open(page, MANY);
+    await play(page, [AT_REST, ...steps]);
+    await play(page, [{ taller: -KEYBOARD, frames: 20 }]);
+    expect(await underBar(page)).toBeGreaterThan(KEYBOARD);
+  }
+});
+
 test('the arrow comes with words, and the field grows up to a few lines', async ({ page }) => {
   await open(page, MANY);
   const field = page.getByTestId(messages.composer);

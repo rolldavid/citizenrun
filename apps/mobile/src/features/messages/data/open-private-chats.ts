@@ -18,11 +18,11 @@ import {
   reportFromProtectedChat,
   unblockUser,
 } from '@citizenrun/shared/api';
-import { focusManager, onlineManager } from '@tanstack/react-query';
+import { focusManager, hashKey, onlineManager } from '@tanstack/react-query';
 
 import { createChatsWindow } from '@/features/auth';
 import { sayBlocked } from '@/lib/block-words';
-import { mayKeepChats } from '@/lib/chats-passkey';
+import { mayKeepChats, passkeysKeepChats } from '@/lib/chats-passkey';
 import { CHATS_PASSKEY_OPEN } from '@/lib/chats-passkey-open';
 import { asksPasskeys } from '@/lib/chats-questions';
 import { takeForChats } from '@/lib/chats-secret';
@@ -545,7 +545,9 @@ function run(account: string, begins: 'kept' | 'fresh' | 'new' | 'looks'): void 
       : null;
   passkey?.onChange(() => {
     const { keys } = passkey.now();
-    if (isOver || keys === null) return;
+    if (isOver) return;
+    offerPasskey();
+    if (keys === null) return;
     noteRemoving(account, keys.own !== null && keys.leaving?.includes(keys.own) === true);
   });
   const waiting = tryWaiting(account, chats, () => {
@@ -559,7 +561,6 @@ function run(account: string, begins: 'kept' | 'fresh' | 'new' | 'looks'): void 
   let open: OpenChats = {
     chats,
     place: begins === 'looks' ? 'elsewhere' : 'here',
-    ...(passkey === null ? {} : { passkey }),
     readBlocked,
     onNews: (listener) => {
       listeners.add(listener);
@@ -573,6 +574,35 @@ function run(account: string, begins: 'kept' | 'fresh' | 'new' | 'looks'): void 
     isShown = true;
     showPrivateChats({ status: 'open', open });
   };
+  /** As the Me of this account says it. While another signs in, theirs may stand there already. */
+  const areKept = (): boolean => {
+    const me = readMe();
+    return me?.id === account && passkeysKeepChats(me);
+  };
+  /**
+   * The pages hear of the passkey once passkeys keep chats, and where the account has one: then the chats
+   * can come back with it, whatever the server lets anybody make now.
+   */
+  const offerPasskey = (): void => {
+    if (passkey === null || isOver || open.passkey !== undefined) return;
+    if (!areKept() && passkey.now().hasPasskey !== true) return;
+    open = { ...open, passkey };
+    if (isShown) showPrivateChats({ status: 'open', open });
+  };
+  offerPasskey();
+  // An open page takes the switch up with the next Me.
+  let wereKept = areKept();
+  const asksMe = hashKey(liveKeys.me());
+  const stopMe = queryClient
+    .get()
+    .getQueryCache()
+    .subscribe(({ type, query }) => {
+      if (type !== 'updated' || query.queryHash !== asksMe) return;
+      if (readMe()?.id !== account || areKept() === wereKept) return;
+      wereKept = areKept();
+      offerPasskey();
+      passkey?.read().catch(nothing);
+    });
   /** They are here now, or are not any more. */
   const placeIs = ({ state }: ThisDevice): void => {
     const place = state === 'new' ? 'elsewhere' : 'here';
@@ -627,6 +657,7 @@ function run(account: string, begins: 'kept' | 'fresh' | 'new' | 'looks'): void 
     stopFocus();
     stopOnline();
     stopSession();
+    stopMe();
     liveRooms.readBeside(null);
     void pages.close();
   };

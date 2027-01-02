@@ -6,7 +6,7 @@ import {
   INVITATION_REST_DAYS,
   newId,
 } from '@citizenrun/shared';
-import { followerByKeys, noteRoomMoved } from '@citizenrun/messaging/server/protected';
+import { followerByKeys } from '@citizenrun/messaging/server/protected';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
@@ -17,6 +17,7 @@ import { insertGroupRoom, insertInvitation, isoInstant, renameGroupRoom } from '
 import { users } from '../schema/accounts.ts';
 import { visibleTo, visibleUser } from '../sql/visibility.ts';
 import { emitRoomChange } from './live.ts';
+import { noteMembersMoved } from './moved.ts';
 import { lockRoom } from './send.ts';
 
 // Groups: who runs them, who is invited and how one ends. Every change of members or roles holds the
@@ -168,7 +169,7 @@ export async function endMembership(
         from ended where s.room_id = ended.room_id`,
   );
   await endInvitationsBy(tx, { roomId: input.roomId, inviterId: input.userId, now: input.now });
-  await noteRoomMoved(tx, input.roomId, [input.userId]);
+  await noteMembersMoved(tx, input.roomId, [input.userId]);
   await emitEvent(tx, { u: input.userId, t: 'room_out', r: input.roomId });
 }
 
@@ -281,7 +282,7 @@ export async function setGroupRole(
         where ref = ${ref}::uuid and role <> ${role}`,
   );
   if (changed.rowCount === 1) {
-    await noteRoomMoved(tx, roomId, [target.userId]);
+    await noteMembersMoved(tx, roomId, [target.userId]);
   }
   if (role === 'member') {
     await endInvitationsBy(tx, { roomId, inviterId: target.userId, now });
@@ -326,7 +327,7 @@ export async function transferGroup(
     return false;
   }
   await handOver(tx, { roomId, fromId: actorId, toId: target.userId, now });
-  await noteRoomMoved(tx, roomId, [actorId, target.userId]);
+  await noteMembersMoved(tx, roomId, [actorId, target.userId]);
   return true;
 }
 
@@ -750,7 +751,7 @@ export async function acceptInvitation(
   await tx.execute<never>(
     sql`update room_invitations set status = 'accepted', decided_at = ${at(now)} where id = ${id}`,
   );
-  await noteRoomMoved(tx, roomId, [userId]);
+  await noteMembersMoved(tx, roomId, [userId]);
   await emitEvent(tx, { u: userId, t: 'unread' });
   await settleInvitation(tx, { userId, invitationId });
   return { outcome: 'joined', roomId };

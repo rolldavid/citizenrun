@@ -2,9 +2,8 @@ import type { Me } from '@citizenrun/shared';
 import { useCallback, useEffect, useState } from 'react';
 
 import { openChatsAhead } from '@/lib/chats-ahead';
-import { passkeyOf, usePasskeyStanding } from '@/lib/chats-passkey';
+import { passkeyOf, passkeysKeepChats, usePasskeyStanding } from '@/lib/chats-passkey';
 import type { ChatsPasskey, PasskeyStanding } from '@/lib/chats-passkey';
-import { CHATS_PASSKEY_OPEN } from '@/lib/chats-passkey-open';
 import { privateStandingOf, usePrivateChats } from '@/lib/protected-chats';
 import type { PrivateChats } from '@/lib/protected-chats';
 import { PRIVATE_CORE_RUNS_HERE } from '@/platform/private-core/runs-here';
@@ -27,13 +26,14 @@ export type ChatsHere = {
 export function useChatsHere(me: Me | null): ChatsHere {
   const person = me?.id ?? null;
   const mode = me === null ? 'none' : privateStandingOf(me);
+  const isKept = passkeysKeepChats(me);
   const [held, setHeld] = useState<{ person: string; has: boolean } | null>(null);
   useEffect(() => {
     if (person === null) return undefined;
     let isStale = false;
     void session.hasPrivateChats(person).then((has) => {
       if (isStale) return;
-      if (has && CHATS_PASSKEY_OPEN && PRIVATE_CORE_RUNS_HERE && mode !== 'none') {
+      if (has && isKept && PRIVATE_CORE_RUNS_HERE && mode !== 'none') {
         openChatsAhead(person, mode === 'paused');
       }
       setHeld({ person, has });
@@ -41,7 +41,7 @@ export function useChatsHere(me: Me | null): ChatsHere {
     return () => {
       isStale = true;
     };
-  }, [mode, person]);
+  }, [isKept, mode, person]);
   const onRemove = useCallback(() => {
     session.removePrivateChats();
     setHeld((now) => now && { ...now, has: false });
@@ -56,7 +56,7 @@ export function useChatsHere(me: Me | null): ChatsHere {
     keys?.own != null
       ? true
       : chats.status === 'closed'
-        ? isKnown || !CHATS_PASSKEY_OPEN
+        ? isKnown || !isKept
           ? false
           : null
         : chats.status === 'open' && (way === null || hasPasskey !== null)

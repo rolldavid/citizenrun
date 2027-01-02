@@ -1,10 +1,10 @@
 import { newId } from '@citizenrun/shared';
-import type { ErrorCode, SharedItem } from '@citizenrun/shared';
+import type { ErrorCode, Me, SharedItem } from '@citizenrun/shared';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { ChatSeal, FirstChat } from '@/features/sealed';
-import { usePasskeyStanding } from '@/lib/chats-passkey';
+import { passkeysKeepChats, usePasskeyStanding } from '@/lib/chats-passkey';
 import type { ChatsPasskey } from '@/lib/chats-passkey';
 import { withoutChats } from '@/lib/chats-questions';
 import type { DeviceNow } from '@/lib/chats-questions';
@@ -306,21 +306,21 @@ type Shut = Exclude<NonNullable<ChatSeal['shut']>['reason'], 'locked' | 'undecid
 export function useShut({
   reason,
   device,
-  account,
+  me,
   hasThemHere,
   onSync,
   keeping: { way, starting },
 }: {
   reason: Shut | null;
   device: DeviceNow | undefined;
-  account: string | null;
+  me: Me | null;
   /** This device has private chats and keeps them. */
   hasThemHere: boolean;
   onSync: (isHere: boolean) => void;
   keeping: Keeping;
 }): ChatSeal['shut'] {
   const { hasPasskey } = usePasskeyStanding(way);
-  const opening = useOpening(way, account);
+  const opening = useOpening(way, me?.id ?? null, passkeysKeepChats(me));
   const onFresh = useCallback(() => {
     onSync(hasThemHere);
   }, [hasThemHere, onSync]);

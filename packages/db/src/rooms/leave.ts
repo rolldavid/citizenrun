@@ -1,7 +1,7 @@
-import { noteRoomMoved } from '@citizenrun/messaging/server/protected';
 import { sql } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import { emitEvent } from '../realtime.ts';
+import { noteMembersMoved } from './moved.ts';
 import { uuidArray } from './subjects.ts';
 
 // The ways out of a room. A seat is freed exactly with the change from `active`, under the row of the
@@ -91,7 +91,7 @@ export async function releaseMemberships(tx: Tx, userId: string, limit: number):
     'objects',
   );
   for (const { roomId } of chats) {
-    await noteRoomMoved(tx, roomId, [userId]);
+    await noteMembersMoved(tx, roomId, [userId]);
   }
   return gone.rowCount ?? 0;
 }

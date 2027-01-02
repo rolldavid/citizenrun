@@ -448,7 +448,8 @@ describe('POST /v1/auth/email/start', () => {
         )
         .sort(),
     );
-    expect(keys.filter((key) => key.startsWith('em:'))).toHaveLength(3);
+    // Each start counts twice (D-1242).
+    expect(keys.filter((key) => key.startsWith('em:'))).toHaveLength(6);
     expect(keys.every((key) => key.startsWith('ip:') || key.startsWith('em:'))).toBe(true);
   });
 
@@ -584,6 +585,7 @@ describe('POST /v1/auth/email/start', () => {
       pendingToken: null,
       viewer: null,
       pressed: null,
+      marks: [],
       now: deps.clock.now(),
     });
     expect(asked).toEqual([]);

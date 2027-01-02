@@ -64,12 +64,23 @@ export function NewPlaceCard({ card }: { card: NewPlace }): JSX.Element {
                 {t('places:leaving')}
               </Text>
             )}
-            {card.waitsUntil == null ? null : (
+            {card.waitsUntil == null || card.onNow != null ? null : (
               <Text role="caption" tone="secondary" testID="sealed.card-waits">
                 {waitText(card.waitsUntil, ctx)}
               </Text>
             )}
           </View>
+          {card.onNow == null ? null : (
+            <Button
+              variant="quiet"
+              size="sm"
+              label={t('places:removeNow')}
+              accessibilityLabel={t('places:removeNowNamed', { name })}
+              busy={card.onNow.isBusy}
+              onPress={card.onNow.onPress}
+              testID="sealed.card-now"
+            />
+          )}
           {isNew ? null : (
             <IconButton
               variant="plain"

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
-import { apiError, configureTestApiClient, installApiStub } from '@/test/api-stub';
+import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubReply } from '@/test/api-stub';
 import { queryClientFake } from '@/test/platform/query-client';
 import { sessionFake } from '@/test/platform/session';
@@ -139,6 +139,33 @@ describe('useLogoutEverywhere', () => {
     expect(stub.requests.map(({ body }) => body)).toEqual([{ keepThis: true }]);
     expect(endLocalCalls()).toEqual([]);
     expect(routerCalls).toEqual([]);
+  });
+
+  it('says of the others that one is left, and does nothing where what comes before it fails', async () => {
+    const keptUntil = '2027-01-15T19:04:20.000Z';
+    answer(json(200, { keptUntil }));
+    const hook = renderHook(() => useLogoutEverywhere());
+    act(() => {
+      hook.result.current.runOthers();
+    });
+    await waitFor(() => {
+      expect(hook.result.current).toMatchObject({ othersOut: false, keptUntil });
+    });
+    act(() => {
+      hook.result.current.runOthers(() => Promise.resolve('passkey_unknown'));
+    });
+    await waitFor(() => {
+      expect(hook.result.current).toMatchObject({ errorCode: 'passkey_unknown', keptUntil });
+    });
+    expect(stub.requests).toHaveLength(1);
+    answer({ kind: 'empty', status: 204 });
+    act(() => {
+      hook.result.current.runOthers(() => Promise.resolve(null));
+    });
+    await waitFor(() => {
+      expect(hook.result.current).toMatchObject({ othersOut: true, keptUntil: null });
+    });
+    expect(endLocalCalls()).toEqual([]);
   });
 
   it('ignores a second press while sending', async () => {

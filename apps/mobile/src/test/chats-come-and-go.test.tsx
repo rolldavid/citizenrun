@@ -13,7 +13,11 @@ import { isRemoving, noteOpen } from '@/lib/private-chats-note';
 import { privateChatsNow, showPrivateChats } from '@/lib/protected-chats';
 import type { OpenChats } from '@/lib/protected-chats';
 import { endSession, readSessionPersonWith } from '@/lib/session-generation';
-import { fixtureMe, FIXTURE_USER_ID as ME } from '@/lib/view-models/__fixtures__/common';
+import {
+  fixtureMe,
+  fixtureMeKeeping,
+  FIXTURE_USER_ID as ME,
+} from '@/lib/view-models/__fixtures__/common';
 import { queryClient } from '@/platform/query-client';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import { askedError, chatsWithPasskeys, copyPasskey, ownDevice } from '@/test/passkey-questions';
@@ -96,7 +100,7 @@ beforeEach(() => {
   ]);
   configureTestApiClient();
   markNavigationReady();
-  writeMeToCache(queryClient.get(), fixtureMe());
+  writeMeToCache(queryClient.get(), fixtureMeKeeping());
   readSessionPersonWith(() => ({ id: ME, signedInAt: '2026-11-16T12:00:00.000Z' }));
   showPrivateChats({ status: 'closed' });
 });
@@ -234,6 +238,17 @@ describe('a page of Settings that is loaded anew', () => {
     });
     await flush();
     expect(data().isChatsPlace).toBe(true);
+  });
+
+  it('is a plain press while passkeys keep no chats, and the page opens none', async () => {
+    writeMeToCache(queryClient.get(), fixtureMe());
+    client({ device: { state: 'active' }, devices: [HERE] });
+    held();
+    const data = await settings();
+    await flush();
+    expect(privateChatsNow().status).toBe('closed');
+    expect(data().isChatsPlace).toBe(false);
+    expect(data().onRemoveChats).not.toBeNull();
   });
 
   it('opens the chats on that page, and waits for them', async () => {

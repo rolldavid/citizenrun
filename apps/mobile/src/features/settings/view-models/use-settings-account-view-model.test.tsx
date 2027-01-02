@@ -11,7 +11,7 @@ import { queryClient } from '@/platform/query-client';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubReply } from '@/test/api-stub';
 import { renderHookWithClient } from '@/test/render-hook';
-import { MADE, passkeyFake } from '@/test/platform/passkey';
+import { MADE, TOUCHED, passkeyFake } from '@/test/platform/passkey';
 import { sessionFake } from '@/test/platform/session';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
@@ -231,6 +231,7 @@ describe('useSettingsAccountViewModel', () => {
       status: 'idle',
       errorCode: null,
       othersOut: false,
+      stays: null,
     });
   });
 
@@ -267,6 +268,7 @@ describe('useSettingsAccountViewModel', () => {
         status: 'idle',
         errorCode: 'internal',
         othersOut: false,
+        stays: null,
       });
     });
     expect(sessionFake.calls.filter((call) => call.op === 'endLocal')).toEqual([]);
@@ -419,6 +421,64 @@ describe('the ways in', () => {
     expect(dataOf(hook.result.current).reauth.open).toBe(false);
     expect(requestsTo('POST', path).at(-1)?.body).toEqual({ keepThis: true });
     expect(sessionFake.calls.filter((call) => call.op === 'endLocal')).toEqual([]);
+  });
+
+  it('says until when one device stays, and logs it out with the touch of a passkey', async () => {
+    const path = '/v1/auth/logout-all';
+    const keptUntil = '2027-01-15T19:04:20.000Z';
+    let isProved = false;
+    const me = person({ signInMethods: ['email'], passkeyCount: 1 });
+    passkeyFake.scriptTouches({ kind: 'closed' }, TOUCHED);
+    const hook = open(me, me, [
+      { method: 'POST', path, reply: () => (isProved ? done : json(200, { keptUntil })) },
+      {
+        method: 'POST',
+        path: '/v1/auth/passkey/prove',
+        reply: () => {
+          isProved = true;
+          return done;
+        },
+      },
+    ]);
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).ways.passkeys).toHaveLength(1);
+    });
+    act(() => {
+      dataOf(hook.result.current).ways.passkeys[0]?.onRemove?.();
+    });
+    act(() => {
+      dataOf(hook.result.current).reauth.onLogoutOthers?.();
+    });
+    const stays = () => dataOf(hook.result.current).logoutAll.stays;
+    await waitFor(() => {
+      expect(stays()?.until).toBe(keptUntil);
+    });
+    expect(dataOf(hook.result.current).logoutAll.othersOut).toBe(false);
+
+    const press = async () => {
+      act(() => {
+        stays()?.onTouch?.();
+      });
+      await waitFor(() => {
+        expect(dataOf(hook.result.current).logoutAll.status).toBe('idle');
+      });
+    };
+    // The window is closed: nothing is asked of the server, and nothing is said to have failed.
+    await press();
+    expect(stays()?.until).toBe(keptUntil);
+    expect(dataOf(hook.result.current).logoutAll.errorCode).toBeNull();
+    expect(requestsTo('POST', path)).toHaveLength(1);
+
+    await press();
+    expect(dataOf(hook.result.current).logoutAll).toMatchObject({ othersOut: true, stays: null });
+    expect(requestsTo('POST', path).map(({ body }) => body)).toEqual([
+      { keepThis: true },
+      { keepThis: true },
+    ]);
+    // One that was taken off the account is not asked for, and nothing is asked for the chats.
+    const touches = passkeyFake.calls.filter((call) => call.op === 'touch');
+    expect(touches.map(({ passkeys }) => passkeys)).toEqual([[PASSKEY.id], [PASSKEY.id]]);
+    expect(touches.some((call) => 'forChats' in call)).toBe(false);
   });
 
   it('makes no passkey after a sign-in with a way that is too new, and says so in the sheet', async () => {
