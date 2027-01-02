@@ -1547,6 +1547,36 @@ describe('List', () => {
     expect(flash.scrollToEnd).toHaveBeenCalledTimes(2);
   });
 
+  it('follows many items that come at once and take the place of as many before them', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    const rows = STATES.anchoredBottom.items;
+    const page = (from: number): JSX.Element => (
+      <List<Row> {...STATES.anchoredBottom} items={rows.slice(from, from + 10)} />
+    );
+    cleanup();
+    const view = renderWithProviders(page(0));
+    act(() => {
+      handed().onLoad?.({ elapsedTimeInMs: 1 });
+    });
+    scrollThread(2800, 600, 3400);
+    flash.scrollToEnd.mockClear();
+    // The library keeps the first item in view where it is, far above the new end. The height is the same.
+    view.rerender(page(6));
+    scrollThread(1000, 600, 3400);
+    expect(flash.scrollToEnd).toHaveBeenCalledTimes(1);
+    // So it does when more come before the list has got there.
+    view.rerender(page(12));
+    scrollThread(200, 600, 3400);
+    expect(flash.scrollToEnd).toHaveBeenCalledTimes(2);
+    // With nothing new, whoever goes up is a reader, and is left there, also as more come.
+    scrollThread(2800, 600, 3400);
+    scrollThread(2300, 600, 3400);
+    view.rerender(page(18));
+    scrollThread(1000, 600, 3400);
+    expect(flash.scrollToEnd).toHaveBeenCalledTimes(2);
+  });
+
   it('a thread puts the item in the middle of the view back where it was, however the library moved it', () => {
     setViewport(...COMPACT);
     flash.standIn = true;
