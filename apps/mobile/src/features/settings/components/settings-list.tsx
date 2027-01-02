@@ -1,12 +1,12 @@
-import { useContext, useState } from 'react';
+import { useContext, useEffect, useEffectEvent, useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { GestureResponderEvent, ViewStyle } from 'react-native';
 
 import { replaceWith } from '@/lib/navigation';
+import { onDemand } from '@/lib/on-demand';
 import { LEAVE_CHATS_PATH, PRIVATE_CHATS_PATH } from '@/lib/protected-chats';
-import { Dialog } from '@/ui/components/dialog';
 import { Text } from '@/ui/components/text';
 import { elevationStyle } from '@/ui/elevation';
 import { useTheme } from '@/ui/theme';
@@ -15,7 +15,6 @@ import { radius, space } from '@/ui/tokens';
 import type { SettingsViewModel } from '../view-models/settings.types';
 
 import { PaneLinkContext } from './pane-link';
-import { KeepChatsPart } from './private-chats-late';
 import { newRowKeys } from './row-keys';
 import type { RowKeys } from './row-keys';
 import { SettingsRow } from './settings-row';
@@ -174,6 +173,8 @@ function Card({ children }: { children: ReactNode }): JSX.Element {
   );
 }
 
+const questions = onDemand(() => import('./settings-questions'));
+
 /**
  * The settings list: a row for each page, in groups, then the way out of the account and the way
  * to delete it. Beside a page, `path` marks the row of the one shown, and a row chosen while that
@@ -209,6 +210,30 @@ export function SettingsList({
   const keepChats = (): void => {
     setIsRemoving(false);
   };
+
+  const signOut = keepFirst?.signOut ?? null;
+  const isAsked =
+    question || isRemoving || signOut?.open === true || keepFirst?.remove.open === true;
+  questions.useAhead(true);
+  const { parts } = questions.useParts(isAsked);
+  // Without its code no question stands: nothing is dropped and nothing removed, and the next press asks
+  // again. Nobody is held back who logs out, for the chats stay.
+  const onMissing = useEffectEvent(() => {
+    setQuestion(false);
+    setIsRemoving(false);
+    if (signOut?.open === true) signOut.onLeave();
+    keepFirst?.remove.onClose();
+  });
+  useEffect(() => {
+    if (!isAsked || parts !== null) return undefined;
+    let isStale = false;
+    questions.load().catch(() => {
+      if (!isStale) onMissing();
+    });
+    return () => {
+      isStale = true;
+    };
+  }, [isAsked, parts]);
 
   const onPressEvent = (event: GestureResponderEvent, href: string): void => {
     if (link === null) {
@@ -320,64 +345,30 @@ export function SettingsList({
           </Text>
         </View>
       )}
-      <Dialog
-        open={question}
-        onClose={close}
-        size="sm"
-        title={t('settings:unsaved.title')}
-        body={t('settings:unsaved.body')}
-        actions={[
-          {
-            label: t('settings:unsaved.keep'),
-            variant: 'quiet',
-            onPress: close,
-            testID: 'settings.unsaved-keep',
-          },
-          {
-            label: t('settings:unsaved.discard'),
-            variant: 'primary',
-            onPress: () => {
+      {parts === null ? null : (
+        <parts.SettingsQuestions
+          t={t}
+          unsaved={{
+            open: question,
+            onClose: close,
+            onYes: () => {
               close();
               if (asking !== null) {
                 // The page with the dropped change leaves the history too, so Back never shows it.
                 replaceWith(asking);
               }
             },
-            testID: 'settings.unsaved-discard',
-          },
-        ]}
-        testID="settings.unsaved-dialog"
-      />
-      <Dialog
-        open={isRemoving}
-        onClose={keepChats}
-        size="sm"
-        title={t('settings:chats.title')}
-        {...(keepFirst?.isKept === true ? {} : { body: t('settings:chats.body') })}
-        actions={[
-          {
-            label: t('common:cancel'),
-            variant: 'quiet',
-            onPress: keepChats,
-            testID: 'settings.remove-chats-cancel',
-          },
-          {
-            label: t('settings:chats.confirm'),
-            variant: 'destructive',
-            onPress: () => {
+          }}
+          removal={{
+            open: isRemoving,
+            onClose: keepChats,
+            onYes: () => {
               keepChats();
               onRemoveChats?.();
             },
-            testID: 'settings.remove-chats-confirm',
-          },
-        ]}
-        testID="settings.remove-chats-dialog"
-      />
-      {keepFirst === null ? null : (
-        <>
-          <KeepChatsPart vm={keepFirst.signOut} before="signOut" />
-          <KeepChatsPart vm={keepFirst.remove} before="remove" />
-        </>
+          }}
+          keepFirst={keepFirst}
+        />
       )}
     </View>
   );
