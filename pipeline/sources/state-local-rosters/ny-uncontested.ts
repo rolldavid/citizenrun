@@ -9,11 +9,30 @@
 // All personal contact and voter-registration fields (street addresses, phone numbers, emails,
 // voter IDs) are stripped in memory immediately before parsing.
 import { parse as parseCsv } from 'csv-parse/sync';
+import type { RunContext } from '../../lib/runner.ts';
 import { containsPii, normalizeContestKey, stripPiiRecord } from './unopposed-winners.ts';
 import type { RejectedContest, UnopposedWinnerRecord, VacancySignal } from './unopposed-winners.ts';
 import { holderName } from './types.ts';
+import type { DirectoryRead, DirectoryRow } from './types.ts';
 
 export const SOURCE_IDS = ['ny-boe-uncontested'] as const;
+
+export const NY_UNCONTESTED_PARTY_POSITIONS = {
+  key: 'ny-boe-uncontested',
+  name: 'New York County BOE Uncontested Party Positions (§ 6-160(2))',
+  state: 'NY',
+} as const;
+
+export type NyUncontestedTarget = {
+  readonly county: string;
+  readonly url: string;
+  readonly electionDate: string;
+  readonly certificationDate: string;
+  readonly contestedPrimaryContests?: readonly string[];
+  readonly delimiter?: ',' | '\t';
+};
+
+const MAX_UNCONTESTED_BYTES = 8_000_000;
 
 export const NY_ELECTION_LAW_6_160_BASIS = 'N.Y. Election Law § 6-160(2)';
 
@@ -427,5 +446,117 @@ export function parseNyUncontestedList(
     rejected,
     marginStates,
     strippedPiiCount,
+  };
+}
+
+/**
+ * Converts parsed N.Y. Election Law § 6-160(2) results into `DirectoryRow` records strictly for
+ * uncontested **party positions** (County Committee, State Committee, Judicial Convention
+ * Delegates). Public-office primary nominations are NEVER emitted as seated officeholders.
+ */
+export function nyUncontestedPartyWinnersToDirectoryRows(
+  parsed: NyUncontestedParseResult,
+  readOn: string,
+): readonly DirectoryRow[] {
+  const rows: DirectoryRow[] = [];
+  for (const winner of parsed.partyWinners) {
+    if (classifyNyPrimaryContest(winner.officeTitle) !== 'party_position') {
+      continue;
+    }
+    const rawJurisdiction = winner.jurisdiction?.trim() ?? '';
+    if (rawJurisdiction === '') {
+      continue;
+    }
+    const countyName = /\bcounty$/iu.test(rawJurisdiction)
+      ? rawJurisdiction
+      : `${rawJurisdiction} County`;
+    const bareCounty = countyName.replace(/\s+County$/iu, '').trim();
+    rows.push({
+      directory: NY_UNCONTESTED_PARTY_POSITIONS.key,
+      unit: {
+        state: 'NY',
+        kind: 'county',
+        name: countyName,
+        county: bareCounty,
+      },
+      officeTitle: winner.officeTitle,
+      bodyName: winner.officeTitle,
+      seat: winner.seat,
+      holder: winner.holder,
+      party: winner.party,
+      role: null,
+      termEnd: null,
+      asOf: winner.electionDate,
+      sourceUrl: winner.sourceUrl,
+      quote: winner.quote,
+      readOn,
+    });
+  }
+  return rows;
+}
+
+/**
+ * Streams certified New York county BOE primary designation lists in memory, strips all personal
+ * contact/voter-ID columns before parsing, and emits ONLY uncontested party positions deemed
+ * elected without balloting under N.Y. Election Law § 6-160(2). Returns `deferred` when no
+ * county target list is configured.
+ */
+export async function readNyUncontestedPartyPositions(
+  ctx: RunContext,
+  targets: readonly NyUncontestedTarget[] = [],
+): Promise<DirectoryRead> {
+  if (targets.length === 0) {
+    return { kind: 'deferred', directory: NY_UNCONTESTED_PARTY_POSITIONS.key };
+  }
+  const rows: DirectoryRow[] = [];
+  let documents = 0;
+  let lastUrl = targets[0]?.url ?? 'https://www.elections.ny.gov/';
+  for (const target of targets) {
+    const chunks: Uint8Array[] = [];
+    const streamed = await ctx.fetcher.stream(
+      {
+        url: target.url,
+        state: 'NY',
+        class: 'crawl',
+        transientStream: true,
+        maxBytes: MAX_UNCONTESTED_BYTES,
+        followRedirect: () => false,
+      },
+      async (body) => {
+        for await (const chunk of body) {
+          if (!(chunk instanceof Uint8Array)) return 'abort';
+          chunks.push(chunk);
+        }
+        return 'done';
+      },
+    );
+    if (streamed.kind !== 'streamed' || streamed.aborted || streamed.status !== 200) {
+      continue;
+    }
+    documents += 1;
+    lastUrl = streamed.finalUrl;
+    const text = Buffer.concat(chunks).toString('utf8');
+    const parsed = parseNyUncontestedList(text, {
+      county: target.county,
+      electionDate: target.electionDate,
+      certificationDate: target.certificationDate,
+      snapshotDate: ctx.today,
+      sourceUrl: streamed.finalUrl,
+      ...(target.contestedPrimaryContests === undefined
+        ? {}
+        : { contestedPrimaryContests: target.contestedPrimaryContests }),
+      ...(target.delimiter === undefined ? {} : { delimiter: target.delimiter }),
+    });
+    rows.push(...nyUncontestedPartyWinnersToDirectoryRows(parsed, ctx.today));
+  }
+  if (documents === 0) {
+    return { kind: 'deferred', directory: NY_UNCONTESTED_PARTY_POSITIONS.key };
+  }
+  return {
+    kind: 'ok',
+    directory: NY_UNCONTESTED_PARTY_POSITIONS.key,
+    url: lastUrl,
+    rows,
+    documents,
   };
 }

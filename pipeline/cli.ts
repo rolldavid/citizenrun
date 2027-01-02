@@ -226,6 +226,7 @@ import { rekeySharedExports } from './sources/state-results/rekey.ts';
 import { reconcileResultsRoutes } from './sources/state-results/route-audit.ts';
 import { listStageStates } from './stages/shared/stage-io.ts';
 import { s01Base } from './stages/s01-base.ts';
+import { planChangedBaseStates } from './stages/base/config-hashes.ts';
 import { s02Coops } from './stages/s02-coops.ts';
 import { s02Known } from './stages/s02-known.ts';
 import { checkTemplates, s03Templates } from './stages/s03-templates.ts';
@@ -1246,6 +1247,7 @@ const SEED_LINE = 'datasets seed --dataset <id> --edition <e> --file <path> --so
 const SEED_USAGE = `usage: pnpm run pipeline ${SEED_LINE}`;
 const SEED_FLAGS: ReadonlySet<string> = new Set(['dataset', 'edition', 'file', 'source-url']);
 const PLAN_OUT = 'plan-out';
+const ONLY_CHANGED = 'only-changed';
 
 /** `base --part websites|wards`: rerun step 10 or ward layers alone on the state's newest stage 1 output. */
 const BASE_PARTS: readonly NonNullable<StageOptions['part']>[] = ['websites', 'wards'];
@@ -1263,12 +1265,14 @@ function stageCommand(opts: {
   module: StageModule;
   refresh?: readonly NonNullable<StageOptions['refresh']>[];
   parts?: readonly NonNullable<StageOptions['part']>[];
+  planChanged?: (ctx: RunContext, states: readonly string[]) => Promise<readonly string[]>;
 }): Command {
   const refreshParts = opts.refresh ?? [];
   const stageParts = opts.parts ?? [];
   const refreshUsage = refreshParts.length === 0 ? '' : ` [--refresh ${refreshParts.join('|')}]`;
   const partUsage = stageParts.length === 0 ? '' : ` [--part ${stageParts.join('|')}]`;
-  const usage = `${opts.name} [--state <${opts.states}>] [--dry-run] [--plan-out <path>]${refreshUsage}${partUsage}`;
+  const changedUsage = opts.planChanged === undefined ? '' : ' [--only-changed]';
+  const usage = `${opts.name} [--state <${opts.states}>] [--dry-run] [--plan-out <path>]${refreshUsage}${partUsage}${changedUsage}`;
   return {
     name: opts.name,
     usage,
@@ -1280,13 +1284,18 @@ function stageCommand(opts: {
       const partValue = args.flags.get(PART);
       const part =
         partValue === undefined ? undefined : stageParts.find((value) => value === partValue);
+      const onlyChangedValue = args.flags.get(ONLY_CHANGED);
+      const onlyChanged = onlyChangedValue === SWITCH_ON;
       if (
         [...args.flags.keys()].some(
           (flag) =>
             flag !== PLAN_OUT &&
+            !(flag === ONLY_CHANGED && opts.planChanged !== undefined) &&
             !(flag === REFRESH && refreshParts.length > 0) &&
             !(flag === PART && stageParts.length > 0),
         ) ||
+        (onlyChangedValue !== undefined && !onlyChanged) ||
+        (onlyChanged && !args.flags.has(PLAN_OUT)) ||
         (refreshValue !== undefined && refresh === undefined) ||
         (partValue !== undefined && part === undefined) ||
         (refresh !== undefined && part !== undefined)
@@ -1298,8 +1307,12 @@ function stageCommand(opts: {
       if (planOut !== undefined) {
         const all = await opts.module.states(ctx);
         const wanted = args.states;
-        const states =
+        const selected =
           wanted === null || wanted === 'all' ? all : all.filter((code) => wanted.includes(code));
+        const states =
+          onlyChanged && opts.planChanged !== undefined
+            ? await opts.planChanged(ctx, selected)
+            : selected;
         writeFileSync(planOut, `${JSON.stringify({ states })}\n`);
         return 0;
       }
@@ -7550,6 +7563,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       module: stages.base,
       refresh: REFRESH_PARTS,
       parts: BASE_PARTS,
+      planChanged: (ctx, states) => planChangedBaseStates(ctx, states),
     }),
     stageCommand({ name: 'known', states: 'ST,ST|all', needsFetcher: true, module: stages.known }),
     stageCommand({ name: 'coops', states: 'ST,ST|all', needsFetcher: true, module: stages.coops }),

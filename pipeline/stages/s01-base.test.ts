@@ -91,6 +91,7 @@ import {
   bodyRecorder,
   emitAddedUnitJurisdictions,
   loadSchool,
+  resolveOregonRegisterAddedUnits,
   runState,
   s01Base,
   stateGovernmentBudget,
@@ -2261,5 +2262,80 @@ describe('added non-Census units emission in s01-base', () => {
         checkedAt: CHECKED_AT,
       }),
     ).toThrow(AddedUnitKeyCollisionError);
+  });
+
+  it('resolves missing Oregon voting districts from the state register and handles fetch failures safely', async () => {
+    const payload = JSON.stringify([
+      { district_name: 'Meadowbrook Sanitary District', district_type: 'Sanitary', county: 'Lane' },
+      { district_name: 'Existing Valley Fire RFPD', district_type: 'Fire', county: 'Lane' },
+      {
+        district_name: 'Meadowbrook Sanitary District Zone 2',
+        district_type: 'Sanitary',
+        county: 'Lane',
+      },
+    ]);
+    const run = scriptedRun(() => undefined, new Date(CHECKED_AT));
+    const streamCtx = {
+      log: run.ctx.log,
+      fetcher: {
+        ...run.ctx.fetcher,
+        async stream(
+          req: Parameters<typeof run.ctx.fetcher.stream>[0],
+          consume: Parameters<typeof run.ctx.fetcher.stream>[1],
+        ) {
+          const bytes = Buffer.from(payload, 'utf8');
+          await consume(Readable.from([bytes]), {
+            status: 200,
+            contentType: 'application/json',
+            etag: null,
+            lastModified: null,
+            contentRange: null,
+            contentLength: bytes.length,
+          });
+          return {
+            kind: 'streamed' as const,
+            bytes: bytes.length,
+            finalUrl: req.url,
+            status: 200,
+            aborted: false,
+          };
+        },
+      },
+    };
+
+    const added = await resolveOregonRegisterAddedUnits(
+      streamCtx,
+      ['Existing Valley Rural Fire Protection District'],
+      new Set(['state:OR']),
+    );
+    expect(added).toHaveLength(1);
+    expect(added[0]).toMatchObject({
+      key: 'or-sos:meadowbrook-sanitary-district',
+      name: 'Meadowbrook Sanitary District',
+      kind: 'special_district',
+      state: 'OR',
+      parent: 'state:OR',
+    });
+
+    const emitted = emitAddedUnitJurisdictions({
+      addedUnits: added,
+      state: 'OR',
+      existingKeys: new Set(['state:OR']),
+      register,
+      checkedAt: CHECKED_AT,
+    });
+    expect(emitted[0]?.source_key).toBe('or-sos:meadowbrook-sanitary-district');
+
+    // Fetch failure returns [] safely without crashing base.
+    const failingCtx = {
+      log: run.ctx.log,
+      fetcher: {
+        ...run.ctx.fetcher,
+        stream: () => Promise.reject(new Error('offline')),
+      },
+    };
+    await expect(
+      resolveOregonRegisterAddedUnits(failingCtx, [], new Set(['state:OR'])),
+    ).resolves.toEqual([]);
   });
 });

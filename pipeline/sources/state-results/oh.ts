@@ -5,6 +5,15 @@ import { Readable } from 'node:stream';
 import { XlsxFormatError, readXlsxSheets } from '../../lib/xlsx.ts';
 import type { XlsxValue } from '../../lib/xlsx.ts';
 import { ContestAccumulator, parseSeatCountFromTitle, sortTallies } from './read.ts';
+import {
+  OH_NO_CANDIDATE_USER_LABEL,
+  OH_RC_3511_16_KNOWN_COUNTY_NOTICES,
+  OH_RC_3511_16_WATCH_SCHEDULE,
+  loadOhNoCandidatesFile,
+  ohNoCandidateProvenance,
+  ohVillageDiscoveryPriorityList,
+} from './oh-no-candidates.ts';
+import type { OhNoCandidateSeatProvenance, OhVillageDiscoveryTarget } from './oh-no-candidates.ts';
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
 
@@ -556,3 +565,33 @@ export const SOURCE: StateResultsSource = {
     return parseOhWorkbook(raw, date);
   },
 };
+
+export {
+  OH_NO_CANDIDATE_USER_LABEL,
+  OH_RC_3511_16_KNOWN_COUNTY_NOTICES,
+  OH_RC_3511_16_WATCH_SCHEDULE,
+};
+
+/**
+ * Looks up certified `"no candidate ran"` ballot provenance for an Ohio municipal seat from
+ * `data/results/oh-no-candidates-filed.yaml` without ever asserting that the seat is vacant.
+ */
+export async function resolveOhNoCandidateProvenance(
+  unitKey: string,
+  officeTypeId: 'city-council' | 'mayor',
+  root?: string,
+): Promise<OhNoCandidateSeatProvenance | null> {
+  const file = await loadOhNoCandidatesFile(root);
+  return ohNoCandidateProvenance(file, unitKey, officeTypeId);
+}
+
+/**
+ * Returns Ohio municipalities with certified no-candidate-filed seats ordered for official
+ * village website and minutes discovery (small villages under 500 population first).
+ */
+export async function listOhNoCandidateDiscoveryTargets(
+  root?: string,
+): Promise<readonly OhVillageDiscoveryTarget[]> {
+  const file = await loadOhNoCandidatesFile(root);
+  return ohVillageDiscoveryPriorityList(file);
+}
