@@ -1,0 +1,5690 @@
+{
+  "schema_version": 1,
+  "table_id": "wa-from-fees-2026",
+  "basis": "filing_fee_schedule",
+  "year": 2026,
+  "source": "Washington Secretary of State Offices Open for Filing (RCW 29A.24.091)",
+  "source_url": "https://voter.votewa.gov/OfficesOpenForFiling.aspx",
+  "covers": "Annual salary derived from statutory 1% filing fee; excludes benefits.",
+  "rows": [
+    {
+      "slug": "wa-aberdeen-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 13473300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-adams-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9735900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-adams-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9735900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-adams-county-clerk",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9735900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-adams-county-commissioner-district-1",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 8194500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-adams-county-commissioner-district-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 8194500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-adams-county-commissioner-district-3",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 8194500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-adams-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 19234300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-adams-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 13772700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-adams-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9735900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-airway-heights-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-albion-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-algona-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-algona-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 3500000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-almira-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-anacortes-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 720000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-anacortes-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 14257800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-arlington-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 2813600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-arlington-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 11945000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-asotin-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 270000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-asotin-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 420000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-asotin-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 8220800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-asotin-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 8220800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-asotin-county-clerk",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 8220800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-asotin-county-commissioner-district-1",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 6177600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-asotin-county-commissioner-district-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 6177600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-asotin-county-commissioner-district-3",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 6177600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-asotin-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 19108200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-asotin-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 11039400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-asotin-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 8220800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-auburn-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 2160000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-auburn-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 20031000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-bainbridge-island-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 3600000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-battle-ground-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-bellevue-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 3744400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-bellingham-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 7321200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-bellingham-city-council-member-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 7321200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-bellingham-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 23694000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-benton-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 13600000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-benton-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 13600000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-benton-county-clerk",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 13600000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-benton-county-commissioner-district-1",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12751400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-benton-county-commissioner-district-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12751400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-benton-county-commissioner-district-3",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12751400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-benton-county-coroner",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 13600000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-benton-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 23746000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-benton-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 16000000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-benton-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 13600000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-black-diamond-town-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 192000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-black-diamond-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-bonney-lake-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1020000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-bonney-lake-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 2520000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-bothell-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 4950000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-bremerton-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1949500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-bremerton-city-council-member-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1949500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-bremerton-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12492400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-brewster-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 349100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-brewster-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 2199200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-bridgeport-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 2400000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-brier-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 240000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-brier-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-buckley-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 480000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-buckley-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1500000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-burien-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 900000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-burlington-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 960000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-burlington-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 6787800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-camas-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1468800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-camas-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 3672000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-carnation-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 749000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-cashmere-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-cashmere-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1800000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-castle-rock-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-castle-rock-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1440000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-cathlamet-town-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-cathlamet-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-centralia-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-chehalis-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-chelan-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 480000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-chelan-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 2419200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-chelan-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12110500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-chelan-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12110500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-chelan-county-clerk",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12110500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-chelan-county-commissioner-district-1",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12110500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-chelan-county-commissioner-district-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12110500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-chelan-county-commissioner-district-3",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12110500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-chelan-county-coroner",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12110500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-chelan-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 21015200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-chelan-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 15434900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-chelan-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12110500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-cheney-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 540000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-cheney-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1800000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-chewelah-city-council-member",
+      "state": "WA",
+      "form": "range",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2026,
+      "max_amount_cents": 432000
+    },
+    {
+      "slug": "wa-chewelah-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-clallam-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 11873000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-clallam-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 11873000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-clallam-county-council",
+      "state": "WA",
+      "form": "range",
+      "amount_cents": 3835600,
+      "period": "year",
+      "year": 2026,
+      "max_amount_cents": 11873000
+    },
+    {
+      "slug": "wa-clallam-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 21371400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-clallam-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 17097100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-clallam-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 11873000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-clark-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 16197200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-clark-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 16197200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-clark-county-clerk",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 16197200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-clark-county-council",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 7876200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-clark-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 23746000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-clark-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 25160500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-clark-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 16197200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-clarkston-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 300000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-clarkston-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1440000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-cle-elum-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 300000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-cle-elum-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 3600000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-clyde-hill-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-colfax-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 240000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-colfax-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-college-place-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 450000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-college-place-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1800000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-colton-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-columbia-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 8675700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-columbia-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 8675700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-columbia-county-clerk",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 8675700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-columbia-county-commissioner-district-1",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 4000000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-columbia-county-commissioner-district-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 4000000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-columbia-county-commissioner-district-3",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 4000000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-columbia-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 16788900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-columbia-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10244000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-columbia-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 8675700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-colville-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-conconully-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-connell-city-council-member",
+      "state": "WA",
+      "form": "range",
+      "amount_cents": 409800,
+      "period": "year",
+      "year": 2026,
+      "max_amount_cents": 2046600
+    },
+    {
+      "slug": "wa-cosmopolis-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 240000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-cosmopolis-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 720000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-coulee-dam-town-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-coulee-dam-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 300000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-covington-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1686000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-cowlitz-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 11873000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-cowlitz-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 11873000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-cowlitz-county-clerk",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 11873000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-cowlitz-county-commissioner-district-1",
+      "state": "WA",
+      "form": "range",
+      "amount_cents": 3885600,
+      "period": "year",
+      "year": 2026,
+      "max_amount_cents": 11873000
+    },
+    {
+      "slug": "wa-cowlitz-county-commissioner-district-2",
+      "state": "WA",
+      "form": "range",
+      "amount_cents": 3885600,
+      "period": "year",
+      "year": 2026,
+      "max_amount_cents": 11873000
+    },
+    {
+      "slug": "wa-cowlitz-county-commissioner-district-3",
+      "state": "WA",
+      "form": "range",
+      "amount_cents": 3885600,
+      "period": "year",
+      "year": 2026,
+      "max_amount_cents": 11873000
+    },
+    {
+      "slug": "wa-cowlitz-county-coroner",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 11873000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-cowlitz-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 21369000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-cowlitz-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 14696200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-cowlitz-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 11873000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-darrington-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-davenport-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 192000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-davenport-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 810000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-dayton-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 180000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-dayton-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-deer-park-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 480000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-deer-park-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 3000000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-douglas-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10092200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-douglas-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10092200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-douglas-county-clerk",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10092200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-douglas-county-commissioner-district-1",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10092200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-douglas-county-commissioner-district-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10092200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-douglas-county-commissioner-district-3",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10092200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-douglas-county-coroner",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10092200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-douglas-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 20184000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-douglas-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 15063600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-douglas-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10092200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-dupont-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 720000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-dupont-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 2520000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-duvall-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-duvall-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 2400000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-east-wenatchee-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 846000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-east-wenatchee-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 8191000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-eatonville-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1699800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-edgewood-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1020000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-edgewood-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10800000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-edmonds-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 2107600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-edmonds-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 16080700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-ellensburg-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-elma-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 420000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-elma-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 720000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-endicott-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-entiat-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 2400000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-enumclaw-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 390000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-enumclaw-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-ephrata-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 240000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-ephrata-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-everett-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 3427200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-everett-city-council-member-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 3427200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-everett-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 22842000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-everson-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 180000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-everson-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 803400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-fairfield-town-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 180000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-fairfield-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 480000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-federal-way-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1953300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-federal-way-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 21682800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-ferndale-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1057200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-ferndale-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 5857200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-ferry-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 6437700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-ferry-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 6437700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-ferry-county-clerk",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 6437700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-ferry-county-commissioner-district-1",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 4770000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-ferry-county-commissioner-district-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 4770000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-ferry-county-commissioner-district-3",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 4770000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-ferry-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 16493100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-ferry-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9894000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-ferry-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 6437700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-fife-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1273000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-fircrest-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 177300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-franklin-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12042100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-franklin-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12042100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-franklin-county-clerk",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12042100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-franklin-county-commissioner-district-1",
+      "state": "WA",
+      "form": "range",
+      "amount_cents": 3885600,
+      "period": "year",
+      "year": 2026,
+      "max_amount_cents": 9432500
+    },
+    {
+      "slug": "wa-franklin-county-commissioner-district-2",
+      "state": "WA",
+      "form": "range",
+      "amount_cents": 3885600,
+      "period": "year",
+      "year": 2026,
+      "max_amount_cents": 9432500
+    },
+    {
+      "slug": "wa-franklin-county-commissioner-district-3",
+      "state": "WA",
+      "form": "range",
+      "amount_cents": 3885600,
+      "period": "year",
+      "year": 2026,
+      "max_amount_cents": 9432500
+    },
+    {
+      "slug": "wa-franklin-county-coroner",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12042100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-franklin-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 20071200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-franklin-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 14952500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-franklin-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12042100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-friday-harbor-town-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 550800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-friday-harbor-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1346400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-garfield-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 7559200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-garfield-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 8457300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-garfield-county-clerk",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 7559200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-garfield-county-commissioner-district-1",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 2826900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-garfield-county-commissioner-district-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 2826900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-garfield-county-commissioner-district-3",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 2826900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-garfield-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 17525700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-garfield-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9322900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-garfield-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 7559200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-george-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-gig-harbor-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 960000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-gig-harbor-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 2760000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-gold-bar-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-gold-bar-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-grand-coulee-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 480000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-grandview-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 540000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-grandview-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1140000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-granger-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-granite-falls-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 345400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-grant-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12229100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-grant-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12229100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-grant-county-clerk",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12229100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-grant-county-commissioner-district-1",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12585300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-grant-county-commissioner-district-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12585300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-grant-county-commissioner-district-3",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12585300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-grant-county-coroner",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12229100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-grant-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 23745900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-grant-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 15945900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-grant-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12229100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-grays-harbor-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12230000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-grays-harbor-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12230000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-grays-harbor-county-clerk",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12230000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-grays-harbor-county-commissioner-district-1",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12230000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-grays-harbor-county-commissioner-district-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12230000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-grays-harbor-county-commissioner-district-3",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12230000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-grays-harbor-county-coroner",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12230000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-grays-harbor-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 24460000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-grays-harbor-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 19570000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-grays-harbor-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12230000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-hamilton-town-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-hamilton-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 960000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-harrah-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-harrington-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 782500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-hartline-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 164800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-hatton-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-hoquiam-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1008000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-ilwaco-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-ilwaco-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 900000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-island-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10944500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-island-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10944500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-island-county-clerk",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10944500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-island-county-commissioner-district-1",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12160300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-island-county-commissioner-district-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12160300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-island-county-commissioner-district-3",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12160300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-island-county-coroner",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10944500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-island-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 23746000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-island-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 15292400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-island-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10944500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-issaquah-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 2174700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-issaquah-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 14972000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-jefferson-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12058200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-jefferson-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12058200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-jefferson-county-clerk",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12058200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-jefferson-county-commissioner-district-1",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12058200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-jefferson-county-commissioner-district-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12058200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-jefferson-county-commissioner-district-3",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12058200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-jefferson-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 21074600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-jefferson-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 15522800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-jefferson-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12058200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-kahlotus-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 240000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-kalama-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-kalama-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-kelso-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-kelso-city-council-member-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-kenmore-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1403800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-kennewick-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1710000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-kent-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 3729600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-kent-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 21972000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-kettle-falls-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 960000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-king-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 24109600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-king-county-council",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 18754700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-king-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 26474500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-kirkland-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 3840000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-kitsap-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 16350400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-kitsap-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 16350400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-kitsap-county-clerk",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 16350400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-kitsap-county-commissioner-district-1",
+      "state": "WA",
+      "form": "range",
+      "amount_cents": 3885600,
+      "period": "year",
+      "year": 2026,
+      "max_amount_cents": 16769600
+    },
+    {
+      "slug": "wa-kitsap-county-commissioner-district-2",
+      "state": "WA",
+      "form": "range",
+      "amount_cents": 3885600,
+      "period": "year",
+      "year": 2026,
+      "max_amount_cents": 16769600
+    },
+    {
+      "slug": "wa-kitsap-county-commissioner-district-3",
+      "state": "WA",
+      "form": "range",
+      "amount_cents": 3885600,
+      "period": "year",
+      "year": 2026,
+      "max_amount_cents": 16769600
+    },
+    {
+      "slug": "wa-kitsap-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 23746000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-kitsap-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 20121900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-kitsap-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 16350400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-kittitas-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 960000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-kittitas-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 11847100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-kittitas-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 11847100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-kittitas-county-clerk",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 11847100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-kittitas-county-commissioner-district-1",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12480000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-kittitas-county-commissioner-district-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12480000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-kittitas-county-commissioner-district-3",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12480000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-kittitas-county-coroner",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 11847100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-kittitas-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 23746000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-kittitas-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 14420000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-kittitas-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 11847100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-klickitat-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9780200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-klickitat-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9780200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-klickitat-county-clerk",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9780200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-klickitat-county-commissioner-district-1",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 7527500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-klickitat-county-commissioner-district-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 7527500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-klickitat-county-commissioner-district-3",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 7527500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-klickitat-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 19522900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-klickitat-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 11281900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-klickitat-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9780200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-la-center-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 252000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-la-center-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 864000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-la-conner-town-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 240000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-la-conner-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-lacey-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 2190000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-lacrosse-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-lake-forest-park-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 960000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-lake-forest-park-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 3600000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-lake-stevens-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1230000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-lake-stevens-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 13181500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-lakewood-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1950000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-langley-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 150000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-latah-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-leavenworth-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 720000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-leavenworth-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 2400000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-lewis-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10804400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-lewis-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10804400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-lewis-county-clerk",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10804400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-lewis-county-commissioner-district-1",
+      "state": "WA",
+      "form": "range",
+      "amount_cents": 3885500,
+      "period": "year",
+      "year": 2026,
+      "max_amount_cents": 10386300
+    },
+    {
+      "slug": "wa-lewis-county-commissioner-district-2",
+      "state": "WA",
+      "form": "range",
+      "amount_cents": 3885500,
+      "period": "year",
+      "year": 2026,
+      "max_amount_cents": 10386300
+    },
+    {
+      "slug": "wa-lewis-county-commissioner-district-3",
+      "state": "WA",
+      "form": "range",
+      "amount_cents": 3885500,
+      "period": "year",
+      "year": 2026,
+      "max_amount_cents": 10386300
+    },
+    {
+      "slug": "wa-lewis-county-coroner",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10804400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-lewis-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 22558700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-lewis-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 16147200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-lewis-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10804400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-liberty-lake-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1056000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-liberty-lake-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 3210000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-lincoln-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 11612400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-lincoln-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 11612400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-lincoln-county-clerk",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 11612400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-lincoln-county-commissioner-district-1",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 8322000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-lincoln-county-commissioner-district-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 8322000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-lincoln-county-commissioner-district-3",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 8322000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-lincoln-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 18330200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-lincoln-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 11612400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-lincoln-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 11612400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-lind-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 420000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-long-beach-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-long-beach-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 840000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-longview-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1212000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-lynden-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 967600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-lynden-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 4031700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-lynnwood-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1980000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-lynnwood-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 14275000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-mabton-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 2040000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-mansfield-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 240000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-maple-valley-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1153200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-marcus-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-marysville-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 2129500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-marysville-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 19217300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-mason-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10450100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-mason-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10450100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-mason-county-clerk",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10450100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-mason-county-commissioner-district-1",
+      "state": "WA",
+      "form": "range",
+      "amount_cents": 2806800,
+      "period": "year",
+      "year": 2026,
+      "max_amount_cents": 10450100
+    },
+    {
+      "slug": "wa-mason-county-commissioner-district-2",
+      "state": "WA",
+      "form": "range",
+      "amount_cents": 2806800,
+      "period": "year",
+      "year": 2026,
+      "max_amount_cents": 10450100
+    },
+    {
+      "slug": "wa-mason-county-commissioner-district-3",
+      "state": "WA",
+      "form": "range",
+      "amount_cents": 2806800,
+      "period": "year",
+      "year": 2026,
+      "max_amount_cents": 10450100
+    },
+    {
+      "slug": "wa-mason-county-coroner",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10450100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-mason-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 23746000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-mason-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 16423200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-mason-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10450100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-mccleary-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-mccleary-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 720000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-medical-lake-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 300000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-medical-lake-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-mercer-island-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 240000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-mill-creek-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-millwood-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 720000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-milton-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 480000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-milton-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 7200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-monroe-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1080000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-monroe-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 4800000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-montesano-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 240000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-montesano-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 660000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-morton-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-morton-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 480000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-mossyrock-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 240000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-mount-vernon-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1440000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-mount-vernon-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12949900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-mountlake-terrace-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1239600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-moxee-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 300000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-moxee-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 720000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-mukilteo-city-council-member",
+      "state": "WA",
+      "form": "range",
+      "amount_cents": 1092200,
+      "period": "year",
+      "year": 2026,
+      "max_amount_cents": 1099200
+    },
+    {
+      "slug": "wa-mukilteo-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 7080000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-naches-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1224000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-newcastle-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-newport-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1000800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-nooksack-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 180000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-nooksack-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 900000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-north-bend-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 684000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-north-bend-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 7200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-north-bonneville-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 4820400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-northport-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 199900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-oak-harbor-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1440000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-oakesdale-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 210000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-oakville-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 448500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-ocean-shores-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 420000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-ocean-shores-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 6500000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-odessa-town-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-odessa-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 720000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-okanogan-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 450000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-okanogan-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1500000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-okanogan-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9498600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-okanogan-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9498600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-okanogan-county-clerk",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9498600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-okanogan-county-commissioner-district-1",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9498600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-okanogan-county-commissioner-district-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9498600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-okanogan-county-commissioner-district-3",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9498600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-okanogan-county-coroner",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9498600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-okanogan-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 19590500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-okanogan-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12934200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-okanogan-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9498600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-olympia-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 3189100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-olympia-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 3374600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-omak-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 2400000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-oroville-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 270000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-oroville-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 840000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-orting-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-orting-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 3000000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-othello-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 713900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-othello-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1791100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-pacific-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-pacific-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 3000000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-pacific-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9641900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-pacific-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9641900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-pacific-county-clerk",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9641900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-pacific-county-commissioner-district-1",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9641900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-pacific-county-commissioner-district-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9641900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-pacific-county-commissioner-district-3",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9641900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-pacific-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 19283700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-pacific-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12052300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-pacific-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9641900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-palouse-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 300000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-pasco-city-council-member",
+      "state": "WA",
+      "form": "range",
+      "amount_cents": 1338000,
+      "period": "year",
+      "year": 2026,
+      "max_amount_cents": 1380000
+    },
+    {
+      "slug": "wa-pateros-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-pe-ell-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 480000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-pend-oreille-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 8907600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-pend-oreille-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 8907600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-pend-oreille-county-clerk",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 8907600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-pend-oreille-county-commissioner-district-1",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 8426100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-pend-oreille-county-commissioner-district-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 8426100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-pend-oreille-county-commissioner-district-3",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 8426100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-pend-oreille-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 19982000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-pend-oreille-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12037300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-pend-oreille-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 8907600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-pierce-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 17035700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-pierce-county-council",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 14064700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-pierce-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 23746000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-pierce-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 19110000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-port-angeles-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1320000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-port-orchard-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-port-orchard-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 11914500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-port-townsend-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 930000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-poulsbo-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-poulsbo-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 13820000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-prescott-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-prosser-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 430800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-prosser-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 927600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-pullman-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-pullman-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1900000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-puyallup-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1751000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-quincy-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 900000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-quincy-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1860000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-rainier-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-rainier-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 540000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-raymond-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 480000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-raymond-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1830000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-redmond-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 2823400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-redmond-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 17391400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-renton-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 2400000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-renton-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 25165000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-republic-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1338100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-richland-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1522800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-richland-city-council-member-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1522800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-ridgefield-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 870000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-ritzville-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 960000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-rock-island-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 3000000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-rosalia-town-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 240000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-rosalia-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 720000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-roslyn-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-roy-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-ruston-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-sammamish-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1948700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-san-juan-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 15540100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-san-juan-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 15540100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-san-juan-county-clerk",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 15540100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-san-juan-county-council",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 13921400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-san-juan-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 24054100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-san-juan-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 19228900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-san-juan-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 15540100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-seatac-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-seattle-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 16605800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-seattle-city-council-member-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 16605800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-seattle-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 27338100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-sedro-woolley-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-sedro-woolley-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 3464100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-selah-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 390000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-selah-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-sequim-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 463200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-shelton-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-shoreline-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 2760000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-skagit-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 15434900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-skagit-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 15434900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-skagit-county-clerk",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 15434900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-skagit-county-commissioner-district-1",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 15434900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-skagit-county-commissioner-district-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 15434900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-skagit-county-commissioner-district-3",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 15434900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-skagit-county-coroner",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 15434900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-skagit-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 23746000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-skagit-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 20184100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-skagit-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 15434900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-skamania-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10092000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-skamania-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10092000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-skamania-county-clerk",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10092000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-skamania-county-commissioner-district-1",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9142200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-skamania-county-commissioner-district-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9142200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-skamania-county-commissioner-district-3",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9142200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-skamania-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 21608800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-skamania-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12395400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-skamania-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10092000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-skykomish-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-snohomish-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 615600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-snohomish-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 3000000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-snohomish-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 17565200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-snohomish-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 17839300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-snohomish-county-clerk",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 17565200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-snohomish-county-council",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 2254000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-snohomish-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 25094600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-snohomish-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 23080600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-snohomish-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 17565200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-snoqualmie-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1340400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-snoqualmie-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 6826500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-south-bend-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 144000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-south-bend-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1080000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-south-cle-elum-town-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 162000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-south-cle-elum-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 222000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-south-prairie-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-spokane-city-council-member-district-1-position-1",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 6850000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-spokane-city-council-member-district-1-position-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 6850000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-spokane-city-council-member-district-2-position-1",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 6850000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-spokane-city-council-member-district-2-position-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 6850000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-spokane-city-council-member-district-3-position-1",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 6850000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-spokane-city-council-member-district-3-position-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 6850000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-spokane-city-council-president",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 6850000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-spokane-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 18275000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-spokane-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 13405700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-spokane-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 13405700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-spokane-county-clerk",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 13405700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-spokane-county-commissioner-district-1",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 13679200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-spokane-county-commissioner-district-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 13679200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-spokane-county-commissioner-district-3",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 13679200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-spokane-county-commissioner-district-4",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 13679200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-spokane-county-commissioner-district-5",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 13679200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-spokane-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 23746000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-spokane-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 24169500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-spokane-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 13405700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-spokane-valley-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 2160000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-sprague-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 240000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-springdale-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 2400000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-stanwood-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 780000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-stanwood-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 3120000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-steilacoom-town-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-steilacoom-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 900000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-stevens-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9498400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-stevens-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9498400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-stevens-county-clerk",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9498400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-stevens-county-commissioner-district-1",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9498400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-stevens-county-commissioner-district-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9498400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-stevens-county-commissioner-district-3",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9498400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-stevens-county-coroner",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9498400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-stevens-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 21371400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-stevens-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 13060300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-stevens-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9498400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-stevenson-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 720000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-sultan-city-council-member",
+      "state": "WA",
+      "form": "range",
+      "amount_cents": 560000,
+      "period": "year",
+      "year": 2026,
+      "max_amount_cents": 720000
+    },
+    {
+      "slug": "wa-sultan-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 3000000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-sumas-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 180000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-sumas-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 720000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-sumner-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1677000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-sumner-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 3835000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-sunnyside-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 480000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-tacoma-city-council-member-at-large",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 6560300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-tacoma-city-council-member-district-1",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 6560300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-tacoma-city-council-member-district-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 6560300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-tacoma-city-council-member-district-3",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 6560300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-tacoma-city-council-member-district-4",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 6560300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-tacoma-city-council-member-district-5",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 6560300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-tacoma-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12186700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-tekoa-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 550000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-tenino-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1800000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-thurston-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 14793600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-thurston-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 14793600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-thurston-county-clerk",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 14793600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-thurston-county-commissioner-district-1",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 14793600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-thurston-county-commissioner-district-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 14793600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-thurston-county-commissioner-district-3",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 14793600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-thurston-county-commissioner-district-4",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 14793600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-thurston-county-commissioner-district-5",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 14793600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-thurston-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 21739100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-thurston-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 18276100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-thurston-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 14793600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-tieton-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 2160000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-tonasket-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 540000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-tukwila-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1740000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-tukwila-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 14445600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-tumwater-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1110000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-tumwater-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 2232000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-twisp-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 3000000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-union-gap-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 720000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-uniontown-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 150000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-university-place-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1689600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-vancouver-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 2968800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-vancouver-city-council-member-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 2968800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-vancouver-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 3795600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-wahkiakum-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10686000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-wahkiakum-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10686000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-wahkiakum-county-clerk",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10686000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-wahkiakum-county-commissioner-district-1",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 5936500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-wahkiakum-county-commissioner-district-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 5936500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-wahkiakum-county-commissioner-district-3",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 5936500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-wahkiakum-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 18024700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-wahkiakum-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 11873000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-wahkiakum-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10686000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-waitsburg-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-walla-walla-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1440000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-walla-walla-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 11873000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-walla-walla-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 11873000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-walla-walla-county-clerk",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 11873000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-walla-walla-county-commissioner-district-1",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 11873000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-walla-walla-county-commissioner-district-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 11873000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-walla-walla-county-commissioner-district-3",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 11873000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-walla-walla-county-coroner",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 11873000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-walla-walla-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 21772200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-walla-walla-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 15197400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-walla-walla-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 11873000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-wapato-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-washougal-city-council-member",
+      "state": "WA",
+      "form": "range",
+      "amount_cents": 787800,
+      "period": "year",
+      "year": 2026,
+      "max_amount_cents": 1067400
+    },
+    {
+      "slug": "wa-washtucna-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 720000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-waterville-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 3000000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-wenatchee-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1800000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-wenatchee-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10404000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-west-richland-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 840000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-west-richland-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 8400000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-westport-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 638200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-westport-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1218600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-whatcom-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 17842800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-whatcom-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 17842800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-whatcom-county-council",
+      "state": "WA",
+      "form": "range",
+      "amount_cents": 840000,
+      "period": "year",
+      "year": 2026,
+      "max_amount_cents": 3885600
+    },
+    {
+      "slug": "wa-whatcom-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 23725200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-whatcom-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 23644800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-whatcom-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 17842800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-whitman-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10309200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-whitman-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10309200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-whitman-county-clerk",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10309200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-whitman-county-commissioner-district-1",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9822800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-whitman-county-commissioner-district-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9822800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-whitman-county-commissioner-district-3",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 9822800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-whitman-county-coroner",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10450600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-whitman-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 21444800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-whitman-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 14572500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-whitman-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 10309200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-wilbur-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 660000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-wilson-creek-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 180000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-winlock-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-winthrop-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 2160000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-woodinville-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-woodland-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-woodland-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1800000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-yacolt-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-yakima-county-assessor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 14030400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-yakima-county-auditor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 14030400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-yakima-county-clerk",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 14030400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-yakima-county-commissioner-district-1",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12783600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-yakima-county-commissioner-district-2",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12783600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-yakima-county-commissioner-district-3",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 12783600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-yakima-county-prosecuting-attorney",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 23746000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-yakima-county-sheriff",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 19935600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-yakima-county-treasurer",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 14030400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-yarrow-point-town-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 15000000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-yelm-city-council-member",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 981600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-yelm-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 3000000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "wa-zillah-city-mayor",
+      "state": "WA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    }
+  ]
+}

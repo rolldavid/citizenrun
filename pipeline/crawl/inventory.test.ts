@@ -1,3 +1,6 @@
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { harness } from '../crawlers/discover.fixtures.ts';
 import { BucketKeyError } from '../lib/bucket.ts';
@@ -7,6 +10,8 @@ import {
   assembleInventory,
   buildInventory,
   crawlSitesKey,
+  loadInventoryRegisters,
+  mergeInventoryBodies,
   readInventory,
   siteIdentity,
 } from './inventory.ts';
@@ -472,5 +477,76 @@ describe('governing bodies', () => {
     // A state body discovery has not reached has no body yet.
     await writeStageOutput(bucket, 's01-base', 'VA', { jurisdictions: [] });
     expect((await buildInventory(ctx, 'VA', registers())).governingBodies).toBe(0);
+  });
+
+  it('merges discoveredBodiesForState into buildInventory with stored-body precedence and excluded-host filtering', async () => {
+    const storedBody: GoverningBodyRow = {
+      ...COUNTY_BODY,
+      unit_key: 'census:202719',
+      name: 'Stored Addison Selectboard',
+      site: 'https://addisonvt.gov/',
+      pages: [
+        {
+          url: 'https://addisonvt.gov/selectboard/',
+          page_kind: 'roster',
+          role: 'members',
+        },
+      ],
+    };
+    const discoveredDup: GoverningBodyRow = {
+      ...storedBody,
+      name: 'Discovered Duplicate Name',
+      pages: [
+        {
+          url: 'https://addisonvt.gov/selectboard',
+          page_kind: 'roster',
+          role: 'members',
+        },
+        {
+          url: 'https://addisonvt.gov/officials',
+          page_kind: 'roster',
+          role: 'members',
+        },
+      ],
+    };
+    const discoveredNew: GoverningBodyRow = {
+      ...DISTRICT_BODY,
+      unit_key: 'census:202999',
+      name: 'Discovered Town Board',
+    };
+    const merged = mergeInventoryBodies([storedBody], [discoveredDup, discoveredNew]);
+    expect(merged.map((b) => b.unit_key)).toEqual(['census:202719', 'census:202999']);
+    // Stored row metadata takes precedence and trailing-slash duplicate URL is deduplicated.
+    expect(merged[0]?.name).toBe('Stored Addison Selectboard');
+    expect(merged[0]?.pages.map((p) => p.url)).toEqual([
+      'https://addisonvt.gov/selectboard/',
+      'https://addisonvt.gov/officials',
+    ]);
+
+    // buildInventory merges discoveredBodiesForState when includeDiscoveredBodies is true.
+    const { ctx, bucket } = harness({}, new Date('2026-12-14T12:00:00.000Z'));
+    await writeStageOutput(bucket, 's01-base', 'VT', { jurisdictions: [] });
+    const counts = await buildInventory(
+      ctx,
+      'VT',
+      registers({
+        includeDiscoveredBodies: true,
+        excludedHosts: new Set(['addisonvt.gov']),
+      }),
+    );
+    expect(counts.governingBodies).toBeGreaterThan(20);
+    const inv = await readInventory(bucket, 'VT');
+    expect(inv).not.toBeNull();
+    expect(inv?.some((site) => site.host === 'addisonvt.gov')).toBe(false);
+    expect(inv?.some((site) => site.category === 'governing_body')).toBe(true);
+
+    // Production default loadInventoryRegisters() enables includeDiscoveredBodies.
+    const emptyTemplatesDir = await mkdtemp(join(tmpdir(), 'inv-templates-'));
+    try {
+      const defaultRegisters = await loadInventoryRegisters({ templatesDir: emptyTemplatesDir });
+      expect(defaultRegisters.includeDiscoveredBodies).toBe(true);
+    } finally {
+      await rm(emptyTemplatesDir, { recursive: true, force: true });
+    }
   });
 });

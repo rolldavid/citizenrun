@@ -1,0 +1,3171 @@
+{
+  "schema_version": 1,
+  "table_id": "mn-boards-2022",
+  "basis": "reported_salary",
+  "year": 2022,
+  "source": "League of Minnesota Counties / Legislative Salary Council exhibit (2022)",
+  "source_url": "https://www.lcc.mn.gov/legsalarycouncil/meetings/230301/County-Cmsner-salaries-LMC-2-8-23.pdf",
+  "covers": "Reported annual county commissioner salary from 2022 survey (historical 2022 figure).",
+  "rows": [
+    {
+      "slug": "mn-aitkin-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3471500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-aitkin-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3471500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-aitkin-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3471500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-aitkin-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3471500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-aitkin-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3471500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-anoka-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 7519200,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-anoka-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 7519200,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-anoka-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 7519200,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-anoka-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 7519200,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-anoka-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 7519200,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-anoka-county-commissioner-district-6",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 7519200,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-anoka-county-commissioner-district-7",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 7519200,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-becker-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2460200,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-becker-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2460200,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-becker-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2460200,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-becker-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2460200,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-becker-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2460200,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-beltrami-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3248700,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-beltrami-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3248700,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-beltrami-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3248700,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-beltrami-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3248700,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-beltrami-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3248700,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-benton-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3076500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-benton-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3076500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-benton-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3076500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-benton-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3076500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-benton-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3076500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-big-stone-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1564400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-big-stone-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1564400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-big-stone-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1564400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-big-stone-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1564400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-big-stone-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1564400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-blue-earth-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 4276500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-blue-earth-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 4276500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-blue-earth-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 4276500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-blue-earth-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 4276500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-blue-earth-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 4276500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-brown-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2670500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-brown-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2670500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-brown-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2670500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-brown-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2670500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-brown-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2670500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-carlton-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2493800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-carlton-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2493800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-carlton-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2493800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-carlton-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2493800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-carlton-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2493800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-carver-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 7465100,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-carver-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 7465100,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-carver-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 7465100,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-carver-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 7465100,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-carver-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 7465100,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-cass-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2924800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-cass-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2924800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-cass-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2924800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-cass-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2924800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-cass-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2924800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-chippewa-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2533400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-chippewa-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2533400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-chippewa-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2533400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-chippewa-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2533400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-chippewa-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2533400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-chisago-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3339500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-chisago-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3339500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-chisago-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3339500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-chisago-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3339500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-chisago-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3339500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-clay-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3456900,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-clay-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3456900,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-clay-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3456900,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-clay-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3456900,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-clay-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3456900,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-clearwater-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2074200,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-clearwater-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2074200,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-clearwater-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2074200,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-clearwater-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2074200,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-clearwater-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2074200,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-cook-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2239400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-cook-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2239400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-cook-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2239400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-cook-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2239400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-cook-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2239400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-cottonwood-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2175000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-cottonwood-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2175000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-cottonwood-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2175000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-cottonwood-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2175000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-cottonwood-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2175000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-crow-wing-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 4229500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-crow-wing-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 4229500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-crow-wing-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 4229500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-crow-wing-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 4229500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-crow-wing-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 4229500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-dakota-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 8846300,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-dakota-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 8846300,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-dakota-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 8846300,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-dakota-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 8846300,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-dakota-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 8846300,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-dakota-county-commissioner-district-6",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 8846300,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-dakota-county-commissioner-district-7",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 8846300,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-dodge-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2403400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-dodge-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2403400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-dodge-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2403400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-dodge-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2403400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-dodge-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2403400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-douglas-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2980000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-douglas-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2980000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-douglas-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2980000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-douglas-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2980000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-douglas-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2980000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-fillmore-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2469300,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-fillmore-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2469300,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-fillmore-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2469300,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-fillmore-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2469300,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-fillmore-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2469300,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-goodhue-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2323300,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-goodhue-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2323300,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-goodhue-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2323300,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-goodhue-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2323300,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-goodhue-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2323300,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-hennepin-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 11356600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-hennepin-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 11356600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-hennepin-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 11356600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-hennepin-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 11356600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-hennepin-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 11356600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-hennepin-county-commissioner-district-6",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 11356600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-hennepin-county-commissioner-district-7",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 11356600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-houston-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1901600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-houston-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1901600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-houston-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1901600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-houston-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1901600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-houston-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1901600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-hubbard-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2576000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-hubbard-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2576000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-hubbard-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2576000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-hubbard-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2576000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-hubbard-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2576000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-isanti-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3632400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-isanti-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3632400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-isanti-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3632400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-isanti-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3632400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-isanti-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3632400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-itasca-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3450000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-itasca-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3450000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-itasca-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3450000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-itasca-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3450000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-itasca-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3450000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-jackson-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2040100,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-jackson-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2040100,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-jackson-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2040100,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-jackson-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2040100,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-jackson-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2040100,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-kanabec-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2367800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-kanabec-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2367800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-kanabec-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2367800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-kanabec-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2367800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-kanabec-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2367800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-kandiyohi-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3994300,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-kandiyohi-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3994300,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-kandiyohi-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3994300,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-kandiyohi-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3994300,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-kandiyohi-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3994300,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-kittson-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2450700,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-kittson-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2450700,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-kittson-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2450700,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-kittson-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2450700,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-kittson-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2450700,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-koochiching-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1506400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-koochiching-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1506400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-koochiching-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1506400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-koochiching-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1506400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-koochiching-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1506400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-lac-qui-parle-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2205000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-lac-qui-parle-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2205000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-lac-qui-parle-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2205000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-lac-qui-parle-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2205000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-lac-qui-parle-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2205000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-lake-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2448000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-lake-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2448000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-lake-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2448000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-lake-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2448000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-lake-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2448000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-lake-of-the-woods-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2150000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-lake-of-the-woods-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2150000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-lake-of-the-woods-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2150000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-lake-of-the-woods-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2150000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-lake-of-the-woods-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2150000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-le-sueur-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3218000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-le-sueur-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3218000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-le-sueur-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3218000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-le-sueur-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3218000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-le-sueur-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3218000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-lincoln-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1600000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-lincoln-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1600000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-lincoln-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1600000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-lincoln-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1600000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-lincoln-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1600000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-lyon-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2060400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-lyon-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2060400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-lyon-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2060400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-lyon-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2060400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-lyon-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2060400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-mahnomen-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1766900,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-mahnomen-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1766900,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-mahnomen-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1766900,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-mahnomen-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1766900,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-mahnomen-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1766900,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-marshall-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2400000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-marshall-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2400000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-marshall-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2400000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-marshall-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2400000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-marshall-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2400000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-martin-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2582000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-martin-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2582000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-martin-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2582000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-martin-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2582000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-martin-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2582000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-mcleod-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3129200,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-mcleod-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3129200,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-mcleod-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3129200,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-mcleod-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3129200,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-mcleod-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3129200,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-mille-lacs-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1730500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-mille-lacs-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1730500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-mille-lacs-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1730500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-mille-lacs-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1730500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-mille-lacs-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1730500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-morrison-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3488200,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-morrison-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3488200,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-morrison-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3488200,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-morrison-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3488200,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-morrison-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3488200,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-mower-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2420000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-mower-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2420000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-mower-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2420000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-mower-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2420000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-mower-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2420000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-murray-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2100000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-murray-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2100000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-murray-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2100000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-murray-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2100000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-murray-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2100000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-nicollet-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3655100,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-nicollet-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3655100,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-nicollet-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3655100,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-nicollet-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3655100,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-nicollet-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3655100,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-nobles-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2081600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-nobles-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2081600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-nobles-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2081600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-nobles-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2081600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-nobles-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2081600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-norman-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1800000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-norman-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1800000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-norman-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1800000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-norman-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1800000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-norman-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1800000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-olmsted-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 5047000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-olmsted-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 5047000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-olmsted-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 5047000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-olmsted-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 5047000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-olmsted-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 5047000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-olmsted-county-commissioner-district-6",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 5047000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-olmsted-county-commissioner-district-7",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 5047000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-otter-tail-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 4163900,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-otter-tail-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 4163900,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-otter-tail-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 4163900,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-otter-tail-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 4163900,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-otter-tail-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 4163900,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-pennington-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2250000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-pennington-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2250000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-pennington-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2250000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-pennington-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2250000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-pennington-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2250000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-pine-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2184400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-pine-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2184400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-pine-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2184400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-pine-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2184400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-pine-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2184400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-pipestone-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2273400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-pipestone-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2273400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-pipestone-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2273400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-pipestone-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2273400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-pipestone-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2273400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-polk-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3220900,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-polk-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3220900,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-polk-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3220900,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-polk-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3220900,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-polk-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3220900,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-pope-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2200000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-pope-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2200000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-pope-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2200000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-pope-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2200000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-pope-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2200000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-ramsey-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 9758800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-ramsey-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 9758800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-ramsey-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 9758800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-ramsey-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 9758800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-ramsey-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 9758800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-ramsey-county-commissioner-district-6",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 9758800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-ramsey-county-commissioner-district-7",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 9758800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-red-lake-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1884700,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-red-lake-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1884700,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-red-lake-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1884700,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-red-lake-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1884700,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-red-lake-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1884700,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-redwood-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2691500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-redwood-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2691500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-redwood-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2691500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-redwood-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2691500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-redwood-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2691500,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-renville-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3093900,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-renville-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3093900,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-renville-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3093900,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-renville-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3093900,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-renville-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3093900,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-rice-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3812600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-rice-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3812600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-rice-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3812600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-rice-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3812600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-rice-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3812600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-rock-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2069800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-rock-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2069800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-rock-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2069800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-rock-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2069800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-rock-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2069800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-roseau-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2352600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-roseau-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2352600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-roseau-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2352600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-roseau-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2352600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-roseau-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2352600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-scott-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 7518600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-scott-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 7518600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-scott-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 7518600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-scott-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 7518600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-scott-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 7518600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-sherburne-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 5372600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-sherburne-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 5372600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-sherburne-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 5372600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-sherburne-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 5372600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-sherburne-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 5372600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-sibley-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3502700,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-sibley-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3502700,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-sibley-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3502700,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-sibley-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3502700,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-sibley-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3502700,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-stearns-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3995400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-stearns-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3995400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-stearns-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3995400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-stearns-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3995400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-stearns-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3995400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-steele-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2330000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-steele-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2330000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-steele-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2330000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-steele-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2330000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-steele-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2330000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-stevens-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1848800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-stevens-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1848800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-stevens-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1848800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-stevens-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1848800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-stevens-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1848800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-todd-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3339300,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-todd-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3339300,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-todd-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3339300,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-todd-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3339300,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-todd-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 3339300,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-wadena-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1847400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-wadena-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1847400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-wadena-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1847400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-wadena-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1847400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-wadena-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1847400,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-washington-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 7248800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-washington-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 7248800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-washington-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 7248800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-washington-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 7248800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-washington-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 7248800,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-watonwan-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2301000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-watonwan-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2301000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-watonwan-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2301000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-watonwan-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2301000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-watonwan-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2301000,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-wilkin-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1808600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-wilkin-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1808600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-wilkin-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1808600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-wilkin-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1808600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-wilkin-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 1808600,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-winona-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2423700,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-winona-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2423700,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-winona-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2423700,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-winona-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2423700,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-winona-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 2423700,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-wright-county-commissioner-district-1",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 5380700,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-wright-county-commissioner-district-2",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 5380700,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-wright-county-commissioner-district-3",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 5380700,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-wright-county-commissioner-district-4",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 5380700,
+      "period": "year",
+      "year": 2022
+    },
+    {
+      "slug": "mn-wright-county-commissioner-district-5",
+      "state": "MN",
+      "form": "exact",
+      "amount_cents": 5380700,
+      "period": "year",
+      "year": 2022
+    }
+  ]
+}

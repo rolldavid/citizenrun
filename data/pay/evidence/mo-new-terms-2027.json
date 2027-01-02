@@ -1,0 +1,4126 @@
+{
+  "schema_version": 1,
+  "table_id": "mo-new-terms-2027",
+  "basis": "statutory_base",
+  "year": 2027,
+  "source": "Missouri Revised Statutes and State Tax Commission 2025 Table III",
+  "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=51.281",
+  "covers": "Statutory base salary for terms beginning after August 28, 2026; $2,000 depends on yearly training and county salary commission may pay more.",
+  "rows": [
+    {
+      "slug": "mo-adair-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6910000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-adair-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6910000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-adair-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4760000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-adair-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6910000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-adair-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6910000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-andrew-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5710000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-andrew-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5710000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-andrew-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3970000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-andrew-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5710000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-andrew-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5710000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-atchison-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4810000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-atchison-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4810000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-atchison-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3370000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-atchison-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4810000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-atchison-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4810000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-audrain-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6610000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-audrain-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6610000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-audrain-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4560000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-audrain-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6610000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-audrain-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6610000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-barry-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-barry-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-barry-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4960000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-barry-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-barry-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-barton-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5110000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-barton-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3570000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-barton-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5110000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-bates-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5410000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-bates-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3770000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-bates-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5410000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-benton-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5710000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-benton-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5710000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-benton-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3970000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-benton-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5710000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-benton-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5710000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-bollinger-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-bollinger-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-bollinger-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3180000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-bollinger-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-bollinger-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-butler-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-butler-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-butler-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4960000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-butler-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-butler-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-caldwell-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4810000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-caldwell-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3370000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-caldwell-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4810000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-carroll-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5110000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-carroll-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3570000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-carter-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3910000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-carter-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3910000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-carter-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 2780000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-carter-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3910000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-carter-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3910000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-cedar-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5110000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-cedar-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5110000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-cedar-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3570000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-cedar-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5110000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-cedar-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5110000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-chariton-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5110000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-chariton-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3570000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-clark-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-clark-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-clark-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3180000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-clark-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-clark-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-clinton-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6010000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-clinton-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6010000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-clinton-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4170000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-clinton-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6010000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-cooper-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5410000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-cooper-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5410000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-cooper-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3770000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-cooper-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5410000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-cooper-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5410000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-crawford-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5710000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-crawford-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5710000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-crawford-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3970000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-crawford-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5710000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-crawford-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5710000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-dade-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-dade-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-dade-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3180000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-dade-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-dade-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-dallas-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5110000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-dallas-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5110000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-dallas-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3570000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-dallas-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5110000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-dallas-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5110000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-daviess-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-daviess-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3180000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-daviess-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-dekalb-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5110000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-dekalb-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3570000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-dekalb-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5110000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-dent-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4810000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-dent-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4810000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-dent-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3370000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-dent-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4810000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-dent-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4810000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-douglas-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4810000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-douglas-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4810000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-douglas-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3370000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-douglas-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4810000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-douglas-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4810000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-dunklin-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5410000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-dunklin-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3770000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-dunklin-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5410000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-gasconade-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5410000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-gasconade-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5410000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-gasconade-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3770000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-gasconade-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5410000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-gentry-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4210000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-gentry-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 2980000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-grundy-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-grundy-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3180000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-harrison-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-harrison-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3180000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-henry-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6910000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-henry-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4760000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-henry-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6910000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-hickory-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-hickory-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-hickory-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3180000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-hickory-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-hickory-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-holt-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-holt-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-holt-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3180000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-holt-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-howard-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-howard-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-howard-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3180000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-howard-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-howell-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-howell-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-howell-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4960000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-howell-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-howell-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-iron-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4810000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-iron-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4810000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-iron-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3370000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-iron-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4810000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-iron-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4810000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-johnson-county-auditor",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=55.091",
+      "source": "RSMo 55.091 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-johnson-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-johnson-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-johnson-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4960000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-johnson-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-johnson-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-knox-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4210000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-knox-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-knox-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 2980000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-knox-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-knox-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-laclede-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-laclede-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-laclede-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4960000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-laclede-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-laclede-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-lafayette-county-auditor",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=55.091",
+      "source": "RSMo 55.091 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-lafayette-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-lafayette-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-lafayette-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4960000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-lafayette-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-lafayette-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-lawrence-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-lawrence-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-lawrence-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4960000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-lawrence-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-lawrence-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-lewis-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-lewis-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-lewis-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3180000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-lewis-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-lewis-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-lincoln-county-auditor",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=55.091",
+      "source": "RSMo 55.091 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-lincoln-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7510000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-lincoln-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-lincoln-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5160000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-lincoln-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-linn-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4810000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-linn-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3370000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-linn-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4810000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-livingston-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5110000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-livingston-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3570000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-livingston-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5110000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-macon-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5410000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-macon-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5410000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-macon-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3770000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-macon-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5410000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-macon-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5410000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-madison-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-madison-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-madison-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3180000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-madison-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-madison-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-maries-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-maries-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-maries-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3180000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-maries-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-marion-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-marion-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-marion-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4960000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-marion-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-marion-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-mcdonald-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5410000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-mcdonald-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5410000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-mcdonald-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3770000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-mcdonald-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5410000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-mcdonald-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5410000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-mercer-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3910000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-mercer-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 2780000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-miller-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-miller-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-miller-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4960000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-miller-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-miller-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-mississippi-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4810000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-mississippi-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4810000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-mississippi-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3370000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-mississippi-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4810000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-mississippi-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4810000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-moniteau-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5110000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-moniteau-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5110000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-moniteau-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3570000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-moniteau-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5110000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-monroe-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-monroe-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-monroe-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3180000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-monroe-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-monroe-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-montgomery-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5410000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-montgomery-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5410000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-montgomery-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3770000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-montgomery-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5410000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-montgomery-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5410000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-morgan-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-morgan-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-morgan-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4960000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-morgan-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-morgan-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-new-madrid-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6610000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-new-madrid-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6610000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-new-madrid-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4560000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-new-madrid-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6610000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-new-madrid-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6610000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-newton-county-auditor",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=55.091",
+      "source": "RSMo 55.091 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-newton-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7510000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-newton-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-newton-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5160000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-newton-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-nodaway-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6310000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-nodaway-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4360000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-nodaway-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6310000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-oregon-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4210000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-oregon-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-oregon-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 2980000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-oregon-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-oregon-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-osage-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5410000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-osage-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5410000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-osage-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3770000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-osage-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5410000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-osage-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5410000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-ozark-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-ozark-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-ozark-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3180000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-ozark-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-pemiscot-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4810000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-pemiscot-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4810000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-pemiscot-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3370000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-pemiscot-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4810000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-pemiscot-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4810000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-perry-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6610000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-perry-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6610000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-perry-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4560000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-perry-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6610000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-perry-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6610000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-pettis-county-auditor",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=55.091",
+      "source": "RSMo 55.091 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-pettis-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-pettis-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-pettis-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4960000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-pettis-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-pettis-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-phelps-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-phelps-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-phelps-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4960000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-phelps-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-phelps-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-pike-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5710000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-pike-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5710000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-pike-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3970000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-pike-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5710000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-pike-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5710000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-polk-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6310000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-polk-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6310000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-polk-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4360000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-polk-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6310000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-polk-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6310000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-pulaski-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-pulaski-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-pulaski-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4960000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-pulaski-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-putnam-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4210000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-putnam-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 2980000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-putnam-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-ralls-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5410000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-ralls-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5410000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-ralls-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3770000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-ralls-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5410000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-randolph-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-randolph-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-randolph-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4960000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-randolph-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-randolph-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-ray-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6310000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-ray-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6310000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-ray-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4360000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-ray-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6310000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-ray-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6310000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-reynolds-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-reynolds-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-reynolds-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3180000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-reynolds-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-reynolds-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-ripley-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4210000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-ripley-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-ripley-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 2980000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-ripley-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-ripley-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-saline-county-auditor",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6610000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=55.091",
+      "source": "RSMo 55.091 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-saline-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6610000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-saline-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6610000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-saline-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4560000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-saline-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6610000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-saline-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 6610000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-schuyler-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4210000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-schuyler-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-schuyler-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 2980000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-schuyler-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-schuyler-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-scotland-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4210000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-scotland-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-scotland-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 2980000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-scotland-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-scotland-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-scott-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-scott-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-scott-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4960000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-scott-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-scott-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-shannon-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4210000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-shannon-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-shannon-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 2980000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-shannon-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-shelby-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-shelby-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-shelby-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3180000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-shelby-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-shelby-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-st-clair-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-st-clair-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-st-clair-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3180000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-st-clair-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-st-clair-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-ste-genevieve-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7510000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-ste-genevieve-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-ste-genevieve-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5160000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-ste-genevieve-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-ste-genevieve-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-stoddard-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-stoddard-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4960000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-stoddard-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-stone-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-stone-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-stone-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4960000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-stone-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-stone-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-sullivan-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4210000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-sullivan-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 2980000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-sullivan-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-texas-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5410000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-texas-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3770000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-texas-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5410000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-vernon-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5410000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-vernon-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3770000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-vernon-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5410000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-warren-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-warren-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-warren-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4960000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-warren-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-warren-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-washington-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5710000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-washington-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5710000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-washington-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3970000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-washington-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5710000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-washington-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5710000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-wayne-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-wayne-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-wayne-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3180000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-wayne-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-wayne-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4510000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-webster-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-webster-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-webster-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 4960000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-webster-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-webster-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 7210000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-worth-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3610000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-worth-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3610000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-worth-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 2580000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-worth-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3610000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-worth-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3610000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-wright-county-clerk-of-the-county-commission",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5110000,
+      "period": "year",
+      "year": 2027,
+      "source": "RSMo 51.281 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-wright-county-collector-of-revenue",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5110000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=52.269",
+      "source": "RSMo 52.269 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-wright-county-presiding-commissioner",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 3570000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=49.082",
+      "source": "RSMo 49.082 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-wright-county-recorder-of-deeds",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5110000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=50.334",
+      "source": "RSMo 50.334 and State Tax Commission 2025, Table III"
+    },
+    {
+      "slug": "mo-wright-county-treasurer",
+      "state": "MO",
+      "form": "base_by_law",
+      "amount_cents": 5110000,
+      "period": "year",
+      "year": 2027,
+      "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=54.261",
+      "source": "RSMo 54.261 and State Tax Commission 2025, Table III"
+    }
+  ]
+}

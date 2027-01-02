@@ -8,6 +8,7 @@ import {
   loadDiscoveredLegistarClients,
   loadLegistarDiscovery,
   renderLegistarDiscovery,
+  resolveDiscoveredLegistarClientsForState,
 } from './data-files-local.ts';
 import type { LegistarDiscovery, LegistarDiscoveryClient } from './data-files-local.ts';
 import { DataFileError } from './yaml.ts';
@@ -119,5 +120,58 @@ describe('data/legistar-discovery.yaml', () => {
       expect(existing.has(c.client)).toBe(false);
       expect(c.apiUrl).toBe(`https://webapi.legistar.com/v1/${c.client}/`);
     }
+  });
+
+  it('resolves net-new US discovered Legistar clients to canonical jurisdictions, deduplicating existing clients and skipping non-US/generic hosts', async () => {
+    const discovered = await loadDiscoveredLegistarClients();
+    const existing = (await loadLegistarDiscovery()).clients;
+    const resolvedIl = resolveDiscoveredLegistarClientsForState(
+      'IL',
+      discovered,
+      [
+        { source_key: 'census:100501', state: 'IL', kind: 'city', name: 'Chicago city' },
+        { source_key: 'census:100502', state: 'IL', kind: 'county', name: 'Cook County' },
+        { source_key: 'census:100503', state: 'IL', kind: 'city', name: 'Oak Park village' },
+      ],
+      existing,
+      '2026-12-30',
+    );
+    expect(resolvedIl.map((c) => [c.client, c.jurisdiction])).toEqual([
+      ['chicago', 'census:100501'],
+      ['cook-county', 'census:100502'],
+      ['oak-park', 'census:100503'],
+    ]);
+
+    // Deduplicates against existing legistar-discovery.yaml clients and rejects generic/non-US hosts.
+    const deduped = resolveDiscoveredLegistarClientsForState(
+      'IL',
+      [
+        {
+          client: 'chicago',
+          state: 'IL',
+          host: 'chicago.legistar.com',
+          portalUrl: 'https://chicago.legistar.com/',
+          apiUrl: 'https://webapi.legistar.com/v1/chicago/',
+        },
+        {
+          client: 'webapi',
+          state: 'IL',
+          host: 'webapi.legistar.com',
+          portalUrl: 'https://webapi.legistar.com/',
+          apiUrl: 'https://webapi.legistar.com/v1/webapi/',
+        },
+        {
+          client: 'toronto',
+          state: 'ON',
+          host: 'toronto.legistar.com',
+          portalUrl: 'https://toronto.legistar.com/',
+          apiUrl: 'https://webapi.legistar.com/v1/toronto/',
+        },
+      ],
+      [{ source_key: 'census:100501', state: 'IL', kind: 'city', name: 'Chicago city' }],
+      [{ client: 'chicago', jurisdiction: 'census:100501' }],
+      '2026-12-30',
+    );
+    expect(deduped).toEqual([]);
   });
 });

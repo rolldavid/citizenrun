@@ -1,0 +1,3363 @@
+{
+  "schema_version": 1,
+  "table_id": "ut-paid-2026",
+  "basis": "paid_wages",
+  "year": 2026,
+  "source": "Transparent Utah (Utah Office of the State Auditor)",
+  "source_url": "https://transparent.utah.gov/",
+  "covers": "Wages paid in the fiscal year (July to June), excluding benefits; full-year holders only.",
+  "rows": [
+    {
+      "slug": "ut-alpine-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 480000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-alpine-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 990000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-alta-town-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-altamont-town-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 240000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-altamont-town-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-amalga-town-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 190000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-amalga-town-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 736952,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-american-fork-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1460000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-american-fork-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2890000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-bear-river-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 60828,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-bear-river-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 85828,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-beaver-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1764096,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-beaver-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1927200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-beaver-county-attorney",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 12263103,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-beaver-county-auditor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 8069166,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-beaver-county-clerk",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 8069166,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-beaver-county-commission",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 4618161,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-beaver-county-recorder",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 8467552,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-beaver-county-treasurer",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 8069166,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-bicknell-town-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 240000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-bicknell-town-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 570000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-blanding-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 412780,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-blanding-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 680752,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-bluffdale-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1593600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-bluffdale-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2400000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-bountiful-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1560000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-box-elder-county-attorney",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 15772328,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-box-elder-county-clerk",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 10755784,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-box-elder-county-commission",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 6581424,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-box-elder-county-recorder",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 10755784,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-box-elder-county-treasurer",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 10755784,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-brian-head-town-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 385000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-brian-head-town-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 412000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-brigham-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1168007,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-brigham-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2180906,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-bryce-canyon-city-town-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 500000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-bryce-canyon-city-town-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-cache-county-auditor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2822640,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-cache-county-clerk",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2822640,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-cache-county-legislative-body",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2400320,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-cache-county-recorder",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 11172333,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-cache-county-treasurer",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 12155731,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-carbon-county-attorney",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 16271948,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-carbon-county-auditor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 10525228,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-carbon-county-clerk",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 10525228,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-carbon-county-commission",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 7077550,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-carbon-county-recorder",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 9112908,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-carbon-county-treasurer",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 9804525,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-castle-valley-town-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-cedar-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1494320,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-cedar-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2139440,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-cedar-hills-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1010580,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-cedar-hills-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1873320,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-centerville-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 750000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-centerville-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1440000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-central-valley-town-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 139200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-clarkston-town-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 81040,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-clarkston-town-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 81040,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-clearfield-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1457143,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-clearfield-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 3510143,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-clinton-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 865920,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-clinton-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1689600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-coalville-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 300000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-coalville-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-copperton-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 557364,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-cornish-town-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 50792,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-cornish-town-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 50793,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-cottonwood-heights-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2686080,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-cottonwood-heights-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 4745040,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-daggett-county-attorney",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 8938637,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-daggett-county-commission",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 3525702,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-daniel-town-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1920000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-davis-county-attorney",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 25283255,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-davis-county-clerk",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 14992297,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-davis-county-commission",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 14984372,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-davis-county-recorder",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 14309854,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-davis-county-treasurer",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 14309854,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-delta-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 949344,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-delta-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2402760,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-draper-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2340000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-draper-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 4200004,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-duchesne-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 380000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-duchesne-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 3360006,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-duchesne-county-attorney",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 15986430,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-duchesne-county-commission",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 8543928,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-duchesne-county-recorder",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 8483373,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-duchesne-county-treasurer",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 8453373,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-eagle-mountain-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1809990,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-eagle-mountain-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 9298461,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-elk-ridge-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 480000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-elk-ridge-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1440000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-enterprise-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 720000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-ephraim-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1198416,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-escalante-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 348284,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-escalante-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 468284,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-fairview-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 300000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-farmington-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1164780,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-farmington-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2183964,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-farr-west-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 420000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-ferron-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 480000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-ferron-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 960000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-fillmore-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 660000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-fillmore-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 720000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-francis-town-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 834312,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-fruit-heights-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 510000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-fruit-heights-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 900000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-garden-city-town-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 485496,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-garden-city-town-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2795268,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-garfield-county-attorney",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 10811008,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-garfield-county-auditor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 10335000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-garfield-county-clerk",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 10335000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-garfield-county-commission",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 6460896,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-garfield-county-recorder",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 7577700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-garfield-county-surveyor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 7577700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-garfield-county-treasurer",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 8747700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-garland-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-genola-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 180000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-goshen-town-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 180000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-goshen-town-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 468000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-grand-county-attorney",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 18796180,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-grand-county-auditor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 11256592,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-grand-county-clerk",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 11256592,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-grand-county-legislative-body",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 4056152,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-grand-county-treasurer",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 10932684,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-grantsville-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 858570,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-grantsville-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 9321010,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-gunnison-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 620000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-harrisville-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 178281,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-harrisville-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1029820,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-heber-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2402344,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-heber-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 3972607,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-helper-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 240000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-helper-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 720000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-herriman-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1858504,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-highland-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 806390,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-highland-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1260012,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-hildale-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 15789000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-hinckley-town-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 60000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-holden-town-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 66000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-holladay-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2234830,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-holladay-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 3683030,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-hooper-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 175000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-hooper-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1152250,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-howell-town-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 44000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-huntington-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 720000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-huntsville-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1368000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-hurricane-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-hurricane-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2499996,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-hyde-park-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 583944,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-hyde-park-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1295856,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-hyrum-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-hyrum-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 5428313,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-independence-town-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1256100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-iron-county-commission",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 5882099,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-iron-county-recorder",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 10990403,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-iron-county-treasurer",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 10990403,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-ivins-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 828612,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-ivins-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1500924,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-juab-county-commission",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 3566800,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-kamas-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2050000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-kanab-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 480000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-kanab-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1221600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-kane-county-attorney",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 15051010,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-kane-county-auditor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 7844850,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-kane-county-clerk",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 7844850,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-kane-county-commission",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 5401604,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-kane-county-recorder",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 7714850,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-kane-county-treasurer",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 7834850,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-kanosh-town-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 142800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-kaysville-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1417252,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-la-verkin-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-layton-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1742856,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-lehi-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2099302,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-lehi-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 5900175,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-levan-town-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 370900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-levan-town-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 610900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-lewiston-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 180000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-lindon-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1163520,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-lindon-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2581108,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-logan-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2011260,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-logan-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 12175640,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-manila-town-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-manila-town-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2400000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-manti-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 322752,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-manti-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 393048,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-mantua-town-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 60000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-mantua-town-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 69996,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-mapleton-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 763313,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-marriott-slaterville-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 240000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-marriott-slaterville-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1500000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-mayfield-town-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 45000,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-mayfield-town-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 420000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-mendon-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 337500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-midvale-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2085768,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-midvale-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 8094506,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-midway-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1678318,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-midway-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 3258794,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-milford-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 480000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-millard-county-attorney",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 13243984,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-millard-county-clerk",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 8670192,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-millard-county-commission",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 4432922,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-millard-county-recorder",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 8655192,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-millard-county-treasurer",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 8655192,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-millcreek-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1700010,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-millcreek-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 4397510,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-millville-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-millville-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 972000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-minersville-town-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 233500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-moab-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 3612966,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-moab-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 4461964,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-mona-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 435000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-monroe-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 181344,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-monroe-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 387036,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-monticello-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 175000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-morgan-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 712968,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-morgan-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1168068,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-morgan-county-attorney",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 13717355,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-morgan-county-auditor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 9109355,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-morgan-county-clerk",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 9109355,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-morgan-county-treasurer",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 10564915,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-moroni-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 80000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-mount-pleasant-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 421512,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-mount-pleasant-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 703846,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-murray-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2368195,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-murray-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 14946399,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-naples-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 775068,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-naples-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1388796,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-nephi-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2490000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-new-harmony-town-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 240000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-new-harmony-town-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 450000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-nibley-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 487300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-nibley-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1225900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-north-logan-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 613452,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-north-logan-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1176564,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-north-ogden-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 600400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-north-ogden-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1205860,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-north-salt-lake-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1461530,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-north-salt-lake-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2818800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-oak-city-town-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 122000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-oakley-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-oakley-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 630000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-ogden-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2784772,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-ogden-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 16054584,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-orangeville-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-orem-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 3655434,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-orem-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 6778235,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-paradise-town-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 375000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-paradise-town-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 495000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-park-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 7815048,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-parowan-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1674900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-payson-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2199249,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-payson-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2154000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-perry-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 582140,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-perry-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1454736,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-piute-county-attorney",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 3422810,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-piute-county-auditor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 7966056,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-piute-county-clerk",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 7966056,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-piute-county-commission",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2656043,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-plain-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-plain-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-pleasant-view-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1320000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-portage-town-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 140000,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-price-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1935615,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-providence-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1019148,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-providence-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1541676,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-provo-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2664804,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-provo-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 15085204,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-rich-county-attorney",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 4517302,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-rich-county-auditor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 7380600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-rich-county-clerk",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 7380600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-rich-county-commission",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 3592336,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-rich-county-recorder",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 7380600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-rich-county-treasurer",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 7380600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-richfield-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 780000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-richmond-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 296844,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-richmond-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 720017,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-river-heights-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2160000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-riverdale-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1136968,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-riverdale-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2750248,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-riverton-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 4946940,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-roosevelt-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 868634,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-roosevelt-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1375660,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-roy-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 879148,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-roy-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1353518,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-rush-valley-town-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 180000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-rush-valley-town-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 420000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-salina-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 436247,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-salt-lake-city-council-district-1",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 5321774,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-salt-lake-city-council-district-2",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 5321774,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-salt-lake-city-council-district-3",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 5321774,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-salt-lake-city-council-district-4",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 5321774,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-salt-lake-city-council-district-5",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 5321774,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-salt-lake-city-council-district-6",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 5321774,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-salt-lake-city-council-district-7",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 5321774,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-salt-lake-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 22470931,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-salt-lake-county-clerk",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 19717414,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-salt-lake-county-executive",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 19745086,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-salt-lake-county-legislative-body",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 5063161,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-salt-lake-county-recorder",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 19703114,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-salt-lake-county-treasurer",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 19120210,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-san-juan-county-attorney",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 14637344,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-san-juan-county-auditor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 7648656,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-san-juan-county-clerk",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 7648656,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-san-juan-county-commission",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 5207264,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-san-juan-county-recorder",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 6839898,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-san-juan-county-treasurer",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 6832236,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-sandy-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 17795089,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-sanpete-county-attorney",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 14284603,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-sanpete-county-commission",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 3529684,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-sanpete-county-recorder",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 8939526,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-sanpete-county-treasurer",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 8939526,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-santa-clara-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 740870,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-santa-clara-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1508208,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-santaquin-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 765056,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-santaquin-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1437812,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-saratoga-springs-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1856418,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-saratoga-springs-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 4119414,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-sevier-county-attorney",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 14981760,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-sevier-county-auditor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 9789600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-sevier-county-clerk",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 9789600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-sevier-county-commission",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 6915200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-sevier-county-recorder",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 9278720,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-sevier-county-treasurer",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 9046080,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-smithfield-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 590004,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-smithfield-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1026804,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-snowville-town-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 48000,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-south-jordan-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 13623575,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-south-ogden-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1262712,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-south-salt-lake-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1934760,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-south-salt-lake-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 15673398,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-south-weber-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-spanish-fork-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2284693,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-spanish-fork-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 3237874,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-spring-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 90000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-spring-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-springdale-town-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 540000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-springdale-town-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 675000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-springville-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1360880,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-springville-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1787840,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-st-george-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2675331,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-st-george-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 6539355,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-summit-county-attorney",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 20542648,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-summit-county-clerk",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 15019442,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-summit-county-legislative-body",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 6153112,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-summit-county-recorder",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 14089230,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-summit-county-treasurer",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 14964742,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-sunset-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 611000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-sunset-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1079000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-syracuse-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1220496,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-syracuse-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2764404,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-tabiona-town-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 42500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-taylorsville-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2302913,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-taylorsville-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 14503055,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-tooele-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2564608,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-tooele-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 13215190,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-tooele-county-attorney",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 17503878,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-tooele-county-treasurer",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 13071448,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-toquerville-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-toquerville-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-torrey-town-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 270000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-tremonton-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 273468,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-tremonton-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 524082,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-uintah-county-attorney",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 16320560,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-uintah-county-auditor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 9685760,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-uintah-county-clerk",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 9685760,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-uintah-county-commission",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 9476080,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-uintah-county-recorder",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 9060800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-uintah-county-treasurer",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 9020800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-uintah-town-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 420000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-uintah-town-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-utah-county-attorney",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 21290422,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-utah-county-clerk",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 15965612,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-utah-county-commission",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 17030000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-utah-county-recorder",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 15965612,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-utah-county-treasurer",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 16028612,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-vernal-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1522470,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-vineyard-town-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1594944,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-virgin-town-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 480000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-virgin-town-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1440000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-wales-town-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 60000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-wales-town-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 69600,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-wasatch-county-attorney",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 18400044,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-wasatch-county-auditor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 12690730,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-wasatch-county-clerk",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 12690730,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-wasatch-county-legislative-body",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 4187534,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-wasatch-county-recorder",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 12690730,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-washington-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2160006,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-washington-county-attorney",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 18097428,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-washington-county-auditor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 12560224,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-washington-county-clerk",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 12560224,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-washington-county-commission",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 12556425,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-washington-county-recorder",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 12557154,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-washington-county-treasurer",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 12558281,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-washington-terrace-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 480000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-washington-terrace-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1260000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-wayne-county-attorney",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 6507839,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-wayne-county-commission",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2460736,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-weber-county-attorney",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 21313526,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-weber-county-auditor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 16275116,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-weber-county-clerk",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 16275116,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-weber-county-commission",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 17843452,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-weber-county-recorder",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 16018901,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-weber-county-treasurer",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 15983901,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-wellington-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 150000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-wellington-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 240000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-wellsville-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 174000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-wellsville-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 810000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ut-west-bountiful-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 920644,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-west-bountiful-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1639003,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-west-haven-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1580724,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-west-jordan-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2220000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-west-jordan-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 13198008,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-west-point-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 827888,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-west-point-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1655423,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-west-valley-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 2948016,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-west-valley-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 5356884,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-white-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 645900,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "ut-woods-cross-city-council",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 818469,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "ut-woods-cross-city-mayor",
+      "state": "UT",
+      "form": "paid",
+      "amount_cents": 1585765,
+      "period": "year",
+      "year": 2026
+    }
+  ]
+}

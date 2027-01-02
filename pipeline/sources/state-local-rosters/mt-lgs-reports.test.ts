@@ -7,6 +7,7 @@ import {
   MT_AUDIT_MIN_PERIOD_END,
   MT_LGS_AURA_URL,
   MT_LGS_DOWNLOAD_PREFIX,
+  MT_LGS_MAX_PORTAL_BYTES,
   MT_LGS_PORTAL_URL,
   MT_LGS_REPORTS,
   MT_LGS_REPORTS_KEY,
@@ -415,5 +416,7 @@ describe('mt-lgs-reports', () => {
     ]);
     expect(calls.length).toBe(4);
     expect(calls.every((c) => c.transientStream === true)).toBe(true);
+    expect(MT_LGS_MAX_PORTAL_BYTES).toBe(30_000_000);
+    expect(calls[1]?.maxBytes).toBe(30_000_000);
   });
 });

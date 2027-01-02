@@ -527,8 +527,16 @@ export function resolveLaSoilElectedTermEnd(meetingYear: number, printedEndYear:
   return `${String(endYear)}-06-30`;
 }
 
+function cleanSupervisorName(raw: string): string {
+  return words(raw)
+    .replace(/^(?:(?:Mr|Mrs|Ms|Miss|Dr|Hon)\.?\s+)+/iu, '')
+    .replace(/^\*\s*/u, '')
+    .replace(/^(?:(?:Mr|Mrs|Ms|Miss|Dr|Hon)\.?\s+)+/iu, '')
+    .trim();
+}
+
 function isValidSupervisorName(raw: string): boolean {
-  const cleaned = words(raw);
+  const cleaned = cleanSupervisorName(raw);
   if (cleaned === '' || BLOCKED_NAME_RE.test(cleaned)) return false;
   const h = holderName(cleaned);
   if (h === null || h.first === null || h.last === null || hasUnsafeComma(cleaned, h)) {
@@ -536,6 +544,65 @@ function isValidSupervisorName(raw: string): boolean {
   }
   return true;
 }
+
+const DISTRICT_PREFIX_PATTERNS: readonly {
+  readonly district: LaSoilDistrictMeta;
+  readonly regex: RegExp;
+}[] = (() => {
+  const items: {
+    readonly district: LaSoilDistrictMeta;
+    readonly text: string;
+    readonly regex: RegExp;
+  }[] = [];
+  const seen = new Set<string>();
+  const add = (district: LaSoilDistrictMeta, label: string) => {
+    const key = `${district.canonicalName}|${label.toLowerCase()}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    const escaped = label
+      .replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')
+      .replace(/['’]/gu, "['’]?")
+      .replace(/\s+/gu, '\\s+')
+      .replace(/\\-/gu, '\\s*-\\s*');
+    items.push({
+      district,
+      text: label,
+      regex: new RegExp(
+        `^${escaped}(?:\\s+(?:SWCD|S&WCD|Soil\\s*(?:and|&)\\s*Water\\s+Conservation\\s+District))?(?=\\s|$)`,
+        'iu',
+      ),
+    });
+  };
+  for (const d of LA_SOIL_DISTRICTS) {
+    add(d, d.canonicalName);
+    add(d, d.shortName);
+    add(d, d.shortName.replaceAll(' ', ''));
+    add(d, d.shortName.replaceAll('-', ' '));
+    if (d.shortName.startsWith('St. ')) {
+      add(d, d.shortName.replace(/^St\.\s+/u, 'St '));
+      add(d, d.shortName.replace(/^St\.\s+/u, 'Saint '));
+    }
+    if (d.primaryParish.toLowerCase() !== d.shortName.toLowerCase()) {
+      add(d, d.primaryParish);
+    }
+  }
+  return items.sort((a, b) => b.text.length - a.text.length);
+})();
+
+function matchLeadingDistrict(
+  line: string,
+): { readonly district: LaSoilDistrictMeta; readonly rest: string } | null {
+  for (const item of DISTRICT_PREFIX_PATTERNS) {
+    const m = item.regex.exec(line);
+    if (m !== null) {
+      return { district: item.district, rest: line.slice(m[0].length).trim() };
+    }
+  }
+  return null;
+}
+
+const TRAILING_DATE_RE =
+  /^(.*?)\s+((?:0?6\/30\/|June\s+30,?\s*)?20\d{2}|20\d{2}-06-30)(?:\s+(Elected|Appointed))?$/iu;
 
 function parseEndYear(raw: string): number | null {
   const full = /\b(?:0?6\/30\/|June\s+30,?\s*)(20\d{2})\b/iu.exec(raw);
@@ -562,6 +629,7 @@ export function parseLaSoilMinutesEvents(
   if (!IsoDateSchema.safeParse(meetingDate).success) return [];
   const meetingYear = Number(meetingDate.slice(0, 4));
   const meetingMonth = Number(meetingDate.slice(5, 7));
+  const usesStarConvention = /(?:^|\s)\*[A-Za-z]/u.test(text);
   const events: LaSoilMinutesEvent[] = [];
 
   let section: 'none' | 'elected_table' | 'appointed_table' | 'resignations' = 'none';
@@ -657,38 +725,80 @@ export function parseLaSoilMinutesEvents(
     if (section === 'appointed_table') continue;
     if (/\bappointed\b/iu.test(line) && !/\belected\b/iu.test(line)) continue;
 
-    // 3. Yearly June elected-supervisor table rows (pipe-, tab-, or multi-space-delimited):
-    //    `<District> | <Name> | <Term End Date / Year> [| Elected]`
+    // 3. Yearly June elected-supervisor table rows:
+    //    (a) Delimited rows: `<District> | <Name> | <Term End Date / Year> [| Elected]`
+    //    (b) Pipeless live PDF rows: `<District/Parish> [Mr./Mrs./Ms.] *<Name> <06/30/YYYY>`
     if (section === 'elected_table' || meetingMonth === 6) {
-      const parts = rawLine
-        .split(/\s*\|\s*|\t+|\s{2,}/u)
-        .map((p) => words(p))
-        .filter((p) => p !== '');
-      if (parts.length >= 3) {
-        const district = resolveLaSoilDistrict(parts[0] ?? '');
-        const name = parts[1] ?? '';
-        const tail = parts.slice(2).join(' ');
-        const printedEndYear = parseEndYear(tail);
-        if (
-          district !== null &&
-          printedEndYear !== null &&
-          !/\bappointed\b/iu.test(tail) &&
-          isValidSupervisorName(name)
-        ) {
-          const termEnd = resolveLaSoilElectedTermEnd(meetingYear, printedEndYear);
-          const endYearNum = Number(termEnd.slice(0, 4));
-          const termStart = `${String(endYearNum - 3)}-07-01`;
-          events.push({
-            kind: 'elected',
-            meetingDate,
-            district,
-            name,
-            termStart,
-            termEnd,
-            sourceUrl,
-            quote: `LSWCC Minutes ${meetingDate} | ${district.canonicalName} | ${name} | term ${termStart} to ${termEnd}`,
-          });
+      let matchedDistrict: LaSoilDistrictMeta | null = null;
+      let matchedName: string | null = null;
+      let printedEndYear: number | null = null;
+
+      // (a) Live pipeless format with explicit star marker before elected supervisor name
+      //     (e.g. `Acadia  Mr. *Jane Doe  06/30/2026` or `Acadia Mr. *Jane Doe 06/30/2026`).
+      const leading = matchLeadingDistrict(line);
+      if (leading !== null && !rawLine.includes('|')) {
+        const trailing = TRAILING_DATE_RE.exec(leading.rest);
+        if (trailing?.[1] !== undefined && trailing[2] !== undefined) {
+          const mid = trailing[1].trim();
+          const endToken = trailing[2];
+          const statusToken = trailing[3] ?? '';
+          const hasElectedStar = /(?:^|\s)\*[A-Za-z]/u.test(mid);
+          if (
+            !/\bappointed\b/iu.test(statusToken) &&
+            (hasElectedStar ||
+              /\belected\b/iu.test(statusToken) ||
+              (!usesStarConvention && section === 'elected_table'))
+          ) {
+            const candidateName = cleanSupervisorName(mid);
+            const yr = parseEndYear(endToken);
+            if (yr !== null && isValidSupervisorName(candidateName)) {
+              matchedDistrict = leading.district;
+              matchedName = candidateName;
+              printedEndYear = yr;
+            }
+          }
         }
+      }
+
+      // (b) Pipe-, tab-, or multi-space-delimited table rows.
+      if (matchedDistrict === null) {
+        const parts = rawLine
+          .split(/\s*\|\s*|\t+|\s{2,}/u)
+          .map((p) => words(p))
+          .filter((p) => p !== '');
+        if (parts.length >= 3) {
+          const district = resolveLaSoilDistrict(parts[0] ?? '');
+          const rawNamePart = parts[1] ?? '';
+          const tail = parts.slice(2).join(' ');
+          const yr = parseEndYear(tail);
+          const candidateName = cleanSupervisorName(rawNamePart);
+          if (
+            district !== null &&
+            yr !== null &&
+            !/\bappointed\b/iu.test(tail) &&
+            isValidSupervisorName(candidateName)
+          ) {
+            matchedDistrict = district;
+            matchedName = candidateName;
+            printedEndYear = yr;
+          }
+        }
+      }
+
+      if (matchedDistrict !== null && matchedName !== null && printedEndYear !== null) {
+        const termEnd = resolveLaSoilElectedTermEnd(meetingYear, printedEndYear);
+        const endYearNum = Number(termEnd.slice(0, 4));
+        const termStart = `${String(endYearNum - 3)}-07-01`;
+        events.push({
+          kind: 'elected',
+          meetingDate,
+          district: matchedDistrict,
+          name: matchedName,
+          termStart,
+          termEnd,
+          sourceUrl,
+          quote: `LSWCC Minutes ${meetingDate} | ${matchedDistrict.canonicalName} | ${matchedName} | term ${termStart} to ${termEnd}`,
+        });
       }
     }
   }

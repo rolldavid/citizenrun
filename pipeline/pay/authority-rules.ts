@@ -47,17 +47,25 @@ export const PayAuthorityVerificationSchema = z.enum([
 ]);
 export type PayAuthorityVerification = z.infer<typeof PayAuthorityVerificationSchema>;
 
+export const PayAuthorityPeriodSchema = z.enum(['year', 'month', 'meeting', 'day']);
+export type PayAuthorityPeriod = z.infer<typeof PayAuthorityPeriodSchema>;
+
 export const PayAuthorityRuleSchema = z
   .strictObject({
     key: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/u),
     state: z.string().regex(/^[A-Z]{2}$/u),
     office_kind: PayAuthorityOfficeKindSchema,
     district_function: text(120).nullable(),
+    name_pattern: text(200).nullable().optional(),
     population_min: z.int().min(0).nullable(),
     population_max: z.int().min(0).nullable(),
     form: PayAuthorityFormSchema,
     set_by: LocalSetBySchema.nullable(),
     who_sets_summary: text(400),
+    amount_cents: z.int().min(0).nullable().optional(),
+    amount_min_cents: z.int().min(0).nullable().optional(),
+    period: PayAuthorityPeriodSchema.nullable().optional(),
+    annual_limit_cents: z.int().min(0).nullable().optional(),
     citation: text(300),
     source_url: SafeUrlSchema.nullable(),
     quote: text(2000).nullable(),
@@ -71,6 +79,11 @@ export const PayAuthorityRuleSchema = z
       r.population_max === null ||
       r.population_min <= r.population_max,
     { message: 'population_min cannot exceed population_max' },
+  )
+  .refine(
+    (r) =>
+      r.amount_min_cents == null || r.amount_cents == null || r.amount_min_cents <= r.amount_cents,
+    { message: 'amount_min_cents cannot exceed amount_cents' },
   )
   .refine((r) => r.form !== 'law_names_no_pay' || r.set_by === null, {
     message: 'law_names_no_pay rule must have set_by null',
@@ -135,6 +148,7 @@ export type PayAuthorityOfficeInput = {
   readonly jurisdiction_kind: string;
   readonly office_type_id: string;
   readonly special_district_function: string | null;
+  readonly unit_name?: string | null;
   readonly population: number | null;
   readonly placeholder: boolean;
 };
@@ -226,12 +240,41 @@ function districtFunctionMatches(ruleFn: string | null, officeFn: string | null)
   return got === want || got.includes(want);
 }
 
+function namePatternMatches(
+  pattern: string | null | undefined,
+  unitName: string | null | undefined,
+): boolean {
+  if (pattern === undefined || pattern === null) return true;
+  if (unitName === undefined || unitName === null || unitName.trim() === '') return false;
+  try {
+    return new RegExp(pattern, 'iu').test(unitName);
+  } catch {
+    return false;
+  }
+}
+
 function populationMatches(rule: PayAuthorityRule, population: number | null): boolean {
   if (rule.population_min === null && rule.population_max === null) return true;
   if (population === null) return false;
   if (rule.population_min !== null && population < rule.population_min) return false;
   if (rule.population_max !== null && population > rule.population_max) return false;
   return true;
+}
+
+function compareRuleSpecificity(a: PayAuthorityRule, b: PayAuthorityRule): number {
+  const aName = a.name_pattern !== undefined && a.name_pattern !== null ? 1 : 0;
+  const bName = b.name_pattern !== undefined && b.name_pattern !== null ? 1 : 0;
+  if (bName !== aName) return bName - aName;
+  const aFn = a.district_function !== null ? 1 : 0;
+  const bFn = b.district_function !== null ? 1 : 0;
+  if (bFn !== aFn) return bFn - aFn;
+  const aPop = a.population_min !== null || a.population_max !== null ? 1 : 0;
+  const bPop = b.population_min !== null || b.population_max !== null ? 1 : 0;
+  if (bPop !== aPop) return bPop - aPop;
+  const aVer = a.verified === 'official_text' ? 1 : 0;
+  const bVer = b.verified === 'official_text' ? 1 : 0;
+  if (bVer !== aVer) return bVer - aVer;
+  return a.key < b.key ? -1 : a.key > b.key ? 1 : 0;
 }
 
 /**
@@ -264,23 +307,13 @@ export function findPayAuthorityFallback(
       rule.set_by !== null &&
       rule.source_url !== null &&
       districtFunctionMatches(rule.district_function, office.special_district_function) &&
+      namePatternMatches(rule.name_pattern, office.unit_name) &&
       populationMatches(rule, office.population),
   );
   if (candidates.length === 0) return null;
 
-  // Prefer more specific rules: exact district_function > population-bounded > official_text > generic.
-  const best = [...candidates].sort((a, b) => {
-    const aFn = a.district_function !== null ? 1 : 0;
-    const bFn = b.district_function !== null ? 1 : 0;
-    if (bFn !== aFn) return bFn - aFn;
-    const aPop = a.population_min !== null || a.population_max !== null ? 1 : 0;
-    const bPop = b.population_min !== null || b.population_max !== null ? 1 : 0;
-    if (bPop !== aPop) return bPop - aPop;
-    const aVer = a.verified === 'official_text' ? 1 : 0;
-    const bVer = b.verified === 'official_text' ? 1 : 0;
-    if (bVer !== aVer) return bVer - aVer;
-    return a.key < b.key ? -1 : a.key > b.key ? 1 : 0;
-  })[0];
+  // Prefer more specific rules: name_pattern > district_function > population-bounded > official_text.
+  const best = [...candidates].sort(compareRuleSpecificity)[0];
 
   if (best === undefined || best.set_by === null || best.source_url === null) {
     return null;
@@ -295,6 +328,119 @@ export function findPayAuthorityFallback(
   });
 
   return { rule: best, set_by: best.set_by, meta };
+}
+
+export type PayAuthorityStructuredPay =
+  | {
+      readonly kind: 'unpaid';
+      readonly rule: PayAuthorityRule;
+      readonly meta: FieldMetaRow;
+    }
+  | {
+      readonly kind: 'max';
+      readonly amount_cents: number;
+      readonly period: PayAuthorityPeriod;
+      readonly annual_cap_cents: number | null;
+      readonly rule: PayAuthorityRule;
+      readonly meta: FieldMetaRow;
+    }
+  | {
+      readonly kind: 'min';
+      readonly amount_cents: number;
+      readonly period: PayAuthorityPeriod;
+      readonly annual_floor_cents: number | null;
+      readonly rule: PayAuthorityRule;
+      readonly meta: FieldMetaRow;
+    };
+
+/**
+ * Resolves a verified official-text statutory cap, floor, or unpaid-by-law rule from
+ * `data/pay/authority-rules.yaml` when an office matches its state, kind, function, name pattern,
+ * and population bounds. Requires `verified: 'official_text'`, an official `https://` URL, and
+ * a verbatim statutory `quote` so every emitted field carries grounded proof.
+ */
+export function findPayAuthorityStructuredPay(
+  office: PayAuthorityOfficeInput,
+  rules: readonly PayAuthorityRule[],
+  now: Date = new Date(),
+): PayAuthorityStructuredPay | null {
+  if (office.placeholder) return null;
+  if (
+    office.special_district_function !== null &&
+    EXCLUDED_LANDOWNER_FUNCTIONS.test(office.special_district_function)
+  ) {
+    return null;
+  }
+  const kind = payAuthorityKindOf(office);
+  if (kind === null) return null;
+
+  const candidates = rules.filter(
+    (rule) =>
+      rule.state === office.state &&
+      rule.office_kind === kind &&
+      rule.verified === 'official_text' &&
+      rule.source_url !== null &&
+      rule.quote !== null &&
+      (rule.form === 'none' || rule.form === 'cap' || rule.form === 'min') &&
+      rule.amount_cents !== undefined &&
+      rule.amount_cents !== null &&
+      districtFunctionMatches(rule.district_function, office.special_district_function) &&
+      namePatternMatches(rule.name_pattern, office.unit_name) &&
+      populationMatches(rule, office.population),
+  );
+  if (candidates.length === 0) return null;
+
+  const best = [...candidates].sort(compareRuleSpecificity)[0];
+  if (
+    best === undefined ||
+    best.source_url === null ||
+    best.quote === null ||
+    best.amount_cents === undefined ||
+    best.amount_cents === null
+  ) {
+    return null;
+  }
+
+  const meta = FieldMetaRowSchema.parse({
+    source_url: best.source_url,
+    quote: best.quote,
+    confidence: 'medium',
+    checked_at: now.toISOString(),
+    rule_citation: best.citation,
+  });
+
+  if (best.form === 'none' && best.amount_cents === 0) {
+    return { kind: 'unpaid', rule: best, meta };
+  }
+  const period = best.period ?? null;
+  if (period === null) return null;
+  if (best.form === 'cap') {
+    const annualCap =
+      best.annual_limit_cents ??
+      (period === 'year' ? best.amount_cents : period === 'month' ? best.amount_cents * 12 : null);
+    return {
+      kind: 'max',
+      amount_cents: best.amount_cents,
+      period,
+      annual_cap_cents: annualCap,
+      rule: best,
+      meta,
+    };
+  }
+  if (best.form === 'min') {
+    const annualFloor =
+      best.annual_limit_cents ??
+      (period === 'year' ? best.amount_cents : period === 'month' ? best.amount_cents * 12 : null);
+    return {
+      kind: 'min',
+      amount_cents: best.amount_cents,
+      period,
+      annual_floor_cents: annualFloor,
+      rule: best,
+      meta,
+    };
+  }
+  return null;
 }
 
 const PROPOSED_CUE_RE =
