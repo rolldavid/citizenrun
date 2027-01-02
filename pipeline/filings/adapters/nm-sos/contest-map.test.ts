@@ -11,6 +11,7 @@ import {
   nmDivisionNumber,
   nmJudicialDistrict,
   resolveOffice,
+  resolveOfficeWithSeat,
 } from './contest-map.ts';
 
 /** A row of the given cells on the 2026 general, its office text as the adapter writes it. */
@@ -229,5 +230,79 @@ describe('the New Mexico contest map', () => {
       nmCountyKey('Los Alamos', nmParseContext),
     );
     expect(nmCountyKey('', nmParseContext)).toBeNull();
+  });
+
+  it('places districted county commissioners onto single whole-board county offices with seatLabel while keeping districted counties strict', () => {
+    const withSingleBoards: ParseContext = {
+      ...nmParseContext,
+      jurisdictions: [
+        ...nmParseContext.jurisdictions,
+        { key: 'census:350017', kind: 'county', name: 'Grant County', parentKey: 'state:NM' },
+        { key: 'census:350029', kind: 'county', name: 'Luna County', parentKey: 'state:NM' },
+      ],
+      offices: [
+        ...nmParseContext.offices,
+        {
+          slug: 'nm-grant-county-board-of-county-commissioners',
+          title: 'Grant County Board of County Commissioners',
+          jurisdictionKey: 'census:350017',
+          districtKey: 'tiger:county:35017',
+          officeTypeId: 'county-commission',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-luna-county-board-of-county-commissioners',
+          title: 'Luna County Board of County Commissioners',
+          jurisdictionKey: 'census:350029',
+          districtKey: 'tiger:county:35029',
+          officeTypeId: 'county-commission',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+
+    expect(
+      resolveOfficeWithSeat(
+        row('County Commissioner by Commissioner District', 'DISTRICT 1', 'Grant'),
+        withSingleBoards,
+      ),
+    ).toEqual({
+      officeSlug: 'nm-grant-county-board-of-county-commissioners',
+      seatLabel: 'district-1',
+    });
+    expect(
+      resolveOfficeWithSeat(row('County Commissioner District 3', '', 'Luna'), withSingleBoards),
+    ).toEqual({
+      officeSlug: 'nm-luna-county-board-of-county-commissioners',
+      seatLabel: 'district-3',
+    });
+    // Districted county (Bernalillo) matches exact district with null seatLabel and refuses unknown districts.
+    expect(
+      resolveOfficeWithSeat(
+        row('County Commissioner District 2', '', 'Bernalillo'),
+        withSingleBoards,
+      ),
+    ).toEqual({
+      officeSlug: 'nm-bernalillo-county-board-of-county-commissioners-2',
+      seatLabel: null,
+    });
+    expect(
+      resolveOfficeWithSeat(
+        row('County Commissioner District 9', '', 'Bernalillo'),
+        withSingleBoards,
+      ),
+    ).toBeNull();
+    // Placeholder (Catron) and Los Alamos County Council remain null for districted commissioners.
+    expect(
+      resolveOfficeWithSeat(row('County Commissioner District 1', '', 'Catron'), withSingleBoards),
+    ).toBeNull();
+    expect(
+      resolveOfficeWithSeat(
+        row('County Commissioner District 1', '', 'Los Alamos'),
+        withSingleBoards,
+      ),
+    ).toBeNull();
   });
 });

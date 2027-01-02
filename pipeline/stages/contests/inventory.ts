@@ -84,8 +84,16 @@ function contestOrder(a: InventoryContest, b: InventoryContest): number {
   return byteOrder(b.election_date, a.election_date) || byteOrder(a.source, b.source);
 }
 
+export type FallbackPlacement = {
+  readonly unitKey: string;
+  readonly officeTypeId: string;
+  readonly label: string | null;
+  readonly title: string;
+};
+
 type Placed = {
-  readonly rule: LocalContestRule;
+  readonly officeTypeId: string;
+  readonly title: string;
   readonly unit: UnitIndexEntry;
   readonly label: string | null;
   readonly groups: ContestGroup[];
@@ -102,7 +110,14 @@ export function buildInventory(
   rules: readonly LocalContestRule[],
   units: readonly UnitIndexEntry[],
   state: string,
-  opts?: { readonly existingKeys?: ReadonlySet<string> },
+  opts?: {
+    readonly existingKeys?: ReadonlySet<string>;
+    readonly fallbackPlace?: (
+      group: ContestGroup,
+      units: readonly UnitIndexEntry[],
+      state: string,
+    ) => FallbackPlacement | null;
+  },
 ): { readonly rows: readonly InventoryRow[]; readonly unplaced: readonly Unplaced[] } {
   const byKey = new Map(units.map((unit) => [unit.key, unit]));
   const placed = new Map<string, Placed>();
@@ -110,6 +125,28 @@ export function buildInventory(
   for (const group of groups) {
     const result = placeGroup(group, rules, units, state);
     if ('reason' in result) {
+      if (result.reason !== 'unit_ambiguous' && opts?.fallbackPlace !== undefined) {
+        const fallback = opts.fallbackPlace(group, units, state);
+        if (fallback !== null) {
+          const unit = byKey.get(fallback.unitKey);
+          if (unit !== undefined && unit.active) {
+            const key = `${state}|${unit.key}|${fallback.officeTypeId}|${fallback.label === null ? 'all' : labelKey(fallback.label)}`;
+            const entry = placed.get(key);
+            if (entry === undefined) {
+              placed.set(key, {
+                officeTypeId: fallback.officeTypeId,
+                title: fallback.title,
+                unit,
+                label: fallback.label,
+                groups: [group],
+              });
+            } else {
+              entry.groups.push(group);
+            }
+            continue;
+          }
+        }
+      }
       unplaced.push(result);
       continue;
     }
@@ -117,7 +154,13 @@ export function buildInventory(
     if (unit === undefined) continue; // placeGroup returns a unit of `units` only
     const entry = placed.get(result.key);
     if (entry === undefined) {
-      placed.set(result.key, { rule: result.rule, unit, label: result.label, groups: [group] });
+      placed.set(result.key, {
+        officeTypeId: result.rule.office_type_id,
+        title: result.rule.title,
+        unit,
+        label: result.label,
+        groups: [group],
+      });
     } else {
       entry.groups.push(group);
     }
@@ -128,12 +171,12 @@ export function buildInventory(
   if (state === 'CA') {
     const whole = new Set(
       [...placed.values()]
-        .filter((entry) => entry.rule.office_type_id === 'city-council' && entry.label === null)
+        .filter((entry) => entry.officeTypeId === 'city-council' && entry.label === null)
         .map((entry) => entry.unit.key),
     );
     for (const [key, entry] of placed) {
       if (
-        entry.rule.office_type_id !== 'city-council' ||
+        entry.officeTypeId !== 'city-council' ||
         entry.label === null ||
         !whole.has(entry.unit.key)
       )
@@ -157,7 +200,7 @@ export function buildInventory(
     const labelSlug = labelKey(entry.label);
     const token = seatToken(labelSlug);
     if (!/^\d+$/.test(token) && !/^[a-z]$/.test(token)) continue;
-    const clusterKey = `${entry.unit.key}|${entry.rule.office_type_id}|${token}`;
+    const clusterKey = `${entry.unit.key}|${entry.officeTypeId}|${token}`;
     const list = seatClusters.get(clusterKey) ?? [];
     list.push({ key, entry, labelSlug });
     seatClusters.set(clusterKey, list);
@@ -221,12 +264,12 @@ export function buildInventory(
       key,
       state,
       jurisdiction_key: entry.unit.key,
-      office_type_id: entry.rule.office_type_id,
+      office_type_id: entry.officeTypeId,
       label: entry.label,
       title:
         entry.label === null
-          ? `${entry.unit.name} ${entry.rule.title}`
-          : `${entry.unit.name} ${entry.rule.title}, ${titleCaseLabel(entry.label)}`,
+          ? `${entry.unit.name} ${entry.title}`
+          : `${entry.unit.name} ${entry.title}, ${titleCaseLabel(entry.label)}`,
       body_text: newest.office_text,
       magnitudes,
       special_only: entry.groups.every((group) => group.special),
