@@ -176,7 +176,7 @@ export function parseIaBiStatePages(
       quote,
     });
     if (rowCarriesContact(row) || withoutContact([row.quote]).length !== 1) return;
-    const dedup = `${params.unitKind}|${params.unitName.toLowerCase()}|${params.officeTitle.toLowerCase()}|${(params.seat ?? '').toLowerCase()}|${nameKey(holder.full) ?? ''}`;
+    const dedup = `${params.unitKind}|${params.unitName.toLowerCase()}|${params.officeTitle.toLowerCase()}|${(params.seat ?? '').toLowerCase()}|${nameKey(holder.first, holder.last) ?? holder.full.toLowerCase()}`;
     if (seen.has(dedup)) return;
     seen.add(dedup);
     rows.push(row);

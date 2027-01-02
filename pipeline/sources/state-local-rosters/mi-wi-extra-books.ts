@@ -29,6 +29,8 @@ import {
 export type MiWiExtraParseResult = {
   readonly rows: readonly DirectoryRow[];
   readonly unreadLines: readonly string[];
+  readonly heldTurnoverRows: number;
+  readonly expiredTermRows: number;
 };
 
 function lineText(line: PdfLine): string {
@@ -349,7 +351,7 @@ export function parseWiOutagamieBookPages(
       quote: words(quoteParts.join(' — ')),
     });
     if (rowCarriesContact(row) || withoutContact([row.quote]).length !== 1) return;
-    const dedup = `${params.unitKind}|${params.unitName.toLowerCase()}|${params.officeTitle.toLowerCase()}|${(params.seat ?? '').toLowerCase()}|${nameKey(holder.full) ?? ''}`;
+    const dedup = `${params.unitKind}|${params.unitName.toLowerCase()}|${params.officeTitle.toLowerCase()}|${(params.seat ?? '').toLowerCase()}|${nameKey(holder.first, holder.last) ?? holder.full.toLowerCase()}`;
     if (seen.has(dedup)) return;
     seen.add(dedup);
     rows.push(row);
@@ -500,8 +502,9 @@ export function parseWiOutagamieBookPages(
         if (chairLine?.[1] !== undefined && chairLine[2] !== undefined) {
           const h = cleanHolderWithNameFallback(normalizeCase(words(chairLine[1])));
           if (h !== null) {
-            if (/^Vice/iu.test(chairLine[2])) boardViceChairKey = nameKey(h.full);
-            else boardChairKey = nameKey(h.full);
+            const key = nameKey(h.first, h.last) ?? h.full.toLowerCase();
+            if (/^Vice/iu.test(chairLine[2])) boardViceChairKey = key;
+            else boardChairKey = key;
           }
           continue;
         }
@@ -509,10 +512,11 @@ export function parseWiOutagamieBookPages(
         if (supMatch?.[1] !== undefined && supMatch[2] !== undefined) {
           const rawName = normalizeCase(words(supMatch[2]));
           const h = cleanHolderWithNameFallback(rawName);
+          const hKey = h !== null ? (nameKey(h.first, h.last) ?? h.full.toLowerCase()) : null;
           const role =
-            h !== null && boardChairKey !== null && nameKey(h.full) === boardChairKey
+            hKey !== null && boardChairKey !== null && hKey === boardChairKey
               ? 'Chairperson'
-              : h !== null && boardViceChairKey !== null && nameKey(h.full) === boardViceChairKey
+              : hKey !== null && boardViceChairKey !== null && hKey === boardViceChairKey
                 ? 'Vice-Chairperson'
                 : null;
           pushRow({
@@ -671,7 +675,7 @@ export function parseWiOutagamieBookPages(
     }
   }
 
-  return { rows, unreadLines: [] };
+  return { rows, unreadLines: [], heldTurnoverRows: 0, expiredTermRows: 0 };
 }
 
 // ---------------------------------------------------------------------------
@@ -764,7 +768,7 @@ export function parseMiOttawaBookPages(
       quote: words(quoteParts.join(' — ')),
     });
     if (rowCarriesContact(row) || withoutContact([row.quote]).length !== 1) return;
-    const dedup = `${params.unitKind}|${params.unitName.toLowerCase()}|${params.officeTitle.toLowerCase()}|${(params.seat ?? '').toLowerCase()}|${nameKey(holder.full) ?? ''}`;
+    const dedup = `${params.unitKind}|${params.unitName.toLowerCase()}|${params.officeTitle.toLowerCase()}|${(params.seat ?? '').toLowerCase()}|${nameKey(holder.first, holder.last) ?? holder.full.toLowerCase()}`;
     if (seen.has(dedup)) return;
     seen.add(dedup);
     rows.push(row);
@@ -944,5 +948,5 @@ export function parseMiOttawaBookPages(
     }
   }
 
-  return { rows, unreadLines: [] };
+  return { rows, unreadLines: [], heldTurnoverRows: 0, expiredTermRows: 0 };
 }

@@ -349,15 +349,16 @@ export function parseNyChautauquaPdfPages(
     const holder = cleanHolderWithNameFallback(normalizeCase(rawName));
     if (holder === null) continue;
 
+    const holderKey = nameKey(holder.first, holder.last) ?? holder.full.toLowerCase();
     if (office === 'chair_hint') {
-      chairNameKey = nameKey(holder.full);
+      chairNameKey = holderKey;
       continue;
     }
 
     const role =
       office.officeTitle === 'County Legislator' &&
       chairNameKey !== null &&
-      nameKey(holder.full) === chairNameKey
+      holderKey === chairNameKey
         ? 'Chair'
         : office.role;
 
@@ -386,7 +387,7 @@ export function parseNyChautauquaPdfPages(
       quote: words(quoteParts.join(' — ')),
     });
     if (rowCarriesContact(row) || withoutContact([row.quote]).length !== 1) return rows;
-    const dedup = `${activeUnit.kind}|${activeUnit.name.toLowerCase()}|${office.officeTitle.toLowerCase()}|${(office.seat ?? '').toLowerCase()}|${nameKey(holder.full) ?? ''}`;
+    const dedup = `${activeUnit.kind}|${activeUnit.name.toLowerCase()}|${office.officeTitle.toLowerCase()}|${(office.seat ?? '').toLowerCase()}|${holderKey}`;
     if (seen.has(dedup)) continue;
     seen.add(dedup);
     rows.push(row);
@@ -585,7 +586,7 @@ export function parseNyLivingstonPdfPages(
         quote,
       });
       if (rowCarriesContact(row) || withoutContact([row.quote]).length !== 1) continue;
-      const dedup = `${unitKind}|${unitName.toLowerCase()}|${activeOffice.officeTitle.toLowerCase()}|${nameKey(holder.full) ?? ''}`;
+      const dedup = `${unitKind}|${unitName.toLowerCase()}|${activeOffice.officeTitle.toLowerCase()}|${nameKey(holder.first, holder.last) ?? holder.full.toLowerCase()}`;
       if (seen.has(dedup)) continue;
       seen.add(dedup);
       rows.push(row);

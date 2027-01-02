@@ -1858,7 +1858,7 @@ export function parsePaButlerReferenceGuideLines(
       quote: words(quoteParts.join(' — ')),
     });
     if (rowCarriesContact(row)) return;
-    const dedup = `${params.officeTitle.toLowerCase()}|${(params.seat ?? '').toLowerCase()}|${nameKey(holder.full) ?? ''}`;
+    const dedup = `${params.officeTitle.toLowerCase()}|${(params.seat ?? '').toLowerCase()}|${nameKey(holder.first, holder.last) ?? holder.full.toLowerCase()}`;
     if (seen.has(dedup)) return;
     seen.add(dedup);
     rows.push(row);
