@@ -13,7 +13,7 @@ import type { UnitIndex } from './units.ts';
 
 const SCHOOL_REGISTER = 'ca-gcc-raw-export-school';
 const TRACE = 'NCES CCD 2024-25 LEAID ';
-type SourceUnit = Exclude<RegisterRecord['unit'], { pid6: string }>;
+type SourceUnit = Exclude<RegisterRecord['unit'], { pid6: string } | { state: string }>;
 type Match = ReturnType<typeof matchUnit> | { key: string; leaid: string };
 
 function repeated(values: Iterable<string>): Set<string> {
@@ -50,7 +50,6 @@ export function schoolRegisterMatch(
   return (unit, year) => {
     const direct = matchUnit(units, unit);
     if (
-      'state' in unit ||
       unit.kind !== 'school_district' ||
       direct === 'ambiguous' ||
       (year !== 2024 && year !== 2025)
