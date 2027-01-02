@@ -91,8 +91,16 @@ import { ConflictRowSchema, writeConflicts } from '../lib/conflicts.ts';
 import type { ConflictRow } from '../lib/conflicts.ts';
 import { loadSources, loadWinnerHolds } from '../lib/data-files.ts';
 import type { WinnerHoldEntry } from '../lib/data-files.ts';
-import { loadLegistarDiscovery } from '../lib/data-files-local.ts';
-import type { LegistarDiscovery, LegistarDiscoveryClient } from '../lib/data-files-local.ts';
+import {
+  loadDiscoveredLegistarClients,
+  loadLegistarDiscovery,
+  resolveDiscoveredLegistarClientsForState,
+} from '../lib/data-files-local.ts';
+import type {
+  DiscoveredLegistarClient,
+  LegistarDiscovery,
+  LegistarDiscoveryClient,
+} from '../lib/data-files-local.ts';
 import { FactSchema } from '../lib/facts.ts';
 import type { Fact } from '../lib/facts.ts';
 import { createCorpusLawClient } from '../lib/fetch/recipes/corpus-law.ts';
@@ -1871,8 +1879,10 @@ import {
   type SameNameCountyUnit,
 } from './local/same-name-county-guard.ts';
 import {
+  buildHeldBoardUnitKeyIndex,
   countyPapersForState,
   loadHeldDiscoveriesSync,
+  resolveHeldBoardUnitKey,
   vacancyRssFeedsForState,
 } from '../lib/held-discoveries.ts';
 import { forbiddenPlatformOfUrl } from '../crawl/registry-schema.ts';
@@ -13788,18 +13798,43 @@ async function runRosters(
   try {
     const held = loadHeldDiscoveriesSync();
     const knownUnitKeys = new Set(units.map((u) => u.source_key));
+    const unitKeyByOfficeSlug = new Map<string, string>();
+    for (const [slug, ref] of refBySlug.entries()) {
+      unitKeyByOfficeSlug.set(slug, ref.jurisdiction_key);
+    }
+    const countyNameByKey = new Map<string, string>();
+    for (const unit of units) {
+      if (unit.kind === 'county') countyNameByKey.set(unit.source_key, unit.name);
+    }
+    const heldUnitIndex = buildHeldBoardUnitKeyIndex({
+      unitKeyByOfficeSlug,
+      jurisdictions: units.map((unit) => ({
+        source_key: unit.source_key,
+        state: unit.state,
+        kind: unit.kind,
+        name: unit.name,
+        county: unit.parent_key !== null ? (countyNameByKey.get(unit.parent_key) ?? null) : null,
+      })),
+    });
     let heldCandidateSites = 0;
     const pushHeldCandidate = (unitKey: string, url: string) => {
       if (!knownUnitKeys.has(unitKey)) return;
-      if (!url.startsWith('https://') || forbiddenPlatformOfUrl(url) !== null) return;
+      const normalizedUrl = url.startsWith('http://')
+        ? `https://${url.slice('http://'.length)}`
+        : url;
+      if (!normalizedUrl.startsWith('https://') || forbiddenPlatformOfUrl(normalizedUrl) !== null) {
+        return;
+      }
       const existing = candidates[unitKey] ?? [];
-      if (existing.some((c) => c.url === url) || existing.length >= 8) return;
-      candidates[unitKey] = [...existing, { url, found_via: 'state_directory' }];
+      if (existing.some((c) => c.url === normalizedUrl) || existing.length >= 8) return;
+      candidates[unitKey] = [...existing, { url: normalizedUrl, found_via: 'state_directory' }];
       heldCandidateSites += 1;
     };
     for (const entry of held.heldBoards.entries) {
-      if (entry.state === state && entry.unit_key !== undefined) {
-        pushHeldCandidate(entry.unit_key, entry.url);
+      if (entry.state !== state) continue;
+      const unitKey = resolveHeldBoardUnitKey(entry, heldUnitIndex);
+      if (unitKey !== null) {
+        pushHeldCandidate(unitKey, entry.url);
       }
     }
     let singleBoardWatchSites = 0;
@@ -16133,6 +16168,8 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
 export type S09LocalDeps = {
   /** data/legistar-discovery.yaml. */
   readonly loadDiscovery: () => Promise<LegistarDiscovery>;
+  /** Net-new US Legistar clients from `data/discovered/exa-vendor-mirrors-and-portals.json`. */
+  readonly loadDiscoveredLegistar?: () => Promise<readonly DiscoveredLegistarClient[]>;
   /** The process's requests to webapi.legistar.com. */
   readonly budget: number;
   /** The roster readers; without them the stage reads Legistar and Wikidata only. */
@@ -16201,7 +16238,26 @@ async function runState(
   };
 
   const discovery = await deps.loadDiscovery();
-  const clients = eligibleLocalClients(discovery, state, !!nycLegistarToken(ctx.env));
+  const baseClients = eligibleLocalClients(discovery, state, !!nycLegistarToken(ctx.env));
+  let clients = baseClients;
+  if (deps.loadDiscoveredLegistar !== undefined) {
+    const [discoveredClients, stateUnits] = await Promise.all([
+      deps.loadDiscoveredLegistar().catch(() => [] as readonly DiscoveredLegistarClient[]),
+      rowsOf(ctx, 's01-base', state, 'jurisdictions', BJurisdictionSchema),
+    ]);
+    if (discoveredClients.length > 0 && stateUnits.length > 0) {
+      const extraClients = resolveDiscoveredLegistarClientsForState(
+        state,
+        discoveredClients,
+        stateUnits,
+        discovery.clients,
+        ctx.today,
+      );
+      if (extraClients.length > 0) {
+        clients = [...baseClients, ...extraClients];
+      }
+    }
+  }
   counts['clients'] = clients.length;
   const expandedRefs = await rowsOf(ctx, 's04-expand', state, OFFICE_REFS_FILE, OfficeRefRowSchema);
   const knownRefs = await rowsOf(ctx, 's02-known', state, OFFICE_REFS_FILE, OfficeRefRowSchema);
@@ -16840,9 +16896,10 @@ export function buildStageSameNameCountyGuard(
   };
 }
 
-/** Stage 9b over data/legistar-discovery.yaml with the 700-request budget and the roster readers. */
+/** Stage 9b over data/legistar-discovery.yaml plus net-new discovered US Legistar clients with the 700-request budget and the roster readers. */
 export const s09Local: StageModule = makeS09Local({
   loadDiscovery: () => loadLegistarDiscovery(),
+  loadDiscoveredLegistar: () => loadDiscoveredLegistarClients(),
   budget: LOCAL_REQUEST_BUDGET,
   rosters: LOCAL_ROSTERS,
 });

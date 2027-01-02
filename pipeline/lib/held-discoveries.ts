@@ -548,3 +548,153 @@ export function allVacancyNewspaperHosts(
     upper === undefined ? rawCandidates : rawCandidates.filter((c) => c.states.includes(upper));
   return { feeds, candidateHosts };
 }
+
+const CANONICAL_CENSUS_UNIT_KEY_RE = /^census:\d{6}$/u;
+
+export type HeldBoardJurisdictionRef = {
+  readonly source_key: string;
+  readonly state: string;
+  readonly kind: string;
+  readonly name: string;
+  readonly county?: string | null;
+};
+
+export type HeldBoardUnitKeyResolverInput = {
+  /** Map of office slug -> canonical `census:<PID6>` jurisdiction_key from loaded offices/refs. */
+  readonly unitKeyByOfficeSlug?: ReadonlyMap<string, string>;
+  /** Optional fallback list of jurisdictions for unambiguous (state, kind, body[, county]) matching. */
+  readonly jurisdictions?: readonly HeldBoardJurisdictionRef[];
+};
+
+export type HeldBoardUnitKeyIndex = {
+  readonly unitKeyByOfficeSlug: ReadonlyMap<string, string>;
+  readonly byStateKindName: ReadonlyMap<string, readonly HeldBoardJurisdictionRef[]>;
+  readonly byStateKindNameCounty: ReadonlyMap<string, readonly HeldBoardJurisdictionRef[]>;
+};
+
+function normalizeLookupName(raw: string): string {
+  return raw
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/gu, ' ')
+    .trim();
+}
+
+function normalizeCountyLookup(raw: string): string {
+  return normalizeLookupName(raw)
+    .replace(/\s+(?:county|parish|borough|census area|municipality)$/u, '')
+    .trim();
+}
+
+/**
+ * Builds an O(1) lookup index for resolving `held-board-addresses.json` entries (which carry
+ * `office_slugs`, `body`, `county`, `kind`, and `state` rather than a literal `unit_key`) to
+ * canonical `census:<PID6>` unit keys.
+ */
+export function buildHeldBoardUnitKeyIndex(
+  input: HeldBoardUnitKeyResolverInput = {},
+): HeldBoardUnitKeyIndex {
+  const unitKeyByOfficeSlug = new Map<string, string>();
+  if (input.unitKeyByOfficeSlug !== undefined) {
+    for (const [slug, unitKey] of input.unitKeyByOfficeSlug.entries()) {
+      const cleanSlug = slug.trim();
+      const cleanKey = unitKey.trim();
+      if (cleanSlug !== '' && CANONICAL_CENSUS_UNIT_KEY_RE.test(cleanKey)) {
+        unitKeyByOfficeSlug.set(cleanSlug, cleanKey);
+      }
+    }
+  }
+
+  const byStateKindName = new Map<string, HeldBoardJurisdictionRef[]>();
+  const byStateKindNameCounty = new Map<string, HeldBoardJurisdictionRef[]>();
+  for (const unit of input.jurisdictions ?? []) {
+    if (!CANONICAL_CENSUS_UNIT_KEY_RE.test(unit.source_key)) continue;
+    const state = unit.state.trim().toUpperCase();
+    const kind = unit.kind.trim().toLowerCase();
+    const normName = normalizeLookupName(unit.name);
+    if (state === '' || kind === '' || normName === '') continue;
+
+    const baseKey = `${state}|${kind}|${normName}`;
+    const list = byStateKindName.get(baseKey);
+    if (list === undefined) {
+      byStateKindName.set(baseKey, [unit]);
+    } else if (!list.some((item) => item.source_key === unit.source_key)) {
+      list.push(unit);
+    }
+
+    if (unit.county !== undefined && unit.county !== null && unit.county.trim() !== '') {
+      const normCounty = normalizeCountyLookup(unit.county);
+      if (normCounty !== '') {
+        const countyKey = `${baseKey}|${normCounty}`;
+        const countyList = byStateKindNameCounty.get(countyKey);
+        if (countyList === undefined) {
+          byStateKindNameCounty.set(countyKey, [unit]);
+        } else if (!countyList.some((item) => item.source_key === unit.source_key)) {
+          countyList.push(unit);
+        }
+      }
+    }
+  }
+
+  return {
+    unitKeyByOfficeSlug,
+    byStateKindName,
+    byStateKindNameCounty,
+  };
+}
+
+/**
+ * Resolves the canonical `census:<PID6>` unit key for a `held-board-addresses.json` entry:
+ * 1. Uses a literal `entry.unit_key` when present.
+ * 2. Resolves from `entry.office_slugs` via loaded offices/refs when all matched slugs agree on
+ *    one unambiguous canonical unit key.
+ * 3. Falls back to an unambiguous `(state, kind, body[, county])` match against loaded
+ *    jurisdictions, refusing to guess when multiple same-name units remain ambiguous.
+ */
+export function resolveHeldBoardUnitKey(
+  entry: Pick<
+    HeldBoardAddressEntry,
+    'state' | 'kind' | 'body' | 'county' | 'office_slugs' | 'unit_key'
+  >,
+  index?: HeldBoardUnitKeyIndex,
+): string | null {
+  if (entry.unit_key !== undefined && CANONICAL_CENSUS_UNIT_KEY_RE.test(entry.unit_key)) {
+    return entry.unit_key;
+  }
+  if (index === undefined) return null;
+
+  const matchedFromSlugs = new Set<string>();
+  for (const slug of entry.office_slugs) {
+    const resolved = index.unitKeyByOfficeSlug.get(slug.trim());
+    if (resolved !== undefined) {
+      matchedFromSlugs.add(resolved);
+    }
+  }
+  if (matchedFromSlugs.size === 1) {
+    return [...matchedFromSlugs][0] ?? null;
+  }
+  if (matchedFromSlugs.size > 1) {
+    return null;
+  }
+
+  const state = entry.state.trim().toUpperCase();
+  const kind = entry.kind.trim().toLowerCase();
+  const normName = normalizeLookupName(entry.body);
+  if (state === '' || kind === '' || normName === '') return null;
+
+  const baseKey = `${state}|${kind}|${normName}`;
+  const stateMatches = index.byStateKindName.get(baseKey);
+  if (stateMatches === undefined || stateMatches.length === 0) return null;
+  if (stateMatches.length === 1) {
+    return stateMatches[0]?.source_key ?? null;
+  }
+
+  const normCounty = normalizeCountyLookup(entry.county);
+  if (normCounty === '') return null;
+  const countyMatches = index.byStateKindNameCounty.get(`${baseKey}|${normCounty}`);
+  if (countyMatches !== undefined && countyMatches.length === 1) {
+    return countyMatches[0]?.source_key ?? null;
+  }
+  return null;
+}

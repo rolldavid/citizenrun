@@ -36,6 +36,7 @@ import { discoveredFilingWatchUrls } from '../sources/other-lane-registry.ts';
 import type { OtherLaneUrlEntry } from '../lib/held-discoveries.ts';
 import type { ParseContext } from './types.ts';
 import {
+  FilingOfficeEntrySchema,
   evaluateFilingOfficeAlarms,
   isOpen,
   loadFilingOffices,
@@ -1452,6 +1453,125 @@ export function watchedDiscoveredFilingUrls(state?: string): readonly OtherLaneU
   return discoveredFilingWatchUrls(state !== undefined ? { state } : {});
 }
 
+function normalizeWatchUrlKey(raw: string): string | null {
+  try {
+    const parsed = new URL(raw.trim());
+    if (parsed.protocol === 'http:') parsed.protocol = 'https:';
+    if (parsed.protocol !== 'https:') return null;
+    parsed.hash = '';
+    if (parsed.pathname.length > 1 && parsed.pathname.endsWith('/')) {
+      parsed.pathname = parsed.pathname.replace(/\/+$/u, '');
+    }
+    return parsed.href.toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
+function filingOfficeLevelForKind(kind: string): FilingOfficeEntry['level'] {
+  const lower = kind.trim().toLowerCase();
+  if (lower === 'state') return 'state';
+  if (lower === 'county') return 'county';
+  if (lower === 'city') return 'city';
+  if (lower === 'town' || lower === 'township') return 'town';
+  if (lower === 'school_district') return 'school_district';
+  if (lower === 'special_district') return 'special_district';
+  return 'other';
+}
+
+function discoveredFilingOfficeSlug(entry: OtherLaneUrlEntry, normalizedUrl: string): string {
+  const hash = createHash('sha256').update(normalizedUrl).digest('hex').slice(0, 10);
+  const base = `${entry.state.toLowerCase()}-${entry.body}`
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/gu, '-')
+    .replace(/^-+|-+$/gu, '')
+    .slice(0, 64);
+  return `discovered-${base || entry.state.toLowerCase()}-${hash}`;
+}
+
+/**
+ * Converts verified official `candidates_and_notices` entries from `other-lane-urls.json` into
+ * deduplicated `FilingOfficeEntry` watch targets ready for `runFilingOfficeWatchStep`.
+ */
+export function discoveredFilingOffices(
+  entries: readonly OtherLaneUrlEntry[] = watchedDiscoveredFilingUrls(),
+): readonly FilingOfficeEntry[] {
+  const out: FilingOfficeEntry[] = [];
+  const seenUrls = new Set<string>();
+  const seenIds = new Set<string>();
+
+  for (const entry of entries) {
+    const normalized = normalizeWatchUrlKey(entry.url);
+    if (normalized === null || seenUrls.has(normalized)) continue;
+    let watchUrl: string;
+    try {
+      const parsed = new URL(entry.url.trim());
+      if (parsed.protocol === 'http:') parsed.protocol = 'https:';
+      parsed.hash = '';
+      watchUrl = parsed.href;
+    } catch {
+      continue;
+    }
+    const id = discoveredFilingOfficeSlug(entry, normalized);
+    if (seenIds.has(id)) continue;
+    const jurisdictionKey = /^census:\d{6}$/u.test(entry.unit_key) ? entry.unit_key : null;
+    const parsedEntry = FilingOfficeEntrySchema.safeParse({
+      id,
+      state: entry.state,
+      name: entry.body.slice(0, 200),
+      jurisdiction_key: jurisdictionKey,
+      level: filingOfficeLevelForKind(entry.kind),
+      contests_covered: ['local'],
+      watch_url: watchUrl,
+      first_signal_route: null,
+      proof_route: null,
+      backup_route: null,
+      link_watch_mode: 'unknown',
+      last_checked_on: null,
+      last_new_candidate_on: null,
+      seats_estimated: 0,
+      proven: false,
+    });
+    if (!parsedEntry.success) continue;
+    seenUrls.add(normalized);
+    seenIds.add(id);
+    out.push(parsedEntry.data);
+  }
+  return out;
+}
+
+/**
+ * Merges curated `filing-offices.yaml` entries with official discovered filing/candidate URLs
+ * (`watchedDiscoveredFilingUrls`), keeping curated entries first and skipping any discovered URL
+ * already covered by a curated office.
+ */
+export function mergeDiscoveredFilingOffices(
+  offices: readonly FilingOfficeEntry[],
+  discovered: readonly OtherLaneUrlEntry[],
+): readonly FilingOfficeEntry[] {
+  const coveredUrls = new Set<string>();
+  const seenIds = new Set<string>();
+  for (const office of offices) {
+    seenIds.add(office.id);
+    for (const candidateUrl of [
+      office.watch_url,
+      office.proof_route,
+      office.first_signal_route,
+      office.backup_route,
+    ]) {
+      if (candidateUrl === null) continue;
+      const key = normalizeWatchUrlKey(candidateUrl);
+      if (key !== null) coveredUrls.add(key);
+    }
+  }
+  const extra = discoveredFilingOffices(discovered).filter((entry) => {
+    if (seenIds.has(entry.id)) return false;
+    const key = entry.watch_url === null ? null : normalizeWatchUrlKey(entry.watch_url);
+    return key !== null && !coveredUrls.has(key);
+  });
+  return [...offices, ...extra];
+}
+
 // ---------------------------------------------------------------------------------------------
 // DN-214: Parked-page `/lander` guard and weekly federal `.gov` domain comparison helper,
 // plus DN-49 / DN-50 / DN-233 local watch schedules.
@@ -2066,6 +2186,12 @@ export interface FilingOfficeWatchRunOptions {
   readonly dataDir?: string;
   /** Optional explicit list of filing offices (defaults to `loadFilingOffices()`). */
   readonly offices?: readonly FilingOfficeEntry[];
+  /**
+   * Whether to merge official discovered candidate/filing watch URLs from
+   * `data/discovered/other-lane-urls.json` (`watchedDiscoveredFilingUrls`). Defaults to `true`
+   * when `opts.offices` is omitted and `false` when tests supply an explicit `opts.offices` list.
+   */
+  readonly includeDiscoveredFilingUrls?: boolean;
   /** Optional state filter (null/undefined for all open-window states). */
   readonly states?: readonly string[] | null;
   /** Bounded per-run HTTP request cap (defaults to 40). */
@@ -2158,7 +2284,11 @@ export async function runFilingOfficeWatchStep(
   ctx: RunContext,
   opts: FilingOfficeWatchRunOptions = {},
 ): Promise<FilingOfficeWatchRunResult> {
-  const offices = opts.offices ?? (await loadFilingOffices(opts.dataDir));
+  const baseOffices = opts.offices ?? (await loadFilingOffices(opts.dataDir));
+  const includeDiscovered = opts.includeDiscoveredFilingUrls ?? opts.offices === undefined;
+  const offices = includeDiscovered
+    ? mergeDiscoveredFilingOffices(baseOffices, watchedDiscoveredFilingUrls())
+    : baseOffices;
   const stateFilter =
     opts.states !== undefined && opts.states !== null && opts.states.length > 0
       ? new Set(opts.states)
