@@ -7,7 +7,7 @@ import { renderHookWithClient } from '@/test/render-hook';
 
 import { useChatInFront } from './use-chat-in-front';
 
-const HERE: ChatOnScreen = { chat: 'a-chat', with: 'a-person' };
+const HERE: ChatOnScreen = { kind: 'dm', chat: 'a-chat', person: 'a-person' };
 const inFront = vi.fn<OpenChats['chats']['inFront']>(() => Promise.resolve(null));
 const show = (chat: ChatOnScreen | null) =>
   renderHookWithClient(
