@@ -4992,8 +4992,8 @@
     - metadata.sums.cash_summary.cash_on_hand.date
   notes: 'SoQL over https://data.wa.gov/resource/7qr9-q2c9.json, paged with $limit and $offset, no app token. Rows read: origin C4 and type Candidate (C-4 rows on 2026-12-20: Statewide 4,607, Legislative 48,265, Local 82,443, Judicial 8,262); Political Committee rows are skipped. Ending balance (D-324): metadata.sums.cash_summary.cash_on_hand, C-4 summary line 18 "cash on hand", with its date, the report period end (report_through); line 20 "balance" (cash on hand less line 19 liabilities) is never read. The metadata column is the PDC''s total of the report''s own summary lines, computed at submission. An amendment is a new report_number naming amends_report; a superseded row carries amended_by_report. Office: office, legislative_district, position; jurisdiction: jurisdiction, jurisdiction_county, jurisdiction_type. The request names only these columns, the report and filer ids, the dates, filer_name, url and metadata; user_data, attachments and committee contact data are never requested. Per-report page: the url column, https://my.pdc.wa.gov/campaign/public/-/#/public/campaign-finance-report/<report_number>. Schedule: pipeline-results.yml 37 11 * * * daily; 37 2,5,8,14,17,20,23 * * * in report deadline windows (money --due). robots.txt of data.wa.gov disallows only browse and search paths.'
   fetch_class: api
-  cadence: weekly
-  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
+  cadence: daily
+  schedule: { workflow: pipeline-results.yml, job: money, cron: '37 * * * *' }
   credit: false
 
 - id: ny-boe

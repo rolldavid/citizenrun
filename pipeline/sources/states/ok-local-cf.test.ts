@@ -26,17 +26,24 @@ function mockContext(body: string | null) {
     async stream(req, consume) {
       requests.push(req);
       if (body === null) {
-        return { kind: 'http_error', finalUrl: req.url, status: 404 };
+        return { kind: 'error', status: 404, reason: 'http_status' };
       }
       const bytes = Buffer.from(body, 'utf8');
-      await consume(Readable.from([bytes]), {
-        finalUrl: req.url,
+      const outcome = await consume(Readable.from([bytes]), {
         status: 200,
         contentType: 'application/json',
         etag: null,
         lastModified: null,
+        contentRange: null,
+        contentLength: bytes.byteLength,
       });
-      return { kind: 'streamed', finalUrl: req.url, bytes: bytes.byteLength };
+      return {
+        kind: 'streamed',
+        finalUrl: req.url,
+        status: 200,
+        bytes: bytes.byteLength,
+        aborted: outcome === 'abort',
+      };
     },
   };
   const ctx = createRunContext({

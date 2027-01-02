@@ -681,14 +681,14 @@ export async function readSdFiledReports(
   if (fetched === null) {
     return { summaries: [], reports: [], held: [] };
   }
-  if (opts.cycle === undefined) {
+  const { cycle } = opts;
+  if (cycle === undefined) {
     return { summaries: fetched.summaries, reports: fetched.reports, held: fetched.held };
   }
-  const cycleEnd = `${String(opts.cycle)}-12-31`;
-  const cycleStart = `${String(opts.cycle - 1)}-01-01`;
+  const cycleEnd = `${String(cycle)}-12-31`;
+  const cycleStart = `${String(cycle - 1)}-01-01`;
   const summaries = fetched.summaries.filter(
-    (s) =>
-      s.electionYear === null || s.electionYear === opts.cycle || s.electionYear === opts.cycle - 1,
+    (s) => s.electionYear === null || s.electionYear === cycle || s.electionYear === cycle - 1,
   );
   const reports = fetched.reports.filter((r) => r.periodTo >= cycleStart && r.periodTo <= cycleEnd);
   return { summaries, reports, held: fetched.held };
