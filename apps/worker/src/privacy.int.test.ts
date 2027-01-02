@@ -2423,6 +2423,10 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
     covered: false,
     reason: `${EMPTY_PAYLOAD}; it reads a file of public map figures only`,
   },
+  'bundle.keep': {
+    covered: false,
+    reason: `${EMPTY_PAYLOAD}; it copies files of public civic data inside the bucket`,
+  },
   'notify.event': { covered: true, run: notifyEventPaths },
   'notify.push': {
     covered: true,

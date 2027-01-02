@@ -66,6 +66,7 @@ const STORAGE_LOCATIONS = [
   'media/civic/photos/',
   'media/owner-saves/',
   'data/bundles/',
+  'data/history/',
   'data/assets/',
   'data/field-reports/',
   'data/record-reports/',

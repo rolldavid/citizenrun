@@ -1092,6 +1092,7 @@ describe('the worker smoke', () => {
       'activity.read',
       'keylog.run',
       'zip-shares.load',
+      'bundle.keep',
     ]);
     expect(workerQueuesFailure(rows)).toBeNull();
     const clock = { name: '__pgboss__send-it', policy: 'standard', scheduled: false };

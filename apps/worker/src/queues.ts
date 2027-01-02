@@ -11,6 +11,7 @@ import { aiLedgerSyncJob } from './jobs/ai/ledger-sync.ts';
 import { fieldReportsExport } from './jobs/bundle/field-reports-export.ts';
 import { filingsMatch } from './jobs/bundle/filings-match.ts';
 import { filingsPoll } from './jobs/bundle/filings-poll.ts';
+import { bundleKeep } from './jobs/bundle/keep-editions.ts';
 import { bundleLoad } from './jobs/bundle/load.ts';
 import { bundlePoll } from './jobs/bundle/poll.ts';
 import { bundleRevert } from './jobs/bundle/revert.ts';
@@ -107,6 +108,7 @@ export const QUEUE_REGISTRY: readonly AnyJobDefinition[] = [
   tilesPrewarmJob,
   placesOverlapsJob,
   zipSharesLoadJob,
+  bundleKeep,
   roomsSweepJoins,
   roomsReconcile,
   activityRead,
@@ -368,6 +370,15 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     id: 'S-zip-shares.load',
     queue: 'zip-shares.load',
     cron: '15 10 * * *',
+    data: {},
+    key: '',
+    missed: 'once',
+  },
+  // Daily, before the nightly clean-up of the editions' folders.
+  {
+    id: 'S-bundle.keep',
+    queue: 'bundle.keep',
+    cron: '40 6 * * *',
     data: {},
     key: '',
     missed: 'once',

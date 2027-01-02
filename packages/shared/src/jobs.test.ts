@@ -171,6 +171,7 @@ const SAMPLE_PAYLOADS: { [N in JobName]: JobPayload<N> } = {
   'media.process.file': { target: 'chat', attachmentId: SAMPLE_ID, heldBy: null },
   'keylog.run': {},
   'zip-shares.load': {},
+  'bundle.keep': {},
   'notify.event': { event: 'public_declaration', declarationId: SAMPLE_ID },
   'notify.push': { kind: 'notification', notificationId: SAMPLE_ID, sessionIds: null },
   'notify.push-receipts': { ticketRowIds: [SAMPLE_ID], attempt: 1 },
@@ -742,6 +743,7 @@ describe('the job list', () => {
       'bundle.poll',
       'db.size-check',
       'field-reports.export',
+      'bundle.keep',
     ] as const) {
       expect(JOB_PAYLOADS[name].safeParse({ a: 1 }).success, name).toBe(false);
       expect(JOB_PAYLOADS[name].safeParse({}).success, name).toBe(true);
@@ -810,6 +812,7 @@ describe('the job list', () => {
       'media.process.file',
       'keylog.run',
       'zip-shares.load',
+      'bundle.keep',
     ]);
   });
 
@@ -915,6 +918,7 @@ describe('the job list', () => {
       'media.process.file',
       'keylog.run',
       'zip-shares.load',
+      'bundle.keep',
     ]);
     expect(JOB_POLICIES['moderate.photo']).toBe('standard');
     expect(JOB_POLICIES['legal.hold']).toBe('exclusive');

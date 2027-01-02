@@ -87,6 +87,7 @@ export const JOB_NAMES = [
   'keylog.run',
   // D-1233
   'zip-shares.load',
+  'bundle.keep',
 ] as const;
 export type JobName = (typeof JOB_NAMES)[number];
 
@@ -165,6 +166,7 @@ export const JOB_POLICIES = {
   'media.process.file': 'standard',
   'keylog.run': 'stately',
   'zip-shares.load': 'stately',
+  'bundle.keep': 'stately',
 } as const satisfies Record<JobName, QueuePolicy>;
 
 /** The kinds of ops alert whose sending step exists. */
@@ -829,6 +831,7 @@ export const JOB_PAYLOADS = {
   ]),
   'places.overlaps': Empty,
   'zip-shares.load': Empty,
+  'bundle.keep': Empty,
   'tiles.prewarm': z.object({ reason: z.enum(['score', 'manual']) }).strict(),
   'notify.event': NotifyEventSchema,
   'notify.push': NotifyPushSchema,
