@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "19237280-c740-4ded-9101-7d99c45884c1",
+  "prevIds": [
+    "129e50ff-6f39-4af8-9127-48513c70130f"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chat_stores",
+        "device_id"
+      ],
+      "writes": [
+        "s|col|public.chat_stores.device_id",
+        "n|col|public.chat_stores.device_id",
+        "e|col|public.chat_stores.device_id"
+      ],
+      "reads": [
+        "n|tbl|public.chat_stores",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_stores",
+        "name": "device_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

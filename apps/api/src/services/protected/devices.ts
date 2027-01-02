@@ -22,6 +22,7 @@ import type { Signed } from './limits.ts';
 import { deviceIdOf, isNamed } from './own-device.ts';
 import { refused, refusedInChat, refusedOnList, writeProtected } from './refusals.ts';
 import type { CheckedList } from './sayable.ts';
+import { closeStoresOfRemoved, moveStoreDevice, noteStoreDevices } from './store-devices.ts';
 import type {
   ProtectedDeviceList,
   ProtectedDevices,
@@ -99,14 +100,16 @@ export async function signInDevice(
   body: ProtectedProofBody,
 ): Promise<void> {
   const now = deps.clock.now();
-  const answered = await deps.db.transaction((tx) =>
-    protectedOf(deps).signInDevice(tx, {
+  const answered = await deps.db.transaction(async (tx) => {
+    const done = await protectedOf(deps).signInDevice(tx, {
       ...personOf(viewer),
       device: body.device,
       signature: bytesOf(body.signature),
       now,
-    }),
-  );
+    });
+    await noteStoreDevices(tx, viewer.userId);
+    return done;
+  });
   if (!answered.ok) {
     throw refused(answered.code, now);
   }
@@ -144,6 +147,26 @@ async function keepForRestore(deps: Deps, tx: Tx, accountId: string): Promise<vo
   await enqueueOf(deps)('replay.log', entry, { tx });
 }
 
+/** What an entry of the list does to the stores of the browsers it names (D-1271). */
+async function followStores(
+  deps: Deps,
+  tx: Tx,
+  { userId: accountId, sessionId }: Viewer,
+  change: { newest: CheckedList['newest']; isReset: boolean; now: Date },
+): Promise<void> {
+  const { newest, isReset, now } = change;
+  const { action, device, by } = newest;
+  if (action === 'replace') {
+    await moveStoreDevice(tx, { accountId, from: by, to: device });
+  }
+  // Who takes off the very browser they are in deletes its chats there.
+  if (isReset || (action === 'remove' && device !== by)) {
+    const input = { accountId, sessionId, isFreshStart: isReset, now };
+    await closeStoresOfRemoved(tx, input, enqueueOf(deps));
+  }
+  await noteStoreDevices(tx, accountId);
+}
+
 /**
  * A write that hands in an entry of the own list. It counts for the device that signed it once the
  * signature held, also when it is refused for something else after that; `isReset`: for the session. It never
@@ -156,8 +179,13 @@ async function writeEntry<T>(
   run: (store: ReturnType<typeof protectedOf>, tx: Tx, now: Date, copy: CopyIn) => Promise<T>,
   written?: Parameters<typeof writeProtected>[2],
 ): Promise<T> {
-  const heard: { entry: Signed | 'reset' | null } = { entry: null };
-  const hear = ({ devices, newest: { by, action } }: CheckedList): void => {
+  const heard: { entry: Signed | 'reset' | null; newest: CheckedList['newest'] | null } = {
+    entry: null,
+    newest: null,
+  };
+  const hear = ({ devices, newest }: CheckedList): void => {
+    const { by, action } = newest;
+    heard.newest = newest;
     const isRemoval = action === 'remove' || action === 'recovery_remove';
     const signer = devices.find(({ device }) => device === by);
     const isByPasskey = signer?.deviceClass === 'recovery';
@@ -170,6 +198,9 @@ async function writeEntry<T>(
       async (tx, now) => {
         const done = await run(store, tx, now, copy);
         await keepForRestore(deps, tx, viewer.userId);
+        if (heard.newest !== null) {
+          await followStores(deps, tx, viewer, { newest: heard.newest, isReset, now });
+        }
         if (heard.entry !== null) {
           await countEntry(tx, viewer, heard.entry, now);
         }

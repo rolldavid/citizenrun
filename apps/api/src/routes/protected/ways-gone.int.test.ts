@@ -358,3 +358,83 @@ describe('a log-out of every other device', () => {
     await expectStatus(await press(ann), 204);
   });
 });
+
+describe('a browser whose device is taken off the list', () => {
+  const HOUR_MS = 60 * MINUTE_MS;
+  /** Somebody, and two more browsers that came onto the list an hour and more ago, each with its chats. */
+  async function listedBrowsers() {
+    const { ann, ids, last: before } = await person();
+    let [number, last] = [3, before];
+    const signs = async (by: TestPhone, change: Parameters<TestPhone['entry']>[0]) => {
+      const entry = ann.entry({ number: number + 1, previous: hashOfText(last), ...change });
+      const body = { entry, expected: number, device: null };
+      await by.took(await by.post('/chat-devices/entries', body));
+      [number, last] = [number + 1, entry];
+    };
+    const comes = async () => {
+      const phone = await ann.another();
+      const store = randomUUID();
+      await signs(phone, { action: 'add', device: phone.device, by: ids.kept });
+      expect(await asks(phone, store)).toBe('open');
+      testApp.deps.clock.advance(HOUR_MS);
+      return { phone, store };
+    };
+    const [laptop, other] = [await comes(), await comes()];
+    const takesOff = (device: string) => signs(ann, { action: 'remove', device });
+    return { ann, laptop, other, signs, takesOff };
+  }
+  const deviceOf = async (store: string) => {
+    const [row] = await getTestDb().select().from(chatStores).where(eq(chatStores.id, store));
+    return row?.deviceId;
+  };
+
+  it('is closed where its person had logged out there before', async () => {
+    const { ann, laptop, other, takesOff } = await listedBrowsers();
+    await expectStatus(await laptop.phone.post('/auth/logout', {}), 204);
+    expect(await asks(await ann.another(), laptop.store)).toBe('open');
+    await takesOff(laptop.phone.device);
+    // Whoever has it and can sign in gets no part of the key.
+    expect(await asks(await ann.another(), laptop.store)).toBe('aside');
+    expect(await logOf('stores_aside')).toMatchObject([{ stores: [laptop.store] }]);
+    expect(await isAside(other.store)).toBe(false);
+  });
+
+  it('is closed where somebody has signed in there again and is no device yet', async () => {
+    const { ann, laptop, takesOff } = await listedBrowsers();
+    const later = await ann.another();
+    expect(await asks(later, laptop.store)).toBe('open');
+    expect(await deviceOf(laptop.store)).toBe(laptop.phone.device);
+    await takesOff(laptop.phone.device);
+    expect(await asks(later, laptop.store)).toBe('aside');
+  });
+
+  it('is known by its new keys too', async () => {
+    const { laptop, signs, takesOff } = await listedBrowsers();
+    const renewed = randomUUID();
+    const { device } = laptop.phone;
+    await signs(laptop.phone, { action: 'replace', device: renewed, by: device });
+    expect(await isAside(laptop.store)).toBe(false);
+    expect(await deviceOf(laptop.store)).toBe(renewed);
+    await expectStatus(await laptop.phone.post('/auth/logout', {}), 204);
+    await takesOff(renewed);
+    expect(await isAside(laptop.store)).toBe(true);
+  });
+
+  it('is closed by a fresh start as well, with that cause, and the one that starts stays', async () => {
+    const { ann, laptop } = await listedBrowsers();
+    await expectStatus(await laptop.phone.post('/auth/logout', {}), 204);
+    const starts = await ann.another();
+    const own = randomUUID();
+    expect(await asks(starts, own)).toBe('open');
+    await getTestDb()
+      .update(sessions)
+      .set({ authenticatedAt: testApp.deps.clock.now() })
+      .where(eq(sessions.tokenHash, sha256Hex(starts.auth.token)));
+    const entry = starts.entry({ identity: hashOfText(some()) });
+    await starts.took(await starts.post('/chat-devices/reset', { entry }));
+    const row = async (store: string) =>
+      (await getTestDb().select().from(chatStores).where(eq(chatStores.id, store)))[0];
+    expect(await row(laptop.store)).toMatchObject({ asideCause: 'fresh_start' });
+    expect(await row(own)).toMatchObject({ asideAt: null, deviceId: starts.device });
+  });
+});
