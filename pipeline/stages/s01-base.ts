@@ -104,6 +104,10 @@ import {
 } from '../sources/pl94171.ts';
 import type { PlBlock } from '../sources/pl94171.ts';
 import {
+  findMissingOregonVotingDistricts,
+  loadOrVotingDistricts,
+} from '../sources/registers/or-voting-districts.ts';
+import {
   SCHOOL_FINANCE_DATASET,
   SCHOOL_FINANCE_EDITION,
   SCHOOL_FINANCE_FILE,
@@ -146,6 +150,7 @@ import type { BlockSum } from './base/block-sums.ts';
 import { BUDGET_COUNTER, stateBudgets, writeBudgetConflicts } from './base/budgets.ts';
 import type { Budget, StateBudgets } from './base/budgets.ts';
 import { collectAndWritePublicDetail } from './base/public-detail.ts';
+import { recordStateBaseConfigHash } from './base/config-hashes.ts';
 import { Coverage, CoverageRowSchema } from './base/coverage.ts';
 import { TOTAL_EXPENDITURE_CITATION } from './base/finance-items.ts';
 import {
@@ -256,7 +261,12 @@ import {
   loadOfficialArcGisServiceRoots,
 } from './base/arcgis-service-root-discover.ts';
 import type { ExtractedArcGisRoots } from './base/arcgis-service-root-discover.ts';
-import { DISCOVERY_COUNTERS, discoverWebsites, wikidataCode } from './base/websites.ts';
+import {
+  DISCOVERY_COUNTERS,
+  discoverWebsites,
+  resolveLiveIpedsCollegeBoards,
+  wikidataCode,
+} from './base/websites.ts';
 import type { DiscoveredSite, DiscoveryUnit } from './base/websites.ts';
 import { assignZctas, stateGeometryRow, stateShape } from './base/zip-centroids.ts';
 import type { StateShape } from './base/zip-centroids.ts';
@@ -287,6 +297,42 @@ export class AddedUnitKeyCollisionError extends Error {
   override readonly name = 'AddedUnitKeyCollisionError';
   constructor(keys: readonly string[]) {
     super(`added-units.yaml key collides with existing jurisdiction: ${keys.join(', ')}`);
+  }
+}
+
+/**
+ * Streams Oregon's Secretary of State voting districts register and returns any verified
+ * voter-elected special districts absent from Oregon's Census listing and `data/non-census-units.yaml`.
+ * Network or format failures return an empty list so base never fails on register hiccups.
+ */
+export async function resolveOregonRegisterAddedUnits(
+  ctx: Pick<RunContext, 'fetcher' | 'log'>,
+  existingUnitNames: readonly string[],
+  existingKeys: ReadonlySet<string>,
+): Promise<readonly NonCensusUnitEntry[]> {
+  try {
+    const registerRows = await loadOrVotingDistricts(ctx);
+    if (registerRows === null || registerRows.length === 0) return [];
+    const missing = findMissingOregonVotingDistricts(registerRows, existingUnitNames);
+    const out: NonCensusUnitEntry[] = [];
+    for (const entry of missing) {
+      const key = entry.key.replace(/^or_sos:/u, 'or-sos:');
+      if (existingKeys.has(key)) continue;
+      out.push({
+        key,
+        name: entry.name,
+        kind: 'special_district',
+        state: 'OR',
+        parent: stateKey('OR'),
+        source_url: entry.source_url,
+      });
+    }
+    return out;
+  } catch (error) {
+    ctx.log.warn('s01_base.or_voting_districts_failed', {
+      errorClass: error instanceof Error ? error.name : 'UnknownError',
+    });
+    return [];
   }
 }
 
@@ -1673,16 +1719,34 @@ export async function runState(
       stateBudget,
     ),
   );
+  const existingJurisdictionKeys = new Set(jurisdictions.map((row) => row.source_key));
+  const orRegisterUnits =
+    state === 'OR'
+      ? await resolveOregonRegisterAddedUnits(
+          ctx,
+          [
+            ...jurisdictions.map((row) => row.name),
+            ...addedUnits.filter((u) => u.state === 'OR').map((u) => u.name),
+          ],
+          new Set([
+            ...existingJurisdictionKeys,
+            ...addedUnits.filter((u) => u.state === 'OR').map((u) => u.key),
+          ]),
+        )
+      : [];
   const addedJurisdictions = emitAddedUnitJurisdictions({
-    addedUnits,
+    addedUnits: [...addedUnits, ...orRegisterUnits],
     state,
-    existingKeys: new Set(jurisdictions.map((row) => row.source_key)),
+    existingKeys: existingJurisdictionKeys,
     register,
     checkedAt,
   });
   if (addedJurisdictions.length > 0) {
     jurisdictions.push(...addedJurisdictions);
     coverage.set('units:added', addedJurisdictions.length);
+  }
+  if (orRegisterUnits.length > 0) {
+    coverage.set('units:or_register_added', orRegisterUnits.length);
   }
 
   for (const id of needsSeed) {
@@ -1733,6 +1797,16 @@ export async function runState(
   for (const [dataset, edition] of publicDetail.employmentUsed) used.push([dataset, edition]);
   if (dotgovEdition !== null) used.push([DOTGOV_DATASET, dotgovEdition]);
   for (const [dataset, edition] of precincts?.used ?? []) used.push([dataset, edition]);
+  if (!ctx.bucket.dryRun) {
+    const precinctMaps = await once(ctx, 'precinctMaps', () => loadPrecinctMaps());
+    const pid6ToState = new Map<string, string>();
+    for (const row of listing.rows) {
+      if (row.state !== null) {
+        pid6ToState.set(row.pid6, row.state);
+      }
+    }
+    await recordStateBaseConfigHash(ctx, state, { overrides, precinctMaps, pid6ToState });
+  }
   return { files, checks, datasets: datasetEntries(ctx, used) };
 }
 
@@ -2366,12 +2440,29 @@ async function websiteStep(
   const wikidata = unlisted.some((unit) => wikidataCode(unit.feature) !== null)
     ? await wikidataSites(ctx, state)
     : [];
+  const staticIpeds = ipedsCollegeBoardsForState(state);
+  const existingIpedsPid6s = new Set(
+    staticIpeds.map((entry) => entry.unit.replace(/^census:/u, '')),
+  );
+  const liveIpeds = await resolveLiveIpedsCollegeBoards(ctx, {
+    state,
+    units: unlisted.map((unit) => ({
+      pid6: unit.pid6,
+      state,
+      name: unit.name,
+      webAddress: unit.webAddress,
+      zip: unit.zip ?? null,
+      address1: unit.address1 ?? null,
+    })),
+    existingPid6s: existingIpedsPid6s,
+  });
+  const ipedsEntries = liveIpeds.length > 0 ? [...staticIpeds, ...liveIpeds] : staticIpeds;
   const discovered = await discoverWebsites({
     state,
     units: discoveryUnits,
     dotgov: dotgov === null ? null : { sourceUrl: dotgov.edition.sourceUrl, rows: dotgov.rows },
     wikidata,
-    ipeds: ipedsCollegeBoardsForState(state),
+    ipeds: ipedsEntries,
     validate: (address) =>
       validateWebsite(recorder.fetcher, address, state, { bucket: ctx.bucket }),
     fetchHome: async (address) => {

@@ -206,6 +206,8 @@ jobs:
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
       PIPELINE_HOST_DAILY_CAP: '0'
       PIPELINE_BROWSER: '1'
+      # Multi-state stage groups (such as NY + PA + CA) can exceed Node's default 4 GB heap; the hosted runner has 16 GB.
+      NODE_OPTIONS: --max-old-space-size=12288
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup

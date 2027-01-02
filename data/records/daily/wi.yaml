@@ -22,8 +22,8 @@ openstates:
       end: 2028-05-25
 own_source:
   host: docs.legis.wisconsin.gov
-  listing_url: 'https://docs.legis.wisconsin.gov/2025/related/votes'
+  listing_url: 'https://docs.legis.wisconsin.gov/2027/related/votes'
   format: html
-  parser: null
-  reason: "no parser yet: the session's roll-call index links the Assembly's and the Senate's lists, and each roll call is a page with the measure, the question, the counts, each member's vote, the pairs and the date and time"
+  parser: wi-votes
+  reason: null
 chambers: [wi-house, wi-senate]

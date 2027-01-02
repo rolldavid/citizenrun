@@ -148,6 +148,7 @@ describe('pipeline-base.yml', () => {
       type: 'choice',
       options: [
         'base',
+        'base-refresh',
         'known',
         'coops',
         'people',
@@ -231,13 +232,34 @@ describe('pipeline-base.yml', () => {
     }
   });
 
-  it('the plan job writes the states of the base stage, or of lean on a lean dispatch, for the matrix', () => {
+  it('the plan job writes the states of the base stage, changed states on daily/base-refresh, or lean on a lean dispatch', () => {
     const plan = job(base, 'plan');
-    expect(plan.outputs).toEqual({ states: '${{ steps.plan.outputs.states }}' });
+    expect(plan.outputs).toEqual({
+      states: '${{ steps.plan-changed.outputs.states || steps.plan-full.outputs.states }}',
+    });
     expect(runs(base, 'plan')).toEqual([
       'pnpm run pipeline "${{ inputs.command == \'lean\' && \'lean\' || \'base\' }}" --state "$STATES" --plan-out "$RUNNER_TEMP/plan.json"\n' +
         'echo "states=$(jq -c .states "$RUNNER_TEMP/plan.json")" >> "$GITHUB_OUTPUT"',
+      'pnpm run pipeline base --state "$STATES" --only-changed --plan-out "$RUNNER_TEMP/plan.json"\n' +
+        'echo "states=$(jq -c .states "$RUNNER_TEMP/plan.json")" >> "$GITHUB_OUTPUT"',
     ]);
+    // Daily cron and base-refresh dispatch trigger plan (changed-only) and base (only when states != []).
+    for (const event of [
+      { schedule: DAILY, name: 'schedule', command: '' },
+      { schedule: '', name: 'workflow_dispatch', command: 'base-refresh' },
+    ]) {
+      expect(holds(plan.if, event)).toBe(true);
+      expect(holds(job(base, 'base').if, event)).toBe(true);
+      expect(holds(job(base, 'base-us').if, event)).toBe(false);
+      expect(holds(job(base, 'lean').if, event)).toBe(false);
+    }
+    expect(
+      Object.entries(base.jobs)
+        .filter(([, entry]) =>
+          holds(entry.if, { schedule: '', name: 'workflow_dispatch', command: 'base-refresh' }),
+        )
+        .map(([id]) => id),
+    ).toEqual(['plan', 'base']);
   });
 
   it('the base matrix runs at most 20 at once and does not fail fast', () => {
@@ -966,9 +988,9 @@ describe('pipeline-bundle.yml', () => {
     expect(bundleJob.if).toContain("needs.stages.result != 'cancelled'");
     expect(bundleJob.if).not.toContain("needs.stages.result != 'failure'");
     // The stage jobs carry the bundle job's settings (with the browser on) but not its larger heap.
-    const { NODE_OPTIONS: heap, ...bundleEnv } = bundleJob.env ?? {};
+    const { NODE_OPTIONS: heap } = bundleJob.env ?? {};
     expect(heap).toBeDefined();
-    expect(stages.env).toEqual({ ...bundleEnv, PIPELINE_BROWSER: '1' });
+    expect(stages.env).toEqual({ ...bundleJob.env, PIPELINE_BROWSER: '1' });
   });
 
   it('serializes both pay writers and confines the check to the planned states', () => {

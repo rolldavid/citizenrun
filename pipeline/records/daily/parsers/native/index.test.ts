@@ -12,32 +12,60 @@ import { FIXTURES } from './native.fixtures.ts';
 import { NATIVE_READERS } from './readers.ts';
 
 describe('the native parser registry', () => {
-  it('names the eleven native parsers, none sharing an id with an own-site parser', () => {
+  it('names the twenty-five native parsers, none sharing an id with an own-site parser', () => {
     expect(NATIVE_PARSER_IDS).toEqual([
       'ar-votes',
       'ca-pubinfo',
       'dc-council',
       'fl-votes',
+      'id-votes',
       'mo-journal',
+      'mt-api',
       'nd-rollcalls',
+      'ne-votes',
       'nh-rollcalls',
+      'nj-votes',
+      'nm-votes',
       'ny-openleg',
+      'oh-lis',
+      'or-odata',
       'pa-rollcalls',
+      'ri-votes',
+      'sc-votes',
+      'sd-api',
       'tx-journal',
       'va-lis',
+      'vt-json',
+      'wi-votes',
+      'wv-votes',
+      'wy-odata',
     ]);
     expect(NATIVE_PARSER_IDS.map((id) => NATIVE_PARSERS[id].state)).toEqual([
       'AR',
       'CA',
       'DC',
       'FL',
+      'ID',
       'MO',
+      'MT',
       'ND',
+      'NE',
       'NH',
+      'NJ',
+      'NM',
       'NY',
+      'OH',
+      'OR',
       'PA',
+      'RI',
+      'SC',
+      'SD',
       'TX',
       'VA',
+      'VT',
+      'WI',
+      'WV',
+      'WY',
     ]);
     for (const id of NATIVE_PARSER_IDS) {
       expect(OWN_SITE_PARSER_IDS as readonly string[]).not.toContain(id);
@@ -49,7 +77,7 @@ describe('the native parser registry', () => {
     // Only New York's API needs a key; the PDF sources are handed over as item lines.
     expect(NATIVE_PARSER_IDS.filter((id) => NATIVE_PARSERS[id].needsKey)).toEqual(['ny-openleg']);
     expect(NATIVE_PARSER_IDS.filter((id) => NATIVE_PARSERS[id].input === 'pdf_item_lines')).toEqual(
-      ['fl-votes', 'mo-journal'],
+      ['fl-votes', 'mo-journal', 'nm-votes', 'wv-votes'],
     );
   });
 
