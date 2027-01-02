@@ -89103,3 +89103,166 @@
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     { name: 'Tennessee County Election Commission certified canvass reports', every_days: 730 }
+
+- id: mo-wildwood-2027
+  kind: adapter
+  name: 'City of Wildwood April 6, 2027 Municipal Election Candidate Filings'
+  publisher: 'City of Wildwood, Missouri'
+  url: https://cityofwildwood.com/2245/Municipal-Elections-and-Voting
+  terms_url: https://cityofwildwood.com/
+  terms_read_on: 2026-12-31
+  basis: 'Official municipal elections page published by the City of Wildwood listing filed City Council candidates across Wards One through Eight for the April 6, 2027 election; reads only candidate names, ward assignments, and incumbent markers.'
+  licence_spdx: null
+  attribution: 'City of Wildwood, Missouri'
+  robots_checked_on: 2026-12-31
+  ci_status: unknown
+  state: MO
+  hosts: [cityofwildwood.com]
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+  notes: 'Reads Ward One through Ward Eight candidate headings and strips any personal contact strings before emitting allow-listed rows.'
+
+- id: mo-springfield-2027
+  kind: adapter
+  name: 'City of Springfield April 6, 2027 City Council Candidate Filings'
+  publisher: 'City of Springfield, Missouri'
+  url: https://www.springfieldmo.gov/
+  terms_url: https://www.springfieldmo.gov/
+  terms_read_on: 2026-12-31
+  basis: 'Official municipal news items published on the City of Springfield website reporting filed City Council candidates for the April 6, 2027 charter municipal election; reads only candidate names and office/zone designations.'
+  licence_spdx: null
+  attribution: 'City of Springfield, Missouri'
+  robots_checked_on: 2026-12-31
+  ci_status: unknown
+  state: MO
+  hosts: [www.springfieldmo.gov]
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+  notes: 'Discovers the current City Council candidate filing news item from the Springfield home page and extracts candidate names with zero contact PII.'
+
+- id: nh-town-filings-2027
+  kind: adapter
+  name: 'New Hampshire March 2027 Town and School Candidate Filings'
+  publisher: 'New Hampshire Municipal Town Clerks'
+  url: https://derrynh.gov/858/Candidates-for-the-2027-Town-Election
+  terms_url: https://derrynh.gov/
+  terms_read_on: 2026-12-30
+  basis: 'Official municipal clerk candidate filing lists published by New Hampshire towns for the March 9, 2027 Town and School Election (filing window January 20 to January 29, 2027); strips all personal contact fields in memory.'
+  licence_spdx: null
+  attribution: 'New Hampshire Municipal Town Clerks'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: NH
+  hosts:
+    [
+      derrynh.gov,
+      www.windhamnh.gov,
+      strafford.nh.gov,
+      rollinsfordnh.gov,
+      www.newmarketnh.gov,
+      www.hampsteadnh.us,
+      bradfordnh.gov,
+      www.greenfield-nh.gov,
+      middletonnh.gov,
+    ]
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+  notes: 'Preserves 1-, 2-, and 3-year term lengths as separate contests, skips floor-vote offices without printed candidates, and strips contact PII before snapshotting.'
+
+- id: vt-town-filings-2027
+  kind: adapter
+  name: 'Vermont March 2027 Town Meeting Day Candidate Filings'
+  publisher: 'Vermont Municipal Town Clerks'
+  url: https://hardwickvt.gov/government/town-clerk/elections/
+  terms_url: https://hardwickvt.gov/
+  terms_read_on: 2026-12-30
+  basis: 'Official municipal clerk candidate lists and sample ballots published by Vermont towns for the March 2, 2027 Town Meeting Day election (petitions close January 25, 2027); strips all personal contact fields in memory.'
+  licence_spdx: null
+  attribution: 'Vermont Municipal Town Clerks'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: VT
+  hosts: [hardwickvt.gov, fairhavenvt.gov, www.moretownvt.org, brattleboro.gov]
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+  notes: 'Preserves 1-, 2-, and 3-year term lengths as separate contests, skips floor-vote offices without printed candidates, and strips contact PII before snapshotting.'
+
+- id: ma-natick-2027
+  kind: adapter
+  name: 'Town of Natick Annual Town Election (March 30, 2027) Candidate Register'
+  publisher: 'Town of Natick, Massachusetts'
+  url: https://natickma.gov/2413/Annual-Town-Election-3302027
+  terms_url: https://natickma.gov/
+  terms_read_on: 2026-12-30
+  basis: 'Official town clerk HTML candidate register for the March 30, 2027 Natick Annual Town Election; reads only candidate name, office, and paper pull date.'
+  licence_spdx: null
+  attribution: 'Town of Natick, Massachusetts'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MA
+  hosts: [natickma.gov]
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+  notes: 'Configured table adapter matching the four-column candidate register on natickma.gov with zero personal contact fields.'
+
+- id: ma-lynnfield-2027
+  kind: adapter
+  name: 'Town of Lynnfield Annual Town Election (April 13, 2027) Candidate Filing Watch'
+  publisher: 'Town of Lynnfield, Massachusetts'
+  url: https://www.lynnfieldma.gov/280/Running-for-Office-in-Lynnfield
+  terms_url: https://www.lynnfieldma.gov/
+  terms_read_on: 2026-12-30
+  basis: 'Official town clerk election page for the April 13, 2027 Lynnfield Annual Town Election (nomination papers open January 7 and close February 23, 2027).'
+  licence_spdx: null
+  attribution: 'Town of Lynnfield, Massachusetts'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MA
+  hosts: [www.lynnfieldma.gov]
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+  notes: 'Configured free-list adapter for Lynnfield spring 2027 municipal candidate filings.'
+
+- id: ma-chester-2027
+  kind: adapter
+  name: 'Town of Chester Annual Town Election (May 1, 2027) Candidate Filing Watch'
+  publisher: 'Town of Chester, Massachusetts'
+  url: https://townofchester.net/2026/12/2027-elections/
+  terms_url: https://townofchester.net/
+  terms_read_on: 2026-12-30
+  basis: 'Official town election notice page for the May 1, 2027 Chester Annual Town Election (nomination papers close March 12, 2027).'
+  licence_spdx: null
+  attribution: 'Town of Chester, Massachusetts'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MA
+  hosts: [townofchester.net]
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+  notes: 'Configured free-list adapter for Chester spring 2027 town election candidate filings.'
+
+- id: pa-lycoming-2027-primary
+  kind: adapter
+  name: 'Lycoming County May 18, 2027 Municipal Primary Candidate Filings'
+  publisher: 'Lycoming County Office of Voter Services'
+  url: https://lycomingcountypa.gov/government/departments/voter_services/index.php
+  terms_url: https://lycomingcountypa.gov/
+  terms_read_on: 2026-12-30
+  basis: 'Official county voter services page publishing the May 18, 2027 Municipal Primary candidate list PDF (petition window February 16 to March 9, 2027).'
+  licence_spdx: null
+  attribution: 'Lycoming County Office of Voter Services'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: PA
+  hosts: [lycomingcountypa.gov]
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+  notes: 'Configured table/free-list adapter following the 2027 primary candidate PDF link on lycomingcountypa.gov.'
