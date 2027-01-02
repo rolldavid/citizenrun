@@ -10,6 +10,7 @@ import {
   GA_ACCG_JUNE_2026_RUNOFF_URL,
   GA_ACCG_MAY_2026_URL,
   GA_JURISDICTION_URL,
+  GA_OPENELECTIONS_NOV_2025_DATE,
   GA_OPENELECTIONS_NOV_2025_URL,
   GA_UNOPPOSED_PRIMARY_PROVENANCE,
   SOURCE,
@@ -407,7 +408,7 @@ describe('Georgia official results reader', () => {
       log: captureLogger().log,
     });
 
-    expect(await SOURCE.listDates(ctx)).toEqual(['2024-05-21', '2024-11-05']);
+    expect(await SOURCE.listDates(ctx)).toEqual(['2024-05-21', '2024-11-05', '2025-11-04']);
     const stored = await SOURCE.fetchDate(ctx, '2024-05-21', null);
     expect(stored?.url).toBe(gaElectionDataUrl('2024MayGenPri'));
     // The jurisdiction listing is cached per run, so only two requests are sent.
@@ -977,5 +978,173 @@ describe('Georgia official results reader', () => {
       { name: 'Nia Carter', partyText: null, votes: 700, writeIn: false },
     ]);
     expect(mergeGaMultiCountyTallies(tallies)).toHaveLength(7);
+  });
+
+  it('lists and fetches 2025-11-04 municipal elections from GA_OPENELECTIONS_NOV_2025_URL even when the state host omits or refuses it', async () => {
+    const bucket = createMemoryBucket();
+    const nov2025Json = JSON.stringify({
+      electionName: 'November 4, 2025 Municipal General / Special Election',
+      localResults: [
+        {
+          name: 'Fulton',
+          ballotItems: [
+            {
+              name: 'City of Atlanta - Mayor',
+              voteFor: 1,
+              contestType: 'Candidate',
+              ballotOptions: [
+                { name: 'Elena Sample', voteCount: 41200 },
+                { name: 'Marcus Example', voteCount: 18500 },
+              ],
+            },
+            {
+              name: 'City of Roswell - Council Post 2',
+              voteFor: 1,
+              contestType: 'Candidate',
+              ballotOptions: [
+                { name: 'Morgan Fiction', voteCount: 9100 },
+                { name: 'Casey Fixture', voteCount: 6400 },
+              ],
+            },
+          ],
+        },
+        {
+          name: 'DeKalb',
+          ballotItems: [
+            {
+              name: 'City of Atlanta - Mayor',
+              voteFor: 1,
+              contestType: 'Candidate',
+              ballotOptions: [
+                { name: 'Elena Sample', voteCount: 7300 },
+                { name: 'Marcus Example', voteCount: 2100 },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    const fetcher: Fetcher = {
+      fetch: () => Promise.resolve({ kind: 'disallowed', reason: 'needs_browser' }),
+      async download(req, key) {
+        if (req.url === GA_OPENELECTIONS_NOV_2025_URL) {
+          const written = await bucket.putBytes(
+            key,
+            Buffer.from(nov2025Json, 'utf8'),
+            'application/json',
+          );
+          return {
+            kind: 'ok',
+            finalUrl: req.url,
+            status: 200,
+            contentType: 'application/json',
+            etag: null,
+            lastModified: null,
+            sha256: written.sha256,
+            bytes: written.bytes,
+            cacheKey: key,
+          };
+        }
+        return { kind: 'error', status: 404, reason: 'http_status' };
+      },
+      stream: () => Promise.reject(new Error('not used')),
+    };
+    const ctx = createRunContext({
+      env: ENV,
+      now: new Date('2026-12-31T12:00:00.000Z'),
+      bucket,
+      fetcher,
+      log: captureLogger().log,
+    });
+
+    expect(await SOURCE.listDates(ctx)).toEqual([GA_OPENELECTIONS_NOV_2025_DATE]);
+    const stored = await SOURCE.fetchDate(ctx, GA_OPENELECTIONS_NOV_2025_DATE, null);
+    expect(stored?.url).toBe(GA_OPENELECTIONS_NOV_2025_URL);
+    expect(stored?.date).toBe('2025-11-04');
+    const raw = await bucket.getBytes(stored?.objectKey ?? '');
+    if (stored === null || raw === null) throw new Error('expected stored Nov 2025 export');
+    expect(await SOURCE.certifiedStored?.(stored, raw)).toBe(true);
+
+    // An unofficial banner in the archive export is still refused by certifiedStored.
+    const unofficialRaw = Buffer.from(
+      JSON.stringify({
+        electionName: 'Unofficial Results - Municipal Election',
+        localResults: [
+          {
+            name: 'Fulton',
+            ballotItems: [
+              {
+                name: 'City of Atlanta - Mayor',
+                voteFor: 1,
+                contestType: 'Candidate',
+                ballotOptions: [{ name: 'Elena Sample', voteCount: 100 }],
+              },
+            ],
+          },
+        ],
+      }),
+      'utf8',
+    );
+    expect(await SOURCE.certifiedStored?.(stored, unofficialRaw)).toBe(false);
+
+    const tallies = await SOURCE.parse(raw, GA_OPENELECTIONS_NOV_2025_DATE);
+    expect(tallies).toHaveLength(2);
+    const atlantaMayor = tallies.find((t) => t.jurisdictionText === 'Atlanta');
+    expect(atlantaMayor?.candidates).toEqual([
+      { name: 'Elena Sample', partyText: null, votes: 48500, writeIn: false },
+      { name: 'Marcus Example', partyText: null, votes: 20600, writeIn: false },
+    ]);
+
+    const parse = {
+      state: 'GA' as const,
+      today: '2026-12-31',
+      checkedAt: '2026-12-31T12:00:00Z',
+      jurisdictions: [
+        { key: 'census:130100', kind: 'city' as const, name: 'Atlanta city', parentKey: null },
+        { key: 'census:130603', kind: 'city' as const, name: 'Roswell city', parentKey: null },
+      ],
+      districts: [],
+      offices: [
+        {
+          slug: 'ga-atlanta-mayor',
+          title: 'Atlanta city Mayor',
+          jurisdictionKey: 'census:130100',
+          districtKey: 'tiger:place:1304000',
+          officeTypeId: 'mayor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ga-roswell-council-post-2',
+          title: 'Roswell city City Council Member, Post 2',
+          jurisdictionKey: 'census:130603',
+          districtKey: 'parent_fallback:census:130603:post-2',
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const roswellCouncil = tallies.find((t) => t.contestName.includes('Roswell'));
+    if (atlantaMayor === undefined || roswellCouncil === undefined) {
+      throw new Error('expected Atlanta mayor and Roswell council tallies');
+    }
+    expect(
+      resolveResultContest('GA', atlantaMayor, GA_OPENELECTIONS_NOV_2025_DATE, stored.url, parse),
+    ).toMatchObject({
+      officeSlug: 'ga-atlanta-mayor',
+      kind: 'general',
+      party: null,
+    });
+    expect(
+      resolveResultContest('GA', roswellCouncil, GA_OPENELECTIONS_NOV_2025_DATE, stored.url, parse),
+    ).toMatchObject({
+      officeSlug: 'ga-roswell-council-post-2',
+      kind: 'general',
+      party: null,
+    });
   });
 });

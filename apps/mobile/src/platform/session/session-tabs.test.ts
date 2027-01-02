@@ -345,6 +345,23 @@ describe('the session of a browser over its tabs', () => {
       expect(until(again, A)).toBeNull();
     });
 
+    it('one that went with a way to sign in leaves them, closed, and tells the other tabs', async () => {
+      const other = await begin({ id: A, signedInAt: A_SIGNED_IN });
+      await signIn(other, { id: A, signedInAt: A_SIGNED_IN });
+      const tab = await openTab({ id: A, signedInAt: A_SIGNED_IN });
+      tab.api.onUnauthorized('session_closed_way_removed');
+      await settled();
+      expect(databases).toEqual(new Set([nameOf(A)]));
+      expect(until(tab, A)).toBeTypeOf('string');
+      expect(tab.storage.signedInPerson()).toBeNull();
+      // What is refused after that changes nothing, and the same person has them again.
+      tab.api.onUnauthorized('unauthenticated');
+      await signIn(tab, { id: A, signedInAt: B_SIGNED_IN });
+      await settled();
+      expect(databases).toEqual(new Set([nameOf(A)]));
+      expect(until(tab, A)).toBeNull();
+    });
+
     it.each(['another tab', 'this page after a reload'])(
       'a sign-out everywhere whose answer never came leaves them, whoever hears of it first: %s',
       async (who) => {

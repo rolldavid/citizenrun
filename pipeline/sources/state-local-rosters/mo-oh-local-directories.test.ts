@@ -860,5 +860,35 @@ describe('Missouri township, regional municipal, school, and special district pa
         MO_APRIL_2027_ELECTION,
       ),
     ).toHaveLength(0);
+
+    // Also recognizes bare ALL-CAPS township headings without the trailing word "TOWNSHIP" (e.g. FAIRFIELD).
+    const bareHtml = `
+      <main>
+        <h3>FAIRFIELD</h3>
+        <p>Alice Sample</p><p>Trustee</p>
+        <p>David Example</p><p>Board Member</p>
+        <p>Open Position</p><p>Board Member</p>
+        <p>Clara Fiction</p><p>Clerk</p>
+        <h3>STOKES MOUND</h3>
+        <p>Morgan North</p><p>Trustee</p>
+        <p>Jordan South</p><p>Board Member</p>
+        <p>Casey West</p><p>Board Member</p>
+        <p>Riley East</p><p>Clerk</p>
+      </main>
+    `;
+    const bareRows = parseMoCarrollTownshipsHtml(
+      bareHtml,
+      'https://www.carrollcountymo.gov/resources/',
+      '2026-12-29',
+    );
+    expect(bareRows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Fairfield', 'Trustee', 'Alice Sample'],
+      ['Fairfield', 'Board Member', 'David Example'],
+      ['Fairfield', 'Clerk', 'Clara Fiction'],
+      ['Stokes Mound', 'Trustee', 'Morgan North'],
+      ['Stokes Mound', 'Board Member', 'Jordan South'],
+      ['Stokes Mound', 'Board Member', 'Casey West'],
+      ['Stokes Mound', 'Clerk', 'Riley East'],
+    ]);
   });
 });

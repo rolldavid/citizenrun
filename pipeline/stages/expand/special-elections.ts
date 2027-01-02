@@ -207,11 +207,18 @@ export function buildSpecialElections(input: {
   const unitsByKey = new Map(input.units.map((unit) => [unit.key, unit]));
   const existingKeys = new Set(input.existingElections.map((election) => election.source_key));
   const seenKeys = new Set(existingKeys);
+  const seenOfficeDates = new Set(
+    input.existingElections.map((election) => `${election.office_key}|${election.election_date}`),
+  );
 
   const elections: BElection[] = [];
   const contestsBySlug = new Map<string, SpecialElectionContest[]>();
   const seatsByElectionKey = new Map<string, number>();
   const unmatchedIds: string[] = [];
+  const pendingPrimaries: {
+    readonly entry: SpecialElectionEntry;
+    readonly matchedRefs: readonly OfficeRefRow[];
+  }[] = [];
   let matched = 0;
   let unmatched = 0;
   let skippedDuplicate = 0;
@@ -228,6 +235,14 @@ export function buildSpecialElections(input: {
       continue;
     }
     matched += 1;
+
+    if (
+      entry.primary_date !== null &&
+      entry.kind !== 'primary' &&
+      entry.primary_date !== entry.election_date
+    ) {
+      pendingPrimaries.push({ entry, matchedRefs });
+    }
 
     const contest = { date: entry.election_date, kind: entry.kind, party: entry.party };
     const turnoutClass = classifyTurnout({
@@ -247,6 +262,7 @@ export function buildSpecialElections(input: {
 
     for (const ref of matchedRefs) {
       const sourceKey = `${ref.slug}|${turnoutKey(contest)}`;
+      seenOfficeDates.add(`${ref.slug}|${entry.election_date}`);
       if (entry.seats !== null) {
         seatsByElectionKey.set(sourceKey, entry.seats);
       }
@@ -283,6 +299,79 @@ export function buildSpecialElections(input: {
           deadline_conflict: null,
           elects_outright: entry.elects_outright,
           field_meta: { election_date: meta },
+        }),
+      );
+    }
+  }
+
+  // Pass 2: emit `primary` rows from `primary_date` when no separate entry already covers that
+  // seat on that primary date.
+  for (const { entry, matchedRefs } of pendingPrimaries) {
+    const primaryDate = entry.primary_date;
+    if (primaryDate === null) continue;
+    const primaryContest = { date: primaryDate, kind: 'primary' as const, party: entry.party };
+    const primaryTurnoutClass = classifyTurnout({
+      date: primaryDate,
+      state: input.state,
+      kind: 'primary',
+      party: entry.party,
+      concurrentTopOffice: null,
+    });
+    // Louisiana's open primary elects outright on a majority; standard primaries narrow to the general/special.
+    const primaryElectsOutright = entry.state === 'LA';
+    const primaryQuote =
+      entry.primary_conditional && !/\bif needed\b/iu.test(entry.quote)
+        ? `${entry.quote} (Primary held only if needed.)`
+        : entry.quote;
+    const primaryMeta = {
+      source_url: entry.source_url,
+      quote: primaryQuote,
+      confidence: entry.primary_conditional ? ('low' as const) : ('medium' as const),
+      checked_at: `${entry.verified_on}T00:00:00.000Z`,
+      ...(entry.rule_citation !== null ? { rule_citation: entry.rule_citation } : {}),
+    };
+
+    for (const ref of matchedRefs) {
+      const sourceKey = `${ref.slug}|${turnoutKey(primaryContest)}`;
+      const officeDateKey = `${ref.slug}|${primaryDate}`;
+      if (seenKeys.has(sourceKey) || seenOfficeDates.has(officeDateKey)) {
+        if (existingKeys.has(sourceKey)) {
+          skippedDuplicate += 1;
+          attachedToExisting += 1;
+        }
+        continue;
+      }
+      seenKeys.add(sourceKey);
+      seenOfficeDates.add(officeDateKey);
+
+      if (entry.seats !== null) {
+        seatsByElectionKey.set(sourceKey, entry.seats);
+      }
+      const list = contestsBySlug.get(ref.slug) ?? [];
+      if (!list.some((c) => c.sourceKey === sourceKey)) {
+        list.push({
+          sourceKey,
+          officeKey: ref.slug,
+          date: primaryDate,
+          kind: 'primary',
+          party: entry.party,
+          electsOutright: primaryElectsOutright,
+          seatsUp: entry.seats,
+        });
+        contestsBySlug.set(ref.slug, list);
+      }
+
+      elections.push(
+        BElectionSchema.parse({
+          source_key: sourceKey,
+          office_key: ref.slug,
+          election_date: primaryDate,
+          kind: 'primary',
+          party: entry.party,
+          turnout_class: primaryTurnoutClass,
+          deadline_conflict: null,
+          elects_outright: primaryElectsOutright,
+          field_meta: { election_date: primaryMeta },
         }),
       );
     }
@@ -404,11 +493,59 @@ function refCompatibleWithTarget(ref: OfficeRefRow, entry: SpecialElectionEntry)
   return true;
 }
 
+function matchEntryCandidates(
+  election: BElection,
+  candidates: readonly SpecialElectionEntry[],
+  ref: OfficeRefRow | undefined,
+  allowQuotePrefix: boolean,
+): SpecialElectionEntry | null {
+  if (candidates.length === 0) return null;
+
+  // 1. Exact office slug match (works for both rules-generated and YAML-emitted contests).
+  const bySlug = candidates.filter((entry) => entry.target.office_slug === election.office_key);
+  if (bySlug.length === 1) {
+    return bySlug[0] ?? null;
+  }
+  if (bySlug.length > 1) {
+    return null;
+  }
+
+  // 2. Exact source_url + quote match from field_meta.election_date (contests emitted by stage 4).
+  const meta = election.field_meta['election_date'];
+  if (meta?.source_url !== null && meta?.source_url !== undefined && meta.quote !== null) {
+    const metaQuote = meta.quote;
+    const byMeta = candidates.filter(
+      (entry) =>
+        entry.source_url === meta.source_url &&
+        (entry.quote === metaQuote || (allowQuotePrefix && metaQuote.startsWith(entry.quote))) &&
+        (ref === undefined || refCompatibleWithTarget(ref, entry)),
+    );
+    if (byMeta.length === 1) {
+      return byMeta[0] ?? null;
+    }
+  }
+
+  // 3. Structural ref match (for rules-generated contests matched by district_key/template_key).
+  if (ref !== undefined) {
+    const byRef = candidates.filter(
+      (entry) =>
+        entry.target.office_slug === undefined &&
+        (entry.target.district_key !== undefined || entry.target.template_key !== undefined) &&
+        refCompatibleWithTarget(ref, entry),
+    );
+    if (byRef.length === 1) {
+      return byRef[0] ?? null;
+    }
+  }
+
+  return null;
+}
+
 /**
  * Matches one `BElection` (`special`, `general`, or `primary`) back to its verified
- * `SpecialElectionEntry` by office, date, kind, and party. Supports both contests emitted directly
- * by `buildSpecialElections` (via `field_meta.election_date`) and contests already emitted by
- * state rules (via `target.office_slug === election.office_key` or `ref`).
+ * `SpecialElectionEntry` by office, date, kind, and party. Supports contests emitted directly by
+ * `buildSpecialElections` (including `primary` rows derived from `primary_date`) as well as
+ * contests already emitted by state rules.
  */
 export function findSpecialEntryForElection(
   election: BElection,
@@ -424,42 +561,17 @@ export function findSpecialEntryForElection(
       entry.election_date === election.election_date &&
       entry.party === election.party,
   );
-  if (sameContest.length === 0) return null;
+  const direct = matchEntryCandidates(election, sameContest, ref, false);
+  if (direct !== null) return direct;
 
-  // 1. Exact office slug match (works for both rules-generated and YAML-emitted contests).
-  const bySlug = sameContest.filter((entry) => entry.target.office_slug === election.office_key);
-  if (bySlug.length === 1) {
-    return bySlug[0] ?? null;
-  }
-  if (bySlug.length > 1) {
-    return null;
-  }
-
-  // 2. Exact source_url + quote match from field_meta.election_date (contests emitted by stage 4).
-  const meta = election.field_meta['election_date'];
-  if (meta?.source_url !== null && meta?.source_url !== undefined && meta.quote !== null) {
-    const byMeta = sameContest.filter(
+  if (election.kind === 'primary') {
+    const fromPrimaryDate = entries.filter(
       (entry) =>
-        entry.source_url === meta.source_url &&
-        entry.quote === meta.quote &&
-        (ref === undefined || refCompatibleWithTarget(ref, entry)),
+        entry.kind !== 'primary' &&
+        entry.primary_date === election.election_date &&
+        entry.party === election.party,
     );
-    if (byMeta.length === 1) {
-      return byMeta[0] ?? null;
-    }
-  }
-
-  // 3. Structural ref match (for rules-generated contests matched by district_key/template_key).
-  if (ref !== undefined) {
-    const byRef = sameContest.filter(
-      (entry) =>
-        entry.target.office_slug === undefined &&
-        (entry.target.district_key !== undefined || entry.target.template_key !== undefined) &&
-        refCompatibleWithTarget(ref, entry),
-    );
-    if (byRef.length === 1) {
-      return byRef[0] ?? null;
-    }
+    return matchEntryCandidates(election, fromPrimaryDate, ref, true);
   }
 
   return null;

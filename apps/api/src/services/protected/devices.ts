@@ -20,6 +20,7 @@ import { countEntry } from './limits.ts';
 import type { Signed } from './limits.ts';
 import { deviceIdOf, isNamed } from './own-device.ts';
 import { refused, refusedInChat, writeProtected } from './refusals.ts';
+import type { CheckedList } from './sayable.ts';
 import type {
   ProtectedDeviceList,
   ProtectedDevices,
@@ -120,10 +121,11 @@ async function writeEntry<T>(
   written?: Parameters<typeof writeProtected>[2],
 ): Promise<T> {
   const heard: { entry: Signed | 'reset' | null } = { entry: null };
-  const store = protectedOf(deps, viewer.userId, ({ newest: { by, action } }) => {
+  const hear = ({ newest: { by, action } }: CheckedList): void => {
     const isRemoval = action === 'remove' || action === 'recovery_remove';
     heard.entry = isReset ? 'reset' : { by, isRemoval };
-  });
+  };
+  const store = protectedOf(deps, viewer.userId, hear, isReset);
   try {
     return await writeProtected(
       deps,

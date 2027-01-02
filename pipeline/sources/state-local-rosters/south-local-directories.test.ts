@@ -876,4 +876,42 @@ describe('Kentucky and Tennessee South directory parsers', () => {
     ]);
     expect(perryRows.some((r) => r.holder?.full.includes('Officer'))).toBe(false);
   });
+
+  it('disables the three Scott County TN town pages in YAML and rejects Google Sites/building boilerplate while separating Mayor from Aldermen', async () => {
+    const { loadCountyLocalDirectories } = await import('../../lib/data-files.ts');
+    const entries = await loadCountyLocalDirectories();
+    for (const id of [
+      'tn-scott-town-of-huntsville',
+      'tn-scott-town-of-oneida',
+      'tn-scott-town-of-winfield',
+    ]) {
+      const entry = entries.find((e) => e.directory === id);
+      expect(entry, id).toBeDefined();
+      expect(entry?.enabled, id).toBe(false);
+    }
+
+    const noisyHtml = `
+      <h2>Town of Oneida</h2>
+      <h3>Board of Aldermen</h3>
+      <p>Mayor Jordan Example</p>
+      <p>Oneida Municipal Building</p>
+      <p>Scott Office Building</p>
+      <p>Casey Sample</p>
+      <p>Riley Fiction</p>
+      <p>Google Sites</p>
+      <p>Report abuse</p>
+      <p>Page details</p>
+    `;
+    const rows = parseTnScottTownDirectory(
+      noisyHtml,
+      makeCtx('tn-scott-town-of-oneida', 'TN', 'Scott'),
+      'Oneida',
+    );
+    expect(rows.map((r) => [r.officeTitle, r.holder?.full, r.role])).toEqual([
+      ['Mayor', 'Jordan Example', 'Mayor'],
+      ['Board of Aldermen', 'Casey Sample', null],
+      ['Board of Aldermen', 'Riley Fiction', null],
+    ]);
+    expect(JSON.stringify(rows)).not.toMatch(/Google Sites|Report abuse|Building/iu);
+  });
 });

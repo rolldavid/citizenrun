@@ -675,7 +675,7 @@ jobs:
     if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '17 16 * * *' || inputs.catch_up == '17 16 * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'records-minutes')) && needs.reports-pull.result != 'failure' }}
     runs-on: ubuntu-24.04
     environment: staging
-    timeout-minutes: 360
+    timeout-minutes: 180
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
@@ -703,7 +703,7 @@ jobs:
         continue-on-error: true
         run: |
           set -o pipefail
-          pnpm -s run pipeline records-minutes --state all | grep -E '^states=\[.*\]$' >> "$GITHUB_OUTPUT"
+          pnpm -s run pipeline records-minutes --state all | while IFS= read -r line; do printf '%s\n' "$line" >&2; printf '%s\n' "$line"; done | grep -E '^states=\[.*\]$' >> "$GITHUB_OUTPUT"
       - id: plan
         run: pnpm -s run pipeline records-local --plan | grep -E '^states=\[.*\]$' >> "$GITHUB_OUTPUT"
       # The planned states and the minutes states, each once, every code checked before a build.
