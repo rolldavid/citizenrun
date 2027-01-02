@@ -75,7 +75,7 @@ const PA_VACANT_RE =
   /^(?:vacant|vacancy|open(?:\s+seat|\s+position)?|unfilled|none(?:\s+elected|\s+listed|\s+appointed)?|no\s+(?:candidate|incumbent|nominee|winner|auditor|collector|official)|declined|tbd|tba|n\/a|---+|\*+|blank)$/iu;
 
 const PA_COUNTY_TREASURER_RE =
-  /\b(?:county\s+treasurer|lycoming\s+county\s+treasurer|indiana\s+county\s+treasurer|treasurer'?s?\s+office|collected\s+by\s+county|county\s+tax\s+claim|berkheimer|keystone\s+collections|jordan\s+tax|municipal\s+tax\s+bureau)\b/iu;
+  /\b(?:county\s+treasurer|dauphin\s+county\s+treasurer|lycoming\s+county\s+treasurer|indiana\s+county\s+treasurer|co\.?\s+treasurer|county\s+treas\.?|treasurer'?s?\s+office|collected\s+by\s+county|county\s+tax\s+claim|berkheimer|keystone\s+collections|jordan\s+tax|municipal\s+tax\s+bureau)\b/iu;
 
 const PA_NON_ELECTED_OFFICE_RE =
   /\b(?:authority|water\s+authority|sewer\s+authority|municipal\s+authority|sanitary\s+authority|planning\s+commission|zoning(?:\s+hearing|\s+board|\s+officer)?|solicitor|engineer|secretary|manager|administrator|clerk|police\s+chief|fire\s+chief|code\s+enforcement|building\s+inspector|emergency\s+management|emc\b|roadmaster|sewage\s+enforcement|seo\b|recreation|parks?\s+board|library\s+board|shade\s+tree|civil\s+service|vacancy\s+board|right[- ]to[- ]know|open\s+records|appointed\s+auditor|cpa\s+firm|deputy\s+(?:constables?|sheriffs?|clerks?|treasurers?|auditors?|tax\s+collectors?|mayors?))\b/iu;
@@ -449,10 +449,55 @@ export function discoverDauphinPdfUrl(html: string, baseUrl: string): string | n
   return candidates[0] ?? null;
 }
 
+const DAUPHIN_LEADING_UNIT_RE =
+  /^((?:Borough|Township|City)\s+of\s+[A-Za-z][A-Za-z.' -]{1,40}|[A-Za-z][A-Za-z.' -]{1,40}?\s+(?:Borough|Boro\.?|Township|Twp\.?|City))\s+(.+)$/iu;
+
+const DAUPHIN_OFFICE_CORE = String.raw`(?:(?:Borough|City|Township|Elected|Board\s+of)\s+)?(?:Tax\s+Collector|Collector\s+of\s+Taxes|Supervisors?|Commissioners?|Council(?:\s+Members?|men|women|man|woman|person|persons|member)?|Auditors?|Mayor(?:\s*\/\s*Executive)?|Constables?|Judge\s+of\s+Elections?|(?:Majority\s+|Minority\s+)?Inspector\s+of\s+Elections?)`;
+
+const DAUPHIN_SEAT_QUALIFIER = String.raw`(?:\s*[-–—:,]?\s*(?:\((?:[^)]*(?:ward|district|precinct|seat|at[- ]large|year|yr|term)[^)]*)\)|(?:Ward|District|Precinct|Pct\.?|Seat|Pos(?:ition)?)\s+#?(?:\d+(?:-\d+)?|[A-Z])|(?:\d+(?:st|nd|rd|th)?|First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Tenth)\s+Ward|At[- ]Large))`;
+
+const DAUPHIN_OFFICE_BOUNDARY_RE = new RegExp(
+  `^(${DAUPHIN_OFFICE_CORE})(${DAUPHIN_SEAT_QUALIFIER}?)(?:\\s*[-–—:]\\s*|\\s+)(.+)$`,
+  'iu',
+);
+
+const DAUPHIN_NON_ELECTED_LEADING_RE =
+  /^(?:(?:Borough|City|Township|Municipal|Water|Sewer|Sanitary)\s+)?(?:Authority|Planning\s+Commission|Zoning(?:\s+Hearing|\s+Board|\s+Officer)?|Solicitor|Engineer|Secretary|Manager|Administrator|Clerk|Police\s+Chief|Fire\s+Chief|Code\s+Enforcement|Building\s+Inspector|Emergency\s+Management|Roadmaster|Sewage\s+Enforcement|Appointed\s+Auditor|CPA\s+Firm|Deputy\s+(?:Constables?|Sheriffs?|Clerks?|Treasurers?|Auditors?|Tax\s+Collectors?|Mayors?))\b/iu;
+
+const DAUPHIN_TRAILING_PARTY_RE =
+  /\s+\(?(R|D|I|L|Rep\.?|Dem\.?|Ind\.?|Lib\.?|Republican|Democratic|Democrat|Independent|Libertarian)\)?$/u;
+
+const DAUPHIN_BARE_TREASURER_RE = /^(?:county\s+)?treasurer(?:'?s?\s+office)?$/iu;
+
+function extractDauphinTrailingYearsAndParty(raw: string): {
+  readonly name: string;
+  readonly party: string | null;
+  readonly years: readonly number[];
+} {
+  const years: number[] = [];
+  for (const m of raw.matchAll(/\b(20\d{2})\b/gu)) {
+    years.push(Number(m[1]));
+  }
+  let name = words(raw.replace(/\b20\d{2}\b/gu, '').replace(/\s*[-–—/]\s*$/u, ''));
+  let party: string | null = null;
+  const partyMatch = DAUPHIN_TRAILING_PARTY_RE.exec(name);
+  if (partyMatch?.[1] !== undefined) {
+    const token = partyMatch[1].replace(/\.$/u, '');
+    const parsedParty = normalizePartyCode(token);
+    if (parsedParty !== null) {
+      party = parsedParty;
+      name = words(name.slice(0, partyMatch.index));
+    }
+  }
+  return { name, party, years };
+}
+
 /**
  * Parses Dauphin County's Municipal Officials table (PDF text lines or HTML rows).
- * One row per seat with term end and next ballot year; excludes hired CPA / accounting firms
- * under Auditors; emits explicit vacant seats with paper URL and edition date (`2026-02-17`).
+ * Handles both multi-space/tab-delimited rows and single-space PDF text lines by splitting on
+ * office-word boundaries. One row per seat with term end and next ballot year; excludes hired CPA /
+ * accounting firms under Auditors and non-person placeholders such as "County Treasurer" in place
+ * of a tax collector; emits explicit vacant seats with paper URL and edition date (`2026-02-17`).
  */
 export function parsePaDauphinDirectoryLines(
   lines: readonly string[],
@@ -464,6 +509,61 @@ export function parsePaDauphinDirectoryLines(
   let currentOffice: { readonly officeTitle: string; readonly bodyName: string | null } | null =
     null;
   let inExcludedSection = false;
+
+  const emitDauphinSeat = (input: {
+    readonly unit: { readonly name: string; readonly kind: DirectoryUnitKind };
+    readonly office: { readonly officeTitle: string; readonly bodyName: string | null };
+    readonly seat: string | null;
+    readonly nameCell: string;
+    readonly party: string | null;
+    readonly years: readonly number[];
+  }): void => {
+    const seat = input.seat ?? extractSeatOrWard(input.nameCell);
+    const termEnd = input.years[0] !== undefined ? String(input.years[0]) : null;
+    const electionYears = input.years[1] !== undefined ? [input.years[1]] : [];
+
+    // Hired CPA / accounting firms under Auditors and County Treasurer placeholders for Tax
+    // Collector are strictly excluded (neither holder nor vacant).
+    if (
+      PA_FIRM_OR_CPA_RE.test(input.nameCell) ||
+      PA_COUNTY_TREASURER_RE.test(input.nameCell) ||
+      (input.office.officeTitle === 'Tax Collector' &&
+        DAUPHIN_BARE_TREASURER_RE.test(input.nameCell))
+    ) {
+      return;
+    }
+
+    if (input.nameCell === '' || PA_VACANT_RE.test(input.nameCell)) {
+      pushPaRow(rows, seen, ctx, {
+        unitName: input.unit.name,
+        unitKind: input.unit.kind,
+        officeTitle: input.office.officeTitle,
+        bodyName: input.office.bodyName,
+        seat,
+        holder: null,
+        vacant: true,
+        termEnd,
+        electionYears,
+        quote: `${input.unit.name} ${input.unit.kind} | ${input.office.officeTitle} | Vacant${termEnd ? ` | ${termEnd}` : ''}`,
+      });
+      return;
+    }
+
+    const holder = parsePaCountyPerson(input.nameCell);
+    if (holder === null) return;
+    pushPaRow(rows, seen, ctx, {
+      unitName: input.unit.name,
+      unitKind: input.unit.kind,
+      officeTitle: input.office.officeTitle,
+      bodyName: input.office.bodyName,
+      seat,
+      holder,
+      party: input.party,
+      termEnd,
+      electionYears,
+      quote: `${input.unit.name} ${input.unit.kind} | ${input.office.officeTitle} | ${holder.full}${termEnd ? ` | ${termEnd}` : ''}`,
+    });
+  };
 
   for (const rawLine of lines) {
     const line = words(rawLine);
@@ -503,6 +603,71 @@ export function parsePaDauphinDirectoryLines(
           continue;
         }
       }
+
+      // Single-space PDF text lines: split on municipality prefix (if present) and office-word
+      // boundary (e.g. "Royalton Borough Mayor Alex Sample R 2029 2029" or
+      // "Council Member Ward 1 Morgan Example D 2029").
+      let working = line;
+      const leadUnitMatch = DAUPHIN_LEADING_UNIT_RE.exec(working);
+      if (leadUnitMatch?.[1] && leadUnitMatch[2]) {
+        const parsedLeadUnit = parsePaMunicipalityHeading(leadUnitMatch[1]);
+        const restAfterUnit = words(leadUnitMatch[2]);
+        if (
+          parsedLeadUnit !== null &&
+          (DAUPHIN_OFFICE_BOUNDARY_RE.test(restAfterUnit) ||
+            DAUPHIN_NON_ELECTED_LEADING_RE.test(restAfterUnit))
+        ) {
+          currentUnit = parsedLeadUnit;
+          currentOffice = null;
+          inExcludedSection = false;
+          working = restAfterUnit;
+        }
+      }
+      if (currentUnit === null) continue;
+
+      if (DAUPHIN_NON_ELECTED_LEADING_RE.test(working)) {
+        inExcludedSection = true;
+        currentOffice = null;
+        continue;
+      }
+
+      const officeBoundary = DAUPHIN_OFFICE_BOUNDARY_RE.exec(working);
+      if (officeBoundary?.[1] && officeBoundary[3]) {
+        const officeCore = words(officeBoundary[1]);
+        const seatPart = words(officeBoundary[2] ?? '');
+        const restPart = words(officeBoundary[3]);
+        const parsedOffice = normalizePaMunicipalOffice(officeCore, currentUnit.kind);
+        if (parsedOffice === null) continue;
+        currentOffice = parsedOffice;
+        inExcludedSection = false;
+        const seat = extractSeatOrWard(`${officeCore} ${seatPart}`);
+        const { name, party, years } = extractDauphinTrailingYearsAndParty(restPart);
+        emitDauphinSeat({
+          unit: currentUnit,
+          office: currentOffice,
+          seat,
+          nameCell: name,
+          party,
+          years,
+        });
+        continue;
+      }
+
+      // Under an active municipality and office heading, parse a single-space person/vacant line.
+      if (currentOffice !== null && !inExcludedSection) {
+        const { name, party, years } = extractDauphinTrailingYearsAndParty(working);
+        if (years.length > 0 || PA_VACANT_RE.test(name)) {
+          emitDauphinSeat({
+            unit: currentUnit,
+            office: currentOffice,
+            seat: extractSeatOrWard(working),
+            nameCell: name,
+            party,
+            years,
+          });
+        }
+      }
+      continue;
     }
 
     if (cols.length >= 2) {
@@ -552,52 +717,22 @@ export function parsePaDauphinDirectoryLines(
           years.push(Number(m[1]));
         }
       }
-      // Also check if a year sat at the end of nameCell when columns were tight.
+      // Also check if a year or party sat at the end of nameCell when columns were tight.
       if (years.length === 0) {
-        for (const m of nameCell.matchAll(/\b(20\d{2})\b/gu)) {
-          years.push(Number(m[1]));
-        }
-        nameCell = words(nameCell.replace(/\b20\d{2}\b/gu, ''));
+        const extracted = extractDauphinTrailingYearsAndParty(nameCell);
+        years.push(...extracted.years);
+        if (party === null && extracted.party !== null) party = extracted.party;
+        nameCell = extracted.name;
       }
       if (seat === null) seat = extractSeatOrWard(nameCell);
 
-      const termEnd = years[0] !== undefined ? String(years[0]) : null;
-      const electionYears = years[1] !== undefined ? [years[1]] : [];
-
-      // Hired CPA / accounting firms under Auditors are strictly excluded (neither holder nor vacant).
-      if (PA_FIRM_OR_CPA_RE.test(nameCell) || PA_COUNTY_TREASURER_RE.test(nameCell)) {
-        continue;
-      }
-
-      if (nameCell === '' || PA_VACANT_RE.test(nameCell)) {
-        pushPaRow(rows, seen, ctx, {
-          unitName: currentUnit.name,
-          unitKind: currentUnit.kind,
-          officeTitle: currentOffice.officeTitle,
-          bodyName: currentOffice.bodyName,
-          seat,
-          holder: null,
-          vacant: true,
-          termEnd,
-          electionYears,
-          quote: `${currentUnit.name} ${currentUnit.kind} | ${currentOffice.officeTitle} | Vacant${termEnd ? ` | ${termEnd}` : ''}`,
-        });
-        continue;
-      }
-
-      const holder = parsePaCountyPerson(nameCell);
-      if (holder === null) continue;
-      pushPaRow(rows, seen, ctx, {
-        unitName: currentUnit.name,
-        unitKind: currentUnit.kind,
-        officeTitle: currentOffice.officeTitle,
-        bodyName: currentOffice.bodyName,
+      emitDauphinSeat({
+        unit: currentUnit,
+        office: currentOffice,
         seat,
-        holder,
+        nameCell,
         party,
-        termEnd,
-        electionYears,
-        quote: `${currentUnit.name} ${currentUnit.kind} | ${currentOffice.officeTitle} | ${holder.full}${termEnd ? ` | ${termEnd}` : ''}`,
+        years,
       });
     }
   }

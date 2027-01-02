@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  CT_2026_MODIFIED_FLOOR,
   CT_2026_TERM_END,
   CT_2026_TERM_START,
   CT_PARTY_SITE_TARGETS,
@@ -12,6 +13,8 @@ import {
   SOURCE_IDS,
   cleanCommitteeMemberName,
   ctTownCommitteePeriod,
+  extractPageModifiedDate,
+  isStaleCtCommitteePage,
   parseCtTownCommitteePage,
 } from './ct-town-committees.ts';
 import type { CtTownCommitteeTarget } from './ct-town-committees.ts';
@@ -283,5 +286,54 @@ describe('ct-town-committees', () => {
     const tByName = new Map(tParsed?.rows.map((r) => [r.holder?.full, r.seat]) ?? []);
     expect(tByName.get('Dana Sample')).toBe('District 1');
     expect(tByName.get('Evan Sample')).toBe('District 2');
+  });
+
+  it('reads article:modified_time and holds committee pages older than March 2026 while keeping current and undated pages', () => {
+    expect(CT_2026_MODIFIED_FLOOR).toBe('2026-03-01');
+    const middlefield = targetFor(CT_PARTY_SITE_TARGETS, 'Middlefield', 'democratic');
+    const andover = targetFor(CT_PARTY_SITE_TARGETS, 'Andover', 'democratic');
+
+    const staleMiddlefieldHtml = `
+      <html>
+        <head><meta property="article:modified_time" content="2021-04-14T15:30:00+00:00" /></head>
+        <body>
+          <h2>Officers</h2>
+          <p>Alice Sample</p>
+          <p>Bob Example</p>
+        </body>
+      </html>
+    `;
+    expect(extractPageModifiedDate(staleMiddlefieldHtml)).toBe('2021-04-14');
+    expect(isStaleCtCommitteePage(staleMiddlefieldHtml)).toBe(true);
+    expect(parseCtTownCommitteePage(staleMiddlefieldHtml, middlefield, TODAY)).toBeNull();
+
+    const staleAndoverHtml = `
+      <html>
+        <head><meta property="article:modified_time" content="2023-10-18T12:00:00+00:00" /></head>
+        <body>
+          <h2>Committee Members</h2>
+          <p>Carol Sample, David Example, Elena Fixture</p>
+        </body>
+      </html>
+    `;
+    expect(extractPageModifiedDate(staleAndoverHtml)).toBe('2023-10-18');
+    expect(isStaleCtCommitteePage(staleAndoverHtml)).toBe(true);
+    expect(parseCtTownCommitteePage(staleAndoverHtml, andover, TODAY)).toBeNull();
+
+    // Once updated in or after March 2026, the same page parses cleanly.
+    const freshAndoverHtml = staleAndoverHtml.replace('2023-10-18', '2026-03-15');
+    expect(extractPageModifiedDate(freshAndoverHtml)).toBe('2026-03-15');
+    expect(isStaleCtCommitteePage(freshAndoverHtml)).toBe(false);
+    expect(
+      parseCtTownCommitteePage(freshAndoverHtml, andover, TODAY)?.rows.map((r) => r.holder?.full),
+    ).toEqual(['Carol Sample', 'David Example', 'Elena Fixture']);
+
+    // Pages without a modification timestamp are not falsely held.
+    const undatedHtml = `<html><body><h2>Committee Members</h2><p>Frank Sample, Grace Example</p></body></html>`;
+    expect(extractPageModifiedDate(undatedHtml)).toBeNull();
+    expect(isStaleCtCommitteePage(undatedHtml)).toBe(false);
+    expect(
+      parseCtTownCommitteePage(undatedHtml, andover, TODAY)?.rows.map((r) => r.holder?.full),
+    ).toEqual(['Frank Sample', 'Grace Example']);
   });
 });
