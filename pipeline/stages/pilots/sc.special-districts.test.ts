@@ -182,6 +182,7 @@ describe('South Carolina special districts', () => {
         b.offices.length,
       ]),
     ).toEqual([
+      ['elected-rural-community-water-district', true, 1],
       ['rural-community-water-district', false, 0],
       ['joint-municipal-water-system', false, 0],
       ['pioneer-rural-water-district', false, 0],

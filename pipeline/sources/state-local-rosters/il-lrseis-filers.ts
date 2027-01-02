@@ -14,8 +14,15 @@
 //    incoming holders); never removes an existing holder, and a 2025 election winner beats a filer.
 // 5. Never bypasses logins or CAPTCHAs; respects `robots.txt` via the browser session route hook.
 import { looksPersonal, nameKey, parseName } from '@citizenrun/shared';
-import { cleanRows, directoryRow, holderName, words } from './types.ts';
-import type { DirectoryRow, DirectorySource, DirectoryUnitKind, HolderName } from './types.ts';
+import type { RunContext } from '../../lib/runner.ts';
+import { cleanRows, countsOf, directoryRow, holderName, withoutContact, words } from './types.ts';
+import type {
+  DirectoryRead,
+  DirectoryRow,
+  DirectorySource,
+  DirectoryUnitKind,
+  HolderName,
+} from './types.ts';
 
 export const SOURCE_IDS = ['il-lrseis-filers-north', 'il-lrseis-filers-south'] as const;
 
@@ -767,4 +774,60 @@ export async function fetchIlLrseisCountyFilers(
   } finally {
     await driver.close();
   }
+}
+
+/**
+ * Standard `DirectoryRead` entrypoint for Illinois LRSEIS north/south county groups:
+ * reads saved county CSV exports from `datasets/il-lrseis-filers/<slug>.csv` in the run bucket
+ * (or runs an optional injectable browser driver factory) and emits zero-PII DirectoryRows.
+ */
+export async function readIlLrseisFilers(
+  ctx: RunContext,
+  group: 'north' | 'south',
+  opts: {
+    readonly driverFactory?: (spec: IlLrseisCountySpec) => IlLrseisBrowserDriver;
+    readonly filingYear?: string;
+  } = {},
+): Promise<DirectoryRead> {
+  const source = group === 'north' ? IL_LRSEIS_NORTH_SOURCE : IL_LRSEIS_SOUTH_SOURCE;
+  const counties = IL_LRSEIS_COUNTIES.filter((c) => c.group === group);
+  const allRows: DirectoryRow[] = [];
+  const unreadLines: string[] = [];
+  let documents = 0;
+
+  for (const spec of counties) {
+    let summary: IlLrseisParseSummary | null = null;
+    if (opts.driverFactory !== undefined) {
+      const driver = opts.driverFactory(spec);
+      const fetched = await fetchIlLrseisCountyFilers(spec.slug, driver, {
+        ...(opts.filingYear === undefined ? {} : { filingYear: opts.filingYear }),
+      });
+      summary = fetched.summary;
+      documents += 1;
+    } else {
+      const key = `datasets/il-lrseis-filers/${spec.slug}.csv`;
+      const raw = await ctx.bucket.getBytes(key);
+      if (raw !== null) {
+        summary = parseIlLrseisCsv([new TextDecoder('utf-8').decode(raw)], spec);
+        documents += 1;
+      }
+    }
+    if (summary === null || summary.mappedFilers.length === 0) continue;
+    allRows.push(...toIlLrseisDirectoryRows(summary.mappedFilers, ctx.today));
+  }
+
+  if (documents === 0 || allRows.length === 0) {
+    return { kind: 'not_found', directory: source.key, url: source.url };
+  }
+  const clean = cleanRows(allRows);
+  const safeUnread = withoutContact(unreadLines);
+  return {
+    kind: 'ok',
+    directory: source.key,
+    rows: clean.rows,
+    counts: countsOf(clean.rows, documents, clean.droppedContact, safeUnread.length),
+    refused: [],
+    failed: [],
+    unreadLines: safeUnread,
+  };
 }

@@ -2884,14 +2884,17 @@ function filingsCommand(deps: CliDeps): Command {
           adapters: registry.adapters,
           jurisdictions: registry.jurisdictions,
           snapshots,
+          ctx,
         });
-        if (uncovered.tasks.length > 0) {
+        if (uncovered.tasks.length > 0 || uncovered.missingVoteDayTotal > 0) {
           ctx.log.warn('filings.uncovered_open_issuers', {
             total: uncovered.tasks.length,
+            missingVoteDayTotal: uncovered.missingVoteDayTotal,
             states: uncovered.summary.map((row) => ({
               state: row.state,
               windows: row.count,
               issuers: row.issuers.length,
+              missingVoteDayBodies: row.missingVoteDayBodies ?? 0,
               earliestClose: row.earliestClose,
               latestClose: row.latestClose,
             })),

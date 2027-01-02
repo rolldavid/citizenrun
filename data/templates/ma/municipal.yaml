@@ -5219,7 +5219,7 @@ government_types:
         wikidata_position: null
         roster_url: null
       # Representative Town Meeting members by precinct for Massachusetts towns with verified
-      # town-meeting seat counts. Plymouth and Reading are held pending live official verification.
+      # town-meeting seat counts. Plymouth is held pending live official verification.
       - key: arlington-town-meeting
         office_type: township-officer
         applies_to:
@@ -5244,6 +5244,45 @@ government_types:
           source_url: https://www.arlingtonma.gov/i-want-to/learn-about/arlington-history-facts
           quote: Arlington has a Representative Town Meeting consisting of 252 Town Meeting Members elected from 21 precincts.
           citation: Town of Arlington official town facts
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: auburn-town-meeting
+        office_type: township-officer
+        applies_to:
+          name_pattern: ^Auburn town$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Representative Town Meeting, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://www.auburnma.gov/DocumentCenter/View/21575/2026-Elected-Town-Meeting-Members
+            quote: Auburn elects 120 Town Meeting Members across 5 precincts, 24 per precinct.
+            citation: Town of Auburn Elected Town Meeting Members Roster
+          label_pattern: Precinct {n}
+          per_district: 24
+        body_size:
+          value: 120
+          source_url: https://www.auburnma.gov/DocumentCenter/View/21575/2026-Elected-Town-Meeting-Members
+          quote: Auburn elects 120 Town Meeting Members across 5 precincts, 24 per precinct.
+          citation: Town of Auburn Elected Town Meeting Members Roster
         stagger: []
         term_years: null
         term_limit_terms: null
@@ -5797,6 +5836,86 @@ government_types:
           source_url: https://www.needhamma.gov/DocumentCenter/View/1859/General-By-LawsCharter-2021-PDF?bidId=
           quote: Needham elects 240 Town Meeting Members across 10 precincts, 24 per precinct.
           citation: Town of Needham Charter and General By-Laws
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: falmouth-town-meeting
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106081
+        title: '{jurisdiction} Representative Town Meeting, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 9
+            source_url: https://www.falmouthma.gov/DocumentCenter/View/21649/2027-2029-Town-Meeting-Members
+            quote: Falmouth elects 243 Town Meeting Members across 9 precincts, 27 per precinct.
+            citation: Town of Falmouth Town Meeting Members Roster
+          label_pattern: Precinct {n}
+          per_district: 27
+        body_size:
+          value: 243
+          source_url: https://www.falmouthma.gov/DocumentCenter/View/21649/2027-2029-Town-Meeting-Members
+          quote: Falmouth elects 243 Town Meeting Members across 9 precincts, 27 per precinct.
+          citation: Town of Falmouth Town Meeting Members Roster
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: reading-town-meeting
+        office_type: township-officer
+        applies_to:
+          name_pattern: ^Reading town$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Representative Town Meeting, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 8
+            source_url: https://readingma.gov/DocumentCenter/View/2011/Current-Town-Meeting-Members
+            quote: Reading elects 192 Town Meeting Members across 8 precincts, 24 per precinct.
+            citation: Town of Reading Current Town Meeting Members Roster
+          label_pattern: Precinct {n}
+          per_district: 24
+        body_size:
+          value: 192
+          source_url: https://readingma.gov/DocumentCenter/View/2011/Current-Town-Meeting-Members
+          quote: Reading elects 192 Town Meeting Members across 8 precincts, 24 per precinct.
+          citation: Town of Reading Current Town Meeting Members Roster
         stagger: []
         term_years: null
         term_limit_terms: null

@@ -18,8 +18,9 @@
 //        Tuesday after the first Monday in January following the election)
 //      - Appointed seats: stand at the next general election.
 import { looksPersonal, nameKey } from '@citizenrun/shared';
-import { cleanRows, directoryRow, holderName, words } from './types.ts';
-import type { DirectoryRow, DirectorySource, HolderName } from './types.ts';
+import type { RunContext } from '../../lib/runner.ts';
+import { cleanRows, countsOf, directoryRow, holderName, withoutContact, words } from './types.ts';
+import type { DirectoryRead, DirectoryRow, DirectorySource, HolderName } from './types.ts';
 
 export const SOURCE_IDS = ['fl-swcd-reviews'] as const;
 
@@ -475,4 +476,52 @@ export function toFlSoilScheduleDirectoryRows(
   });
 
   return cleanRows(rawRows).rows;
+}
+
+/**
+ * Standard `DirectoryRead` entrypoint for Florida OPPAGA Soil & Water Conservation District
+ * performance reviews: reads saved review text extracts from `datasets/fl-swcd-reviews/<slug>.txt`
+ * and emits schedule/metadata rows (`holder: null` unless corroborated, preserving the lead-only
+ * invariant).
+ */
+export async function readFlSwcdReviews(ctx: RunContext): Promise<DirectoryRead> {
+  const rows: DirectoryRow[] = [];
+  const unreadLines: string[] = [];
+  let documents = 0;
+
+  for (const entry of FL_SWCD_REVIEW_CATALOG) {
+    const slug = entry.district
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/gu, '-')
+      .replace(/^-|-$/gu, '');
+    const raw = await ctx.bucket.getBytes(`datasets/${FL_SWCD_REVIEWS_KEY}/${slug}.txt`);
+    if (raw === null) continue;
+    const text = new TextDecoder('utf-8').decode(raw);
+    const parsed = parseFlSoilReviewTable(text, {
+      district: entry.district,
+      asOf: FL_SWCD_REVIEWS_AS_OF,
+    });
+    documents += 1;
+    rows.push(
+      ...toFlSoilScheduleDirectoryRows(parsed, {
+        sourceUrl: FL_SWCD_REVIEWS_INDEX_URL,
+        readOn: ctx.today,
+      }),
+    );
+  }
+
+  if (documents === 0 || rows.length === 0) {
+    return { kind: 'not_found', directory: FL_SWCD_REVIEWS_KEY, url: FL_SWCD_REVIEWS_INDEX_URL };
+  }
+  const clean = cleanRows(rows);
+  const safeUnread = withoutContact(unreadLines);
+  return {
+    kind: 'ok',
+    directory: FL_SWCD_REVIEWS_KEY,
+    rows: clean.rows,
+    counts: countsOf(clean.rows, documents, clean.droppedContact, safeUnread.length),
+    refused: [],
+    failed: [],
+    unreadLines: safeUnread,
+  };
 }

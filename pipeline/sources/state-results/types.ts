@@ -195,6 +195,7 @@ export type ResultsSourceId =
   | 'sd-sos-results-leg'
   | 'tn-sos-results'
   | 'tn-rutherford'
+  | 'tn-county-canvass'
   | 'tx-may-2026-districts'
   | 'tx-sos-results'
   | 'tx-sos-unopposed'

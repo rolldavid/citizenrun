@@ -656,4 +656,42 @@ describe('reading through the fetcher', () => {
     const parsed = parseEnhancedVotingData(payload, 'county');
     expect(parsed.tallies[0]?.contestGroupText).toBe('Town of Bristol');
   });
+
+  it('replaces inline HTML <br> tags with spaces in Cuyahoga-style contest titles', () => {
+    const payload = Buffer.from(
+      JSON.stringify({
+        jurisdiction: { name: [{ languageId: 'en', text: 'Cuyahoga County' }] },
+        election: {
+          name: [{ languageId: 'en', text: '2026 General Election' }],
+          electionDate: '2026-11-03',
+          isOfficialResults: true,
+        },
+        ballotItems: [
+          {
+            name: [
+              {
+                languageId: 'en',
+                text: 'Member of County Council<br>District 7<br/>(Full Term)',
+              },
+            ],
+            voteFor: [{ languageId: 'en', text: 'Vote for 1' }],
+            contestType: 'Candidate',
+            summaryResults: {
+              ballotOptions: [
+                {
+                  name: [{ languageId: 'en', text: 'Taylor Maple' }],
+                  voteCount: 9410,
+                  party: { abbreviation: 'DEM' },
+                  isWriteIn: false,
+                  isQualifiedWriteIn: false,
+                },
+              ],
+            },
+          },
+        ],
+      }),
+    );
+    const parsed = parseEnhancedVotingData(payload, 'county');
+    expect(parsed.tallies[0]?.contestName).toBe('Member of County Council District 7 (Full Term)');
+  });
 });

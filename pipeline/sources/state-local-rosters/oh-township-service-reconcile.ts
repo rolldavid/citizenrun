@@ -37,6 +37,14 @@ import {
   type PdfLine,
 } from './batch23-shared.ts';
 import {
+  confirmOh2023WinnerAgainstFranklinSchedule,
+  parseFranklin2027ScheduleLines,
+  parseFranklin2027SchedulePdf,
+  type FranklinScheduleEntry,
+  type FranklinScheduleOfficeKind,
+  type FranklinWinnerConfirmation,
+} from './oh-franklin-2027-schedule.ts';
+import {
   directoryRow,
   officialUrl,
   readFailure,
@@ -1154,3 +1162,33 @@ export async function readOhFranklinTownships(
     ),
   );
 }
+
+/**
+ * Cross-checks certified full-name Franklin County township/municipal holders against the
+ * Franklin County Board of Elections 2027 General Election Schedule (confirm-only: never emits
+ * standalone officeholders from bracketed surnames).
+ */
+export function confirmFranklinTownshipHoldersAgainst2027Schedule(input: {
+  readonly holders: readonly {
+    readonly fullName: string;
+    readonly place: string;
+    readonly officeKind: FranklinScheduleOfficeKind;
+  }[];
+  readonly schedule: readonly FranklinScheduleEntry[];
+}): readonly (FranklinWinnerConfirmation & {
+  readonly fullName: string;
+  readonly place: string;
+  readonly officeKind: FranklinScheduleOfficeKind;
+})[] {
+  return input.holders.map((holder) => ({
+    ...holder,
+    ...confirmOh2023WinnerAgainstFranklinSchedule(
+      holder.fullName,
+      holder.place,
+      holder.officeKind,
+      input.schedule,
+    ),
+  }));
+}
+
+export { parseFranklin2027ScheduleLines, parseFranklin2027SchedulePdf };

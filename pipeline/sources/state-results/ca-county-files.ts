@@ -36,6 +36,7 @@ import {
   isCanvassCertificateSentence,
   isCanvassTitleNoiseLine,
   parseJsonPayload,
+  parseSeatCountFromTitle,
   prepareXmlPayload,
   sortTallies,
   withZip,
@@ -43,6 +44,7 @@ import {
 import { downloadExport, listStoredExports, verifiedAtOf } from './store.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
 import type { ContestTally, ResultsSourceId, StateResultsSource, StoredExport } from './types.ts';
+import { isPageFurnitureName } from './winner-guard.ts';
 
 export const SOURCE_IDS = ['ca-county-files'] as const;
 export const CA_COUNTY_FILES_SOURCE_ID: ResultsSourceId = 'ca-county-files';
@@ -1121,7 +1123,14 @@ export function sanitizeCaCountyTallies(tallies: readonly ContestTally[]): reado
     }
     const candidates = tally.candidates
       .map((cand) => ({ ...cand, name: stripInlineContact(cand.name) }))
-      .filter((cand) => cand.name !== '' && /\p{L}/u.test(cand.name) && !looksPersonal(cand.name));
+      .filter(
+        (cand) =>
+          cand.name !== '' &&
+          /\p{L}/u.test(cand.name) &&
+          !looksPersonal(cand.name) &&
+          !NON_CANDIDATE_LABELS.has(cand.name.toLowerCase()) &&
+          !isPageFurnitureName(cand.name),
+      );
     if (candidates.length === 0 && tally.writeInTotal === 0) continue;
     out.push({
       ...tally,
@@ -1136,12 +1145,17 @@ export function sanitizeCaCountyTallies(tallies: readonly ContestTally[]): reado
 
 const NON_CANDIDATE_LABELS: ReadonlySet<string> = new Set([
   '',
+  'ballot cast',
   'ballots cast',
   'blank',
+  'blank ballots',
   'blank votes',
   'cast votes',
   'contest total',
   'contest totals',
+  'continuing ballots',
+  'exhausted',
+  'exhausted ballots',
   'no candidate',
   'no candidate filed',
   'none',
@@ -1150,12 +1164,14 @@ const NON_CANDIDATE_LABELS: ReadonlySet<string> = new Set([
   'over vote',
   'overvote',
   'registered voters',
+  'residual votes',
   'times blanked',
   'times cast',
   'times counted',
   'total',
   'total ballots',
   'total ballots cast',
+  'total voters cast',
   'total votes',
   'total votes cast',
   'turnout',
@@ -1163,7 +1179,9 @@ const NON_CANDIDATE_LABELS: ReadonlySet<string> = new Set([
   'undervotes',
   'under vote',
   'undervote',
+  'voter cast',
   'voter turnout',
+  'voters cast',
 ]);
 
 const WRITE_IN_AGGREGATE_RE =
@@ -1242,6 +1260,17 @@ function extractCsvOrTableTallies(
   const candIdx = findCol(['candidate', 'candidatename', 'choice', 'choicename', 'name']);
   const partyIdx = findCol(['party', 'partyname', 'partycode']);
   const voteForIdx = findCol(['votefor', 'vote_for', 'seats', 'magnitude']);
+  const reportingIdx = findCol([
+    'precinct',
+    'precinctname',
+    'reportingunit',
+    'jurisdiction',
+    'area',
+    'geography',
+    'rowtype',
+    'district',
+  ]);
+  const roundIdx = findCol(['round', 'rcvround', 'rcvrnd', 'stage', 'tabulationround']);
   const totalVotesIdx = findCol([
     'totalvotes',
     'total_votes',
@@ -1249,16 +1278,52 @@ function extractCsvOrTableTallies(
     'votecount',
     'total',
     'castvotes',
+    'contesttotal',
+    'contest_total',
   ]);
+  const rcvRoundCols = keys
+    .map((k, idx) => {
+      const m = /^(?:round|rcvround|r)(\d{1,2})(?:votes?)?$/u.exec(k);
+      if (m?.[1] !== undefined) return { idx, round: Number(m[1]) };
+      if (k === 'finalround' || k === 'final_round') return { idx, round: 999 };
+      return null;
+    })
+    .filter((entry): entry is { readonly idx: number; readonly round: number } => entry !== null)
+    .sort((a, b) => a.round - b.round);
   const modeIndices = keys
     .map((k, idx) => ((VOTE_MODE_COL_NAMES as readonly string[]).includes(k) ? idx : -1))
     .filter((idx) => idx !== -1);
 
-  if (contestIdx === -1 || candIdx === -1 || (totalVotesIdx === -1 && modeIndices.length === 0)) {
+  if (
+    contestIdx === -1 ||
+    candIdx === -1 ||
+    (totalVotesIdx === -1 && modeIndices.length === 0 && rcvRoundCols.length === 0)
+  ) {
     return [];
   }
 
-  const byContest = new Map<string, ContestAccumulator>();
+  const CONTEST_TOTAL_ROW_RE =
+    /^(?:contest\s+totals?|county(?:wide)?\s+totals?|grand\s+totals?|totals?|all\s+precincts(?:\s+total)?)$/iu;
+  const parseRoundNum = (raw: string | null | undefined): number | null => {
+    const cleaned = cleanCell(raw ?? undefined);
+    if (cleaned === '') return null;
+    if (/^final(?:\s+round)?$/iu.test(cleaned)) return 999;
+    const m = /^(?:round\s*)?(\d{1,2})$/iu.exec(cleaned);
+    return m?.[1] !== undefined ? Number(m[1]) : null;
+  };
+
+  type RawTableRow = {
+    readonly contestName: string;
+    readonly rawContest: string;
+    readonly rawCandidate: string;
+    readonly partyRaw: string;
+    readonly votes: number;
+    readonly magnitude: number | null;
+    readonly isContestTotalRow: boolean;
+    readonly rcvRound: number | null;
+  };
+
+  const groupedRows = new Map<string, RawTableRow[]>();
   for (const row of rows.slice(headerIdx + 1)) {
     const rawContest = cleanCell(row[contestIdx] ?? undefined).replace(/\s+/gu, ' ');
     const rawCandidate = cleanCell(row[candIdx] ?? undefined).replace(/\s+/gu, ' ');
@@ -1269,7 +1334,22 @@ function extractCsvOrTableTallies(
     }
 
     let votes: number | null = null;
-    if (totalVotesIdx !== -1) {
+    let rcvRound: number | null = roundIdx === -1 ? null : parseRoundNum(row[roundIdx]);
+    // For RCV multi-round column sheets (`Round 1`, `Round 2`, ..., `Final Round`), take the
+    // highest non-empty round column on the row.
+    if (rcvRoundCols.length > 0) {
+      for (let i = rcvRoundCols.length - 1; i >= 0; i -= 1) {
+        const col = rcvRoundCols[i];
+        if (col === undefined) continue;
+        const v = parseVoteInt(row[col.idx]);
+        if (v !== null) {
+          votes = v;
+          rcvRound = col.round;
+          break;
+        }
+      }
+    }
+    if (votes === null && totalVotesIdx !== -1) {
       votes = parseVoteInt(row[totalVotesIdx]);
     }
     if (votes === null && modeIndices.length > 0) {
@@ -1287,41 +1367,71 @@ function extractCsvOrTableTallies(
     if (votes === null) continue;
 
     const magnitude =
-      (voteForIdx === -1 ? null : parseVoteInt(row[voteForIdx])) ?? parseVoteFor(rawContest);
-    const contestName = stripVoteForClause(rawContest);
+      (voteForIdx === -1 ? null : parseVoteInt(row[voteForIdx])) ??
+      parseVoteFor(rawContest) ??
+      parseSeatCountFromTitle(rawContest);
+    const contestName = stripVoteForClause(rawContest)
+      .replace(/\s*\(\d{1,2}\)\s*$/u, '')
+      .trim();
     if (contestName === '') continue;
 
     const loweredCand = rawCandidate.toLowerCase();
-    if (NON_CANDIDATE_LABELS.has(loweredCand)) continue;
+    if (NON_CANDIDATE_LABELS.has(loweredCand) || isPageFurnitureName(rawCandidate)) continue;
 
-    let acc = byContest.get(contestName);
-    if (acc === undefined) {
-      acc = new ContestAccumulator(contestName, {
-        districtText: null,
-        partyText: null,
-        electionLabel: opts.electionLabel,
-      });
-      byContest.set(contestName, acc);
-    }
-
-    if (WRITE_IN_AGGREGATE_RE.test(rawCandidate)) {
-      acc.writeInTotal += votes;
-      continue;
-    }
-
-    const isNamedWriteIn = NAMED_WRITE_IN_RE.test(rawCandidate);
-    const name = rawCandidate.replace(NAMED_WRITE_IN_RE, '').trim();
-    if (name === '') continue;
+    const reportingCell = reportingIdx === -1 ? '' : cleanCell(row[reportingIdx] ?? undefined);
+    const isContestTotalRow = reportingCell !== '' && CONTEST_TOTAL_ROW_RE.test(reportingCell);
     const partyRaw = partyIdx === -1 ? '' : cleanCell(row[partyIdx] ?? undefined);
 
-    acc.add({
-      choice: name,
-      namedWriteIn: isNamedWriteIn ? name : null,
-      partyText: partyRaw === '' ? null : partyRaw,
+    const bucket = groupedRows.get(contestName) ?? [];
+    bucket.push({
+      contestName,
+      rawContest,
+      rawCandidate,
+      partyRaw,
       votes,
-      place: opts.county,
       magnitude,
+      isContestTotalRow,
+      rcvRound,
     });
+    groupedRows.set(contestName, bucket);
+  }
+
+  const byContest = new Map<string, ContestAccumulator>();
+  for (const [contestName, contestRows] of groupedRows) {
+    // Prefer explicit `Contest Total` summary rows over precinct slices to prevent double-counting.
+    let selected = contestRows.some((r) => r.isContestTotalRow)
+      ? contestRows.filter((r) => r.isContestTotalRow)
+      : contestRows;
+    // For RCV contests carrying round numbers, take ONLY the final (highest) round.
+    const rounds = selected.map((r) => r.rcvRound).filter((r): r is number => r !== null);
+    if (rounds.length > 0) {
+      const finalRound = Math.max(...rounds);
+      selected = selected.filter((r) => r.rcvRound === finalRound);
+    }
+
+    const acc = new ContestAccumulator(contestName, {
+      districtText: null,
+      partyText: null,
+      electionLabel: opts.electionLabel,
+    });
+    for (const r of selected) {
+      if (WRITE_IN_AGGREGATE_RE.test(r.rawCandidate)) {
+        acc.writeInTotal += r.votes;
+        continue;
+      }
+      const isNamedWriteIn = NAMED_WRITE_IN_RE.test(r.rawCandidate);
+      const name = r.rawCandidate.replace(NAMED_WRITE_IN_RE, '').trim();
+      if (name === '') continue;
+      acc.add({
+        choice: name,
+        namedWriteIn: isNamedWriteIn ? name : null,
+        partyText: r.partyRaw === '' ? null : r.partyRaw,
+        votes: r.votes,
+        place: opts.county,
+        magnitude: r.magnitude,
+      });
+    }
+    byContest.set(contestName, acc);
   }
 
   return sortTallies([...byContest.values()].map((acc) => acc.tally(opts.sourceId, opts.county)));
@@ -1478,8 +1588,12 @@ function parseCaCountyXml(
     if (isQuestion) continue;
     const voteForStr = xmlAttrString(contest, '@_voteFor', '@_VoteFor');
     const magnitude =
-      (voteForStr !== '' ? parseVoteInt(voteForStr) : null) ?? parseVoteFor(rawName);
-    const contestName = stripVoteForClause(rawName);
+      (voteForStr !== '' ? parseVoteInt(voteForStr) : null) ??
+      parseVoteFor(rawName) ??
+      parseSeatCountFromTitle(rawName);
+    const contestName = stripVoteForClause(rawName)
+      .replace(/\s*\(\d{1,2}\)\s*$/u, '')
+      .trim();
     const acc = new ContestAccumulator(contestName, {
       districtText: null,
       partyText: null,
@@ -1616,6 +1730,7 @@ async function parseCaCountyPdf(
 
 export type CaCountyFileParseStatus =
   | 'ok'
+  | 'alarm_zero_contests'
   | 'rejected_unofficial'
   | 'rejected_preliminary'
   | 'rejected_unmarked'
@@ -1928,8 +2043,9 @@ export async function parseCaCountyFile(
     };
   }
 
+  const sanitized = sanitizeCaCountyTallies(parsed.tallies);
   return {
-    status: 'ok',
+    status: sanitized.length === 0 ? 'alarm_zero_contests' : 'ok',
     county: countyName,
     fips,
     publisher,
@@ -1937,7 +2053,7 @@ export async function parseCaCountyFile(
     termStart,
     format,
     certified: parsed.certification.certified,
-    tallies: sanitizeCaCountyTallies(parsed.tallies),
+    tallies: sanitized,
   };
 }
 
@@ -2214,6 +2330,9 @@ export function caCountyFilesSource(
           electionDate: date,
           sourceId,
         });
+        if (parsed.status === 'alarm_zero_contests') {
+          throw new ResultsFormatError(sourceId, `${only.county} election file yielded 0 contests`);
+        }
         return parsed.status === 'ok' ? parsed.tallies : [];
       }
       throw new ResultsFormatError(
@@ -2236,6 +2355,9 @@ export function caCountyFilesSource(
         fileNameOrUrl: stored.objectKey,
         sourceId,
       });
+      if (parsed.status === 'alarm_zero_contests') {
+        throw new ResultsFormatError(sourceId, `${county.county} election file yielded 0 contests`);
+      }
       return parsed.status === 'ok' ? parsed.tallies : [];
     },
 

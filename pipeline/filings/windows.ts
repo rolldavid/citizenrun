@@ -26,6 +26,7 @@ import type { RunContext, StageId } from '../lib/runner.ts';
 import { loadTimezoneRegister, zoneForCounty, zoneForState } from '../lib/timezones.ts';
 import type { TimezoneRegister } from '../lib/timezones.ts';
 import { readYamlFile } from '../lib/yaml.ts';
+import { loadFlCityVoteDays } from '../sources/fl-local-election-calendar.ts';
 import { StageFileInvalid, listStageStates, loadStageRows } from '../stages/shared/stage-io.ts';
 
 export type FilingWindow = {
@@ -1117,24 +1118,254 @@ export function findUncoveredOpenFilingIssuers(input: {
   );
 }
 
+export type MissingVoteDayBody = {
+  readonly state: string;
+  readonly jurisdictionKey: string;
+  readonly bodyKind?: string | null;
+  readonly schedule?: string | null;
+  readonly seats?: number;
+};
+
+export type MissingVoteDayStateSummary = {
+  readonly state: string;
+  readonly bodiesWithoutVoteDay: number;
+  readonly seatsWithoutVoteDay: number;
+  readonly jurisdictions: readonly string[];
+};
+
+/** Statutory spring election calendar metadata for annual/spring local government body kinds. */
+export type StatutorySpringCalendarRule = {
+  readonly state: 'NY' | 'MA' | 'ME' | 'SD';
+  readonly bodyKind: string;
+  readonly schedules: readonly string[];
+  /** Statutory spring 2027 election date when fixed by state law, or null when set by town warrant/bylaw. */
+  readonly statutorySpringDate2027: string | null;
+  readonly windowStart2027: string;
+  readonly windowEnd2027: string;
+  readonly citation: string;
+  readonly sourceUrl: string;
+};
+
+/** Verified statutory spring 2027 election calendar rules for NY villages, MA/ME towns, and SD townships. */
+export const STATUTORY_SPRING_CALENDARS: readonly StatutorySpringCalendarRule[] = Object.freeze([
+  {
+    state: 'NY',
+    bodyKind: 'village',
+    schedules: ['ny_muni_village'],
+    statutorySpringDate2027: '2027-03-16',
+    windowStart2027: '2027-03-16',
+    windowEnd2027: '2027-06-15',
+    citation: 'N.Y. Election Law § 15-104(1)(a)',
+    sourceUrl: 'https://legislation.nysenate.gov/pdf/laws/ELN15-104',
+  },
+  {
+    state: 'MA',
+    bodyKind: 'town',
+    schedules: ['ma_muni_town_annual'],
+    statutorySpringDate2027: null,
+    windowStart2027: '2027-02-01',
+    windowEnd2027: '2027-06-30',
+    citation: 'M.G.L. c. 39, § 9',
+    sourceUrl: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter39/Section9',
+  },
+  {
+    state: 'ME',
+    bodyKind: 'town',
+    schedules: ['me_muni_local_date'],
+    statutorySpringDate2027: null,
+    windowStart2027: '2027-03-01',
+    windowEnd2027: '2027-06-30',
+    citation: '30-A M.R.S. §§ 2525, 2528',
+    sourceUrl: 'https://legislature.maine.gov/statutes/30-A/title30-Asec2525.html',
+  },
+  {
+    state: 'SD',
+    bodyKind: 'township',
+    schedules: ['sd_muni_township_meeting'],
+    statutorySpringDate2027: '2027-03-02',
+    windowStart2027: '2027-03-02',
+    windowEnd2027: '2027-03-09',
+    citation: 'SDCL § 8-3-1',
+    sourceUrl: 'https://sdlegislature.gov/api/Statutes/8-3-1.html',
+  },
+]);
+
+/** Aggregates bodies lacking a known upcoming vote day by state (deduplicated by jurisdiction key). */
+export function countMissingVoteDayBodiesByState(
+  bodies: readonly MissingVoteDayBody[],
+): MissingVoteDayStateSummary[] {
+  const byState = new Map<string, { jurisdictions: Set<string>; seats: number }>();
+  for (const body of bodies) {
+    if (body.state === NATIONAL_STATE) continue;
+    let entry = byState.get(body.state);
+    if (entry === undefined) {
+      entry = { jurisdictions: new Set<string>(), seats: 0 };
+      byState.set(body.state, entry);
+    }
+    entry.jurisdictions.add(body.jurisdictionKey);
+    entry.seats += body.seats ?? 0;
+  }
+  return [...byState.entries()]
+    .map(([state, data]) => ({
+      state,
+      bodiesWithoutVoteDay: data.jurisdictions.size,
+      seatsWithoutVoteDay: data.seats,
+      jurisdictions: [...data.jurisdictions].sort(byteOrder),
+    }))
+    .sort((a, b) => b.bodiesWithoutVoteDay - a.bodiesWithoutVoteDay || byteOrder(a.state, b.state));
+}
+
+/**
+ * Finds local bodies in `state` whose recurring/spring offices have no known upcoming election
+ * date on or after `today`. Because filing windows only open when a vote day is known, counting
+ * missing-vote-day bodies alongside uncovered open windows prevents silent under-reporting.
+ */
+export function findMissingVoteDayBodies(input: {
+  readonly state: string;
+  readonly offices: readonly {
+    readonly slug: string;
+    readonly jurisdictionKey: string;
+    readonly schedule?: string | null;
+    readonly seats?: number;
+  }[];
+  readonly elections: readonly { readonly officeSlug: string; readonly date: string }[];
+  readonly today: string;
+  readonly recurringSchedules?: ReadonlySet<string>;
+}): MissingVoteDayBody[] {
+  const officesWithUpcoming = new Set<string>();
+  for (const election of input.elections) {
+    if (election.date >= input.today) {
+      officesWithUpcoming.add(election.officeSlug);
+    }
+  }
+  const stateKey = stateJurisdictionKey(input.state);
+  const byJurisdiction = new Map<string, { seats: number; schedule: string | null }>();
+  for (const office of input.offices) {
+    if (office.jurisdictionKey === stateKey) continue;
+    if (officesWithUpcoming.has(office.slug)) continue;
+    const schedule = office.schedule ?? null;
+    if (input.recurringSchedules !== undefined) {
+      if (schedule === null || !input.recurringSchedules.has(schedule)) continue;
+    }
+    const existing = byJurisdiction.get(office.jurisdictionKey);
+    if (existing === undefined) {
+      byJurisdiction.set(office.jurisdictionKey, {
+        seats: office.seats ?? 1,
+        schedule,
+      });
+    } else {
+      existing.seats += office.seats ?? 1;
+    }
+  }
+  return [...byJurisdiction.entries()]
+    .map(([jurisdictionKey, data]) => ({
+      state: input.state,
+      jurisdictionKey,
+      schedule: data.schedule,
+      seats: data.seats,
+    }))
+    .sort((a, b) => byteOrder(a.jurisdictionKey, b.jurisdictionKey));
+}
+
+const MissingDayOfficeFields = z.object({
+  slug: z.string(),
+  jurisdiction_key: z.string(),
+  seats: z.int().min(0).optional(),
+});
+
+/**
+ * Collects bodies without a known upcoming vote day across states with stage 2/4 offices (plus
+ * Florida municipalities currently held runoff-only without a primary/general vote day in
+ * `data/fl-city-vote-days.yaml`).
+ */
+export async function collectMissingVoteDayBodies(
+  ctx: RunContext,
+  today: string,
+  opts: { readonly includeFlCalendar?: boolean } = {},
+): Promise<MissingVoteDayBody[]> {
+  const out: MissingVoteDayBody[] = [];
+  const seen = new Set<string>();
+  const states = new Set<string>();
+  for (const stage of OFFICE_STAGES) {
+    for (const state of await listStageStates(ctx, stage)) {
+      if (state !== NATIONAL_STATE) states.add(state);
+    }
+  }
+  for (const state of [...states].sort(byteOrder)) {
+    const offices: { slug: string; jurisdictionKey: string; seats: number }[] = [];
+    const elections: { officeSlug: string; date: string }[] = [];
+    for (const stage of OFFICE_STAGES) {
+      for (const row of await rowsOrNone(ctx, stage, state, 'offices', MissingDayOfficeFields)) {
+        offices.push({
+          slug: row.slug,
+          jurisdictionKey: row.jurisdiction_key,
+          seats: row.seats ?? 1,
+        });
+      }
+      for (const row of await rowsOrNone(ctx, stage, state, 'elections', ElectionFields)) {
+        elections.push({ officeSlug: row.office_key, date: row.election_date });
+      }
+    }
+    if (offices.length === 0) continue;
+    for (const body of findMissingVoteDayBodies({ state, offices, elections, today })) {
+      const key = `${body.state}|${body.jurisdictionKey}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(body);
+    }
+  }
+  if (opts.includeFlCalendar !== false) {
+    try {
+      const flDays = await loadFlCityVoteDays();
+      for (const city of flDays.cities) {
+        if (city.next_vote_date !== null) continue;
+        if (!city.held_runoff_only) continue;
+        const key = `FL|${city.unit_key}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push({
+          state: 'FL',
+          jurisdictionKey: city.unit_key,
+          bodyKind: 'city',
+          seats: 0,
+        });
+      }
+    } catch {
+      // Optional calendar file absent in synthetic test environments.
+    }
+  }
+  return out;
+}
+
 export type UncoveredIssuerStateSummary = {
   readonly state: string;
   readonly count: number;
   readonly earliestClose: string;
   readonly latestClose: string;
   readonly issuers: readonly string[];
+  readonly missingVoteDayBodies?: number;
+  readonly missingVoteDaySeats?: number;
 };
 
 /**
  * Aggregates uncovered open-filing-window issuers by state, ordered by earliest closing date then
- * state code, so hourly filing plans can emit a concise per-state visibility alarm.
+ * state code, so hourly filing plans can emit a concise per-state visibility alarm. When
+ * `missingByState` is provided, also merges per-state counts of bodies lacking a known vote day.
  */
 export function summarizeUncoveredOpenFilingIssuers(
   tasks: readonly FilingDiscoveryTask[],
+  missingByState?: readonly MissingVoteDayStateSummary[],
 ): UncoveredIssuerStateSummary[] {
   const byState = new Map<
     string,
-    { earliestClose: string; latestClose: string; issuers: Set<string>; count: number }
+    {
+      earliestClose: string;
+      latestClose: string;
+      issuers: Set<string>;
+      count: number;
+      missingVoteDayBodies?: number;
+      missingVoteDaySeats?: number;
+    }
   >();
   for (const task of tasks) {
     const existing = byState.get(task.state);
@@ -1156,6 +1387,25 @@ export function summarizeUncoveredOpenFilingIssuers(
     existing.issuers.add(task.issuer);
     existing.count += 1;
   }
+  if (missingByState !== undefined) {
+    const missingMap = new Map(missingByState.map((m) => [m.state, m]));
+    for (const [state, data] of byState) {
+      const missing = missingMap.get(state);
+      data.missingVoteDayBodies = missing?.bodiesWithoutVoteDay ?? 0;
+      data.missingVoteDaySeats = missing?.seatsWithoutVoteDay ?? 0;
+    }
+    for (const missing of missingByState) {
+      if (missing.bodiesWithoutVoteDay === 0 || byState.has(missing.state)) continue;
+      byState.set(missing.state, {
+        earliestClose: 'none',
+        latestClose: 'none',
+        issuers: new Set<string>(),
+        count: 0,
+        missingVoteDayBodies: missing.bodiesWithoutVoteDay,
+        missingVoteDaySeats: missing.seatsWithoutVoteDay,
+      });
+    }
+  }
   return [...byState.entries()]
     .map(([state, data]) => ({
       state,
@@ -1163,6 +1413,12 @@ export function summarizeUncoveredOpenFilingIssuers(
       earliestClose: data.earliestClose,
       latestClose: data.latestClose,
       issuers: [...data.issuers].sort(byteOrder),
+      ...(data.missingVoteDayBodies !== undefined
+        ? { missingVoteDayBodies: data.missingVoteDayBodies }
+        : {}),
+      ...(data.missingVoteDaySeats !== undefined
+        ? { missingVoteDaySeats: data.missingVoteDaySeats }
+        : {}),
     }))
     .sort((a, b) => byteOrder(a.earliestClose, b.earliestClose) || byteOrder(a.state, b.state));
 }
@@ -1171,10 +1427,12 @@ export function summarizeUncoveredOpenFilingIssuers(
 export function formatUncoveredOpenFilingSummary(
   summaries: readonly UncoveredIssuerStateSummary[],
 ): string[] {
-  return summaries.map(
-    (row) =>
-      `uncovered_open_issuers state=${row.state} windows=${String(row.count)} issuers=${String(row.issuers.length)} earliest_close=${row.earliestClose} latest_close=${row.latestClose}`,
-  );
+  return summaries.map((row) => {
+    const base = `uncovered_open_issuers state=${row.state} windows=${String(row.count)} issuers=${String(row.issuers.length)} earliest_close=${row.earliestClose} latest_close=${row.latestClose}`;
+    return row.missingVoteDayBodies === undefined
+      ? base
+      : `${base} missing_vote_day_bodies=${String(row.missingVoteDayBodies)}`;
+  });
 }
 
 /**

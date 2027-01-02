@@ -364,6 +364,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'fl-zephyrhills-council',
     'fl-auditor-municipal',
     'fl-cdd-sites',
+    'fl-swcd-reviews',
   ],
   GA: [
     'ga-gsa-sheriffs',
@@ -641,6 +642,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     ...countyLocalDirectoryReaders('IL').map(([key]) => key),
     'library-district-boards',
     'il-municipal-township-libraries',
+    'il-lrseis-filers-north',
+    'il-lrseis-filers-south',
   ],
   IN: [
     'in-aim-municipal',
@@ -655,6 +658,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'in-precinct-committeemen',
     'in-town-councils',
     'in-enr-school-boards',
+    'in-gateway-100r',
   ],
   KS: [
     'ks-20015-townships',
@@ -768,6 +772,11 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ma-milford-town-meeting',
     'ma-needham-town-meeting',
     'ma-stoughton-town-meeting',
+    'ma-falmouth-town-meeting',
+    'ma-reading-town-meeting',
+    'ma-south-hadley-town-meeting',
+    'ma-auburn-town-meeting',
+    'ma-saugus-town-meeting',
     'ma-mma-towns',
     'civicpatch-verified-ma',
     'ma-wellesley-town-meeting',
@@ -1029,6 +1038,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ne-democratic-county-chairs',
     'ne-budget-minutes',
     'ne-knox-townships',
+    'ne-omaha-schools',
   ],
   NH: [
     'nh-nhacd-conservation-websites',

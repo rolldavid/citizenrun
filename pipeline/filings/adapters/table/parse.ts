@@ -247,10 +247,10 @@ export const OFFICE_HEADER_KEYWORD_RE =
   /\b(?:mayor|vice\s+mayor|council(?:\s*members?|\s*persons?|\s*men|\s*man|\s*women|\s*woman)?|alder(?:men|man|persons?|women|woman)|commissioners?|county\s+commission|board\s+of\s+(?:county\s+)?(?:supervisors?|commissioners?|education|trustees?|directors?|aldermen|selectmen|assessors?|review)|supervisors?|trustees?|select(?:board|men|man|persons?)|school\s+(?:board|directors?|committee)|clerks?|treasurers?|assessors?|tax\s+collectors?|collector\s+of\s+taxes|auditors?|controllers?|comptrollers?|coroners?|recorders?|register\s+of\s+(?:deeds|wills)|prothonotary|sheriff|constables?|marshals?|surveyors?|judges?|justices?\s+of\s+the\s+peace|magistrates?|district\s+attorney|prosecuting\s+attorney|state'?s\s+attorney|county\s+attorney|city\s+attorney|public\s+administrator|moderator|township\s+board|village\s+president|borough\s+council|fire\s+(?:protection\s+)?district|water\s+district|park\s+district|library\s+(?:district|board|trustees?)|conservation\s+district|hospital\s+district|ambulance\s+district|drainage\s+district|sanitary\s+district)\b/iu;
 
 const FREE_LIST_SKIP_LINE_RE =
-  /^(?:page\s+\d+(?:\s+of\s+\d+)?|unofficial\s+candidate\s+list|official\s+candidate\s+list|candidate\s+(?:listing|filings?|list)|list\s+of\s+candidates|general\s+election|primary\s+election|municipal\s+election|consolidated\s+election|special\s+election|election\s+date\b.*|updated\b.*|as\s+of\b.*|term\s*:?\s*\d+\s*(?:year|yr)s?|\d+[- ]?(?:year|yr)\s+(?:unexpired\s+)?term|unexpired\s+term|full\s+term|for\s+(?:the\s+)?\d{4}\s+.*election|\*+\s*denotes?\s+incumbent|[-=_*]{3,})$/iu;
+  /^(?:page\s+\d+(?:\s+of\s+\d+)?|unofficial\s+candidate\s+list|official\s+candidate\s+list|candidate\s+(?:listing|filings?|list)|list\s+of\s+candidates|general\s+election|primary\s+election|municipal\s+election|consolidated\s+election|special\s+election|election\s+date\b.*|updated\b.*|as\s+of\b.*|term\s*:?\s*\d+\s*(?:year|yr)s?|\d+[- ]?(?:year|yr)\s+(?:unexpired\s+)?term|unexpired\s+term|full\s+term|for\s+(?:the\s+)?\d{4}\s+.*election|\*+\s*denotes?\s+incumbent|incumbent|challenger|[-=_*]{3,})$/iu;
 
 const CONTACT_LINE_RE =
-  /(?:\b[\w.+-]+@[\w-]+\.[\w.-]+\b|\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}|\bp\.?\s*o\.?\s+box\s+\d+|\b\d{1,6}\s+[a-z0-9.'-]+(?:\s+[a-z0-9.'-]+){0,4}\s+(?:st|street|ave|avenue|rd|road|dr|drive|ln|lane|ct|court|blvd|boulevard|way|pl|place|cir|circle|hwy|highway|pkwy|parkway)\b)/iu;
+  /(?:\b[\w.+-]+@[\w-]+\.[\w.-]+\b|\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}|\bp\.?\s*o\.?\s+box\s+\d+|\b\d{1,6}\s+[a-z0-9.'-]+(?:\s+[a-z0-9.'-]+){0,4}\s+(?:st|street|ave|avenue|rd|road|dr|drive|ln|lane|ct|court|blvd|boulevard|way|pl|place|cir|circle|hwy|highway|pkwy|parkway|ter|terrace|trl|trail|loop|pass|pt|point)\b|\b[A-Za-z .'-]+,\s*(?:AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)\s+\d{5}(?:-\d{4})?\b)/iu;
 
 const TRAILING_PARTY_RE =
   /\s*(?:\(([^)]{1,30})\)|[-–—]\s*(democrat(?:ic)?|republican|non-?partisan|independent|libertarian|green|conservative|working\s+families|dem|rep|np|ind|lib|[dr])\s*)$/iu;
@@ -394,7 +394,7 @@ export function parseFreeListLines(
 
     let candidateLine = stripped.text
       .replace(/^(?:\d+[.)]\s+|[-•*▪]\s+)/u, '')
-      .replace(/\s*\((?:incumbent|inc\.?)\)\s*$/iu, '')
+      .replace(/(?:,\s*|\s*[-–—]\s*|\s*\(\s*)(?:incumbent|inc\.?)(?:\s*\))?\s*$/iu, '')
       .replace(/\*+$/u, '')
       .trim();
 
@@ -616,6 +616,11 @@ export function parseTable(
     };
   }
   const indexes = columnIndexes(config);
+  const matrixIndexes = (config.office_matrix_columns ?? []).map((label) => ({
+    label,
+    index: header.indexOf(foldHeading(label)),
+  }));
+  const matrixMarkRe = /^(?:x|✓|✔|yes|y|1|•|●)$/iu;
   const statusMap = statusMapOf(config);
   const sourceUrl = config.url ?? config.page ?? '';
   const partyLabels = new Set<string>();
@@ -624,13 +629,16 @@ export function parseTable(
   const rows: ParsedFiling[] = [];
   let errors = 0;
   for (const record of grid.rows) {
-    // Only the mapped columns' cells are read.
+    // Only the mapped columns' cells (and optional office matrix columns) are read.
     const read = new Map<TableField, string>();
     for (const [field, index] of indexes) {
       read.set(field, clean(record[index]));
     }
+    const matrixOffices = matrixIndexes
+      .filter(({ index }) => index >= 0 && matrixMarkRe.test(clean(record[index])))
+      .map(({ label }) => label);
     const value = (field: TableField): string => read.get(field) ?? '';
-    if ([...read.values()].every((cell) => cell === '')) {
+    if ([...read.values()].every((cell) => cell === '') && matrixOffices.length === 0) {
       continue;
     }
     // A header repeated inside the table.
@@ -663,58 +671,60 @@ export function parseTable(
           last: value('last_name'),
           suffix: value('suffix'),
         }) ?? '');
-    const office = value('office');
+    const offices = matrixIndexes.length > 0 ? matrixOffices : [value('office')].filter(Boolean);
     const electionDate =
       config.election.from === 'fixed'
         ? config.election.date
         : tableDate(value('election_date'), config.format);
-    if (name === '' || office === '' || status === null || electionDate === null) {
+    if (name === '' || offices.length === 0 || status === null || electionDate === null) {
       errors += 1;
       continue;
     }
     const district = value('district');
     const jurisdiction = value('jurisdiction');
     const filedOn = value('filed_on');
-    const row: AllowedFilingRow = {
-      name,
-      ...nameParts(name, indexes.has('name') ? config.name_format : 'last_first'),
-      office_text: office,
-      district_text: indexes.has('district')
-        ? district === ''
-          ? null
-          : district
-        : districtLabelOf(config.contest_rules, office),
-      jurisdiction_text: jurisdiction === '' ? null : jurisdiction,
-      party: filingParty(party === '' ? null : party),
-      filed_on: filedOn === '' ? null : tableDate(filedOn, config.format),
-      status,
-      election_date: electionDate,
-      source_url: sourceUrl,
-    };
-    const key = filingKey({
-      state: config.state,
-      source: config.source,
-      electionDate,
-      officeText: office,
-      rawName: name,
-    });
-    const plain = JSON.stringify(row);
-    const before = seen.get(key);
-    if (before !== undefined) {
-      // The same filing listed twice is one row; two different rows under one key are an error.
-      if (before !== plain) {
-        errors += 1;
+    for (const office of offices) {
+      const row: AllowedFilingRow = {
+        name,
+        ...nameParts(name, indexes.has('name') ? config.name_format : 'last_first'),
+        office_text: office,
+        district_text: indexes.has('district')
+          ? district === ''
+            ? null
+            : district
+          : districtLabelOf(config.contest_rules, office),
+        jurisdiction_text: jurisdiction === '' ? null : jurisdiction,
+        party: filingParty(party === '' ? null : party),
+        filed_on: filedOn === '' ? null : tableDate(filedOn, config.format),
+        status,
+        election_date: electionDate,
+        source_url: sourceUrl,
+      };
+      const key = filingKey({
+        state: config.state,
+        source: config.source,
+        electionDate,
+        officeText: office,
+        rawName: name,
+      });
+      const plain = JSON.stringify(row);
+      const before = seen.get(key);
+      if (before !== undefined) {
+        // The same filing listed twice is one row; two different rows under one key are an error.
+        if (before !== plain) {
+          errors += 1;
+        }
+        continue;
       }
-      continue;
+      seen.set(key, plain);
+      const officeHint = resolveTableOffice(config, row, parse);
+      rows.push({
+        row,
+        electionKind: electionKindOf(config, officeHint, electionDate, parse),
+        officeHint,
+        facts: [],
+      });
     }
-    seen.set(key, plain);
-    const officeHint = resolveTableOffice(config, row, parse);
-    rows.push({
-      row,
-      electionKind: electionKindOf(config, officeHint, electionDate, parse),
-      officeHint,
-      facts: [],
-    });
   }
   return {
     rows,

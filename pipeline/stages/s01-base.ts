@@ -719,7 +719,11 @@ export async function votingDistrictLayer(
   if (precinctMap !== null && precinctMap.state_fips !== input.stateFips) {
     throw Error(`Inconsistent ${state} precinct map state FIPS`);
   }
-  if (precinctMap !== null && precinctMap.counties === undefined && precinctMap.replaces_2020_vtd) {
+  if (
+    precinctMap !== null &&
+    precinctMap.replaces_2020_vtd &&
+    (precinctMap.counties === undefined || state === 'KS')
+  ) {
     return readPrecinctMapLayer(ctx, precinctMap, input.mask);
   }
   const files = await ensureVtdEdition(ctx, state);
