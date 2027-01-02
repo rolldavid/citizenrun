@@ -49,7 +49,13 @@ import {
 import type { CycleMethodCents } from '../categories/state.ts';
 import { writeStageRows } from '../inputs.ts';
 import type { BEntityTopicLink } from '../topics.ts';
-import { STATE_ADAPTERS, adapterScope, stateAdapterFor } from './adapters.ts';
+import {
+  STATE_ADAPTERS,
+  STATE_FILED_REPORT_READERS,
+  STATE_NO_REPORT_MARK_READERS,
+  adapterScope,
+  stateAdapterFor,
+} from './adapters.ts';
 import { loadNicknamePairs, loadScopePersons, loadStateDonorTable } from './inputs.ts';
 import type { StateDonorTable, StatePerson } from './inputs.ts';
 import {
@@ -226,14 +232,224 @@ function stateScopeEntry(repoRoot: string, state: string): StateScopeEntry | nul
   return entry === undefined || entry.scope === 'federal' ? null : entry;
 }
 
+/** Default NC SBE CFDocLkup report kinds queried by the filed-report reader. */
+export const NC_DEFAULT_REPORT_KINDS = [
+  'QTR1',
+  'QTR2',
+  'QTR3',
+  'QTR4',
+  'MYSA',
+  'YESA',
+  'Certificate of Threshold',
+] as const;
+
+const STANDALONE_TABLE_SHA256 = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
+
+const STANDALONE_READER_STATES: readonly ('FL' | 'MT' | 'TN')[] = ['FL', 'MT', 'TN'];
+
+function isStandaloneReaderState(state: string): state is 'FL' | 'MT' | 'TN' {
+  return (
+    stateAdapterFor(state, STATE_ADAPTERS) === null &&
+    (Object.hasOwn(STATE_FILED_REPORT_READERS, state) ||
+      Object.hasOwn(STATE_NO_REPORT_MARK_READERS, state))
+  );
+}
+
+/**
+ * Invokes the registered standalone filed-report summary reader in `STATE_FILED_REPORT_READERS`
+ * for `state` across `cycles`, returning balanced filed reports plus any threshold no-report marks
+ * discovered alongside them (e.g. NC Certificate of Threshold).
+ */
+export async function readRegisteredFiledReports(
+  ctx: RunContext,
+  state: string,
+  cycles: readonly number[],
+  opts: {
+    readonly ncReportKinds?: readonly string[];
+    readonly waC4Rows?: readonly Record<string, unknown>[];
+    readonly waFilerIds?: readonly string[];
+  } = {},
+): Promise<{
+  readonly reports: StateFiledReport[];
+  readonly thresholdMarks: StateNoReportRegisterMark[];
+}> {
+  const uniqueCycles = [...new Set(cycles)].sort((a, b) => a - b);
+  const reports: StateFiledReport[] = [];
+  const thresholdMarks: StateNoReportRegisterMark[] = [];
+  if (state === 'NC') {
+    const reportKinds = opts.ncReportKinds ?? NC_DEFAULT_REPORT_KINDS;
+    for (const reportYear of uniqueCycles) {
+      const result = await STATE_FILED_REPORT_READERS.NC.read(ctx, { reportYear, reportKinds });
+      reports.push(...result.reports);
+      thresholdMarks.push(...result.thresholdMarks);
+    }
+  } else if (state === 'TN') {
+    for (const electionYear of uniqueCycles) {
+      const result = await STATE_FILED_REPORT_READERS.TN.read(ctx, { electionYear });
+      reports.push(...result.reports);
+    }
+  } else if (state === 'CO') {
+    for (const electionYear of uniqueCycles) {
+      const result = await STATE_FILED_REPORT_READERS.CO.read(ctx, { electionYear });
+      reports.push(...result.reports);
+    }
+  } else if (state === 'WA' && opts.waC4Rows !== undefined) {
+    const parsed = STATE_FILED_REPORT_READERS.WA.parseC4(opts.waC4Rows, {
+      ...(opts.waFilerIds === undefined ? {} : { filerIds: opts.waFilerIds }),
+      today: ctx.today,
+    });
+    reports.push(...parsed.raw);
+  }
+  return { reports, thresholdMarks };
+}
+
+/**
+ * Invokes the registered standalone no-report mark reader in `STATE_NO_REPORT_MARK_READERS` for
+ * `state` across `cycles`.
+ */
+export async function readRegisteredNoReportMarks(
+  ctx: RunContext,
+  state: string,
+  cycles: readonly number[],
+): Promise<StateNoReportRegisterMark[]> {
+  const uniqueCycles = [...new Set(cycles)].sort((a, b) => a - b);
+  const marks: StateNoReportRegisterMark[] = [];
+  if (state === 'FL') {
+    for (const electionYear of uniqueCycles) {
+      const result = await STATE_NO_REPORT_MARK_READERS.FL.fetch(ctx, { electionYear });
+      marks.push(...result.marks);
+    }
+  } else if (state === 'MT') {
+    for (const electionYear of uniqueCycles) {
+      const result = await STATE_NO_REPORT_MARK_READERS.MT.fetch(ctx, { electionYear });
+      marks.push(...result.marks);
+    }
+  } else if (state === 'KY') {
+    for (const electionYear of uniqueCycles) {
+      const result = await STATE_NO_REPORT_MARK_READERS.KY.fetch(ctx, { electionYear });
+      marks.push(...result.marks);
+    }
+  }
+  return marks;
+}
+
+function tnChamberOf(officeText: string | null): 'house' | 'senate' | null {
+  if (officeText === null) return null;
+  if (/\bsenate|senator\b/iu.test(officeText)) return 'senate';
+  if (/\bhouse|representative\b/iu.test(officeText)) return 'house';
+  return null;
+}
+
+function makeStandaloneReaderEntry(state: 'FL' | 'MT' | 'TN'): StateAdapterEntry {
+  const id = state === 'FL' ? 'fl-dos' : state === 'MT' ? 'mt-copp' : 'tn-tncamp';
+  const dataset =
+    state === 'FL' ? 'fl-dos-cf-waivers' : state === 'MT' ? 'mt-copp-cf-thresholds' : 'tn-ref-cf';
+  const stateNameTokens =
+    state === 'FL' ? ['FLORIDA', 'FL'] : state === 'MT' ? ['MONTANA', 'MT'] : ['TENNESSEE', 'TN'];
+  return {
+    id,
+    state,
+    profile: {
+      classes: { '': 'unclassified' },
+      tiers: ['chamber_district_family', 'chamber_full_name', 'full_name'],
+      chamberOf: state === 'TN' ? tnChamberOf : () => null,
+      termYears: null,
+      duplicateRule: 'none',
+      reportUrl: () => null,
+      nameFormat: 'first_last',
+      stateNameTokens,
+      datasets: [dataset],
+    },
+    create() {
+      let tnCache: Promise<{
+        readonly candidates: readonly {
+          readonly candidateId: string;
+          readonly candidateName: string;
+          readonly officeText: string | null;
+          readonly district: string | null;
+          readonly electionYear: number;
+        }[];
+        readonly reports: readonly StateFiledReport[];
+      }> | null = null;
+      const loadTn = (ctx: RunContext, electionYear: number) => {
+        tnCache ??= STATE_FILED_REPORT_READERS.TN.read(ctx, { electionYear }).then((res) => ({
+          candidates: res.candidates,
+          reports: res.reports,
+        }));
+        return tnCache;
+      };
+      return {
+        id,
+        state,
+        async *filers(ctx) {
+          if (state !== 'TN') return;
+          const electionYear = Number(ctx.today.slice(0, 4));
+          const { candidates } = await loadTn(ctx, electionYear);
+          for (const cand of candidates) {
+            yield {
+              filerId: cand.candidateId,
+              candidateName: cand.candidateName,
+              officeText: cand.officeText,
+              district: cand.district,
+              electionYear: cand.electionYear,
+              jurisdictionText: null,
+            };
+          }
+        },
+        async *contributions() {},
+        ...(state === 'TN'
+          ? {
+              async *filedReports(ctx: RunContext, window: StateWindow) {
+                const { reports } = await loadTn(ctx, window.cycle);
+                const wanted = new Set(window.filerIds);
+                for (const report of reports) {
+                  if (wanted.has(report.filerId)) yield report;
+                }
+              },
+            }
+          : {
+              async *noReportMarks(ctx: RunContext) {
+                const cycle = Number(ctx.today.slice(0, 4));
+                const marks = await readRegisteredNoReportMarks(ctx, state, [cycle]);
+                yield* marks;
+              },
+            }),
+        report() {
+          return {
+            datasets: {},
+            rowsRead: 0,
+            requests: 0,
+            duplicatesRemoved: 0,
+            rowsDropped: [],
+            categoryCents: { rule: 0, model: 0, none: 0 },
+          };
+        },
+      };
+    },
+  };
+}
+
 /** PC12B-32: an adapter, a scopes.yaml entry and a reviewed donor table; reads local files only. */
 function precondition(state: string, deps: MoneyStateDeps): Ready | Refusal {
-  const entry = stateAdapterFor(state, deps.adapters);
-  if (entry === null) {
-    return { reason: 'no_adapter' };
-  }
   const funding = loadFundingFiles(deps.repoRoot);
   const scopeEntry = funding.scopes.find((scope) => scope.scope === state);
+  const entry = stateAdapterFor(state, deps.adapters);
+  if (entry === null) {
+    if (deps.adapters === STATE_ADAPTERS && isStandaloneReaderState(state)) {
+      if (scopeEntry === undefined || scopeEntry.scope === 'federal') {
+        return { reason: 'no_scope_entry' };
+      }
+      return {
+        repoRoot: deps.repoRoot,
+        entry: makeStandaloneReaderEntry(state),
+        scopeEntry,
+        table: { state, reviewedOn: 'standalone', sha256: STANDALONE_TABLE_SHA256, donors: [] },
+        links: funding.links.filter((link) => link.scope === state),
+        topicFiles: () => (deps.topicFiles ?? loadStateTopicFiles)(deps.repoRoot),
+      };
+    }
+    return { reason: 'no_adapter' };
+  }
   if (scopeEntry === undefined || scopeEntry.scope === 'federal') {
     return { reason: 'no_scope_entry' };
   }
@@ -252,18 +468,23 @@ function precondition(state: string, deps: MoneyStateDeps): Ready | Refusal {
 }
 
 /**
- * The registered scopes with a scopes.yaml entry and a reviewed donor table: the state scopes
+ * The registered scopes with a scopes.yaml entry and a reviewed donor table (plus standalone
+ * filed-report / no-report-mark reader states with a scopes.yaml entry): the state scopes
  * ascending, then the local scopes ascending.
  */
 export function reviewedStates(deps: MoneyStateDeps): string[] {
-  return deps.adapters
+  const reviewed = deps.adapters
     .map((entry) => adapterScope(entry))
     .filter(
       (state) =>
         stateScopeEntry(deps.repoRoot, state) !== null &&
         (loadStateDonorTable(deps.repoRoot, state)?.reviewedOn ?? null) !== null,
-    )
-    .sort(scopeOrder);
+    );
+  const standalone =
+    deps.adapters === STATE_ADAPTERS
+      ? STANDALONE_READER_STATES.filter((state) => stateScopeEntry(deps.repoRoot, state) !== null)
+      : [];
+  return [...new Set([...reviewed, ...standalone])].sort(scopeOrder);
 }
 
 /** A state the stage was asked to run although its precondition refuses it. */
@@ -858,9 +1079,13 @@ async function buildState(
       );
     }
   }
-  // Filed four-figure reports (DN-230, DN-232) and per-person no-report marks (DN-231) fail on
-  // their own without blocking contributions or spending lines.
+  // Filed four-figure reports and per-person no-report marks fail on their own without blocking
+  // contributions or spending lines. Uses adapter methods when implemented, otherwise invokes the
+  // registered standalone readers in STATE_FILED_REPORT_READERS / STATE_NO_REPORT_MARK_READERS.
   const filedReportRows: StateFiledReport[] = [];
+  const rawNoReportMarks: StateNoReportRegisterMark[] = [];
+  const windowCycles = [...new Set(windows.map((window) => window.cycle))].sort((a, b) => a - b);
+  const markCycles = windowCycles.length > 0 ? windowCycles : [Number(ctx.today.slice(0, 4))];
   if (adapter.filedReports !== undefined) {
     try {
       for (const window of windows) {
@@ -869,11 +1094,24 @@ async function buildState(
     } catch (error) {
       ctx.log.warn('money_state.filed_reports_failed', { state, errorClass: errorClass(error) });
     }
+  } else if (Object.hasOwn(STATE_FILED_REPORT_READERS, state) && windowCycles.length > 0) {
+    try {
+      const read = await readRegisteredFiledReports(ctx, state, windowCycles);
+      filedReportRows.push(...read.reports);
+      rawNoReportMarks.push(...read.thresholdMarks);
+    } catch (error) {
+      ctx.log.warn('money_state.filed_reports_failed', { state, errorClass: errorClass(error) });
+    }
   }
-  const rawNoReportMarks: StateNoReportRegisterMark[] = [];
   if (adapter.noReportMarks !== undefined) {
     try {
       rawNoReportMarks.push(...(await collect(adapter.noReportMarks(ctx))));
+    } catch (error) {
+      ctx.log.warn('money_state.no_report_marks_failed', { state, errorClass: errorClass(error) });
+    }
+  } else if (Object.hasOwn(STATE_NO_REPORT_MARK_READERS, state)) {
+    try {
+      rawNoReportMarks.push(...(await readRegisteredNoReportMarks(ctx, state, markCycles)));
     } catch (error) {
       ctx.log.warn('money_state.no_report_marks_failed', { state, errorClass: errorClass(error) });
     }
@@ -1421,6 +1659,26 @@ async function buildState(
       StateSpendingAgreementQueueSchema,
     ),
   );
+  const peopleLinked = new Set(links.map((link) => link.personKey)).size;
+  const peopleWithTotals = new Set(
+    personCycles
+      .filter(
+        (row) =>
+          row.total_receipts_cents !== null ||
+          row.total_spent_cents !== null ||
+          row.cash_on_hand_cents !== null,
+      )
+      .map((row) => row.person_key),
+  ).size;
+  ctx.log.info('money_state.state_totals', {
+    state,
+    peopleLinked,
+    peopleWithTotals,
+    filedReportsRead: filedReportStats.read,
+    filedReportsBalanced: filedReportStats.balanced,
+    noReportMarksRead: noReportStats.read,
+    noReportMarksAccepted: noReportStats.accepted,
+  });
   ctx.log.info('money_state.totals_check', {
     state,
     agrees: report.totals_agreement['agrees'] ?? 0,
