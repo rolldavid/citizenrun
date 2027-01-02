@@ -28,6 +28,7 @@ import { load } from 'cheerio';
 import type { RunContext } from '../../lib/runner.ts';
 import {
   cleanHolder,
+  cleanHolderWithNameFallback,
   finalizeDirectoryRead,
   isPdfBytes,
   normalizeCase,
@@ -37,7 +38,6 @@ import {
 } from './batch23-shared.ts';
 import {
   directoryRow,
-  holderName,
   officialUrl,
   readFailure,
   rowCarriesContact,
@@ -324,7 +324,7 @@ export function parseAshtabulaTownshipPdf(input: {
         continue;
       }
       const normalized = /^[A-Z\s.'-]+$/u.test(cleaned) ? normalizeCase(cleaned) : cleaned;
-      const holder = cleanHolder(normalized) ?? holderName(normalized);
+      const holder = cleanHolderWithNameFallback(normalized);
       if (holder === null || !holder.first || !holder.last) continue;
       emitted += 1;
       if (!historicalOnly) {
@@ -414,7 +414,7 @@ export function parseAshtabulaDirectTownshipHtml(input: {
         heldMalformedNames.push(cleaned);
         continue;
       }
-      const holder = cleanHolder(cleaned) ?? holderName(cleaned);
+      const holder = cleanHolderWithNameFallback(cleaned);
       if (holder && holder.first && holder.last) {
         const k = `${officeTitle}|${holder.full.toLowerCase()}`;
         if (!seen.has(k)) {
@@ -462,7 +462,7 @@ export function parseAshtabulaDirectTownshipHtml(input: {
       heldMalformedNames.push(cleaned);
       continue;
     }
-    const holder = cleanHolder(cleaned) ?? holderName(cleaned);
+    const holder = cleanHolderWithNameFallback(cleaned);
     if (!holder || !holder.first || !holder.last) continue;
     const k = `${officeTitle}|${holder.full.toLowerCase()}`;
     if (seen.has(k)) continue;
@@ -584,14 +584,14 @@ export function parseFranklinFctaHtml(html: string): FranklinFctaParseResult {
       .map((p) => {
         const { cleaned } = stripChairAndTermNotes(p);
         if (ASHTABULA_CONTACT_LINE_RE.test(cleaned) || hasMalformedNameSuffix(cleaned)) return null;
-        return cleanHolder(cleaned) ?? holderName(cleaned);
+        return cleanHolderWithNameFallback(cleaned);
       })
       .filter((h): h is HolderName => h !== null && Boolean(h.first) && Boolean(h.last));
 
     const { cleaned: cleanedFiscal } = stripChairAndTermNotes(fiscalRaw);
     const fiscal =
       !ASHTABULA_CONTACT_LINE_RE.test(cleanedFiscal) && !hasMalformedNameSuffix(cleanedFiscal)
-        ? (cleanHolder(cleanedFiscal) ?? holderName(cleanedFiscal))
+        ? cleanHolderWithNameFallback(cleanedFiscal)
         : null;
 
     if (trustees.length !== 3 || fiscal === null || !fiscal.first || !fiscal.last) {
@@ -651,7 +651,7 @@ export function corroborateFranklinWithDirectTownship(input: {
   const directory = input.directory ?? OH_FRANKLIN_TOWNSHIPS.key;
   const directMap = new Map<string, string>();
   for (const d of input.directObservations) {
-    const h = cleanHolder(d.fullName) ?? holderName(d.fullName);
+    const h = cleanHolderWithNameFallback(d.fullName);
     if (!h?.first || !h.last) continue;
     const key = `${d.township.toLowerCase()}|${d.officeTitle.toLowerCase()}|${h.first.toLowerCase()}|${h.last.toLowerCase()}`;
     directMap.set(key, d.sourceUrl);

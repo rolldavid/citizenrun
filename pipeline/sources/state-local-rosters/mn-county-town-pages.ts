@@ -14,7 +14,7 @@ import {
   normalizeTermEndIso,
 } from '../../stages/local/roster-retention.ts';
 import {
-  cleanHolder,
+  cleanHolderWithNameFallback,
   finalizeDirectoryRead,
   normalizeCase,
   streamTransient,
@@ -22,7 +22,6 @@ import {
 import type { CountyScopedJurisdiction } from './county-directory-block-readers.ts';
 import {
   directoryRow,
-  holderName,
   officialUrl,
   readFailure,
   rowCarriesContact,
@@ -979,10 +978,7 @@ export function parseMnCountyTownPage(
       const nextRole = classifyMnTownRole(next, 'all_elected');
       if (nextRole !== null) {
         const candidate = stripPiiAndExtractTerm(line).nameText;
-        if (
-          candidate !== '' &&
-          (cleanHolder(candidate) !== null || holderName(normalizeCase(candidate)) !== null)
-        ) {
+        if (candidate !== '' && cleanHolderWithNameFallback(candidate) !== null) {
           pairs.push({ roleRaw: next, valueRaw: line });
           i += 1;
           continue;
@@ -1051,7 +1047,7 @@ export function parseMnCountyTownPage(
       continue;
     }
 
-    const holder = cleanHolder(nameText) ?? holderName(normalizeCase(nameText));
+    const holder = cleanHolderWithNameFallback(nameText);
     if (holder === null) continue;
     if (placeNames.has(normalizeTownKey(holder.full))) {
       refusedPlaceNames.push(holder.full);

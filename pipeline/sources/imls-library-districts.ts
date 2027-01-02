@@ -1048,16 +1048,39 @@ export type IlMunicipalTownshipLibraryTarget = {
   readonly asOf?: string | null;
 };
 
+/** Verified Illinois municipal and township public library board targets. */
+export const IL_MUNICIPAL_TOWNSHIP_LIBRARY_TARGETS: readonly IlMunicipalTownshipLibraryTarget[] = [
+  {
+    imlsRow: {
+      fscskey: 'IL0417',
+      libname: 'Park Forest Public Library',
+      stabr: 'IL',
+      zip: '60466',
+      phone: null,
+      c_legbas: 'CI',
+    },
+    unitName: 'Park Forest',
+    county: 'Cook',
+    url: 'https://www.pfpl.org/libraryboard',
+    hasBoardOrRuleElectionProof: true,
+  },
+];
+
 /**
  * Live networked reader for verified Illinois municipal & township public library boards.
  * Enforces IMLS authority crosswalk first (holding `method_unknown` and excluding appointed boards)
  * and parses twin-board pages cleanly without creating special districts for `CI`/`TO` libraries.
+ * Calling with no targets fails instead of returning `ok` with 0 rows.
  */
 export async function readIlMunicipalTownshipLibraries(
   ctx: RunContext,
   targets: readonly IlMunicipalTownshipLibraryTarget[] = [],
 ): Promise<DirectoryRead> {
   const directory = IL_MUNICIPAL_TOWNSHIP_LIBRARIES.key;
+  if (targets.length === 0) {
+    ctx.log.warn('roster.empty_targets', { directory, state: 'IL' });
+    return { kind: 'failed', directory };
+  }
   const rows: DirectoryRow[] = [];
   const unread: string[] = [];
   const refused: string[] = [];

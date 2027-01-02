@@ -21,10 +21,13 @@
 //   mayors are dropped on/after `2027-04-06` until freshly refreshed strictly after that vote.
 // - Wyoming requires warming up the start page and submitting the search form first to obtain a
 //   session cookie; stops immediately after 5 consecutive detail pages with no contacts.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { load } from 'cheerio';
 import { nameKey } from '@citizenrun/shared';
 import { z } from 'zod';
 import { readInMemory } from '../../lib/fetch/recipes/json-export.ts';
+import { dataDir } from '../../lib/paths.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { byteOrder, parseRosterPerson, titleCasePlace } from './pdf-roster-helpers.ts';
 import {
@@ -781,11 +784,65 @@ function defaultSleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+const WaterRegisterTargetSchema = z.strictObject({
+  state: z.enum(['OK', 'IL', 'MS', 'GA', 'WY']),
+  waterSystemNo: z.string().min(1),
+  pageQuery: z.string().min(1),
+  systemName: z.string().min(1),
+  unitKind: z.enum([
+    'county',
+    'city',
+    'town',
+    'village',
+    'township',
+    'borough',
+    'municipality',
+    'school_district',
+    'special_district',
+  ]),
+  unitName: z.string().min(1),
+  county: z.string().nullable(),
+  unitKey: z.string().nullable().optional(),
+  officeType: z.string().nullable().optional(),
+});
+
+const WaterRegisterTargetsFileSchema = z.strictObject({
+  targets: z.array(WaterRegisterTargetSchema),
+});
+
+const waterRegisterTargetsCache = new Map<string, readonly WaterRegisterSystemTarget[]>();
+
+/** Loads matched drinking-water system targets for `state` from `data/water-register-targets.json`. */
+export function loadWaterRegisterTargets(
+  state: WaterRegisterStateConfig['state'],
+  dir: string = dataDir(),
+): readonly WaterRegisterSystemTarget[] {
+  let all = waterRegisterTargetsCache.get(dir);
+  if (all === undefined) {
+    const raw = readFileSync(join(dir, 'water-register-targets.json'), 'utf8');
+    const parsed = WaterRegisterTargetsFileSchema.parse(JSON.parse(raw));
+    all = parsed.targets.map((item): WaterRegisterSystemTarget => ({
+      state: item.state,
+      waterSystemNo: item.waterSystemNo,
+      pageQuery: item.pageQuery,
+      systemName: item.systemName,
+      unitKind: item.unitKind,
+      unitName: item.unitName,
+      county: item.county,
+      ...(item.unitKey !== undefined ? { unitKey: item.unitKey } : {}),
+      ...(item.officeType !== undefined ? { officeType: item.officeType } : {}),
+    }));
+    waterRegisterTargetsCache.set(dir, all);
+  }
+  return all.filter((target) => target.state === state);
+}
+
 /**
  * Reads matched drinking water systems for one state (`OK`, `IL`, `MS`, `GA`, or `WY`) at a
  * 1-page-per-3-seconds pace, strictly in memory. Warms up Wyoming's session form first and aborts
  * after 5 consecutive pages with no contacts. All returned rows carry `requiresSecondProof: true`
- * so no name is ever published solo.
+ * so no name is ever published solo. Calling with no targets for the state fails instead of
+ * returning `ok` with 0 rows.
  */
 export async function readWaterRegisterState(
   ctx: RunContext,
@@ -803,15 +860,8 @@ export async function readWaterRegisterState(
   const targets = (opts?.targets ?? []).filter((t) => t.state === state);
 
   if (targets.length === 0) {
-    return {
-      kind: 'ok',
-      directory,
-      rows: [],
-      counts: countsOf([], 0, 0, 0),
-      refused: [],
-      failed: [],
-      unreadLines: [],
-    };
+    ctx.log.warn('roster.empty_targets', { directory, state });
+    return { kind: 'failed', directory };
   }
 
   const paceMs = opts?.paceMs ?? WATER_REGISTER_PACE_MS;
@@ -865,6 +915,7 @@ export async function readWaterRegisterState(
   const failed: string[] = [];
   const unreadLines: string[] = [];
   let consecutiveEmpty = 0;
+  let consecutiveFailures = 0;
   let abortedEmptyStreak = false;
   let successfulPages = 0;
 
@@ -892,9 +943,17 @@ export async function readWaterRegisterState(
       if (failure.kind === 'deferred') return { kind: 'deferred', directory };
       if (failure.kind === 'refused') refused.push(detailUrl);
       else failed.push(detailUrl);
+      consecutiveFailures += 1;
+      if (
+        (successfulPages === 0 && res.kind === 'error' && res.reason === 'network') ||
+        consecutiveFailures >= maxEmptyStreak
+      ) {
+        break;
+      }
       continue;
     }
 
+    consecutiveFailures = 0;
     documents += 1;
     successfulPages += 1;
 

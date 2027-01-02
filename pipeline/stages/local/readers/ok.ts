@@ -47,6 +47,7 @@ import {
 } from '../../../sources/audit-rosters/ok-school-audits.ts';
 import {
   OK_WATER_REGISTER,
+  loadWaterRegisterTargets,
   readWaterRegisterState,
 } from '../../../sources/state-local-rosters/water-register.ts';
 import {
@@ -73,7 +74,10 @@ export const READERS: readonly DirectoryReader[] = [
   [OK_CTAO_TREASURERS.key, readOkCtaoTreasurers],
   [OK_SEB_COUNTY_OFFICERS.key, (ctx) => readOkSebCountyOfficers(ctx)],
   [OK_SEB_JUDGES.key, (ctx) => readOkSebJudges(ctx)],
-  [OK_WATER_REGISTER.key, (ctx) => readWaterRegisterState(ctx, 'OK')],
+  [
+    OK_WATER_REGISTER.key,
+    (ctx) => readWaterRegisterState(ctx, 'OK', { targets: loadWaterRegisterTargets('OK') }),
+  ],
   [
     OK_SAI_TOWN_BUDGETS.key,
     (ctx) => readOkSaiTownBudgets(ctx, { maxReports: DEFAULT_OK_SAI_TOWN_BUDGETS_MAX_REPORTS }),

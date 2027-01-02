@@ -27,6 +27,7 @@ import {
 } from '../../../sources/state-local-rosters/ms-levee-boards.ts';
 import {
   MS_WATER_REGISTER,
+  loadWaterRegisterTargets,
   readWaterRegisterState,
 } from '../../../sources/state-local-rosters/water-register.ts';
 
@@ -46,7 +47,10 @@ export const READERS: readonly DirectoryReader[] = [
       }),
   ],
   [MS_LEVEE_BOARDS.key, readMsLeveeBoards],
-  [MS_WATER_REGISTER.key, (ctx) => readWaterRegisterState(ctx, 'MS')],
+  [
+    MS_WATER_REGISTER.key,
+    (ctx) => readWaterRegisterState(ctx, 'MS', { targets: loadWaterRegisterTargets('MS') }),
+  ],
 ];
 
 export const GATED_READERS: readonly string[] = [MS_DIRECTORY.key];
