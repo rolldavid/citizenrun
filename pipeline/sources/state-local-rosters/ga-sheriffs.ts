@@ -150,6 +150,39 @@ function yearbook(pages: readonly (readonly PdfItem[])[]) {
   return book.size >= 150 ? book : null;
 }
 
+function normalizeGaNameLetters(raw: string): string {
+  return raw
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .replace(/[^a-z]/giu, '')
+    .toLowerCase();
+}
+
+/**
+ * Compares a live directory `Sheriff <Name>` string against the annual directory book's
+ * `Sheriff <Name>` string for the same county. Accepts an exact match or the same normalized
+ * surname with the same first letter of the given name (covering middle initials, suffixes,
+ * and quoted nicknames), while rejecting different people or nickname-only mismatches.
+ */
+export function gaSheriffNamesMatch(pageRole: string, bookRole: string | undefined): boolean {
+  if (!bookRole) return false;
+  if (pageRole === bookRole) return true;
+  if (!pageRole.startsWith('Sheriff ') || !bookRole.startsWith('Sheriff ')) return false;
+  const stripNick = (s: string) =>
+    words(s.replace(/\s*["'“”‘’][^"'“”‘’]+["'“”‘’]\s*/gu, ' ').replace(/\s*\([^)]*\)\s*/gu, ' '));
+  const pageHolder = holderName(stripNick(pageRole.slice(8)));
+  const bookHolder = holderName(stripNick(bookRole.slice(8)));
+  if (!pageHolder?.first || !pageHolder.last || !bookHolder?.first || !bookHolder.last) {
+    return false;
+  }
+  const pageLast = normalizeGaNameLetters(pageHolder.last);
+  const bookLast = normalizeGaNameLetters(bookHolder.last);
+  const pageFirst = normalizeGaNameLetters(pageHolder.first);
+  const bookFirst = normalizeGaNameLetters(bookHolder.first);
+  if (pageLast === '' || pageFirst === '' || bookLast === '' || bookFirst === '') return false;
+  return pageLast === bookLast && pageFirst[0] === bookFirst[0];
+}
+
 export function parseGaSheriffs(
   html: string,
   pages: readonly (readonly PdfItem[])[],
@@ -187,7 +220,7 @@ export function parseGaSheriffs(
     if (!area || seen.has(area)) return invalid;
     seen.add(area);
     const role = words(cells.eq(1).text());
-    if (!codes.has(area) || book.get(area) !== role) continue;
+    if (!codes.has(area) || !gaSheriffNamesMatch(role, book.get(area))) continue;
     const fact = gaSheriff([heading, modified, printed, role], day);
     if (fact) facts.push(fact);
   }

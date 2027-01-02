@@ -17,6 +17,8 @@
 import { load } from 'cheerio';
 import { parse as parseCsvSync } from 'csv-parse/sync';
 import { XMLParser } from 'fast-xml-parser';
+import { isCfbBuffer } from '../../crawlers/text-cfb.ts';
+import { extractXlsWorkbook } from '../../crawlers/text-legacy-office.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { readSheetsSync } from '../../lib/xlsx-sync.ts';
 import {
@@ -285,8 +287,8 @@ function parseCertificationExpiration(raw: string): {
 }
 
 /**
- * Extracts raw tabular rows from an `.xlsx` workbook, HTML-formatted `.xls` table, SpreadsheetML
- * XML `.xls`, or CSV/TSV file strictly in memory.
+ * Extracts raw tabular rows from an `.xlsx` workbook, legacy binary BIFF8 `.xls` workbook,
+ * HTML-formatted `.xls` table, SpreadsheetML XML `.xls`, or CSV/TSV file strictly in memory.
  */
 export function decodeMnLbaeTableRows(bytes: Uint8Array): readonly (readonly string[])[] {
   // 1. OOXML ZIP (.xlsx): starts with PK\x03\x04.
@@ -296,6 +298,18 @@ export function decodeMnLbaeTableRows(bytes: Uint8Array): readonly (readonly str
     for (const sheet of sheets) {
       for (const row of sheet.rows) {
         allRows.push(row.map((cell) => cell ?? ''));
+      }
+    }
+    return allRows;
+  }
+
+  // 2. Legacy binary Excel (.xls / OLE2 BIFF8 compound file).
+  if (isCfbBuffer(bytes)) {
+    const wb = extractXlsWorkbook(bytes);
+    const allRows: string[][] = [];
+    for (const sheet of wb.sheets) {
+      for (const row of sheet.rows) {
+        allRows.push([...row]);
       }
     }
     return allRows;

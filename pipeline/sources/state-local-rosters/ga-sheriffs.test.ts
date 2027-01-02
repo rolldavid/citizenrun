@@ -11,6 +11,7 @@ import {
   GA_SHERIFFS,
   gaCounties,
   gaSheriff,
+  gaSheriffNamesMatch,
   parseGaSheriffs,
   readGaSheriffs,
 } from './ga-sheriffs.ts';
@@ -237,5 +238,31 @@ describe('Georgia sheriff register', () => {
     expect((await readGaSheriffs({ ...ctx, today: '2027-02-01' })).kind).toBe('fetch_error');
     expect((await readGaSheriffs({ ...ctx, today: '2029-01-01' })).kind).toBe('not_found');
     expect(calls).toEqual([GA_SHERIFFS.url, GA_SHERIFFS.url]);
+  });
+
+  it('accepts matching surname and first initial between page and book while withholding different people', async () => {
+    expect(gaSheriffNamesMatch('Sheriff Taylor A. Sample', 'Sheriff Taylor Sample')).toBe(true);
+    expect(gaSheriffNamesMatch('Sheriff T. Sample', 'Sheriff Taylor Sample')).toBe(true);
+    expect(gaSheriffNamesMatch('Sheriff Taylor Sample Jr.', 'Sheriff Taylor Sample')).toBe(true);
+    expect(gaSheriffNamesMatch('Sheriff Taylor "Tay" Sample', 'Sheriff Taylor Sample')).toBe(true);
+    // Different first initial (e.g. nickname-only) or different surname is still withheld.
+    expect(gaSheriffNamesMatch('Sheriff Bob Sample', 'Sheriff Robert Sample')).toBe(false);
+    expect(gaSheriffNamesMatch('Sheriff Taylor Other', 'Sheriff Taylor Sample')).toBe(false);
+
+    // Live page with middle initial matches book without middle initial.
+    const pageWithMiddle = html().replace('Sheriff Taylor Sample', 'Sheriff Taylor M. Sample');
+    const parsed = parseGaSheriffs(pageWithMiddle, book(), today);
+    expect(parsed.kind).toBe('ok');
+    if (parsed.kind === 'ok') {
+      expect(parsed.rows).toHaveLength(1);
+      expect(parsed.rows[0]?.holder?.full).toBe('Taylor M. Sample');
+    }
+
+    // Source register marks georgiasheriffs.org as plain HTTP so cloud requests proceed.
+    const sources = await loadSources();
+    expect(sources.find((e) => e.id === GA_SHERIFFS.key)).toMatchObject({
+      mode: 'http',
+      hosts: ['georgiasheriffs.org'],
+    });
   });
 });

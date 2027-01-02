@@ -15,6 +15,7 @@ import {
   municipalityKind,
   normalizeCountyPrecinctLabel,
   type PaBoardRole,
+  type PaMunicipalRole,
 } from '../../sources/state-local-rosters/pa-precinct-officers.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { isRosterReadKept } from './roster-retention.ts';
@@ -373,6 +374,228 @@ export function paPrecinctBoardSeats(input: {
       seatedByPrecinctPerson.add(precinctPerson);
       placed.set(c.row, { unit: c.target.unit, slug: c.target.slug, size: c.target.size });
     }
+  }
+
+  for (const [row, target] of paMunicipalElectionSeats(input)) {
+    placed.set(row, target);
+  }
+
+  return placed;
+}
+
+type PaMuniTarget = {
+  readonly unit: string;
+  readonly slug: string;
+  readonly size: number;
+  readonly countyGeoid: string;
+  readonly role: PaMunicipalRole;
+  readonly kind: 'B' | 'T' | 'C';
+  readonly baseKey: string;
+};
+
+/** Normalizes a Pennsylvania municipality name for county-scoped election result joins. */
+export function normalizePaMunicipalityKey(raw: string): string {
+  return raw
+    .toUpperCase()
+    .replace(/['’]/gu, '')
+    .replace(/[.,/-]+/gu, ' ')
+    .replace(/\b(?:TOWNSHIP|TWP|TWSP|BOROUGH|BORO|BOR|CITY|MUNICIPALITY|TOWN|CDP)\b/gu, ' ')
+    .replace(/\bST\b/gu, 'SAINT')
+    .replace(/\bMT\b/gu, 'MOUNT')
+    .replace(/\bNO\b/gu, 'NORTH')
+    .replace(/\bSO\b/gu, 'SOUTH')
+    .replace(/\bN\b/gu, 'NORTH')
+    .replace(/\bS\b/gu, 'SOUTH')
+    .replace(/\bE\b/gu, 'EAST')
+    .replace(/\bW\b/gu, 'WEST')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+function paMunicipalRoleFromRow(officeTitle: string): PaMunicipalRole | null {
+  const low = officeTitle.toLowerCase().trim();
+  if (low === 'supervisor' || low === 'board of supervisors') return 'supervisor';
+  if (low === 'auditor' || low === 'board of auditors') return 'auditor';
+  if (low === 'tax collector') return 'tax_collector';
+  if (low === 'council' || low === 'borough council' || low === 'city council') return 'council';
+  if (low === 'mayor') return 'mayor';
+  return null;
+}
+
+/**
+ * Places Pennsylvania township and borough November 2025 Electionware ballot winners onto
+ * municipal offices (`Supervisor`, `Auditor`, `Tax Collector`, `Council`, `Mayor`).
+ * Disambiguates names printed without a municipality kind word (such as `Franklin`, `Union`,
+ * `Washington`) by county, by role-implied kind (`Supervisor` -> Township; `Mayor`/`Council` ->
+ * Borough/City), and by unique municipality match within the county; refuses ambiguous collisions.
+ */
+export function paMunicipalElectionSeats(input: {
+  readonly rows: readonly DirectoryHolder[];
+  readonly units: readonly BJurisdiction[];
+  readonly refs?: readonly OfficeRefRow[];
+  readonly records?: ReadonlyMap<
+    string,
+    Pick<BOffice, 'title' | 'placeholder'> & Partial<Pick<BOffice, 'district_key' | 'partisan'>>
+  >;
+  readonly today: string;
+}): Map<DirectoryHolder, { readonly unit: string; readonly slug: string; readonly size: number }> {
+  const placed = new Map<
+    DirectoryHolder,
+    { readonly unit: string; readonly slug: string; readonly size: number }
+  >();
+  if (!input.refs || !input.records) return placed;
+
+  const paUnits = new Map(
+    input.units
+      .filter((u) => u.state === 'PA' && u.census_active === true)
+      .map((u) => [u.source_key, u]),
+  );
+
+  const countyGeoidByName = new Map<string, string>();
+  const targetsByCountyRole = new Map<string, PaMuniTarget[]>();
+
+  for (const ref of input.refs) {
+    const unit = paUnits.get(ref.jurisdiction_key);
+    const record = input.records.get(ref.slug);
+    const countyGeoid = ref.county_geoid;
+    if (
+      !unit ||
+      !record ||
+      record.placeholder ||
+      !countyGeoid ||
+      !/^42\d{3}$/u.test(countyGeoid) ||
+      record.district_key !== ref.district_key
+    ) {
+      continue;
+    }
+
+    if (unit.kind === 'county' && unit.name.endsWith(' County')) {
+      const upper = unit.name.toUpperCase();
+      countyGeoidByName.set(upper, countyGeoid);
+      countyGeoidByName.set(upper.slice(0, -' COUNTY'.length), countyGeoid);
+      continue;
+    }
+
+    const isTownship = unit.kind === 'township' && unit.name.endsWith(' township');
+    const isBorough =
+      unit.kind === 'city' &&
+      (unit.name.endsWith(' borough') ||
+        unit.name === 'South New Castle CDP' ||
+        unit.name === 'Bloomsburg town');
+    const isCity =
+      unit.kind === 'city' &&
+      ((unit.name.endsWith(' city') && unit.name !== 'Philadelphia city') ||
+        unit.name.endsWith(' municipality'));
+    if (!isTownship && !isBorough && !isCity) continue;
+
+    if (!record.title.startsWith(`${unit.name} `)) continue;
+    const expected = record.title.slice(unit.name.length + 1);
+
+    let role: PaMunicipalRole | null = null;
+    if (isTownship) {
+      if (expected === 'Board of Supervisors' && ref.office_type_id === 'township-board') {
+        role = 'supervisor';
+      } else if (expected === 'Auditor' && ref.office_type_id === 'township-officer') {
+        role = 'auditor';
+      } else if (expected === 'Tax Collector' && ref.office_type_id === 'township-officer') {
+        role = 'tax_collector';
+      }
+    } else {
+      if (expected === 'Mayor' && ref.office_type_id === 'mayor') {
+        role = 'mayor';
+      } else if (expected === 'Council' && ref.office_type_id === 'city-council') {
+        role = 'council';
+      } else if (expected === 'Auditor' && ref.office_type_id === 'city-officer') {
+        role = 'auditor';
+      } else if (expected === 'Tax Collector' && ref.office_type_id === 'city-officer') {
+        role = 'tax_collector';
+      }
+    }
+    if (role === null) continue;
+
+    const kind: 'B' | 'T' | 'C' = isTownship ? 'T' : isBorough ? 'B' : 'C';
+    const baseKey = normalizePaMunicipalityKey(unit.name);
+    if (baseKey === '') continue;
+
+    const target: PaMuniTarget = {
+      unit: unit.source_key,
+      slug: ref.slug,
+      size: ref.seats,
+      countyGeoid,
+      role,
+      kind,
+      baseKey,
+    };
+    const bucketKey = `${countyGeoid}|${role}`;
+    const list = targetsByCountyRole.get(bucketKey);
+    if (list === undefined) targetsByCountyRole.set(bucketKey, [target]);
+    else list.push(target);
+  }
+
+  const seatedBySlugPerson = new Set<string>();
+  const seatCountBySlug = new Map<string, number>();
+
+  for (const row of input.rows) {
+    if (
+      !isPaPrecinctBoardSource(row.directory) ||
+      !row.name ||
+      !row.office_title ||
+      row.read_on > input.today ||
+      !isRosterReadKept(row.read_on, input.today)
+    ) {
+      continue;
+    }
+    const role = paMunicipalRoleFromRow(row.office_title);
+    if (role === null) continue;
+
+    const countyRaw = (row.unit_county ?? '').toUpperCase().trim();
+    const countyGeoid =
+      countyGeoidByName.get(countyRaw) ??
+      countyGeoidByName.get(countyRaw.replace(/\s+COUNTY$/u, ''));
+    if (!countyGeoid) continue;
+
+    const seatHint = row.seat?.trim() ?? '';
+    const explicitKind: MuniKind =
+      seatHint === '~B'
+        ? 'B'
+        : seatHint === '~T'
+          ? 'T'
+          : seatHint === '~C'
+            ? 'C'
+            : municipalityKind(row.unit_name);
+
+    const baseKey = normalizePaMunicipalityKey(row.unit_name);
+    if (baseKey === '') continue;
+
+    // Hold Sandy Township (Clearfield County), which merged into DuBois in January 2026.
+    if (countyGeoid === '42033' && baseKey === 'SANDY' && explicitKind !== 'B') continue;
+
+    const targets = targetsByCountyRole.get(`${countyGeoid}|${role}`) ?? [];
+    let matched = targets.filter((t) => t.baseKey === baseKey);
+
+    if (explicitKind !== null) {
+      matched = matched.filter((t) => t.kind === explicitKind);
+    } else if (role === 'supervisor') {
+      // Only townships have Supervisors in Pennsylvania.
+      matched = matched.filter((t) => t.kind === 'T');
+    } else if (role === 'mayor' || role === 'council') {
+      // Second Class townships do not have a Mayor or Council.
+      matched = matched.filter((t) => t.kind === 'B' || t.kind === 'C');
+    }
+
+    if (matched.length !== 1 || matched[0] === undefined) continue;
+    const target = matched[0];
+
+    const pKey = nameKey(row.first, row.last);
+    if (!pKey) continue;
+    const dedupe = `${target.slug}|${pKey}`;
+    if (seatedBySlugPerson.has(dedupe)) continue;
+
+    const count = seatCountBySlug.get(target.slug) ?? 0;
+    if (count >= target.size) continue;
+    seatCountBySlug.set(target.slug, count + 1);
+    seatedBySlugPerson.add(dedupe);
+    placed.set(row, { unit: target.unit, slug: target.slug, size: target.size });
   }
 
   return placed;
