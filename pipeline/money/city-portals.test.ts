@@ -6,10 +6,12 @@ import type { RunContext } from '../lib/runner.ts';
 import { fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import {
+  AUS_CANDIDATE_FORMS,
   AUS_COLUMNS,
   AUS_NEVER_SELECTED,
   AUS_REPORTS,
   AUS_SCOPE,
+  AUS_SUMMARY_SELECT,
   AUS_TRANSACTIONS,
   CHI_LOBBY_COMPENSATION,
   CHI_NAMED_COLUMNS,
@@ -37,6 +39,7 @@ import {
   dallasLocalOfficeOf,
   dateOf,
   decimalCents,
+  parseAustinFiledReports,
   parseAustinNamedRows,
   parseAustinReportRows,
   parseAustinSumRows,
@@ -695,8 +698,12 @@ const SUMMARY_ROWS = [
     report_type: 'July 15th semiannual',
     period_from: '2025-01-01T00:00:00.000',
     period_to: '2025-06-30T00:00:00.000',
+    date_filed: '2025-07-20T00:00:00.000',
     contrib_total: '2050.50',
     unitemized_contrib_total: '200.00',
+    expend_total: '1100.00',
+    contrib_balance: '950.50',
+    outstand_loan: '0.00',
   },
   {
     report_id: 'R20250701100000020',
@@ -704,7 +711,11 @@ const SUMMARY_ROWS = [
     report_type: 'January 15th semiannual',
     period_from: '2025-07-01T00:00:00.000',
     period_to: '2025-12-31T00:00:00.000',
+    date_filed: '2026-01-15T00:00:00.000',
     contrib_total: '300.00',
+    expend_total: '125.00',
+    contrib_balance: '1125.50',
+    outstand_loan: '50.00',
   },
   // A version the correction replaced; the query never asks for it, but a reply holding it is
   // still not current.
@@ -713,7 +724,10 @@ const SUMMARY_ROWS = [
     form_type: 'COH - Candidate /Officeholder Campaign Finance Report',
     period_from: '2025-01-01T00:00:00.000',
     period_to: '2025-06-30T00:00:00.000',
+    date_filed: '2025-07-15T00:00:00.000',
     contrib_total: '1900.00',
+    expend_total: '1000.00',
+    contrib_balance: '900.00',
   },
 ];
 
@@ -881,6 +895,112 @@ describe('the Austin adapter', () => {
     expect(adapter.report().rowsDropped.some((row) => row.reason === 'fields_unrecorded')).toBe(
       false,
     );
+  });
+
+  it('selects COH/CORCOH raised, spent, cash, and loans, deduplicates repeated periods by newest date_filed, and emits filedReports', async () => {
+    expect(AUS_CANDIDATE_FORMS).toEqual([
+      'COH - Candidate /Officeholder Campaign Finance Report',
+      'CORCOH - Correction Affidavit For Candidate/Officeholder',
+    ]);
+    for (const col of [
+      'expend_total',
+      'contrib_balance',
+      'outstand_loan',
+      'period_from',
+      'period_to',
+      'date_filed',
+    ]) {
+      expect(AUS_SUMMARY_SELECT).toContain(col);
+    }
+
+    const filerOf = () => 'filer-a';
+    const parsed = parseAustinFiledReports(
+      [
+        // Original COH for H1 2025
+        {
+          report_id: 'R20250101100000001',
+          form_type: 'COH - Candidate /Officeholder Campaign Finance Report',
+          period_from: '2025-01-01T00:00:00.000',
+          period_to: '2025-06-30T00:00:00.000',
+          date_filed: '2025-07-15T00:00:00.000',
+          contrib_total: '1900.00',
+          expend_total: '1000.00',
+          contrib_balance: '900.00',
+          outstand_loan: '0.00',
+        },
+        // Correction filed later for the exact same period replaces original
+        {
+          report_id: 'R20250101100000009',
+          form_type: 'CORCOH - Correction Affidavit For Candidate/Officeholder',
+          period_from: '2025-01-01T00:00:00.000',
+          period_to: '2025-06-30T00:00:00.000',
+          date_filed: '2025-07-20T00:00:00.000',
+          contrib_total: '2050.50',
+          expend_total: '1100.00',
+          contrib_balance: '950.50',
+          outstand_loan: '0.00',
+        },
+        // Newer period H2 2025
+        {
+          report_id: 'R20250701100000020',
+          form_type: 'COH - Candidate /Officeholder Campaign Finance Report',
+          period_from: '2025-07-01T00:00:00.000',
+          period_to: '2025-12-31T00:00:00.000',
+          date_filed: '2026-01-15T00:00:00.000',
+          contrib_total: '300.00',
+          expend_total: '125.00',
+          contrib_balance: '1125.50',
+          outstand_loan: '50.00',
+        },
+        // Non-COH form must be dropped
+        {
+          report_id: 'R20250701100000021',
+          form_type: 'COHFR - Candidate/Officeholder Designation Of Final Report',
+          period_from: '2025-07-01T00:00:00.000',
+          period_to: '2025-12-31T00:00:00.000',
+          date_filed: '2026-01-16T00:00:00.000',
+          contrib_total: '0.00',
+          expend_total: '0.00',
+          contrib_balance: '0.00',
+        },
+      ],
+      filerOf,
+    );
+    expect(parsed.superseded).toBe(1);
+    expect(parsed.dropped['filed_report_not_coh']).toBe(1);
+    expect(parsed.reports).toHaveLength(2);
+    expect(parsed.reports[0]).toMatchObject({
+      reportId: 'R20250101100000009',
+      raisedCents: 205_050,
+      spentCents: 110_000,
+      closingCashCents: 95_050,
+      reportDate: '2025-07-20',
+    });
+    expect(parsed.reports[1]).toMatchObject({
+      reportId: 'R20250701100000020',
+      raisedCents: 30_000,
+      spentCents: 12_500,
+      closingCashCents: 112_550,
+      debtsCents: 5_000,
+      reportDate: '2026-01-15',
+    });
+
+    // End-to-end adapter filedReports emits raised, spent, and cash for the window.
+    const fetcher = austinFetcher();
+    const ctx = contextOf(fetcher);
+    const adapter = createAustinCfAdapter({ recordedFields: RECORDED });
+    const filers = await all(adapter.filers(ctx));
+    const ada = filers.find((filer) => filer.candidateName === 'Fixture, Ada');
+    const window: StateWindow = { ...WINDOW_BASE, filerIds: [ada?.filerId ?? ''] };
+    const filed =
+      adapter.filedReports === undefined ? null : await all(adapter.filedReports(ctx, window));
+    expect(filed).not.toBeNull();
+    expect(
+      (filed ?? []).map((r) => [r.reportId, r.raisedCents, r.spentCents, r.closingCashCents]),
+    ).toEqual([
+      ['R20250101100000009', 205_050, 110_000, 95_050],
+      ['R20250701100000020', 30_000, 12_500, 112_550],
+    ]);
   });
 });
 

@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { ContestJurisdiction, ContestOffice } from '../../filings/types.ts';
 import {
+  ID_MAX_SKIPPED_RATIO,
   ID_SUMMARY_SOURCE_ID,
   SOURCE_IDS,
   buildIdSummaryRows,
+  idSkippedRatio,
   resolveIdFinanceOffice,
   selectIdNewestCandidates,
 } from './id-summary.ts';
@@ -254,5 +256,85 @@ describe('id-summary', () => {
     expect(resolveIdFinanceOffice('County Commissioner|2|Ada County', offices, jurisdictions)).toBe(
       'id-ada-county-commissioner-2',
     );
+  });
+
+  it('reads guid and seatZone, treats zero without reportEndDate as no-report, and measures skip rate', () => {
+    const counts = emptySummaryCounts();
+    const candidates = selectIdNewestCandidates(
+      [
+        {
+          filerEntityID: 801,
+          guid: 'id-live-guid-1',
+          filerName: 'Synthetic, Pat',
+          office: 'School Trustee',
+          seatZone: 'Zone 4',
+          jurisdiction: 'Boise School District',
+          electionYear: 2026,
+          totalRaised: '0.00',
+          totalSpent: '0.00',
+          balanceOfFunds: '0.00',
+        },
+        {
+          filerEntityID: 802,
+          guid: 'id-live-guid-2',
+          filerName: 'Synthetic, Quinn',
+          office: 'State Representative',
+          cityDistrict: 'District 15',
+          seatZone: 'Seat A',
+          jurisdiction: 'State of Idaho',
+          electionYear: 2026,
+          totalRaised: '15000.00',
+          totalSpent: '9000.00',
+          balanceOfFunds: '6000.00',
+        },
+        // Incomplete row missing guid -> skipped.
+        {
+          filerEntityID: 803,
+          filerName: 'Missing, Guid',
+          office: 'State Senator',
+        },
+      ],
+      TODAY,
+      counts,
+    );
+    expect(candidates).toHaveLength(2);
+    expect(candidates[0]?.filerRegistrationGuid).toBe('id-live-guid-1');
+    expect(candidates[0]?.seatZone).toBe('Zone 4');
+    expect(idSkippedRatio(counts)).toBeGreaterThan(ID_MAX_SKIPPED_RATIO);
+
+    const rows = buildIdSummaryRows({
+      candidates,
+      summariesByGuid: new Map<string, VendorFinancialSummary>([
+        [
+          'id-live-guid-2',
+          {
+            raisedCents: null,
+            spentCents: null,
+            cashOnHandCents: null,
+            reportDate: '2026-11-30',
+          },
+        ],
+      ]),
+      today: TODAY,
+      counts,
+    });
+
+    // Zero figures without reportEndDate are treated as no-report (null), not $0.
+    const noReportRow = rows.find((r) => r.filerId === '801');
+    expect(noReportRow).toMatchObject({
+      raisedCents: null,
+      spentCents: null,
+      cashOnHandCents: null,
+      reportDate: null,
+    });
+
+    // Dated row falls back to balanceOfFunds when summary provides reportEndDate.
+    const datedRow = rows.find((r) => r.filerId === '802');
+    expect(datedRow).toMatchObject({
+      raisedCents: 1_500_000,
+      spentCents: 900_000,
+      cashOnHandCents: 600_000,
+      reportDate: '2026-11-30',
+    });
   });
 });

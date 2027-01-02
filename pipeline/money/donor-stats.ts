@@ -42,6 +42,8 @@ export const STATE_ITEMISATION_THRESHOLDS_CENTS: Readonly<Record<string, number>
   CT: 0,
   // D.C. Code 1-1163.09(c)(2) ($50 aggregate in a calendar year)
   DC: 5_000,
+  // Fla. Stat. 106.07(4)(a) (all contributions itemised from $0)
+  FL: 0,
   // O.C.G.A. 21-5-34(b)(1)(A) ($100 aggregate)
   GA: 10_000,
   // Haw. Rev. Stat. 11-333(b) ($100 aggregate in an election period)
@@ -64,10 +66,14 @@ export const STATE_ITEMISATION_THRESHOLDS_CENTS: Readonly<Record<string, number>
   MI: 0,
   // Minn. Stat. 10A.20, subd. 3(b) ($200 aggregate in a calendar year)
   MN: 20_000,
+  // MCA 13-37-229(1)(a) ($50 aggregate)
+  MT: 5_000,
   // N.C.G.S. 163-278.11(a)(1) ($50 cumulative per election)
   NC: 5_000,
   // N.D.C.C. 16.1-08.1-02.3 ($200 aggregate in a calendar year)
   ND: 20_000,
+  // Neb. Rev. Stat. 49-1455(1)(d) ($250 aggregate)
+  NE: 25_000,
   // N.J.S.A. 19:44A-16(f) ($200 cumulative per election)
   NJ: 20_000,
   // N.Y. Elec. Law 14-102(1) ($99 aggregate; above $99 itemised)
@@ -78,6 +84,8 @@ export const STATE_ITEMISATION_THRESHOLDS_CENTS: Readonly<Record<string, number>
   PA: 5_000,
   // S.C. Code Ann. 8-13-1308(F)(1) ($100 aggregate in an election cycle)
   SC: 10_000,
+  // T.C.A. 2-10-107(a)(2)(A)(i) ($100 aggregate per reporting period)
+  TN: 10_000,
   // Tex. Elec. Code 254.031(a)(1); 1 TAC 18.31 ($110 CPI-adjusted threshold)
   TX: 11_000,
   // Austin City Code 2-2-21; Tex. Elec. Code 254.031(a)(1) ($110 threshold)
