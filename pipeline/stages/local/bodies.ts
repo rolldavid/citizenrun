@@ -2193,24 +2193,29 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
             ? 'members_currency_current'
             : 'members_currency_seen_on_day',
         );
+        const cleanName = cleanRowText(member.name.full, 200);
+        if (cleanName === null) {
+          bump('members_blank_name');
+          continue;
+        }
         const row = BodyMemberRowSchema.parse({
           office_key: slug,
           unit_key: body.unit_key,
-          name: member.name.full,
-          first_name: member.name.first,
-          middle_name: member.name.middle,
-          last_name: member.name.last,
+          name: cleanName,
+          first_name: cleanRowText(member.name.first, 100),
+          middle_name: cleanRowText(member.name.middle, 100),
+          last_name: cleanRowText(member.name.last, 100),
           suffix: member.name.suffix,
-          nickname: member.name.nickname,
+          nickname: cleanRowText(member.name.nickname, 100),
           role: member.role,
-          title: member.title,
-          seat_label: seat,
+          title: cleanRowText(member.title, 200),
+          seat_label: cleanRowText(seat, 60),
           since: member.termStart,
           term_end: member.termEnd,
           member_page: member.memberPage,
           source_url: stored.url,
-          quote: member.quote,
-          term_quote: member.termQuote,
+          quote: cleanRowText(member.quote, 2000) ?? cleanName,
+          term_quote: cleanRowText(member.termQuote, 2000),
           family: member.family,
           checked_at: stored.checkedAt,
           currency_status: currency.currency_status,
@@ -2388,6 +2393,34 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
   };
 }
 
+/**
+ * Strips ASCII control characters (replacing each run with a single space), trims surrounding
+ * whitespace, caps at `max` characters, and returns null when empty so body member fields always
+ * satisfy the shared `text(max)` schema.
+ */
+function cleanRowText(value: string | null, max: number): string | null {
+  if (value === null) return null;
+  let cleaned = '';
+  let lastWasSpace = false;
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) {
+      if (!lastWasSpace) {
+        cleaned += ' ';
+        lastWasSpace = true;
+      }
+    } else {
+      cleaned += value.charAt(i);
+      lastWasSpace = code === 0x20;
+    }
+  }
+  const trimmed = cleaned.trim();
+  if (trimmed.length === 0) return null;
+  if (trimmed.length <= max) return trimmed;
+  const cut = trimmed.slice(0, max).trimEnd();
+  return cut.length === 0 ? null : cut;
+}
+
 function listedRow(
   unitKey: string,
   member: BodyMember,
@@ -2396,9 +2429,9 @@ function listedRow(
 ): ListedMemberRow {
   return ListedMemberRowSchema.parse({
     unit_key: unitKey,
-    name: member.name.full,
-    title: member.title,
-    seat_label: member.seat,
+    name: cleanRowText(member.name.full, 200) ?? '(unnamed)',
+    title: cleanRowText(member.title, 200),
+    seat_label: cleanRowText(member.seat, 60),
     reason,
     source_url: stored.url,
     checked_at: stored.checkedAt,
