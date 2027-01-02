@@ -368,6 +368,14 @@ export const SELECTORS = {
     invitation: 'messages.invitation',
     invitationAccept: 'messages.invitation-accept',
     invitationDecline: 'messages.invitation-decline',
+    // The page of an invitation to a private group, with its two answers.
+    invitedRoom: 'messages.invited-room',
+    invitedJoin: 'messages.invited-join',
+    invitedNotNow: 'messages.invited-not-now',
+    // The line at the top of a private chat.
+    encrypted: 'messages.encrypted',
+    // What stands in the place of the message bar where nothing can be written.
+    barClosed: 'messages.composer-closed',
     // The sheet of a group: its members, what can be done about one, and the question before it.
     group: 'messages.group',
     groupBody: 'messages.group-body',

@@ -15,8 +15,10 @@ describe('switchArgs', () => {
   it('opens, closes with --close, and takes nothing else', () => {
     expect(switchArgs([], {}).at(-1)).toBe(switchesSql(true));
     expect(switchArgs(['--close'], {}).at(-1)).toBe(switchesSql(false));
-    expect(switchArgs(['--passkeys'], {}).at(-1)).toBe(switchesSql(true, true));
+    expect(switchArgs(['--passkeys'], {}).at(-1)).toBe(switchesSql(true, { hasPasskeys: true }));
+    expect(switchArgs(['--groups'], {}).at(-1)).toBe(switchesSql(true, { hasGroups: true }));
     expect(switchesSql(true)).toContain("('protected_recovery', false)");
+    expect(switchesSql(true)).toContain("('protected_groups', false)");
     for (const words of [['--open'], ['--passkeys', '--close']]) {
       expect(() => switchArgs(words, {})).toThrow('usage');
     }
