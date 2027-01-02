@@ -7,6 +7,7 @@ export type KeyLabel =
   | 'export-hash' // D-244: base key of the per-export group key
   | 'email-code' // D-243, D-244: HMAC of sign-in codes
   | 'identity-hash' // keyed hashes of handles, identities, emails, addresses, user ids
+  | 'device-mark' // the mark of a device that proved an email address (D-1242)
   | 'link-signing' // MAC of signed tokens
   | 'replay-seal'; // what the restore log holds of a list of devices (D-1200)
 
@@ -45,6 +46,7 @@ function deriveKeys(secretHex: string): Readonly<Record<KeyLabel, DerivedKey>> {
     'export-hash': deriveKey(secret, 'export-hash'),
     'email-code': deriveKey(secret, 'email-code'),
     'identity-hash': deriveKey(secret, 'identity-hash'),
+    'device-mark': deriveKey(secret, 'device-mark'),
     'link-signing': deriveKey(secret, 'link-signing'),
     'replay-seal': deriveKey(secret, 'replay-seal'),
   });

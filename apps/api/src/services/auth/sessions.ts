@@ -147,6 +147,7 @@ export async function answerWaitingWayIn(
  * came in by it, and the person may log their other devices out. The caller holds the lock of the user's
  * row, for which a sign-in under way waits. Without a `reason` the private chats of every other browser are
  * set aside, whether or not it is signed in: `keptStore` is the one of the session at hand, if its page says so.
+ * `alsoKept`: another session that stays as it is, with its chats (D-1262).
  */
 export async function deleteOtherSessions(
   deps: Deps,
@@ -155,13 +156,15 @@ export async function deleteOtherSessions(
     userId: string;
     keptSessionId: string;
     keptStore?: string | null;
+    alsoKept?: string | null;
     reason: ClosedReason | null;
   },
 ): Promise<void> {
-  const { userId, keptSessionId, keptStore = null, reason } = input;
+  const { userId, keptSessionId, keptStore = null, alsoKept = null, reason } = input;
   const enqueue = enqueueOf(deps);
   const ending = { isClosed: true, reason, tells: true, enqueue };
-  const ended = await endSessions(tx, { userId, keptSessionId, keptStore }, ending);
+  const which = { userId, keptSessionId, keptStore, alsoKept };
+  const ended = await endSessions(tx, which, ending);
   for (const { id } of ended) {
     await emitEvent(tx, { u: userId, t: 'session_ended', s: id });
   }

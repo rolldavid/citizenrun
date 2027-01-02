@@ -691,6 +691,12 @@ describe('required content', () => {
     expect(itemOf(kept, 'Files that public agencies publish in bulk')).toContain(
       'the two newest copies of each file',
     );
+    for (const words of [
+      'for 180 days, a mark that you have signed in there with your email address',
+      'Logging out clears all of these but the theme, the dismissed notices and that mark.',
+    ]) {
+      expect(itemOf(kept, 'On your device:')).toContain(words);
+    }
     expect(kept).toContain('cleaned up once a week');
   });
 

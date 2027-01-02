@@ -8291,10 +8291,25 @@
             "default": false
           },
           "store": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "uuid"
           }
         }
+      },
+      "LogoutAllResult": {
+        "type": "object",
+        "properties": {
+          "keptUntil": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "keptUntil"
+        ]
       },
       "LogoutBody": {
         "type": "object",
@@ -27240,6 +27255,12 @@
               "null"
             ]
           },
+          "mark": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "expiresAt": {
             "type": "string",
             "format": "date-time"
@@ -27253,6 +27274,7 @@
         },
         "required": [
           "token",
+          "mark",
           "expiresAt",
           "created",
           "me"
@@ -33153,6 +33175,7 @@
           "origin_rejected",
           "recent_sign_in_required",
           "way_in_too_new",
+          "upgrade_required",
           "rate_limited"
         ],
         "security": [
@@ -33174,6 +33197,16 @@
           }
         },
         "responses": {
+          "200": {
+            "description": "With keepThis: every other session ended but the one that came back into the private chats last.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogoutAllResult"
+                }
+              }
+            }
+          },
           "204": {
             "description": "Every session ended, and on the web the session cookie is cleared; with keepThis every other one."
           },
@@ -33199,6 +33232,16 @@
           },
           "403": {
             "description": "The request-forgery check failed, or the sign-in was not made for it where a passkey is the only way in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The page does not say which store of private chats is its own, of several.",
             "content": {
               "application/json": {
                 "schema": {
