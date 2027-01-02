@@ -988,9 +988,9 @@ describe('pipeline-bundle.yml', () => {
     expect(bundleJob.if).toContain("needs.stages.result != 'cancelled'");
     expect(bundleJob.if).not.toContain("needs.stages.result != 'failure'");
     // The stage jobs carry the bundle job's settings (with the browser on) but not its larger heap.
-    const { NODE_OPTIONS: heap, ...bundleEnv } = bundleJob.env ?? {};
+    const { NODE_OPTIONS: heap } = bundleJob.env ?? {};
     expect(heap).toBeDefined();
-    expect(stages.env).toEqual({ ...bundleEnv, PIPELINE_BROWSER: '1' });
+    expect(stages.env).toEqual({ ...bundleJob.env, PIPELINE_BROWSER: '1' });
   });
 
   it('serializes both pay writers and confines the check to the planned states', () => {
