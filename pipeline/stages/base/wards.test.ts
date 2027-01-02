@@ -1110,4 +1110,243 @@ describe('wards', () => {
       ['ward:9900318640:district-2', 'census:990318'],
     ]);
   });
+
+  it('skips non-GeoJSON and ArcGIS error JSON responses per layer without failing the state', async () => {
+    const geojson = await readFile(FIXTURE, 'utf8');
+    const errorEntry: BoundarySource = {
+      ...ENTRY,
+      key: 'zz-fixture-arcgis-error',
+      place_geoid: '9999998',
+      url: 'https://gis.example.gov/error/query?f=geojson',
+    };
+    const unknownEntry: BoundarySource = {
+      ...ENTRY,
+      key: 'zz-fixture-unknown-json',
+      place_geoid: '9999997',
+      url: 'https://gis.example.gov/unknown/query?f=geojson',
+    };
+    const { ctx } = scriptedRun((url) => {
+      if (url === ENTRY.url) {
+        return { kind: 'body', contentType: 'application/geo+json', body: geojson };
+      }
+      if (url === errorEntry.url) {
+        return {
+          kind: 'body',
+          contentType: 'application/json',
+          body: JSON.stringify({ error: { code: 400, message: 'Invalid query', details: [] } }),
+        };
+      }
+      if (url === unknownEntry.url) {
+        return {
+          kind: 'body',
+          contentType: 'application/json',
+          body: JSON.stringify({ status: 'maintenance', rows: [] }),
+        };
+      }
+      return undefined;
+    });
+    const result = await buildWardDistricts(ctx, {
+      entries: [errorEntry, unknownEntry, ENTRY],
+      stateFips: '99',
+      placeOwners: new Map([
+        ['9999999', 'census:999999'],
+        ['9999998', 'census:999998'],
+        ['9999997', 'census:999997'],
+      ]),
+      mask: MASK,
+    });
+    expect(result.failures).toEqual([
+      { layer: 'zz-fixture-arcgis-error', reason: 'the layer answered an error' },
+      { layer: 'zz-fixture-unknown-json', reason: 'the layer is not a GeoJSON object' },
+    ]);
+    expect(result.districts.map((d) => d.key)).toEqual([
+      'ward:9999999:district-1',
+      'ward:9999999:district-2',
+    ]);
+  });
+
+  it('dissolves ward layers whose label_field and dissolve_field are named "name"', async () => {
+    const parsed = JSON.parse(await readFile(FIXTURE, 'utf8')) as {
+      type: string;
+      features: { type: string; properties: Record<string, unknown>; geometry: unknown }[];
+    };
+    for (const feature of parsed.features) {
+      feature.properties = { name: feature.properties['DISTRICT_NAME'] };
+    }
+    const nameEntry: BoundarySource = {
+      ...ENTRY,
+      key: 'zz-fixture-name-dissolve',
+      label_field: 'name',
+      dissolve_field: 'name',
+    };
+    const { result } = await runWith({ [nameEntry.url]: JSON.stringify(parsed) }, [nameEntry]);
+    expect(result.failures).toEqual([]);
+    expect(result.districts.map((d) => d.key)).toEqual([
+      'ward:9999999:district-1',
+      'ward:9999999:district-2',
+    ]);
+  });
+
+  it('deduplicates overlapping district keys across single-unit and multi-unit layers deterministically', async () => {
+    const geojson = await readFile(FIXTURE, 'utf8');
+    const singleEntry: BoundarySource = {
+      ...ENTRY,
+      key: 'zz-fixture-county-single',
+      place_geoid: undefined,
+      county_geoid: '99001',
+      office_types: ['county-commission'],
+      url: 'https://gis.example.gov/county-single/query?f=geojson',
+    };
+    const multiGeojson = JSON.stringify({
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: { COUNTY: 'Fixture County', DISTRICT_NAME: 'District 1' },
+          geometry: {
+            type: 'Polygon',
+            coordinates: [
+              [
+                [-80.8, 34.2],
+                [-80.5, 34.2],
+                [-80.5, 34.5],
+                [-80.8, 34.5],
+                [-80.8, 34.2],
+              ],
+            ],
+          },
+        },
+        {
+          type: 'Feature',
+          properties: { COUNTY: 'Fixture County', DISTRICT_NAME: 'District 2' },
+          geometry: {
+            type: 'Polygon',
+            coordinates: [
+              [
+                [-80.5, 34.2],
+                [-80.2, 34.2],
+                [-80.2, 34.5],
+                [-80.5, 34.5],
+                [-80.5, 34.2],
+              ],
+            ],
+          },
+        },
+        {
+          type: 'Feature',
+          properties: { COUNTY: 'Other County', DISTRICT_NAME: 'District 1' },
+          geometry: {
+            type: 'Polygon',
+            coordinates: [
+              [
+                [-80.2, 34.2],
+                [-79.9, 34.2],
+                [-79.9, 34.5],
+                [-80.2, 34.5],
+                [-80.2, 34.2],
+              ],
+            ],
+          },
+        },
+      ],
+    });
+    const multiEntry: BoundarySource = {
+      key: 'zz-fixture-county-multi',
+      state_fips: '99',
+      unit_field: 'COUNTY',
+      unit_map: { 'Fixture County': '99001', 'Other County': '99003' },
+      office_types: ['county-commission'],
+      url: 'https://gis.example.gov/county-multi/query?f=geojson',
+      publisher: 'State GIS',
+      licence_text: 'Published by State GIS.',
+      retrieved_on: '2026-11-26',
+      label_field: 'DISTRICT_NAME',
+      format: 'geojson',
+    };
+    const { ctx } = scriptedRun((url) => {
+      if (url === singleEntry.url) {
+        return { kind: 'body', contentType: 'application/geo+json', body: geojson };
+      }
+      if (url === multiEntry.url) {
+        return { kind: 'body', contentType: 'application/geo+json', body: multiGeojson };
+      }
+      return undefined;
+    });
+    const result = await buildWardDistricts(ctx, {
+      entries: [singleEntry, multiEntry],
+      stateFips: '99',
+      placeOwners: new Map(),
+      countyOwners: new Map([
+        ['99001', 'census:990001'],
+        ['99003', 'census:990003'],
+      ]),
+      mask: MASK,
+    });
+    expect(result.failures).toEqual([]);
+    const keys = result.districts.map((d) => d.key);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(keys).toEqual([
+      'ward:99001:county-commission:district-1',
+      'ward:99001:county-commission:district-2',
+      'ward:99003:district-1',
+    ]);
+    // Higher-priority single-unit layer wins for county 99001; multi-unit still fills county 99003.
+    expect(
+      result.districts
+        .filter((d) => d.key.startsWith('ward:99001:'))
+        .every((d) => d.layerKey === singleEntry.key),
+    ).toBe(true);
+    expect(result.districts.find((d) => d.key === 'ward:99003:district-1')?.layerKey).toBe(
+      multiEntry.key,
+    );
+  });
+
+  it('registers SC statewide municipal & school board GIS layers and MS Golden Triangle layers cleanly', async () => {
+    const entries = await loadBoundarySources();
+    const byKey = new Map(entries.map((e) => [e.key, e]));
+
+    const scMun = byKey.get('sc-municipal-council-districts');
+    expect(scMun).toBeDefined();
+    expect(scMun?.state_fips).toBe('45');
+    expect(Object.keys(scMun?.unit_map ?? {})).toHaveLength(40);
+    expect(scMun?.exclude_geoids).toEqual(['4513330', '4550875']);
+
+    const scSchool = byKey.get('sc-school-board-districts');
+    expect(scSchool).toBeDefined();
+    if (scSchool !== undefined) {
+      expect(scSchool.state_fips).toBe('45');
+      expect(Object.keys(scSchool.unit_map ?? {})).toHaveLength(54);
+      expect(scSchool.label_extract).toBe('last_integer');
+      expect(formatWardLabel('Orangeburg School Board District 3', scSchool)).toBe('District 3');
+    }
+
+    for (const msKey of [
+      'ms-choctaw-county-supervisor-districts',
+      'ms-choctaw-county-justice-court-districts',
+      'ms-ackerman-wards',
+      'ms-clay-county-supervisor-districts',
+      'ms-clay-county-justice-court-districts',
+      'ms-west-point-wards',
+      'ms-lowndes-county-justice-court-districts',
+      'ms-columbus-wards',
+      'ms-noxubee-county-supervisor-districts',
+      'ms-noxubee-county-justice-court-districts',
+      'ms-macon-wards',
+      'ms-oktibbeha-county-supervisor-districts',
+      'ms-oktibbeha-county-justice-court-districts',
+      'ms-starkville-wards',
+      'ms-webster-county-supervisor-districts',
+      'ms-eupora-wards',
+      'ms-winston-county-supervisor-districts',
+      'ms-winston-county-justice-court-districts',
+      'ms-louisville-wards',
+    ]) {
+      expect(byKey.get(msKey), msKey).toBeDefined();
+    }
+
+    const msCousub = byKey.get('ms-county-supervisor-districts');
+    for (const geoid of ['28019', '28025', '28087', '28103', '28105', '28155', '28159']) {
+      expect(msCousub?.exclude_geoids, geoid).toContain(geoid);
+    }
+  });
 });

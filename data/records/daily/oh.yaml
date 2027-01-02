@@ -18,8 +18,8 @@ openstates:
       end: 2028-12-31
 own_source:
   host: search-prod.lis.state.oh.us
-  listing_url: 'https://search-prod.lis.state.oh.us/api/v2/general_assembly_136/legislation/'
+  listing_url: 'https://search-prod.lis.state.oh.us/api/v2/general_assembly_137/legislation/'
   format: json
-  parser: null
-  reason: "no parser yet: the General Assembly's legislation API lists every measure, and each measure's actions carry its floor and committee roll calls with each member's vote and the time, with no key"
+  parser: oh-lis
+  reason: null
 chambers: [oh-house, oh-senate]

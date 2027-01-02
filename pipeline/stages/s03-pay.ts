@@ -67,6 +67,11 @@ import { LISTING_DATASET, readParsedListing } from '../sources/census-gus.ts';
 import type { ParsedListingRow } from '../sources/census-gus.ts';
 import { PAY_REGISTER_ENTRIES } from '../sources/pay/index.ts';
 import type { RegisteredPayRegister } from '../sources/pay/index.ts';
+import {
+  SENATE_SALARIES_ID,
+  fetchSenateSalaries,
+  senateSalaryYears,
+} from '../sources/pay/senate-salaries.ts';
 import { titleMapOf } from '../sources/pay/socrata-payroll.ts';
 import { loadStageRows } from './shared/stage-io.ts';
 import { appendAll } from '../lib/arrays.ts';
@@ -125,11 +130,13 @@ function bump(counts: Record<string, number>, name: string, by = 1): void {
 /** True when at least one of the register's data/sources.yaml rows may be read (D-331). */
 export type SourceRow = Pick<SourceEntry, 'id' | 'forbidden' | 'adapter' | 'link_only'>;
 
+function mayReadSourceId(id: string, sources: readonly SourceRow[]): boolean {
+  const row = sources.find((source) => source.id === id);
+  return row !== undefined && isReadSource(row);
+}
+
 function mayRead(entry: RegisteredPayRegister, sources: readonly SourceRow[]): boolean {
-  return entry.sourceIds.some((id) => {
-    const row = sources.find((source) => source.id === id);
-    return row !== undefined && isReadSource(row);
-  });
+  return entry.sourceIds.some((id) => mayReadSourceId(id, sources));
 }
 
 /** The state's unit index from its newest complete base load's listing edition; null without one. */
@@ -862,6 +869,27 @@ export function makeS03Pay(deps: S03PayDeps = defaultS03PayDeps()): S03PayModule
       counts['pay_health_alarms'] = healthReport.alarms.length;
     }
 
+    const sources = await deps.sources();
+    if (mayReadSourceId(SENATE_SALARIES_ID, sources)) {
+      try {
+        const years = await senateSalaryYears(ctx);
+        if (years.length > 0) {
+          counts['senate_salary_years'] = years.length;
+          const senateEdition = editions.get(SENATE_SALARIES_ID);
+          if (senateEdition !== undefined) {
+            datasets[SENATE_SALARIES_ID] = senateEdition;
+          }
+        }
+      } catch (error) {
+        counts[`register_failed:${SENATE_SALARIES_ID}`] = 1;
+        ctx.log.warn('s03_pay.register_failed', {
+          register: SENATE_SALARIES_ID,
+          state,
+          errorClass: error instanceof Error ? error.name : 'UnknownError',
+        });
+      }
+    }
+
     // Statute pay files (step 5).
     statuteFiles ??= loadStatutePayFiles(deps.statutesDir, deps.dataDir);
     const file = (await statuteFiles).get(state) ?? null;
@@ -963,6 +991,23 @@ export function makeS03Pay(deps: S03PayDeps = defaultS03PayDeps()): S03PayModule
           out[id] = null;
           ctx.log.warn('s03_pay.fetch_failed', {
             register: id,
+            errorClass: error instanceof Error ? error.name : 'UnknownError',
+          });
+        }
+      }
+      if (mayReadSourceId(SENATE_SALARIES_ID, await deps.sources())) {
+        try {
+          const edition = await fetchSenateSalaries(ctx);
+          out[SENATE_SALARIES_ID] = edition;
+          if (edition !== null) {
+            editions.set(SENATE_SALARIES_ID, edition);
+          } else {
+            ctx.log.warn('s03_pay.fetch_zero_rows', { register: SENATE_SALARIES_ID });
+          }
+        } catch (error) {
+          out[SENATE_SALARIES_ID] = null;
+          ctx.log.warn('s03_pay.fetch_failed', {
+            register: SENATE_SALARIES_ID,
             errorClass: error instanceof Error ? error.name : 'UnknownError',
           });
         }

@@ -344,6 +344,52 @@ describe('Census-anchored block, column, and dotted-title municipal reader', () 
     expect(res.rows.every((r) => r.officeTitle === 'Clerk')).toBe(true);
   });
 
+  it('aligns per-column term expires, trailing MB metadata flags, and combined Clerk/Treasurer blocks', () => {
+    const entry = makeEntry({
+      directory: 'mn-roseau-local-directory',
+      state: 'MN',
+      county: 'Roseau',
+      county_geoid: '27135',
+      edition_date: '2026',
+      expected_kinds: ['township'],
+    });
+    const countyUnits = [
+      { source_key: 'township:MN:1', name: 'Polonia Township', kind: 'township' as const },
+      { source_key: 'township:MN:2', name: 'Stokes Township', kind: 'township' as const },
+    ];
+    const lines = [
+      'Polonia | November Election | MB',
+      'Supervisor A | Supervisor B | Supervisor C | Clerk/Treasurer | Treasurer',
+      '* Ada Example | Ben Sample | Cora Fixture | Dana Synth',
+      'Current Term | 2016-2028 | 2022-2026 | 2014-2026 | 2028',
+      'Stokes | November Election',
+      'Supervisor A | Supervisor B | Supervisor C | Clerk | Treasurer | MB',
+      '* Evan Example | Fay Sample | Gus Fixture | Hal Synth | Ida Tester',
+      'term expires | 2028 | 2026 | 2026 | 2028 | 2026',
+    ];
+    const res = parseCensusAnchoredBlockDirectory({
+      entry,
+      lines,
+      countyUnits,
+      placeNames: new Set(['roseau', 'polonia', 'stokes']),
+      sourceUrl: 'https://example.invalid/roseau.pdf',
+      readOn: '2027-01-02',
+      editionDate: '2026',
+    });
+    expect(res.placesPrinted).toBe(2);
+    expect(res.expiredTermRows).toBe(5);
+    expect(
+      res.rows.map(
+        (r) => `${r.unit.name}|${r.officeTitle ?? ''}|${r.holder?.full ?? ''}|${r.termEnd ?? ''}`,
+      ),
+    ).toEqual([
+      'Polonia|Supervisor|Ada Example|2028',
+      'Polonia|Clerk-Treasurer|Dana Synth|2028',
+      'Stokes|Supervisor|Evan Example|2028',
+      'Stokes|Clerk|Hal Synth|2028',
+    ]);
+  });
+
   it('strictly excludes all 16 mixed-column / old-edition directories from the block reader', () => {
     const mustExclude = [
       'mi-oakland-county-directory',
