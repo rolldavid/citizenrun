@@ -1,7 +1,7 @@
 export { useReauth } from './view-models/use-reauth';
 export type { Reauth } from './view-models/use-reauth';
 export { useLentReauth } from './view-models/use-lent-reauth';
-export { useWaysIn } from './view-models/use-ways-in';
+export { removalOf, useWaysIn } from './view-models/use-ways-in';
 export { createChatsWindow } from './view-models/chats-window';
 export type { ChatsTouch, ChatsWindow } from './view-models/chats-window';
 export { useNeedsEmail } from './view-models/use-needs-email';

@@ -13,6 +13,7 @@ import type { ReauthViewModel } from '@/features/auth/view-models/reauth.types';
 import { Button } from '@/ui/components/button';
 import { Notice } from '@/ui/components/notice';
 import { Sheet } from '@/ui/components/sheet';
+import { Text } from '@/ui/components/text';
 import { space } from '@/ui/tokens';
 
 type Code = NonNullable<ReauthViewModel['code']>;
@@ -46,7 +47,7 @@ function useDigits(status: Code['status'] | null): [string, (value: string) => v
  */
 export function ReauthSheet({ vm, title }: { vm: ReauthViewModel; title?: string }): JSX.Element {
   const { t, i18n } = useTranslation(AUTH_NAMESPACES);
-  const { lost, onLost, onLogoutOthers = null } = vm;
+  const { lost, onLost, onLogoutOthers = null, lostDevice = null } = vm;
   const { code, notice: said } = lost ?? vm;
   const [digits, setDigits] = useDigits(vm.open && code !== null ? code.status : null);
   const address = useLostPasskeyAddress(lost);
@@ -109,6 +110,15 @@ export function ReauthSheet({ vm, title }: { vm: ReauthViewModel; title?: string
         )}
         {lost !== null || (onLost === null && onLogoutOthers === null) ? null : (
           <View style={LOST}>
+            {lostDevice === null || onLogoutOthers === null ? null : (
+              <Text role="body" tone="secondary">
+                {lostDevice === 'plain'
+                  ? t('auth:reauth.lostDevice')
+                  : lostDevice === 'removed'
+                    ? t('auth:reauth.lostDeviceChats')
+                    : t('auth:reauth.lostDevicePasskey')}
+              </Text>
+            )}
             {onLogoutOthers === null ? null : (
               <Button
                 variant="quiet"
