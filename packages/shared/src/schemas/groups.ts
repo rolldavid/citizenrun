@@ -6,7 +6,13 @@ import { RoomViewSchema } from './rooms.ts';
 import { UserSummarySchema } from './users.ts';
 
 // Groups: people a member invited. An invitation tells the name of the group and who invites, and
-// nothing about who is in it.
+// nothing about who is in it. Of a private group it tells how many they are.
+
+/**
+ * Whom this is about in a private group, also where the two do not see each other; null in any other. Every
+ * device in such a group has the accounts of its people with the keys.
+ */
+const AccountSchema = z.uuid().nullable();
 
 /** The name as it is stored: visible characters on one line, no link. */
 const GroupNameSchema = z.string().transform((raw, ctx) => {
@@ -53,6 +59,7 @@ export const SentInvitationSchema = z
   .object({
     id: z.uuid(),
     invitee: UserSummarySchema.nullable(),
+    account: AccountSchema,
     createdAt: InstantSchema,
     expiresAt: InstantSchema,
   })
@@ -66,6 +73,14 @@ export const SentInvitationsSchema = z
 
 export type SentInvitations = z.infer<typeof SentInvitationsSchema>;
 
+const CursorSchema = z.string().max(512);
+
+export const SentInvitationsPageSchema = z
+  .object({ invitations: z.array(SentInvitationSchema), nextCursor: CursorSchema.nullable() })
+  .meta({ id: 'SentInvitationsPage' });
+
+export type SentInvitationsPage = z.infer<typeof SentInvitationsPageSchema>;
+
 export const CreateGroupResponseSchema = z
   .object({ room: RoomViewSchema, invitations: z.array(SentInvitationSchema) })
   .meta({ id: 'CreateGroupResponse' });
@@ -78,14 +93,17 @@ export const InvitationViewSchema = z
     id: z.uuid(),
     groupName: z.string(),
     inviter: UserSummarySchema,
+    /** The next three are of a private group, and null of any other. The yes on the device names the room. */
+    roomId: z.uuid().nullable(),
+    /** How many are in it, without the invited. */
+    people: z.int().nonnegative().nullable(),
+    isFull: z.boolean().nullable(),
     createdAt: InstantSchema,
     expiresAt: InstantSchema,
   })
   .meta({ id: 'InvitationView' });
 
 export type InvitationView = z.infer<typeof InvitationViewSchema>;
-
-const CursorSchema = z.string().max(512);
 
 export const InvitationsPageSchema = z
   .object({ invitations: z.array(InvitationViewSchema), nextCursor: CursorSchema.nullable() })
@@ -104,6 +122,7 @@ export const GroupMemberSchema = z
   .object({
     ref: z.uuid(),
     user: UserSummarySchema.nullable(),
+    account: AccountSchema,
     role: z.enum(['owner', 'admin', 'member']),
   })
   .meta({ id: 'GroupMember' });

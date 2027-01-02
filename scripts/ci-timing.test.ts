@@ -691,6 +691,48 @@ describe('the plan: scope by changed paths and reuse of a green run', () => {
     ).toBeNull();
   });
 
+  it('diffs HEAD^1..HEAD on a 2-parent pull_request merge commit and falls back when HEAD has 1 parent', () => {
+    const mergeCalls: string[] = [];
+    const fakeMerge = (args: readonly string[]): string => {
+      mergeCalls.push(args.join(' '));
+      if (args[0] === 'rev-parse') {
+        return 'deadbeef\n';
+      }
+      if (args[0] === 'diff') {
+        return 'data/local-contests.yaml\n';
+      }
+      throw new Error(`unexpected git call: ${args.join(' ')}`);
+    };
+    expect(changedFiles('stale-base-sha', fakeMerge, 'pull_request')).toEqual([
+      'data/local-contests.yaml',
+    ]);
+    expect(mergeCalls).toEqual([
+      'rev-parse --verify --quiet HEAD^2',
+      'diff --name-only --no-renames HEAD^1 HEAD',
+    ]);
+
+    const singleParentCalls: string[] = [];
+    const fakeSingleParent = (args: readonly string[]): string => {
+      singleParentCalls.push(args.join(' '));
+      if (args[0] === 'rev-parse') {
+        throw new Error('Needed a single revision');
+      }
+      if (args[0] === 'merge-base') {
+        return 'base123\n';
+      }
+      return 'pipeline/a.ts\n';
+    };
+    expect(changedFiles('pr-base-sha', fakeSingleParent, 'pull_request')).toEqual([
+      'pipeline/a.ts',
+    ]);
+    expect(singleParentCalls).toEqual([
+      'rev-parse --verify --quiet HEAD^2',
+      'merge-base pr-base-sha HEAD',
+      'diff --name-only --no-renames base123 HEAD',
+    ]);
+    expect(changedFiles('', fakeSingleParent, 'pull_request')).toBeNull();
+  });
+
   const run = (id: number, over: Record<string, unknown> = {}) => ({
     id,
     event: 'workflow_dispatch',

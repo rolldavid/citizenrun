@@ -1,5 +1,5 @@
 import type { ChatsSeal } from '@/features/sealed';
-import type { ErrorCode, FlagState, InvitationView, UserSummary } from '@citizenrun/shared';
+import type { ErrorCode, InvitationView, UserSummary } from '@citizenrun/shared';
 
 import type { Href, Paged } from '@/lib/view-models/common.types';
 import type { ViewState } from '@/lib/view-state';
@@ -63,12 +63,11 @@ export type InboxViewModel = ViewState<{
   invited: number;
   /** The device's time zone: the rows tell their time in it. */
   zone: string;
-  dmsOpen: FlagState; // Me.flags.dmsOpen
   selectedId: string | null; // expanded: the thread in the right pane; null on '/chats/dm/to-<user id>' (a pair with no conversation is no row)
   inboxHref: Href;
   exploreHref: Href;
   onRefresh: () => void;
-  toast: InboxToast | null; // a view-model holds no text: a refusal to show, such as dms_paused
+  toast: InboxToast | null; // a view-model holds no text: a refusal to show
 }>;
 
 // SCR-messages: the data of the ready state, which the inbox's components take.

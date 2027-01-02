@@ -665,6 +665,74 @@ describe('session tokens', () => {
     expect(secure.values.has(TOKEN_KEY)).toBe(false);
   });
 
+  describe('the marks of the addresses proved on this phone', () => {
+    const MARKS_KEY = 'session.marks';
+    const DAY_MS = 86_400_000;
+    const [a, b, c, d] = ['a', 'b', 'c', 'd'].map((digit) => digit.repeat(64)) as [
+      string,
+      string,
+      string,
+      string,
+    ];
+    const marksOf = ({ api }: Loaded): string | null =>
+      vi.mocked(api.configureApiClient).mock.lastCall?.[0].getMarks?.() ?? null;
+    const started = async (): Promise<Loaded> => {
+      const phone = await load('native');
+      phone.session.configure(callbacks());
+      return phone;
+    };
+    const signIn = (phone: Loaded, mark: string | null) =>
+      phone.session.adopt({ token: TOKEN, mark, expiresAt: EXPIRES_AT });
+
+    it('are three at most, the newest last, and stay after logging out', async () => {
+      const phone = await started();
+      await phone.session.hydrate();
+      expect(marksOf(phone)).toBeNull();
+      for (const mark of [a, b, c, a, null, d]) await signIn(phone, mark);
+      expect(marksOf(phone)).toBe([c, a, d].join(','));
+      await phone.session.endLocal('logout');
+      const later = await started();
+      expect(await later.session.hydrate()).toBe('absent');
+      expect(marksOf(later)).toBe([c, a, d].join(','));
+    });
+
+    it('of one number take the place of one another', async () => {
+      const phone = await started();
+      await phone.session.hydrate();
+      const [old, renewed] = [
+        `${'n'.repeat(43)}.1800000000.${a}`,
+        `${'n'.repeat(43)}.1800086400.${b}`,
+      ];
+      for (const mark of [old, c, renewed]) await signIn(phone, mark);
+      expect(marksOf(phone)).toBe([c, renewed].join(','));
+      const later = await started();
+      await later.session.hydrate();
+      expect(marksOf(later)).toBe([c, renewed].join(','));
+    });
+
+    it('last 180 days from the last sign-in', async () => {
+      const phone = await started();
+      await phone.session.hydrate();
+      await signIn(phone, a);
+      const now = Date.now();
+      const time = vi.spyOn(Date, 'now');
+      time.mockReturnValue(now + 179 * DAY_MS);
+      expect(marksOf(phone)).toBe(a);
+      time.mockReturnValue(now + 181 * DAY_MS);
+      expect(marksOf(phone)).toBeNull();
+      time.mockRestore();
+    });
+
+    it('are gone in an app that was installed again', async () => {
+      fs.files = new Set();
+      secure.values.set(MARKS_KEY, `${a}@${String(Date.now())}`);
+      const phone = await started();
+      await phone.session.hydrate();
+      expect(marksOf(phone)).toBeNull();
+      expect(secure.values.has(MARKS_KEY)).toBe(false);
+    });
+  });
+
   it('marker present keeps the token', async () => {
     secure.values.set(TOKEN_KEY, TOKEN);
     const phone = await load('native');

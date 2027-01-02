@@ -29,6 +29,11 @@ const PASSKEYS_PATH = '/settings/account';
 type Leaving = { leaving: LeavingHere; title: string; hasPasskey: boolean };
 
 /** The question before the chats leave this place. Who has no passkey is asked to keep them. */
+function UnsentNotice(): JSX.Element {
+  const { t } = useSealedCtx();
+  return <Notice kind="warning" text={t('places:unsent')} testID="sealed.leave-unsent" />;
+}
+
 function LeaveDialog({ asked }: { asked: Leaving | null }): JSX.Element | null {
   const { t } = useSealedCtx();
   // A dialog that is closing keeps its question.
@@ -37,8 +42,39 @@ function LeaveDialog({ asked }: { asked: Leaving | null }): JSX.Element | null {
   const shown = asked ?? last;
   if (shown === null) return null;
   const { title, hasPasskey } = shown;
-  const { state, isBehind, onCancel, onKeep, onConfirm } = shown.leaving;
+  const { state, isBehind, hasUnsent, onCancel, onKeep, onConfirm, onHere = null } = shown.leaving;
   const isOpen = asked !== null;
+  if (onHere !== null && (state === 'refused' || state === 'failed')) {
+    return (
+      <Dialog
+        open={isOpen}
+        onClose={onCancel}
+        size="sm"
+        title={title}
+        body={t('places:notOffList')}
+        actions={[
+          {
+            label: t('common:cancel'),
+            variant: 'quiet',
+            onPress: onCancel,
+            testID: 'sealed.here-cancel',
+          },
+          {
+            label: t('places:removeHere'),
+            variant: 'destructive',
+            onPress: onHere,
+            testID: 'sealed.here-confirm',
+          },
+        ]}
+        testID="sealed.here-dialog"
+      >
+        {isBehind && hasPasskey ? (
+          <Notice kind="warning" text={t('places:behind')} testID="sealed.here-behind" />
+        ) : null}
+        {hasUnsent ? <UnsentNotice /> : null}
+      </Dialog>
+    );
+  }
   if (!hasPasskey && onKeep !== null) {
     return (
       <KeepChatsDialog
@@ -47,6 +83,7 @@ function LeaveDialog({ asked }: { asked: Leaving | null }): JSX.Element | null {
         busy={!isOpen ? null : state === 'busy' ? 'leave' : state === 'keeping' ? 'keep' : null}
         isFailed={state === 'failed'}
         cannot={state === 'cannotThis' || state === 'cannotHere' ? state : null}
+        hasUnsent={hasUnsent}
         onClose={onCancel}
         onKeep={onKeep}
         onLeave={onConfirm}
@@ -84,6 +121,7 @@ function LeaveDialog({ asked }: { asked: Leaving | null }): JSX.Element | null {
       ]}
       testID="sealed.leave-dialog"
     >
+      {hasUnsent ? <UnsentNotice /> : null}
       {state === 'failed' ? (
         <Notice kind="error" text={t('errors:generic')} testID="sealed.leave-failed" />
       ) : null}
@@ -99,6 +137,8 @@ export function PlacesPage({ data, stale }: { data: PlacesReady; stale: boolean 
   const here = places.find(({ isThis }) => isThis);
   const words = here === undefined ? null : hereText(here.name, t);
   const canChange = !stale && waitsUntil === null;
+  // A touch is taken while the list waits for somebody's hour: that is what it is for.
+  const onNow = { canPress: !stale, onPress: data.onRemoveNow };
 
   return (
     <View style={PAGE}>
@@ -113,6 +153,7 @@ export function PlacesPage({ data, stale }: { data: PlacesReady; stale: boolean 
               place={place}
               canRemove={canChange}
               onAskRemove={data.onAskRemove}
+              onNow={onNow}
             />
           ))}
         </View>
@@ -137,7 +178,7 @@ export function PlacesPage({ data, stale }: { data: PlacesReady; stale: boolean 
         <View>
           <SectionHeader label={t('places:passkeys')} level={2} />
           {passkeys.map((passkey) => (
-            <PasskeyRow key={passkey.id} passkey={passkey} href={PASSKEYS_PATH} />
+            <PasskeyRow key={passkey.id} passkey={passkey} href={PASSKEYS_PATH} onNow={onNow} />
           ))}
         </View>
       )}

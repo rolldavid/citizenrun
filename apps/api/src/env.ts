@@ -91,6 +91,11 @@ export type ApiEnv = Readonly<{
    * secret that hides its names. Null while KEY_LOG_NAME_SECRET is not set.
    */
   keyLog: Readonly<{ databaseUrl: string; nameSecret: string }> | null;
+  /**
+   * The keys of the server's part for the stores of private chats in browsers, by their versions from 1 on
+   * (CHAT_STORE_KEYS). Null while none is set: then no browser gets a part, and one that needs it stays closed.
+   */
+  chatStoreKeys: readonly Uint8Array[] | null;
   CLIENT_IP_HEADER: string | null;
   RESEND_API_KEY: string | null;
   EMAIL_FROM: string | null;
@@ -295,6 +300,24 @@ const GeoProviderSchema = z
     }
     return value;
   });
+
+// CHAT_STORE_KEYS: `1:<32 bytes in base64>,2:<…>`, the newest last. A version that is missing is refused: browsers
+// sealed with it could never open their chats again. The text of a key is in no message.
+function parseChatStoreKeys(raw: string | undefined): readonly Uint8Array[] | null | 'invalid' {
+  if (raw === undefined) {
+    return null;
+  }
+  const keys: Uint8Array[] = [];
+  for (const item of raw.split(',')) {
+    const [version, key, ...rest] = item.trim().split(':');
+    const isNext = version === String(keys.length + 1);
+    if (!isNext || key === undefined || rest.length > 0 || !KEY_LOG_SECRET_PATTERN.test(key)) {
+      return 'invalid';
+    }
+    keys.push(Uint8Array.from(Buffer.from(key, 'base64')));
+  }
+  return Object.freeze(keys);
+}
 
 // GEO_PROVIDER, or null with its name in `problems` and the fixed reason of a custom refusal in
 // `reasons`. No zod message of another kind is copied, because one can quote the value.
@@ -745,6 +768,10 @@ export function loadEnv(
   if (nameSecret !== undefined && !KEY_LOG_SECRET_PATTERN.test(nameSecret)) {
     problems.add('KEY_LOG_NAME_SECRET');
   }
+  const chatStoreKeys = parseChatStoreKeys(values.CHAT_STORE_KEYS);
+  if (chatStoreKeys === 'invalid') {
+    problems.add('CHAT_STORE_KEYS');
+  }
 
   if (infra !== null) {
     if (infra.ENABLE_DEV_ROUTES && appEnv === 'production') {
@@ -786,6 +813,7 @@ export function loadEnv(
       nameSecret === undefined || keyLogUrl === null
         ? null
         : Object.freeze({ databaseUrl: keyLogUrl, nameSecret }),
+    chatStoreKeys: chatStoreKeys === 'invalid' ? null : chatStoreKeys,
     APP_ENV: appEnv,
     RESEND_API_KEY: owner.RESEND_API_KEY,
     EMAIL_FROM: owner.EMAIL_FROM,

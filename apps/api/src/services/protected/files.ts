@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { GetObjectCommand, HeadObjectCommand } from '@aws-sdk/client-s3';
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import { visibleTo } from '@citizenrun/db';
+import { isPartOpen, visibleTo } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import {
   ApiError,
@@ -20,9 +20,9 @@ import type {
 import { sealedFileKey } from '@citizenrun/shared/storage';
 import { sql } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
+import { OUTBOUND_TIMEOUT_MS } from '../../lib/outbound-fetch.ts';
 import { countWindow, retryAfterSeconds, userKey } from '../../middleware/rate-limit-store.ts';
 import type { Viewer } from '../../middleware/session.ts';
-import { requireSwitch } from '../moderation/switches.ts';
 import { requireDevice } from './devices.ts';
 import { protectedOf } from './host.ts';
 import { deviceIdOf } from './own-device.ts';
@@ -37,10 +37,11 @@ const SECOND_MS = 1000;
 /** Whatever a file is, this is all that is said about it. */
 const SEALED_TYPE = 'application/octet-stream';
 
-/** Files are taken while uploads are open and those of protected chats are. */
+/** Files are taken once those of private chats are open; the switch of uploads does not reach them. */
 async function requireFilesOpen(deps: Deps): Promise<void> {
-  await requireSwitch(deps, 'uploads_open', 'uploads_paused');
-  await requireSwitch(deps, 'protected_files', 'uploads_paused');
+  if (!(await isPartOpen(deps.db, 'protected_files'))) {
+    throw new ApiError('uploads_paused');
+  }
 }
 
 type Uploader = Pick<Viewer, 'userId' | 'createdAt'>;
@@ -87,7 +88,7 @@ async function requireMaySend(
 ): Promise<void> {
   const may = await protectedOf(deps).mayWriteInto(tx, of);
   if (!may.ok) {
-    throw refusedInChat(may.code, of.now);
+    throw refusedInChat(may, of.now);
   }
   await refuseInRequest(tx, of.queueId);
 }
@@ -116,18 +117,27 @@ export async function createSealedUpload(
                   ${now.toISOString()}::timestamptz)`,
     );
   });
+  return { file, upload: await uploadOf(deps, key, sealedBytes) };
+}
+
+/** The leave to put exactly so many encrypted bytes under this key, for a few minutes. */
+export async function uploadOf(
+  deps: Deps,
+  key: string,
+  bytes: number,
+): Promise<ProtectedFileTicket['upload']> {
   const { client, bucket } = deps.storage.media;
   const { url, fields } = await createPresignedPost(client, {
     Bucket: bucket,
     Key: key,
     Conditions: [
       ['eq', '$Content-Type', SEALED_TYPE],
-      ['content-length-range', sealedBytes, sealedBytes],
+      ['content-length-range', bytes, bytes],
     ],
     Fields: { 'Content-Type': SEALED_TYPE },
     Expires: UPLOAD_POLICY_TTL_S,
   });
-  return { file, upload: { url, fields } };
+  return { url, fields };
 }
 
 const idArray = (ids: readonly string[]) =>
@@ -176,7 +186,10 @@ export async function noteArrived(
 }
 
 /** Whether the object is there, with the size that was said. */
-async function hasArrived(deps: Deps, file: { key: string; bytes: string }): Promise<boolean> {
+export async function hasArrived(
+  deps: Deps,
+  file: { key: string; bytes: string | number },
+): Promise<boolean> {
   const { client, bucket } = deps.storage.media;
   try {
     const head = await client.send(new HeadObjectCommand({ Bucket: bucket, Key: file.key }));
@@ -189,7 +202,23 @@ async function hasArrived(deps: Deps, file: { key: string; bytes: string }): Pro
   }
 }
 
-/** The store of objects answers a missing key of HeadObject with 404 and no code. */
+/** The bytes of an object that has arrived; null when it is gone again. */
+export async function readObject(deps: Deps, key: string): Promise<Uint8Array | null> {
+  const { client, bucket } = deps.storage.media;
+  try {
+    const object = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }), {
+      abortSignal: AbortSignal.timeout(OUTBOUND_TIMEOUT_MS.bucket),
+    });
+    return (await object.Body?.transformToByteArray()) ?? null;
+  } catch (error) {
+    if (isMissing(error)) {
+      return null;
+    }
+    throw error;
+  }
+}
+
+/** The store of objects answers a missing key of HeadObject with 404 and no code, and one of GetObject with 404 too. */
 function isMissing(error: unknown): boolean {
   const status = (error as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode;
   return status === 404;
@@ -246,24 +275,30 @@ export async function linkSealedFiles(
                               viewer.userId,
                               sql`case when c.user_a = ${a} then c.user_b else c.user_a end`,
                             )})
-               or exists (select 1 from room_members m
-                          where m.room_id = q.room_id and m.user_id = ${a} and m.status = 'active'))`,
+               or exists (select 1 from room_members m join rooms r on r.id = m.room_id
+                          where m.room_id = q.room_id and m.user_id = ${a} and m.status = 'active'
+                            and r.state <> 'hidden'))`,
     'objects',
   );
-  const { client, bucket } = deps.storage.media;
   const expiresAt = new Date(now.getTime() + SEALED_FILE_LINK_SECONDS * SECOND_MS).toISOString();
   const links = await Promise.all(
-    rows.map(async ({ id: file, key }) => {
-      const object = new GetObjectCommand({
-        Bucket: bucket,
-        Key: key,
-        ResponseContentType: SEALED_TYPE,
-        ResponseContentDisposition: 'attachment',
-        ResponseCacheControl: 'private, no-store',
-      });
-      const valid = { expiresIn: SEALED_FILE_LINK_SECONDS, signingDate: now };
-      return { file, url: await getSignedUrl(client, object, valid), expiresAt };
-    }),
+    rows.map(async ({ id: file, key }) => ({ file, url: await linkTo(deps, key, now), expiresAt })),
   );
   return { links };
+}
+
+/** A link to an encrypted object, good for `SEALED_FILE_LINK_SECONDS`. */
+export async function linkTo(deps: Deps, key: string, now: Date): Promise<string> {
+  const { client, bucket } = deps.storage.media;
+  const object = new GetObjectCommand({
+    Bucket: bucket,
+    Key: key,
+    ResponseContentType: SEALED_TYPE,
+    ResponseContentDisposition: 'attachment',
+    ResponseCacheControl: 'private, no-store',
+  });
+  return getSignedUrl(client, object, {
+    expiresIn: SEALED_FILE_LINK_SECONDS,
+    signingDate: now,
+  });
 }

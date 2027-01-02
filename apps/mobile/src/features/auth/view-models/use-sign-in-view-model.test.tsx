@@ -993,7 +993,10 @@ describe('a passkey', () => {
       expect(getSessionPresence()).toBe('present');
     });
     expect(touches()).toEqual([
-      { op: 'touch', challenge: 'challenge-1'.padEnd(43, 'c'), quietly: false, passkeys: [] },
+      {
+        ...{ op: 'touch', challenge: 'challenge-1'.padEnd(43, 'c'), quietly: false, passkeys: [] },
+        forChats: true,
+      },
     ]);
     expect(requests(PATHS.signIn).map(({ body }) => body)).toEqual([
       {

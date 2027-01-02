@@ -175,6 +175,9 @@ describe('createFlagReader', () => {
       'activity_reader_on',
       'protected_chats',
       'protected_files',
+      'protected_groups',
+      'protected_linking',
+      'protected_recovery',
       'protected_key_log',
     ];
     for (const key of KILL_SWITCH_KEYS) {

@@ -1,17 +1,25 @@
 import type { Me, SessionInfo } from '@citizenrun/shared';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import { useEmailCodeFlow, useLogoutEverywhere, useReauth, useWaysIn } from '@/features/auth';
+import {
+  createPasskeyTouch,
+  removalOf,
+  useEmailCodeFlow,
+  useLogoutEverywhere,
+  useReauth,
+  useWaysIn,
+} from '@/features/auth';
 import type { WaysIn } from '@/features/auth';
 import { useMe, writeMeToCache } from '@/features/system';
-import { passkeyOf, usePasskeyStanding } from '@/lib/chats-passkey';
-import { usePrivateChats } from '@/lib/protected-chats';
+import { CHATS_PASSKEY_OPEN } from '@/lib/chats-passkey-open';
 import { useKeepFirst } from '@/lib/use-keep-first';
 import { useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import { queryClient } from '@/platform/query-client';
 
 import { useChatsElsewhere } from '../data/chats-elsewhere';
+import { keepWithNewPasskey } from '../data/keep-new-passkey';
 import type { SettingsAccountViewModel } from './settings-account.types';
+import { useChatsHere } from './use-chats-here';
 import { removableWays } from './ways-in.build';
 
 /** What the sign-in before logging out of every device is made for (D-1251). */
@@ -48,6 +56,10 @@ function waysOf(me: Me, waysIn: WaysIn): AccountData['ways'] {
     change,
     error,
     removed,
+    notKept:
+      waysIn.notKept === null
+        ? null
+        : { onAgain: waysIn.notKept === 'failed' ? waysIn.keepChats : null },
     waiting:
       waiting === null
         ? null
@@ -80,16 +92,26 @@ export function useSettingsAccountViewModel(): SettingsAccountViewModel {
   });
   // With a passkey the other devices open their private chats again; without one they lose them.
   const isElsewhere = useChatsElsewhere(me);
-  const chats = usePrivateChats();
-  const way = chats.status === 'open' ? passkeyOf(chats.open) : null;
-  const { hasPasskey } = usePasskeyStanding(way);
+  const { way, standing } = useChatsHere(me);
+  const { hasPasskey } = standing;
   const leaving = hasPasskey === true ? 'needPasskey' : 'removed';
   const { vm: keeping, onAsk } = useKeepFirst(way, logoutAll.run);
-  const waysIn = useWaysIn(me, reauth);
+  const waysIn = useWaysIn(me, reauth, CHATS_PASSKEY_OPEN ? keepWithNewPasskey : null);
+  const [passkeyTouch] = useState(createPasskeyTouch);
+  const { keptUntil } = logoutAll;
+  const canTouch = waysIn.offered && waysIn.passkeys.length > 0;
+  const isLogoutAll = reauth.vm.confirms === LOGOUT_ALL;
+  // A passkey is often taken off because the device it was made on is gone (D-1265).
+  const isPasskeyOff = removalOf(reauth.vm.confirms)?.kind === 'passkey';
 
   useEffect(() => {
     closeFlow.current = flow.close;
   });
+
+  const mayTouch = keptUntil !== null && canTouch;
+  useEffect(() => {
+    if (mayTouch) passkeyTouch.prepare();
+  }, [mayTouch, passkeyTouch]);
 
   // Another device added an email meanwhile
   const { refusal, close } = flow;
@@ -116,8 +138,9 @@ export function useSettingsAccountViewModel(): SettingsAccountViewModel {
             },
             reauth: {
               ...reauth.vm,
+              lostDevice: isPasskeyOff ? (isElsewhere ? leaving : 'plain') : null,
               onLogoutOthers:
-                reauth.vm.confirms === LOGOUT_ALL
+                isLogoutAll || isPasskeyOff
                   ? () => {
                       reauth.vm.onClose();
                       logoutAll.runOthers();
@@ -128,6 +151,19 @@ export function useSettingsAccountViewModel(): SettingsAccountViewModel {
               status: logoutAll.status,
               errorCode: logoutAll.errorCode,
               othersOut: logoutAll.othersOut,
+              stays:
+                keptUntil === null
+                  ? null
+                  : {
+                      until: keptUntil,
+                      onTouch: canTouch
+                        ? () => {
+                            logoutAll.runOthers(() =>
+                              passkeyTouch.touch(waysIn.passkeys.map(({ id }) => id)),
+                            );
+                          }
+                        : null,
+                    },
             },
             chatsElsewhere: isElsewhere ? leaving : null,
             keepFirst: isElsewhere ? { vm: keeping, onAsk } : null,

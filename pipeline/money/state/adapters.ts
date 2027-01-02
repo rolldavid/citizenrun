@@ -23,7 +23,11 @@ import { iaEcdbEntry } from '../../sources/states/ia-ecdb.ts';
 import { idSosEntry } from '../../sources/states/id-sos.ts';
 import { parseIlSbeBulkTables, readIlSbeFiledReports } from '../../sources/states/il-sbe-cf.ts';
 import { ksSosEntry } from '../../sources/states/ks-sos.ts';
-import { kyKrefEntry, parseKyKrefExemptionMarks } from '../../sources/states/ky-kref.ts';
+import {
+  fetchKyKrefExemptionMarks,
+  kyKrefEntry,
+  parseKyKrefExemptionMarks,
+} from '../../sources/states/ky-kref.ts';
 import { laEthicsEntry } from '../../sources/states/la-ethics.ts';
 import { maOcpfEntry } from '../../sources/states/ma-ocpf.ts';
 import { mdSbeEntry } from '../../sources/states/md-sbe.ts';
@@ -200,7 +204,7 @@ export function stateAdapterFor(
  * NC SBE Certificate of Threshold, and FL DOS `W` waiver.
  */
 export const STATE_NO_REPORT_MARK_READERS = Object.freeze({
-  KY: { parse: parseKyKrefExemptionMarks },
+  KY: { parse: parseKyKrefExemptionMarks, fetch: fetchKyKrefExemptionMarks },
   MT: { parse: parseMtCoppThresholdMarks, fetch: fetchMtCoppThresholdMarks },
   WA: { parse: parseWaMiniReportingMarks },
   NC: { parse: parseNcThresholdCertificates },

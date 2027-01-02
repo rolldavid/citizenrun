@@ -6,7 +6,7 @@ import type { Viewer } from '../../middleware/session.ts';
 import { defineRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv } from '../../router.ts';
 import { waitForWayIn } from '../../services/auth/wait-for-way-in.ts';
-import { endWaitingWayIn } from '../../services/auth/waiting-way-in.ts';
+import { cancelWayIn } from '../../services/auth/waiting-way-in.ts';
 
 const ERROR_RESPONSE = { 'application/json': { schema: ErrorEnvelopeSchema } };
 
@@ -83,7 +83,10 @@ export function waitForWayInHandler(deps: Deps): Handler<RouterEnv, string, Wait
   };
 }
 
-/** `DELETE /v1/me/waiting-way-in`: takes the request back, from any device that is signed in. */
+/**
+ * `DELETE /v1/me/waiting-way-in`: takes the request back, from the device that made it or one that signed in
+ * with a way that was old already (D-1257).
+ */
 export const cancelWayInRoute = defineRoute({
   method: 'delete',
   path: '/me/waiting-way-in',
@@ -92,18 +95,27 @@ export const cancelWayInRoute = defineRoute({
   responses: {
     204: { description: 'Nothing waits any more.' },
     401: { description: 'No valid session.', content: ERROR_RESPONSE },
-    403: { description: 'The request-forgery check failed.', content: ERROR_RESPONSE },
+    403: {
+      description: 'The request-forgery check failed, or an older way in has to end it.',
+      content: ERROR_RESPONSE,
+    },
     429: { description: 'Too many requests.', content: ERROR_RESPONSE },
   },
   meta: { auth: 'user', rateLimit: 'me.removeWayIn', allowWhenSuspended: true },
-  errors: ['unauthenticated', 'origin_rejected', 'rate_limited'],
+  errors: [
+    'unauthenticated',
+    'origin_rejected',
+    'recent_sign_in_required',
+    'older_way_in_required',
+    'rate_limited',
+  ],
 });
 
 /** The handler of `cancelWayIn`. */
 export function cancelWayInHandler(deps: Deps): Handler<RouterEnv> {
   return async (c) => {
-    const { userId } = viewerOf(c);
-    await deps.db.transaction((tx) => endWaitingWayIn(tx, userId));
+    const { userId, sessionId } = viewerOf(c);
+    await cancelWayIn(deps, { userId, sessionId, now: deps.clock.now() });
     return c.body(null, 204);
   };
 }

@@ -48,6 +48,7 @@ import type {
   StateAdapterProfile,
   StateClassifier,
   StateContributionRow,
+  StateFiledReport,
   StateFiler,
   StateMoneyAdapter,
   StateSummaryRow,
@@ -400,14 +401,27 @@ export const AUS_METADATA = (datasetId: AusDatasetId): string =>
   `https://${AUS_HOST}/api/views/${datasetId}.json`;
 
 /**
- * The candidate/officeholder forms: the report, its correction affidavit (which re-files the
- * whole report under a new id) and the final report. Committees' forms are never read.
+ * The candidate/officeholder forms: the report (COH) and its correction affidavit (CORCOH, which
+ * re-files the whole report under a new id). Committees' and final-designation forms are excluded.
  */
 export const AUS_CANDIDATE_FORMS = [
   'COH - Candidate /Officeholder Campaign Finance Report',
   'CORCOH - Correction Affidavit For Candidate/Officeholder',
-  'COHFR - Candidate/Officeholder Designation Of Final Report',
 ] as const;
+
+/** True when a report's `form_type` is an Austin candidate COH or CORCOH filing. */
+export function isAustinCohForm(formType: string | null): boolean {
+  if (formType === null) return false;
+  const upper = oneSpace(formType).toUpperCase();
+  return (
+    upper === 'COH' ||
+    upper === 'CORCOH' ||
+    upper.startsWith('COH -') ||
+    upper.startsWith('CORCOH -') ||
+    upper.startsWith('COH ') ||
+    upper.startsWith('CORCOH ')
+  );
+}
 export const AUS_CONTRIBUTION_TYPE = 'Contribution';
 /** The entity code of a receipt from anyone but an individual: requested by name. */
 export const AUS_NAMED_ENTITY = 'ENTITY';
@@ -782,7 +796,12 @@ export function parseAustinSummaryRows(
   withheld: ReadonlySet<string>,
 ): { rows: StateSummaryRow[]; dropped: Record<string, number> } {
   const dropped: Record<string, number> = {};
-  const kept: StateSummaryRow[] = [];
+  type DatedSummary = {
+    readonly row: StateSummaryRow;
+    readonly dateFiled: string;
+    readonly isCorrection: boolean;
+  };
+  const byPeriod = new Map<string, DatedSummary>();
   const unreadable = new Set<string>();
   for (const raw of rows) {
     const row = asRecord(raw);
@@ -790,6 +809,11 @@ export function parseAustinSummaryRows(
     const filerId = reportId === null ? null : filerOf(reportId);
     if (row === null || reportId === null || filerId === null) {
       bump(dropped, 'summary_not_current');
+      continue;
+    }
+    const formType = text(row, 'form_type');
+    if (formType !== null && !isAustinCohForm(formType)) {
+      bump(dropped, 'summary_not_coh');
       continue;
     }
     const periodFrom = dateOf(text(row, 'period_from'));
@@ -807,17 +831,36 @@ export function parseAustinSummaryRows(
       unreadable.add(filerId);
       continue;
     }
-    kept.push({
-      filerId,
-      reportId,
-      periodFrom,
-      periodTo,
-      contributionsCents: total,
-      unitemisedCents: unitemised,
-    });
+    const dateFiled = dateOf(text(row, 'date_filed')) ?? periodTo;
+    const isCorrection = formType !== null && oneSpace(formType).toUpperCase().startsWith('CORCOH');
+    const candidate: DatedSummary = {
+      row: {
+        filerId,
+        reportId,
+        periodFrom,
+        periodTo,
+        contributionsCents: total,
+        unitemisedCents: unitemised,
+      },
+      dateFiled,
+      isCorrection,
+    };
+    const periodKey = `${filerId}\u0000${periodFrom}\u0000${periodTo}`;
+    const existing = byPeriod.get(periodKey);
+    if (existing !== undefined) {
+      bump(dropped, 'summary_period_superseded');
+      const newer =
+        candidate.dateFiled > existing.dateFiled ||
+        (candidate.dateFiled === existing.dateFiled &&
+          ((candidate.isCorrection && !existing.isCorrection) ||
+            (candidate.isCorrection === existing.isCorrection &&
+              reportOrder(candidate.row.reportId, existing.row.reportId) > 0)));
+      if (!newer) continue;
+    }
+    byPeriod.set(periodKey, candidate);
   }
   const out: StateSummaryRow[] = [];
-  for (const row of kept) {
+  for (const { row } of byPeriod.values()) {
     if (withheld.has(row.filerId) || unreadable.has(row.filerId)) {
       bump(dropped, 'summary_withheld');
       continue;
@@ -825,6 +868,108 @@ export function parseAustinSummaryRows(
     out.push(row);
   }
   return { rows: out.sort((a, b) => reportOrder(a.reportId, b.reportId)), dropped };
+}
+
+/**
+ * Parses Austin `b2pc-2s8n` report detail rows into `StateFiledReport` entries carrying raised
+ * (`contrib_total`), spent (`expend_total`), ending cash (`contrib_balance`), and outstanding
+ * loans (`outstand_loan`) with covered periods and filing dates.
+ * - Filters strictly to `COH` and `CORCOH` forms.
+ * - Deduplicates repeated periods per filer by keeping the newest `date_filed` (with `CORCOH`
+ *   breaking ties), so cycle sums never double-count amended/duplicate periods and ending cash
+ *   comes from the newest `period_to`, then newest `date_filed`.
+ */
+export function parseAustinFiledReports(
+  rows: readonly unknown[],
+  filerOf: (reportId: string) => string | null,
+): { reports: StateFiledReport[]; dropped: Record<string, number>; superseded: number } {
+  const dropped: Record<string, number> = {};
+  let superseded = 0;
+  type Entry = {
+    readonly report: StateFiledReport;
+    readonly dateFiled: string;
+    readonly isCorrection: boolean;
+  };
+  const byPeriod = new Map<string, Entry>();
+
+  for (const raw of rows) {
+    const row = asRecord(raw);
+    const reportId = row === null ? null : text(row, 'report_id');
+    const filerId = reportId === null ? null : filerOf(reportId);
+    if (row === null || reportId === null || filerId === null) {
+      bump(dropped, 'filed_report_not_current');
+      continue;
+    }
+    const formType = text(row, 'form_type');
+    if (formType !== null && !isAustinCohForm(formType)) {
+      bump(dropped, 'filed_report_not_coh');
+      continue;
+    }
+    const periodFrom = dateOf(text(row, 'period_from'));
+    const periodTo = dateOf(text(row, 'period_to'));
+    const raisedCents = decimalCents(text(row, 'contrib_total'));
+    const spentCents = decimalCents(text(row, 'expend_total'));
+    const cashText = text(row, 'contrib_balance');
+    const closingCashCents = cashText === null ? null : decimalCents(cashText);
+    const loanText = text(row, 'outstand_loan');
+    const loanCents = loanText === null ? null : decimalCents(loanText);
+    const dateFiled = dateOf(text(row, 'date_filed')) ?? periodTo;
+    if (
+      periodFrom === null ||
+      periodTo === null ||
+      dateFiled === null ||
+      periodFrom > periodTo ||
+      raisedCents === null ||
+      spentCents === null ||
+      spentCents < 0 ||
+      (cashText !== null && closingCashCents === null) ||
+      (loanText !== null && loanCents === null)
+    ) {
+      bump(dropped, 'filed_report_invalid');
+      continue;
+    }
+    const isCorrection = formType !== null && oneSpace(formType).toUpperCase().startsWith('CORCOH');
+    const report: StateFiledReport = {
+      filerId,
+      reportId,
+      isAmendment: isCorrection,
+      reportName: text(row, 'report_type'),
+      periodFrom,
+      periodTo,
+      reportDate: dateFiled,
+      openingCashCents: null,
+      raisedCents,
+      spentCents,
+      closingCashCents,
+      ...(loanCents !== null && loanCents >= 0 ? { debtsCents: loanCents } : {}),
+      loansIncludedInRaised: false,
+      carryForwardIncludedInRaised: false,
+    };
+    const periodKey = `${filerId}\u0000${periodFrom}\u0000${periodTo}`;
+    const existing = byPeriod.get(periodKey);
+    if (existing !== undefined) {
+      superseded += 1;
+      const newer =
+        dateFiled > existing.dateFiled ||
+        (dateFiled === existing.dateFiled &&
+          ((isCorrection && !existing.isCorrection) ||
+            (isCorrection === existing.isCorrection &&
+              reportOrder(report.reportId, existing.report.reportId) > 0)));
+      if (!newer) continue;
+    }
+    byPeriod.set(periodKey, { report, dateFiled, isCorrection });
+  }
+
+  const reports = [...byPeriod.values()]
+    .map((entry) => entry.report)
+    .sort(
+      (a, b) =>
+        byteOrder(a.filerId, b.filerId) ||
+        byteOrder(a.periodTo, b.periodTo) ||
+        byteOrder(a.reportDate, b.reportDate) ||
+        reportOrder(a.reportId, b.reportId),
+    );
+  return { reports, dropped, superseded };
 }
 
 /** One report's two sources side by side. */
@@ -911,8 +1056,12 @@ export const AUS_SUMMARY_SELECT = [
   'report_type',
   'period_from',
   'period_to',
+  'date_filed',
   'contrib_total',
   'unitemized_contrib_total',
+  'expend_total',
+  'contrib_balance',
+  'outstand_loan',
 ] as const;
 
 /** Columns named only in a query's conditions. */
@@ -956,6 +1105,7 @@ export const AUS_NEVER_SELECTED = [
   'guarantor_address_2',
   'guarantor_city',
   'filer_address_2',
+  'filer_city',
   'filer_phone',
 ] as const;
 
@@ -1064,6 +1214,10 @@ export function createAustinCfAdapter(options: AustinCfAdapterOptions = {}): Aus
   const dropped: Record<string, number> = {};
   const editions = new Map<AusDatasetId, string | null>();
   const reads = new Map<string, Promise<WindowRead>>();
+  const reportReads = new Map<
+    string,
+    Promise<{ readonly rows: unknown[]; readonly filerOf: (reportId: string) => string | null }>
+  >();
   let fieldsChecked: Promise<void> | null = null;
   let filerList: Promise<AustinFilerList> | null = null;
   let today: string | null = null;
@@ -1254,6 +1408,38 @@ export function createAustinCfAdapter(options: AustinCfAdapterOptions = {}): Aus
     return read;
   };
 
+  const readWindowReports = (
+    ctx: RunContext,
+    window: StateWindow,
+  ): Promise<{
+    readonly rows: unknown[];
+    readonly filerOf: (reportId: string) => string | null;
+  }> => {
+    const key = `${window.from}|${window.to}|${window.filerIds.join(',')}`;
+    let pending = reportReads.get(key);
+    if (pending === undefined) {
+      pending = (async () => {
+        const dates = windowDates(window, ctx.today);
+        const { reportIds, filerOf } = await windowReports(ctx, window);
+        if (dates === null) return { rows: [], filerOf };
+        const rows: unknown[] = [];
+        for (let at = 0; at < reportIds.length; at += AUS_REPORT_CHUNK) {
+          const ids = reportList(reportIds.slice(at, at + AUS_REPORT_CHUNK));
+          for await (const page of pages(ctx, AUS_REPORTS_ID, {
+            $select: AUS_SUMMARY_SELECT.join(','),
+            $where: `report_id in(${ids}) AND form_type in(${quoted(AUS_CANDIDATE_FORMS)}) AND ${datesWhere('period_to', dates.from, dates.to)}`,
+            $order: 'period_to DESC,date_filed DESC,report_id DESC',
+          })) {
+            for (const row of page) rows.push(row);
+          }
+        }
+        return { rows, filerOf };
+      })();
+      reportReads.set(key, pending);
+    }
+    return pending;
+  };
+
   const adapter: AustinCfAdapter = {
     id: 'tx-austincf',
     state: 'TX',
@@ -1277,20 +1463,7 @@ export function createAustinCfAdapter(options: AustinCfAdapterOptions = {}): Aus
 
     async *summaries(ctx, window: StateWindow) {
       const { withheld, itemised } = await readWindow(ctx, window);
-      const dates = windowDates(window, ctx.today);
-      if (dates === null) return;
-      const { reportIds, filerOf } = await windowReports(ctx, window);
-      const rows: unknown[] = [];
-      for (let at = 0; at < reportIds.length; at += AUS_REPORT_CHUNK) {
-        const ids = reportList(reportIds.slice(at, at + AUS_REPORT_CHUNK));
-        for await (const page of pages(ctx, AUS_REPORTS_ID, {
-          $select: AUS_SUMMARY_SELECT.join(','),
-          $where: `report_id in(${ids}) AND form_type in(${quoted(AUS_CANDIDATE_FORMS)}) AND ${datesWhere('period_to', dates.from, dates.to)}`,
-          $order: 'report_id',
-        })) {
-          for (const row of page) rows.push(row);
-        }
-      }
+      const { rows, filerOf } = await readWindowReports(ctx, window);
       const parsed = parseAustinSummaryRows(rows, filerOf, withheld);
       addDropped(parsed.dropped);
       const reconciled = reconcileReports(itemised, parsed.rows);
@@ -1300,6 +1473,13 @@ export function createAustinCfAdapter(options: AustinCfAdapterOptions = {}): Aus
         disagree: reconciled.filter((row) => !row.agrees).length,
       });
       yield* parsed.rows;
+    },
+
+    async *filedReports(ctx, window: StateWindow) {
+      const { rows, filerOf } = await readWindowReports(ctx, window);
+      const parsed = parseAustinFiledReports(rows, filerOf);
+      addDropped(parsed.dropped);
+      yield* parsed.reports;
     },
 
     report() {

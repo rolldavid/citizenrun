@@ -254,6 +254,7 @@ describe('SessionInfo', () => {
       signInMethods: ['apple'],
       passkeyCount: 0,
       waitingWayIn: null,
+      mayAskForWayIn: false,
       role: 'user',
       status: 'active',
       suspension: null,
@@ -304,15 +305,24 @@ describe('SessionInfo', () => {
         sharesOpen: { enabled: false, message: null },
         protectedChats: { enabled: false, message: null },
         protectedFiles: { enabled: false, message: null },
+        protectedGroups: { enabled: false, message: null },
+        protectedLinking: { enabled: false, message: null },
+        protectedRecovery: { enabled: false, message: null },
         protectedOnly: { enabled: false, message: null },
       },
       personalize: true,
       dmPolicy: 'everyone',
       acceptsHelp: true,
     };
-    const info = { token: null, expiresAt: '2027-04-15T10:00:00.000Z', created: false, me };
+    const info = {
+      token: null,
+      mark: null,
+      expiresAt: '2027-04-15T10:00:00.000Z',
+      created: false,
+      me,
+    };
     expect(SessionInfoSchema.parse(info)).toEqual(info);
-    const withoutToken = { expiresAt: info.expiresAt, created: false, me };
+    const withoutToken = { mark: null, expiresAt: info.expiresAt, created: false, me };
     expect(SessionInfoSchema.safeParse(withoutToken).success).toBe(false);
   });
 });
@@ -331,7 +341,7 @@ describe('component ids', () => {
         ? [{ name, schema: value }]
         : [],
     );
-    expect(named.length).toBe(18);
+    expect(named.length).toBe(19);
     for (const { name, schema } of named) {
       expect(schema.meta()?.id).toBe(name.slice(0, -'Schema'.length));
     }

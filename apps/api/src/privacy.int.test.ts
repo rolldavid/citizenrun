@@ -235,6 +235,7 @@ const UNKNOWN_DECLARATION = `/v1/declarations/${UNKNOWN_ID}`;
 const PARTY_ZONE = 'America/Chicago';
 
 const PUSH_TOKENS = '/v1/me/push-tokens';
+const PERMANENT_BOUNCE = { type: 'Permanent', subType: 'General' } as const;
 const RESEND_WEBHOOK = '/v1/webhooks/resend';
 const CALENDAR_TOKEN = '/v1/me/calendar-token';
 const CALENDAR_FEED_PREFIX = '/v1/calendar/';
@@ -2234,8 +2235,11 @@ const SENSITIVE_INPUTS: Readonly<Record<string, SensitiveInput>> = {
   receiveResendWebhook: {
     path: RESEND_WEBHOOK,
     transport: { client: null },
-    fields: ['data.to.0', 'type'],
-    validBody: () => ({ type: 'email.bounced', data: { to: ['fixture.bounce@example.test'] } }),
+    fields: ['data.to.0', 'type', 'data.bounce.type', 'data.bounce.subType'],
+    validBody: () => ({
+      type: 'email.bounced',
+      data: { to: ['fixture.bounce@example.test'], bounce: PERMANENT_BOUNCE },
+    }),
     isValid: (body) => ReceiveResendWebhookBodySchema.safeParse(body).success,
     // Without the secret every delivery is 503 before its body is read.
     app: async () => (await webhookApp()).testApp,
@@ -2249,7 +2253,7 @@ const SENSITIVE_INPUTS: Readonly<Record<string, SensitiveInput>> = {
       expect(address).toContain(marker());
       const response = await deliverWebhook(testApp, secret, {
         type: 'email.bounced',
-        data: { to: [address] },
+        data: { to: [address], bounce: PERMANENT_BOUNCE },
       });
       expect(await emailStatusOf(user.id)).toBe('bounced');
       return { testApp, response, secrets: [secret, address] };
@@ -3074,12 +3078,22 @@ const NO_USER_TEXT: Readonly<Record<string, string>> = {
     'A challenge the server made, public bytes a browser made and a flag, or a token and a code of six digits.',
   addPasskey: 'A challenge the server made, public bytes a browser made and a flag.',
   listChats: 'An enumerated filter and an opaque cursor the server made.',
+  listChatPeople: 'The id of a chat, the number of a change and one enumerated value.',
   addChatDeviceEntry: 'A signed entry with ids, public keys and times, and a number.',
   resetChatIdentity: 'A signed entry with ids, public keys and times.',
   giveChatPackages: 'Public keys and times.',
   openChatPairing: 'A random id and the public half of an exchange.',
   answerChatPairing: 'A signed entry, bytes sealed for the new device, and numbers.',
   answerChatDeviceValue: 'A random id, a value the server gave and a signature that is good once.',
+  beginChatCopy: 'Keys sealed for devices and passkeys, their ids and two numbers.',
+  listChatCopyKeys: 'The id of the own copy and a number.',
+  listChatCopyFronts: 'The id of the own copy and a number.',
+  listChatCopyPieces: 'The id of the own copy and two numbers.',
+  writeChatCopyPieces: 'Numbers, and pieces the device has sealed; nobody can read one.',
+  removeChatCopyPieces: 'Numbers of pieces, and one that the device has sealed.',
+  settleChatCopyPiece: 'Two numbers, and a piece the device has sealed.',
+  giveStorePart: 'The random id of a store in a browser, a number and a yes or no.',
+  openStore: 'The random id of a store in a browser, and that of the session it may open in.',
   readChatIdentities: 'User ids, hashes and numbers.',
   readChatLogState: 'The number of an epoch.',
   followChatLog: 'The numbers of two epochs.',
@@ -3095,7 +3109,11 @@ const NO_USER_TEXT: Readonly<Record<string, string>> = {
   changeChatGroup: 'A sealed change of the keys and bytes sealed for devices; no text is in one.',
   startChatPeriod: 'The start of a group; the text it may carry is the one of startProtectedChat.',
   reportFromProtectedChat: 'A random id and a user id.',
+  reportPrivateGroup: 'The id of a group.',
+  keepChatTree: 'Public keys.',
   listInvitations: 'An opaque cursor the server made.',
+  listGroupMembers: 'An opaque cursor the server made.',
+  listSentInvitations: 'An opaque cursor the server made.',
   inviteToGroup: 'User ids only.',
   setGroupRole: 'An enumerated role.',
   transferGroup: "The random reference of a member's place in the group.",
@@ -3124,7 +3142,7 @@ const NO_USER_TEXT: Readonly<Record<string, string>> = {
   listNotifications: 'An opaque cursor and a number.',
   markNotificationsRead: 'Notification ids only.',
   updateNotificationSettings: 'Setting names from a fixed list and booleans.',
-  logoutAll: 'No body: the object it takes has no fields.',
+  logoutAll: 'Nothing, or the random id of a store in a browser.',
   getPersonMoney: 'Codes, keys and cursors only.',
   listPersonMoneyRows: 'Codes, keys and cursors only.',
   getCommittee: 'Codes, keys and cursors only.',
@@ -3975,7 +3993,7 @@ describe('the API privacy suite', () => {
     // A bounce listing the marked address changes its status.
     const bounced = await deliverWebhook(testApp, secret, {
       type: 'email.bounced',
-      data: { to: [address] },
+      data: { to: [address], bounce: PERMANENT_BOUNCE },
     });
     expect(bounced.status).toBe(200);
     expect(await emailStatusOf(user.id)).toBe('bounced');

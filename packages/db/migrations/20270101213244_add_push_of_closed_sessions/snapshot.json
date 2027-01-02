@@ -1,0 +1,91 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "1d0c07fc-1344-4aea-8919-491a96e0fcca",
+  "prevIds": [
+    "d443e655-a30f-4da9-8d27-cfa678be1f37"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "closed_sessions",
+        "push_tokens"
+      ],
+      "writes": [
+        "s|col|public.closed_sessions.push_tokens",
+        "n|col|public.closed_sessions.push_tokens",
+        "e|col|public.closed_sessions.push_tokens"
+      ],
+      "reads": [
+        "n|tbl|public.closed_sessions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "closed_sessions",
+        "closed_sessions_untold"
+      ],
+      "writes": [
+        "s|idx|public.closed_sessions_untold",
+        "n|idx|public.closed_sessions_untold",
+        "e|idx|public.closed_sessions_untold",
+        "n|rel|public.closed_sessions_untold"
+      ],
+      "reads": [
+        "n|tbl|public.closed_sessions",
+        "n|sch|public",
+        "n|col|public.closed_sessions.expires_at"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "closed_sessions",
+        "name": "push_tokens",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "closed_sessions",
+        "name": "closed_sessions_untold",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "expires_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"push_tokens\" is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

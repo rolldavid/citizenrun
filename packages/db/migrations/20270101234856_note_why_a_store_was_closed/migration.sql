@@ -1,0 +1,2 @@
+ALTER TABLE "chat_stores" ADD COLUMN "aside_cause" text;--> statement-breakpoint
+ALTER TABLE "chat_stores" ADD CONSTRAINT "chat_stores_aside_cause_check" CHECK ("aside_cause" is null or ("aside_cause" = 'fresh_start' and "aside_at" is not null));

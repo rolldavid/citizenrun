@@ -25,7 +25,7 @@ onFlowComplete:
     element:
       id: 'settings.delete-export-first'
     direction: DOWN
-- assertVisible: 'Backups for up to 27 days, and a keyed fingerprint of the account id in our recovery log for 35 days.'
+- assertVisible: 'Backups for up to 27 days. In our recovery log, a keyed fingerprint of the account id for 35 days, and fingerprints of your sign-ins and the encrypted list of your chat devices for 28 days.'
 - tapOn:
     id: 'settings.delete-action'
 - tapOn:

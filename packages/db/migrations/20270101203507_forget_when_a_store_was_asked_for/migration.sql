@@ -1,0 +1,2 @@
+ALTER TABLE "chat_stores" DROP CONSTRAINT "chat_stores_aside_check", ADD CONSTRAINT "chat_stores_aside_check" CHECK ("aside_at" is not null or ("aside_identity" is null and "opened_at" is null));--> statement-breakpoint
+ALTER TABLE "chat_stores" DROP COLUMN "asked_at";

@@ -304,6 +304,31 @@ describe('the secret of the private chats', () => {
     }
   });
 
+  it('says whether the passkey is on another device, and how long it is good for', async () => {
+    vi.useFakeTimers();
+    try {
+      for (const [attachment, isFromElsewhere] of [
+        ['cross-platform', true],
+        ['platform', false],
+        [null, true],
+      ] as const) {
+        get.mockResolvedValue(
+          Object.assign(touched(null, giving(given())), { authenticatorAttachment: attachment }),
+        );
+        const answer = await (await load()).touchForChats(REQUEST);
+        if (answer.kind !== 'touched' || answer.secret === null) throw new Error('no secret');
+        const { secret } = answer;
+        expect(secret.isFromElsewhere).toBe(isFromElsewhere);
+        vi.advanceTimersByTime(1_000);
+        expect(secret.leftMs).toBe(SECRET_KEPT_MS - 1_000);
+        secret.take();
+        expect(secret.leftMs).toBe(0);
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('is wiped where the browser had it, and where nobody took it in time', async () => {
     vi.useFakeTimers();
     try {

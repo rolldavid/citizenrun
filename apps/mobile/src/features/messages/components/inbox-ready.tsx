@@ -6,7 +6,6 @@ import type { ViewStyle } from 'react-native';
 import { CHATS_PATH } from '@/lib/chat-paths';
 import { ChatsCardRow, StartsOverLine, ChatsSealLayer, LockedChatsLayer } from '@/features/sealed';
 import { useNow } from '@/lib/now';
-import { Banner } from '@/ui/components/banner';
 import { Button } from '@/ui/components/button';
 import { ChatRow } from '@/ui/components/chat-row';
 import { EmptyState } from '@/ui/components/empty-state';
@@ -14,7 +13,6 @@ import { List } from '@/ui/components/list';
 import { Notice } from '@/ui/components/notice';
 import { TABS_OVERHANG } from '@/ui/components/tabs';
 import { Text } from '@/ui/components/text';
-import { useShell } from '@/ui/shells/app-shell';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { space } from '@/ui/tokens';
 
@@ -123,9 +121,8 @@ function LiveInvitations({ ctx }: { ctx: RowCtx }): JSX.Element {
 export function ReadyBox({ data, variant, refreshing, stale }: ReadyProps): JSX.Element {
   const { t, locale } = useInboxT();
   const layout = useBreakpoint();
-  const shell = useShell();
   const now = useNow();
-  const { chats, dmsOpen, invitations, invited, selectedId, zone } = data;
+  const { chats, invitations, invited, selectedId, zone } = data;
   const pane = variant === 'pane';
   // Once it is there it stays until the page goes, so the answer to the last one can still be said.
   const [wasInvited, setWasInvited] = useState(false);
@@ -143,19 +140,8 @@ export function ReadyBox({ data, variant, refreshing, stale }: ReadyProps): JSX.
   const bleed: ViewStyle = pane ? {} : { marginHorizontal: -layout.gutter };
   const cell: ViewStyle = { paddingHorizontal: pane ? PANE_GUTTER : layout.gutter };
 
-  // Messages are paused. One banner stands on a screen: the shell's comes first.
-  const paused = !dmsOpen.enabled && shell.banner === null;
   const top = (
     <View style={HEAD}>
-      {paused ? (
-        <View style={UNDER_BANNER}>
-          <Banner
-            kind="info"
-            text={dmsOpen.message ?? t('errors:dms_paused')}
-            testID="messages.paused"
-          />
-        </View>
-      ) : null}
       {data.rooms === 'paused' && chats.filter === 'all' ? (
         <View style={[cell, UNDER_BANNER]}>
           <Text role="caption" tone="secondary" testID="messages.rooms-paused">

@@ -1,8 +1,8 @@
-import { authIdentities, passkeys, sessions } from '@citizenrun/db';
+import { authIdentities, passkeys, sessions, takesAccountMail, users } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { ApiError, SENSITIVE_RECENT_SIGNIN_MS, WAY_IN_WAIT_MS } from '@citizenrun/shared';
 import type { Confirms, SignInIntent } from '@citizenrun/shared';
-import { and, eq, gt, isNull, or, sql } from 'drizzle-orm';
+import { and, eq, gt, isNull, lte, or, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 
 // The way a sign-in used and since when the account has it, and a sign-in made for one thing: taking a
@@ -83,6 +83,16 @@ async function since(
   return row?.since ?? null;
 }
 
+/** When the days of the way that opened this session began; null for a session from before they were noted. */
+export async function sessionWaySince(db: Db | Tx, sessionId: string): Promise<Date | null> {
+  // index: sessions_pkey
+  const [row] = await db
+    .select({ since: sessions.waySince })
+    .from(sessions)
+    .where(eq(sessions.id, sessionId));
+  return row?.since ?? null;
+}
+
 /** What a sign-in was made for. Only one of somebody who is signed in confirms anything. */
 export function madeFor(input: {
   intent: SignInIntent | 'add_email';
@@ -91,11 +101,11 @@ export function madeFor(input: {
   return input.intent === 'reauth' ? (input.confirms ?? null) : null;
 }
 
-/** Notes in the session of a sign-in since when the account has the way it used, and what it was made for. */
+/** Notes in the session of a sign-in since when the account has the way it used, which it answers, and what it was made for. */
 export async function noteWay(
   tx: Tx,
   input: { userId: string; sessionId: string; confirms: Confirms | null; way: UsedWay; now: Date },
-): Promise<void> {
+): Promise<Date> {
   // A way that was taken off while this sign-in waited for the account's row opens nothing.
   const waySince = await since(tx, input, 'max');
   if (waySince === null) {
@@ -106,6 +116,7 @@ export async function noteWay(
     .update(sessions)
     .set({ confirms: input.confirms, waySince })
     .where(eq(sessions.id, input.sessionId));
+  return waySince;
 }
 
 /** Since when the account has had the way that is to go. */
@@ -114,6 +125,29 @@ export function waySinceOf(
   input: { userId: string; way: UsedWay; now: Date },
 ): Promise<Date | null> {
   return since(db, input, 'min');
+}
+
+/**
+ * Whether the account has a way other than passkeys that is old enough by itself: whoever has one signs in
+ * with it and waits for none (D-1257). An address that takes no code is none.
+ */
+export async function hasOldOtherWay(
+  db: Db | Tx,
+  input: { userId: string; now: Date },
+): Promise<boolean> {
+  const { userId, now } = input;
+  // index: auth_identities_user
+  const rows = await db
+    .select({ provider: authIdentities.provider, emailStatus: users.emailStatus })
+    .from(authIdentities)
+    .innerJoin(users, eq(users.id, authIdentities.userId))
+    .where(
+      and(
+        eq(authIdentities.userId, userId),
+        lte(authIdentities.agesFrom, new Date(now.getTime() - WAY_IN_WAIT_MS)),
+      ),
+    );
+  return rows.some((row) => row.provider !== 'email' || takesAccountMail(row.emailStatus));
 }
 
 /** Since when the account has had its oldest way in. */
@@ -224,12 +258,7 @@ export async function isOwnersSession(
   db: Db | Tx,
   input: { userId: string; sessionId: string; address: string; now: Date },
 ): Promise<boolean> {
-  // index: sessions_pkey
-  const [row] = await db
-    .select({ since: sessions.waySince })
-    .from(sessions)
-    .where(eq(sessions.id, input.sessionId));
-  const from = row?.since ?? null;
+  const from = await sessionWaySince(db, input.sessionId);
   return (
     from !== null &&
     (waitOf(from, input.now) <= 0 || !isYounger(from, await addressSince(db, input)))

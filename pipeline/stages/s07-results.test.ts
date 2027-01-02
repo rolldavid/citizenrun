@@ -20,12 +20,16 @@ import type { StateRules } from '@citizenrun/rules';
 import { district, office, officeRef } from '../bundle/testing/rows.ts';
 import {
   CoverageRowSchema,
+  RESULTS_LOW_PLACEMENT_MIN_CONTESTS,
+  RESULTS_LOW_PLACEMENT_MIN_RATE,
   RESULTS_SHRINK_CHECK,
   adultsByOffice,
   archivedCertificationOf,
   checkResultsShrink,
   combineDistinctDistrictContests,
   electorPopularShrinkCheck,
+  evaluateResultsExportChecksForLowPlacement,
+  evaluateResultsLowPlacementAlarm,
   makeS07Results,
   overAdults,
   readNewestExport,
@@ -1224,5 +1228,114 @@ describe('results shrink guard and failed-year retention', () => {
       'Charles Owen',
       'Diane Shaw',
     ]);
+  });
+});
+
+describe('low-placement results telemetry alarm', () => {
+  it('flags readers with >= 50 contests placing < 20% while leaving healthy and small sources quiet', () => {
+    expect(RESULTS_LOW_PLACEMENT_MIN_CONTESTS).toBe(50);
+    expect(RESULTS_LOW_PLACEMENT_MIN_RATE).toBe(0.2);
+
+    // Below contest floor (49 contests, 0 placed) stays silent.
+    expect(
+      evaluateResultsLowPlacementAlarm({
+        sourceId: 'clarity-enr',
+        state: 'IA',
+        contests: 49,
+        placed: 0,
+      }),
+    ).toBeNull();
+
+    // At 50 contests with 10 placed (exactly 20.0%) stays silent.
+    expect(
+      evaluateResultsLowPlacementAlarm({
+        sourceId: 'clarity-enr',
+        state: 'IA',
+        contests: 50,
+        placed: 10,
+      }),
+    ).toBeNull();
+
+    // At 50 contests with 9 placed (18.0%) triggers structured alarm.
+    expect(
+      evaluateResultsLowPlacementAlarm({
+        sourceId: 'clarity-enr',
+        state: 'IA',
+        contests: 50,
+        placed: 9,
+        reasons: {
+          empty: 0,
+          writeInOnly: 1,
+          unresolved: 40,
+          magnitude: 0,
+          turnout: 0,
+          sharedKey: 0,
+        },
+      }),
+    ).toEqual({
+      sourceId: 'clarity-enr',
+      state: 'IA',
+      contests: 50,
+      placed: 9,
+      placementRate: 0.18,
+      placementPercent: 18,
+      reasons: {
+        empty: 0,
+        writeInOnly: 1,
+        unresolved: 40,
+        magnitude: 0,
+        turnout: 0,
+        sharedKey: 0,
+      },
+    });
+
+    // Documented knownReasons suppress the alarm.
+    expect(
+      evaluateResultsLowPlacementAlarm({
+        sourceId: 'clarity-enr',
+        state: 'IA',
+        contests: 100,
+        placed: 5,
+        knownReasons: { 'clarity-enr': 'party-only export' },
+      }),
+    ).toBeNull();
+  });
+
+  it('evaluates per-source checks without mutating pass status and skips year/vote-day summaries', () => {
+    const checks = [
+      {
+        name: 'results_export:IA:clarity-enr',
+        passed: true,
+        detail: JSON.stringify({ source: 'clarity-enr', contests: 100, mapped: 12 }),
+      },
+      {
+        name: 'results_export:IA:ia-clarity-results',
+        passed: true,
+        detail: JSON.stringify({ source: 'ia-clarity-results', contests: 200, mapped: 140 }),
+      },
+      {
+        name: 'results_export:IA:2025',
+        passed: true,
+        detail: JSON.stringify({ contests: 100, mapped: 5 }),
+      },
+      {
+        name: 'results_export:IA:2025-11-04',
+        passed: true,
+        detail: JSON.stringify({ contests: 100, mapped: 5 }),
+      },
+    ];
+    const { alarms } = evaluateResultsExportChecksForLowPlacement('IA', checks);
+    expect(alarms).toEqual([
+      {
+        sourceId: 'clarity-enr',
+        state: 'IA',
+        contests: 100,
+        placed: 12,
+        placementRate: 0.12,
+        placementPercent: 12,
+      },
+    ]);
+    // Non-blocking: existing check objects stay untouched.
+    expect(checks[0]?.passed).toBe(true);
   });
 });

@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { authIdentities, passkeys, sessions, users } from '@citizenrun/db';
+import { authIdentities, passkeys, sessions, takesAccountMail, users } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { ApiError, PASSKEYS_MAX } from '@citizenrun/shared';
 import type {
@@ -81,26 +81,32 @@ async function handleForAnother(db: Db | Tx, userId: string): Promise<Uint8Array
   return own?.handle ?? new Uint8Array(randomBytes(HANDLE_BYTES));
 }
 
-/** Starts one of the four things a passkey is touched for. `add` and `prove` are bound to the session. */
+/** Starts one of the things a passkey is touched for. `add`, `prove` and `wait` are bound to the session. */
 export async function startPasskey(
   deps: Deps,
   env: ApiEnv,
-  input: { purpose: PasskeyPurpose; viewer: Viewer | null; platform: Platform; now: Date },
+  input: {
+    purpose: PasskeyPurpose;
+    viewer: Viewer | null;
+    platform: Platform;
+    now: Date;
+  },
 ): Promise<PasskeyChallenge> {
   const { purpose, viewer, platform, now } = input;
-  const own = purpose === 'add' || purpose === 'prove' ? viewer : null;
-  if (own === null && (purpose === 'add' || purpose === 'prove')) {
+  const isOwn = purpose !== 'sign_in' && purpose !== 'sign_up';
+  const own = isOwn ? viewer : null;
+  if (isOwn && own === null) {
     throw new ApiError('unauthenticated');
   }
   // Refused before a passkey is made that could not be added. After an older sign-in the answer to the
-  // challenge decides: a passkey that waits needs no recent one.
+  // challenge decides, as it does where the passkey is to wait.
   if (purpose === 'add' && own !== null && hasRecentSignIn(own, now)) {
     await requireOlderWay(deps.db, { userId: own.userId, sessionId: own.sessionId, now });
   }
   let userHandle: Uint8Array | null = null;
   if (purpose === 'sign_up') {
     userHandle = new Uint8Array(randomBytes(HANDLE_BYTES));
-  } else if (purpose === 'add' && own !== null) {
+  } else if (purpose !== 'prove' && own !== null) {
     userHandle = await handleForAnother(deps.db, own.userId);
   }
   // index: passkeys_user. A removed passkey can still prove itself, and does not stand in the way.
@@ -204,7 +210,7 @@ export async function signUpWithPasskey(
     });
     const { givesSecret } = body;
     await storePasskey(tx, { userId, made, userHandle, givesSecret, agesFrom: now, now });
-    const { session, promoted } = await finishSignIn(tx, {
+    const { session, promoted } = await finishSignIn(deps, tx, {
       userId,
       carriedSessionId: input.session?.id ?? null,
       platform,
@@ -324,7 +330,7 @@ export async function signInWithPasskey(
     if (!(await noteUse(tx, credential, stored, { ...use, now }))) {
       throw new ApiError('identity_token_invalid');
     }
-    const { session, promoted } = await finishSignIn(tx, {
+    const { session, promoted } = await finishSignIn(deps, tx, {
       userId,
       carriedSessionId: input.session?.id ?? null,
       platform,
@@ -369,7 +375,11 @@ export async function provePasskey(
     }
     await notePasskeyProof(tx, { sessionId, credentialId: credential.id, now });
     if (stored.removedAt === null) {
-      await answerWaitingWayIn(tx, viewer);
+      const way = { kind: 'passkey', credentialId: credential.id } as const;
+      const since = await waySinceOf(tx, { userId: viewer.userId, way, now });
+      if (since !== null) {
+        await answerWaitingWayIn(deps, tx, { ...viewer, since, now });
+      }
     }
   });
 }
@@ -389,7 +399,7 @@ export async function lockAccount(
     throw new ApiError('unauthenticated');
   }
   // An address that takes no mail gets no code, so it is no way in.
-  return { email: own.emailStatus === 'ok' ? own.email : null, address: own.email };
+  return { email: takesAccountMail(own.emailStatus) ? own.email : null, address: own.email };
 }
 
 // Tells the account's address, where it has one, and its other devices. `added`: the new passkey's id.
@@ -428,7 +438,7 @@ export async function addPasskey(
     const { email } = await lockAccount(tx, userId);
     const userHandle = await consumePasskeyChallenge(tx, answered);
     await requireOlderWay(tx, { userId, sessionId, now });
-    await requireNoneWaiting(tx, userId);
+    await requireNoneWaiting(tx, { userId, sessionId, now });
     if ((await tx.$count(passkeys, ofUser(userId))) >= PASSKEYS_MAX) {
       throw new ApiError('passkey_limit_reached');
     }
@@ -503,7 +513,7 @@ export async function removePasskey(
       throw new ApiError('last_sign_in_method');
     }
     await onPasskeyRemoved(tx, { userId, credentialId, now });
-    await deleteOtherSessions(tx, {
+    await deleteOtherSessions(deps, tx, {
       userId,
       keptSessionId: sessionId,
       reason: 'way_in_removed',
@@ -619,7 +629,7 @@ async function tellRemovedAddress(
   const now = deps.clock.now();
   const goes = await methodSince(deps.db, { userId, method: 'email', address: own.email, now });
   await requireConfirmation(deps.db, { sessionId, confirms: 'email', goes, now });
-  if (own.email === null || own.emailStatus !== 'ok') {
+  if (own.email === null || !takesAccountMail(own.emailStatus)) {
     return own.email;
   }
   // index: passkeys_user
@@ -684,7 +694,7 @@ export async function removeSignInMethod(
         { tx },
       );
     }
-    await deleteOtherSessions(tx, {
+    await deleteOtherSessions(deps, tx, {
       userId,
       keptSessionId: sessionId,
       reason: 'way_in_removed',

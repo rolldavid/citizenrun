@@ -10,4 +10,7 @@ export type ProtectedPeople = {
   /** @minimum 0 */
   lists: number;
   people: ProtectedPeoplePeopleItem[];
+  gone?: string[];
+  /** @minimum 0 */
+  count?: number;
 } | null;

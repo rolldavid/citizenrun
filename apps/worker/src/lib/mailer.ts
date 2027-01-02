@@ -24,6 +24,22 @@ const TOO_MANY_REQUESTS = 429;
 const FIRST_SERVER_ERROR = 500;
 const FIRST_CLIENT_ERROR = 400;
 
+// The answers of the provider to a key that may send and no more.
+const KEY_MAY_ONLY_SEND: ReadonlySet<string> = new Set([
+  'restricted_api_key',
+  'invalid_permission',
+]);
+const NOT_FOUND = 404;
+
+/** Whether an address is off the provider's list; `not_allowed`: our key may not take it off (D-1257). */
+export type UnblockResult = 'done' | 'not_allowed';
+
+/**
+ * The worker's mailer. `unblock` takes an address off the list of those the provider sends nothing to,
+ * where a complaint or a bounce put it.
+ */
+export type WorkerMailer = Mailer & { unblock(address: string): Promise<UnblockResult> };
+
 /** One message as the capture mailer holds it; `to` is always an array. */
 export type CapturedEmail = {
   to: readonly string[];
@@ -36,7 +52,7 @@ export type CapturedEmail = {
 };
 
 /** The development mode of OI-resend: messages are held in memory, never sent and never logged. */
-export type CaptureMailer = Mailer & {
+export type CaptureMailer = WorkerMailer & {
   readonly kind: 'capture';
   messages(): readonly CapturedEmail[];
 };
@@ -65,6 +81,9 @@ export type ResendClient = {
       payload: ResendPayload,
       options: { idempotencyKey: string; signal?: AbortSignal },
     ): Promise<ResendResult>;
+  };
+  suppressions: {
+    remove(address: string, options: { signal?: AbortSignal }): Promise<ResendResult>;
   };
 };
 
@@ -128,6 +147,7 @@ export function createCaptureMailer(keep: number = CAPTURE_KEEP): CaptureMailer 
       store.add(message);
       return Promise.resolve();
     },
+    unblock: () => Promise.resolve('done'),
     messages: () => [...store.list],
   };
 }
@@ -223,6 +243,9 @@ function sdkClient(apiKey: string): ResendClient {
     emails: {
       send: (payload, options) => resend.emails.send(payload, options),
     },
+    suppressions: {
+      remove: (address, options) => resend.suppressions.remove(address, options),
+    },
   };
 }
 
@@ -231,7 +254,7 @@ function sdkClient(apiKey: string): ResendClient {
  * (`job:<job id>`) as `Idempotency-Key`, at most RESEND_PER_SECOND starts a second. A provider
  * error, a throw or no answer within the timeout logs `mailer.failed` with the error class and status
  * only, then throws RetryableJobError for a 429, a 5xx, a network error or the timeout, and
- * PermanentJobError for any other 4xx.
+ * PermanentJobError for any other 4xx. An address that is on no list is off it.
  */
 export function createResendMailer(input: {
   apiKey: string;
@@ -240,7 +263,7 @@ export function createResendMailer(input: {
   client?: ResendClient;
   gate?: RateGate;
   timeoutMs?: number;
-}): Mailer {
+}): WorkerMailer {
   const client = input.client ?? sdkClient(input.apiKey);
   const gate = input.gate ?? createRateGate(RESEND_PER_SECOND);
   const timeoutMs = input.timeoutMs ?? RESEND_TIMEOUT_MS;
@@ -249,40 +272,55 @@ export function createResendMailer(input: {
     throw jobErrorFor(status);
   };
 
+  const call = async (
+    ask: (signal: AbortSignal) => Promise<ResendResult>,
+  ): Promise<ResendResult['error']> => {
+    await gate.acquire();
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timedOut = new Promise<never>((_resolve, reject) => {
+      timer = setTimeout(() => {
+        controller.abort();
+        reject(new ResendTimeoutError());
+      }, timeoutMs);
+    });
+    try {
+      return (await Promise.race([ask(controller.signal), timedOut])).error;
+    } catch (error) {
+      return fail(errorClassOf(error instanceof Error ? error.name : null), statusOf(error));
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
   return {
     sendEmail: async (message) => {
-      await gate.acquire();
-      const controller = new AbortController();
-      let timer: ReturnType<typeof setTimeout> | undefined;
-      const timedOut = new Promise<never>((_resolve, reject) => {
-        timer = setTimeout(() => {
-          controller.abort();
-          reject(new ResendTimeoutError());
-        }, timeoutMs);
-      });
-      let result: ResendResult;
-      try {
-        result = await Promise.race([
-          client.emails.send(payloadOf(input.from, message), {
-            idempotencyKey: message.idempotencyKey,
-            signal: controller.signal,
-          }),
-          timedOut,
-        ]);
-      } catch (error) {
-        return fail(errorClassOf(error instanceof Error ? error.name : null), statusOf(error));
-      } finally {
-        clearTimeout(timer);
+      const error = await call((signal) =>
+        client.emails.send(payloadOf(input.from, message), {
+          idempotencyKey: message.idempotencyKey,
+          signal,
+        }),
+      );
+      if (error !== null) {
+        return fail(errorClassOf(error.name), error.statusCode);
       }
-      if (result.error !== null) {
-        return fail(errorClassOf(result.error.name), result.error.statusCode);
+    },
+    unblock: async (address) => {
+      const error = await call((signal) => client.suppressions.remove(address, { signal }));
+      if (error === null || error.statusCode === NOT_FOUND) {
+        return 'done';
       }
+      if (KEY_MAY_ONLY_SEND.has(error.name)) {
+        input.logger.warn('mailer.unblock_not_allowed', { status: error.statusCode });
+        return 'not_allowed';
+      }
+      return fail(errorClassOf(error.name), error.statusCode);
     },
   };
 }
 
 /** The worker's mailer: the capture mailer while `captureMail`, otherwise Resend. */
-export function createMailer(env: WorkerEnv, logger: Logger): Mailer {
+export function createMailer(env: WorkerEnv, logger: Logger): WorkerMailer {
   if (env.captureMail) {
     return createCaptureMailer();
   }

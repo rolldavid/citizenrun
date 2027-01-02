@@ -812,4 +812,139 @@ describe('s03-contests', () => {
       ),
     ).toBe(true);
   });
+
+  it('New Mexico falls back to its state contest map for official SOS canvass titles without disabling the inventory_shrink guard', async () => {
+    const bucket = createMemoryBucket();
+    const nmUnits: UnitIndexEntry[] = Array.from({ length: 15 }, (_, i) => {
+      const idx = String(i + 1).padStart(2, '0');
+      return {
+        key: `census:3501${idx}`,
+        kind: 'city',
+        name: `Sampletown ${idx} village`,
+        folded: foldUnitName(`Sampletown ${idx} village`, []),
+        countyGeoids: ['35033'],
+        active: true,
+      };
+    });
+    // Mirror the narrow YAML rules that only match `Village Councilor At Large`.
+    const narrowNmRules = LocalContestRulesSchema.parse([
+      {
+        state: 'NM',
+        source: 'nm-sos-results',
+        office_pattern: '^(?:City|Town|Village) (?:Councilor|Commissioner|Trustee)(?: At Large)?$',
+        office_type_id: 'city-council',
+        unit_kind: 'city',
+        unit_from: 'district',
+        strip_words: ['city', 'town', 'village'],
+        district_from: 'none',
+        title: 'Council',
+      },
+    ]);
+
+    const makeNmSource = (mode: 'electionstats' | 'official'): StateResultsSource => ({
+      id: 'nm-sos-results',
+      state: 'NM',
+      status: 'export',
+      resolver: 'inventory',
+      certifiedLabel: null,
+      parserVersion: 3,
+      listDates: () => Promise.resolve([]),
+      fetchDate: () => Promise.resolve(null),
+      parse: () =>
+        Promise.resolve(
+          nmUnits.map((u, i) => {
+            const idx = String(i + 1).padStart(2, '0');
+            return {
+              contestName:
+                mode === 'electionstats' ? 'Village Councilor At Large' : 'Councilor At Large',
+              jurisdictionText: 'Mora',
+              districtText:
+                mode === 'electionstats' ? `Sampletown ${idx}` : `SAMPLETOWN ${idx} MUNICIPAL`,
+              partyText: null,
+              electionLabel: 'Regular Local Election',
+              magnitude: 2,
+              candidates: [
+                { name: `Candidate ${idx}`, partyText: null, votes: 100 + i, writeIn: false },
+              ],
+              writeInTotal: 0,
+            };
+          }),
+        ),
+    });
+
+    const seedExport = async (source: StateResultsSource, fetchedAt: string, payload: string) => {
+      const key = exportKey(source, '2025-11-04', '2026-12-30', 'nm-2025.csv');
+      const written = await bucket.putBytes(key, Buffer.from(payload), 'text/csv');
+      await bucket.putJson(
+        `${key}.json`,
+        {
+          url: `https://electionresults.sos.nm.gov/${payload}`,
+          fetched_at: fetchedAt,
+          sha256: written.sha256,
+          etag: null,
+          last_modified: null,
+          bytes: written.bytes,
+        },
+        ExportSidecarSchema,
+      );
+    };
+
+    const runNm = (source: StateResultsSource) =>
+      runStage(
+        makeS03Contests({
+          loadRules: () => Promise.resolve(narrowNmRules),
+          loadMedslYear: (_ctx, year) =>
+            Promise.resolve({
+              status: 'not_found',
+              datasetId: `medsl-precinct-${String(year)}`,
+              detail: 'none',
+            }),
+          resultsSources: () => [source],
+          loadUnits: () => Promise.resolve(nmUnits),
+          hasTemplate: () => Promise.resolve(true),
+        }),
+        context(bucket),
+        ['NM'],
+        { dryRun: false },
+      );
+
+    // 1. Initial ElectionStats export: 15 placed contests via YAML rules.
+    const electionStatsSource = makeNmSource('electionstats');
+    await seedExport(electionStatsSource, '2026-12-01T12:00:00.000Z', 'electionstats-2025.csv');
+    const first = await runNm(electionStatsSource);
+    expect(first.exitCode).toBe(0);
+    const meta1 = await readStageMeta(bucket, 's03-contests', 'NM');
+    expect(previousPlacedCount(meta1)).toBe(15);
+
+    // 2. Upgraded official SOS CSV with `Councilor At Large` titles: fallback places all 15 -> passes inventory_shrink!
+    const officialSource = makeNmSource('official');
+    await seedExport(officialSource, '2026-12-30T12:00:00.000Z', 'official-2025.csv');
+    const second = await runNm(officialSource);
+    expect(second.exitCode).toBe(0);
+    const meta2 = await readStageMeta(bucket, 's03-contests', 'NM');
+    expect(previousPlacedCount(meta2)).toBe(15);
+    expect(meta2?.checks.find((c) => c.name === INVENTORY_SHRINK)?.passed).toBe(true);
+
+    // 3. Lost/empty source STILL triggers blocking inventory_shrink!
+    const lostSource = runStage(
+      makeS03Contests({
+        loadRules: () => Promise.resolve(narrowNmRules),
+        loadMedslYear: (_ctx, year) =>
+          Promise.resolve({
+            status: 'not_found',
+            datasetId: `medsl-precinct-${String(year)}`,
+            detail: 'none',
+          }),
+        resultsSources: () => [],
+        loadUnits: () => Promise.resolve(nmUnits),
+        hasTemplate: () => Promise.resolve(true),
+      }),
+      context(bucket),
+      ['NM'],
+      { dryRun: false },
+    );
+    const third = await lostSource;
+    expect(third.exitCode).toBe(1);
+    expect(third.summaries[0]?.failedChecks).toEqual([INVENTORY_SHRINK]);
+  });
 });

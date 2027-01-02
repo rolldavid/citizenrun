@@ -154,6 +154,8 @@ describe('pa-county-directories', () => {
       'A - 2027',
       'A - Taylor Example, PO Box 42, Berlin, PA 15530 2031-2029 D',
       'Morgan Fiction 456 Laurel Rd, Somerset, PA 15501 2029-2027 R',
+      'Casey Route 1234 State Route 281, Stoystown, 15563 2029-2027 R',
+      'Drew Comma, Berlin, 2027 D',
       'Judge of Election',
       'JE - Riley Fiction 2029 R',
       'MI - Avery Mock 2029 D',
@@ -181,6 +183,8 @@ describe('pa-county-directories', () => {
       ['Auditor', null, true, '2027-12-31', [], null],
       ['Auditor', 'Taylor Example', false, '2031-12-31', [2029], 'Democratic'],
       ['Auditor', 'Morgan Fiction', false, '2029-12-31', [2027], 'Republican'],
+      ['Auditor', 'Casey Route', false, '2029-12-31', [2027], 'Republican'],
+      ['Auditor', 'Drew Comma', false, '2027-12-31', [], 'Democratic'],
       ['Judge of Election', 'Riley Fiction', false, '2029-12-31', [], 'Republican'],
       ['Inspector of Election', 'Avery Mock', false, '2029-12-31', [], 'Democratic'],
     ]);

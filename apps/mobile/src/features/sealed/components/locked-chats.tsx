@@ -75,6 +75,39 @@ function StartOverPart({ way, isHeld }: { way: StartOver; isHeld: boolean }): JS
   );
 }
 
+/** The one question after a sign-in with the passkey of another device. */
+function AskedPart({ vm, onNotNow }: { vm: LockedChats; onNotNow: () => void }): JSX.Element {
+  const t = useUnlockT();
+  return (
+    <View style={PART} testID="unlock.asked">
+      <LockMark />
+      <View style={TITLE}>
+        <Text role="title" heading={2} align="center">
+          {keepTogether(t('unlock:here'))}
+        </Text>
+      </View>
+      <View style={PRESS}>
+        <Button
+          variant="primary"
+          size="lg"
+          fullWidth={true}
+          label={t('unlock:openHere')}
+          onPress={vm.onOpen}
+          testID="unlock.open"
+        />
+        <Button
+          variant="quiet"
+          size="lg"
+          fullWidth={true}
+          label={t('unlock:notNow')}
+          onPress={onNotNow}
+          testID="unlock.not-now"
+        />
+      </View>
+    </View>
+  );
+}
+
 /**
  * What stands in the place of the private chats on a device that has not opened them. The
  * discussions beside them stay open, so it takes its own height and leaves the rest to the list.
@@ -82,13 +115,14 @@ function StartOverPart({ way, isHeld }: { way: StartOver; isHeld: boolean }): JS
  */
 export function LockedChatsPart({ vm }: { vm: LockedChats }): JSX.Element {
   const t = useUnlockT();
-  const { state, scan, startOver, isFirst = false } = vm;
+  const { state, scan, startOver, isFirst = false, onNotNow = null } = vm;
   const isBusy = state === 'busy';
   const button = useFocusBack(isBusy, vm.led);
 
   if (state === 'opening') {
     return <ChatsOnTheWay />;
   }
+  if (onNotNow !== null) return <AskedPart vm={vm} onNotNow={onNotNow} />;
   const scanWords = t('unlock:scan');
   return (
     <View style={PART} testID="unlock.locked">
@@ -104,13 +138,22 @@ export function LockedChatsPart({ vm }: { vm: LockedChats }): JSX.Element {
         {state === 'failed' ? (
           <Notice kind="error" text={t('errors:generic')} testID="unlock.open-failed" />
         ) : null}
+        {state === 'paused' ? (
+          <Notice kind="info" text={t('unlock:notNowHere')} testID="unlock.paused" />
+        ) : null}
         <NoSecretNotice of={state} />
         <Button
           ref={button}
           variant="primary"
           size="lg"
           fullWidth={true}
-          label={isFirst ? t('unlock:start') : t('unlock:open')}
+          label={
+            isFirst
+              ? t('unlock:start')
+              : state === 'paused'
+                ? t('common:device.tryAgain')
+                : t('unlock:open')
+          }
           busy={isBusy}
           onPress={vm.onOpen}
           testID="unlock.open"

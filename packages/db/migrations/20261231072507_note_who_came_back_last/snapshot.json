@@ -1,0 +1,111 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "49a81dc5-ed7a-4c6a-9813-4b39f174e756",
+  "prevIds": [
+    "df514e97-e0e0-4324-9701-8ebf266c5375"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chat_identities",
+        "returned_id"
+      ],
+      "writes": [
+        "s|col|public.chat_identities.returned_id",
+        "n|col|public.chat_identities.returned_id",
+        "e|col|public.chat_identities.returned_id"
+      ],
+      "reads": [
+        "n|tbl|public.chat_identities",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chat_identities",
+        "returned_at"
+      ],
+      "writes": [
+        "s|col|public.chat_identities.returned_at",
+        "n|col|public.chat_identities.returned_at",
+        "e|col|public.chat_identities.returned_at"
+      ],
+      "reads": [
+        "n|tbl|public.chat_identities",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "chat_identities"
+      ],
+      "writes": [
+        "s|ck|public.chat_identities.chat_identities_returned_check",
+        "n|ck|public.chat_identities.chat_identities_returned_check",
+        "e|ck|public.chat_identities.chat_identities_returned_check",
+        "n|con|public.chat_identities.chat_identities_returned_check"
+      ],
+      "reads": [
+        "n|tbl|public.chat_identities",
+        "n|sch|public",
+        "n|col|public.chat_identities.returned_id",
+        "n|col|public.chat_identities.returned_at"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_identities",
+        "name": "returned_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_identities",
+        "name": "returned_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_identities",
+        "name": "chat_identities_returned_check",
+        "value": "(\"returned_id\" is null) = (\"returned_at\" is null)",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

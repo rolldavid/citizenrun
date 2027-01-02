@@ -1,6 +1,8 @@
 import { TREE_PIECE_INLINE_BYTES, storePieces } from '@citizenrun/messaging/server/protected';
 import type {
   ChangeIn,
+  CopyIn,
+  CopyKey,
   InvitationIn,
   StartIn,
   TextIn,
@@ -10,7 +12,12 @@ import { ApiError } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
 import { protectedOf } from './host.ts';
 import { refused } from './refusals.ts';
-import type { ProtectedChangeBody, ProtectedStartBody, ProtectedTextBody } from './wire.ts';
+import type {
+  ProtectedChangeBody,
+  ProtectedCopyBody,
+  ProtectedStartBody,
+  ProtectedTextBody,
+} from './wire.ts';
 
 // Between the words of the wire and the bytes of the store.
 
@@ -26,6 +33,14 @@ export function idOf(text: string): string {
   }
   return text.toLowerCase();
 }
+
+/** The keys of a sealed copy, one for each on the list. */
+export const keysIn = (keys: ProtectedCopyBody['keys']): CopyKey[] =>
+  keys.map(({ to, sealed }) => ({ to: to.toLowerCase(), sealed: bytesOf(sealed) }));
+
+/** The keys of a sealed copy that came beside an entry of the list; null: none. */
+export const copyIn = (copy: ProtectedCopyBody | undefined): CopyIn =>
+  copy === undefined ? null : { ...copy, keys: keysIn(copy.keys) };
 
 export function textIn(body: ProtectedTextBody): TextIn {
   return { ...body, envelope: bytesOf(body.envelope) };
@@ -45,13 +60,15 @@ async function invitationIn(
     return null;
   }
   const pieces = protectedOf(deps).namePieces(body.pieces.map(bytesOf));
-  // A tree of two people's devices is small: every piece stands in its row.
-  if (pieces === null || pieces.some(({ bytes }) => bytes.length > TREE_PIECE_INLINE_BYTES)) {
+  if (pieces === null) {
     throw refused('too_large', now);
   }
   // Nobody would ever ask for a piece that the tree does not name.
   const named = new Set(body.tree);
-  const wanted = pieces.filter(({ hash }) => named.has(hash));
+  // The large ones are in the store of objects already.
+  const wanted = pieces.filter(
+    ({ hash, bytes }) => named.has(hash) && bytes.length <= TREE_PIECE_INLINE_BYTES,
+  );
   await storePieces(tx, { pieces: wanted.map((piece) => ({ ...piece, objectKey: null })), now });
   return {
     welcome: bytesOf(body.welcome),
@@ -61,6 +78,10 @@ async function invitationIn(
   };
 }
 
+/** The roster of a group that comes without an invitation; an older app says nothing of it. */
+const rosterIn = (roster: string | null | undefined): Buffer | null =>
+  roster == null ? null : bytesOf(roster);
+
 export async function changeIn(
   tx: Tx,
   deps: Deps,
@@ -68,7 +89,7 @@ export async function changeIn(
   now: Date,
 ): Promise<ChangeIn> {
   const invitation = await invitationIn(tx, deps, body.invitation, now);
-  return { ...body, change: bytesOf(body.change), invitation };
+  return { ...body, change: bytesOf(body.change), invitation, roster: rosterIn(body.roster) };
 }
 
 export async function startIn(
@@ -83,5 +104,6 @@ export async function startIn(
     throw refused('epoch_over', now);
   }
   const invitation = await invitationIn(tx, deps, body.invitation, now);
-  return { ...body, invitation, text: body.text === null ? null : textIn(body.text) };
+  const text = body.text === null ? null : textIn(body.text);
+  return { ...body, invitation, text, roster: rosterIn(body.roster) };
 }

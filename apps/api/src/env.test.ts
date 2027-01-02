@@ -1012,6 +1012,38 @@ describe('the key log', () => {
   });
 });
 
+describe('the keys of the stores of browsers', () => {
+  const key = (byte: number): string => Buffer.alloc(32, byte).toString('base64');
+
+  it('are none when unset, and stand in the order of their versions', () => {
+    for (const make of [infra.bind(null, 'local'), deployed.bind(null, 'production')]) {
+      expect(load(make()).chatStoreKeys).toBeNull();
+      const { chatStoreKeys } = load(make({ CHAT_STORE_KEYS: `1:${key(1)}, 2:${key(2)}` }));
+      expect(chatStoreKeys?.map((one) => Buffer.from(one).toString('base64'))).toEqual([
+        key(1),
+        key(2),
+      ]);
+    }
+  });
+
+  it('stop the start when one is wrong or missing, and are never shown', () => {
+    for (const wrong of [
+      key(1),
+      `2:${key(2)}`,
+      `1:${key(1)},3:${key(3)}`,
+      `2:${key(2)},1:${key(1)}`,
+      `1:${key(1)},`,
+      `1:${key(1)}:x`,
+      '1:short',
+      `1:${Buffer.alloc(31).toString('base64')}`,
+    ]) {
+      const error = refusal(infra('local', { CHAT_STORE_KEYS: wrong }));
+      expect(error.variables).toEqual(['CHAT_STORE_KEYS']);
+      expect(error.message).not.toContain(wrong);
+    }
+  });
+});
+
 describe('claims address', () => {
   it('CLAIMS_EMAIL is optional and lower-cased', () => {
     for (const source of [

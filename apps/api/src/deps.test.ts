@@ -24,7 +24,7 @@ function message(n: number): EmailMessage {
 // Unit deps with a queue of their own: createUnitDeps' queue throws on any read.
 function unitDeps(): Deps {
   const enqueue: Deps['queue']['enqueue'] = () => Promise.resolve(null);
-  return { ...createUnitDeps(), queue: { enqueue } };
+  return { ...createUnitDeps(), queue: { enqueue, enqueueEach: () => Promise.resolve() } };
 }
 
 describe('createIdentityKeys', () => {

@@ -11,7 +11,7 @@ import { queryClient } from '@/platform/query-client';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubReply } from '@/test/api-stub';
 import { renderHookWithClient } from '@/test/render-hook';
-import { MADE, passkeyFake } from '@/test/platform/passkey';
+import { MADE, TOUCHED, passkeyFake } from '@/test/platform/passkey';
 import { sessionFake } from '@/test/platform/session';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
@@ -231,6 +231,7 @@ describe('useSettingsAccountViewModel', () => {
       status: 'idle',
       errorCode: null,
       othersOut: false,
+      stays: null,
     });
   });
 
@@ -248,7 +249,9 @@ describe('useSettingsAccountViewModel', () => {
     await waitFor(() => {
       expect(routerCalls).toEqual([{ op: 'dismissTo', path: '/' }]);
     });
-    expect(requestsTo('POST', '/v1/auth/logout-all').map((request) => request.body)).toEqual([{}]);
+    expect(requestsTo('POST', '/v1/auth/logout-all').map((request) => request.body)).toEqual([
+      { store: null },
+    ]);
     expect(sessionFake.calls.filter((call) => call.op === 'endLocal')).toEqual([
       { op: 'endLocal', reason: 'logout_all' },
     ]);
@@ -267,6 +270,7 @@ describe('useSettingsAccountViewModel', () => {
         status: 'idle',
         errorCode: 'internal',
         othersOut: false,
+        stays: null,
       });
     });
     expect(sessionFake.calls.filter((call) => call.op === 'endLocal')).toEqual([]);
@@ -384,7 +388,12 @@ describe('the ways in', () => {
   });
 
   it('asks for the passkey before every device is logged out, or logs out only the others', async () => {
-    const me = person({ email: null, signInMethods: [], passkeyCount: 1 });
+    const me = person({
+      email: null,
+      signInMethods: [],
+      passkeyCount: 1,
+      mayAskForWayIn: true,
+    });
     const path = '/v1/auth/logout-all';
     let answer: StubReply = apiError(403, 'recent_sign_in_required');
     const hook = open(me, me, [{ method: 'POST', path, reply: () => answer }]);
@@ -412,8 +421,66 @@ describe('the ways in', () => {
       expect(dataOf(hook.result.current).logoutAll.othersOut).toBe(true);
     });
     expect(dataOf(hook.result.current).reauth.open).toBe(false);
-    expect(requestsTo('POST', path).at(-1)?.body).toEqual({ keepThis: true });
+    expect(requestsTo('POST', path).at(-1)?.body).toEqual({ keepThis: true, store: null });
     expect(sessionFake.calls.filter((call) => call.op === 'endLocal')).toEqual([]);
+  });
+
+  it('says until when one device stays, and logs it out with the touch of a passkey', async () => {
+    const path = '/v1/auth/logout-all';
+    const keptUntil = '2027-01-15T19:04:20.000Z';
+    let isProved = false;
+    const me = person({ signInMethods: ['email'], passkeyCount: 1 });
+    passkeyFake.scriptTouches({ kind: 'closed' }, TOUCHED);
+    const hook = open(me, me, [
+      { method: 'POST', path, reply: () => (isProved ? done : json(200, { keptUntil })) },
+      {
+        method: 'POST',
+        path: '/v1/auth/passkey/prove',
+        reply: () => {
+          isProved = true;
+          return done;
+        },
+      },
+    ]);
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).ways.passkeys).toHaveLength(1);
+    });
+    act(() => {
+      dataOf(hook.result.current).ways.passkeys[0]?.onRemove?.();
+    });
+    act(() => {
+      dataOf(hook.result.current).reauth.onLogoutOthers?.();
+    });
+    const stays = () => dataOf(hook.result.current).logoutAll.stays;
+    await waitFor(() => {
+      expect(stays()?.until).toBe(keptUntil);
+    });
+    expect(dataOf(hook.result.current).logoutAll.othersOut).toBe(false);
+
+    const press = async () => {
+      act(() => {
+        stays()?.onTouch?.();
+      });
+      await waitFor(() => {
+        expect(dataOf(hook.result.current).logoutAll.status).toBe('idle');
+      });
+    };
+    // The window is closed: nothing is asked of the server, and nothing is said to have failed.
+    await press();
+    expect(stays()?.until).toBe(keptUntil);
+    expect(dataOf(hook.result.current).logoutAll.errorCode).toBeNull();
+    expect(requestsTo('POST', path)).toHaveLength(1);
+
+    await press();
+    expect(dataOf(hook.result.current).logoutAll).toMatchObject({ othersOut: true, stays: null });
+    expect(requestsTo('POST', path).map(({ body }) => body)).toEqual([
+      { keepThis: true, store: null },
+      { keepThis: true, store: null },
+    ]);
+    // One that was taken off the account is not asked for, and nothing is asked for the chats.
+    const touches = passkeyFake.calls.filter((call) => call.op === 'touch');
+    expect(touches.map(({ passkeys }) => passkeys)).toEqual([[PASSKEY.id], [PASSKEY.id]]);
+    expect(touches.some((call) => 'forChats' in call)).toBe(false);
   });
 
   it('makes no passkey after a sign-in with a way that is too new, and says so in the sheet', async () => {
@@ -572,7 +639,9 @@ describe('the ways in', () => {
       expect(dataOf(hook.result.current).reauth).toMatchObject({
         open: true,
         confirms: `passkey:${PASSKEY.id}`,
+        lostDevice: 'plain',
       });
+      expect(dataOf(hook.result.current).reauth.onLogoutOthers).not.toBeNull();
       expect(requestsTo('DELETE', `/v1/me/passkeys/${PASSKEY.id}`)).toEqual([]);
       await signInAgain(hook);
       await waitFor(() => {
@@ -590,6 +659,12 @@ describe('the ways in', () => {
       const hook = await openReady(ME, []);
       act(() => {
         dataOf(hook.result.current).ways.onRemoveEmail?.();
+      });
+      // An address says nothing of a lost device.
+      expect(dataOf(hook.result.current).reauth).toMatchObject({
+        open: true,
+        lostDevice: null,
+        onLogoutOthers: null,
       });
       act(() => {
         dataOf(hook.result.current).reauth.onClose();
@@ -656,7 +731,10 @@ describe('the ways in', () => {
   // D-1235
   describe('a lost passkey', () => {
     const PATH = '/v1/me/waiting-way-in';
-    const alone = person({ email: null, signInMethods: [], passkeyCount: 1 }, LONG_AGO);
+    const alone = person(
+      { email: null, signInMethods: [], passkeyCount: 1, mayAskForWayIn: true },
+      LONG_AGO,
+    );
     const waitingWayIn = {
       kind: 'passkey',
       startsAt: '2027-01-22T12:00:00.000Z',
@@ -679,7 +757,7 @@ describe('the ways in', () => {
     }
 
     it('asks for a new passkey, which the page then shows with its day', async () => {
-      const hook = await begin({ ...alone, waitingWayIn }, [
+      const hook = await begin({ ...alone, waitingWayIn, mayAskForWayIn: false }, [
         { method: 'POST', path: PATH, reply: done },
         { method: 'DELETE', path: PATH, reply: done },
       ]);
@@ -715,7 +793,7 @@ describe('the ways in', () => {
         { method: 'POST', path: PATH, reply: done },
       ]);
       act(() => {
-        dataOf(hook.result.current).reauth.lost?.onEmail();
+        dataOf(hook.result.current).reauth.lost?.onEmail?.();
       });
       act(() => {
         dataOf(hook.result.current).reauth.lost?.email.onSubmit(NEW_EMAIL);

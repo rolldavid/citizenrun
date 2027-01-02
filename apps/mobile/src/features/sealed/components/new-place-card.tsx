@@ -12,16 +12,16 @@ import { radius, space } from '@/ui/tokens';
 
 import type { NewPlace } from '../view-models/places.types';
 
-import { keepName, newText, placeText } from './present-places';
+import { keepName, newText, placeText, waitText } from './present-places';
 import { RemoveDialog } from './remove-dialog';
-import { useSealedT } from './use-sealed-t';
+import { useSealedCtx } from './use-sealed-ctx';
 
 // The ground and the edges of the other card that stands over the chats.
 const CARD: ViewStyle = { borderRadius: radius.row, paddingHorizontal: space.rowPadding };
 const ASKS: ViewStyle = { ...CARD, paddingVertical: space.x3 };
 const SAYS: ViewStyle = { ...CARD, paddingVertical: space.x2 };
 const ROW: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x3 };
-const LINE: ViewStyle = { flex: 1 };
+const LINE: ViewStyle = { flex: 1, gap: space.x1 };
 const ANSWERS: ViewStyle = {
   flexDirection: 'row',
   flexWrap: 'wrap',
@@ -31,12 +31,14 @@ const ANSWERS: ViewStyle = {
 
 /**
  * The chats were opened somewhere else, and this place tells of it. "Yes" is all there is to it;
- * "No" asks once before that place is taken off, and then the card says that it is done.
+ * "No" asks once before that place is taken off, and then the card says how that stands.
  */
 export function NewPlaceCard({ card }: { card: NewPlace }): JSX.Element {
-  const { t } = useSealedT();
+  const ctx = useSealedCtx();
+  const { t } = ctx;
   const theme = useTheme();
   const isNew = card.state === 'new';
+  const name = placeText(card.place, t);
   return (
     <>
       <View
@@ -53,9 +55,32 @@ export function NewPlaceCard({ card }: { card: NewPlace }): JSX.Element {
             <Text role="label">
               {isNew
                 ? newText(card.place, t)
-                : keepTogether(t('places:removed', { name: keepName(placeText(card.place, t)) }))}
+                : card.state === 'leaving'
+                  ? name
+                  : keepTogether(t('places:removed', { name: keepName(name) }))}
             </Text>
+            {card.state !== 'leaving' ? null : (
+              <Text role="caption" tone="secondary" testID="sealed.card-leaving">
+                {t('places:leaving')}
+              </Text>
+            )}
+            {card.waitsUntil == null || card.onNow != null ? null : (
+              <Text role="caption" tone="secondary" testID="sealed.card-waits">
+                {waitText(card.waitsUntil, ctx)}
+              </Text>
+            )}
           </View>
+          {card.onNow == null ? null : (
+            <Button
+              variant="quiet"
+              size="sm"
+              label={t('places:removeNow')}
+              accessibilityLabel={t('places:removeNowNamed', { name })}
+              busy={card.onNow.isBusy}
+              onPress={card.onNow.onPress}
+              testID="sealed.card-now"
+            />
+          )}
           {isNew ? null : (
             <IconButton
               variant="plain"

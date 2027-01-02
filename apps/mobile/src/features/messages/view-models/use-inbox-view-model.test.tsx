@@ -265,7 +265,6 @@ describe('useInboxViewModel', () => {
     expect(vm.status === 'ready' ? vm.stale : null).toBe(false);
     const ok = data(vm);
     expect(ok.selectedId).toBe(OFFICE_CHAT.id);
-    expect(ok.dmsOpen).toEqual({ enabled: true, message: null });
     expect(ok.inboxHref).toBe('/chats');
     expect(ok.toast).toBeNull();
   });
@@ -455,17 +454,16 @@ describe('useInboxViewModel', () => {
     expect(setParams).toHaveBeenCalledWith({ share: undefined });
   });
 
-  it('share=1 while messages are paused says so and drops the item', async () => {
+  it('share=1 opens New chat whatever the switch of messages says', async () => {
     answer();
     setPendingShare(POST_ITEM);
-    const paused = fixtureMe();
-    const hook = await render(
+    const off = fixtureMe();
+    await render(
       { ...INBOX, share: true },
-      { ...paused, flags: { ...paused.flags, dmsOpen: { enabled: false, message: null } } },
+      { ...off, flags: { ...off.flags, dmsOpen: { enabled: false, message: null } } },
     );
-    expect(startNewChat).not.toHaveBeenCalled();
-    expect(peekPendingShare()).toBeNull();
-    expect(data(hook.result.current).toast).toEqual({ seq: 1, code: 'dms_paused' });
+    expect(startNewChat.mock.calls).toEqual([[POST_ITEM]]);
+    expect(peekPendingShare()).toEqual(POST_ITEM);
   });
 
   it('paging guard', async () => {

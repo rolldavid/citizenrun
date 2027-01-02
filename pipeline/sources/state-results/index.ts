@@ -1933,6 +1933,16 @@ async function runSource(
       skipped: counts.tooMany + counts.tie,
       durationMs: Date.now() - started,
     });
+    if (counts.contests >= 50 && counts.mapped * 5 < counts.contests) {
+      ctx.log.warn('results_export.low_placement', {
+        state,
+        source: source.id,
+        contests: counts.contests,
+        mapped: counts.mapped,
+        unmapped: counts.unmapped,
+        placement_percent: Number(((counts.mapped / counts.contests) * 100).toFixed(1)),
+      });
+    }
     return {
       source,
       rows,

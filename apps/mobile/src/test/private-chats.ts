@@ -50,6 +50,8 @@ export type PrivateChatsStub = OpenChats & {
 };
 
 const done = () => Promise.resolve(null);
+const noPasskey = () =>
+  Promise.reject(Object.assign(new Error('passkey_needed'), { code: 'passkey_needed' }));
 const timeOf = ({ last }: PlainChat): number => last?.time ?? 0;
 
 export function privateChats(account: string, start: Partial<PrivateChatsStub['now']> = {}) {
@@ -78,13 +80,18 @@ export function privateChats(account: string, start: Partial<PrivateChatsStub['n
       account,
       state: 'active',
       hasOthers: false,
+      hasNoList: false,
       hasReader: false,
       hasPasskey: null,
       listEntries: 1,
       isClockWrong: false,
       isListForged: false,
       listChangedAt: null,
+      changesFrom: null,
+      freshFrom: null,
+      wantsSignIn: false,
       hasCodeFailed: false,
+      returned: null,
       round: 'ready',
     },
     chats: [],
@@ -185,6 +192,27 @@ export function privateChats(account: string, start: Partial<PrivateChatsStub['n
         person: privatePerson(person, { compared: { at: 1, stillTrue: true } }),
       }),
     ),
+    // Nobody has a passkey for these chats; `chatsWithPasskeys` answers about some.
+    copy: vi.fn<OpenChats['chats']['copy']>(() =>
+      Promise.resolve({
+        state: 'off',
+        passkeys: [],
+        needsTouch: false,
+        isComing: false,
+        isBehind: false,
+        isDamaged: false,
+        isFull: false,
+        closed: 0,
+      }),
+    ),
+    comeBack: vi.fn<OpenChats['chats']['comeBack']>(noPasskey),
+    addPasskey: vi.fn<OpenChats['chats']['addPasskey']>(noPasskey),
+    checkPasskey: vi.fn<OpenChats['chats']['checkPasskey']>(noPasskey),
+    removePasskey: vi.fn<OpenChats['chats']['removePasskey']>(noPasskey),
+    leave: vi.fn<OpenChats['chats']['leave']>(done),
+    stay: vi.fn<OpenChats['chats']['stay']>(() => Promise.resolve({ isLeaving: false })),
+    settleReturn: vi.fn<OpenChats['chats']['settleReturn']>(done),
+    seeCopy: vi.fn<OpenChats['chats']['seeCopy']>(done),
   };
   return {
     chats,

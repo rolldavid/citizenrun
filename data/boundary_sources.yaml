@@ -934,17 +934,17 @@
   state_fips: '48'
   unit_field: County
   unit_map:
-    Angelina: '48005'
-    Houston: '48225'
-    Nacogdoches: '48347'
-    Newton: '48351'
-    Polk: '48373'
-    Sabine: '48403'
-    San Augustine: '48405'
-    San Jacinto: '48407'
-    Shelby: '48419'
-    Trinity: '48455'
-    Tyler: '48457'
+    Angelina County: '48005'
+    Houston County: '48225'
+    Nacogdoches County: '48347'
+    Newton County: '48351'
+    Polk County: '48373'
+    Sabine County: '48403'
+    San Augustine County: '48405'
+    San Jacinto County: '48407'
+    Shelby County: '48419'
+    Trinity County: '48455'
+    Tyler County: '48457'
   dissolve_field: PRECINCT
   voters: district
   office_types:

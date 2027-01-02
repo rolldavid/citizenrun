@@ -6,10 +6,15 @@ import { MeSchema } from './me.ts';
 // A pending token, nonce or hand-off code: 32 random bytes in unpadded base64url (L-keys).
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 
-/** The answer of every successful sign-in; `token` is null on the web, where the cookie carries the session. */
+/**
+ * The answer of every successful sign-in; `token` is null on the web, where the cookie carries the
+ * session. `mark`: what a phone keeps to show that the account's email address was proved on it, null on
+ * the web and where nothing new is to be kept.
+ */
 export const SessionInfoSchema = z
   .object({
     token: z.string().nullable(),
+    mark: z.string().nullable(),
     expiresAt: InstantSchema,
     created: z.boolean(),
     me: MeSchema,
@@ -260,12 +265,26 @@ export const LogoutResultSchema = z
 
 export type LogoutResult = z.infer<typeof LogoutResultSchema>;
 
-/** The body of `POST /v1/auth/logout-all` (E-AUTH-10). `keepThis`: the session at hand goes on (D-1251). */
+/**
+ * The body of `POST /v1/auth/logout-all` (E-AUTH-10). `keepThis`: the session at hand goes on (D-1251).
+ * `store`: the store of private chats of the browser that asks, which is the only one that is not set aside, or
+ * null where it has none. A page that says neither is an old one (D-1271).
+ */
 export const LogoutAllBodySchema = z
-  .object({ keepThis: z.boolean().default(false) })
+  .object({ keepThis: z.boolean().default(false), store: z.uuid().nullable().optional() })
   .meta({ id: 'LogoutAllBody' });
 
 export type LogoutAllBody = z.infer<typeof LogoutAllBodySchema>;
+
+/**
+ * The answer of E-AUTH-10 where one other device goes on: the one that came back into its private chats last. Until
+ * `keptUntil` only a passkey logs it out from another device (D-1262).
+ */
+export const LogoutAllResultSchema = z
+  .object({ keptUntil: InstantSchema })
+  .meta({ id: 'LogoutAllResult' });
+
+export type LogoutAllResult = z.infer<typeof LogoutAllResultSchema>;
 
 /** The one email rule of the sign-in routes: StartEmailSignInBody's `email` field itself (E-AUTH-01, E-AUTH-11). */
 export const EmailAddressSchema = StartEmailSignInBodySchema.shape.email;

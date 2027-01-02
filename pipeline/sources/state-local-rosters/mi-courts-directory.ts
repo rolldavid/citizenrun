@@ -80,9 +80,8 @@ export function canonicalMiCourtOfficeTitle(courtLabel: string, countyName: stri
     }
   }
 
-  const district = /\b([1-9]\d?)(?:st|nd|rd|th)?(?:-?([AB]))?\s+(?:judicial\s+)?district\b/iu.exec(
-    clean,
-  );
+  const district =
+    /\b([1-9]\d?)(?:st|nd|rd|th)?(?:\s*-?\s*([AB]))?\s+(?:judicial\s+)?district\b/iu.exec(clean);
   if (district?.[1] !== undefined && !/\bappeals\b/iu.test(clean)) {
     const n = Number(district[1]);
     const sub = district[2] ? `-${district[2].toUpperCase()}` : '';
@@ -116,69 +115,114 @@ export function parseMiCountyDirectoryJson(
   fallbackCountyName = '',
 ): readonly MiCourtDirectoryRecord[] {
   const out: MiCourtDirectoryRecord[] = [];
-  const walk = (node: unknown, ctxCounty: string, ctxCourt: string): void => {
+  type WalkRole = 'root' | 'court' | 'location' | 'judge' | 'unknown';
+
+  const walk = (node: unknown, ctxCounty: string, ctxCourt: string, roleHint: WalkRole): void => {
     if (Array.isArray(node)) {
-      for (const item of node) walk(item, ctxCounty, ctxCourt);
+      for (const item of node) walk(item, ctxCounty, ctxCourt, roleHint);
       return;
     }
     if (typeof node !== 'object' || node === null) return;
     const rec = node as Record<string, unknown>;
-    const nextCounty =
+    const hasCourtsArray = Array.isArray(rec['courts']);
+    const hasLocationsArray = Array.isArray(rec['locations']);
+    const hasJudgesArray = Array.isArray(rec['judges']);
+    const ownName =
+      typeof rec['name'] === 'string' && rec['name'].trim() !== '' ? words(rec['name']) : '';
+
+    const explicitCounty =
       typeof rec['countyName'] === 'string' && rec['countyName'].trim() !== ''
         ? words(rec['countyName'])
         : typeof rec['county'] === 'string' && rec['county'].trim() !== ''
           ? words(rec['county'])
+          : '';
+    const nextCounty =
+      explicitCounty !== ''
+        ? explicitCounty
+        : (roleHint === 'root' || hasCourtsArray) && ownName !== ''
+          ? ownName
           : ctxCounty;
-    const nextCourt =
+
+    const explicitCourt =
       typeof rec['courtName'] === 'string' && rec['courtName'].trim() !== ''
         ? words(rec['courtName'])
         : typeof rec['courtTitle'] === 'string' && rec['courtTitle'].trim() !== ''
           ? words(rec['courtTitle'])
           : typeof rec['courtType'] === 'string' && rec['courtType'].trim() !== ''
             ? words(rec['courtType'])
-            : ctxCourt;
-
-    const rawName =
-      typeof rec['fullName'] === 'string'
-        ? rec['fullName']
-        : typeof rec['judgeName'] === 'string'
-          ? rec['judgeName']
-          : typeof rec['name'] === 'string'
-            ? rec['name']
-            : typeof rec['firstName'] === 'string' && typeof rec['lastName'] === 'string'
-              ? `${rec['firstName']} ${rec['lastName']}`
-              : null;
-    const rawTitle =
-      typeof rec['title'] === 'string'
-        ? rec['title']
-        : typeof rec['position'] === 'string'
-          ? rec['position']
-          : typeof rec['role'] === 'string'
-            ? rec['role']
             : '';
+    let nextCourt = explicitCourt !== '' ? explicitCourt : ctxCourt;
+    if (explicitCourt === '' && ownName !== '') {
+      if (roleHint === 'court' || (!hasCourtsArray && (hasLocationsArray || hasJudgesArray))) {
+        if (roleHint !== 'location') {
+          nextCourt = ownName;
+        } else if (
+          canonicalMiCourtOfficeTitle(nextCourt, nextCounty) === null &&
+          canonicalMiCourtOfficeTitle(ownName, nextCounty) !== null
+        ) {
+          nextCourt = ownName;
+        }
+      }
+    }
 
-    if (
-      rawName !== null &&
-      rawName.trim() !== '' &&
-      /\bjudge\b/iu.test(rawTitle || nextCourt) &&
-      !isExcludedCourtRole(rawTitle)
-    ) {
-      out.push({
-        countyName: nextCounty,
-        courtLabel: nextCourt,
-        title: words(rawTitle),
-        judgeName: words(rawName),
-      });
+    const isContainerOnly =
+      roleHint === 'root' ||
+      roleHint === 'court' ||
+      roleHint === 'location' ||
+      hasCourtsArray ||
+      hasLocationsArray;
+
+    if (!isContainerOnly) {
+      const rawName =
+        typeof rec['fullName'] === 'string'
+          ? rec['fullName']
+          : typeof rec['judgeName'] === 'string'
+            ? rec['judgeName']
+            : typeof rec['name'] === 'string'
+              ? rec['name']
+              : typeof rec['firstName'] === 'string' && typeof rec['lastName'] === 'string'
+                ? `${rec['firstName']} ${rec['lastName']}`
+                : null;
+      const rawTitle =
+        typeof rec['title'] === 'string'
+          ? rec['title']
+          : typeof rec['position'] === 'string'
+            ? rec['position']
+            : typeof rec['role'] === 'string'
+              ? rec['role']
+              : '';
+
+      if (
+        rawName !== null &&
+        rawName.trim() !== '' &&
+        !isExcludedCourtRole(rawTitle) &&
+        (roleHint === 'judge' || /\bjudge\b/iu.test(rawTitle || nextCourt))
+      ) {
+        out.push({
+          countyName: nextCounty,
+          courtLabel: nextCourt,
+          title: words(rawTitle),
+          judgeName: words(rawName),
+        });
+      }
     }
 
     for (const [k, v] of Object.entries(rec)) {
-      if (typeof v === 'object' && v !== null && !/address|phone|email|contact/iu.test(k)) {
-        walk(v, nextCounty, nextCourt);
-      }
+      if (typeof v !== 'object' || v === null || /address|phone|email|contact/iu.test(k)) continue;
+      const lower = k.toLowerCase();
+      const childRole: WalkRole =
+        lower === 'courts'
+          ? 'court'
+          : lower === 'locations'
+            ? 'location'
+            : lower === 'judges'
+              ? 'judge'
+              : 'unknown';
+      walk(v, nextCounty, nextCourt, childRole);
     }
   };
 
-  walk(payload, words(fallbackCountyName), '');
+  walk(payload, words(fallbackCountyName), '', 'root');
   return out;
 }
 
@@ -236,7 +280,9 @@ export function buildMiCourtDirectoryRows(input: {
     const personKey = nameKey(holder.first, holder.last);
     if (!personKey) continue;
 
-    let officeTitle = canonicalMiCourtOfficeTitle(rec.courtLabel, rec.countyName);
+    let officeTitle =
+      canonicalMiCourtOfficeTitle(rec.courtLabel, rec.countyName) ??
+      canonicalMiCourtOfficeTitle(rec.title, rec.countyName);
     let role: string | null = isBareChiefJudgeTitle(rec.title) ? 'Chief Judge' : null;
     let settledViaVote: MiPriorJudicialWin | null = null;
 

@@ -1,8 +1,8 @@
 import { registerScanSource } from '@citizenrun/db/testing';
-import type { EmailMessage, Mailer } from '@citizenrun/shared';
+import type { EmailMessage } from '@citizenrun/shared';
 import { PermanentJobError, RetryableJobError } from '../../jobs/types.ts';
 import { CAPTURE_KEEP, createCaptureStore } from '../../lib/mailer.ts';
-import type { CapturedEmail } from '../../lib/mailer.ts';
+import type { CapturedEmail, UnblockResult, WorkerMailer } from '../../lib/mailer.ts';
 
 const SIX_DIGIT_CODE = /\b\d{6}\b/;
 
@@ -13,9 +13,12 @@ let mailers = 0;
  * idempotency key as the capture mailer is, and can be told to fail the next send. Every message it
  * holds is read by the always-on privacy scan until the next test, so make one inside the test.
  */
-export class CaptureMailer implements Mailer {
+export class CaptureMailer implements WorkerMailer {
   readonly #store = createCaptureStore(CAPTURE_KEEP);
   #failNext: '5xx' | '429' | '4xx' | null = null;
+  #onUnblock: UnblockResult | '5xx' | '4xx' = 'done';
+  /** The addresses that were taken off the provider's list, each with how many emails had gone before. */
+  readonly unblocked: { address: string; sentBefore: number }[] = [];
 
   constructor() {
     // A name of its own per mailer: a second registration under one name replaces the first.
@@ -43,6 +46,25 @@ export class CaptureMailer implements Mailer {
     }
     this.#store.add(message);
     return Promise.resolve();
+  }
+
+  unblock(address: string): Promise<UnblockResult> {
+    const answer = this.#onUnblock;
+    if (answer === '5xx') {
+      return Promise.reject(new RetryableJobError('provider_unavailable'));
+    }
+    if (answer === '4xx') {
+      return Promise.reject(new PermanentJobError('The email provider refused the message.'));
+    }
+    if (answer === 'done') {
+      this.unblocked.push({ address, sentBefore: this.#store.list.length });
+    }
+    return Promise.resolve(answer);
+  }
+
+  /** What the provider answers from now on when an address is to go off its list. */
+  answerUnblock(answer: UnblockResult | '5xx' | '4xx'): void {
+    this.#onUnblock = answer;
   }
 
   /** The last message held for `to`, or null. */

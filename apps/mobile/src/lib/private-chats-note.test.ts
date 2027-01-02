@@ -12,8 +12,10 @@ import {
   isSettled,
   noteEndAsked,
   noteOnlyHere,
+  isRemoving,
   noteOnlyLooked,
   noteOpen,
+  noteRemoving,
   noteRunOut,
   noteSettled,
   noteSignedIn,
@@ -43,6 +45,19 @@ it('knows through every session that this device has only looked, until the chat
   noteOnlyLooked(ADA, false);
   expect(hasOnlyLooked(ADA)).toBe(false);
   expect(storage.privateChatsNotes()).toEqual([{ person: ADA, until: null }]);
+});
+
+it('knows through everything else that is noted that they were taken off here', () => {
+  noteRemoving(ADA, true);
+  expect(isRemoving(ADA)).toBe(false);
+  noteOpen(ADA);
+  noteRemoving(ADA, true);
+  noteSettled(ADA);
+  noteWaiting(ADA, true);
+  noteRunOut(ADA);
+  expect(isRemoving(ADA)).toBe(true);
+  noteRemoving(ADA, false);
+  expect(isRemoving(ADA)).toBe(false);
 });
 
 it('is settled for one session: the next sign-in looks again', () => {

@@ -7,13 +7,14 @@ import {
   rooms,
   users,
 } from '@citizenrun/db';
-import { insertBlock } from '@citizenrun/db/testing';
+import { insertBlock, insertConversation, insertFollow, insertUser } from '@citizenrun/db/testing';
 import {
   FIRST_CONTACTS_PER_DAY,
   GROUPS_PER_DAY,
   GroupMembersPageSchema,
   InvitationsPageSchema,
   RoomViewSchema,
+  SentInvitationsPageSchema,
   SentInvitationsSchema,
   newId,
 } from '@citizenrun/shared';
@@ -143,9 +144,14 @@ describe('making a group', () => {
     await seatsMatch(made.room.id, 1);
     // An invited person knows the name and who asks; the room is not there for them.
     const [invitation] = await inbox(b);
+    // Only of a private group does it say more.
+    expect(invitation).toMatchObject({ roomId: null, people: null, isFull: null });
     expect(invitation).toMatchObject({ groupName: 'Block captains', inviter: { id: a.id } });
     expect(Object.keys(invitation ?? {}).sort()).toEqual(
-      ['createdAt', 'expiresAt', 'groupName', 'id', 'inviter'].sort(),
+      [
+        ...['createdAt', 'expiresAt', 'groupName', 'id', 'inviter'],
+        ...['isFull', 'people', 'roomId'],
+      ].sort(),
     );
     const room = await ask(testApp.request.get(`/v1/rooms/${made.room.id}`, { auth: b.auth }));
     expect(errorOf(room)).toEqual([404, 'not_found']);
@@ -226,6 +232,62 @@ describe('making a group', () => {
     expect(await db().select().from(conversations)).toEqual([]);
     pass(testApp, DAY_MS + 1);
     sentOf(await invite(other, room.id, more.slice(2)));
+  });
+});
+
+describe('the people a day has for somebody who invites', () => {
+  const several = async (count: number, to: (person: Person) => Promise<unknown>) => {
+    const all: Person[] = [];
+    for (let n = 0; n < count; n += 1) {
+      const person = await personOf(testApp);
+      await to(person);
+      all.push(person);
+    }
+    return all;
+  };
+  const ways: [string, (inviter: Person, person: Person) => Promise<unknown>][] = [
+    [
+      'follow them',
+      (inviter, { id }) =>
+        insertFollow(db(), { followerId: id, targetType: 'user', targetId: inviter.id }),
+    ],
+    [
+      'have an accepted chat with them',
+      (inviter, { id }) =>
+        insertConversation(db(), {
+          ...{ users: [inviter.id, id], status: 'active', requestedBy: id },
+        }),
+    ],
+  ];
+
+  it.each(ways)('are not used up by those who %s', async (_way, know) => {
+    const fresh = await personOf(testApp, { ageMs: 60_000 });
+    const known = await several(FIRST_CONTACTS_PER_DAY.newAccount + 2, (one) => know(fresh, one));
+    const strangers = await several(FIRST_CONTACTS_PER_DAY.newAccount + 1, () => Promise.resolve());
+    const { room } = groupOf(await tryGroup(testApp, fresh, known));
+    // They count neither in the request that asks them nor in what the day has had before the next one.
+    sentOf(await invite(fresh, room.id, strangers.slice(1)));
+    expect(errorOf(await invite(fresh, room.id, strangers.slice(0, 1)))).toEqual([
+      429,
+      'daily_limit_reached',
+    ]);
+    const late = await several(1, (one) => know(fresh, one));
+    sentOf(await invite(fresh, room.id, late));
+  });
+
+  it('are used up by those the inviter follows, and by a request nobody accepted', async () => {
+    const fresh = await personOf(testApp, { ageMs: 60_000 });
+    const strangers = await several(FIRST_CONTACTS_PER_DAY.newAccount + 1, async ({ id }) => {
+      await insertFollow(db(), { followerId: fresh.id, targetType: 'user', targetId: id });
+      await insertConversation(db(), {
+        ...{ users: [fresh.id, id], status: 'request', requestedBy: id },
+      });
+    });
+    expect(errorOf(await tryGroup(testApp, fresh, strangers))).toEqual([
+      429,
+      'daily_limit_reached',
+    ]);
+    groupOf(await tryGroup(testApp, fresh, strangers.slice(1)));
   });
 });
 
@@ -401,6 +463,37 @@ describe('invitations', () => {
     expect(await inbox(b)).toHaveLength(1);
   });
 
+  it('counts together with the members, and a declined one until it runs out', async () => {
+    const [a, b, c, d] = people();
+    const { room } = groupOf(await tryGroup(testApp, a, [b, c]));
+    await db().update(roomSeats).set({ memberLimit: 3 });
+    const full = [409, 'group_full'];
+    expect(errorOf(await invite(a, room.id, [d]))).toEqual(full);
+    // Asked once more they take no other place.
+    sentOf(await invite(a, room.id, [b, c]));
+    // Neither a yes nor a no changes it: the free places tell nobody who declined.
+    expect((await accept(testApp, b, await invitationOf(testApp, b))).status).toBe(200);
+    expect(errorOf(await invite(a, room.id, [d]))).toEqual(full);
+    expect((await decline(c, await invitationOf(testApp, c))).status).toBe(204);
+    expect(errorOf(await invite(a, room.id, [d]))).toEqual(full);
+    const [open] = await listed(a, room.id);
+    const path = `/v1/invitations/${open?.id ?? ''}`;
+    expect((await ask(testApp.request.delete(path, { auth: a.auth }))).status).toBe(204);
+    sentOf(await invite(a, room.id, [d]));
+    expect((await accept(testApp, d, await invitationOf(testApp, d))).status).toBe(200);
+    await seatsMatch(room.id, 3);
+  });
+
+  it('gives the last place to one of two who invite at once', async () => {
+    const [a, b, c, d] = people();
+    const roomId = await groupWith(testApp, a, [b]);
+    await roleTo(a, roomId, b, 'admin');
+    await db().update(roomSeats).set({ memberLimit: 3 });
+    const answers = await Promise.all([invite(a, roomId, [c]), invite(b, roomId, [d])]);
+    expect(answers.map((answer) => answer.status).sort()).toEqual([200, 409]);
+    expect(await listed(a, roomId)).toHaveLength(1);
+  });
+
   it('for the last place lets one of two in', async () => {
     const [a, b, c] = people();
     const { room } = groupOf(await tryGroup(testApp, a, [b, c]));
@@ -417,7 +510,81 @@ describe('invitations', () => {
   });
 });
 
+/** Fills a group: so many more members, and as many invitations that are open. */
+async function fillGroup(roomId: string, by: Person, count: number): Promise<void> {
+  const some = async () => {
+    const ids: string[] = [];
+    for (let n = 0; n < count; n += 1) {
+      ids.push((await insertUser(db())).id);
+    }
+    return sql`unnest(${sql.param(ids)}::uuid[]) as one (id)`;
+  };
+  await db().execute(
+    sql`insert into room_members (room_id, user_id, entry) select ${roomId}::uuid, id, 'invite' from ${await some()}`,
+  );
+  await db().execute(
+    sql`update room_seats set active_count = active_count + ${count} where room_id = ${roomId}::uuid`,
+  );
+  // All of one time, as those of one request are.
+  await db().execute(
+    sql`insert into room_invitations (id, room_id, group_name, inviter_id, invitee_id, status, silent, created_at, expires_at)
+        select gen_random_uuid(), ${roomId}::uuid, 'Fixture', ${by.id}::uuid, id, 'pending', false, now(),
+               now() + interval '30 days' from ${await some()}`,
+  );
+}
+
 describe('running a group', () => {
+  it('gives its members and its invitations by pages, each once', async () => {
+    const [a, b] = people();
+    const roomId = await groupWith(testApp, a, [b]);
+    await fillGroup(roomId, a, 60);
+    const read = async (path: string) => {
+      const refs: string[] = [];
+      const sizes: number[] = [];
+      let cursor: string | null = null;
+      do {
+        const query: string = cursor === null ? '' : `?cursor=${cursor}`;
+        const { status, json } = await ask(
+          testApp.request.get(`/v1/rooms/${roomId}/${path}${query}`, { auth: a.auth }),
+        );
+        expect(status).toBe(200);
+        const page =
+          path === 'members'
+            ? GroupMembersPageSchema.parse(json)
+            : SentInvitationsPageSchema.parse(json);
+        const found =
+          'members' in page
+            ? page.members.map(({ ref }) => ref)
+            : page.invitations.map(({ id }) => id);
+        sizes.push(found.length);
+        refs.push(...found);
+        cursor = page.nextCursor;
+      } while (cursor !== null);
+      expect(new Set(refs).size).toBe(refs.length);
+      return sizes;
+    };
+    expect(await read('members')).toEqual([50, 12]);
+    expect(await read('invitations')).toEqual([50, 10]);
+    for (const path of ['members', 'invitations']) {
+      const bad = await ask(
+        testApp.request.get(`/v1/rooms/${roomId}/${path}?cursor=e30`, { auth: a.auth }),
+      );
+      expect(errorOf(bad)).toEqual([400, 'invalid_cursor']);
+    }
+  });
+
+  it('names nobody hidden in a cursor', async () => {
+    const [a, b] = people();
+    const roomId = await groupWith(testApp, a, [b]);
+    await fillGroup(roomId, a, 60);
+    const all = await db().select().from(roomMembers).where(eq(roomMembers.roomId, roomId));
+    const answer = await ask(testApp.request.get(`/v1/rooms/${roomId}/members`, { auth: a.auth }));
+    const { nextCursor } = GroupMembersPageSchema.parse(answer.json);
+    const said = Buffer.from(nextCursor ?? '', 'base64url').toString();
+    expect(all.filter(({ ref }) => said.includes(ref))).toHaveLength(1);
+    expect(all.filter(({ userId }) => said.includes(userId))).toEqual([]);
+  });
+
   it('shows its members to its members only', async () => {
     const [a, b, c] = people();
     const roomId = await groupWith(testApp, a, [b]);

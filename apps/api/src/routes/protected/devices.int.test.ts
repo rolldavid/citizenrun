@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { insertBlock } from '@citizenrun/db/testing';
+import { fakeProof, getTestDb, insertBlock } from '@citizenrun/db/testing';
 import { databaseProblems } from '@citizenrun/messaging/server/store';
 import { PROTECTED_STORE_TABLES } from '@citizenrun/messaging/server/protected';
 import { sql } from 'drizzle-orm';
@@ -7,7 +7,6 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { signIn } from '../../testing/auth.ts';
-import { fakeProof } from '../../testing/fakes/signature-checks.ts';
 import { duringChange } from '../../testing/held-writes.ts';
 import { queuedJobs } from '../../testing/jobs.ts';
 import { asking, openProtected, refused, two } from '../../testing/protected-chats.ts';
@@ -30,6 +29,35 @@ describe('the tables of protected chats', () => {
 });
 
 describe('devices', () => {
+  it('leave each entry of their list, and each reset, to the log a restore reads', async () => {
+    const kept = async () => {
+      const jobs = await queuedJobs(testApp.deps.db, 'replay.log');
+      return jobs.map(({ data }) => data as { kind: string; accountId?: string; number?: number });
+    };
+    const ann = await TestPhone.ready(testApp);
+    const { path, answer } = await asking(ann);
+    const entry = (number: number) =>
+      expect.objectContaining({ kind: 'device_list', accountId: ann.account, number }) as unknown;
+    expect(await kept()).toEqual([entry(1)]);
+    // An answer that is refused leaves none.
+    const late = { ...answer, ownChange: { ...answer.ownChange, lists: 0 } };
+    await refused(await ann.post(path, late), 'list_changed');
+    expect(await kept()).toHaveLength(1);
+    await ann.took(await ann.post(path, answer));
+    expect(await kept()).toEqual([entry(1), entry(2)]);
+    const fresh = await ann.another();
+    const first = fresh.entry({ identity: hashOfText(some()) });
+    await fresh.took(await fresh.post('/chat-devices/reset', { entry: first }));
+    const all = await kept();
+    // What a reset leaves out goes with its sessions, which a restore does not tell of it either (D-1265).
+    const lists = all.filter(({ kind }) => kind === 'device_list');
+    expect(lists).toEqual([entry(1), entry(2), entry(1)]);
+    expect(all.filter(({ kind }) => kind === 'session_ended')).toEqual([
+      { kind: 'session_ended', tokenHash: expect.any(String) as unknown, isClosed: false },
+      { kind: 'session_ended', tokenHash: expect.any(String) as unknown, isClosed: false },
+    ]);
+  });
+
   it('begin with a list of one, and nobody has any before', async () => {
     const ann = await TestPhone.signedIn(testApp);
     await refused(await ann.get('/chat-devices'), 'not_found');
@@ -64,6 +92,20 @@ describe('devices', () => {
 
   it('hear that the clock is wrong for a package whose time is over', async () => {
     const ann = await TestPhone.ready(testApp);
+    await refused(await ann.post('/chat-devices/packages', ann.packages(1, -1)), 'clock_wrong');
+  });
+
+  it('keep a package as long as it says itself, and take none that is over', async () => {
+    const ann = await TestPhone.ready(testApp);
+    const said = ann.packages(1, 40);
+    const longer = said.packages.map((one) => ({ ...one, expiresAt: one.expiresAt + 30 * 86_400 }));
+    await ann.took(await ann.post('/chat-devices/packages', { packages: longer }));
+    const kept = await getTestDb().execute<{ days: number }>(
+      sql`select extract(epoch from expires_at)::float8 as days from chat_key_packages
+          where device_id = ${ann.device}::uuid and last_resort`,
+      'objects',
+    );
+    expect(kept).toEqual([{ days: said.packages[0]?.expiresAt }]);
     await refused(await ann.post('/chat-devices/packages', ann.packages(1, -1)), 'clock_wrong');
   });
 

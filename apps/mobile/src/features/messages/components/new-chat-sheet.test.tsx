@@ -101,19 +101,6 @@ describe('NewChatSheet', () => {
     }
   });
 
-  it('closes direct messages while they are paused, and nothing else', () => {
-    const onDirect = vi.fn();
-    draw({ ...fixtures.newChatPaused, onDirect });
-    const row = screen.getByTestId('messages.new-direct');
-    expect(row.textContent).toContain('Messages are paused for now. Try again later.');
-    fireEvent.click(row);
-    expect(onDirect).not.toHaveBeenCalled();
-    expect(row.getAttribute('role')).not.toBe('button');
-    expect(screen.getByTestId('messages.new-group').getAttribute('role')).toBe('button');
-    draw({ ...fixtures.newChatPaused, dmsOpen: { enabled: false, message: 'Back at noon.' } });
-    expect(screen.getByTestId('messages.new-direct').textContent).toContain('Back at noon.');
-  });
-
   it('offers neither a group nor a discussion while they let nobody in', () => {
     draw(fixtures.newChatNothing);
     expect(screen.getByTestId('messages.new-direct')).toBeTruthy();
