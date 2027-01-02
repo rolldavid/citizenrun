@@ -138,13 +138,22 @@ export function LockedChatsPart({ vm }: { vm: LockedChats }): JSX.Element {
         {state === 'failed' ? (
           <Notice kind="error" text={t('errors:generic')} testID="unlock.open-failed" />
         ) : null}
+        {state === 'paused' ? (
+          <Notice kind="info" text={t('unlock:notNowHere')} testID="unlock.paused" />
+        ) : null}
         <NoSecretNotice of={state} />
         <Button
           ref={button}
           variant="primary"
           size="lg"
           fullWidth={true}
-          label={isFirst ? t('unlock:start') : t('unlock:open')}
+          label={
+            isFirst
+              ? t('unlock:start')
+              : state === 'paused'
+                ? t('common:device.tryAgain')
+                : t('unlock:open')
+          }
           busy={isBusy}
           onPress={vm.onOpen}
           testID="unlock.open"

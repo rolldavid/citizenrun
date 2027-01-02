@@ -10,7 +10,7 @@ import type { ChatNote, ChatSeal, FirstChat } from '@/features/sealed';
 import { useMe } from '@/features/system';
 import { useAppFocused } from '@/lib/app-activity';
 import { CHATS_PATH, dmPath } from '@/lib/chat-paths';
-import { usePasskeyStanding } from '@/lib/chats-passkey';
+import { passkeysKeepChats, usePasskeyStanding } from '@/lib/chats-passkey';
 import type { ChatsPasskey } from '@/lib/chats-passkey';
 import { withoutChats } from '@/lib/chats-questions';
 import { useOpening } from '@/lib/chats-unlock';
@@ -568,7 +568,7 @@ export function useSealedThreadViewModel(
       : shutHere({ device: device.data, chat, lines, isOld: place === 'nextVersion' });
   const hasThemHere = place === 'here' && device.data?.state !== 'new';
   const { hasPasskey } = usePasskeyStanding(way);
-  const opening = useOpening(way, account);
+  const opening = useOpening(way, account, passkeysKeepChats(me));
   const onFresh = useCallback(() => {
     onSync(hasThemHere);
   }, [hasThemHere, onSync]);

@@ -4,12 +4,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { writeMeToCache } from '@/features/system';
 import type { ChatsPasskey } from '@/lib/chats-passkey';
 import type { DeviceNow } from '@/lib/chats-questions';
-import { askWithSignIn, lockedChats } from '@/lib/chats-unlock';
+import { askWithSignIn, lockedChats, PAUSE_TOLD_MS } from '@/lib/chats-unlock';
 import type { DeviceState, OpenChats } from '@/lib/protected-chats';
 import { resetShareHandoff } from '@/lib/share-handoff';
-import { fixtureMe, FIXTURE_USER_ID } from '@/lib/view-models/__fixtures__/common';
+import {
+  fixtureMe,
+  fixtureMeKeeping,
+  FIXTURE_USER_ID,
+} from '@/lib/view-models/__fixtures__/common';
 import { ChatsSecret } from '@/platform/passkey/chats-secret';
 import { queryClient } from '@/platform/query-client';
+import { askedError } from '@/test/passkey-questions';
 import { chatsPasskey, listedKey } from '@/test/chats-passkey';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import { privateChat, privateChats, privatePerson } from '@/test/private-chats';
@@ -124,6 +129,7 @@ beforeEach(() => {
   configureTestApiClient();
 });
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   resetRouterMock();
 });
@@ -413,6 +419,7 @@ describe('chats that are locked here', () => {
   };
 
   beforeEach(() => {
+    me = fixtureMeKeeping();
     storageFake.reset();
   });
 
@@ -491,6 +498,57 @@ describe('chats that are locked here', () => {
     expect(await state()).toBe('failed');
     way.open.mockResolvedValueOnce('cannotThis').mockResolvedValueOnce('cannotHere');
     expect([await state(), await state()]).toEqual(['cannotThis', 'cannotHere']);
+  });
+
+  it('offer another try and nothing else while the server opens none, until it answers again', async () => {
+    const way = chatsPasskey({ hasPasskey: true });
+    const data = await render(locked(), INBOX, way);
+    const press = async () => {
+      act(() => data().seal?.locked?.onOpen());
+      await flush();
+      const { state, startOver } = data().seal?.locked ?? {};
+      return [state, startOver === null];
+    };
+    expect(data().seal?.locked?.startOver).not.toBeNull();
+    way.open.mockRejectedValueOnce(askedError('later', 'protected_paused'));
+    expect(await press()).toEqual(['paused', true]);
+    // A window that was closed asked the server nothing.
+    way.open.mockResolvedValueOnce('closed');
+    expect(await press()).toEqual(['paused', true]);
+    way.open.mockResolvedValueOnce({ opens: false, passkey: null });
+    expect(await press()).toEqual(['failed', false]);
+  });
+
+  it('can be left behind again once the pause is over, with nothing pressed', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const way = chatsPasskey({ hasPasskey: true });
+    const data = await render(locked(), INBOX, way);
+    const pause = async () => {
+      way.open.mockRejectedValueOnce(askedError('later', 'protected_paused'));
+      act(() => data().seal?.locked?.onOpen());
+      await flush();
+    };
+    const after = async (ms: number) => {
+      act(() => {
+        vi.advanceTimersByTime(ms);
+      });
+      await flush();
+      return data().seal?.locked;
+    };
+    await pause();
+    await after(PAUSE_TOLD_MS - 1_000);
+    // The newest answer counts.
+    await pause();
+    expect(await after(2_000)).toMatchObject({ state: 'paused', startOver: null });
+    const then = await after(PAUSE_TOLD_MS);
+    expect(then?.state).toBe('resting');
+    expect(then?.startOver).not.toBeNull();
+  });
+
+  it('say so before any press where the server has told that it opens none', async () => {
+    me = fixtureMe();
+    const data = await render(locked(), INBOX, chatsPasskey({ hasPasskey: true }));
+    expect(data().seal?.locked).toMatchObject({ state: 'paused', startOver: null });
   });
 
   it('are begun with one press where the account never had any', async () => {

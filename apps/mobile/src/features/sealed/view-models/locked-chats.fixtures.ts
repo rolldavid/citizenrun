@@ -29,6 +29,7 @@ export const lockedCode: LockedChats = {
 export const lockedCodeMaking: LockedChats = { ...LOCKED, scan: { code: null } };
 export const lockedBusy: LockedChats = { ...LOCKED, state: 'busy' };
 export const lockedFailed: LockedChats = { ...LOCKED, state: 'failed' };
+export const lockedPaused: LockedChats = { ...LOCKED, state: 'paused', startOver: null };
 export const lockedCannotThis: LockedChats = { ...LOCKED, state: 'cannotThis' };
 export const lockedCannotHere: LockedChats = { ...LOCKED, state: 'cannotHere' };
 export const lockedOpening: LockedChats = { ...LOCKED, state: 'opening' };

@@ -22,8 +22,11 @@ export type ScanCode = readonly (readonly boolean[])[] | null;
 export type LockedChats = {
   /** Nobody has begun them for this account: the button begins them, and nothing is locked. */
   isFirst?: boolean;
-  /** 'opening': they are on their way, and the list's own loading rows stand here. */
-  state: UnlockState | 'opening';
+  /**
+   * 'opening': they are on their way, and the list's own loading rows stand here. 'paused': the server opens
+   * none just now, and the button tries again.
+   */
+  state: UnlockState | 'paused' | 'opening';
   onOpen: () => void;
   /** They signed in with a passkey of another device: this is the other answer to whether to open them here. */
   onNotNow?: (() => void) | null;
