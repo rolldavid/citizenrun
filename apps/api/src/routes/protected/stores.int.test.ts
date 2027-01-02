@@ -1,12 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import {
-  authIdentities,
-  chatStores,
-  endSessions,
-  holdLiveSession,
-  sessions,
-  users,
-} from '@citizenrun/db';
+import { chatStores, endSessions, holdLiveSession, sessions, users } from '@citizenrun/db';
 import { captureLogs, getTestDb } from '@citizenrun/db/testing';
 import { sha256Hex } from '@citizenrun/shared/crypto';
 import { eq, sql } from 'drizzle-orm';
