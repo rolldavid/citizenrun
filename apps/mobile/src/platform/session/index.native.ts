@@ -1,21 +1,40 @@
-import { asSession, configureApiClient, WS_PATH } from '@citizenrun/shared';
+import { asSession, configureApiClient, isClosedCode, WS_PATH } from '@citizenrun/shared';
+import type { ErrorCode } from '@citizenrun/shared';
 import Constants from 'expo-constants';
 import { File, Paths } from 'expo-file-system';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
-import { noteGone, noteOnlyHere, noteSignedIn } from '@/lib/private-chats-note';
+import { forgetOwnList } from '@/lib/own-list-note';
+import {
+  hasOnlyLooked,
+  hasRunOut,
+  isEndAsked,
+  isRemoving,
+  noteFound,
+  noteGone,
+  noteLeaving,
+  noteOnlyHere,
+  noteSignedIn,
+  notedHere,
+  notedToGo,
+} from '@/lib/private-chats-note';
+import { closePrivateChats } from '@/lib/protected-chats';
 import {
   advanceSession,
   afterSignIn,
   endSession,
   holdSession,
+  isEndedHere,
+  namedPerson,
   resumeSession,
   sessionGeneration,
+  sessionOwner,
 } from '@/lib/session-generation';
 import type { SessionPerson } from '@/lib/session-generation';
 import { auth } from '@/platform/auth';
 import { pdf } from '@/platform/pdf';
+import { onPhone } from '@/platform/private-core/on-phone';
 import { push } from '@/platform/push';
 import { queryClient } from '@/platform/query-client';
 import { restoreKey } from '@/platform/restore-key';
@@ -296,10 +315,53 @@ async function checkReinstall(): Promise<void> {
   }
 }
 
+/** Takes the private chats of that person off this phone. What is cut short goes on at the next start. */
+function takeAway(person: string): void {
+  const settle = noteLeaving(person);
+  void onPhone?.forget(person).then((isGone) => {
+    if (isGone) settle();
+  });
+}
+
+/** Whose session this is, as the sign-in, the phone's own note or else the server says it. */
+const whoIsHere = (): string | null => namedPerson() ?? notedHere() ?? sessionOwner();
+
+/** Chats this phone holds without a note get one that has run out; those of who is here as they open. */
+async function noteWhatIsHere(isSomebodyHere: boolean): Promise<void> {
+  if (onPhone === null) return;
+  const accounts = await onPhone.accounts().catch((): string[] => []);
+  const here = storage.signedInPerson() ?? notedHere();
+  if (here === null && isSomebodyHere) return;
+  for (const account of accounts) if (account !== here) noteFound(account);
+}
+
+/**
+ * The server refuses the session and says why. One that somebody closed from another device takes the
+ * private chats off this phone, which opens them without the server: that is what is done for a phone that
+ * was lost. Any other end leaves them, as one that this phone itself asked for.
+ */
+function refused(code: ErrorCode): void {
+  const person = whoIsHere();
+  const isOwn = person !== null && (hasRunOut(person) || isEndAsked(person) || isEndedHere(person));
+  const isLost = isClosedCode(code) && code !== 'session_closed_way_removed' && !isOwn;
+  callbacks?.onUnauthorized(code);
+  if (isLost && person !== null && onPhone !== null) takeAway(person);
+}
+
+function removePrivateChats(): void {
+  const person = whoIsHere();
+  if (person === null || onPhone === null) return;
+  closePrivateChats();
+  forgetOwnList();
+  takeAway(person);
+}
+
 async function hydrate(): Promise<SessionPresence> {
   await checkReinstall();
   void pdf.tidy();
+  if (onPhone !== null) for (const person of notedToGo()) takeAway(person);
   const presence = await readSession();
+  void noteWhatIsHere(presence === 'present');
   await readMarks();
   return presence;
 }
@@ -374,6 +436,8 @@ async function adopt(info: {
 
 // CTL-11: every step in its own try, so a failed step never stops the next.
 async function endLocal(reason: SessionEndReason): Promise<void> {
+  const here = whoIsHere();
+  const isGone = reason === 'account_deleted' || reason === 'account_minor';
   endSession();
   const ended = token;
   token = null;
@@ -391,9 +455,16 @@ async function endLocal(reason: SessionEndReason): Promise<void> {
   }
   try {
     storage.announceSession(null);
-    // The notes stay for the same person, and go with the account.
-    if (reason === 'account_deleted' || reason === 'account_minor') noteGone();
-    else noteOnlyHere(null);
+    if (onPhone === null) {
+      // The notes stay for the same person, and go with the account.
+      if (isGone) noteGone();
+    } else {
+      if (isGone || reason === 'logout' || reason === 'logout_all') forgetOwnList();
+      // The chats stay for the same person. Whoever has removed them here was not told that they are still
+      // there.
+      if (here !== null && (isGone || isRemoving(here))) takeAway(here);
+    }
+    noteOnlyHere(null);
   } catch {
     // dropped
   }
@@ -462,7 +533,7 @@ export const session: Session = {
         const isSame = holdSession();
         // A sign-in under way takes the place of the session that was refused.
         afterSignIn(() => {
-          if (isSame()) callbacks?.onUnauthorized(code);
+          if (isSame()) refused(code);
         });
       },
       onUpgradeRequired: () => {
@@ -474,11 +545,13 @@ export const session: Session = {
   hydrate,
   adopt,
   endLocal,
-  // This version of the app keeps none on a phone.
-  // A phone has none yet.
+  // The server closes the stores of browsers alone: a phone's has no number there.
   ownStore: () => Promise.resolve(null),
-  hasPrivateChats: () => Promise.resolve(false),
-  removePrivateChats: () => undefined,
+  hasPrivateChats: async (person) =>
+    onPhone !== null &&
+    !hasOnlyLooked(person) &&
+    (await onPhone.accounts().catch((): string[] => [])).includes(person),
+  removePrivateChats,
   unconfirmedEnds,
   openRealtimeSocket,
 };

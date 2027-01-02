@@ -50,6 +50,8 @@ overrides:
   # Its ./client/react alone needs them, and nothing here loads that part: they stay out of the two server images.
   '@citizenrun/messaging>react': '-'
   '@citizenrun/messaging>@tanstack/react-query': '-'
+  # Only the phone apps have this one. As drizzle's optional peer it would bring all of Expo into the server images.
+  'drizzle-orm>expo-sqlite': '-'
   # eslint-config-expo registers its own @typescript-eslint plugin; ESLint refuses two instances.
   '@typescript-eslint/eslint-plugin': 8.72.2
   '@typescript-eslint/parser': 8.72.2

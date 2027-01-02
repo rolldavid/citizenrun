@@ -99,6 +99,10 @@ vi.mock('expo-file-system', () => {
   }
   return { File, Paths: { document: { uri: 'fixture-document-directory' } } };
 });
+// The private chats of a phone whose app has the encryption; null as in an app without it.
+type Chats = { accounts: () => Promise<string[]>; forget: (person: string) => Promise<boolean> };
+const phoneChats = vi.hoisted(() => ({ onPhone: null as Chats | null }));
+vi.mock('@/platform/private-core/on-phone', () => phoneChats);
 // The web file's configured socket origin, settable per case; null unless a case sets it.
 const envState = vi.hoisted(() => ({ wsOrigin: null as string | null }));
 vi.mock('@/lib/env', async (importOriginal) => {
@@ -900,6 +904,106 @@ describe('session tokens', () => {
       await phone.session.endLocal(reason);
       expect(noted(), reason).toEqual({});
     }
+  });
+
+  describe('with the private chats of a phone', () => {
+    const ada = '01890000-0000-7000-8000-000000004101';
+    const ben = '01890000-0000-7000-8000-000000004102';
+    let held: string[];
+    let isRefused: boolean;
+    const noted = () =>
+      storage.privateChatsNotes().map(({ person, until }) => [person, until === null]);
+
+    beforeEach(() => {
+      held = [ada];
+      isRefused = false;
+      phoneChats.onPhone = {
+        accounts: () => Promise.resolve(held),
+        forget: (person) => {
+          if (isRefused) return Promise.resolve(false);
+          held = held.filter((one) => one !== person);
+          return Promise.resolve(true);
+        },
+      };
+      storage.set(`privateChats:of:${ada}`, { until: null });
+    });
+    afterEach(() => {
+      phoneChats.onPhone = null;
+    });
+
+    it('keeps them closed after a session, and says for whom it has some', async () => {
+      const phone = await load('native');
+      expect(await phone.session.hasPrivateChats(ada)).toBe(true);
+      expect(await phone.session.hasPrivateChats(ben)).toBe(false);
+      for (const reason of ['logout', 'logout_all', 'unauthorized', 'replaced'] as const) {
+        await phone.session.endLocal(reason);
+        expect(held, reason).toEqual([ada]);
+        expect(noted(), reason).toEqual([[ada, false]]);
+      }
+    });
+
+    it.each(['account_deleted', 'account_minor'] as const)(
+      'takes them away with the account: %s',
+      async (reason) => {
+        const phone = await load('native');
+        await phone.session.endLocal(reason);
+        expect(held).toEqual([]);
+        expect(noted()).toEqual([]);
+      },
+    );
+
+    it('takes them away while the person stays', async () => {
+      const phone = await load('native');
+      phone.session.removePrivateChats();
+      await vi.waitFor(() => {
+        expect(noted()).toEqual([]);
+      });
+      expect(held).toEqual([]);
+    });
+
+    it('ends at the next start what was cut short', async () => {
+      const phone = await load('native');
+      isRefused = true;
+      await phone.session.endLocal('account_deleted');
+      expect(held).toEqual([ada]);
+      isRefused = false;
+      await phone.session.hydrate();
+      await vi.waitFor(() => {
+        expect(noted()).toEqual([]);
+      });
+      expect(held).toEqual([]);
+    });
+
+    it('takes them away where somebody closed the session from another device, and for no other reason', async () => {
+      const phone = await load('native');
+      const { onUnauthorized, onUpgradeRequired } = callbacks();
+      phone.session.configure({ onUnauthorized, onUpgradeRequired });
+      const refuse = (code: shared.ErrorCode): void => {
+        vi.mocked(phone.api.configureApiClient).mock.calls[0]?.[0].onUnauthorized(code);
+      };
+      refuse('unauthenticated');
+      refuse('session_closed_way_removed');
+      // This phone has asked for the end of every session itself.
+      storage.set(`privateChats:of:${ada}`, { until: null, isEndAsked: true });
+      refuse('session_closed');
+      expect(held).toEqual([ada]);
+      storage.set(`privateChats:of:${ada}`, { until: null });
+      refuse('session_closed');
+      await vi.waitFor(() => {
+        expect(noted()).toEqual([]);
+      });
+      expect(held).toEqual([]);
+      expect(onUnauthorized).toHaveBeenCalledTimes(4);
+    });
+
+    it('notes those it finds without a note, once nobody is here', async () => {
+      const phone = await load('native');
+      storage.remove(`privateChats:of:${ada}`);
+      await phone.session.hydrate();
+      await vi.waitFor(() => {
+        expect(noted()).toEqual([[ada, false]]);
+      });
+    });
   });
 
   it('endLocal survives a failing step', async () => {

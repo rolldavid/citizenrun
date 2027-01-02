@@ -1,9 +1,11 @@
 // The words of private chats, which only the people in them can read, and of the devices they are on.
 export const sealed = {
   encrypted: 'End-to-end encrypted',
-  // What a browser calls itself to the person's other devices.
+  // What a browser or a phone calls itself to the person's other devices.
   device: {
     web: 'Browser',
+    ios: 'iPhone',
+    android: 'Android phone',
     browserOn: '{{browser}} on {{system}}',
     browserOnA: '{{browser}} on a {{system}}',
     browserOnAn: '{{browser}} on an {{system}}',

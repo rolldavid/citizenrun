@@ -377,8 +377,13 @@ function chatsElsewhere(
 }
 
 /** What the person's other devices call this one. The words go to them alone, encrypted. */
-export function deviceNameOf(runsIn: PrivateParts['runsIn']): string {
+export function deviceNameOf({
+  deviceClass,
+  runsIn,
+}: Pick<PrivateParts, 'deviceClass' | 'runsIn'>): string {
   const { t } = getI18n();
+  if (deviceClass === 'ios') return t('sealed:device.ios');
+  if (deviceClass === 'android') return t('sealed:device.android');
   if (runsIn === null) return t('sealed:device.web');
   switch (runsIn.system) {
     case 'Mac':
@@ -449,7 +454,7 @@ function run(account: string, begins: 'kept' | 'fresh' | 'new' | 'looks'): void 
             later,
             newId,
             newMessageId: newId,
-            deviceName: deviceNameOf(parts.runsIn),
+            deviceName: deviceNameOf(parts),
             // Its words may hold what a person wrote: the static code alone is told.
             onUnforeseen: () => {
               reportStaticCode(null, 'private_core.unforeseen');

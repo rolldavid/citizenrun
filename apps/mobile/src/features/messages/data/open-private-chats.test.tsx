@@ -571,6 +571,10 @@ describe('what a browser calls itself to the own others', () => {
     [{ browser: 'Edge', system: 'Windows' }, 'Edge on Windows'],
     [null, 'Browser'],
   ])('%o reads as part of a sentence', (runsIn, name) => {
-    expect(deviceNameOf(runsIn)).toBe(name);
+    expect(deviceNameOf({ deviceClass: 'web', runsIn })).toBe(name);
+  });
+  it('and a phone', () => {
+    expect(deviceNameOf({ deviceClass: 'ios', runsIn: null })).toBe('iPhone');
+    expect(deviceNameOf({ deviceClass: 'android', runsIn: null })).toBe('Android phone');
   });
 });

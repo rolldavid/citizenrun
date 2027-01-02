@@ -9,7 +9,7 @@ export type PrivateParts = {
   /** One engine runs under a name, whatever the tabs. */
   name: string;
   deviceClass: 'ios' | 'android' | 'web';
-  /** For the name the person's other devices show; null where it is not known. */
+  /** For the name the person's other devices show; null where it is not known, and on a phone. */
   runsIn: RunsIn | null;
   openCore: OpenCore;
   openStore: () => Promise<DeviceStore>;

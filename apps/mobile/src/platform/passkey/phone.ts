@@ -1,3 +1,4 @@
+import type { PasskeySecret } from '@citizenrun/messaging/protected';
 import { BRAND, PASSKEY_ALGORITHMS } from '@citizenrun/shared';
 import type { PasskeyAssertion, PasskeyRegistration } from '@citizenrun/shared';
 import { z } from 'zod';
@@ -17,7 +18,7 @@ import type {
 // never come through here.
 
 /** `answer` is what the passkey says for signing in, as JSON. */
-type Given = { answer: string; secret: { type: 'asked'; id: string } | null };
+type Given = { answer: string; secret: PasskeySecret | null };
 
 /**
  * The two windows of the module. `options` is the request as JSON, without what is asked for the chats. Only
@@ -76,7 +77,8 @@ function isFromElsewhere(answer: string): boolean {
 }
 
 function secretOf(windows: PhoneWindows, { answer, secret }: Given): ChatsSecret | null {
-  if (secret === null) return null;
+  // The module of a phone only ever names them.
+  if (secret?.type !== 'asked') return null;
   const { id } = secret;
   const forget = (): void => {
     // Where it fails the module wipes it after its two minutes.
