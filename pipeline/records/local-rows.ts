@@ -5,6 +5,7 @@
 // carries a direction or a count (L-19). Pure: no clock, network or bucket.
 import { isAttendanceOnly, localOption } from '../sources/legistar-model.ts';
 import type { MemberOption } from '../sources/legistar-model.ts';
+import { CHICAGO_ELMS_BASE } from '../sources/chicago-elms.ts';
 import { CIVICCLERK_TENANTS, civicclerkUrl } from '../sources/civicclerk.ts';
 import { legistarUrl } from '../sources/legistar.ts';
 import { SOCRATA_SETS } from '../sources/socrata-votes.ts';
@@ -109,6 +110,8 @@ function itemSourceUrl(client: string, item: LocalSourceItemRow): string | null 
       if (set === undefined || item.agenda_number === null) return null;
       return `${set.resourceUrl}?${encodeURIComponent(set.columns.item)}=${encodeURIComponent(item.agenda_number)}`;
     }
+    case 'chicago-elms':
+      return item.event_url ?? `${CHICAGO_ELMS_BASE}/matter`;
     default:
       return null;
   }

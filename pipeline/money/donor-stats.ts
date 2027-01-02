@@ -34,14 +34,20 @@ export const STATE_ITEMISATION_THRESHOLDS_CENTS: Readonly<Record<string, number>
   CA: 10_000,
   // L.A.M.C. 49.7.1; Cal. Gov. Code 84211(f) ($100 cumulative)
   'CA-LAC': 10_000,
+  // Oakland Mun. Code 3.12; Cal. Gov. Code 84211(f) ($100 cumulative)
+  'CA-OAK': 10_000,
   // S.F. C&GCC 1.106; Cal. Gov. Code 84211(f) ($100 cumulative)
   'CA-SF': 10_000,
   // C.R.S. 1-45-108(1)(a)(I) ($20 or more in a reporting period)
   CO: 2_000,
+  // Aurora City Code 54-103; C.R.S. 1-45-108 ($20 or more in a reporting period)
+  'CO-AUR': 2_000,
   // Conn. Gen. Stat. 9-608(c)(1) (all individual contributions itemised from $0)
   CT: 0,
   // D.C. Code 1-1163.09(c)(2) ($50 aggregate in a calendar year)
   DC: 5_000,
+  // Fla. Stat. 106.07(4)(a) (all contributions itemised from $0)
+  FL: 0,
   // O.C.G.A. 21-5-34(b)(1)(A) ($100 aggregate)
   GA: 10_000,
   // Haw. Rev. Stat. 11-333(b) ($100 aggregate in an election period)
@@ -50,6 +56,8 @@ export const STATE_ITEMISATION_THRESHOLDS_CENTS: Readonly<Record<string, number>
   IA: 2_500,
   // Idaho Code 67-6612(1)(a) ($50 aggregate in a calendar year)
   ID: 5_000,
+  // 10 ILCS 5/9-11(b)(1) ($150 aggregate in a reporting period)
+  IL: 15_000,
   // K.S.A. 25-4148(b)(2) ($50 aggregate in a reporting period)
   KS: 5_000,
   // KRS 121.180(3)(a)(2) ($100 aggregate in an election)
@@ -60,24 +68,42 @@ export const STATE_ITEMISATION_THRESHOLDS_CENTS: Readonly<Record<string, number>
   MA: 5_000,
   // Md. Election Law 13-304 (all contributions itemised from $0)
   MD: 0,
+  // 21-A M.R.S. 1017(5) ($50 aggregate in an election)
+  ME: 5_000,
   // MCL 169.226(1)(e) (all contributions itemised from $0)
   MI: 0,
   // Minn. Stat. 10A.20, subd. 3(b) ($200 aggregate in a calendar year)
   MN: 20_000,
+  // Minn. Stat. 383B.048 ($100 aggregate for Hennepin/Minneapolis local offices)
+  'MN-MSP': 10_000,
+  // MCA 13-37-229(1)(a) ($50 aggregate)
+  MT: 5_000,
   // N.C.G.S. 163-278.11(a)(1) ($50 cumulative per election)
   NC: 5_000,
   // N.D.C.C. 16.1-08.1-02.3 ($200 aggregate in a calendar year)
   ND: 20_000,
+  // Neb. Rev. Stat. 49-1455(1)(d) ($250 aggregate)
+  NE: 25_000,
   // N.J.S.A. 19:44A-16(f) ($200 cumulative per election)
   NJ: 20_000,
+  // Albuquerque City Charter Art. XIII (all contributions itemised from $0)
+  'NM-ABQ': 0,
   // N.Y. Elec. Law 14-102(1) ($99 aggregate; above $99 itemised)
   NY: 9_900,
   // N.Y.C. Admin. Code 3-703(6) (all contributions itemised from $0)
   'NY-NYC': 0,
+  // 11 O.S. 56-106; 19 O.S. 138.15 ($50 aggregate for Oklahoma local offices)
+  'OK-LOCAL': 5_000,
   // 25 P.S. 3246(b)(1)-(2) ($50 aggregate in a reporting period)
   PA: 5_000,
+  // Puerto Rico Law 222-2011 Art. 7.000 ($200 aggregate)
+  PR: 20_000,
   // S.C. Code Ann. 8-13-1308(F)(1) ($100 aggregate in an election cycle)
   SC: 10_000,
+  // SDCL 12-27-24 ($100 aggregate in a calendar year)
+  SD: 10_000,
+  // T.C.A. 2-10-107(a)(2)(A)(i) ($100 aggregate per reporting period)
+  TN: 10_000,
   // Tex. Elec. Code 254.031(a)(1); 1 TAC 18.31 ($110 CPI-adjusted threshold)
   TX: 11_000,
   // Austin City Code 2-2-21; Tex. Elec. Code 254.031(a)(1) ($110 threshold)

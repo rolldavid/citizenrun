@@ -1,4 +1,125 @@
 # Ward and council-district boundary layers from outside TIGER/Line, each with its licence.
+- key: ak-matanuska-susitna-borough-assembly-districts
+  county_geoid: '02170'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://maps.matsugov.us/map/rest/services/OpenData/Administrative_AssemblyDistricts/FeatureServer/0/query?where=1%3D1&outFields=DISTNUM&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Matanuska-Susitna Borough GIS
+  licence_text: Published by the Matanuska-Susitna Borough on its public ArcGIS open data server (maps.matsugov.us, OpenData/Administrative_AssemblyDistricts).
+  retrieved_on: 2027-01-02
+  label_field: DISTNUM
+  label_prefix: 'District '
+  format: geojson
+- key: ak-matanuska-susitna-borough-school-board-districts
+  school_geoid: '0200510'
+  voters: district
+  office_types:
+    - school-board
+  url: https://maps.matsugov.us/map/rest/services/OpenData/Administrative_AssemblyDistricts/FeatureServer/0/query?where=1%3D1&outFields=DISTNUM&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Matanuska-Susitna Borough GIS
+  licence_text: Published by the Matanuska-Susitna Borough on its public ArcGIS open data server (maps.matsugov.us, OpenData/Administrative_AssemblyDistricts; Matanuska-Susitna Borough School Board members are elected from the same seven assembly districts).
+  retrieved_on: 2027-01-02
+  label_field: DISTNUM
+  label_prefix: 'District '
+  format: geojson
+- key: al-birmingham-council-districts
+  place_geoid: '0107000'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services2.arcgis.com/Z4oonA9tfgNvnlIk/arcgis/rest/services/Adopted_Birmingham_City_Council_Districts/FeatureServer/0/query?where=1%3D1&outFields=District&returnGeometry=true&outSR=4326&f=geojson
+  publisher: City of Birmingham GIS
+  licence_text: Published by the City of Birmingham as public open data (Adopted_Birmingham_City_Council_Districts).
+  retrieved_on: 2027-01-02
+  label_field: District
+  label_prefix: 'District '
+  format: geojson
+- key: al-citronelle-council-districts
+  place_geoid: '0115064'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services2.arcgis.com/dJHAcAx6kccDBtM6/arcgis/rest/services/Political_Boundaries_of_Mobile_County/FeatureServer/5/query?where=1%3D1&outFields=CD&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Mobile County GIS
+  licence_text: Published by Mobile County GIS as public open data (Political_Boundaries_of_Mobile_County layer 5, Citronelle City Council).
+  retrieved_on: 2027-01-02
+  label_field: CD
+  label_prefix: 'District '
+  format: geojson
+- key: al-mobile-council-districts
+  place_geoid: '0150000'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services2.arcgis.com/dJHAcAx6kccDBtM6/arcgis/rest/services/Political_Boundaries_of_Mobile_County/FeatureServer/7/query?where=1%3D1&outFields=name_distr&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Mobile County GIS / City of Mobile
+  licence_text: Published by Mobile County GIS as public open data (Political_Boundaries_of_Mobile_County layer 7, Mobile City Council).
+  retrieved_on: 2027-01-02
+  label_field: name_distr
+  format: geojson
+- key: al-mobile-county-commission-districts
+  county_geoid: '01097'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services2.arcgis.com/dJHAcAx6kccDBtM6/arcgis/rest/services/Political_Boundaries_of_Mobile_County/FeatureServer/8/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Mobile County GIS
+  licence_text: Published by Mobile County GIS as public open data (Political_Boundaries_of_Mobile_County layer 8, Mobile County Commission District).
+  retrieved_on: 2027-01-02
+  label_field: DISTRICT
+  label_prefix: 'District '
+  format: geojson
+- key: al-mobile-county-school-board-districts
+  school_geoid: '0102370'
+  voters: district
+  office_types:
+    - school-board
+  url: https://services2.arcgis.com/dJHAcAx6kccDBtM6/arcgis/rest/services/Political_Boundaries_of_Mobile_County/FeatureServer/6/query?where=DISTRICT+IN+%281%2C2%2C3%2C4%2C5%29&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Mobile County GIS
+  licence_text: Published by Mobile County GIS as public open data (Political_Boundaries_of_Mobile_County layer 6, Mobile County School Board districts 1-5).
+  retrieved_on: 2027-01-02
+  label_field: DISTRICT
+  label_prefix: 'District '
+  format: geojson
+- key: al-prichard-council-districts
+  place_geoid: '0162496'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services2.arcgis.com/dJHAcAx6kccDBtM6/arcgis/rest/services/Political_Boundaries_of_Mobile_County/FeatureServer/2/query?where=1%3D1&outFields=District&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Mobile County GIS
+  licence_text: Published by Mobile County GIS as public open data (Political_Boundaries_of_Mobile_County layer 2, Prichard City Council Wards).
+  retrieved_on: 2027-01-02
+  label_field: District
+  label_prefix: 'District '
+  format: geojson
+- key: al-spanish-fort-council-districts
+  place_geoid: '0171976'
+  dissolve_field: DISTRICT
+  voters: district
+  office_types:
+    - city-council
+  url: https://services6.arcgis.com/4wCxHefFBgp9pROw/arcgis/rest/services/Council_Districts_Map___City_of_Spanish_Fort_WFL1/FeatureServer/1/query?where=DISTRICT+IN+%28%271%27%2C%272%27%2C%273%27%2C%274%27%2C%275%27%29&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: City of Spanish Fort
+  licence_text: Published by the City of Spanish Fort as public open data (Council_Districts_Map___City_of_Spanish_Fort_WFL1 layer 1, Spanish Fort Voting Districts 2025).
+  retrieved_on: 2027-01-02
+  label_field: DISTRICT
+  label_prefix: 'District '
+  format: geojson
+- key: al-state-board-of-education-mobile-districts
+  state_geoid: '01'
+  voters: district
+  office_types:
+    - state-education-board
+  url: https://services2.arcgis.com/dJHAcAx6kccDBtM6/arcgis/rest/services/Political_Boundaries_of_Mobile_County/FeatureServer/9/query?where=1%3D1&outFields=NAME&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Mobile County GIS
+  licence_text: Published by Mobile County GIS as public open data (Political_Boundaries_of_Mobile_County layer 9, Alabama State Board of Education Districts 1 and 5).
+  retrieved_on: 2027-01-02
+  label_field: NAME
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
 - key: ar-county-quorum-court-districts
   state_fips: '05'
   unit_field: GEOID
@@ -68,6 +189,58 @@
   label_extract: last_integer
   label_prefix: 'District '
   format: geojson
+- key: ca-board-of-equalization-districts
+  state_geoid: '06'
+  voters: district
+  office_types:
+    - statewide-executive-other
+  url: https://services7.arcgis.com/iwxhJVOFEKDxO7gk/arcgis/rest/services/California_State_Board_of_Equalization_Districts_2020/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: California State Board of Equalization
+  licence_text: Published by the California State Board of Equalization (ca_boe) as public open data (California_State_Board_of_Equalization_Districts_2020).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ca-butte-county-supervisor-districts
+  county_geoid: '06007'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services.arcgis.com/3t3QfTXFRFX44zo8/arcgis/rest/services/Supervisor_Districts_BCD/FeatureServer/0/query?where=1%3D1&outFields=SupNumber&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Butte County GIS
+  licence_text: Published by Butte County GIS as public open data (Supervisor_Districts_BCD).
+  retrieved_on: 2027-01-01
+  label_field: SupNumber
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ca-el-dorado-county-supervisor-districts
+  county_geoid: '06017'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services8.arcgis.com/cnz6bNXnwL1hVvl7/arcgis/rest/services/EDC_Supervisorial_Districts_9d46c/FeatureServer/1/query?where=1%3D1&outFields=SUPDIST_NBR&returnGeometry=true&outSR=4326&f=geojson
+  publisher: El Dorado County GIS
+  licence_text: Published by El Dorado County GIS as public open data (EDC_Supervisorial_Districts layer 1).
+  retrieved_on: 2027-01-01
+  label_field: SUPDIST_NBR
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ca-fresno-county-supervisor-districts
+  county_geoid: '06019'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services3.arcgis.com/ibgDyuD2DLBge82s/arcgis/rest/services/ELECTIONS_SUPERVISOR_DISTRICTS_VW/FeatureServer/23/query?where=1%3D1&outFields=SUPRDIST_&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Fresno County GIS
+  licence_text: Published by Fresno County GIS as public open data (ELECTIONS_SUPERVISOR_DISTRICTS_VW layer 23).
+  retrieved_on: 2027-01-01
+  label_field: SUPRDIST_
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
 - key: ca-los-angeles-council-districts
   place_geoid: '0644000'
   url: https://maps.lacity.org/lahub/rest/services/Boundaries/MapServer/13/query?where=1%3D1&outFields=District&f=geojson
@@ -75,6 +248,19 @@
   licence_text: No licence is stated on the layer, its map service or its ArcGIS Online item "LA City Council Districts (Adopted 2021)", whose description reads "LA City Council Districts (Adopted 2021) Ordinance 187279 - Effective 12/10/2021"; the publisher is the City of Los Angeles itself.
   retrieved_on: 2026-12-05
   label_field: District
+  label_prefix: 'District '
+  format: geojson
+- key: ca-marin-county-supervisor-districts
+  county_geoid: '06041'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services6.arcgis.com/T8eS7sop5hLmgRRH/arcgis/rest/services/SupervisorialDistrict_ForApp/FeatureServer/5/query?where=1%3D1&outFields=District&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Marin County GIS
+  licence_text: Published by Marin County GIS as public open data (SupervisorialDistrict_ForApp layer 5).
+  retrieved_on: 2027-01-01
+  label_field: District
+  label_extract: last_integer
   label_prefix: 'District '
   format: geojson
 - key: ca-mariposa-county-supervisor-districts
@@ -112,6 +298,32 @@
   publisher: Nevada County
   licence_text: Published by Nevada County GIS on its public open data map server (maps.nevadacountyca.gov).
   retrieved_on: 2026-12-25
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ca-redlands-council-districts
+  place_geoid: '0659962'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services.arcgis.com/aA3snZwJfFkVyDuP/arcgis/rest/services/CityRedlands_Council/FeatureServer/0/query?where=1%3D1&outFields=NAME&returnGeometry=true&outSR=4326&f=geojson
+  publisher: San Bernardino County / City of Redlands
+  licence_text: Published by San Bernardino County GIS as public open data (CityRedlands_Council).
+  retrieved_on: 2027-01-01
+  label_field: NAME
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ca-richmond-council-districts
+  place_geoid: '0660620'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services6.arcgis.com/il6vO1TutlF580Ku/arcgis/rest/services/City_Council_Districts_-_Public/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: City of Richmond
+  licence_text: Published by the City of Richmond as public open data (City_Council_Districts_-_Public).
+  retrieved_on: 2027-01-01
   label_field: DISTRICT
   label_extract: last_integer
   label_prefix: 'District '
@@ -157,6 +369,7 @@
   retrieved_on: 2026-12-25
   label_field: district
   label_extract: last_integer
+  label_prefix: 'District '
   format: geojson
 - key: ca-san-francisco-supervisor-districts
   place_geoid: '0667000'
@@ -165,6 +378,32 @@
   licence_text: 'Open Data Commons Public Domain Dedication and License: http://opendatacommons.org/licenses/pddl/1.0/'
   retrieved_on: 2026-12-05
   label_field: sup_dist
+  label_prefix: 'District '
+  format: geojson
+- key: ca-san-luis-obispo-county-supervisor-districts
+  county_geoid: '06079'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services7.arcgis.com/aGpcNFii1ffALEL7/arcgis/rest/services/Supervisorial_Districts/FeatureServer/1/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: San Luis Obispo County GIS
+  licence_text: Published by San Luis Obispo County GIS as public open data (Supervisorial_Districts layer 1).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ca-santa-cruz-county-supervisor-districts
+  county_geoid: '06087'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services1.arcgis.com/jJfZghspGKh8J9Jm/arcgis/rest/services/County_Supervisor_Districts/FeatureServer/18/query?where=1%3D1&outFields=Super_Dist&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Santa Cruz County GIS
+  licence_text: Published by Santa Cruz County GIS as public open data (County_Supervisor_Districts layer 18).
+  retrieved_on: 2027-01-01
+  label_field: Super_Dist
+  label_extract: last_integer
   label_prefix: 'District '
   format: geojson
 - key: ca-solano-county-supervisor-districts
@@ -228,6 +467,30 @@
   label_field: DIST_NUM
   label_prefix: 'District '
   format: geojson
+- key: dc-washington-anc-smds
+  place_geoid: '1150000'
+  voters: district
+  office_types:
+    - city-council
+  url: https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Administrative_Other_Boundaries_WebMercator/MapServer/55/query?where=1%3D1&outFields=SMD_ID&returnGeometry=true&outSR=4326&f=geojson
+  publisher: District of Columbia Office of Planning
+  licence_text: This work is licensed under a Creative Commons Attribution 4.0 International License (DC Open Data / DCGIS).
+  retrieved_on: 2027-01-01
+  label_field: SMD_ID
+  label_map:
+    3/4G01: 3G01
+    3/4G02: 3G02
+    3/4G03: 3G03
+    3/4G04: 3G04
+    3/4G05: 3G05
+    3/4G06: 3G06
+    3/4G07: 3G07
+    8F01: 6/8F01
+    8F02: 6/8F02
+    8F03: 6/8F03
+    8F04: 6/8F04
+    8F05: 6/8F05
+  format: geojson
 - key: dc-washington-wards
   place_geoid: '1150000'
   url: https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Administrative_Other_Boundaries_WebMercator/MapServer/53/query?where=1%3D1&outFields=NAME&f=geojson
@@ -235,6 +498,24 @@
   licence_text: This work is licensed under a Creative Commons Attribution 4.0 International License.
   retrieved_on: 2026-12-08
   label_field: NAME
+  format: geojson
+- key: de-county-council-districts
+  state_fips: '10'
+  unit_field: COUNTY
+  unit_map:
+    Kent: '10001'
+    New Castle: '10003'
+    Sussex: '10005'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://hosting.firstmap.delaware.gov/hosting/rest/services/Boundaries/DE_Political_Boundaries_SP/MapServer/3/query?where=1%3D1&outFields=COUNTY%2CDISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Delaware FirstMap
+  licence_text: Published by Delaware FirstMap on its public map server (hosting.firstmap.delaware.gov, DE_Political_Boundaries_SP layer 3).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
   format: geojson
 - key: fl-leon-county-commission-districts
   county_geoid: '12073'
@@ -258,6 +539,19 @@
   label_field: COMDISTID
   label_prefix: 'District '
   format: geojson
+- key: fl-miami-dade-county-commission-districts
+  county_geoid: '12086'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services.arcgis.com/8Pc9XBTAsYuxx9Ny/arcgis/rest/services/CommissionDistrict_gdb/FeatureServer/0/query?where=1%3D1&outFields=ID&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Miami-Dade County GIS
+  licence_text: Published by Miami-Dade County (MDPublisher) as public open data (CommissionDistrict_gdb).
+  retrieved_on: 2027-01-01
+  label_field: ID
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
 - key: fl-tampa-council-districts
   place_geoid: '1271000'
   url: https://arcgis.tampagov.net/arcgis/rest/services/ElectionAdministration/CityCouncilDistrict/MapServer/0/query?where=1%3D1&outFields=DISTRICTID&f=geojson
@@ -275,6 +569,281 @@
   retrieved_on: 2026-12-13
   label_field: NAME
   label_prefix: 'District '
+  format: geojson
+- key: ga-bibb-county-school-board-districts
+  school_geoid: '1300420'
+  voters: district
+  office_types:
+    - school-board
+  url: https://services1.arcgis.com/Ug5xGQbHsD8zuZzM/ArcGIS/rest/services/Macon_Bibb_Board_of_Education_Districts/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Georgia Regional Commissions GIS
+  licence_text: Published by the Georgia Regional Commissions ArcGIS portal as public open data (Macon_Bibb_Board_of_Education_Districts).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  skip_invalid_features: true
+  format: geojson
+- key: ga-butts-county-commission-districts
+  county_geoid: '13035'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services1.arcgis.com/Ug5xGQbHsD8zuZzM/ArcGIS/rest/services/Butts_County_Commission_District_Map_WFL1/FeatureServer/0/query?where=DISTRICT+%3C%3E+%27+%27+AND+DISTRICT+%3C%3E+%27%27&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Georgia Regional Commissions GIS
+  licence_text: Published by the Georgia Regional Commissions ArcGIS portal as public open data (Butts_County_Commission_District_Map_WFL1).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  skip_invalid_features: true
+  format: geojson
+- key: ga-chatham-county-commission-districts
+  county_geoid: '13051'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://pub.sagis.org/arcgis/rest/services/OpenData/Boundaries/MapServer/8/query?where=1%3D1&outFields=UNIT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Savannah Area GIS (SAGIS)
+  licence_text: Published by Savannah Area GIS (SAGIS) on its public map server (pub.sagis.org, OpenData/Boundaries layer 8).
+  retrieved_on: 2027-01-01
+  label_field: UNIT
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ga-clayton-county-commission-districts
+  county_geoid: '13063'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services1.arcgis.com/Ug5xGQbHsD8zuZzM/ArcGIS/rest/services/Clayton_Commission_Districts_2022/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Georgia Regional Commissions GIS
+  licence_text: Published by the Georgia Regional Commissions ArcGIS portal as public open data (Clayton_Commission_Districts_2022).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  skip_invalid_features: true
+  format: geojson
+- key: ga-columbus-council-districts
+  place_geoid: '1319000'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services1.arcgis.com/Ug5xGQbHsD8zuZzM/ArcGIS/rest/services/Columbus_City_Government_Council_Districts/FeatureServer/1/query?where=DISTRICTID+IN+(%27001%27,%27002%27,%27003%27,%27004%27,%27005%27,%27006%27,%27007%27,%27008%27)&outFields=DISTRICTID&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Georgia Regional Commissions GIS
+  licence_text: Published by the Georgia Regional Commissions ArcGIS portal as public open data (Columbus_City_Government_Council_Districts layer 1).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICTID
+  label_extract: last_integer
+  label_prefix: 'District '
+  skip_invalid_features: true
+  format: geojson
+- key: ga-coweta-county-commission-districts
+  county_geoid: '13077'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services1.arcgis.com/AaPyNbrJpNGryRqh/arcgis/rest/services/Commission_Districts/FeatureServer/0/query?where=1%3D1&outFields=dist_id&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Coweta County GIS
+  licence_text: Published by Coweta County GIS as public open data (Commission_Districts).
+  retrieved_on: 2027-01-01
+  label_field: dist_id
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ga-crawford-county-commission-districts
+  county_geoid: '13079'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services1.arcgis.com/Ug5xGQbHsD8zuZzM/ArcGIS/rest/services/Crawford_County_Commission_District_Map_WFL1/FeatureServer/0/query?where=DISTRICT+%3C%3E+%27+%27+AND+DISTRICT+%3C%3E+%27%27&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Georgia Regional Commissions GIS
+  licence_text: Published by the Georgia Regional Commissions ArcGIS portal as public open data (Crawford_County_Commission_District_Map_WFL1).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  skip_invalid_features: true
+  format: geojson
+- key: ga-eatonton-wards
+  place_geoid: '1326084'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services1.arcgis.com/Ug5xGQbHsD8zuZzM/ArcGIS/rest/services/Eatonton_City_Wards/FeatureServer/0/query?where=1%3D1&outFields=Ward&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Georgia Regional Commissions GIS
+  licence_text: Published by the Georgia Regional Commissions ArcGIS portal as public open data (Eatonton_City_Wards).
+  retrieved_on: 2027-01-01
+  label_field: Ward
+  label_extract: last_integer
+  label_prefix: 'Ward '
+  skip_invalid_features: true
+  format: geojson
+- key: ga-forsyth-county-school-board-districts
+  school_geoid: '1302220'
+  voters: district
+  office_types:
+    - school-board
+  url: https://services2.arcgis.com/StQaZGYzUARPnrpL/arcgis/rest/services/Board_of_Education_District/FeatureServer/0/query?where=1%3D1&outFields=DISTRICTID&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Forsyth County GIS
+  licence_text: Published by Forsyth County GIS as public open data (Board_of_Education_District).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICTID
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ga-gwinnett-county-school-board-districts
+  school_geoid: '1302550'
+  voters: district
+  office_types:
+    - school-board
+  url: https://services3.arcgis.com/RfpmnkSAQleRbndX/arcgis/rest/services/Administrative/FeatureServer/3/query?where=1%3D1&outFields=BOE_DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Gwinnett County GIS
+  licence_text: Published by Gwinnett County GIS as public open data (Administrative layer 3, Board of Education District).
+  retrieved_on: 2027-01-01
+  label_field: BOE_DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ga-henry-county-commission-districts
+  county_geoid: '13151'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services6.arcgis.com/3dPYqnacX8WAOlrB/arcgis/rest/services/Commission_Districts/FeatureServer/0/query?where=1%3D1&outFields=Comm_Distr&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Henry County GIS
+  licence_text: Published by Henry County GIS as public open data (Commission_Districts).
+  retrieved_on: 2027-01-01
+  label_field: Comm_Distr
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ga-jones-county-commission-districts
+  county_geoid: '13169'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services1.arcgis.com/Ug5xGQbHsD8zuZzM/ArcGIS/rest/services/Jones_County_Commission_District_Map_WFL1/FeatureServer/0/query?where=DISTRICT+%3C%3E+%27+%27+AND+DISTRICT+%3C%3E+%27%27&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Georgia Regional Commissions GIS
+  licence_text: Published by the Georgia Regional Commissions ArcGIS portal as public open data (Jones_County_Commission_District_Map_WFL1).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  skip_invalid_features: true
+  format: geojson
+- key: ga-mableton-council-districts
+  place_geoid: '1348288'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services1.arcgis.com/Ug5xGQbHsD8zuZzM/ArcGIS/rest/services/Mableton_City_Council_Districts/FeatureServer/1/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Georgia Regional Commissions GIS
+  licence_text: Published by the Georgia Regional Commissions ArcGIS portal as public open data (Mableton_City_Council_Districts layer 1).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  skip_invalid_features: true
+  format: geojson
+- key: ga-milledgeville-council-districts
+  place_geoid: '1351492'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services1.arcgis.com/Ug5xGQbHsD8zuZzM/ArcGIS/rest/services/City_Council_Districts__2025__WFL1/FeatureServer/0/query?where=1%3D1&outFields=District&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Georgia Regional Commissions GIS
+  licence_text: Published by the Georgia Regional Commissions ArcGIS portal as public open data (City_Council_Districts__2025__WFL1).
+  retrieved_on: 2027-01-01
+  label_field: District
+  label_extract: last_integer
+  label_prefix: 'District '
+  skip_invalid_features: true
+  format: geojson
+- key: ga-monroe-county-commission-districts
+  county_geoid: '13207'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services1.arcgis.com/Ug5xGQbHsD8zuZzM/ArcGIS/rest/services/Monroe_County_Commission_District_Map_WFL1/FeatureServer/4/query?where=DISTRICT+%3C%3E+%27+%27+AND+DISTRICT+%3C%3E+%27%27&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Georgia Regional Commissions GIS
+  licence_text: Published by the Georgia Regional Commissions ArcGIS portal as public open data (Monroe_County_Commission_District_Map_WFL1 layer 4).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  skip_invalid_features: true
+  format: geojson
+- key: ga-peach-county-commission-districts
+  county_geoid: '13225'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services1.arcgis.com/Ug5xGQbHsD8zuZzM/ArcGIS/rest/services/Peach_County_Commission_District_map_WFL1/FeatureServer/3/query?where=DISTRICT+%3C%3E+%27+%27+AND+DISTRICT+%3C%3E+%27%27&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Georgia Regional Commissions GIS
+  licence_text: Published by the Georgia Regional Commissions ArcGIS portal as public open data (Peach_County_Commission_District_map_WFL1 layer 3).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  skip_invalid_features: true
+  format: geojson
+- key: ga-putnam-county-commission-districts
+  county_geoid: '13237'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services1.arcgis.com/Ug5xGQbHsD8zuZzM/ArcGIS/rest/services/Putnam_County_Commission_Districts_/FeatureServer/0/query?where=1%3D1&outFields=NAME&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Georgia Regional Commissions GIS
+  licence_text: Published by the Georgia Regional Commissions ArcGIS portal as public open data (Putnam_County_Commission_Districts_).
+  retrieved_on: 2027-01-01
+  label_field: NAME
+  label_extract: last_integer
+  label_prefix: 'District '
+  skip_invalid_features: true
+  format: geojson
+- key: ga-putnam-county-school-board-districts
+  school_geoid: '1304260'
+  voters: district
+  office_types:
+    - school-board
+  url: https://services1.arcgis.com/Ug5xGQbHsD8zuZzM/ArcGIS/rest/services/Putnam_County_Board_of_Education_Districts/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Georgia Regional Commissions GIS
+  licence_text: Published by the Georgia Regional Commissions ArcGIS portal as public open data (Putnam_County_Board_of_Education_Districts).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  skip_invalid_features: true
+  format: geojson
+- key: ga-twiggs-county-commission-districts
+  county_geoid: '13289'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services1.arcgis.com/Ug5xGQbHsD8zuZzM/ArcGIS/rest/services/Twiggs_County_Commission_District_Map_WFL1/FeatureServer/0/query?where=DISTRICT+%3C%3E+%27+%27+AND+DISTRICT+%3C%3E+%27%27&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Georgia Regional Commissions GIS
+  licence_text: Published by the Georgia Regional Commissions ArcGIS portal as public open data (Twiggs_County_Commission_District_Map_WFL1).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  skip_invalid_features: true
+  format: geojson
+- key: ga-wilkinson-county-commission-districts
+  county_geoid: '13319'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services1.arcgis.com/Ug5xGQbHsD8zuZzM/ArcGIS/rest/services/Wilkinson_CommissionDistricts/FeatureServer/0/query?where=DISTRICT+%3C%3E+%27+%27+AND+DISTRICT+%3C%3E+%27%27&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Georgia Regional Commissions GIS
+  licence_text: Published by the Georgia Regional Commissions ArcGIS portal as public open data (Wilkinson_CommissionDistricts).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  skip_invalid_features: true
   format: geojson
 - key: hi-honolulu-council-districts
   place_geoid: '1571550'
@@ -324,6 +893,19 @@
   licence_text: No special terms of use. Acknowledgment of the City of Aurora GIS Division would be appreciated in products derived from this data. © 2023 City of Aurora, Illinois
   retrieved_on: 2026-12-04
   label_field: WARD
+  label_prefix: 'Ward '
+  format: geojson
+- key: il-chicago-wards
+  place_geoid: '1714000'
+  voters: district
+  office_types:
+    - city-council
+  url: https://data.cityofchicago.org/resource/p293-wvbd.geojson?$limit=100
+  publisher: City of Chicago
+  licence_text: Published by the City of Chicago Open Data Portal (Boundaries - Wards 2023-, dataset p293-wvbd).
+  retrieved_on: 2027-01-01
+  label_field: ward
+  label_extract: last_integer
   label_prefix: 'Ward '
   format: geojson
 - key: il-danville-council-districts
@@ -456,11 +1038,94 @@
   label_extract: last_integer
   label_prefix: 'Ward '
   format: geojson
+- key: in-indianapolis-council-districts
+  place_geoid: '1836003'
+  voters: district
+  office_types:
+    - city-council
+  url: https://gis.indy.gov/server/rest/services/Accela/AGIS_INDIANAPOLIS/MapServer/39/query?where=1%3D1&outFields=COUNCIL&returnGeometry=true&outSR=4326&f=geojson
+  publisher: City of Indianapolis and Marion County
+  licence_text: Published by IndyGIS (City of Indianapolis and Marion County) on its public map server (gis.indy.gov, AGIS_INDIANAPOLIS layer 39).
+  retrieved_on: 2027-01-01
+  label_field: COUNCIL
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ks-shawnee-county-commissioner-districts
+  county_geoid: '20177'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services2.arcgis.com/2XE514jeVQMWNKHX/arcgis/rest/services/CommissionDistricts/FeatureServer/0/query?where=1%3D1&outFields=Dist_Num&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Shawnee County GIS
+  licence_text: Published by Shawnee County GIS as public open data (CommissionDistricts).
+  retrieved_on: 2027-01-01
+  label_field: Dist_Num
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ks-state-board-of-education-districts
+  state_geoid: '20'
+  voters: district
+  office_types:
+    - state-education-board
+  url: https://services1.arcgis.com/q2CglofYX6ACNEeu/arcgis/rest/services/State_Board_of_Education_Districts/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Kansas Data Access and Support Center (DASC) / KansasGIS
+  licence_text: Published by KansasGIS (State of Kansas Data Access and Support Center) as public open data (State_Board_of_Education_Districts).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ky-county-magisterial-districts
+  state_fips: '21'
+  unit_field: StCoFIPS_str
+  voters: district
+  office_types:
+    - county-commission
+    - county-row-other
+  exclude_geoids:
+    - '21067'
+    - '21111'
+  url: https://services3.arcgis.com/ghsX9CKghMvyYjBU/arcgis/rest/services/Ky_SBE_Magisterial_Districts_WM/FeatureServer/0/query?where=1%3D1&outFields=StCoFIPS_str%2CMagDist&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Kentucky State Board of Elections / Commonwealth Office of Technology
+  licence_text: Published by the Kentucky State Board of Elections and Kentucky Division of Geographic Information as public open data (Ky_SBE_Magisterial_Districts_WM).
+  retrieved_on: 2027-01-01
+  label_field: MagDist
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ky-fayette-county-school-board-districts
+  school_geoid: '2101860'
+  voters: district
+  office_types:
+    - school-board
+  url: https://services1.arcgis.com/Mg7DLdfYcSWIaDnu/arcgis/rest/services/School_Board_District/FeatureServer/0/query?where=1%3D1&outFields=SCHOOL&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Lexington-Fayette Urban County Government
+  licence_text: Published by Lexington-Fayette Urban County Government GIS as public open data (School_Board_District).
+  retrieved_on: 2027-01-01
+  label_field: SCHOOL
+  label_extract: last_integer
+  label_prefix: 'Division '
+  format: geojson
+- key: ky-jefferson-county-school-board-districts
+  school_geoid: '2102990'
+  voters: district
+  office_types:
+    - school-board
+  url: https://gis.lojic.org/maps/rest/services/LojicSolutions/OpenDataPolitical/MapServer/2/query?where=1%3D1&outFields=SCHOOLDIST&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Louisville/Jefferson County Information Consortium (LOJIC)
+  licence_text: Published by LOJIC on its public map server (gis.lojic.org, OpenDataPolitical layer 2).
+  retrieved_on: 2027-01-01
+  label_field: SCHOOLDIST
+  label_extract: last_integer
+  label_prefix: 'Division '
+  format: geojson
 - key: ky-lexington-council-districts
   place_geoid: '2146027'
   url: https://services1.arcgis.com/Mg7DLdfYcSWIaDnu/ArcGIS/rest/services/Council_District/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&f=geojson
   publisher: Lexington-Fayette Urban County Government
-  licence_text: 'No licence stated. Published by the urban county government itself (D-320); copyright text: LFUCG GIS, Fayette County Board of Elections, UCG Council Member Appointed Redistricting Committee, Public input.'
+  licence_text: 'No licence stated. Published by the urban county government itself; copyright text: LFUCG GIS, Fayette County Board of Elections, UCG Council Member Appointed Redistricting Committee, Public input.'
   retrieved_on: 2026-12-14
   label_field: DISTRICT
   label_prefix: 'District '
@@ -474,6 +1139,227 @@
   label_field: DISTRICT_NUM
   label_prefix: 'District '
   format: geojson
+- key: la-bese-districts
+  state_geoid: '22'
+  voters: district
+  office_types:
+    - state-education-board
+  url: https://services5.arcgis.com/NaE1rjvJf3JdTAkI/arcgis/rest/services/Louisiana_BESE_Election_Districts_2021/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT_I&returnGeometry=true&outSR=4326&f=geojson
+  publisher: South Central Planning and Development Commission (Louisiana)
+  licence_text: Published by South Central Planning and Development Commission as public redistricting open data (Louisiana_BESE_Election_Districts_2021).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT_I
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: la-gramercy-council-districts
+  place_geoid: '2230550'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services5.arcgis.com/NaE1rjvJf3JdTAkI/ArcGIS/rest/services/Gramercy_Districts_2022/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: South Central Planning and Development Commission (Louisiana)
+  licence_text: Published by South Central Planning and Development Commission as public open data (Gramercy_Districts_2022).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: la-lafourche-parish-council-districts
+  county_geoid: '22057'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services5.arcgis.com/NaE1rjvJf3JdTAkI/ArcGIS/rest/services/Lafourche_SBCouncil_Districts_2022/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: South Central Planning and Development Commission (Louisiana)
+  licence_text: Published by South Central Planning and Development Commission as public open data (Lafourche_SBCouncil_Districts_2022).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: la-lafourche-parish-school-board-districts
+  school_geoid: '2200900'
+  voters: district
+  office_types:
+    - school-board
+  url: https://services5.arcgis.com/NaE1rjvJf3JdTAkI/ArcGIS/rest/services/Lafourche_SBCouncil_Districts_2022/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: South Central Planning and Development Commission (Louisiana)
+  licence_text: Published by South Central Planning and Development Commission as public open data (Lafourche_SBCouncil_Districts_2022).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: la-lutcher-council-districts
+  place_geoid: '2246720'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services5.arcgis.com/NaE1rjvJf3JdTAkI/ArcGIS/rest/services/Lutcher_2002_Districts/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: South Central Planning and Development Commission (Louisiana)
+  licence_text: Published by South Central Planning and Development Commission as public open data (Lutcher_2002_Districts).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: la-morgan-city-council-districts
+  place_geoid: '2252040'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services5.arcgis.com/NaE1rjvJf3JdTAkI/ArcGIS/rest/services/Morgan_City_Council/FeatureServer/1/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: South Central Planning and Development Commission (Louisiana)
+  licence_text: Published by South Central Planning and Development Commission as public open data (Morgan_City_Council layer 1).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: la-public-service-commission-districts
+  state_geoid: '22'
+  voters: district
+  office_types:
+    - utility-commission
+  url: https://services5.arcgis.com/NaE1rjvJf3JdTAkI/arcgis/rest/services/PSC_2022/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT_I&returnGeometry=true&outSR=4326&f=geojson
+  publisher: South Central Planning and Development Commission (Louisiana)
+  licence_text: Published by South Central Planning and Development Commission as public redistricting open data (PSC_2022).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT_I
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: la-st-charles-parish-council-districts
+  county_geoid: '22089'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services5.arcgis.com/NaE1rjvJf3JdTAkI/ArcGIS/rest/services/St_Charles_Parish_Council_Districts_2026_Amendment/FeatureServer/12/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: South Central Planning and Development Commission (Louisiana)
+  licence_text: Published by South Central Planning and Development Commission as public open data (St_Charles_Parish_Council_Districts_2026_Amendment).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: la-st-charles-parish-school-board-districts
+  school_geoid: '2201440'
+  voters: district
+  office_types:
+    - school-board
+  url: https://services5.arcgis.com/NaE1rjvJf3JdTAkI/ArcGIS/rest/services/StCharles_SBDistricts_2022/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: South Central Planning and Development Commission (Louisiana)
+  licence_text: Published by South Central Planning and Development Commission as public open data (StCharles_SBDistricts_2022).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: la-st-james-parish-council-districts
+  county_geoid: '22093'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services5.arcgis.com/NaE1rjvJf3JdTAkI/ArcGIS/rest/services/StJames_Districts/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: South Central Planning and Development Commission (Louisiana)
+  licence_text: Published by South Central Planning and Development Commission as public open data (StJames_Districts).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: la-st-james-parish-school-board-districts
+  school_geoid: '2201500'
+  voters: district
+  office_types:
+    - school-board
+  url: https://services5.arcgis.com/NaE1rjvJf3JdTAkI/ArcGIS/rest/services/StJames_SBDistricts_2022/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: South Central Planning and Development Commission (Louisiana)
+  licence_text: Published by South Central Planning and Development Commission as public open data (StJames_SBDistricts_2022).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: la-st-john-parish-council-districts
+  county_geoid: '22095'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services5.arcgis.com/NaE1rjvJf3JdTAkI/ArcGIS/rest/services/StJohn_Districts_2023/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: South Central Planning and Development Commission (Louisiana)
+  licence_text: Published by South Central Planning and Development Commission as public open data (StJohn_Districts_2023).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: la-st-john-parish-school-board-districts
+  school_geoid: '2201530'
+  voters: district
+  office_types:
+    - school-board
+  url: https://services5.arcgis.com/NaE1rjvJf3JdTAkI/ArcGIS/rest/services/StJohn_SBDistricts_2022/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: South Central Planning and Development Commission (Louisiana)
+  licence_text: Published by South Central Planning and Development Commission as public open data (StJohn_SBDistricts_2022).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: la-st-mary-parish-council-districts
+  county_geoid: '22101'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services5.arcgis.com/NaE1rjvJf3JdTAkI/ArcGIS/rest/services/Alternative_3A_approved_11_9_22/FeatureServer/45/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: South Central Planning and Development Commission (Louisiana)
+  licence_text: Published by South Central Planning and Development Commission as public open data (St. Mary Parish Council Districts, 2022 Adopted).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: la-st-mary-parish-school-board-districts
+  school_geoid: '2201620'
+  voters: district
+  office_types:
+    - school-board
+  url: https://services5.arcgis.com/NaE1rjvJf3JdTAkI/ArcGIS/rest/services/StMary_SBDistricts_2022/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: South Central Planning and Development Commission (Louisiana)
+  licence_text: Published by South Central Planning and Development Commission as public open data (StMary_SBDistricts_2022).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: la-terrebonne-parish-council-districts
+  county_geoid: '22109'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services5.arcgis.com/NaE1rjvJf3JdTAkI/ArcGIS/rest/services/Terrebonne_Adopted_Plan/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: South Central Planning and Development Commission (Louisiana)
+  licence_text: Published by South Central Planning and Development Commission as public open data (Terrebonne_Adopted_Plan).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: la-thibodaux-council-districts
+  place_geoid: '2275425'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services5.arcgis.com/NaE1rjvJf3JdTAkI/ArcGIS/rest/services/Thibodaux_Districts_2022/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: South Central Planning and Development Commission (Louisiana)
+  licence_text: Published by South Central Planning and Development Commission as public open data (Thibodaux_Districts_2022).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
 - key: ma-boston-council-districts
   place_geoid: '2507000'
   url: https://services.arcgis.com/sFnw0xNflSi8J0uh/arcgis/rest/services/CityCouncilDistricts_2023_5_25/FeatureServer/0/query?where=1%3D1&outFields=*&f=geojson
@@ -481,6 +1367,76 @@
   licence_text: 'All documents, files or other data accessible on or through this "web site" (this term includes, but is not limited to, this page, linked pages and subpages) ArcGIS Online, the City of Boston (COB) are provided solely as a courtesy to facilitate public access to information. The COB attempts to provide current and accurate information on this web site but cannot guarantee so. The COB provides such documents, files or other data "as is" without any warranty of any kind, expressed or implied. This data is made available under the Public Domain Dedication and License v1.0 whose full text can be found at: https://www.opendatacommons.org/licenses/pddl/1.0/'
   retrieved_on: 2026-12-09
   label_field: LONGNAME
+  format: geojson
+- key: ma-governors-council-districts
+  state_geoid: '25'
+  voters: district
+  office_types:
+    - statewide-executive-other
+  url: https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/GovCouncil2021/FeatureServer/1/query?where=1%3D1&outFields=DIST_NUM&returnGeometry=true&outSR=4326&f=geojson
+  publisher: MassGIS / Commonwealth of Massachusetts
+  licence_text: Published by MassGIS (Massachusetts Bureau of Geographic Information) as public open data (GovCouncil2021 layer 1).
+  retrieved_on: 2027-01-01
+  label_field: DIST_NUM
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ma-warded-cities-party-wards
+  state_fips: '25'
+  unit_field: TOWN
+  unit_map:
+    ATTLEBORO: '2502690'
+    BEVERLY: '2505595'
+    BOSTON: '2507000'
+    BROCKTON: '2509000'
+    CAMBRIDGE: '2511000'
+    CHELSEA: '2513205'
+    CHICOPEE: '2513660'
+    EVERETT: '2521990'
+    FALL RIVER: '2523000'
+    FITCHBURG: '2523875'
+    GARDNER: '2525485'
+    GLOUCESTER: '2526150'
+    HAVERHILL: '2529405'
+    HOLYOKE: '2530840'
+    LAWRENCE: '2534550'
+    LEOMINSTER: '2535075'
+    LOWELL: '2537000'
+    LYNN: '2537490'
+    MALDEN: '2537875'
+    MARLBOROUGH: '2538715'
+    MEDFORD: '2539835'
+    MELROSE: '2540115'
+    NEW BEDFORD: '2545000'
+    NEWBURYPORT: '2545245'
+    NEWTON: '2545560'
+    NORTH ADAMS: '2546225'
+    NORTHAMPTON: '2546330'
+    PEABODY: '2552490'
+    PITTSFIELD: '2553960'
+    QUINCY: '2555745'
+    REVERE: '2556585'
+    SALEM: '2559105'
+    SOMERVILLE: '2562535'
+    SPRINGFIELD: '2567000'
+    TAUNTON: '2569170'
+    WALTHAM: '2572600'
+    WESTFIELD: '2576030'
+    WOBURN: '2581035'
+    WORCESTER: '2582000'
+  dissolve_field: WARD
+  voters: district
+  office_types:
+    - party-precinct-committee
+  url: https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/WardsPrecincts2022/FeatureServer/0/query?where=WARD+IS+NOT+NULL+AND+WARD+%3C%3E+%27-%27+AND+WARD+%3C%3E+%270%27&outFields=TOWN%2CWARD&returnGeometry=true&outSR=4326&f=geojson
+  publisher: MassGIS / Secretary of the Commonwealth of Massachusetts
+  licence_text: Published by MassGIS (Massachusetts Bureau of Geographic Information) and the Secretary of the Commonwealth Elections Division as public open data (WardsPrecincts2022).
+  retrieved_on: 2027-01-01
+  label_field: WARD
+  label_prefix: 'Ward '
+  skip_invalid_features: true
+  paginate: true
+  max_population_deviation_pct: 100
   format: geojson
 - key: ma-worcester-council-districts
   place_geoid: '2582000'
@@ -565,6 +1521,137 @@
   label_field: WARD
   label_prefix: 'Ward '
   format: geojson
+- key: mi-macomb-county-commissioner-districts
+  county_geoid: '26099'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services6.arcgis.com/K0qS4r8AEJxrE8em/arcgis/rest/services/Macomb_County_Board_of_Commissioner_Districts/FeatureServer/6/query?where=1%3D1&outFields=DistNo&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Macomb County GIS
+  licence_text: Published by Macomb County GIS as public open data (Macomb_County_Board_of_Commissioner_Districts layer 6).
+  retrieved_on: 2027-01-01
+  label_field: DistNo
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: mi-oakland-county-commissioner-districts
+  county_geoid: '26125'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services1.arcgis.com/GE4Idg9FL97XBa3P/arcgis/rest/services/Board_of_Commissioners/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Oakland County GIS
+  licence_text: Published by Oakland County GIS (OCAGOAdmin) as public open data (Board_of_Commissioners).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: mn-county-commissioner-districts
+  state_fips: '27'
+  unit_field: countyfips
+  unit_map:
+    '101': '27101'
+    '103': '27103'
+    '105': '27105'
+    '107': '27107'
+    '109': '27109'
+    '111': '27111'
+    '113': '27113'
+    '115': '27115'
+    '117': '27117'
+    '119': '27119'
+    '121': '27121'
+    '123': '27123'
+    '125': '27125'
+    '127': '27127'
+    '129': '27129'
+    '131': '27131'
+    '133': '27133'
+    '135': '27135'
+    '137': '27137'
+    '139': '27139'
+    '141': '27141'
+    '143': '27143'
+    '145': '27145'
+    '147': '27147'
+    '149': '27149'
+    '151': '27151'
+    '153': '27153'
+    '155': '27155'
+    '157': '27157'
+    '159': '27159'
+    '161': '27161'
+    '163': '27163'
+    '165': '27165'
+    '167': '27167'
+    '169': '27169'
+    '171': '27171'
+    '173': '27173'
+    '001': '27001'
+    '003': '27003'
+    '005': '27005'
+    '007': '27007'
+    '009': '27009'
+    '011': '27011'
+    '013': '27013'
+    '015': '27015'
+    '017': '27017'
+    '019': '27019'
+    '021': '27021'
+    '023': '27023'
+    '025': '27025'
+    '027': '27027'
+    '029': '27029'
+    '031': '27031'
+    '033': '27033'
+    '035': '27035'
+    '037': '27037'
+    '039': '27039'
+    '041': '27041'
+    '043': '27043'
+    '045': '27045'
+    '047': '27047'
+    '049': '27049'
+    '051': '27051'
+    '053': '27053'
+    '055': '27055'
+    '057': '27057'
+    '059': '27059'
+    '061': '27061'
+    '063': '27063'
+    '065': '27065'
+    '067': '27067'
+    '069': '27069'
+    '071': '27071'
+    '073': '27073'
+    '075': '27075'
+    '077': '27077'
+    '079': '27079'
+    '081': '27081'
+    '083': '27083'
+    '085': '27085'
+    '087': '27087'
+    '089': '27089'
+    '091': '27091'
+    '093': '27093'
+    '095': '27095'
+    '097': '27097'
+    '099': '27099'
+  dissolve_field: ctycomdist
+  voters: district
+  office_types:
+    - county-commission
+  url: https://enterprise.gisdata.mn.gov/aghost/rest/services/us_mn_state_sos/bdry_votingdistricts/FeatureServer/0/query?where=ctycomdist+IS+NOT+NULL+AND+ctycomdist+%3C%3E+%27%27&outFields=countyfips%2Cctycomdist&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Minnesota Secretary of State / MnGeo
+  licence_text: Published by the Office of the Minnesota Secretary of State and Minnesota Geospatial Information Office (MnGeo) as public open data (bdry_votingdistricts).
+  retrieved_on: 2027-01-01
+  label_field: ctycomdist
+  label_extract: last_integer
+  label_prefix: 'District '
+  skip_invalid_features: true
+  paginate: true
+  format: geojson
 - key: mn-minneapolis-council-wards
   place_geoid: '2743000'
   url: https://services.arcgis.com/afSMGVsC7QlRK1kZ/arcgis/rest/services/msvcWards_2022/FeatureServer/0/query?where=1%3D1&outFields=BDNUM&f=geojson
@@ -583,6 +1670,99 @@
   label_field: WARD
   label_prefix: 'Ward '
   format: geojson
+- key: ms-ackerman-wards
+  place_geoid: '2800300'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/ChoctawMS/FeatureServer/18/query?where=1%3D1&outFields=DistName&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Choctaw County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Choctaw County GIS via Golden Triangle Planning and Development District as public open data (ChoctawMS layer 18, AckermanWards).
+  retrieved_on: 2027-01-02
+  label_field: DistName
+  label_extract: last_integer
+  label_prefix: 'Ward '
+  format: geojson
+- key: ms-choctaw-county-justice-court-districts
+  county_geoid: '28019'
+  voters: district
+  office_types:
+    - trial-judge
+    - county-row-other
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/ChoctawMS/FeatureServer/19/query?where=1%3D1&outFields=DistName&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Choctaw County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Choctaw County GIS via Golden Triangle Planning and Development District as public open data (ChoctawMS layer 19, Justice Court).
+  retrieved_on: 2027-01-02
+  label_field: DistName
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ms-choctaw-county-supervisor-districts
+  county_geoid: '28019'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/ChoctawMS/FeatureServer/21/query?where=1%3D1&outFields=DistName&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Choctaw County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Choctaw County GIS via Golden Triangle Planning and Development District as public open data (ChoctawMS layer 21, Supervisor).
+  retrieved_on: 2027-01-02
+  label_field: DistName
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ms-clay-county-justice-court-districts
+  county_geoid: '28025'
+  voters: district
+  office_types:
+    - trial-judge
+    - county-row-other
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/ClayCoMS/FeatureServer/14/query?where=1%3D1&outFields=DistName&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Clay County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Clay County GIS via Golden Triangle Planning and Development District as public open data (ClayCoMS layer 14, Justice Court).
+  retrieved_on: 2027-01-02
+  label_field: DistName
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ms-clay-county-supervisor-districts
+  county_geoid: '28025'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/ClayCoMS/FeatureServer/13/query?where=1%3D1&outFields=DistName&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Clay County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Clay County GIS via Golden Triangle Planning and Development District as public open data (ClayCoMS layer 13, Supervisors).
+  retrieved_on: 2027-01-02
+  label_field: DistName
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ms-columbus-wards
+  place_geoid: '2815380'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/Lowndes_Website/FeatureServer/23/query?where=1%3D1&outFields=Ward&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Lowndes County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Lowndes County GIS via Golden Triangle Planning and Development District as public open data (Lowndes_Website layer 23, ColumbusWards2024).
+  retrieved_on: 2027-01-02
+  label_field: Ward
+  label_extract: last_integer
+  label_prefix: 'Ward '
+  format: geojson
+- key: ms-copiah-county-supervisor-districts
+  county_geoid: '28029'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services8.arcgis.com/iqAQqfs1eYVq1Ugs/arcgis/rest/services/Copiah_Service/FeatureServer/11/query?where=1%3D1&outFields=NAME&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Copiah County GIS
+  licence_text: Published by Copiah County GIS as public open data (Copiah_Service layer 11, DIST_POLY).
+  retrieved_on: 2027-01-01
+  label_field: NAME
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
 - key: ms-county-supervisor-districts
   state_fips: '28'
   voters: district
@@ -590,11 +1770,20 @@
     - county-commission
   exclude_geoids:
     - '28001'
+    - '28019'
+    - '28025'
     - '28027'
+    - '28029'
     - '28051'
+    - '28073'
+    - '28087'
+    - '28103'
+    - '28105'
     - '28109'
     - '28119'
+    - '28155'
     - '28157'
+    - '28159'
   url: https://www2.census.gov/geo/tiger/TIGER2025/COUSUB/tl_2025_28_cousub.zip
   publisher: U.S. Census Bureau
   licence_text: Copyright protection is not available for any work of the United States Government (Title 17 U.S.C., Section 105).
@@ -602,6 +1791,235 @@
   label_field: NAME
   label_prefix: 'District '
   format: tiger_cousub
+- key: ms-eupora-wards
+  place_geoid: '2823420'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/WebsterCo/FeatureServer/10/query?where=1%3D1&outFields=DistName&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Webster County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Webster County GIS via Golden Triangle Planning and Development District as public open data (WebsterCo layer 10, Eupora Ward).
+  retrieved_on: 2027-01-02
+  label_field: DistName
+  label_extract: last_integer
+  label_prefix: 'Ward '
+  format: geojson
+- key: ms-lamar-county-justice-court-districts
+  county_geoid: '28073'
+  voters: district
+  office_types:
+    - trial-judge
+    - county-row-other
+  url: https://services1.arcgis.com/mz3jHVSffoNsLuEB/arcgis/rest/services/Lamar_Service/FeatureServer/16/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Lamar County GIS
+  licence_text: Published by Lamar County GIS as public open data (Lamar_Service layer 16, Justice Court / Constables).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ms-lamar-county-supervisor-districts
+  county_geoid: '28073'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services1.arcgis.com/mz3jHVSffoNsLuEB/arcgis/rest/services/Lamar_Service/FeatureServer/15/query?where=1%3D1&outFields=NAME&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Lamar County GIS
+  licence_text: Published by Lamar County GIS as public open data (Lamar_Service layer 15, Supervisor Districts).
+  retrieved_on: 2027-01-01
+  label_field: NAME
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ms-louisville-wards
+  place_geoid: '2842280'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/Winston/FeatureServer/11/query?where=1%3D1&outFields=DistName&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Winston County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Winston County GIS via Golden Triangle Planning and Development District as public open data (Winston layer 11, LouisvilleWARD_2020).
+  retrieved_on: 2027-01-02
+  label_field: DistName
+  label_extract: last_integer
+  label_prefix: 'Ward '
+  format: geojson
+- key: ms-lowndes-county-justice-court-districts
+  county_geoid: '28087'
+  dissolve_field: DIST_ID
+  voters: district
+  office_types:
+    - trial-judge
+    - county-row-other
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/Lowndes_Website/FeatureServer/19/query?where=1%3D1&outFields=DIST_ID%2CDIST_NAME&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Lowndes County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Lowndes County GIS via Golden Triangle Planning and Development District as public open data (Lowndes_Website layer 19, JusticeCourt_Dist2020).
+  retrieved_on: 2027-01-02
+  label_field: DIST_ID
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ms-lowndes-county-supervisor-districts
+  county_geoid: '28087'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services9.arcgis.com/IX0iMrnqj0M8ZIjn/arcgis/rest/services/Lowndes_Service1/FeatureServer/16/query?where=1%3D1&outFields=NAME20&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Lowndes County GIS
+  licence_text: Published by Lowndes County GIS as public open data (Lowndes_Service1 layer 16, SUPERVISOR_DIST_POLY).
+  retrieved_on: 2027-01-01
+  label_field: NAME20
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ms-macon-wards
+  place_geoid: '2844240'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/Noxubee_Co/FeatureServer/7/query?where=1%3D1&outFields=DistName&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Noxubee County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Noxubee County GIS via Golden Triangle Planning and Development District as public open data (Noxubee_Co layer 7, MaconWards).
+  retrieved_on: 2027-01-02
+  label_field: DistName
+  label_extract: last_integer
+  label_prefix: 'Ward '
+  format: geojson
+- key: ms-noxubee-county-justice-court-districts
+  county_geoid: '28103'
+  voters: district
+  office_types:
+    - trial-judge
+    - county-row-other
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/Noxubee_Co/FeatureServer/8/query?where=1%3D1&outFields=JC&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Noxubee County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Noxubee County GIS via Golden Triangle Planning and Development District as public open data (Noxubee_Co layer 8, JusticeCourt).
+  retrieved_on: 2027-01-02
+  label_field: JC
+  label_map:
+    N: North
+    S: South
+  label_prefix: 'District '
+  format: geojson
+- key: ms-noxubee-county-supervisor-districts
+  county_geoid: '28103'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/Noxubee_Co/FeatureServer/10/query?where=1%3D1&outFields=DistName&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Noxubee County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Noxubee County GIS via Golden Triangle Planning and Development District as public open data (Noxubee_Co layer 10, Supervisors).
+  retrieved_on: 2027-01-02
+  label_field: DistName
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ms-oktibbeha-county-justice-court-districts
+  county_geoid: '28105'
+  voters: district
+  office_types:
+    - trial-judge
+    - county-row-other
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/Oktibbeha/FeatureServer/11/query?where=1%3D1&outFields=DistName&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Oktibbeha County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Oktibbeha County GIS via Golden Triangle Planning and Development District as public open data (Oktibbeha layer 11, JusticeCt).
+  retrieved_on: 2027-01-02
+  label_field: DistName
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ms-oktibbeha-county-supervisor-districts
+  county_geoid: '28105'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/Oktibbeha/FeatureServer/10/query?where=1%3D1&outFields=DistName&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Oktibbeha County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Oktibbeha County GIS via Golden Triangle Planning and Development District as public open data (Oktibbeha layer 10, Supervisor).
+  retrieved_on: 2027-01-02
+  label_field: DistName
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ms-starkville-wards
+  place_geoid: '2870240'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/StarkvilleWards/FeatureServer/0/query?where=1%3D1&outFields=DistName&returnGeometry=true&outSR=4326&f=geojson
+  publisher: City of Starkville / Golden Triangle Planning and Development District
+  licence_text: Published by the City of Starkville via Golden Triangle Planning and Development District as public open data (StarkvilleWards layer 0, Stark_ward2020).
+  retrieved_on: 2027-01-02
+  label_field: DistName
+  label_extract: last_integer
+  label_prefix: 'Ward '
+  format: geojson
+- key: ms-webster-county-supervisor-districts
+  county_geoid: '28155'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/WebsterCo/FeatureServer/15/query?where=1%3D1&outFields=DistName&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Webster County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Webster County GIS via Golden Triangle Planning and Development District as public open data (WebsterCo layer 15, Supervisor).
+  retrieved_on: 2027-01-02
+  label_field: DistName
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ms-west-point-wards
+  place_geoid: '2879120'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/ClayCoMS/FeatureServer/11/query?where=1%3D1&outFields=DistName&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Clay County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Clay County GIS via Golden Triangle Planning and Development District as public open data (ClayCoMS layer 11, WP Wards).
+  retrieved_on: 2027-01-02
+  label_field: DistName
+  label_extract: last_integer
+  label_prefix: 'Ward '
+  format: geojson
+- key: ms-wilkinson-county-supervisor-districts
+  county_geoid: '28157'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services8.arcgis.com/vc7xOt4XSFR9wSzw/arcgis/rest/services/Wilkinson_Service/FeatureServer/21/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Wilkinson County GIS
+  licence_text: Published by Wilkinson County GIS as public open data (Wilkinson_Service layer 21, SUPERVISOR_DISTRICT_2023).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ms-winston-county-justice-court-districts
+  county_geoid: '28159'
+  voters: district
+  office_types:
+    - trial-judge
+    - county-row-other
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/Winston/FeatureServer/12/query?where=1%3D1&outFields=ABDistrict&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Winston County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Winston County GIS via Golden Triangle Planning and Development District as public open data (Winston layer 12, JusticeCt_2020).
+  retrieved_on: 2027-01-02
+  label_field: ABDistrict
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ms-winston-county-supervisor-districts
+  county_geoid: '28159'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/Winston/FeatureServer/14/query?where=1%3D1&outFields=DistName&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Winston County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Winston County GIS via Golden Triangle Planning and Development District as public open data (Winston layer 14, Supervisor).
+  retrieved_on: 2027-01-02
+  label_field: DistName
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
 - key: mt-butte-silver-bow-commissioner-districts
   place_geoid: '3011390'
   url: https://services.arcgis.com/fx7Bgf8S8sf5BcNs/arcgis/rest/services/Commissioner_Districts/FeatureServer/0/query?where=1%3D1&outFields=District&f=geojson
@@ -629,6 +2047,77 @@
   label_field: COUNCIL_DIST
   label_prefix: 'District '
   format: geojson
+- key: nd-county-commission-districts
+  state_fips: '38'
+  unit_field: CountyName
+  unit_map:
+    Barnes: '38003'
+    Benson: '38005'
+    Bottineau: '38009'
+    Burke: '38013'
+    Foster: '38031'
+    Griggs: '38039'
+    LaMoure: '38045'
+    McHenry: '38049'
+    Pembina: '38067'
+    Pierce: '38069'
+    Renville: '38075'
+    Sioux: '38085'
+    Steele: '38091'
+    Traill: '38097'
+    Williams: '38105'
+  dissolve_field: Commissioner1
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services1.arcgis.com/GOcSXpzwBHyk2nog/arcgis/rest/services/NDGISHUB_Voter_Precincts/FeatureServer/0/query?where=Commissioner1+IS+NOT+NULL+AND+Commissioner1+%3C%3E+%27%27+AND+Commissioner1+%3C%3E+%27Districts+At-Large%27+AND+Commissioner2+IS+NULL&outFields=CountyName%2CCommissioner1&returnGeometry=true&outSR=4326&f=geojson
+  publisher: North Dakota Secretary of State / ND GIS Hub
+  licence_text: Published by the North Dakota Secretary of State Elections division through the North Dakota GIS Hub as public open data (NDGISHUB_Voter_Precincts, dissolved by CountyName and Commissioner1).
+  retrieved_on: 2027-01-02
+  label_field: Commissioner1
+  label_extract: last_integer
+  label_prefix: 'District '
+  paginate: true
+  format: geojson
+- key: nd-municipal-wards
+  state_fips: '38'
+  unit_field: CityDistrict
+  unit_map:
+    Beulah: '3806660'
+    Carrington: '3812340'
+    Grafton: '3831820'
+    Grand Forks: '3832060'
+    Hazen: '3836780'
+    Larimore: '3845020'
+    Park River: '3860900'
+    Rugby: '3868860'
+    Wahpeton: '3882660'
+    Watford City: '3883860'
+  dissolve_field: Ward
+  voters: district
+  office_types:
+    - city-council
+  url: https://services1.arcgis.com/GOcSXpzwBHyk2nog/arcgis/rest/services/NDGISHUB_Voter_Precincts/FeatureServer/0/query?where=Ward+IS+NOT+NULL+AND+Ward+%3C%3E+%27%27+AND+CityDistrict+IN+%28%27Beulah%27%2C%27Carrington%27%2C%27Grafton%27%2C%27Grand+Forks%27%2C%27Hazen%27%2C%27Larimore%27%2C%27Park+River%27%2C%27Rugby%27%2C%27Wahpeton%27%2C%27Watford+City%27%29&outFields=CityDistrict%2CWard&returnGeometry=true&outSR=4326&f=geojson
+  publisher: North Dakota Secretary of State / ND GIS Hub
+  licence_text: Published by the North Dakota Secretary of State Elections division through the North Dakota GIS Hub as public open data (NDGISHUB_Voter_Precincts, dissolved by CityDistrict and Ward).
+  retrieved_on: 2027-01-02
+  label_field: Ward
+  label_extract: last_integer
+  label_prefix: 'Ward '
+  format: geojson
+- key: ne-board-of-regents-districts
+  state_geoid: '31'
+  voters: district
+  office_types:
+    - university-regent
+  url: https://gis.ne.gov/enterprise/rest/services/PoliticalBoundaries_2021/MapServer/5/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: State of Nebraska Office of the CIO / Nebraska Legislature
+  licence_text: Published by the State of Nebraska GIS on its public map server (gis.ne.gov, PoliticalBoundaries_2021 layer 5).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'Board of Regents District '
+  format: geojson
 - key: ne-chase-county-commissioner-districts
   county_geoid: '31029'
   voters: district
@@ -641,6 +2130,196 @@
   label_field: CC_CC_Dist
   label_extract: last_integer
   label_prefix: 'District '
+  format: geojson
+- key: ne-lincoln-public-schools-districts
+  school_geoid: '3172840'
+  voters: district
+  office_types:
+    - school-board
+  url: https://gis.lincoln.ne.gov/public/rest/services/Planning/Elections/MapServer/5/query?where=1%3D1&outFields=DISTRICTID&returnGeometry=true&outSR=4326&f=geojson
+  publisher: City of Lincoln / Lancaster County GIS
+  licence_text: Published by City of Lincoln and Lancaster County GIS on its public map server (gis.lincoln.ne.gov, Planning/Elections layer 5).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICTID
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ne-public-service-commission-districts
+  state_geoid: '31'
+  voters: district
+  office_types:
+    - utility-commission
+  url: https://gis.ne.gov/enterprise/rest/services/PoliticalBoundaries_2021/MapServer/3/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: State of Nebraska Office of the CIO / Nebraska Legislature
+  licence_text: Published by the State of Nebraska GIS on its public map server (gis.ne.gov, PoliticalBoundaries_2021 layer 3).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'Public Service Commission District '
+  format: geojson
+- key: ne-state-board-of-education-districts
+  state_geoid: '31'
+  voters: district
+  office_types:
+    - state-education-board
+  url: https://gis.ne.gov/enterprise/rest/services/PoliticalBoundaries_2021/MapServer/6/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: State of Nebraska Office of the CIO / Nebraska Legislature
+  licence_text: Published by the State of Nebraska GIS on its public map server (gis.ne.gov, PoliticalBoundaries_2021 layer 6).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'State Board of Education District '
+  format: geojson
+- key: ne-supreme-court-judicial-districts
+  state_geoid: '31'
+  voters: district
+  office_types:
+    - state-appellate-judge
+  url: https://gis.ne.gov/enterprise/rest/services/PoliticalBoundaries_2021/MapServer/2/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: State of Nebraska Office of the CIO / Nebraska Legislature
+  licence_text: Published by the State of Nebraska GIS on its public map server (gis.ne.gov, PoliticalBoundaries_2021 layer 2).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'Supreme Court Judicial District '
+  format: geojson
+- key: nh-municipal-wards
+  state_fips: '33'
+  unit_field: name
+  unit_map:
+    Concord: '3314200'
+    Manchester: '3345140'
+  voters: district
+  office_types:
+    - city-council
+    - city-officer
+  url: https://nhgeodata.unh.edu/hosting/rest/services/Hosted/APB_ElectoralDistricts/FeatureServer/11/query?where=district+LIKE+%27%25+Ward+%25%27&outFields=district%2Cname&returnGeometry=true&outSR=4326&f=geojson
+  publisher: New Hampshire GRANIT / University of New Hampshire
+  licence_text: Published by NH GRANIT on its public map server (nhgeodata.unh.edu, APB_ElectoralDistricts layer 11).
+  retrieved_on: 2027-01-01
+  label_field: district
+  label_extract: last_integer
+  label_prefix: 'Ward '
+  format: geojson
+- key: nj-municipal-cardinal-wards
+  state_fips: '34'
+  unit_field: MCODE_1040
+  unit_map:
+    '1111': '3474000'
+    '1713': '3465490'
+    '0709': '3401334450'
+    '0714': '3451000'
+    '0717': '3401313045'
+  voters: district
+  office_types:
+    - city-council
+    - township-board
+  url: https://services2.arcgis.com/XVOqAjTOJ5P6ngMu/arcgis/rest/services/Ward_Boundaries_for_New_Jersey/FeatureServer/0/query?where=WARD_CODE+IN+(%27Central%27%2C%27East%27%2C%27North%27%2C%27South%27%2C%27West%27)&outFields=MCODE_1040%2CWARD_CODE&returnGeometry=true&outSR=4326&f=geojson
+  publisher: New Jersey Office of GIS (NJOGIS) / New Jersey Division of Elections
+  licence_text: Published by the New Jersey Office of GIS (NJOGIS) on NJGIN as public open data (Ward_Boundaries_for_New_Jersey).
+  retrieved_on: 2027-01-02
+  label_field: WARD_CODE
+  label_map:
+    Central: Central Ward
+    East: East Ward
+    North: North Ward
+    South: South Ward
+    West: West Ward
+  format: geojson
+- key: nj-municipal-wards
+  state_fips: '34'
+  unit_field: MCODE_1040
+  unit_map:
+    '1212': '3402347280'
+    '1213': '3451210'
+    '1215': '3402354705'
+    '1216': '3458200'
+    '1217': '3402359010'
+    '1220': '3468550'
+    '1225': '3402382000'
+    '1401': '3406610'
+    '1408': '3402717650'
+    '1409': '3418070'
+    '1416': '3440290'
+    '1424': '3448300'
+    '1435': '3402764080'
+    '1436': '3402764980'
+    '1506': '3402905305'
+    '1508': '3402973125'
+    '1602': '3413690'
+    '1604': '3430570'
+    '1607': '3456550'
+    '1608': '3457000'
+    '1614': '3403177840'
+    '1808': '3403524900'
+    '2002': '3403913150'
+    '2004': '3421000'
+    '2007': '3403931980'
+    '2009': '3440350'
+    '2012': '3459190'
+    '2013': '3461530'
+    '2014': '3464620'
+    '2015': '3464650'
+    '2018': '3471430'
+    '2020': '3479040'
+    '2119': '3458350'
+    '0101': '3400100'
+    '0102': '3402080'
+    '0103': '3407810'
+    '0107': '3420350'
+    '0114': '3440530'
+    '0117': '3400149410'
+    '0118': '3452950'
+    '0119': '3459640'
+    '0120': '3460600'
+    '0121': '3468430'
+    '0215': '3421480'
+    '0221': '3425770'
+    '0223': '3428680'
+    '0303': '3406670'
+    '0305': '3408920'
+    '0310': '3400517440'
+    '0315': '3400523850'
+    '0408': '3410000'
+    '0414': '3426820'
+    '0436': '3400781740'
+    '0505': '3400941610'
+    '0507': '3453490'
+    '0508': '3454360'
+    '0601': '3407600'
+    '0610': '3446680'
+    '0614': '3476070'
+    '0701': '3401304695'
+    '0702': '3401306260'
+    '0705': '3419390'
+    '0713': '3401347500'
+    '0716': '3401353680'
+    '0722': '3401379800'
+    '0811': '3401547250'
+    '0822': '3482120'
+    '0901': '3403580'
+    '0902': '3419360'
+    '0903': '3428650'
+    '0904': '3430210'
+    '0905': '3432250'
+    '0906': '3436000'
+    '0907': '3436510'
+    '0908': '3401752470'
+    '0909': '3466570'
+    '0910': '3474630'
+    '0911': '3401777930'
+    '0912': '3479610'
+  voters: district
+  office_types:
+    - city-council
+    - township-board
+  url: https://services2.arcgis.com/XVOqAjTOJ5P6ngMu/arcgis/rest/services/Ward_Boundaries_for_New_Jersey/FeatureServer/0/query?where=WARD_CODE+NOT+IN+(%2700%27%2C%27Central%27%2C%27East%27%2C%27North%27%2C%27South%27%2C%27West%27)&outFields=MCODE_1040%2CWARD_CODE&returnGeometry=true&outSR=4326&f=geojson
+  publisher: New Jersey Office of GIS (NJOGIS) / New Jersey Division of Elections
+  licence_text: Published by the New Jersey Office of GIS (NJOGIS) on NJGIN as public open data (Ward_Boundaries_for_New_Jersey).
+  retrieved_on: 2027-01-02
+  label_field: WARD_CODE
+  label_extract: last_integer
+  label_prefix: 'Ward '
   format: geojson
 - key: nm-albuquerque-council-districts
   place_geoid: '3502000'
@@ -667,6 +2346,19 @@
   licence_text: 'No licence is stated on the layer, its feature service or its ArcGIS Online item ("E1 Districts for Lookup", owner CoRRGIS: "This feature layer is currently used on the Council District Lookup Map on the CoRRGIS Map Gallery."); published by the City of Rio Rancho in its own ArcGIS organisation.'
   retrieved_on: 2026-12-09
   label_field: DISTRICT
+  label_prefix: 'District '
+  format: geojson
+- key: nv-board-of-regents-districts
+  state_geoid: '32'
+  voters: district
+  office_types:
+    - university-regent
+  url: https://services9.arcgis.com/UU5yXg9PV67U0ebq/arcgis/rest/services/2021Regents_BDR_Final/FeatureServer/2/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Nevada Legislative Counsel Bureau
+  licence_text: Published by the Nevada Legislative Counsel Bureau (NVLCB) as public redistricting open data (2021Regents_BDR_Final).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_extract: last_integer
   label_prefix: 'District '
   format: geojson
 - key: nv-henderson-council-wards
@@ -741,6 +2433,19 @@
   label_extract: last_integer
   label_prefix: 'Ward '
   format: geojson
+- key: oh-cleveland-wards
+  place_geoid: '3916000'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services3.arcgis.com/dty2kHktVXHrqO8i/arcgis/rest/services/Cleveland_Wards_1_2_25_Topocleaned_pop20/FeatureServer/0/query?where=1%3D1&outFields=Ward&returnGeometry=true&outSR=4326&f=geojson
+  publisher: City of Cleveland Open Data
+  licence_text: Published by City of Cleveland Open Data (opendataCLE) as public open data (City of Cleveland Wards 2026).
+  retrieved_on: 2027-01-01
+  label_field: Ward
+  label_extract: last_integer
+  label_prefix: 'Ward '
+  format: geojson
 - key: oh-columbus-council-districts
   place_geoid: '3918000'
   url: https://maps2.columbus.gov/arcgis/rest/services/Schemas/BaseLayers/MapServer/3/query?where=1%3D1&outFields=*&f=geojson
@@ -789,6 +2494,98 @@
   label_extract: last_integer
   label_prefix: 'Ward '
   format: geojson
+- key: ok-county-commissioner-districts
+  state_fips: '40'
+  unit_field: name
+  unit_map:
+    Adair: '40001'
+    Alfalfa: '40003'
+    Atoka: '40005'
+    Beaver: '40007'
+    Beckham: '40009'
+    Blaine: '40011'
+    Bryan: '40013'
+    Caddo: '40015'
+    Canadian: '40017'
+    Carter: '40019'
+    Cherokee: '40021'
+    Choctaw: '40023'
+    Cimarron: '40025'
+    Cleveland: '40027'
+    Coal: '40029'
+    Comanche: '40031'
+    Cotton: '40033'
+    Craig: '40035'
+    Creek: '40037'
+    Custer: '40039'
+    Delaware: '40041'
+    Dewey: '40043'
+    Ellis: '40045'
+    Garfield: '40047'
+    Garvin: '40049'
+    Grady: '40051'
+    Grant: '40053'
+    Greer: '40055'
+    Harmon: '40057'
+    Harper: '40059'
+    Haskell: '40061'
+    Hughes: '40063'
+    Jackson: '40065'
+    Jefferson: '40067'
+    Johnston: '40069'
+    Kay: '40071'
+    Kingfisher: '40073'
+    Kiowa: '40075'
+    Latimer: '40077'
+    LeFlore: '40079'
+    Lincoln: '40081'
+    Logan: '40083'
+    Love: '40085'
+    Major: '40093'
+    Marshall: '40095'
+    Mayes: '40097'
+    McClain: '40087'
+    McCurtain: '40089'
+    McIntosh: '40091'
+    Murray: '40099'
+    Muskogee: '40101'
+    Noble: '40103'
+    Nowata: '40105'
+    Okfuskee: '40107'
+    Oklahoma: '40109'
+    Okmulgee: '40111'
+    Osage: '40113'
+    Ottawa: '40115'
+    Pawnee: '40117'
+    Payne: '40119'
+    Pittsburg: '40121'
+    Pontotoc: '40123'
+    Pottawatomie: '40125'
+    Pushmataha: '40127'
+    Roger Mills: '40129'
+    Rogers: '40131'
+    Seminole: '40133'
+    Sequoyah: '40135'
+    Stephens: '40137'
+    Texas: '40139'
+    Tillman: '40141'
+    Tulsa: '40143'
+    Wagoner: '40145'
+    Washington: '40147'
+    Washita: '40149'
+    Woods: '40151'
+    Woodward: '40153'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services1.arcgis.com/fX5tdb7yNbMYbdHc/arcgis/rest/services/State_of_Oklahoma_County_Commissioner_Districts_2020/FeatureServer/0/query?where=1%3D1&outFields=name%2Cdistrict&returnGeometry=true&outSR=4326&f=geojson
+  publisher: State of Oklahoma County Commissioner Districts (Public ArcGIS Feature Service)
+  licence_text: Public ArcGIS Online feature service publishing post-2020 Oklahoma county commissioner district boundaries across all 77 counties.
+  retrieved_on: 2027-01-01
+  label_field: district
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
 - key: ok-norman-wards
   place_geoid: '4052500'
   url: https://services.arcgis.com/rt1leD4Hj3sLGHNL/arcgis/rest/services/Council_Wards/FeatureServer/1/query?where=1%3D1&outFields=Ward_num&f=geojson
@@ -833,6 +2630,46 @@
   label_field: district
   label_prefix: 'District '
   format: geojson
+- key: ri-district-municipalities-council-districts
+  state_fips: '44'
+  unit_field: TOWN
+  unit_map:
+    Coventry: '4400318640'
+    Cumberland: '4400720080'
+    Johnston: '4400737720'
+    Lincoln: '4400741500'
+    North Providence: '4400751760'
+    Pawtucket: '4454640'
+  dissolve_field: Ward
+  voters: district
+  office_types:
+    - city-council
+    - township-board
+    - township-officer
+  url: https://services2.arcgis.com/S8zZg9pg23JUEexQ/arcgis/rest/services/BND_Voting_Precincts_2022/FeatureServer/0/query?where=Ward+IS+NOT+NULL+AND+Ward+%3C%3E+%270%27&outFields=TOWN%2CWard&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Rhode Island Geographic Information System (RIGIS)
+  licence_text: Published by Rhode Island Geographic Information System (RIGIS) as public open data (BND_Voting_Precincts_2022).
+  retrieved_on: 2027-01-01
+  label_field: Ward
+  label_extract: last_integer
+  label_prefix: 'District '
+  skip_invalid_features: true
+  format: geojson
+- key: ri-pawtucket-party-wards
+  place_geoid: '4454640'
+  dissolve_field: Ward
+  voters: district
+  office_types:
+    - party-precinct-committee
+  url: https://services2.arcgis.com/S8zZg9pg23JUEexQ/arcgis/rest/services/BND_Voting_Precincts_2022/FeatureServer/0/query?where=TOWN%3D%27Pawtucket%27+AND+Ward+IS+NOT+NULL+AND+Ward+%3C%3E+%270%27&outFields=Ward&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Rhode Island Geographic Information System (RIGIS)
+  licence_text: Published by Rhode Island Geographic Information System (RIGIS) as public open data (BND_Voting_Precincts_2022).
+  retrieved_on: 2027-01-01
+  label_field: Ward
+  label_extract: last_integer
+  label_prefix: 'Ward '
+  skip_invalid_features: true
+  format: geojson
 - key: ri-providence-wards
   place_geoid: '4459000'
   url: https://services6.arcgis.com/wv9mHoqblhTsnqdG/ArcGIS/rest/services/PVD_Boundaries/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&f=geojson
@@ -842,6 +2679,27 @@
   label_field: DISTRICT
   label_prefix: 'Ward '
   format: geojson
+- key: ri-warded-municipalities-wards
+  state_fips: '44'
+  unit_field: TOWN
+  unit_map:
+    Central Falls: '4414140'
+    Cranston: '4419180'
+    East Providence: '4422960'
+    Newport: '4449960'
+    Warwick: '4474300'
+    West Warwick: '4400378440'
+  dissolve_field: Ward
+  voters: district
+  url: https://services2.arcgis.com/S8zZg9pg23JUEexQ/arcgis/rest/services/BND_Voting_Precincts_2022/FeatureServer/0/query?where=Ward+IS+NOT+NULL+AND+Ward+%3C%3E+%270%27&outFields=TOWN%2CWard&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Rhode Island Geographic Information System (RIGIS)
+  licence_text: Published by Rhode Island Geographic Information System (RIGIS) as public open data (BND_Voting_Precincts_2022).
+  retrieved_on: 2027-01-01
+  label_field: Ward
+  label_extract: last_integer
+  label_prefix: 'Ward '
+  skip_invalid_features: true
+  format: geojson
 - key: sc-charleston-council-districts
   place_geoid: '4513330'
   url: https://services2.arcgis.com/tQaXW7Zb1Vphzvgd/arcgis/rest/services/City_Council_Districts/FeatureServer/0/query?where=1%3D1&outFields=DIST_ID&f=geojson
@@ -849,6 +2707,77 @@
   licence_text: The City of Charleston makes no warranty, representation, or guarantee as to the content, sequence, accuracy, timeliness, or completeness of any information provided herein or derived from the mapping data for any reason. The City of Charleston explicity disclaims any representations and warranties, including, without limitation, the implied warranties of merchantability and fitness for a particular purpose. The user knowingly waives any and all claims for damages against any and all of the entities comprising the City of Charleston that may arise from the mapping data.
   retrieved_on: 2026-12-14
   label_field: DIST_ID
+  label_prefix: 'District '
+  format: geojson
+- key: sc-county-council-districts
+  state_fips: '45'
+  unit_field: FIPS
+  voters: district
+  office_types:
+    - county-commission
+  url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/County_Council_Districts/FeatureServer/0/query?where=1%3D1&outFields=FIPS%2CDistrict&returnGeometry=true&outSR=4326&f=geojson
+  publisher: South Carolina Revenue and Fiscal Affairs Office (SC GIS)
+  licence_text: Published by the South Carolina Revenue and Fiscal Affairs Office on its public map server (gis.state.sc.us, Boundaries_Districts/County_Council_Districts).
+  retrieved_on: 2027-01-01
+  label_field: District
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: sc-municipal-council-districts
+  state_fips: '45'
+  unit_field: Municipali
+  unit_map:
+    AIKEN: '4500550'
+    BARNWELL: '4504060'
+    BATESBURG-LEESVILLE: '4504300'
+    BENNETTSVILLE: '4505680'
+    CHARLESTON: '4513330'
+    CHERAW: '4513600'
+    CHESTERFIELD: '4514140'
+    COLUMBIA: '4516000'
+    DILLON: '4519420'
+    EASLEY: '4521985'
+    FLORENCE: '4525810'
+    FORTMILL: '4526890'
+    FOUNTAIN INN: '4527070'
+    GAFFNEY: '4528060'
+    GREENVILLE: '4530850'
+    GREENWOOD: '4530895'
+    GREER: '4530985'
+    HARTSVILLE: '4532560'
+    HILTON HEAD: '4534045'
+    LANCASTER: '4539895'
+    LAURENS: '4540615'
+    LIBERTY: '4541380'
+    MANNING: '4544350'
+    MCCORMICK: '4543720'
+    NEWBERRY: '4549570'
+    NORTH CHARLESTON: '4550875'
+    NORTH MYRTLE BEACH: '4551280'
+    ORANGEBURG: '4553080'
+    PENDLETON: '4555645'
+    ROCK HILL: '4561405'
+    SIMPSONVILLE: '4566580'
+    SPARTANBURG: '4568290'
+    ST. GEORGE: '4562530'
+    ST. MATTHEWS: '4562620'
+    SUMMERVILLE: '4570270'
+    SUMTER: '4570405'
+    UNION: '4573105'
+    WEST COLUMBIA: '4575850'
+    WINNSBORO: '4578460'
+    YORK: '4579630'
+  voters: district
+  office_types:
+    - city-council
+  exclude_geoids:
+    - '4513330'
+    - '4550875'
+  url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0/query?where=1%3D1&outFields=Municipali%2CDISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: South Carolina Revenue and Fiscal Affairs Office (SC GIS)
+  licence_text: Published by the South Carolina Revenue and Fiscal Affairs Office on its public map server (gis.state.sc.us, Boundaries_Districts/Municipal_Council_Districts).
+  retrieved_on: 2027-01-02
+  label_field: DISTRICT
   label_prefix: 'District '
   format: geojson
 - key: sc-north-charleston-council-districts
@@ -860,14 +2789,229 @@
   label_field: DISTRICT
   label_prefix: 'District '
   format: geojson
+- key: sc-school-board-districts
+  state_fips: '45'
+  unit_field: SchoolDist
+  unit_map:
+    Abbeville County School District: '4500690'
+    Aiken County School District: '4500720'
+    Allendale County School District: '4500750'
+    Anderson School District 1: '4500780'
+    Anderson School District 2: '4500810'
+    Anderson School District 3: '4500840'
+    Anderson School District 4: '4500870'
+    Anderson School District 5: '4500900'
+    Bamberg County School District: '4503916'
+    Barnwell County School District: '4501080'
+    Beaufort County School District: '4501110'
+    Berkeley County School District: '4501170'
+    Calhoun County Public Schools: '4501250'
+    Charleston County School District: '4501440'
+    Cherokee County School District: '4501500'
+    Chester County School District: '4501530'
+    Chesterfield County School District: '4501560'
+    Clarendon County School District: '4503915'
+    Colleton County School District: '4501830'
+    Darlington County School District: '4501860'
+    Dorchester County School District 2: '4502010'
+    Dorchester School District 4: '4500002'
+    Edgefield County School District: '4502070'
+    Fairfield County School District: '4502100'
+    Florence County School District 1: '4502130'
+    Florence County School District 3: '4502190'
+    Florence County School District 5: '4502250'
+    Georgetown County School District: '4502280'
+    Greenville County School District: '4502310'
+    Greenwood County School District 50: '4502340'
+    Hampton County School District: '4503912'
+    Horry County School District: '4502490'
+    Jasper County School District: '4502520'
+    Kershaw County School District: '4502550'
+    Lancaster County School District: '4502580'
+    Laurens County School District 55: '4502610'
+    Laurens County School District 56: '4502640'
+    Lee County School District: '4502670'
+    Marion County School District: '4503908'
+    Marlboro County School District: '4502970'
+    Newberry County School District: '4503030'
+    Oconee County School District: '4503060'
+    Orangeburg County School District: '4503910'
+    Pickens County School District: '4503330'
+    Richland County School District 1: '4503360'
+    Saluda County School District: '4503460'
+    Spartanburg County School District 5: '4503600'
+    Spartanburg County School District 7: '4503660'
+    Sumter County County School District: '4503902'
+    Union County School District: '4503750'
+    Williamsburg County School District: '4503780'
+    York County School District 1: '4503810'
+    York County School District 2: '4503840'
+    York County School District 3: '4503870'
+  voters: district
+  office_types:
+    - school-board
+  url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/School_Board_Districts/FeatureServer/0/query?where=SchoolBoar+NOT+LIKE+%27%25At+Large%25%27&outFields=SchoolDist%2CSchoolBoar&returnGeometry=true&outSR=4326&f=geojson
+  publisher: South Carolina Revenue and Fiscal Affairs Office (SC GIS)
+  licence_text: Published by the South Carolina Revenue and Fiscal Affairs Office on its public map server (gis.state.sc.us, Boundaries_Districts/School_Board_Districts).
+  retrieved_on: 2027-01-02
+  label_field: SchoolBoar
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: sd-sioux-falls-council-districts
+  place_geoid: '4659020'
+  voters: district
+  office_types:
+    - city-council
+  url: https://gis.siouxfalls.gov/arcgis/rest/services/Data/Community/MapServer/5/query?where=1%3D1&outFields=name&returnGeometry=true&outSR=4326&f=geojson
+  publisher: City of Sioux Falls GIS
+  licence_text: Published by the City of Sioux Falls on its public ArcGIS server (gis.siouxfalls.gov, Data/Community layer 5, Council Districts).
+  retrieved_on: 2027-01-02
+  label_field: name
+  format: geojson
+- key: tn-county-commission-districts
+  state_fips: '47'
+  unit_field: COUNTY
+  unit_map:
+    '1': '47001'
+    '3': '47003'
+    '7': '47007'
+    '11': '47011'
+    '13': '47013'
+    '15': '47015'
+    '17': '47017'
+    '19': '47019'
+    '21': '47021'
+    '23': '47023'
+    '27': '47027'
+    '29': '47029'
+    '31': '47031'
+    '33': '47033'
+    '35': '47035'
+    '39': '47039'
+    '41': '47041'
+    '43': '47043'
+    '45': '47045'
+    '49': '47049'
+    '51': '47051'
+    '53': '47053'
+    '55': '47055'
+    '57': '47057'
+    '59': '47059'
+    '61': '47061'
+    '63': '47063'
+    '65': '47065'
+    '67': '47067'
+    '69': '47069'
+    '71': '47071'
+    '73': '47073'
+    '75': '47075'
+    '77': '47077'
+    '79': '47079'
+    '81': '47081'
+    '83': '47083'
+    '87': '47087'
+    '89': '47089'
+    '91': '47091'
+    '93': '47093'
+    '97': '47097'
+    '99': '47099'
+    '101': '47101'
+    '103': '47103'
+    '105': '47105'
+    '107': '47107'
+    '109': '47109'
+    '111': '47111'
+    '113': '47113'
+    '115': '47115'
+    '117': '47117'
+    '119': '47119'
+    '121': '47121'
+    '123': '47123'
+    '125': '47125'
+    '127': '47127'
+    '129': '47129'
+    '131': '47131'
+    '133': '47133'
+    '135': '47135'
+    '137': '47137'
+    '139': '47139'
+    '141': '47141'
+    '143': '47143'
+    '145': '47145'
+    '147': '47147'
+    '149': '47149'
+    '151': '47151'
+    '153': '47153'
+    '155': '47155'
+    '157': '47157'
+    '159': '47159'
+    '161': '47161'
+    '163': '47163'
+    '165': '47165'
+    '167': '47167'
+    '169': '47169'
+    '171': '47171'
+    '173': '47173'
+    '175': '47175'
+    '177': '47177'
+    '179': '47179'
+    '181': '47181'
+    '183': '47183'
+    '185': '47185'
+    '187': '47187'
+    '189': '47189'
+    '005': '47005'
+    '007': '47007'
+    '009': '47009'
+    '011': '47011'
+    '015': '47015'
+    '025': '47025'
+    '027': '47027'
+    '029': '47029'
+    '033': '47033'
+    '037': '47037'
+    '039': '47039'
+    '041': '47041'
+    '045': '47045'
+    '047': '47047'
+    '051': '47051'
+    '055': '47055'
+    '057': '47057'
+    '061': '47061'
+    '063': '47063'
+    '067': '47067'
+    '071': '47071'
+    '073': '47073'
+    '079': '47079'
+    '085': '47085'
+    '087': '47087'
+    '089': '47089'
+    '091': '47091'
+    '095': '47095'
+    '097': '47097'
+    '099': '47099'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services2.arcgis.com/63Ka7QbNqm4NLbeo/arcgis/rest/services/Redistricting_Address_Lookup/FeatureServer/2/query?where=1%3D1&outFields=COUNTY%2CNEWCCDDISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Tennessee Comptroller of the Treasury
+  licence_text: Published by the Tennessee Comptroller of the Treasury (Office of Local Government / GIS) as public open data (Redistricting_Address_Lookup layer 2, County Commission Districts New).
+  retrieved_on: 2027-01-02
+  label_field: NEWCCDDISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  paginate: true
+  format: geojson
 - key: tx-austin-council-districts
   place_geoid: '4805000'
-  url: https://services.arcgis.com/0L95CJ0VTaxqcmED/arcgis/rest/services/BOUNDARIES_single_member_districts/FeatureServer/0/query?where=1%3D1&outFields=*&f=geojson
+  url: https://services.arcgis.com/0L95CJ0VTaxqcmED/arcgis/rest/services/BOUNDARIES_single_member_districts/FeatureServer/0/query?where=1%3D1&outFields=COUNCIL_DISTRICT&returnGeometry=true&outSR=4326&f=geojson
   publisher: City of Austin
   licence_text: This product is for informational purposes and may not have been prepared for or be suitable for legal, engineering, or surveying purposes. It does not represent an on-the-ground survey and represents only the approximate relative location of property boundaries. This product has been produced by the Communications and Technology Management Department for the sole purpose of geographic reference. No warranty is made by the City of Austin regarding specific accuracy or completeness.
   retrieved_on: 2026-11-28
   label_field: COUNCIL_DISTRICT
   label_prefix: 'District '
+  max_population_deviation_pct: 25
   format: geojson
 - key: tx-bastrop-county-commissioner-precincts
   county_geoid: '48021'
@@ -934,17 +3078,17 @@
   state_fips: '48'
   unit_field: County
   unit_map:
-    Angelina: '48005'
-    Houston: '48225'
-    Nacogdoches: '48347'
-    Newton: '48351'
-    Polk: '48373'
-    Sabine: '48403'
-    San Augustine: '48405'
-    San Jacinto: '48407'
-    Shelby: '48419'
-    Trinity: '48455'
-    Tyler: '48457'
+    Angelina County: '48005'
+    Houston County: '48225'
+    Nacogdoches County: '48347'
+    Newton County: '48351'
+    Polk County: '48373'
+    Sabine County: '48403'
+    San Augustine County: '48405'
+    San Jacinto County: '48407'
+    Shelby County: '48419'
+    Trinity County: '48455'
+    Tyler County: '48457'
   dissolve_field: PRECINCT
   voters: district
   office_types:
@@ -1057,6 +3201,41 @@
   label_extract: last_integer
   label_prefix: 'Precinct '
   format: geojson
+- key: tx-hgac-regional-council-districts
+  state_fips: '48'
+  unit_field: CITY
+  unit_map:
+    Alvin: '4802272'
+    Baytown: '4806128'
+    Clute: '4815652'
+    El Campo: '4822864'
+    Freeport: '4827420'
+    Fulshear: '4827876'
+    Galveston: '4828068'
+    Hitchcock: '4834220'
+    Huntsville: '4835528'
+    Iowa Colony: '4836092'
+    Katy: '4838476'
+    La Marque: '4841116'
+    La Porte: '4841440'
+    Missouri City: '4848804'
+    Pasadena: '4856000'
+    Rosenberg: '4863284'
+    Sugar Land: '4870808'
+    Texas City: '4872392'
+    Wharton: '4878136'
+  voters: district
+  office_types:
+    - city-council
+  exclude_geoids:
+    - '4835000'
+  url: https://gis.h-gac.com/arcgis/rest/services/Open_Data/Boundaries/MapServer/15/query?where=1%3D1&outFields=CITY%2CDISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Houston-Galveston Area Council (H-GAC)
+  licence_text: Published by the Houston-Galveston Area Council (H-GAC) as public open data on gis.h-gac.com (Open_Data/Boundaries layer 15).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_prefix: 'District '
+  format: geojson
 - key: tx-hockley-county-commissioner-precincts
   county_geoid: '48219'
   voters: district
@@ -1069,6 +3248,18 @@
   label_field: DISTRICT
   label_extract: last_integer
   label_prefix: 'Precinct '
+  format: geojson
+- key: tx-houston-council-districts
+  place_geoid: '4835000'
+  voters: district
+  office_types:
+    - city-council
+  url: https://mycity2.houstontx.gov/gisweb02/rest/services/HoustonMap/Administrative_Boundary/MapServer/2/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: City of Houston
+  licence_text: Published by the City of Houston GIS on its public map server (mycity2.houstontx.gov, HoustonMap/Administrative_Boundary layer 2).
+  retrieved_on: 2027-01-01
+  label_field: DISTRICT
+  label_prefix: 'District '
   format: geojson
 - key: tx-jefferson-county-commissioner-precincts
   county_geoid: '48245'
@@ -1222,6 +3413,19 @@
   label_field: CITYCOUNCIL_ID
   label_prefix: 'District '
   format: geojson
+- key: ut-state-board-of-education-districts
+  state_geoid: '49'
+  voters: district
+  office_types:
+    - state-education-board
+  url: https://services1.arcgis.com/99lidPhWCzftIe9K/arcgis/rest/services/UtahSchoolBoardDistricts2022to2032/FeatureServer/0/query?where=1%3D1&outFields=DIST&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Utah Geospatial Resource Center (UGRC)
+  licence_text: Published by the Utah Geospatial Resource Center (UtahAGRC) as public domain open data (UtahSchoolBoardDistricts2022to2032).
+  retrieved_on: 2027-01-01
+  label_field: DIST
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
 - key: va-richmond-council-districts
   place_geoid: '5167000'
   url: https://services1.arcgis.com/k3vhq11XkBNeeOfM/arcgis/rest/services/CouncilDistricts/FeatureServer/0/query?where=1%3D1&outFields=*&f=geojson
@@ -1240,6 +3444,41 @@
   label_field: District
   label_prefix: 'District '
   format: geojson
+- key: vt-burlington-council-districts
+  place_geoid: '5010675'
+  dissolve_field: LCLDIST
+  voters: district
+  office_types:
+    - city-council
+  url: https://services1.arcgis.com/BkFxaEFNwHqX3tAw/arcgis/rest/services/FS_VCGI_VT_Municipal_Voting_Districts_SP_v1/FeatureServer/0/query?where=TOWNGEOID%3D%275000710675%27+AND+LCLDIST+IS+NOT+NULL&outFields=LCLDIST&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Vermont Center for Geographic Information (VCGI)
+  licence_text: Published by the Vermont Center for Geographic Information (VCGI) as public open data (FS_VCGI_VT_Municipal_Voting_Districts_SP_v1, dissolved by LCLDIST for Burlington city council districts).
+  retrieved_on: 2027-01-02
+  label_field: LCLDIST
+  label_map:
+    Central: Central District
+    East: East District
+    North: North District
+    South: South District
+  format: geojson
+- key: vt-municipal-wards
+  state_fips: '50'
+  unit_field: TOWNGEOID
+  unit_map:
+    '5000710675': '5010675'
+    '5001161675': '5061675'
+    '5002161225': '5061225'
+    '5002303175': '5003175'
+    '5002346000': '5046000'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services1.arcgis.com/BkFxaEFNwHqX3tAw/arcgis/rest/services/FS_VCGI_VT_Municipal_Voting_Districts_SP_v1/FeatureServer/0/query?where=HASWARDS%3D%27Yes%27+AND+TOWNGEOID+IN+%28%275000710675%27%2C%275001161675%27%2C%275002161225%27%2C%275002303175%27%2C%275002346000%27%29&outFields=TOWNGEOID%2CWARD&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Vermont Center for Geographic Information (VCGI)
+  licence_text: Published by the Vermont Center for Geographic Information (VCGI) as public open data (FS_VCGI_VT_Municipal_Voting_Districts_SP_v1, municipal voting wards).
+  retrieved_on: 2027-01-02
+  label_field: WARD
+  format: geojson
 - key: wa-spokane-council-districts
   place_geoid: '5367000'
   url: https://services.arcgis.com/3PDwyTturHqnGCu0/arcgis/rest/services/City_Council/FeatureServer/2/query?where=1%3D1&outFields=*&f=geojson
@@ -1257,6 +3496,218 @@
   retrieved_on: 2026-11-28
   label_field: district
   label_prefix: 'District '
+  format: geojson
+- key: wi-county-supervisory-districts
+  state_fips: '55'
+  unit_field: CNTY_FIPS
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services1.arcgis.com/FDsAtKBk8Hy4cAH0/arcgis/rest/services/WI_County_Supervisory_Districts_Current/FeatureServer/0/query?where=1%3D1&outFields=CNTY_FIPS%2CSUPERID&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Wisconsin Legislative Technology Services Bureau (LTSB)
+  licence_text: Published by the Wisconsin Legislative Technology Services Bureau (LTSB) as public open data (WI_County_Supervisory_Districts_Current).
+  retrieved_on: 2027-01-02
+  label_field: SUPERID
+  label_extract: last_integer
+  label_prefix: 'District '
+  paginate: true
+  format: geojson
+- key: wi-municipal-aldermanic-districts
+  state_fips: '55'
+  unit_field: COUSUBFP
+  unit_map:
+    '10025': '5510025'
+    '11062': '5511062'
+    '11200': '5511200'
+    '13375': '5513375'
+    '14325': '5514325'
+    '14475': '5514475'
+    '14575': '5514575'
+    '15725': '5515725'
+    '16150': '5516150'
+    '16450': '5516450'
+    '17425': '5517425'
+    '17950': '5517950'
+    '17975': '5517975'
+    '18025': '5518025'
+    '19400': '5519400'
+    '19450': '5519450'
+    '19775': '5519775'
+    '20350': '5520350'
+    '21225': '5521225'
+    '21625': '5521625'
+    '22300': '5522300'
+    '22575': '5522575'
+    '23300': '5523300'
+    '23800': '5523800'
+    '24075': '5524075'
+    '25600': '5525600'
+    '25950': '5525950'
+    '27000': '5527000'
+    '27300': '5527300'
+    '28875': '5528875'
+    '29050': '5529050'
+    '29400': '5529400'
+    '31000': '5531000'
+    '31175': '5531175'
+    '31300': '5531300'
+    '31575': '5531575'
+    '33000': '5533000'
+    '34825': '5534825'
+    '35750': '5535750'
+    '35950': '5535950'
+    '36250': '5536250'
+    '36525': '5536525'
+    '38675': '5538675'
+    '38800': '5538800'
+    '39225': '5539225'
+    '39350': '5539350'
+    '39525': '5539525'
+    '40775': '5540775'
+    '41450': '5541450'
+    '41675': '5541675'
+    '42250': '5542250'
+    '46075': '5546075'
+    '48000': '5548000'
+    '48350': '5548350'
+    '48500': '5548500'
+    '49300': '5549300'
+    '49400': '5549400'
+    '49450': '5549450'
+    '49675': '5549675'
+    '50025': '5550025'
+    '50200': '5550200'
+    '50425': '5550425'
+    '50825': '5550825'
+    '51025': '5551025'
+    '51150': '5551150'
+    '51250': '5551250'
+    '51575': '5551575'
+    '53000': '5553000'
+    '53100': '5553100'
+    '53600': '5553600'
+    '53875': '5553875'
+    '54075': '5554075'
+    '54500': '5554500'
+    '55275': '5555275'
+    '55750': '5555750'
+    '55800': '5555800'
+    '55875': '5555875'
+    '56125': '5556125'
+    '56375': '5556375'
+    '56800': '5556800'
+    '56900': '5556900'
+    '56925': '5556925'
+    '57100': '5557100'
+    '58800': '5558800'
+    '59250': '5559250'
+    '59350': '5559350'
+    '59400': '5559400'
+    '59925': '5559925'
+    '60825': '5560825'
+    '60875': '5560875'
+    '62175': '5562175'
+    '62240': '5562240'
+    '63100': '5563100'
+    '63250': '5563250'
+    '63525': '5563525'
+    '63700': '5563700'
+    '64100': '5564100'
+    '64450': '5564450'
+    '65050': '5565050'
+    '65375': '5565375'
+    '65600': '5565600'
+    '66000': '5566000'
+    '66800': '5566800'
+    '67200': '5567200'
+    '67350': '5567350'
+    '67625': '5567625'
+    '68175': '5568175'
+    '68275': '5568275'
+    '70550': '5570550'
+    '70650': '5570650'
+    '72150': '5572150'
+    '72925': '5572925'
+    '72975': '5572975'
+    '73025': '5573025'
+    '73200': '5573200'
+    '75125': '5575125'
+    '75325': '5575325'
+    '75625': '5575625'
+    '76625': '5576625'
+    '77200': '5577200'
+    '77675': '5577675'
+    '77875': '5577875'
+    '78600': '5578600'
+    '78650': '5578650'
+    '79625': '5579625'
+    '80075': '5580075'
+    '80125': '5580125'
+    '82600': '5582600'
+    '82925': '5582925'
+    '83525': '5583525'
+    '83925': '5583925'
+    '83975': '5583975'
+    '84250': '5584250'
+    '84375': '5584375'
+    '84425': '5584425'
+    '84475': '5584475'
+    '84625': '5584625'
+    '84675': '5584675'
+    '85300': '5585300'
+    '85350': '5585350'
+    '85475': '5585475'
+    '85575': '5585575'
+    '86400': '5586400'
+    '86925': '5586925'
+    '88150': '5588150'
+    '88200': '5588200'
+    '00100': '5500100'
+    '00275': '5500275'
+    '01000': '5501000'
+    '01225': '5501225'
+    '01550': '5501550'
+    '01725': '5501725'
+    '02250': '5502250'
+    '02375': '5502375'
+    '03225': '5503225'
+    '03425': '5503425'
+    '04625': '5504625'
+    '04875': '5504875'
+    '05900': '5505900'
+    '06350': '5506350'
+    '06925': '5506925'
+    '07900': '5507900'
+    '08225': '5508225'
+    '08850': '5508850'
+    '09725': '5509725'
+  dissolve_field: ALDERID
+  voters: district
+  office_types:
+    - city-council
+  url: https://services1.arcgis.com/FDsAtKBk8Hy4cAH0/arcgis/rest/services/WI_Municipal_Wards_Current/FeatureServer/0/query?where=CTV+IN+(%27C%27%2C%27V%27)+AND+ALDERID+IS+NOT+NULL+AND+ALDERID%3C%3E%2700%27+AND+ALDERID%3C%3E%27%27&outFields=COUSUBFP%2CALDERID&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Wisconsin Legislative Technology Services Bureau (LTSB)
+  licence_text: Published by the Wisconsin Legislative Technology Services Bureau (LTSB) as public open data (WI_Municipal_Wards_Current, dissolved by COUSUBFP and ALDERID).
+  retrieved_on: 2027-01-02
+  label_field: ALDERID
+  label_extract: last_integer
+  label_prefix: 'District '
+  skip_invalid_features: true
+  paginate: true
+  format: geojson
+- key: wv-county-magisterial-districts
+  state_fips: '54'
+  unit_field: GEOID
+  unit_prefix_length: 5
+  voters: whole_unit
+  office_types:
+    - county-commission
+  url: https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Places_CouSub_ConCity_SubMCD/MapServer/1/query?where=STATE%3D%2754%27+AND+LSADC+IN+%28%2727%27%2C%2728%27%29&outFields=GEOID%2CNAME&returnGeometry=true&outSR=4326&f=geojson
+  publisher: U.S. Census Bureau
+  licence_text: Copyright protection is not available for any work of the United States Government (Title 17 U.S.C., Section 105).
+  retrieved_on: 2027-01-02
+  label_field: NAME
+  paginate: true
   format: geojson
 - key: wy-casper-wards
   place_geoid: '5613150'

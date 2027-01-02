@@ -53,6 +53,11 @@ import {
 import type { StatePerson } from './inputs.ts';
 import type { UsedLink } from './join.ts';
 import type { PersonTotals } from './rows.ts';
+import {
+  NC_DEFAULT_REPORT_KINDS,
+  readRegisteredFiledReports,
+  readRegisteredNoReportMarks,
+} from './run.ts';
 import { buildStatePersonCycles, resolvePersonNoReport, validateNoReportMark } from './scope.ts';
 import type { StateFiledReport, StateWindow } from './types.ts';
 
@@ -980,5 +985,97 @@ describe('DN-232: filed reports for NC, CO, and WA', () => {
     // Sanity check: zero PII in serialized outputs
     expect(looksPersonal(JSON.stringify(res.reports))).toBe(false);
     expect(validateFiledReports(res.reports).valid).toHaveLength(1);
+  });
+
+  it('wires registered standalone filed-report and no-report mark readers into money-state runner helpers', async () => {
+    const flUrl = 'https://dos.elections.myflorida.com/cgi-bin/TreSel.exe';
+    const mtUrl = 'https://cers-ext.mt.gov/CampaignTracker/public/search?electionYear=2026';
+    const kyUrl = 'https://secure.kentucky.gov/kref/publicsearch/ExportSearch?ElectionYear=2026';
+    const tnListUrl = 'https://apps.tn.gov/tncamp/public/cpsearch.htm';
+    const tnReportUrl = 'https://apps.tn.gov/tncamp/public/viewreport.htm?reportId=TN-7001';
+    const coUrl =
+      'https://tracer.sos.colorado.gov/PublicSite/SearchPages/PoliticalRaceSearch.aspx?ElectionYear=2026';
+
+    const ctx = mockCtx({
+      [flUrl]: `<table>
+        <tr><th>Candidate</th><th>Account</th><th>Office</th><th>Report Status</th><th>Election Year</th><th>Filed Date</th></tr>
+        <tr><td>Synthetic, Pat</td><td>80011</td><td>State Senator</td><td>W</td><td>2026</td><td>10/15/2026</td></tr>
+      </table>`,
+      [mtUrl]: JSON.stringify({
+        candidates: [
+          {
+            candidateId: '9001',
+            candidateName: 'Synthetic, Casey',
+            officeTitle: 'State Representative',
+            electionYear: '2026',
+            reportingStatus: 'Will spend less than $500',
+            filedDate: '2026-09-01',
+          },
+        ],
+      }),
+      [kyUrl]:
+        'Candidate Name,Office Sought,Election Year,Exemption Status,Total Receipts,Total Expenditures,Filed Date\n' +
+        '"Synthetic, Morgan",State Representative,2026,Exempt,$1200.00,$400.00,2026-08-15\n' +
+        '"OverLimit, Jordan",State Representative,2026,Exempt,$8500.00,$1000.00,2026-08-15\n',
+      [tnListUrl]: `<table>
+        <tr><th>Candidate</th><th>Office</th><th>District</th><th>Election Year</th><th>Reports</th></tr>
+        <tr><td>Synthetic, Taylor</td><td>State Representative</td><td>14</td><td>2026</td><td><a href="/tncamp/public/viewreport.htm?reportId=TN-7001">Q3 2026 10/10/2026</a></td></tr>
+      </table>`,
+      [tnReportUrl]: `<div>
+        <p>Reporting Period: 07/01/2026 to 09/30/2026</p>
+        <p>Date Filed: 10/10/2026</p>
+        <p>Beginning Balance: $1,000.00</p>
+        <p>Total Receipts: $4,000.00</p>
+        <p>Total Disbursements: $1,500.00</p>
+        <p>Ending Balance: $3,500.00</p>
+      </div>`,
+      [coUrl]: `<table>
+        <tr><th>CO_ID</th><th>Candidate</th><th>Committee</th><th>Office</th><th>County</th><th>Total Raised</th><th>Total Spent</th><th>Cash on Hand</th></tr>
+        <tr><td>20265001</td><td>Riley Synthetic</td><td>Riley for Senate</td><td>State Senator</td><td>Statewide</td><td>$2,500.00</td><td>$1,000.00</td><td>$1,500.00</td></tr>
+      </table>`,
+    });
+
+    const flMarks = await readRegisteredNoReportMarks(ctx, 'FL', [2026]);
+    expect(flMarks).toHaveLength(1);
+    expect(flMarks[0]).toMatchObject({ state: 'FL', kind: 'fl_dos_waiver', printedMark: 'W' });
+
+    const mtMarks = await readRegisteredNoReportMarks(ctx, 'MT', [2026]);
+    expect(mtMarks).toHaveLength(1);
+    expect(mtMarks[0]).toMatchObject({
+      state: 'MT',
+      kind: 'mt_copp_under_500',
+      thresholdCents: 50_000,
+    });
+
+    // KY exempt > $5,000 is held; valid exempt <= $5,000 is returned.
+    const kyMarks = await readRegisteredNoReportMarks(ctx, 'KY', [2026]);
+    expect(kyMarks).toHaveLength(1);
+    expect(kyMarks[0]).toMatchObject({
+      state: 'KY',
+      kind: 'ky_kref_exemption',
+      candidateName: 'Synthetic, Morgan',
+    });
+
+    const tnRead = await readRegisteredFiledReports(ctx, 'TN', [2026]);
+    expect(tnRead.reports).toHaveLength(1);
+    expect(tnRead.reports[0]).toMatchObject({
+      reportId: 'TN-7001',
+      openingCashCents: 100_000,
+      raisedCents: 400_000,
+      spentCents: 150_000,
+      closingCashCents: 350_000,
+    });
+
+    const coRead = await readRegisteredFiledReports(ctx, 'CO', [2026]);
+    expect(coRead.reports).toHaveLength(1);
+    expect(coRead.reports[0]).toMatchObject({
+      filerId: '20265001',
+      openingCashCents: 0,
+      raisedCents: 250_000,
+      spentCents: 100_000,
+      closingCashCents: 150_000,
+    });
+
+    expect(NC_DEFAULT_REPORT_KINDS).toContain('Certificate of Threshold');
   });
 });

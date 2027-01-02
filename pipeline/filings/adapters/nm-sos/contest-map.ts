@@ -255,39 +255,51 @@ function tigerKey(layer: 'cd' | 'sldu' | 'sldl', n: string): string {
   return `tiger:${layer}:${NM_FIPS}${n.padStart(layer === 'cd' ? 2 : 3, '0')}`;
 }
 
+/** An office placement with an optional seat label when a districted seat shares a whole-board office. */
+export type ResolvedNmFilingOffice = {
+  readonly officeSlug: string;
+  readonly seatLabel: string | null;
+};
+
 function placeOn(
   rule: NmOfficeRule,
   ofType: readonly ContestOffice[],
   row: AllowedFilingRow,
   contest: string,
   parse: ParseContext,
-): string | null {
+): ResolvedNmFilingOffice | null {
   const place = rule.place;
+  const plainSlug = (slug: string | null): ResolvedNmFilingOffice | null =>
+    slug === null ? null : { officeSlug: slug, seatLabel: null };
   switch (place) {
     case 'statewide':
-      return pickOne(ofType, row, parse);
+      return plainSlug(pickOne(ofType, row, parse));
     case 'cd':
     case 'sldu':
     case 'sldl': {
       const n = nmDistrictNumber(row.district_text);
       return n === null
         ? null
-        : pickOne(
-            ofType.filter((office) => office.districtKey === tigerKey(place, n)),
-            row,
-            parse,
+        : plainSlug(
+            pickOne(
+              ofType.filter((office) => office.districtKey === tigerKey(place, n)),
+              row,
+              parse,
+            ),
           );
     }
     case 'pec': {
       const n = nmDistrictNumber(row.district_text);
       return n === null
         ? null
-        : pickOne(
-            ofType.filter((office) =>
-              matchesSubDistrictKey(office.districtKey, 'state:NM', `district-${n}`),
+        : plainSlug(
+            pickOne(
+              ofType.filter((office) =>
+                matchesSubDistrictKey(office.districtKey, 'state:NM', `district-${n}`),
+              ),
+              row,
+              parse,
             ),
-            row,
-            parse,
           );
     }
     case 'judicial_district': {
@@ -296,10 +308,12 @@ function placeOn(
         return null;
       }
       const title = new RegExp(`^judge of the ${ordinal} judicial district court$`, 'iu');
-      return pickOne(
-        ofType.filter((office) => title.test(office.title)),
-        row,
-        parse,
+      return plainSlug(
+        pickOne(
+          ofType.filter((office) => title.test(office.title)),
+          row,
+          parse,
+        ),
       );
     }
     case 'county':
@@ -321,49 +335,69 @@ function placeInCounty(
   row: AllowedFilingRow,
   contest: string,
   parse: ParseContext,
-): string | null {
+): ResolvedNmFilingOffice | null {
   const county = nmCountyKey(row.jurisdiction_text, parse);
   if (county === null) {
     return null;
   }
   const inCounty = ofType.filter((office) => office.jurisdictionKey === county);
+  const plainSlug = (slug: string | null): ResolvedNmFilingOffice | null =>
+    slug === null ? null : { officeSlug: slug, seatLabel: null };
   switch (place) {
     case 'county':
-      return pickOne(inCounty, row, parse);
+      return plainSlug(pickOne(inCounty, row, parse));
     case 'county_division': {
       // A county of one magistrate office takes every division; one of several takes its division.
       if (inCounty.length === 1) {
-        return inCounty[0]?.slug ?? null;
+        return plainSlug(inCounty[0]?.slug ?? null);
       }
       const division = nmDivisionNumber(row.district_text);
       return division === null
         ? null
-        : pickOne(
-            inCounty.filter((office) =>
-              new RegExp(`, division ${division}$`, 'iu').test(office.title),
+        : plainSlug(
+            pickOne(
+              inCounty.filter((office) =>
+                new RegExp(`, division ${division}$`, 'iu').test(office.title),
+              ),
+              row,
+              parse,
             ),
-            row,
-            parse,
           );
     }
     case 'commission_district': {
       const n =
-        nmDistrictNumber(row.district_text) ?? /\bdistrict (\d+)$/u.exec(contest)?.[1] ?? null;
-      return n === null
-        ? null
-        : pickOne(
-            inCounty.filter((office) =>
-              matchesSubDistrictKey(office.districtKey, county, `district-${String(Number(n))}`),
-            ),
-            row,
-            parse,
-          );
+        nmDistrictNumber(row.district_text) ?? /\bdistrict 0*(\d+)$/u.exec(contest)?.[1] ?? null;
+      if (n === null) return null;
+      const distNum = String(Number(n));
+      const byDistrict = inCounty.filter((office) =>
+        matchesSubDistrictKey(office.districtKey, county, `district-${distNum}`),
+      );
+      if (byDistrict.length > 0) {
+        return plainSlug(pickOne(byDistrict, row, parse));
+      }
+      // Counties whose table holds a single whole-board commission office (no per-district rows)
+      // place districted commissioners on that board and keep `district-<n>` as the seat label.
+      if (!inCounty.some((office) => isSubUnitDistrictKey(office.districtKey))) {
+        const wholeBoards = inCounty.filter(
+          (office) =>
+            !/(?:,|\s)at[- ]large$/iu.test(office.title) &&
+            !office.districtKey.toLowerCase().endsWith(':at-large') &&
+            !/\blos alamos county council\b/iu.test(office.title),
+        );
+        const [sole] = wholeBoards;
+        if (wholeBoards.length === 1 && sole !== undefined) {
+          return { officeSlug: sole.slug, seatLabel: `district-${distNum}` };
+        }
+      }
+      return null;
     }
     case 'commission_at_large':
-      return pickOne(
-        inCounty.filter((office) => !isSubUnitDistrictKey(office.districtKey)),
-        row,
-        parse,
+      return plainSlug(
+        pickOne(
+          inCounty.filter((office) => !isSubUnitDistrictKey(office.districtKey)),
+          row,
+          parse,
+        ),
       );
   }
 }
@@ -381,8 +415,11 @@ export function nmRuleOf(
   return null;
 }
 
-/** The slug of the one office the first matching rule places; null when no rule matches or it finds none or several. */
-export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
+/** The slug (and optional seat label) of the one office the first matching rule places; null when none or several fit. */
+export function resolveOfficeWithSeat(
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ResolvedNmFilingOffice | null {
   const contest = nmContestText(row);
   const matched = nmRuleOf(contest);
   if (matched === null) {
@@ -396,4 +433,9 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
       (target.title === undefined || target.title.test(office.title)),
   );
   return placeOn(rule, ofType, row, contest, parse);
+}
+
+/** The slug of the one office the first matching rule places; null when no rule matches or it finds none or several. */
+export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
+  return resolveOfficeWithSeat(row, parse)?.officeSlug ?? null;
 }

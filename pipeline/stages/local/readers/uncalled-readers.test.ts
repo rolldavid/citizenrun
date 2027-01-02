@@ -2,6 +2,11 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { NO_FETCHER } from '../../../lib/runner.ts';
+import { fixtureContext } from '../../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { createMemoryBucket } from '../../../testing/memory-bucket.ts';
+import { NON_SEATING_PARTY_FEEDERS, READERS as IL_READERS, loadIlCountyPartyLookup } from './il.ts';
+import { evaluateTxSosUnlistedPrecinctChairs } from './tx.ts';
 
 const PIPELINE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const SOURCES_ROOT = join(PIPELINE_ROOT, 'sources');
@@ -23,60 +28,19 @@ const LOADER_EXPORT_RE =
 const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
   // Standalone top-level / sub-package source modules awaiting live runner or target registration
   'sources/acs-demographics.ts': 'offline demographics enrichment loader',
-  'sources/boston-roll-calls.ts': 'Boston roll-call vote parser awaiting records runner hook',
-  'sources/ca-local-votes.ts': 'California local vote parser awaiting records runner hook',
-  'sources/chicago-clerk.ts': 'Chicago clerk vote parser awaiting records runner hook',
-  'sources/civicplus-meetings.ts': 'CivicPlus RSS calendar parser awaiting meetings runner',
   'sources/fec-raw/redact.ts': 'test/redaction helper used by testing/money-redact.ts',
   'sources/federal-url-discovery.ts': 'federal SAM/EPA URL discovery helper',
-  'sources/finance/sd-summary.ts':
-    'SD campaign finance summary reader awaiting sd-sos-cf read-source terms approval',
-  'sources/fl-local-election-calendar.ts':
-    'Florida local election calendar parser awaiting scheduled calendar hook',
   'sources/foia-generic.ts': 'generic FOIA YAML mapping parser',
-  'sources/ipeds-hd.ts': 'NCES IPEDS directory loader for college board matching',
   'sources/legislature-start-years.ts': 'legislature member start-year lookup helper',
-  'sources/municode-peak.ts': 'Municode/Granicus Peak meeting platform reader',
   'sources/openelections.ts': 'OpenElections archive reader helper',
   'sources/openstates-dump/testing-dump.ts': 'test fixture builder for OpenStates dumps',
-  'sources/pay/senate-salaries.ts': 'state senate salary table parser',
-  'sources/registers/or-voting-districts.ts':
-    'Oregon voting districts register loader awaiting base-stage hook',
-  'sources/registration/nc-vip.ts':
-    'NC VIP county registration helper awaiting registration stage hook',
   // State local roster helpers and non-seating lookup tables
-  'sources/state-local-rosters/fl-soil-reviews.ts':
-    'FL soil conservation review parser awaiting live runner hook',
-  'sources/state-local-rosters/il-county-party-lookup.ts':
-    'non-seating IL county party lookup feeder',
-  'sources/state-local-rosters/il-lrseis-filers.ts':
-    'IL LRSEIS filer roster parser awaiting live runner hook',
-  'sources/state-local-rosters/in-gateway-100r.ts':
-    'IN Gateway 100R township roster parser awaiting live runner hook',
   'sources/state-local-rosters/in-party-lookup.ts':
     'non-seating IN party lookup feeder (in.gov terms restrict live fetch)',
-  'sources/state-local-rosters/ne-omaha-schools.ts':
-    'NE Omaha school board roster parser awaiting live runner hook',
-  'sources/state-local-rosters/ny-uncontested.ts':
-    'NY Election Law 6-160(2) parser awaiting county board lists',
-  'sources/state-local-rosters/oh-franklin-2027-schedule.ts':
-    'OH Franklin County 2027 office schedule parser awaiting live schedule hook',
   'sources/state-local-rosters/pa-council-review.ts': 'offline PA council review helper',
-  'sources/state-local-rosters/pa-election-board-acceptance.ts':
-    'PA election board acceptance parser awaiting live runner hook',
   'sources/state-local-rosters/tx-askted.ts':
     'TX AskTED reader used by ops/collection/tx-boards.ts',
-  'sources/state-local-rosters/tx-sos-unlisted.ts':
-    'TX SOS unlisted precinct-chair derivation guard',
   // State results parsers awaiting StateResultsSource registration
-  'sources/state-results/oh-no-candidates.ts':
-    'OH no-candidate vacancy helper awaiting StateResultsSource integration',
-  'sources/state-results/party-precinct-shared.ts':
-    'Shared party precinct canvass parser awaiting state-results runner hook',
-  'sources/state-results/tn-county-canvass.ts':
-    'TN county canvass PDF parser awaiting live runner hook',
-  'sources/state-results/tx-az-2024-county-canvass.ts':
-    'TX/AZ 2024 county canvass parser awaiting StateResultsSource registration',
   // Standalone state finance capture scripts
   'sources/states/ar-sos-capture.ts': 'standalone state capture CLI script',
   'sources/states/az-sos-capture.ts': 'standalone state capture CLI script',
@@ -96,7 +60,6 @@ const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
   'sources/states/ny-boe-capture.ts': 'standalone state capture CLI script',
   'sources/states/ny-nyccfb-capture.ts': 'standalone state capture CLI script',
   'sources/states/pa-dos-capture.ts': 'standalone state capture CLI script',
-  'sources/states/pr-oce.ts': 'PR OCE gifts parser awaiting finance stage hook',
   'sources/states/tx-tec-capture.ts': 'standalone state capture CLI script',
   'sources/states/ut-ltgov-capture.ts': 'standalone state capture CLI script',
   'sources/states/va-elect-capture.ts': 'standalone state capture CLI script',
@@ -104,7 +67,6 @@ const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
   'sources/states/wa-pdc-capture.ts': 'standalone state capture CLI script',
   'sources/states/wi-ethics-capture.ts': 'standalone state capture CLI script',
   'sources/states/wy-sos-capture.ts': 'standalone state capture CLI script',
-  'sources/wi-veto-messages.ts': 'Wisconsin veto messages parser awaiting records runner hook',
 };
 
 function walkTsFiles(dir: string): string[] {
@@ -249,9 +211,69 @@ describe('pipeline source reader reachability from cli.ts', () => {
       'sources/finance/ne-summary.ts',
       'sources/state-results/mp-cec.ts',
       'sources/state-results/pr-cee.ts',
+      'sources/fl-local-election-calendar.ts',
+      'sources/state-local-rosters/oh-franklin-2027-schedule.ts',
+      'sources/state-local-rosters/pa-election-board-acceptance.ts',
+      'sources/state-local-rosters/il-lrseis-filers.ts',
+      'sources/state-local-rosters/in-gateway-100r.ts',
+      'sources/state-local-rosters/fl-soil-reviews.ts',
+      'sources/state-local-rosters/ne-omaha-schools.ts',
+      'sources/state-results/party-precinct-shared.ts',
+      'sources/state-results/tn-county-canvass.ts',
+      'sources/state-results/tx-az-2024-county-canvass.ts',
+      'sources/boston-roll-calls.ts',
+      'sources/ca-local-votes.ts',
+      'sources/chicago-clerk.ts',
+      'sources/wi-veto-messages.ts',
+      'sources/ipeds-hd.ts',
+      'sources/state-local-rosters/il-county-party-lookup.ts',
+      'sources/state-local-rosters/tx-sos-unlisted.ts',
+      'sources/registration/nc-vip.ts',
     ];
     for (const rel of required) {
       expect(reachable.has(join(PIPELINE_ROOT, rel)), rel).toBe(true);
+    }
+  });
+
+  it('wires il-county-party-lookup strictly as a non-seating party feeder that handles failures safely', async () => {
+    expect(IL_READERS.some(([key]) => key === 'il-county-party-lookup')).toBe(false);
+    expect(NON_SEATING_PARTY_FEEDERS.map(([key]) => key)).toEqual(['il-county-party-lookup']);
+
+    const ctx = fixtureContext({
+      bucket: createMemoryBucket(),
+      fetcher: NO_FETCHER,
+      now: new Date('2026-12-29T00:00:00.000Z'),
+    });
+    const res = await loadIlCountyPartyLookup(ctx);
+    expect(res.kind).toBe('failed');
+    expect(res.partyRows).toEqual([]);
+  });
+
+  it('wires tx-sos-unlisted guard cleanly for short exports and valid unlisted derivations', () => {
+    const mapPrecincts = new Map<string, readonly string[]>([['48201', ['0001', '0002']]]);
+    const shortRes = evaluateTxSosUnlistedPrecinctChairs({
+      stateRows: [
+        { countyFips: '48201', party: 'democratic', precinctLabel: '1', chairName: 'Ada Example' },
+      ],
+      mapPrecinctsByCounty: mapPrecincts,
+      asOf: '2026-12-29',
+    });
+    expect(shortRes.kind).toBe('short_export');
+
+    const okRes = evaluateTxSosUnlistedPrecinctChairs({
+      stateRows: [
+        { countyFips: '48201', party: 'democratic', precinctLabel: '1', chairName: 'Ada Example' },
+      ],
+      mapPrecinctsByCounty: mapPrecincts,
+      asOf: '2026-12-29',
+      minTotalRows: 1,
+    });
+    expect(okRes.kind).toBe('ok');
+    if (okRes.kind === 'ok') {
+      expect(okRes.unlisted).toHaveLength(1);
+      expect(okRes.unlisted[0]?.precinctLabel).toBe('0002');
+      expect(okRes.unlisted[0]?.statement).toBe('The state list names no chair as of 2026-12-29');
+      expect(okRes.unknownCountyParties).toEqual(['48201:republican']);
     }
   });
 });

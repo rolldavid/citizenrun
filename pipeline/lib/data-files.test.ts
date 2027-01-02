@@ -40,7 +40,11 @@ import {
   checkPrecinctMaps,
   checkSearchSynonyms,
   hasMarker,
+  BoundarySourceSchema,
+  boundaryStateFips,
+  boundaryUnitGeoid,
   loadBoundarySources,
+  loadWholeUnitDistricts,
   loadCoopEinOverrides,
   loadCountyNameOverrides,
   loadExecutiveActionIssues,
@@ -524,6 +528,7 @@ describe('the register files', () => {
       'sd-sos-results',
       'sd-sos-results-leg',
       'smartresults',
+      'tn-county-canvass',
       'tn-rutherford',
       'tn-sos-results',
       'tx-may-2026-districts',
@@ -2989,30 +2994,46 @@ describe('the state, local and lobbying reference files', () => {
       'AZ',
       'CA',
       'CA-LAC',
+      'CA-OAK',
       'CA-SF',
+      'CO',
+      'CO-AUR',
       'CT',
       'DC',
+      'FL',
       'GA',
       'HI',
       'IA',
       'ID',
+      'IL',
       'KS',
       'KY',
       'LA',
       'MA',
       'MD',
+      'ME',
       'MI',
       'MN',
+      'MN-MSP',
+      'MT',
       'NC',
       'ND',
+      'NE',
       'NJ',
+      'NM-ABQ',
       'NY',
       'NY-NYC',
+      'OK-LOCAL',
       'PA',
+      'PR',
+      'SC',
+      'SD',
+      'TN',
       'TX',
       'TX-AUS',
       'TX-DAL',
       'UT',
+      'VA',
       'VT',
       'WA',
       'WI',
@@ -3025,6 +3046,13 @@ describe('the state, local and lobbying reference files', () => {
     expect(records.legistarClients?.map((c) => c.client)).toEqual([
       'socrata-austin',
       'socrata-dallas',
+      'seattle',
+      'phoenix',
+      'oakland',
+      'sanantonio',
+      'chicago-elms',
+      'columbus',
+      'nashville',
     ]);
     expect(records.priorOffice).toEqual([]);
     expect(records.localSalience?.length).toBe(4);
@@ -3053,29 +3081,42 @@ describe('the state, local and lobbying reference files', () => {
       'CO',
       'CT',
       'DC',
+      'FL',
       'GA',
       'HI',
       'IA',
       'ID',
+      'IL',
       'KS',
       'KY',
       'MA',
       'MD',
+      'ME',
       'MI',
       'MN',
+      'MT',
       'ND',
+      'NE',
       'NJ',
       'NY',
       'PA',
+      'PR',
       'SC',
+      'SD',
+      'TN',
       'UT',
       'VT',
       'WI',
       'WV',
       'WY',
       'CA-LAC',
+      'CA-OAK',
       'CA-SF',
+      'CO-AUR',
+      'MN-MSP',
+      'NM-ABQ',
       'NY-NYC',
+      'OK-LOCAL',
       'TX-AUS',
       'TX-DAL',
     ]);
@@ -4353,7 +4394,7 @@ describe('data/county-local-directories.yaml', () => {
     const nj = byState('NJ');
     const oh = byState('OH');
     const mo = byState('MO');
-    expect(entries).toHaveLength(589);
+    expect(entries).toHaveLength(592);
     expect(ca).toHaveLength(18);
     expect(wi).toHaveLength(62);
     expect(ny).toHaveLength(33);
@@ -4366,12 +4407,12 @@ describe('data/county-local-directories.yaml', () => {
     expect(pa).toHaveLength(25);
     expect(nj).toHaveLength(9);
     expect(oh).toHaveLength(35);
-    expect(mo).toHaveLength(20);
+    expect(mo).toHaveLength(21);
     expect(wa).toHaveLength(6);
     expect(tx).toHaveLength(11);
     expect(byState('OR')).toHaveLength(4);
     expect(byState('GA')).toHaveLength(17);
-    expect(byState('MT')).toHaveLength(6);
+    expect(byState('MT')).toHaveLength(8);
     expect(byState('SC')).toHaveLength(5);
     expect(byState('VA')).toHaveLength(4);
     expect(byState('WY')).toHaveLength(13);
@@ -4389,13 +4430,13 @@ describe('data/county-local-directories.yaml', () => {
     expect(byState('TN')).toHaveLength(23);
     expect(byState('PA')).toHaveLength(25);
     expect(byState('NJ')).toHaveLength(9);
-    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(589);
+    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(592);
     expect(entries.filter((entry) => entry.shape === 'county_town_pages')).toHaveLength(9);
     expect(entries.filter((entry) => entry.shape === 'wi_green_directory_pdf')).toHaveLength(1);
     expect(entries.filter((entry) => entry.shape === 'plains_county_book')).toHaveLength(84);
     expect(entries.filter((entry) => entry.shape === 'oh_county_book')).toHaveLength(35);
     expect(entries.filter((entry) => entry.shape === 'midwest_local_book')).toHaveLength(2);
-    expect(entries.filter((entry) => entry.shape === 'mo_local_book')).toHaveLength(19);
+    expect(entries.filter((entry) => entry.shape === 'mo_local_book')).toHaveLength(20);
     expect(entries.filter((entry) => entry.shape === 'ca_voter_feed')).toHaveLength(2);
     expect(entries.filter((entry) => entry.shape === 'ca_registrar_directory')).toHaveLength(5);
     expect(entries.filter((entry) => entry.shape === 'fl_soe_directory')).toHaveLength(31);
@@ -4890,7 +4931,7 @@ describe('data/vote-desk.yaml', () => {
 describe('data/filings/season-2027.yaml', () => {
   it('validates the committed 2027 season table, early-January ME/MA/MO watches, repaired DC watch address, KY party filing window, PA municipal primary, and Honolulu neighborhood boards', async () => {
     const entries = await loadSeasonFilings();
-    expect(entries).toHaveLength(11);
+    expect(entries).toHaveLength(13);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
     expect(DATA_FILE_LOADERS['seasonFilings']).toBe(loadSeasonFilings);
@@ -4904,6 +4945,7 @@ describe('data/filings/season-2027.yaml', () => {
       opens_on: '2026-12-10',
       closes_on: '2027-01-02',
       closes_time: null,
+      readers: ['me-penobscot-2027'],
     });
     expect(byId.get('me-2027-limington-town')).toMatchObject({
       state: 'ME',
@@ -4912,6 +4954,7 @@ describe('data/filings/season-2027.yaml', () => {
       opens_on: '2026-12-24',
       closes_on: '2027-01-04',
       closes_time: null,
+      readers: ['me-limington-2027'],
     });
     expect(byId.get('ma-2027-03-30-natick-townwide')).toMatchObject({
       state: 'MA',
@@ -4982,7 +5025,7 @@ describe('data/filings/season-2027.yaml', () => {
       closes_on: '2027-02-19',
       follow_up_dates: ['2027-03-08'],
       list_url: 'https://www.honolulu.gov/nco/neighborhood-board-elections/run/',
-      readers: [],
+      readers: ['hi-honolulu-2027'],
     });
     expect(hi?.notes).toContain('web5.hnl.info/nbe');
 
@@ -5391,5 +5434,79 @@ describe('data/non-census-units.yaml', () => {
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
+  });
+
+  it('supports 2-digit state_geoid, 10-digit cousub targets, and verified multi-state boundary entries', async () => {
+    const stateEntry = BoundarySourceSchema.parse({
+      key: 'zz-state-board-districts',
+      state_geoid: '99',
+      voters: 'district',
+      office_types: ['state-education-board'],
+      url: 'https://gis.example.gov/state-board/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson',
+      publisher: 'Fixture State GIS',
+      licence_text: 'Public domain.',
+      retrieved_on: '2027-01-01',
+      label_field: 'DISTRICT',
+      label_prefix: 'District ',
+      format: 'geojson',
+    });
+    expect(boundaryUnitGeoid(stateEntry)).toBe('99');
+    expect(boundaryStateFips(stateEntry)).toBe('99');
+
+    const cousubEntry = BoundarySourceSchema.parse({
+      key: 'zz-town-wards',
+      cousub_geoid: '4400318640',
+      url: 'https://gis.example.gov/town-wards/FeatureServer/0/query?where=1%3D1&outFields=WARD&returnGeometry=true&outSR=4326&f=geojson',
+      publisher: 'Fixture Town GIS',
+      licence_text: 'Public domain.',
+      retrieved_on: '2027-01-01',
+      label_field: 'WARD',
+      label_prefix: 'District ',
+      format: 'geojson',
+    });
+    expect(boundaryUnitGeoid(cousubEntry)).toBe('4400318640');
+    expect(boundaryStateFips(cousubEntry)).toBe('44');
+
+    expect(
+      BoundarySourceSchema.safeParse({
+        ...stateEntry,
+        place_geoid: '9900001',
+      }).success,
+    ).toBe(false);
+
+    const sources = await loadBoundarySources();
+    const byKey = new Map(sources.map((entry) => [entry.key, entry]));
+
+    expect(byKey.get('ca-san-diego-county-cities-council-districts')?.label_prefix).toBe(
+      'District ',
+    );
+    expect(byKey.get('tx-houston-council-districts')?.url).toContain(
+      'mycity2.houstontx.gov/gisweb02/rest/services/HoustonMap/Administrative_Boundary/MapServer/2',
+    );
+    expect(byKey.get('tx-austin-council-districts')?.max_population_deviation_pct).toBe(25);
+    expect(byKey.get('tx-hgac-regional-council-districts')?.url).toContain(
+      'outFields=CITY%2CDISTRICT',
+    );
+    expect(byKey.get('tx-hgac-regional-council-districts')?.url).not.toMatch(/MEMBER/i);
+    expect(Object.keys(byKey.get('mn-county-commissioner-districts')?.unit_map ?? {})).toHaveLength(
+      87,
+    );
+    expect(byKey.get('mn-county-commissioner-districts')?.paginate).toBe(true);
+    expect(Object.keys(byKey.get('ok-county-commissioner-districts')?.unit_map ?? {})).toHaveLength(
+      77,
+    );
+    expect(Object.keys(byKey.get('dc-washington-anc-smds')?.label_map ?? {})).toHaveLength(12);
+    expect(Object.keys(byKey.get('ma-warded-cities-party-wards')?.unit_map ?? {})).toHaveLength(39);
+    expect(byKey.get('ma-warded-cities-party-wards')?.max_population_deviation_pct).toBe(100);
+    expect(byKey.get('nh-municipal-wards')?.url).toContain('Ward');
+    expect(byKey.get('ga-butts-county-commission-districts')?.skip_invalid_features).toBe(true);
+    expect(byKey.get('ga-putnam-county-commission-districts')?.label_field).toBe('NAME');
+    expect(byKey.get('ri-district-municipalities-council-districts')?.unit_map?.['Coventry']).toBe(
+      '4400318640',
+    );
+    expect(sources.filter((entry) => entry.state_geoid !== undefined)).toHaveLength(12);
+
+    const wholeUnits = await loadWholeUnitDistricts();
+    expect(wholeUnits.filter((row) => row.state === 'KY')).toHaveLength(13);
   });
 });

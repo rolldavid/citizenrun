@@ -19,6 +19,10 @@ import { encodeNdjsonGz, readNdjsonGz } from '../lib/ndjson.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { loadStageRows } from '../stages/shared/stage-io.ts';
 import {
+  discoveredBodiesForState,
+  loadExcludedDiscoveredHosts,
+} from '../stages/local/discovered-bodies.ts';
+import {
   CRAWL_CATEGORIES,
   ListedBySchema,
   REGISTRY_PAGES_MAX,
@@ -82,6 +86,13 @@ export type InventoryRegisters = {
   readonly registeredHosts?: ReadonlySet<string>;
   /** `governing-bodies.yaml`: verified bodies, each replacing a discovered body of its unit. */
   readonly governingBodies?: readonly GoverningBodyEntry[];
+  /**
+   * Whether `buildInventory` merges verified direct-roster bodies from `data/discovered/`
+   * (`discoveredBodiesForState`) alongside stored `s09-bodies` rows. Enabled by default when
+   * `loadInventoryRegisters()` loads repository data; disabled in isolated fixture tests unless
+   * explicitly enabled.
+   */
+  readonly includeDiscoveredBodies?: boolean;
 };
 
 export type InventoryCounts = {
@@ -133,7 +144,12 @@ function isLinkOnly(entry: SourceEntry): boolean {
  * and the hosts refused by a terms decision.
  */
 export async function loadInventoryRegisters(
-  opts: { registriesDir?: string; sources?: readonly SourceEntry[]; templatesDir?: string } = {},
+  opts: {
+    registriesDir?: string;
+    sources?: readonly SourceEntry[];
+    templatesDir?: string;
+    includeDiscoveredBodies?: boolean;
+  } = {},
 ): Promise<InventoryRegisters> {
   const sources = opts.sources ?? (await loadSources());
   const registries = await loadCrawlRegistries(opts.registriesDir);
@@ -141,6 +157,9 @@ export async function loadInventoryRegisters(
   if (unitSource === undefined) {
     throw new Error(`data/sources.yaml has no ${UNIT_WEBSITES_SOURCE} entry`);
   }
+  const includeDiscoveredBodies =
+    opts.includeDiscoveredBodies ??
+    (opts.registriesDir === undefined && opts.sources === undefined);
   return {
     registries: registries.entries,
     excludedHosts: new Set(
@@ -153,6 +172,7 @@ export async function loadInventoryRegisters(
     templatePages: await loadTemplatePages(opts.templatesDir),
     registeredHosts: registeredSourceHosts(sources),
     governingBodies: await loadGoverningBodies(opts.registriesDir),
+    includeDiscoveredBodies,
   };
 }
 
@@ -523,8 +543,44 @@ export async function readInventory(
 }
 
 /**
+ * Merges stored `s09-bodies` rows with verified discovered bodies (`discoveredBodiesForState`),
+ * deduplicating cleanly by `unit_key` and page URL identity so stored bodies always take
+ * precedence while supplementing missing units and missing member pages.
+ */
+export function mergeInventoryBodies(
+  stored: readonly GoverningBodyRow[],
+  discovered: readonly GoverningBodyRow[],
+): readonly GoverningBodyRow[] {
+  const byUnit = new Map<string, GoverningBodyRow>();
+  for (const row of stored) {
+    byUnit.set(row.unit_key, row);
+  }
+  for (const extra of discovered) {
+    const existing = byUnit.get(extra.unit_key);
+    if (existing === undefined) {
+      byUnit.set(extra.unit_key, extra);
+      continue;
+    }
+    const seenUrls = new Set(existing.pages.map((page) => siteIdentity(page.url)));
+    const addedPages = extra.pages.filter((page) => {
+      const id = siteIdentity(page.url);
+      if (seenUrls.has(id)) return false;
+      seenUrls.add(id);
+      return true;
+    });
+    if (addedPages.length === 0 || existing.pages.length >= REGISTRY_PAGES_MAX) continue;
+    byUnit.set(extra.unit_key, {
+      ...existing,
+      pages: [...existing.pages, ...addedPages].slice(0, REGISTRY_PAGES_MAX),
+    });
+  }
+  return [...byUnit.values()].sort((a, b) => byString(a.unit_key, b.unit_key));
+}
+
+/**
  * Builds the state's inventory from stage 1's latest complete output, the latest complete output
- * of body discovery (none yet reads as no body) and the registers, and writes it (a dry run's
+ * of body discovery (none yet reads as no body) supplemented with verified discovered governing
+ * bodies (`discoveredBodiesForState`) when enabled, and the registers, and writes it (a dry run's
  * bucket counts the write instead). Returns the counts; logs counts only.
  */
 export async function buildInventory(
@@ -537,7 +593,19 @@ export async function buildInventory(
     state === 'US'
       ? []
       : await loadStageRows(ctx, 's01-base', state, 'jurisdictions', BJurisdictionSchema);
-  const bodies = state === 'US' ? [] : await loadStoredBodies(ctx, state);
+  let bodies: readonly GoverningBodyRow[] | null =
+    state === 'US' ? [] : await loadStoredBodies(ctx, state);
+  if (state !== 'US' && loaded.includeDiscoveredBodies === true) {
+    const excludedHosts = new Set<string>([
+      ...loaded.excludedHosts,
+      ...loaded.refusedHosts,
+      ...(await loadExcludedDiscoveredHosts()),
+    ]);
+    const discovered = discoveredBodiesForState(state, { excludedHosts, readOn: ctx.today });
+    if (discovered.length > 0) {
+      bodies = mergeInventoryBodies(bodies ?? [], discovered);
+    }
+  }
   const { sites, counts } = assembleInventory(state, units, loaded, bodies);
   await ctx.bucket.putBytes(crawlSitesKey(state), encodeNdjsonGz(sites), NDJSON_GZ_TYPE);
   ctx.log.info('crawl.inventory', {

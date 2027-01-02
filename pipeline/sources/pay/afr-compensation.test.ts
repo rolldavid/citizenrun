@@ -293,7 +293,10 @@ describe('state AFR elected-official compensation promotion into s03-pay', () =>
     if (firstRecord === undefined) throw new Error('expected first AFR pay record');
     const matchedUnit = matchUnit(
       units,
-      firstRecord.unit as Exclude<(typeof firstRecord)['unit'], { pid6: string }>,
+      firstRecord.unit as Exclude<
+        (typeof firstRecord)['unit'],
+        { pid6: string } | { state: string }
+      >,
     );
     expect(typeof matchedUnit).toBe('object');
     const titleMap = (await ilAfrPayRegister.titleMap?.()) ?? [];

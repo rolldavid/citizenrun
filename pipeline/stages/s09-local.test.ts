@@ -2129,11 +2129,18 @@ describe('s09-local roster sources (B4)', () => {
     // Pass 2 on the next day sees co-dola-websites missing and reads only it.
     const day2 = await setup('2026-11-27T03:17:00.000Z', bucket);
     expect((await runStage(stage, day2.ctx, ['CO'], { dryRun: false })).exitCode).toBe(0);
-    // Pass 3 on day 3 has all always-active readers present and skips reading altogether.
-    const day3 = await setup('2026-11-28T03:17:00.000Z', bucket);
-    expect((await runStage(stage, day3.ctx, ['CO'], { dryRun: false })).exitCode).toBe(0);
+    // Pass 3 later the same day has all always-active readers present and skips reading altogether.
+    const day2Later = await setup('2026-11-27T09:17:00.000Z', bucket);
+    expect((await runStage(stage, day2Later.ctx, ['CO'], { dryRun: false })).exitCode).toBe(0);
     expect(pass).toBe(2);
     expect(skippedSets).toEqual([[], ['co-courts']]);
+    // Pass 4 on day 3 only unskips the daily rotating co-osa-filings reader, keeping weekly ones skipped.
+    const day3 = await setup('2026-11-28T03:17:00.000Z', bucket);
+    expect((await runStage(stage, day3.ctx, ['CO'], { dryRun: false })).exitCode).toBe(0);
+    expect(pass).toBe(3);
+    expect(skippedSets[2]).toContain('co-courts');
+    expect(skippedSets[2]).toContain('co-dola-websites');
+    expect(skippedSets[2]).not.toContain('co-osa-filings');
     expect((await discoveryCandidates(day2.ctx, 'CO')).get(unit)).toEqual([
       { url: cityUrl, found_via: 'state_directory' },
     ]);
@@ -14381,5 +14388,118 @@ describe('partial directory lists merge onto a chosen full board without replaci
     expect(merged.officeholders).toHaveLength(1);
     expect(merged.officeholders[0]?.person_key).toBe('wikidata:Q12345');
     expect(merged.people.map((p) => p.source_key)).toEqual(['wikidata:Q12345']);
+  });
+
+  it('places pinned Ohio and Idaho numberedPrecincts lists onto migrated precinct: offices when no 2020 VTD offices remain', () => {
+    // 1. Ohio pinned list (`oh-henry-central-committee` in numberedPrecincts):
+    const henryUnit = rowJurisdiction('party:OH:39069:republican', {
+      state: 'OH',
+      kind: 'party',
+      name: 'Henry County Republican Party',
+    });
+    const henryOffice = rowOffice('oh-henry-rep-napoleon-1', {
+      jurisdiction_key: henryUnit.source_key,
+      office_type_id: 'party-precinct-committee',
+      title:
+        'Henry County Republican Party County Central Committee Member, Precinct NAPOLEON CITY 1.0',
+      district_key: 'precinct:OH:39069:NAPOLEON_1',
+      partisan: true,
+      placeholder: false,
+      seats: 1,
+    });
+    const henryRow = directoryHolderOf(
+      makeDirectoryRow({
+        directory: 'oh-henry-central-committee',
+        unit: {
+          state: 'OH',
+          kind: null,
+          name: 'Henry County Republican Party',
+          county: null,
+        },
+        officeTitle: 'County Central Committee Member, Precinct NAPOLEON CITY 1.0',
+        seat: 'NAPOLEON CITY 1.0',
+        holder: {
+          full: 'Casey Buckeye',
+          first: 'Casey',
+          middle: null,
+          last: 'Buckeye',
+          suffix: null,
+          nickname: null,
+        },
+        party: 'republican',
+        sourceUrl: 'https://www.henrycountyohio.gov/301/Republican-Central-Committee',
+        quote: 'Republican Central Committee … Napoleon - Precinct 1 … Casey Buckeye',
+        readOn: '2026-12-23',
+      }),
+    );
+    const ohPlaced = placeDirectoryRows({
+      rows: henryRow ? [henryRow] : [],
+      units: [henryUnit],
+      offices: [bodyOfficeOf(henryOffice)],
+      records: new Map([[henryOffice.slug, henryOffice]]),
+      outcomes: { 'oh-henry-central-committee': 'ok' },
+      checkedAt: '2026-12-23T12:00:00.000Z',
+      today: '2026-12-23',
+    });
+    expect(ohPlaced.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      ['oh-henry-rep-napoleon-1', 'Casey Buckeye'],
+    ]);
+
+    // 2. Idaho pinned list (`id-twin-falls-committee` in numberedPrecincts):
+    const tfUnit = rowJurisdiction('party:ID:16083:republican', {
+      state: 'ID',
+      kind: 'party',
+      name: 'Twin Falls County Republican Party',
+    });
+    const tfOffice = rowOffice('id-tf-rep-buhl01', {
+      jurisdiction_key: tfUnit.source_key,
+      office_type_id: 'party-precinct-committee',
+      title: 'Twin Falls County Republican Party Precinct Committeeman, Precinct Buhl 01',
+      district_key: 'precinct:ID:16083:BUHL_01',
+      partisan: true,
+      placeholder: false,
+      seats: 1,
+    });
+    const tfRow = directoryHolderOf(
+      makeDirectoryRow({
+        directory: 'id-twin-falls-committee',
+        unit: {
+          state: 'ID',
+          kind: null,
+          name: 'Twin Falls County Republican Party',
+          county: null,
+        },
+        officeTitle: 'Precinct Committeeman, Precinct Buhl 01',
+        seat: 'Buhl 01',
+        holder: {
+          full: 'Morgan Sawtooth',
+          first: 'Morgan',
+          middle: null,
+          last: 'Sawtooth',
+          suffix: null,
+          nickname: null,
+        },
+        party: 'republican',
+        asOf: '2026-10-09',
+        bodyPage:
+          'https://twinfallscounty.org/wp-content/uploads/Republican-Party-Precinct-Committeemen-Updated-10-9-2026.docx',
+        sourceUrl: 'https://twinfallscounty.org/election/committeemen/',
+        quote:
+          'Precinct Committeemen … Republican-Party-Precinct-Committeemen-Updated-10-9-2026 … Buhl 1 … Morgan … Sawtooth',
+        readOn: '2026-12-23',
+      }),
+    );
+    const idPlaced = placeDirectoryRows({
+      rows: tfRow ? [tfRow] : [],
+      units: [tfUnit],
+      offices: [bodyOfficeOf(tfOffice)],
+      records: new Map([[tfOffice.slug, tfOffice]]),
+      outcomes: { 'id-twin-falls-committee': 'ok' },
+      checkedAt: '2026-12-23T12:00:00.000Z',
+      today: '2026-12-23',
+    });
+    expect(idPlaced.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      ['id-tf-rep-buhl01', 'Morgan Sawtooth'],
+    ]);
   });
 });

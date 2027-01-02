@@ -25,7 +25,7 @@ import {
   normalizeTermEndIso,
 } from '../../stages/local/roster-retention.ts';
 import {
-  cleanHolder,
+  cleanHolderWithNameFallback,
   finalizeDirectoryRead,
   isPdfBytes,
   normalizeCase,
@@ -55,7 +55,6 @@ import {
 } from './oh-local-directories.ts';
 import {
   directoryRow,
-  holderName,
   isExplicitVacancyText,
   isTermEndBeyondReaderFloor,
   officialUrl,
@@ -357,7 +356,7 @@ export function parseOhioOfficerName(raw: string): {
 
   // Handle single-word initials like "P.C. Clark" or "D. John Cummins" or "L. Duane Tooman"
   const normalized = normalizeCase(text);
-  const holder = cleanHolder(normalized) ?? holderName(normalized);
+  const holder = cleanHolderWithNameFallback(normalized);
   if (holder === null) return { holder: null, role, isFiscalOfficer };
   if (NON_PERSON_RE.test(holder.full) || CONTACT_SIGNAL_RE.test(holder.full)) {
     return { holder: null, role, isFiscalOfficer };

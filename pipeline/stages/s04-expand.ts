@@ -134,7 +134,13 @@ import { inventoryOffices } from './expand/inventory-offices.ts';
 import type { InventoryUnitOffice } from './expand/inventory-offices.ts';
 import { inventoryPowers } from './expand/inventory-powers.ts';
 import { indexTemplateEntries, templateEntryTerm } from './expand/offices.ts';
-import { PAY_COUNTS, officePay, officePayYearRows, readPayInputs } from './expand/pay.ts';
+import {
+  PAY_COUNTS,
+  attachGraduatedPay,
+  officePay,
+  officePayYearRows,
+  readPayInputs,
+} from './expand/pay.ts';
 import type { PayInputs } from './expand/pay.ts';
 import { countyBlockSums } from './expand/population.ts';
 import type { BlockSumInput } from './expand/population.ts';
@@ -655,6 +661,7 @@ async function applyInventory(
     wards: new Set(
       frame.districts.map((d) => d.source_key).filter((key) => key.startsWith('ward:')),
     ),
+    stateDistricts: frame.districts,
     verifiedBoardSizes: frame.verifiedBoardSizes,
     electedMayorUnits,
     ...(frame.wholeUnitVoters !== undefined ? { wholeUnitVoters: frame.wholeUnitVoters } : {}),
@@ -1252,7 +1259,9 @@ export function makeS04Expand(deps: S04Deps): StageModule {
       });
       const allBoundarySources = [...boundarySources, ...resolvedDiscovered.entries];
       const wardOfficeTypes = new Map<string, Set<string>>();
+      const unrestrictedWardUnits = new Set<string>();
       const wholeUnitVoters = new Set<string>();
+      const cousubGeoidRe = /^tiger:cousub:(\d{10})$/u;
       const addAllowedTypes = (unitGeoid: string, types: readonly string[]) => {
         const set = wardOfficeTypes.get(unitGeoid) ?? new Set<string>();
         for (const t of types) set.add(t);
@@ -1273,7 +1282,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
                         ? u.countyGeoid
                         : u.kind === 'school_district'
                           ? (schoolDistrictGeoidRe.exec(u.ownDistrictKey)?.[1] ?? null)
-                          : u.placeGeoid,
+                          : (u.placeGeoid ?? cousubGeoidRe.exec(u.ownDistrictKey)?.[1] ?? null),
                     )
                     .filter(
                       (g): g is string => g !== null && !(entry.exclude_geoids ?? []).includes(g),
@@ -1283,6 +1292,10 @@ export function makeS04Expand(deps: S04Deps): StageModule {
           for (const geoid of targetGeoids) {
             addAllowedTypes(geoid, entry.office_types);
           }
+        } else {
+          for (const geoid of targetGeoids) {
+            unrestrictedWardUnits.add(geoid);
+          }
         }
         if (entry.voters === 'whole_unit' && entry.office_types !== undefined) {
           for (const geoid of targetGeoids) {
@@ -1291,6 +1304,9 @@ export function makeS04Expand(deps: S04Deps): StageModule {
             }
           }
         }
+      }
+      for (const geoid of unrestrictedWardUnits) {
+        wardOfficeTypes.delete(geoid);
       }
       for (const row of wholeUnitRows) {
         if (row.state !== state) continue;
@@ -1603,6 +1619,35 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         graduatedPowers.fromTemplate === 0 && graduatedPowers.fromDefaults === 0
           ? afterMnTerms
           : { ...afterMnTerms, officePowers: graduatedPowers.officePowers };
+      const unitByKey = new Map(units.map((u) => [u.key, u] as const));
+      const graduatedPay = attachGraduatedPay({
+        state,
+        offices: withGraduatedPowers.offices,
+        units: unitByKey,
+        pay,
+        now: ctx.now,
+      });
+      const withGraduatedPay: ExpandOutput =
+        graduatedPay.graduatedWithPay === 0 && graduatedPay.payYears.length === 0
+          ? withGraduatedPowers
+          : {
+              ...withGraduatedPowers,
+              offices: graduatedPay.offices.map((o) => BOfficeSchema.parse(o)),
+              officePayYears:
+                graduatedPay.payYears.length === 0
+                  ? withGraduatedPowers.officePayYears
+                  : bySourceKey([
+                      ...withGraduatedPowers.officePayYears.filter(
+                        (row) =>
+                          !graduatedPay.payYears.some((p) => p.source_key === row.source_key),
+                      ),
+                      ...graduatedPay.payYears,
+                    ]),
+              conflicts:
+                graduatedPay.conflicts.length === 0
+                  ? withGraduatedPowers.conflicts
+                  : [...withGraduatedPowers.conflicts, ...graduatedPay.conflicts],
+            };
       const vaStoredDirs =
         state === 'VA'
           ? await readRosterState(ctx, 'VA', 'directories', StoredDirectoriesSchema).catch(
@@ -1614,17 +1659,17 @@ export function makeS04Expand(deps: S04Deps): StageModule {
           ? null
           : applyVaSchedulePlans({
               rows: vaStoredDirs.payload.rows,
-              units: withGraduatedPowers.jurisdictions,
-              offices: withGraduatedPowers.offices,
-              officeRefs: withGraduatedPowers.officeRefs,
+              units: withGraduatedPay.jurisdictions,
+              offices: withGraduatedPay.offices,
+              officeRefs: withGraduatedPay.officeRefs,
               checkedAt: ctx.now.toISOString(),
             });
       const afterVaSchedules: ExpandOutput =
         vaScheduleApplied === null ||
         (vaScheduleApplied.staggered === 0 && vaScheduleApplied.cycled === 0)
-          ? withGraduatedPowers
+          ? withGraduatedPay
           : {
-              ...withGraduatedPowers,
+              ...withGraduatedPay,
               offices: vaScheduleApplied.offices,
               officeRefs: vaScheduleApplied.officeRefs,
             };

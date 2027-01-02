@@ -14,7 +14,7 @@ import { load } from 'cheerio';
 import type { CountyLocalDirectoryEntry } from '../../lib/data-files.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import {
-  cleanHolder,
+  cleanHolderWithNameFallback,
   finalizeDirectoryRead,
   isPdfBytes,
   normalizeCase,
@@ -25,7 +25,6 @@ import {
 import { splitExplicitMultiTownships } from './il-township-single-office.ts';
 import {
   directoryRow,
-  holderName,
   readFailure,
   rowCarriesContact,
   withoutContact,
@@ -160,7 +159,7 @@ function cleanAssessorName(raw: string): HolderName | null {
     stripped === stripped.toUpperCase() && /[A-Z]{2}/u.test(stripped)
       ? normalizeCase(stripped)
       : stripped;
-  const holder = cleanHolder(normalized) ?? holderName(normalized);
+  const holder = cleanHolderWithNameFallback(normalized);
   if (holder === null || holder.first === null || holder.last === null) return null;
   return holder;
 }

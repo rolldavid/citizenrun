@@ -319,12 +319,54 @@ export function parseWaFilingFeeHtml(
 }
 
 export const WA_SCHEDULED_RACES_YEARS = [2026, 2027, 2028, 2029, 2030] as const;
+const MAX_WA_PAGES_PER_YEAR = 50;
+const WA_ALLOWED_HOSTS: ReadonlySet<string> = new Set(['voter.votewa.gov']);
 
 /** Builds the VoteWA Scheduled Races URL for a specific election year. */
 export function waScheduledRacesUrl(year?: number): string {
   return year === undefined
     ? WA_SCHEDULED_RACES_URL
     : `${WA_SCHEDULED_RACES_URL}?y=${String(year)}`;
+}
+
+/**
+ * Discovers additional paginated VoteWA filing/scheduled-race page URLs linked from an HTML page
+ * (e.g. `?y=2026&page=2`, `p=2`, or linked `OfficesOpenForFiling.aspx` pages) strictly within
+ * `voter.votewa.gov`, deduplicated and capped at `maxPages`.
+ */
+export function extractWaPaginationUrls(
+  html: string,
+  baseUrl: string = WA_SCHEDULED_RACES_URL,
+  maxPages: number = MAX_WA_PAGES_PER_YEAR,
+): readonly string[] {
+  const $ = load(html);
+  const seen = new Set<string>([baseUrl]);
+  const urls: string[] = [];
+
+  $('a[href]').each((_, el) => {
+    if (urls.length >= maxPages) return;
+    const href = ($(el).attr('href') ?? '').trim();
+    if (href === '' || href.startsWith('#') || href.startsWith('javascript:')) return;
+    let resolved: URL;
+    try {
+      resolved = new URL(href, baseUrl);
+    } catch {
+      return;
+    }
+    if (resolved.protocol !== 'https:' && resolved.protocol !== 'http:') return;
+    if (!WA_ALLOWED_HOSTS.has(resolved.hostname.toLowerCase())) return;
+    const normalized = resolved.toString().replace(/^http:/u, 'https:');
+    const pathAndQuery = `${resolved.pathname}${resolved.search}`;
+    const isWaPagination =
+      /(?:ScheduledRaces|OfficesOpenForFiling)\.aspx/iu.test(resolved.pathname) &&
+      (/[?&](?:page|p|pageIndex|pg)=\d+/iu.test(pathAndQuery) ||
+        /OfficesOpenForFiling\.aspx/iu.test(resolved.pathname));
+    if (isWaPagination && !seen.has(normalized)) {
+      seen.add(normalized);
+      urls.push(normalized);
+    }
+  });
+  return urls;
 }
 
 /** Normalized office classification for VoteWA Scheduled Races rows. */
@@ -344,8 +386,12 @@ const WA_COUNTY_LABEL_RE =
   /^county$|\bcounty$|^county\s+|commissioner\s+district|electoral\s+district/iu;
 
 const WA_EXACT_RULES: readonly (readonly [RegExp, string, UnitKind])[] = [
-  [/^mayor\b/iu, 'Mayor', 'city'],
-  [/\bcouncil/iu, 'Councilmember', 'city'],
+  [/\bmayor\b/iu, 'Mayor', 'city'],
+  [
+    /\b(?:city\s+|town\s+)?(?:council\s*(?:member|position|pos\.?|seat|district|no\.?)?|councilmember|alder(?:man|woman|person))\b/iu,
+    'Councilmember',
+    'city',
+  ],
   [/\bassessor\b/iu, 'County Assessor', 'county'],
   [/\bauditor\b/iu, 'County Auditor', 'county'],
   [/\bclerk\b/iu, 'County Clerk', 'county'],
@@ -359,9 +405,8 @@ const WA_EXACT_RULES: readonly (readonly [RegExp, string, UnitKind])[] = [
 /**
  * Classifies a VoteWA Scheduled Races record into a canonical position and normalized Census
  * unit name + kind. Handles county offices whose District column reads only `"COUNTY"` (using
- * Lead County), strips trailing ward/council suffixes from city names, and routes special
- * district commissioners (PUD, port, fire, hospital, water/sewer). Returns null for judicial,
- * legislative, or charter-review offices that do not map to local pay register units.
+ * Lead County), strips trailing ward/council/position suffixes from city names, and routes
+ * school and special district boards (PUD, port, fire, hospital, water/sewer).
  */
 export function classifyWaFilingFeeOffice(
   record: Pick<
@@ -375,8 +420,19 @@ export function classifyWaFilingFeeOffice(
   if (WA_SKIP_OFFICE_RE.test(combined)) return null;
 
   const countyName = record.leadCounty ?? record.county;
-  const isCountyLabel = WA_COUNTY_LABEL_RE.test(district);
-  const isSpecialLabel = WA_SPECIAL_DISTRICT_RE.test(district);
+  const isCountyLabel = WA_COUNTY_LABEL_RE.test(district) || record.jurisdictionKind === 'county';
+  const isSpecialLabel =
+    WA_SPECIAL_DISTRICT_RE.test(district) || record.jurisdictionKind === 'special_district';
+  const isSchoolLabel =
+    /\bschool\s+district\b/iu.test(district) || record.jurisdictionKind === 'school_district';
+
+  if (isSchoolLabel && /\b(?:director|school\s+board|board\s+member)\b/iu.test(officeLower)) {
+    return {
+      canonicalPosition: 'School Director',
+      unitName: district,
+      unitKind: 'school_district',
+    };
+  }
 
   if (/\bcouncil/iu.test(officeLower) && isCountyLabel && countyName !== null) {
     return {
@@ -389,10 +445,12 @@ export function classifyWaFilingFeeOffice(
   for (const [pattern, canonicalPosition, forcedKind] of WA_EXACT_RULES) {
     if (!pattern.test(officeLower)) continue;
     if (forcedKind === 'county') {
-      if (countyName === null) return null;
+      if (countyName === null || (!isCountyLabel && /\b(?:city|town)\b/iu.test(district))) continue;
       return { canonicalPosition, unitName: countyName, unitKind: 'county' };
     }
-    const cleanCity = district.replace(/[, ]+(?:mayor|council.*|ward.*)$/iu, '').trim();
+    const cleanCity = district
+      .replace(/[, ]+(?:mayor|council.*|ward.*|position.*|pos\.?\s*\d+.*|district\s*\d+.*)$/iu, '')
+      .trim();
     return {
       canonicalPosition,
       unitName: cleanCity === '' ? district : cleanCity,
@@ -403,7 +461,7 @@ export function classifyWaFilingFeeOffice(
   if (
     /\bcommissioner\b/iu.test(officeLower) &&
     (isCountyLabel || /\bcounty\b/iu.test(officeLower)) &&
-    !/\b(?:port|utility|pud|fire|hosp)\b/iu.test(combined) &&
+    !/\b(?:port|utility|pud|fire|hosp|water|sewer|park|cemetery)\b/iu.test(combined) &&
     countyName !== null
   ) {
     return {
@@ -482,14 +540,22 @@ export function toWaRegisterRecords(
 
 const WA_FILING_FEE_TITLE_MAP: readonly TitleMapRow[] = Object.freeze([
   { position: 'Mayor', office_type_id: 'mayor', title_contains: null },
+  { position: 'City Mayor', office_type_id: 'mayor', title_contains: null },
+  { position: 'Town Mayor', office_type_id: 'mayor', title_contains: null },
   { position: 'Councilmember', office_type_id: 'city-council', title_contains: null },
   { position: 'Council Member', office_type_id: 'city-council', title_contains: null },
   { position: 'City Council', office_type_id: 'city-council', title_contains: null },
+  { position: 'Town Council', office_type_id: 'city-council', title_contains: null },
   { position: 'County Commissioner', office_type_id: 'county-commission', title_contains: null },
   { position: 'County Councilmember', office_type_id: 'county-commission', title_contains: null },
   { position: 'County Executive', office_type_id: 'county-executive', title_contains: null },
   { position: 'Sheriff', office_type_id: 'sheriff', title_contains: null },
   { position: 'County Assessor', office_type_id: 'county-assessor', title_contains: null },
+  {
+    position: 'County Assessor-Treasurer',
+    office_type_id: 'county-assessor',
+    title_contains: null,
+  },
   { position: 'County Auditor', office_type_id: 'county-clerk', title_contains: null },
   { position: 'County Clerk', office_type_id: 'county-row-other', title_contains: 'Clerk' },
   { position: 'County Coroner', office_type_id: 'county-row-other', title_contains: 'Coroner' },
@@ -533,19 +599,41 @@ async function* waFilingFeeRows(ctx: RunContext, state: string): AsyncIterable<R
   }
   for (const edition of [...editions].sort()) {
     const record = await readEditionRecord(ctx, WA_FILING_FEE_DATASET, edition);
-    const file = record?.files[0];
-    if (record === null || file === undefined) continue;
-    const key = bucketKeys.dataset(WA_FILING_FEE_DATASET, edition, file.name);
-    const bytes = await ctx.bucket.getBytes(key);
-    if (bytes === null) throw new DatasetFileMissingError(key);
-    const raw = new TextDecoder('utf-8').decode(bytes);
-    const sourceUrl = file.url ?? record.source_url;
-    const parsed = file.name.toLowerCase().endsWith('.csv')
-      ? parseWaFilingFeeCsv(raw, { sourceUrl })
-      : parseWaFilingFeeHtml(raw, { sourceUrl });
-    yield* toWaRegisterRecords(parsed.records, Number(edition));
+    if (record === null || record.files.length === 0) continue;
+    const seenKeys = new Set<string>();
+    for (const file of record.files) {
+      const key = bucketKeys.dataset(WA_FILING_FEE_DATASET, edition, file.name);
+      const bytes = await ctx.bucket.getBytes(key);
+      if (bytes === null) throw new DatasetFileMissingError(key);
+      const raw = new TextDecoder('utf-8').decode(bytes);
+      const sourceUrl = file.url ?? record.source_url;
+      let parsed: WaFilingFeeParseResult;
+      try {
+        parsed = file.name.toLowerCase().endsWith('.csv')
+          ? parseWaFilingFeeCsv(raw, { sourceUrl })
+          : parseWaFilingFeeHtml(raw, { sourceUrl });
+      } catch (error) {
+        if (error instanceof WaFilingFeeHeaderError) continue;
+        throw error;
+      }
+      for (const rec of toWaRegisterRecords(parsed.records, Number(edition))) {
+        const unitId =
+          'pid6' in rec.unit
+            ? rec.unit.pid6
+            : 'state' in rec.unit
+              ? rec.unit.state
+              : `${rec.unit.name}|${rec.unit.county}`;
+        const dedupeKey = `${String(rec.year)}|${unitId}|${rec.position}|${String(rec.rate?.amount_cents ?? 0)}`;
+        if (seenKeys.has(dedupeKey)) continue;
+        seenKeys.add(dedupeKey);
+        yield rec;
+      }
+    }
   }
 }
+
+const WA_SCHEDULED_RACES_CONTENT_TYPE =
+  /^(?:text\/html|text\/csv|text\/plain|application\/vnd\.ms-excel)\b/i;
 
 export const waFilingFeeRegister: PayRegister = {
   id: WA_FILING_FEE_DATASET,
@@ -560,14 +648,40 @@ export const waFilingFeeRegister: PayRegister = {
         edition,
         url,
         file: `scheduled-races-${edition}.html`,
+        expectContentType: WA_SCHEDULED_RACES_CONTENT_TYPE,
       });
       if (!('key' in result)) continue;
+      // Follow any paginated VoteWA pages linked from page 1 and store them in the same edition.
+      const firstBytes = await ctx.bucket.getBytes(result.key);
+      if (firstBytes !== null) {
+        const firstHtml = new TextDecoder('utf-8').decode(firstBytes);
+        const extraUrls = extractWaPaginationUrls(firstHtml, url, MAX_WA_PAGES_PER_YEAR);
+        for (let idx = 0; idx < extraUrls.length; idx += 1) {
+          const pageUrl = extraUrls[idx];
+          if (pageUrl === undefined) continue;
+          await ensureDatasetFile(ctx, {
+            dataset: WA_FILING_FEE_DATASET,
+            edition,
+            url: pageUrl,
+            file: `scheduled-races-${edition}-p${String(idx + 2)}.html`,
+            sourceUrl: url,
+            expectContentType: WA_SCHEDULED_RACES_CONTENT_TYPE,
+          });
+        }
+      }
       const use = datasetEntry(ctx, WA_FILING_FEE_DATASET, edition);
       newest = {
         edition: use.edition,
         downloaded_on: use.downloaded_on,
         source_url: use.source_url,
       };
+    }
+    if (newest === null) {
+      ctx.log.warn('pay_register.zero_rows', {
+        register: WA_FILING_FEE_DATASET,
+        state: 'WA',
+        reason: 'no_editions_fetched',
+      });
     }
     return newest;
   },

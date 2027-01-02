@@ -11,7 +11,7 @@ import type { CountyLocalDirectoryEntry } from '../../lib/data-files.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { isTermCurrentForElection } from '../../stages/local/roster-retention.ts';
 import {
-  cleanHolder,
+  cleanHolderWithNameFallback,
   finalizeDirectoryRead,
   isPdfBytes,
   normalizeCase,
@@ -27,7 +27,6 @@ import {
 } from './pa-county-directories.ts';
 import {
   directoryRow,
-  holderName,
   officialUrl,
   readFailure,
   words,
@@ -101,7 +100,7 @@ function cleanPersonName(raw: string, lastFirst = false): HolderName | null {
   cleaned = words(cleaned.replace(/[“”"][^“”"]+[“”"]/gu, ' '));
   if (cleaned === '' || HIRED_FIRM_RE.test(cleaned) || NON_PERSON_RE.test(cleaned)) return null;
 
-  const holder = cleanHolder(cleaned) ?? holderName(normalizeCase(cleaned));
+  const holder = cleanHolderWithNameFallback(cleaned);
   if (holder === null) return null;
   if (INELIGIBLE_HOLDER_RE.test(holder.full) || HIRED_FIRM_RE.test(holder.full)) return null;
   return holder;
@@ -1065,12 +1064,16 @@ export function parsePaBeaverDirectoryPages(
       // Check office heading lines (ending with `:` or matching exact headings).
       if (col1.endsWith(':') && rightMeta === '') {
         const heading = col1.slice(0, -1).trim();
-        if (/^Mayor(?:\/Council\s+President)?$/iu.test(heading)) {
+        if (/^Mayor(?:\/Council\s+(?:President|Chair(?:man|person)?))?$/iu.test(heading)) {
           currentOffice =
             currentUnit.kind === 'borough' || currentUnit.kind === 'city'
               ? { officeTitle: 'Mayor', bodyName: null }
               : null;
-        } else if (/^Council$/iu.test(heading)) {
+        } else if (
+          /^Council(?:\s*(?:[-–—]\s*)?(?:President|Vice[- ]?President|Chair(?:man|person)?|Members?))?$/iu.test(
+            heading,
+          )
+        ) {
           currentOffice =
             currentUnit.kind === 'borough' || currentUnit.kind === 'city'
               ? {
@@ -1458,7 +1461,7 @@ export function parsePaLebanonDirectoryPages(
         currentOffice = { officeTitle: 'Constable', bodyName: null };
         continue;
       }
-      if (/^Mayor:?$/iu.test(fullLine)) {
+      if (/^Mayor:(?:\s*\(|$)|^Mayor$/iu.test(fullLine)) {
         currentOffice =
           currentUnit.kind === 'borough' || currentUnit.kind === 'city'
             ? { officeTitle: 'Mayor', bodyName: null }

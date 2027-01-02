@@ -1,6 +1,61 @@
 schema_version: 1
 state: 'SC'
 special_districts:
+  - key: 'elected-rural-community-water-district'
+    enabling_statute:
+      value: 'S.C. Code Title 6, Chapter 13 and local enabling acts (resident-elected rural community water districts)'
+      source_url: 'https://www.scstatehouse.gov/code/t06c013.php'
+      quote: 'There may be created in the counties of this State water districts which shall be bodies corporate and politic of perpetual succession.'
+      citation: 'S.C. Code § 6-13-10; S.C. Code § 6-11-70'
+    elected:
+      value: true
+      source_url: 'https://www.scstatehouse.gov/code/t06c011.php'
+      quote: 'When a special purpose district elects its board members, the board members must be elected in the November general'
+      citation: 'S.C. Code § 6-11-70'
+    classifier:
+      function_names:
+        - '91 - WATER SUPPLY UTILITY'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+      name_patterns:
+        - '^beech island rural community water'
+        - '^southside rural community water'
+        - '^bethlehem\s*-\s*roanoke rural community water'
+        - '^six mile rural community water'
+        - '^riverview rural community water'
+        - '^belvedere rural community water'
+        - '^clearwater rural community water'
+    offices:
+      - key: 'elected-rural-community-water-district-board'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'sc_district_swcd'
+        track_set: 'sc_district_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.scstatehouse.gov/code/t06c011.php'
+          quote: null
+          citation: 'S.C. Code § 6-11-70'
+          note: 'Special purpose district commissioners are elected on a nonpartisan basis.'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
   - key: 'rural-community-water-district'
     enabling_statute:
       value: 'S.C. Code Title 6, Chapter 13, Article 1 (rural community water districts)'
@@ -455,6 +510,18 @@ special_districts:
         - census:219287
         - census:219289
         - census:221680
+        - census:994530
+        - census:994531
+        - census:994532
+        - census:994533
+        - census:994534
+        - census:994535
+        - census:994536
+        - census:994537
+        - census:994538
+        - census:994539
+        - census:994540
+        - census:994541
     offices:
       - key: special-purpose-district-2-board
         office_type: fire-district-board

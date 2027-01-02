@@ -231,7 +231,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Accomack County Public Schools: District 1; District 2; District 3; District 4; District 5; District 6; District 7; District 8; District 9'
+  quote: 'Accomack District 1 1 1'
   read_on: '2026-12-30'
   seats_up: 9
 - state: VA
@@ -243,7 +243,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Albemarle County Public Schools: At Large; Rivanna; Scottsville; White Hall'
+  quote: 'Albemarle At Large 1 1'
   read_on: '2026-12-30'
   seats_up: 4
 - state: VA
@@ -255,7 +255,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
-  quote: 'Alexandria City Public Schools: District A x3; District B x3; District C x3'
+  quote: 'Alexandria'
   read_on: '2026-12-30'
   seats_up: 9
 - state: VA
@@ -267,7 +267,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Alleghany Highlands Public Schools: Alleghany County at large x2'
+  quote: '1Alleghany At Large 2 2 2'
   read_on: '2026-12-30'
   seats_up: 2
 - state: VA
@@ -279,7 +279,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Amelia County Public Schools: District 1; District 3; District 4'
+  quote: 'Amelia District 1 1 1'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -291,7 +291,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Amherst County Public Schools: At Large; District 1; District 3; District 4'
+  quote: 'Amherst At Large 1 1 1'
   read_on: '2026-12-30'
   seats_up: 4
 - state: VA
@@ -303,7 +303,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Appomattox County Public Schools: Appomattox River; Falling River; Wreck Island'
+  quote: 'Appomattox Appomattox River 1 1'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -315,7 +315,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Arlington County Public Schools: At Large'
+  quote: '2Arlington At Large 1 1 1'
   read_on: '2026-12-30'
   seats_up: 1
 - state: VA
@@ -327,7 +327,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Augusta County Public Schools: North River; Riverheads; South River; Wayne'
+  quote: 'Augusta Beverley Manor 1'
   read_on: '2026-12-30'
   seats_up: 4
 - state: VA
@@ -339,7 +339,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Bath County Public Schools: Millboro; Valley Springs; Warm Springs'
+  quote: 'Bath Cedar Creek 1'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -351,7 +351,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Bedford County Public Schools: District 1; District 5; District 6; District 7'
+  quote: 'Bedford District 1 1 1'
   read_on: '2026-12-30'
   seats_up: 4
 - state: VA
@@ -363,7 +363,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Bland County Public Schools: District 1; District 3'
+  quote: 'Bland District 1 1 1'
   read_on: '2026-12-30'
   seats_up: 2
 - state: VA
@@ -375,7 +375,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Botetourt County Public Schools: Blue Ridge; Fincastle; Valley'
+  quote: 'Botetourt Amsterdam 1'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -387,7 +387,7 @@
   election_date: '2028-11-07'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
-  quote: 'Bristol City Public Schools: At Large x2'
+  quote: 'Bristol 3 4 2 4 3 4'
   read_on: '2026-12-30'
   seats_up: 2
 - state: VA
@@ -399,7 +399,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Brunswick County Public Schools: District 1; District 2; District 3; District 4; District 5'
+  quote: 'Brunswick District 1 1 1'
   read_on: '2026-12-30'
   seats_up: 5
 - state: VA
@@ -411,7 +411,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Buchanan County Public Schools: Garden; Hurricane; Knox; North Grundy; Prater; Rocklick; South Grundy'
+  quote: 'Buchanan 1'
   read_on: '2026-12-30'
   seats_up: 7
 - state: VA
@@ -423,7 +423,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Buckingham County Public Schools: District 1; District 2; District 3; District 4; District 5; District 6; District 7'
+  quote: 'Buckingham District 1 1 1'
   read_on: '2026-12-30'
   seats_up: 7
 - state: VA
@@ -435,7 +435,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
-  quote: 'Buena Vista City Public Schools: At Large x4'
+  quote: 'Buena Vista 4 4 3 4 4 4'
   read_on: '2026-12-30'
   seats_up: 4
 - state: VA
@@ -447,7 +447,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Campbell County Public Schools: Altavista; Concord; Spring Hill; Sunburst'
+  quote: 'Campbell Altavista 1 1'
   read_on: '2026-12-30'
   seats_up: 4
 - state: VA
@@ -459,7 +459,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Caroline County Public Schools: Bowling Green; Madison; Mattaponi; Port Royal; Reedy Church; Western Caroline'
+  quote: 'Caroline Bowling Green 1 1'
   read_on: '2026-12-30'
   seats_up: 6
 - state: VA
@@ -471,7 +471,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Carroll County Public Schools: Pine Creek; Sulphur Springs'
+  quote: 'Carroll Fancy Gap 1'
   read_on: '2026-12-30'
   seats_up: 2
 - state: VA
@@ -483,7 +483,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Charles City County Public Schools: At Large x2; District One; District Two; District Three'
+  quote: 'Charles City At Large 2 2'
   read_on: '2026-12-30'
   seats_up: 5
 - state: VA
@@ -495,7 +495,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Charlotte County Public Schools: Bacon-Saxe; County Seat; Cullen-Red House; Drakes Branch'
+  quote: 'Charlotte Aspen-Phenix 1'
   read_on: '2026-12-30'
   seats_up: 4
 - state: VA
@@ -507,7 +507,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
-  quote: 'Charlottesville City Public Schools: At Large x4'
+  quote: 'Charlottesville 4 4 3 4 4 4'
   read_on: '2026-12-30'
   seats_up: 4
 - state: VA
@@ -519,7 +519,7 @@
   election_date: '2028-11-07'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
-  quote: 'Chesapeake City Public Schools: At Large x4'
+  quote: 'Chesapeake 5 4 4 4 5 4'
   read_on: '2026-12-30'
   seats_up: 4
 - state: VA
@@ -531,7 +531,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Chesterfield County Public Schools: Bermuda; Clover Hill; Dale; Matoaca; Midlothian'
+  quote: 'Chesterfield Bermuda 1 1'
   read_on: '2026-12-30'
   seats_up: 5
 - state: VA
@@ -543,7 +543,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Clarke County Public Schools: Berryville; Buckmarsh; Millwood; Russell; White Post'
+  quote: 'Clarke Berryville 1 1'
   read_on: '2026-12-30'
   seats_up: 5
 - state: VA
@@ -555,7 +555,7 @@
   election_date: '2028-11-07'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/Skl_sb-twn26-30.pdf
-  quote: 'Colonial Beach Town Public Schools: At Large x3'
+  quote: 'Colonial Beach1 2 4 3 4 2 4'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -567,7 +567,7 @@
   election_date: '2028-11-07'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
-  quote: 'Colonial Heights City Public Schools: At Large x3'
+  quote: 'Colonial Heights 2 4 3 4 2 4'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -579,7 +579,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Craig County Public Schools: Craig City; Craig Creek; Potts Mountain'
+  quote: 'Craig Craig City 1 1'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -591,7 +591,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Culpeper County Public Schools: Catalpa; East Fairfax; Salem; West Fairfax'
+  quote: 'Culpeper Catalpa 1 1'
   read_on: '2026-12-30'
   seats_up: 4
 - state: VA
@@ -603,7 +603,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Cumberland County Public Schools: District 1; District 2; District 3; District 4; District 5'
+  quote: 'Cumberland District 1 1 1'
   read_on: '2026-12-30'
   seats_up: 5
 - state: VA
@@ -615,7 +615,7 @@
   election_date: '2028-11-07'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
-  quote: 'Danville City Public Schools: At Large x4'
+  quote: 'Danville 3 4 4 4 3 4'
   read_on: '2026-12-30'
   seats_up: 4
 - state: VA
@@ -627,7 +627,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Dickenson County Public Schools: District I; District II; District III; District IV; District V'
+  quote: 'Dickenson District I 1 1'
   read_on: '2026-12-30'
   seats_up: 5
 - state: VA
@@ -639,7 +639,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Dinwiddie County Public Schools: District 1; District 2; District 3; District 4; District 5'
+  quote: 'Dinwiddie District 1 1 1'
   read_on: '2026-12-30'
   seats_up: 5
 - state: VA
@@ -651,7 +651,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Essex County Public Schools: Central; South'
+  quote: 'Essex At Large 1'
   read_on: '2026-12-30'
   seats_up: 2
 - state: VA
@@ -663,7 +663,7 @@
   election_date: '2028-11-07'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
-  quote: 'Fairfax City Public Schools: At Large x5'
+  quote: 'Fairfax 5 2 5 2 5 2'
   read_on: '2026-12-30'
   seats_up: 5
 - state: VA
@@ -675,7 +675,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Fairfax County Public Schools: At Large x3; Braddock; Dranesville; Franconia; Hunter Mill; Mason; Mount Vernon; Providence; Springfield; Sully'
+  quote: 'Fairfax At Large 3 3'
   read_on: '2026-12-30'
   seats_up: 12
 - state: VA
@@ -687,7 +687,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
-  quote: 'Falls Church City Public Schools: At Large x3'
+  quote: 'Falls Church 3 4 4 4 3 4'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -699,7 +699,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Fauquier County Public Schools: Cedar Run; Center; Lee; Marshall; Scott'
+  quote: 'Fauquier Cedar Run 1 1'
   read_on: '2026-12-30'
   seats_up: 5
 - state: VA
@@ -711,7 +711,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Floyd County Public Schools: District A; District B; District D'
+  quote: 'Floyd District A 1 1'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -723,7 +723,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Fluvanna County Public Schools: Fork Union; Palmyra'
+  quote: 'Fluvanna Columbia 1'
   read_on: '2026-12-30'
   seats_up: 2
 - state: VA
@@ -735,7 +735,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Franklin County Public Schools: Blackwater; Blue Ridge; Gills Creek; Union Hall'
+  quote: 'Franklin At Large 1'
   read_on: '2026-12-30'
   seats_up: 4
 - state: VA
@@ -747,7 +747,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Frederick County Public Schools: At Large; Back Creek; Gainesboro; Opequon'
+  quote: 'Frederick At Large 1 1'
   read_on: '2026-12-30'
   seats_up: 4
 - state: VA
@@ -759,7 +759,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
-  quote: 'Fredericksburg City Public Schools: At Large x2'
+  quote: 'Fredericksburg'
   read_on: '2026-12-30'
   seats_up: 2
 - state: VA
@@ -771,7 +771,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Giles County Public Schools: Central; Eastern; Western'
+  quote: 'Giles At Large 2'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -783,7 +783,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Gloucester County Public Schools: At Large; Abingdon; Gloucester Point; Ware'
+  quote: 'Gloucester At Large 1 1 1'
   read_on: '2026-12-30'
   seats_up: 4
 - state: VA
@@ -795,7 +795,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Goochland County Public Schools: District 1; District 2; District 3; District 4; District 5'
+  quote: 'Goochland District 1 1 1'
   read_on: '2026-12-30'
   seats_up: 5
 - state: VA
@@ -807,7 +807,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Grayson County Public Schools: At Large; Oldtown; Providence'
+  quote: 'Grayson At Large 1 1'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -819,7 +819,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Greene County Public Schools: At Large; Monroe; Ruckersville'
+  quote: 'Greene At Large 1 1'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -831,7 +831,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Greensville County Public Schools: District 1; District 2; District 3; District 4'
+  quote: 'Greensville District 1 1 1'
   read_on: '2026-12-30'
   seats_up: 4
 - state: VA
@@ -843,7 +843,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Halifax County Public Schools: District 1; District 4; District 5; District 7; District 8'
+  quote: 'Halifax District 1 1 1'
   read_on: '2026-12-30'
   seats_up: 5
 - state: VA
@@ -855,7 +855,7 @@
   election_date: '2028-11-07'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
-  quote: 'Hampton City Public Schools: At Large x4'
+  quote: 'Hampton 3 4 4 4 3 4'
   read_on: '2026-12-30'
   seats_up: 4
 - state: VA
@@ -867,7 +867,7 @@
   election_date: '2028-11-07'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
-  quote: 'Harrisonburg City Public Schools: At Large x3'
+  quote: 'Harrisonburg 3 4 3 4 3 4'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -879,7 +879,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Henrico County Public Schools: Brookland; Fairfield; Three Chopt; Tuckahoe; Varina'
+  quote: 'Henrico Brookland 1 1'
   read_on: '2026-12-30'
   seats_up: 5
 - state: VA
@@ -891,7 +891,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Henry County Public Schools: At Large; Horsepasture; Reed Creek; Ridgeway'
+  quote: 'Henry At Large 1 1'
   read_on: '2026-12-30'
   seats_up: 4
 - state: VA
@@ -903,7 +903,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Highland County Public Schools: At Large x3'
+  quote: 'Highlands Public Schools. Alleghany County will have four seats on the consolidated school board. Alleghany elected its first'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -915,7 +915,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Isle of Wight County Public Schools: District 1; District 2; District 4'
+  quote: 'Isle of Wight District 1 1 1'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -927,7 +927,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'King George County Public Schools: At Large; Dahlgren; James Madison'
+  quote: 'King George At Large 1 1'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -939,7 +939,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'King William County Public Schools: At Large; Second District; Third District; Fourth District; Fifth District'
+  quote: '3King William At Large 1 1'
   read_on: '2026-12-30'
   seats_up: 5
 - state: VA
@@ -951,7 +951,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'King and Queen County Public Schools: Buena Vista; Newtown; Shanghai; Stevensville; St. Stephen’s Church'
+  quote: 'King and Queen Buena Vista 1 1'
   read_on: '2026-12-30'
   seats_up: 5
 - state: VA
@@ -963,7 +963,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Lancaster County Public Schools: District 2; District 3; District 4'
+  quote: 'Lancaster District 1 1'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -975,7 +975,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Lee County Public Schools: District 1; District 2; District 3; District 4; District 5'
+  quote: 'Lee 1 1'
   read_on: '2026-12-30'
   seats_up: 5
 - state: VA
@@ -987,7 +987,7 @@
   election_date: '2028-11-07'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
-  quote: 'Lexington City Public Schools: At Large x3'
+  quote: 'Lexington 2 4 3 4 2 4'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -999,7 +999,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Loudoun County Public Schools: At Large; Ashburn; Catoctin; Little River'
+  quote: 'Loudoun At Large 1 1'
   read_on: '2026-12-30'
   seats_up: 4
 - state: VA
@@ -1011,7 +1011,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Louisa County Public Schools: Cuckoo; Jackson; Louisa'
+  quote: 'Louisa Cuckoo 1 1'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -1023,7 +1023,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Lunenburg County Public Schools: District 2; District 4; District 5; District 6'
+  quote: 'Lunenburg District 1 1'
   read_on: '2026-12-30'
   seats_up: 4
 - state: VA
@@ -1035,7 +1035,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Madison County Public Schools: At Large x2'
+  quote: 'Madison 1 1'
   read_on: '2026-12-30'
   seats_up: 2
 - state: VA
@@ -1047,7 +1047,7 @@
   election_date: '2028-11-07'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
-  quote: 'Manassas City Public Schools: At Large x4'
+  quote: 'Manassas 3 4 4 4 3 4'
   read_on: '2026-12-30'
   seats_up: 4
 - state: VA
@@ -1059,7 +1059,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Mathews County Public Schools: At Large x3'
+  quote: 'Mathews At Large 3 2 3'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -1071,7 +1071,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Mecklenburg County Public Schools: District 1; District 2; District 3; District 4; District 5; District 6; District 7; District 8; District 9'
+  quote: 'Mecklenburg District 1 1 1'
   read_on: '2026-12-30'
   seats_up: 9
 - state: VA
@@ -1083,7 +1083,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Middlesex County Public Schools: Harmony Village; Jamica; Pinetop'
+  quote: 'Middlesex Harmony Village 1 1'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -1095,7 +1095,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Montgomery County Public Schools: District B; District E; District F; District G'
+  quote: 'Montgomery District A 1'
   read_on: '2026-12-30'
   seats_up: 4
 - state: VA
@@ -1107,7 +1107,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Nelson County Public Schools: South; West'
+  quote: 'Nelson Central 1'
   read_on: '2026-12-30'
   seats_up: 2
 - state: VA
@@ -1119,7 +1119,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'New Kent County Public Schools: District 1; District 2; District 3; District 4; District 5'
+  quote: 'New Kent District 1 1 1'
   read_on: '2026-12-30'
   seats_up: 5
 - state: VA
@@ -1131,7 +1131,7 @@
   election_date: '2028-11-07'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
-  quote: 'Newport News City Public Schools: North District; Central District; South District'
+  quote: 'Newport News'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -1143,7 +1143,7 @@
   election_date: '2028-11-07'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
-  quote: 'Norfolk City Public Schools: Superward 6; Superward 7'
+  quote: 'Norfolk'
   read_on: '2026-12-30'
   seats_up: 2
 - state: VA
@@ -1155,7 +1155,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Northampton County Public Schools: At Large; District 4; District 5'
+  quote: 'Northampton At Large 1 1 1'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -1167,7 +1167,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Northumberland County Public Schools: District 1; District 4; District 5'
+  quote: 'Northumberland District 1 1 1'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -1179,7 +1179,7 @@
   election_date: '2028-11-07'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
-  quote: 'Norton City Public Schools: At Large x2'
+  quote: 'Norton 3 4 2 4 3 4'
   read_on: '2026-12-30'
   seats_up: 2
 - state: VA
@@ -1191,7 +1191,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Nottoway County Public Schools: District 1; District 2; District 3; District 4; District 5'
+  quote: 'Nottoway District 1 1 1'
   read_on: '2026-12-30'
   seats_up: 5
 - state: VA
@@ -1203,7 +1203,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Orange County Public Schools: District Two; District Three; District Five'
+  quote: 'Orange District One 1'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -1215,7 +1215,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Page County Public Schools: District 2; District 3; District 4'
+  quote: 'Page Chairman 1'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -1227,7 +1227,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Patrick County Public Schools: Blue Ridge; Mayo River; Peters Creek'
+  quote: 'Patrick Henry 1'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -1239,7 +1239,7 @@
   election_date: '2028-11-07'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
-  quote: 'Petersburg City Public Schools: Second Ward; Fourth Ward; Sixth Ward'
+  quote: 'Petersburg'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -1251,7 +1251,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Pittsylvania County Public Schools: Chatham-Blairs; Staunton River; Tunstall; Westover'
+  quote: 'Pittsylvania Banister 1'
   read_on: '2026-12-30'
   seats_up: 4
 - state: VA
@@ -1263,7 +1263,7 @@
   election_date: '2028-11-07'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
-  quote: 'Portsmouth City Public Schools: At Large x5'
+  quote: 'Portsmouth 4 4 5 4 4 4'
   read_on: '2026-12-30'
   seats_up: 5
 - state: VA
@@ -1275,7 +1275,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Powhatan County Public Schools: District 1; District 2; District 3; District 4; District 5'
+  quote: 'Powhatan 1'
   read_on: '2026-12-30'
   seats_up: 5
 - state: VA
@@ -1287,7 +1287,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Prince Edward County Public Schools: District 1; District 2; District 4; District 8'
+  quote: 'Prince Edward District 1 1 1'
   read_on: '2026-12-30'
   seats_up: 4
 - state: VA
@@ -1299,7 +1299,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Prince George County Public Schools: District 1; District 2 x2'
+  quote: 'Prince George District 1 1 1 1'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -1311,7 +1311,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Prince William County Public Schools: Chairman; Brentsville; Coles; Gainesville; Neabsco; Occoquan; Potomac; Woodbridge'
+  quote: 'Prince William Chairman 1 1'
   read_on: '2026-12-30'
   seats_up: 8
 - state: VA
@@ -1323,7 +1323,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Pulaski County Public Schools: Cloyd; Draper; Ingles; Massie; Robinson'
+  quote: 'Pulaski Cloyd 1 1'
   read_on: '2026-12-30'
   seats_up: 5
 - state: VA
@@ -1335,7 +1335,7 @@
   election_date: '2028-11-07'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
-  quote: 'Radford City Public Schools: At Large x2'
+  quote: 'Radford 3 4 2 4 3 4'
   read_on: '2026-12-30'
   seats_up: 2
 - state: VA
@@ -1347,7 +1347,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Rappahannock County Public Schools: Hampton; Jackson; Wakefield'
+  quote: 'Rappahannock Hampton 1 1'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -1359,7 +1359,7 @@
   election_date: '2028-11-07'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
-  quote: 'Richmond City Public Schools: District 1; District 2; District 3; District 4; District 5; District 6; District 7; District 8; District 9'
+  quote: 'Richmond'
   read_on: '2026-12-30'
   seats_up: 9
 - state: VA
@@ -1371,7 +1371,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Roanoke County Public Schools: Catawba; Cave Spring'
+  quote: 'Roanoke Catawba 1 1'
   read_on: '2026-12-30'
   seats_up: 2
 - state: VA
@@ -1383,7 +1383,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Rockbridge County Public Schools: Buffalo; Natural Bridge; Walker’s Creek'
+  quote: 'Rockbridge Buffalo 1 1'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -1395,7 +1395,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Rockingham County Public Schools: District 2; District 4; District 5'
+  quote: 'Rockingham District 1 1'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -1407,7 +1407,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Russell County Public Schools: At Large; District 1; District 2; District 3; District 4; District 5; District 6'
+  quote: 'Russell 1 1'
   read_on: '2026-12-30'
   seats_up: 7
 - state: VA
@@ -1419,7 +1419,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Scott County Public Schools: District 1; District 2; District 3; District 4; District 5; District 6'
+  quote: 'Scottsville 1 1'
   read_on: '2026-12-30'
   seats_up: 6
 - state: VA
@@ -1431,7 +1431,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Shenandoah County Public Schools: District 2; District 3; District 6'
+  quote: 'Shenandoah District 1 1'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -1443,7 +1443,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Smyth County Public Schools: Atkins; North Fork; Park; Rye Valley'
+  quote: 'Smyth Atkins 1 1'
   read_on: '2026-12-30'
   seats_up: 4
 - state: VA
@@ -1455,7 +1455,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Southampton County Public Schools: At Large; Northeast; Northwest; Southwest'
+  quote: '4Southampton At Large 1 3 1'
   read_on: '2026-12-30'
   seats_up: 4
 - state: VA
@@ -1467,7 +1467,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Spotsylvania County Public Schools: Chancellor; Courtland; Livingston; Salem'
+  quote: 'Spotsylvania Battlefield 1'
   read_on: '2026-12-30'
   seats_up: 4
 - state: VA
@@ -1479,7 +1479,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Stafford County Public Schools: George Washington; Griffis-Widewater; Rock Hill'
+  quote: 'Stafford Aquia 1'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -1491,7 +1491,7 @@
   election_date: '2028-11-07'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
-  quote: 'Staunton City Public Schools: At Large x3'
+  quote: 'Staunton 3 4 3 4 3 4'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -1503,7 +1503,7 @@
   election_date: '2028-11-07'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
-  quote: 'Suffolk City Public Schools: Nansemond Borough; Sleepy Hole Borough; Whaleyville Borough'
+  quote: 'Suffolk'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -1515,7 +1515,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Surry County Public Schools: Bacon’s Castle; Carsley; Claremont; Dendron; Surry'
+  quote: 'Surry Bacon’s Castle 1 1'
   read_on: '2026-12-30'
   seats_up: 5
 - state: VA
@@ -1527,7 +1527,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Sussex County Public Schools: Blackwater; Courthouse; Henry; Stony Creek; Wakefield; Waverly; Yale'
+  quote: 'Sussex Blackwater 1 1'
   read_on: '2026-12-30'
   seats_up: 7
 - state: VA
@@ -1539,7 +1539,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Tazewell County Public Schools: Eastern; Northern; Northwestern'
+  quote: 'Tazewell Eastern 1 1'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -1551,7 +1551,7 @@
   election_date: '2028-11-07'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
-  quote: 'Virginia Beach City Public Schools: At Large; District 1; District 3; District 5; District 7'
+  quote: 'Virginia Beach'
   read_on: '2026-12-30'
   seats_up: 5
 - state: VA
@@ -1563,7 +1563,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Warren County Public Schools: North River; Shenandoah; South River'
+  quote: 'Warren Fork 1'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -1575,7 +1575,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Washington County Public Schools: District A; District C; District D; District F'
+  quote: 'Washington District A 1 1'
   read_on: '2026-12-30'
   seats_up: 4
 - state: VA
@@ -1587,7 +1587,7 @@
   election_date: '2028-11-07'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
-  quote: 'Waynesboro City Public Schools: At Large; Ward A; Ward B'
+  quote: 'Waynesboro'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -1599,7 +1599,7 @@
   election_date: '2028-11-07'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/Skl_sb-twn26-30.pdf
-  quote: 'West Point Town Public Schools: At Large x2'
+  quote: 'West Point1 3 4 2 4 3 4'
   read_on: '2026-12-30'
   seats_up: 2
 - state: VA
@@ -1611,7 +1611,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Westmoreland County Public Schools: At Large; District 1; District 2; District 3; District 4'
+  quote: '5Westmoreland At Large 1 1'
   read_on: '2026-12-30'
   seats_up: 5
 - state: VA
@@ -1623,7 +1623,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Williamsburg City Public Schools: Berkeley; Roberts; Stonehouse'
+  quote: 'James City Berkeley 1 1'
   read_on: '2026-12-30'
   seats_up: 3
 - state: VA
@@ -1635,7 +1635,7 @@
   election_date: '2028-11-07'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
-  quote: 'Winchester City Public Schools: At Large; First Ward; Second Ward; Third Ward'
+  quote: 'Winchester'
   read_on: '2026-12-30'
   seats_up: 4
 - state: VA
@@ -1647,7 +1647,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Wise County Public Schools: District One; District Two; District Three; District Four'
+  quote: 'Wise District One 1 1 1'
   read_on: '2026-12-30'
   seats_up: 4
 - state: VA
@@ -1659,7 +1659,7 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'Wythe County Public Schools: At Large; District 2; District 4; District 6'
+  quote: 'Wythe At Large 1 1'
   read_on: '2026-12-30'
   seats_up: 4
 - state: VA
@@ -1671,6 +1671,6 @@
   election_date: '2027-11-02'
   citation: Va. Code § 24.2-223; Virginia Department of Elections School Board Election Schedule
   source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
-  quote: 'York County Public Schools: District 1; District 2; District 3; District 4; District 5'
+  quote: 'York 1'
   read_on: '2026-12-30'
   seats_up: 5

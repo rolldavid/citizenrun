@@ -5828,6 +5828,18 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       }
 
       const resolved = resolvePartiesForTargets(targets, partyTable);
+      const ballotLinePartySuffixByOffice = new Map<string | null, Set<string>>();
+      if (resolved.fills.some((fill) => fill.provenance.tier === 'ballot_line')) {
+        for (const row of partyTable) {
+          if (row.tier !== 'ballot_line') continue;
+          let bucket = ballotLinePartySuffixByOffice.get(row.office_key);
+          if (bucket === undefined) {
+            bucket = new Set<string>();
+            ballotLinePartySuffixByOffice.set(row.office_key, bucket);
+          }
+          bucket.add(`${row.party}|${parseName(row.full_name, 'auto').suffix ?? ''}`);
+        }
+      }
       for (const fill of resolved.fills) {
         // Rule 7: Never propagate a ballot line from another office onto a different office.
         if (fill.crossSeatPropagated && fill.provenance.tier === 'ballot_line') {
@@ -5837,13 +5849,10 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         if (fill.provenance.tier === 'ballot_line') {
           const targetSuffix =
             targetSuffixByPersonOffice.get(`${fill.personKey}|${fill.officeKey}`) ?? null;
-          const hasExactSuffixRow = partyTable.some(
-            (row) =>
-              row.tier === 'ballot_line' &&
-              (row.office_key === fill.officeKey || row.office_key === null) &&
-              row.party === fill.party &&
-              parseName(row.full_name, 'auto').suffix === targetSuffix,
-          );
+          const partySuffixKey = `${fill.party}|${targetSuffix ?? ''}`;
+          const hasExactSuffixRow =
+            ballotLinePartySuffixByOffice.get(fill.officeKey)?.has(partySuffixKey) === true ||
+            ballotLinePartySuffixByOffice.get(null)?.has(partySuffixKey) === true;
           if (!hasExactSuffixRow) continue;
         }
         // Rule 2: Verify ballot_line vote day began this holder's current term (or seated re-election).

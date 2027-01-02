@@ -91,6 +91,7 @@ import {
   bodyRecorder,
   emitAddedUnitJurisdictions,
   loadSchool,
+  resolveOregonRegisterAddedUnits,
   runState,
   s01Base,
   stateGovernmentBudget,
@@ -2261,5 +2262,156 @@ describe('added non-Census units emission in s01-base', () => {
         checkedAt: CHECKED_AT,
       }),
     ).toThrow(AddedUnitKeyCollisionError);
+  });
+
+  it('resolves missing Oregon voting districts from the state register and handles fetch failures safely', async () => {
+    const payload = JSON.stringify([
+      { district_name: 'Meadowbrook Sanitary District', district_type: 'Sanitary', county: 'Lane' },
+      { district_name: 'Existing Valley Fire RFPD', district_type: 'Fire', county: 'Lane' },
+      {
+        district_name: 'Meadowbrook Sanitary District Zone 2',
+        district_type: 'Sanitary',
+        county: 'Lane',
+      },
+    ]);
+    const run = scriptedRun(() => undefined, new Date(CHECKED_AT));
+    const streamCtx = {
+      log: run.ctx.log,
+      fetcher: {
+        ...run.ctx.fetcher,
+        async stream(
+          req: Parameters<typeof run.ctx.fetcher.stream>[0],
+          consume: Parameters<typeof run.ctx.fetcher.stream>[1],
+        ) {
+          const bytes = Buffer.from(payload, 'utf8');
+          await consume(Readable.from([bytes]), {
+            status: 200,
+            contentType: 'application/json',
+            etag: null,
+            lastModified: null,
+            contentRange: null,
+            contentLength: bytes.length,
+          });
+          return {
+            kind: 'streamed' as const,
+            bytes: bytes.length,
+            finalUrl: req.url,
+            status: 200,
+            aborted: false,
+          };
+        },
+      },
+    };
+
+    const added = await resolveOregonRegisterAddedUnits(
+      streamCtx,
+      ['Existing Valley Rural Fire Protection District'],
+      new Set(['state:OR']),
+    );
+    expect(added).toHaveLength(1);
+    expect(added[0]).toMatchObject({
+      key: 'or-sos:meadowbrook-sanitary-district',
+      name: 'Meadowbrook Sanitary District',
+      kind: 'special_district',
+      state: 'OR',
+      parent: 'state:OR',
+    });
+
+    const emitted = emitAddedUnitJurisdictions({
+      addedUnits: added,
+      state: 'OR',
+      existingKeys: new Set(['state:OR']),
+      register,
+      checkedAt: CHECKED_AT,
+    });
+    expect(emitted[0]?.source_key).toBe('or-sos:meadowbrook-sanitary-district');
+
+    // Fetch failure returns [] safely without crashing base.
+    const failingCtx = {
+      log: run.ctx.log,
+      fetcher: {
+        ...run.ctx.fetcher,
+        stream: () => Promise.reject(new Error('offline')),
+      },
+    };
+    await expect(
+      resolveOregonRegisterAddedUnits(failingCtx, [], new Set(['state:OR'])),
+    ).resolves.toEqual([]);
+  });
+
+  it('returns only the official Sedgwick County precinct map for KS without loading 2020 VTDs for other counties', async () => {
+    const ksEntry = {
+      state: 'KS',
+      state_fips: '20',
+      dataset: 'ks-sedgwick-precincts',
+      edition: '2026-12-18',
+      map_year: 2026,
+      format: 'arcgis_geojson' as const,
+      url: 'https://services7.arcgis.com/McLat6HlPl45bNBv/arcgis/rest/services/Sedgwick_County_Voter_Districts/FeatureServer/6',
+      source_url:
+        'https://services7.arcgis.com/McLat6HlPl45bNBv/arcgis/rest/services/Sedgwick_County_Voter_Districts/FeatureServer/6',
+      key_field: 'Precinct',
+      county_field: 'Precinct',
+      county_fips_mode: 'fixed' as const,
+      label_field: 'Precinct',
+      object_id_field: 'OBJECTID',
+      expected_count: 1,
+      expected_counties: 1,
+      counties: ['20173'],
+      replaces_2020_vtd: true,
+      max_record_count: 2000,
+      checked_on: '2026-12-27',
+      notes: 'Synthetic Sedgwick County KS test layer',
+    };
+    const geojson = JSON.stringify({
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: { OBJECTID: 1, Precinct: 'DB346' },
+          geometry: {
+            type: 'Polygon',
+            coordinates: [
+              [
+                [-97.35, 37.65],
+                [-97.3, 37.65],
+                [-97.3, 37.7],
+                [-97.35, 37.7],
+                [-97.35, 37.65],
+              ],
+            ],
+          },
+        },
+      ],
+    });
+    const { ctx, fetcher } = scriptedRun((url) => {
+      if (url.startsWith(ksEntry.url)) {
+        return { kind: 'body', contentType: 'application/geo+json', body: geojson };
+      }
+      return undefined;
+    });
+    const layer = await votingDistrictLayer(ctx, 'KS', {
+      rollout: new Set(['KS']),
+      stateFips: '20',
+      mask: [
+        [
+          [
+            [-102.05, 36.99],
+            [-94.59, 36.99],
+            [-94.59, 40.01],
+            [-102.05, 40.01],
+            [-102.05, 36.99],
+          ],
+        ],
+      ],
+      blocksKey: 'unused',
+      plFileUrl: 'https://example.invalid/pl.zip',
+      precinctMaps: [ksEntry],
+    });
+    expect(layer).not.toBeNull();
+    expect(layer?.districts.map((d) => d.source_key)).toEqual(['precinct:KS:20173:DB346']);
+    expect(layer?.districts.some((d) => d.source_key.startsWith('tiger:vtd:'))).toBe(false);
+    // Must NEVER request the 2020 Census TIGER VTD archive for Kansas.
+    expect(fetcher.requests.every((r) => r.url.startsWith(ksEntry.url))).toBe(true);
   });
 });

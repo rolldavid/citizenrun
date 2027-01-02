@@ -9,6 +9,7 @@ import {
 } from './vt-summary.ts';
 import { datedCashBalance } from './common.ts';
 import { emptySummaryCounts } from './types.ts';
+import { parseVendorSummary } from './vendor-portal.ts';
 import type { VendorFinancialSummary } from './vendor-portal.ts';
 
 const TODAY = '2026-12-24';
@@ -189,5 +190,105 @@ describe('vt-summary', () => {
       },
     ];
     expect(resolveVtFinanceOffice('Governor||', offices)).toBe('vt-governor');
+  });
+
+  it('reads current Vermont API keys (entityID, registrationGuid, town, endBalance, lastFilingDate) without computing cash from raised minus spent', () => {
+    const counts = emptySummaryCounts();
+    const candidates = selectVtNewestCandidates(
+      [
+        {
+          entityID: 905,
+          registrationGuid: 'vt-live-guid-905',
+          candidateFirstName: 'Maple',
+          candidateLastName: 'Valley',
+          office: 'Mayor',
+          town: 'Burlington',
+          electionYear: 2020,
+          electionCycle: '2025-2026 General Election',
+          totalContributions: '12500.00',
+          totalExpenditures: '9000.00',
+        },
+        {
+          entityID: 906,
+          registrationGuid: 'vt-live-guid-906',
+          candidateFirstName: 'Cedar',
+          candidateLastName: 'Ridge',
+          office: 'State Representative',
+          districtName: 'Chittenden-12',
+          electionCycle: '2026',
+          totalContributions: '4000.00',
+          totalExpenditures: '4500.00',
+        },
+      ],
+      TODAY,
+      counts,
+    );
+    expect(counts.incompleteSkipped).toBe(0);
+    expect(candidates).toHaveLength(2);
+    expect(candidates[0]).toMatchObject({
+      filerId: '905',
+      filerRegistrationGuid: 'vt-live-guid-905',
+      scope: 'local',
+      jurisdictionText: 'Burlington',
+      electionYear: 2026,
+      listRaisedCents: 1250000,
+      listSpentCents: 900000,
+    });
+
+    // Detail call supplies endBalance (with carryover from prior cycle, NOT raised - spent) and lastFilingDate.
+    const detail905 = parseVendorSummary(
+      JSON.stringify({
+        data: {
+          endBalance: '6800.50',
+          lastFilingDate: '2026-12-15T00:00:00Z',
+        },
+      }),
+      TODAY,
+    );
+    const detail906 = parseVendorSummary(
+      JSON.stringify({
+        data: {
+          endBalance: '1200.00',
+          lastFilingDate: '2026-12-14',
+        },
+      }),
+      TODAY,
+    );
+    expect(detail905).toEqual({
+      raisedCents: null,
+      spentCents: null,
+      cashOnHandCents: 680050,
+      reportDate: '2026-12-15',
+    });
+    expect(detail906?.cashOnHandCents).toBe(120000);
+
+    const summariesByGuid = new Map<string, VendorFinancialSummary>();
+    if (detail905 !== null) summariesByGuid.set('vt-live-guid-905', detail905);
+    if (detail906 !== null) summariesByGuid.set('vt-live-guid-906', detail906);
+
+    const rows = buildVtSummaryRows({
+      candidates,
+      summariesByGuid,
+      today: TODAY,
+      counts,
+    });
+    const mayor = rows.find((r) => r.filerId === '905');
+    expect(mayor).toMatchObject({
+      scope: 'local',
+      jurisdictionText: 'Burlington',
+      raisedCents: 1250000,
+      spentCents: 900000,
+      // 680050 from endBalance, NOT 1250000 - 900000 = 350000!
+      cashOnHandCents: 680050,
+      reportDate: '2026-12-15',
+    });
+    const rep = rows.find((r) => r.filerId === '906');
+    expect(rep).toMatchObject({
+      raisedCents: 400000,
+      spentCents: 450000,
+      // 120000 from carryover endBalance, NOT 400000 - 450000 = -50000!
+      cashOnHandCents: 120000,
+      reportDate: '2026-12-14',
+    });
   });
 });

@@ -1,8 +1,10 @@
 import { Readable } from 'node:stream';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import type { RunContext } from '../lib/runner.ts';
 import type { CensusUnitSummary } from './hud-housing-authorities.ts';
 import {
   IL_MUNICIPAL_TOWNSHIP_LIBRARIES,
+  IL_MUNICIPAL_TOWNSHIP_LIBRARY_TARGETS,
   ImlsLayoutError,
   SOURCE_IDS,
   crosswalkIlMunicipalTownshipLibraries,
@@ -11,6 +13,7 @@ import {
   normalizeWholePersonLabel,
   parseIlLibraryFactsAndNotices,
   parseTwinLibraryBoardsHtml,
+  readIlMunicipalTownshipLibraries,
   readImlsPlsAdministrativeEntities,
   reconcileLibraryBoardWithCountyDirectory,
 } from './imls-library-districts.ts';
@@ -444,5 +447,20 @@ describe('imls-library-districts', () => {
     expect(rantoul.libraryPositions).toEqual([{ count: 2, termYears: 6 }]);
     expect(rantoul.excludedMunicipalContestMention).toBe(true);
     expect(rantoul.impliesCurrentVacancy).toBe(false);
+  });
+
+  it('exports verified IL municipal library targets and fails instead of returning ok on empty targets', async () => {
+    expect(IL_MUNICIPAL_TOWNSHIP_LIBRARY_TARGETS.length).toBeGreaterThan(0);
+    const warn = vi.fn();
+    const ctx = {
+      today: '2026-12-30',
+      log: { info: vi.fn(), warn, error: vi.fn() },
+    } as unknown as RunContext;
+    const res = await readIlMunicipalTownshipLibraries(ctx);
+    expect(res).toEqual({ kind: 'failed', directory: IL_MUNICIPAL_TOWNSHIP_LIBRARIES.key });
+    expect(warn).toHaveBeenCalledWith('roster.empty_targets', {
+      directory: IL_MUNICIPAL_TOWNSHIP_LIBRARIES.key,
+      state: 'IL',
+    });
   });
 });

@@ -1,0 +1,18 @@
+# City of Belle Isle, Florida: final qualified candidate field for the March 9, 2027 municipal
+# election (City Commission districts). Filing is closed, so presence is `qualified`.
+# The page publishes headings such as "Commissioner, District 5" followed by candidate names,
+# optional Incumbent markers, and mailing addresses (dropped at parse time; zero PII stored).
+source: fl-belle-isle-2027
+state: FL
+jurisdiction_key: 'census:161663'
+url: https://www.belleislefl.gov/community/page/2027-election
+format: free_list
+conditional: false
+name_format: first_last
+presence_status: qualified
+contest_rules:
+  - id: city-council
+    office_text: '^commissioner,?\s+district\s+(?<district>\d+)$'
+    office_key: city-council
+    case: { office_text: 'Commissioner, District 5', office_key: city-council }
+election: { from: fixed, date: '2027-03-09', kind: general }

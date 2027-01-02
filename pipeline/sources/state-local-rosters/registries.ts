@@ -19,6 +19,7 @@ import {
   directoryRow,
   fetchBody,
   holderName,
+  isTermEndBeyondReaderFloor,
   readFailure,
   withoutContact,
   words,
@@ -172,15 +173,54 @@ export type ScSpdDistrictSummary = {
 };
 
 /**
- * The directory's pages: one row per board member, under the district and county headings that
- * precede it, plus one summary per district carrying its `Selection Method:` and verified odd
- * board size (3, 5, 7, or 9) when elected. Even counts (vacancies) and appointed boards never
- * store a board size. The member table runs from its `Board Member | Term | Title` heading to the
- * district's address and contact block, which is skipped whole.
+ * Maps South Carolina Secretary of State SPD Directory district names onto canonical Census unit
+ * spellings so elected boards with alternate punctuation or suffix wording resolve cleanly.
+ */
+export const SC_SPD_NAME_ALIASES: Readonly<Record<string, string>> = Object.freeze({
+  'hilton head no. 1 public service district': 'Hilton Head Public Service District 1',
+  'hilton head public service district no. 1': 'Hilton Head Public Service District 1',
+  'st. andrew public service district': 'St. Andrews Public Service District',
+  "st. andrew's parish parks and playground commission":
+    "St. Andrew's Parish Parks and Playground Commission",
+  'dalzell rural community water district': 'Dalzell Water District',
+  'bethlehem - roanoke rural community water district':
+    'Bethlehem-Roanoke Rural Community Water District',
+  'santuck-carlisle fire district': 'Santuck Fire District',
+  'piedmont public service district': 'Piedmont Public Service District',
+  'piedmont public service area commission': 'Piedmont Public Service District',
+  'homeland park water and sewer public service district': 'Homeland Park Water and Sewer District',
+  'gowensville fire department': 'Gowensville Fire District',
+  'lake cunningham fire department': 'Lake Cunningham Fire District',
+  'parker sewer and fire sub-district': 'Parker Sewer and Fire Subdistrict',
+  'cherokee springs fire district': 'Cherokee Springs Fire District Board of Fire Control',
+  'hilltop fire district commission': 'Hilltop Area Fire District',
+  'spartanburg metropolitan subdistrict b water, sewer, fire and rescue district':
+    'Metropolitan Subdistrict B Water and Sewer',
+});
+
+/** Normalizes an SC SPD Directory district name using verified alternate-spelling mappings. */
+export function normalizeScSpdDistrictName(raw: string): string {
+  const cleaned = words(raw);
+  const aliased = SC_SPD_NAME_ALIASES[cleaned.toLowerCase()];
+  return aliased ?? cleaned;
+}
+
+/**
+ * The directory's pages: one row per active board member of an elected special purpose district,
+ * under the district and county headings that precede it, plus one summary per district carrying
+ * its `Selection Method:` and verified odd board size (3, 5, 7, or 9) when elected. Appointed
+ * boards and members whose printed term has already ended before `source.readOn` are omitted from
+ * emitted rows while still counted in `districts`. The member table runs from its
+ * `Board Member | Term | Title` heading to the district's address and contact block, which is
+ * skipped whole.
  */
 export function parseScSpdDistricts(
   pages: readonly (readonly PdfItem[])[],
-  source: { readonly sourceUrl: string; readonly readOn: string },
+  source: {
+    readonly sourceUrl: string;
+    readonly readOn: string;
+    readonly includeAppointedAndExpired?: boolean;
+  },
 ): { rows: DirectoryRow[]; unread: string[]; districts: ScSpdDistrictSummary[] } {
   const rows: DirectoryRow[] = [];
   const unread: string[] = [];
@@ -208,6 +248,7 @@ export function parseScSpdDistricts(
       SC_SPD_VERIFIED_BOARD_SIZES.has(memberCount)
         ? memberCount
         : null;
+    const canonicalName = normalizeScSpdDistrictName(district.name);
     districts.push({
       county,
       name: district.name,
@@ -218,16 +259,26 @@ export function parseScSpdDistricts(
       memberCount,
       verifiedBoardSize,
     });
+    const includeAll = source.includeAppointedAndExpired === true;
+    if (!includeAll && selection !== 'elected') {
+      pending = [];
+      districtUnreadCount = 0;
+      return;
+    }
     for (const member of pending) {
+      const termEnd = termEndOf(member.term);
+      if (!includeAll && isTermEndBeyondReaderFloor(termEnd, source.readOn)) {
+        continue;
+      }
       rows.push(
         directoryRow({
           directory: SC_SPD_DIRECTORY.key,
-          unit: { state: 'SC', name: district.name, kind: 'special_district', county },
+          unit: { state: 'SC', name: canonicalName, kind: 'special_district', county },
           officeTitle: 'Board of Directors',
           bodyName: 'Board of Directors',
           holder: member.holder,
           role: member.role === '' ? null : member.role,
-          termEnd: termEndOf(member.term),
+          termEnd,
           bodySize: verifiedBoardSize,
           selection,
           sourceUrl: source.sourceUrl,
@@ -327,7 +378,11 @@ export function parseScSpdDistricts(
  */
 export function parseScSpdDirectory(
   pages: readonly (readonly PdfItem[])[],
-  source: { readonly sourceUrl: string; readonly readOn: string },
+  source: {
+    readonly sourceUrl: string;
+    readonly readOn: string;
+    readonly includeAppointedAndExpired?: boolean;
+  },
 ): { rows: DirectoryRow[]; unread: string[] } {
   const { rows, unread } = parseScSpdDistricts(pages, source);
   return { rows, unread };

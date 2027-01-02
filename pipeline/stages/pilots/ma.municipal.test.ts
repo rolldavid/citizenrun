@@ -543,16 +543,17 @@ describe('Massachusetts statute pass, municipal', () => {
     expect(entry('town-library-trustees').applies_to?.unit_keys).toContain('census:183905');
   });
 
-  it('models Representative Town Meeting precinct offices for 22 verified towns while holding Plymouth and Reading', () => {
+  it('models Representative Town Meeting precinct offices for 25 verified towns while holding Plymouth', () => {
     const townType = template.government_types.find((t) => t.key === 'town');
     expect(townType).toBeDefined();
     const rtmEntries = (townType?.offices ?? []).filter((o) => o.key.endsWith('-town-meeting'));
-    expect(rtmEntries).toHaveLength(22);
+    expect(rtmEntries).toHaveLength(25);
     // All town meeting entries use township-officer so town-select-board (township-board) is never suppressed.
     expect(rtmEntries.every((o) => o.office_type === 'township-officer')).toBe(true);
-    expect(rtmEntries.some((o) => o.key.includes('plymouth') || o.key.includes('reading'))).toBe(
-      false,
-    );
+    expect(rtmEntries.some((o) => o.key.includes('plymouth'))).toBe(false);
+    expect(entry('falmouth-town-meeting').body_size?.value).toBe(243);
+    expect(entry('reading-town-meeting').body_size?.value).toBe(192);
+    expect(entry('auburn-town-meeting').body_size?.value).toBe(120);
 
     const wellesley = entry('wellesley-town-meeting');
     expect(wellesley.seats.district_count?.value).toBe(8);

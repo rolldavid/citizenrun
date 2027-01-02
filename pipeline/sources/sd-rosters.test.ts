@@ -1738,4 +1738,93 @@ describe('Texas alias pairs, county-suffix pass, kind guard, multi-source select
     expect(afterPostOathFiling.links).toHaveLength(1);
     expect(afterPostOathFiling.links[0]?.holder.full_name).toBe('Avery Brooks');
   });
+
+  it('links special-act Texas hospital boards via SPDPID allowlist and lets live district site beat Comptroller CSV', () => {
+    const hospitalUnit: SdUnit = {
+      key: 'census:489910',
+      name: 'FIXTURE SPECIAL ACT HOSPITAL DISTRICT',
+      countyGeoid: '48201',
+    };
+    const hospitalOffice: SdOffice = {
+      slug: 'tx-fixture-special-act-hospital-board',
+      jurisdictionKey: hospitalUnit.key,
+      officeTypeId: 'hospital-district-board',
+      countyGeoid: '48201',
+      inventory: 'placeholder',
+      label: null,
+    };
+    const spdpidDistrict: SdDistrict = {
+      source: 'tx-spdpid',
+      state: 'TX',
+      district_id: '103225518',
+      name: 'Fixture Special Act Hospital District',
+      kind: 'Hospital District',
+      county_geoids: ['48201'],
+      website: 'https://fixture-hospital.example.org/',
+      website_quote: 'Fixture Special Act Hospital District',
+      report_year: 2026,
+      source_url: 'https://assets.comptroller.texas.gov/open-data-files/spdpid-entity.csv',
+    };
+    const siteDistrict: SdDistrict = {
+      ...spdpidDistrict,
+      source: 'tx-district-site',
+      district_id: '103225518',
+      source_url: 'https://fixture-hospital.example.org/board',
+    };
+
+    const spdpidOnly = linkSdHolders({
+      districts: [spdpidDistrict],
+      holders: [
+        holder({
+          source: 'tx-spdpid',
+          district_id: '103225518',
+          district_name: spdpidDistrict.name,
+          full_name: 'Morgan Spdpid',
+          first_name: 'Morgan',
+          last_name: 'Spdpid',
+          as_of: '2026-04-01',
+        }),
+      ],
+      units: [hospitalUnit],
+      offices: [hospitalOffice],
+      today: '2026-12-24',
+    });
+    expect(spdpidOnly.links.map((l) => [l.officeSlug, l.holder.full_name])).toEqual([
+      ['tx-fixture-special-act-hospital-board', 'Morgan Spdpid'],
+    ]);
+
+    // When both live district site and Comptroller CSV report holders, the live district site wins
+    // even if Comptroller CSV carries a later filing date.
+    const bothSources = linkSdHolders({
+      districts: [spdpidDistrict, siteDistrict],
+      holders: [
+        holder({
+          source: 'tx-spdpid',
+          district_id: '103225518',
+          district_name: spdpidDistrict.name,
+          full_name: 'Morgan Spdpid',
+          first_name: 'Morgan',
+          last_name: 'Spdpid',
+          as_of: '2026-06-15',
+        }),
+        holder({
+          source: 'tx-district-site',
+          district_id: '103225518',
+          district_name: siteDistrict.name,
+          full_name: 'Taylor Liveboard',
+          first_name: 'Taylor',
+          last_name: 'Liveboard',
+          as_of: '2026-03-01',
+          source_url: 'https://fixture-hospital.example.org/board',
+          quote: 'Board of Directors: Taylor Liveboard',
+        }),
+      ],
+      units: [hospitalUnit],
+      offices: [hospitalOffice],
+      today: '2026-12-24',
+    });
+    expect(bothSources.links.map((l) => [l.holder.source, l.holder.full_name])).toEqual([
+      ['tx-district-site', 'Taylor Liveboard'],
+    ]);
+  });
 });

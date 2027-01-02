@@ -20,6 +20,7 @@
 //   embed scanned minutes pages; takes nothing from handwritten or surname-only minutes.
 // - Detects HTTP 200 HTML error pages returned at `.pdf` URLs, records them on an actionable
 //   `brokenPdfLinks` list, and queries the Nebraska Auditor county page for an alternate filename.
+import { nameKey } from '@citizenrun/shared';
 import { load } from 'cheerio';
 import { extractPdfLines, isHtmlAtPdfUrl, PdfUnreadable } from '../../crawlers/text-pdf.ts';
 import type { RunContext } from '../../lib/runner.ts';
@@ -31,15 +32,18 @@ import {
   holderName,
   readFailure,
   rowCarriesContact,
+  selectRotatingSlice,
   words,
   type DirectoryRead,
   type DirectoryRow,
   type DirectorySource,
+  type DirectoryUnitKind,
 } from '../state-local-rosters/types.ts';
 import {
   NE_AUDITOR_BASE_URL,
   NE_AUDITOR_INDEX_URL,
   neAuditorReportUrl,
+  parseNeAuditorIndexHtml,
 } from './ne-auditor-reports.ts';
 import {
   applyAnnualMeetingElectionReplacements,
@@ -53,11 +57,15 @@ export const SOURCE_IDS = ['ne-budget-minutes'] as const;
 
 export const NE_BUDGET_MINUTES_KEY = 'ne-budget-minutes';
 
+/** Default nightly rotating paper budget so ~525 district filings stay inside nightly timeouts. */
+export const DEFAULT_NE_BUDGET_MAX_REPORTS = 60;
+
 export const NE_BUDGET_SUBTYPE_FIRE = 'Fire Districts';
 export const NE_BUDGET_SUBTYPE_CEMETERY = 'Cemetery Districts';
 export const NE_BUDGET_SUBTYPE_AIRPORT = 'Airport Authorities';
 export const NE_BUDGET_SUBTYPE_HEALTH_CARE = 'Health Care Facilities';
 export const NE_BUDGET_SUBTYPE_ROAD = 'Road Improvement Districts';
+export const NE_BUDGET_SUBTYPE_CITIES_AND_VILLAGES = 'Cities and Villages';
 
 export const NE_BUDGET_MINUTES_SUBTYPES = [
   NE_BUDGET_SUBTYPE_FIRE,
@@ -65,6 +73,7 @@ export const NE_BUDGET_MINUTES_SUBTYPES = [
   NE_BUDGET_SUBTYPE_AIRPORT,
   NE_BUDGET_SUBTYPE_HEALTH_CARE,
   NE_BUDGET_SUBTYPE_ROAD,
+  NE_BUDGET_SUBTYPE_CITIES_AND_VILLAGES,
 ] as const;
 
 export type NeBudgetSubtype = (typeof NE_BUDGET_MINUTES_SUBTYPES)[number];
@@ -72,7 +81,7 @@ export type NeBudgetSubtype = (typeof NE_BUDGET_MINUTES_SUBTYPES)[number];
 export const NE_BUDGET_MINUTES: DirectorySource = {
   key: NE_BUDGET_MINUTES_KEY,
   state: 'NE',
-  name: 'Nebraska Auditor of Public Accounts Special District Budget Minutes',
+  name: 'Nebraska Auditor of Public Accounts Special District and Municipal Budget Minutes',
   publisher: 'Nebraska Auditor of Public Accounts',
   url: NE_AUDITOR_INDEX_URL,
   hosts: ['www.nebraska.gov', 'auditors.nebraska.gov'],
@@ -85,9 +94,18 @@ export const NE_BUDGET_MINUTES: DirectorySource = {
       'Public political subdivision budget filings published online by the Nebraska Auditor of Public Accounts; streams PDFs strictly in memory and discards all personal phones, emails, addresses, and preparer/clerk details at parse time.',
     readOn: '2026-12-28',
   },
-  fields: ['officeTitle', 'bodyName', 'holder', 'role', 'selection', 'bodySize', 'asOf'],
+  fields: [
+    'officeTitle',
+    'bodyName',
+    'holder',
+    'role',
+    'selection',
+    'bodySize',
+    'asOf',
+    'requiresSecondProof',
+  ],
   notes:
-    'Queries Nebraska Auditor budget filings for Fire Districts, Cemetery Districts, Airport Authorities, Hospital Districts, and Road Improvement Districts; streams PDFs transiently in memory, forces OCR on all pages, extracts full boards from meeting minutes present/absent lines with annual-meeting replacement tracking, and follows county-page fallbacks when a PDF link returns HTML.',
+    'Queries Nebraska Auditor budget filings for Fire Districts, Cemetery Districts, Airport Authorities, Hospital Districts, Road Improvement Districts, and Cities and Villages (strictly tagged requiresSecondProof: true so municipal/village budget minutes corroborate election proofs and never seat alone); streams PDFs transiently in memory, forces OCR on all pages, extracts full boards from meeting minutes present/absent lines with annual-meeting replacement tracking, and follows county-page fallbacks when a PDF link returns HTML.',
 };
 
 const MAX_INDEX_BYTES = 10_000_000;
@@ -106,6 +124,9 @@ const APPOINTED_OR_NON_DISTRICT_HEALTH_RE =
   /\b(?:health\s+department|public\s+health|district\s+health|department\s+of\s+health|hospital\s+authority|nursing\s+home|assisted\s+living|warren\s+memorial|city\s+hospital|municipal\s+hospital|county\s+hospital|medical\s+center)\b/iu;
 
 const APPOINTED_AIRPORT_RE = /\bomaha\s+airport\s+authority\b/iu;
+
+const NON_COUNCIL_MUNICIPAL_AGENCY_RE =
+  /\b(?:housing\s+authority|community\s+redevelopment|redevelopment\s+authority|airport\s+authority|board\s+of\s+public\s+works|public\s+power|utility\s+district|library\s+(?:board|foundation)|parking\s+authority|transit\s+authority|hospital|nursing\s+home)\b/iu;
 
 function isAllowedNeUrl(url: string): boolean {
   try {
@@ -179,16 +200,71 @@ function normalizeCountyName(raw: string): string | null {
 
 /**
  * Parses HTML returned by `POST https://www.nebraska.gov/auditor/reports/index.cgi` (`type=budget`).
- * Handles both standard row-oriented budget result tables and transposed tables.
+ * Handles both the portal's live transposed sideways table (`tr` with `<th>County Name</th>` and
+ * `<td>` cells, via `parseNeAuditorIndexHtml`) and standard row-oriented budget result tables.
  */
 export function parseNeBudgetIndexHtml(
   html: string,
   baseUrl = NE_AUDITOR_BASE_URL,
+  fallbackBudgetYear?: string,
 ): readonly NeBudgetIndexEntry[] {
   const $ = load(html);
   const entries: NeBudgetIndexEntry[] = [];
   const seen = new Set<string>();
 
+  // Preserve full `YYYY-YYYY` budget year strings by report URL when present in transposed tables.
+  const yearTextByUrl = new Map<string, string>();
+  $('table').each((_tIdx, table) => {
+    const trList = $(table).find('tr').toArray();
+    const rowMap = new Map<string, ReturnType<typeof $>>();
+    for (const tr of trList) {
+      const ths = $(tr).children('th');
+      const tds = $(tr).children('td');
+      if (ths.length === 1 && tds.length >= 1) {
+        const label = words(ths.first().text()).toLowerCase();
+        if (label !== '') rowMap.set(label, tds);
+      }
+    }
+    const findRow = (pattern: RegExp): ReturnType<typeof $> | null => {
+      for (const [label, tds] of rowMap.entries()) {
+        if (pattern.test(label)) return tds;
+      }
+      return null;
+    };
+    const linkCells = findRow(/link\s+to\s+(?:report|budget)|^report$|^pdf$/u);
+    const yearCells = findRow(/fiscal\s+year|budget\s+year|^year$/u);
+    if (linkCells !== null && yearCells !== null) {
+      const count = Math.min(linkCells.length, yearCells.length);
+      for (let i = 0; i < count; i += 1) {
+        const href = linkCells.eq(i).find('a[href]').first().attr('href') ?? '';
+        const reportUrl = neAuditorReportUrl(href, baseUrl);
+        const rawYear = words(yearCells.eq(i).text());
+        if (reportUrl !== null && /^\d{4}(?:-\d{4})?$/u.test(rawYear)) {
+          yearTextByUrl.set(reportUrl.toLowerCase(), rawYear);
+        }
+      }
+    }
+  });
+
+  // 1. Parse transposed sideways tables (and standard tables) via `parseNeAuditorIndexHtml`.
+  for (const item of parseNeAuditorIndexHtml(html, baseUrl)) {
+    const rawYear =
+      yearTextByUrl.get(item.reportUrl.toLowerCase()) ??
+      fallbackBudgetYear ??
+      `${String(item.fiscalYear)}-${String(item.fiscalYear + 1)}`;
+    const urlKey = item.reportUrl.toLowerCase();
+    if (seen.has(urlKey)) continue;
+    seen.add(urlKey);
+    entries.push({
+      county: item.county,
+      subdivisionType: item.subdivisionType,
+      entityName: item.entityName,
+      budgetYear: rawYear,
+      reportUrl: item.reportUrl,
+    });
+  }
+
+  // 2. Standard row-oriented tables (captures any rows whose column labels omit "Fiscal Year").
   $('table').each((_tIdx, table) => {
     const headers: string[] = [];
     $(table)
@@ -230,14 +306,14 @@ export function parseNeBudgetIndexHtml(
       const reportUrl = neAuditorReportUrl(href, baseUrl);
       if (reportUrl === null) return;
 
-      const budgetYear = cellText(yearCol);
+      const budgetYear = cellText(yearCol) || fallbackBudgetYear || '';
       if (!/^\d{4}(?:-\d{4})?$/u.test(budgetYear)) return;
 
       const subdivisionType = cellText(typeCol);
       const county = normalizeCountyName(cellText(countyCol));
-      const key = `${entityName.toLowerCase()}|${reportUrl.toLowerCase()}`;
-      if (seen.has(key)) return;
-      seen.add(key);
+      const urlKey = reportUrl.toLowerCase();
+      if (seen.has(urlKey)) return;
+      seen.add(urlKey);
 
       entries.push({
         county,
@@ -252,12 +328,13 @@ export function parseNeBudgetIndexHtml(
   return entries;
 }
 
-export type NeBudgetEntityCategory = 'fire' | 'cemetery' | 'airport' | 'hospital' | 'road';
+export type NeBudgetEntityCategory =
+  'fire' | 'cemetery' | 'airport' | 'hospital' | 'road' | 'city_village';
 
 /**
- * Classifies a Nebraska budget filing into an elected special-district category, or returns null
- * for appointed/non-district entities (such as health departments, hospital authorities, Warren
- * Memorial city hospital, and Omaha Airport Authority).
+ * Classifies a Nebraska budget filing into an elected special-district or city/village category,
+ * or returns null for appointed/non-district entities (such as health departments, hospital
+ * authorities, Warren Memorial city hospital, housing authorities, and Omaha Airport Authority).
  */
 export function classifyNeBudgetEntity(
   subdivisionType: string,
@@ -286,6 +363,16 @@ export function classifyNeBudgetEntity(
       return 'hospital';
     }
     return null;
+  }
+  if (
+    typeLower.includes('cities and villages') ||
+    typeLower.includes('city') ||
+    typeLower.includes('village') ||
+    typeLower.includes('municip') ||
+    /^(?:city|village)\s+of\b|\b(?:city|village)$/iu.test(nameLower)
+  ) {
+    if (NON_COUNCIL_MUNICIPAL_AGENCY_RE.test(entityName)) return null;
+    return 'city_village';
   }
 
   return null;
@@ -326,54 +413,90 @@ export type NeBudgetExtractOptions = {
   readonly wasOnNovemberBallot?: (entityName: string, memberFullName: string) => boolean;
 };
 
-function boardSpecForCategory(category: NeBudgetEntityCategory): {
+function boardSpecForCategory(
+  category: NeBudgetEntityCategory,
+  entityName: string,
+): {
   readonly officeTitle: string;
   readonly bodyName: string;
+  readonly unitKind: DirectoryUnitKind;
   readonly allowedFullSizes: readonly number[];
+  readonly minSize: number;
   readonly maxSize: number;
   readonly setsBodySizeOnFullBoard: boolean;
+  readonly requiresSecondProof: boolean;
 } {
   switch (category) {
     case 'fire':
       return {
         officeTitle: 'Director',
         bodyName: 'Board of Directors',
+        unitKind: 'special_district',
         allowedFullSizes: [5],
+        minSize: 3,
         maxSize: 5,
         setsBodySizeOnFullBoard: false,
+        requiresSecondProof: false,
       };
     case 'cemetery':
       return {
         officeTitle: 'Trustee',
         bodyName: 'Board of Trustees',
+        unitKind: 'special_district',
         allowedFullSizes: [3, 5],
+        minSize: 3,
         maxSize: 5,
         setsBodySizeOnFullBoard: true,
+        requiresSecondProof: false,
       };
     case 'airport':
       return {
         officeTitle: 'Board Member',
         bodyName: 'Airport Authority Board',
+        unitKind: 'special_district',
         allowedFullSizes: [5],
+        minSize: 5,
         maxSize: 5,
         setsBodySizeOnFullBoard: false,
+        requiresSecondProof: false,
       };
     case 'hospital':
       return {
         officeTitle: 'Director',
         bodyName: 'Board of Directors',
+        unitKind: 'special_district',
         allowedFullSizes: [5],
+        minSize: 5,
         maxSize: 5,
         setsBodySizeOnFullBoard: false,
+        requiresSecondProof: false,
       };
     case 'road':
       return {
         officeTitle: 'Trustee',
         bodyName: 'Board of Trustees',
+        unitKind: 'special_district',
         allowedFullSizes: [3],
+        minSize: 3,
         maxSize: 3,
         setsBodySizeOnFullBoard: false,
+        requiresSecondProof: false,
       };
+    case 'city_village': {
+      const isVillage = /\bvillage\b/iu.test(entityName);
+      const isCity = !isVillage && /\bcity\b/iu.test(entityName);
+      return {
+        officeTitle: isVillage ? 'Village Trustee' : 'Council Member',
+        bodyName: isVillage ? 'Board of Trustees' : 'City Council',
+        unitKind: isVillage ? 'village' : isCity ? 'city' : 'municipality',
+        allowedFullSizes: isVillage ? [5] : [4, 5, 6, 7, 8, 9],
+        minSize: 3,
+        maxSize: isVillage ? 5 : 9,
+        setsBodySizeOnFullBoard: false,
+        // August/September budget minutes predate December post-election seating; never seat alone.
+        requiresSecondProof: true,
+      };
+    }
   }
 }
 
@@ -404,7 +527,7 @@ export function extractNeBudgetBoardFromPages(
     };
   }
 
-  const spec = boardSpecForCategory(category);
+  const spec = boardSpecForCategory(category, options.entry.entityName);
   const candidatePages = pages.filter((p) => MINUTES_PAGE_RE.test(p));
   if (candidatePages.length === 0) {
     return {
@@ -529,9 +652,10 @@ export function extractNeBudgetBoardFromPages(
 
   // For cemetery, airport, hospital, and road boards: seat a full board ONLY when the count
   // equals an exact statutory size (3 or 5 for cemetery, 3 for road, 5 for airport/hospital)
-  // and equals present + absent. For fire boards: require count <= 5 and at least 3 members
-  // (full 5-member boards and 4-of-5 boards without overflow both pass `count <= 5`).
-  if (category !== 'fire') {
+  // and equals present + absent. For fire and city/village boards: require count in
+  // [minSize, maxSize] without overflow (so full 5-of-5 and 4-of-5 boards extract cleanly;
+  // city/village rows are strictly tagged `requiresSecondProof: true` and never seat alone).
+  if (category !== 'fire' && category !== 'city_village') {
     if (!spec.allowedFullSizes.includes(totalCount) || totalCount !== presentPlusAbsent) {
       return {
         category,
@@ -547,7 +671,7 @@ export function extractNeBudgetBoardFromPages(
         piiTokensStripped: totalPiiStripped,
       };
     }
-  } else if (totalCount < 3 || totalCount !== presentPlusAbsent) {
+  } else if (totalCount < spec.minSize || totalCount !== presentPlusAbsent) {
     return {
       category,
       status: 'held_invalid_board_size',
@@ -582,7 +706,7 @@ export function extractNeBudgetBoardFromPages(
       unit: {
         state: 'NE',
         name: options.entry.entityName,
-        kind: 'special_district',
+        kind: spec.unitKind,
         county: options.entry.county,
       },
       officeTitle: spec.officeTitle,
@@ -591,6 +715,7 @@ export function extractNeBudgetBoardFromPages(
       role: member.role,
       selection: 'elected',
       bodySize: resolvedBoardSize,
+      ...(spec.requiresSecondProof ? { requiresSecondProof: true } : {}),
       asOf: bestRoll.minutesDate,
       readOn: options.today,
       sourceUrl: options.entry.reportUrl,
@@ -616,6 +741,103 @@ export function extractNeBudgetBoardFromPages(
     droppedPiiCount: cleaned.droppedContact,
     piiTokensStripped: totalPiiStripped,
   };
+}
+
+export type NeVillageCorroborationResult = {
+  readonly corroborated: readonly DirectoryRow[];
+  readonly heldUnconfirmed: readonly DirectoryRow[];
+  readonly heldConflict: readonly {
+    readonly budgetRow: DirectoryRow;
+    readonly secondProofRow: DirectoryRow;
+  }[];
+};
+
+function normalizeNeMunicipalUnitKey(name: string): string {
+  return words(name)
+    .toLowerCase()
+    .replace(/^(?:city|village|town)\s+of\s+/u, '')
+    .replace(/\s+(?:city|village|town)$/u, '')
+    .replace(/[^a-z0-9]+/gu, ' ')
+    .trim();
+}
+
+/**
+ * Second-proof corroboration gate for Nebraska city and village budget minutes rows.
+ * Budget minutes are filed in August/September (before December post-election seating), so
+ * municipal rows are NEVER seated from budget minutes alone: a row clears `requiresSecondProof`
+ * strictly when an independent official source (e.g. certified 2024/2026 election results or
+ * county/municipal roster) independently names the same person (`nameKey(first, last)`) for the
+ * same Nebraska municipality.
+ */
+export function corroborateNeVillageBudgetRows(input: {
+  readonly budgetRows: readonly DirectoryRow[];
+  readonly secondProofRows: readonly DirectoryRow[];
+}): NeVillageCorroborationResult {
+  const secondByUnit = new Map<string, DirectoryRow[]>();
+  for (const row of input.secondProofRows) {
+    if (row.holder === null) continue;
+    if (row.directory === NE_BUDGET_MINUTES_KEY) continue;
+    if (row.unit.state.toUpperCase() !== 'NE') continue;
+    const uKey = normalizeNeMunicipalUnitKey(row.unit.name);
+    if (uKey === '') continue;
+    const list = secondByUnit.get(uKey) ?? [];
+    list.push(row);
+    secondByUnit.set(uKey, list);
+  }
+
+  const corroborated: DirectoryRow[] = [];
+  const heldUnconfirmed: DirectoryRow[] = [];
+  const heldConflict: {
+    readonly budgetRow: DirectoryRow;
+    readonly secondProofRow: DirectoryRow;
+  }[] = [];
+
+  for (const budgetRow of input.budgetRows) {
+    if (budgetRow.holder === null) continue;
+    const personKey = nameKey(budgetRow.holder.first, budgetRow.holder.last);
+    if (personKey === null) {
+      heldUnconfirmed.push(budgetRow);
+      continue;
+    }
+
+    const uKey = normalizeNeMunicipalUnitKey(budgetRow.unit.name);
+    const candidates = (secondByUnit.get(uKey) ?? []).filter((candidate) => {
+      if (
+        budgetRow.unit.county !== null &&
+        candidate.unit.county !== null &&
+        normalizeNeMunicipalUnitKey(budgetRow.unit.county) !==
+          normalizeNeMunicipalUnitKey(candidate.unit.county)
+      ) {
+        return false;
+      }
+      return true;
+    });
+
+    if (candidates.length === 0) {
+      heldUnconfirmed.push({ ...budgetRow, requiresSecondProof: true });
+      continue;
+    }
+
+    const matching = candidates.find(
+      (candidate) =>
+        candidate.holder !== null &&
+        nameKey(candidate.holder.first, candidate.holder.last) === personKey,
+    );
+    if (matching !== undefined) {
+      corroborated.push({
+        ...budgetRow,
+        requiresSecondProof: false,
+        quote: words(`${budgetRow.quote} [corroborated by ${matching.directory}]`),
+      });
+    } else if (candidates[0] !== undefined) {
+      heldConflict.push({
+        budgetRow: { ...budgetRow, requiresSecondProof: true },
+        secondProofRow: candidates[0],
+      });
+    }
+  }
+
+  return { corroborated, heldUnconfirmed, heldConflict };
 }
 
 /**
@@ -1098,6 +1320,12 @@ export type ReadNeBudgetMinutesOptions = {
   readonly subtypes?: readonly NeBudgetSubtype[];
   readonly entries?: readonly NeBudgetIndexEntry[];
   readonly maxReports?: number;
+  /** Rotate slices deterministically by `ctx.today` when `maxReports < eligible.length` (default true for live index queries). */
+  readonly rotateByDay?: boolean;
+  /** Optional already-checked report URLs to skip ahead of slicing. */
+  readonly skipReportUrls?: ReadonlySet<string>;
+  /** Optional callback invoked for each budget PDF URL actually fetched and read. */
+  readonly onReportRead?: (url: string) => void;
   readonly wasOnNovemberBallot?: (entityName: string, memberFullName: string) => boolean;
   readonly extractPages?: (bytes: Uint8Array) => Promise<readonly string[]>;
   /** Optional multi-year fallback depth (1-4 years) for Fire Districts; defaults to 4 when enabled. */
@@ -1110,6 +1338,37 @@ export type ReadNeBudgetMinutesOptions = {
   /** Optional output sink populated with dead PDF links (HTTP 200 HTML shells) and county fallbacks. */
   readonly onBrokenLink?: (broken: BrokenNeBudgetLink) => void;
 };
+
+type NeBudgetMergeRow = {
+  readonly unit_name: string;
+  readonly unit_county?: string | null | undefined;
+  readonly source_url: string;
+};
+
+/**
+ * Merges freshly read Nebraska budget-minutes rows into previously stored rows across nightly
+ * rotating slices: replaces districts updated in `freshRows` while carrying forward stored rows
+ * for districts outside tonight's slice.
+ */
+export function mergeNeBudgetMinutesRows<T extends NeBudgetMergeRow>(
+  priorRows: readonly T[],
+  freshRows: readonly T[],
+): T[] {
+  if (freshRows.length === 0) return [...priorRows];
+  const replacedDistricts = new Set<string>();
+  const replacedUrls = new Set<string>();
+  for (const row of freshRows) {
+    replacedDistricts.add(
+      `${(row.unit_county ?? '').toLowerCase()}|${normalizeEntityMatchKey(row.unit_name)}`,
+    );
+    replacedUrls.add(row.source_url);
+  }
+  const retained = priorRows.filter((row) => {
+    const dKey = `${(row.unit_county ?? '').toLowerCase()}|${normalizeEntityMatchKey(row.unit_name)}`;
+    return !replacedDistricts.has(dKey) && !replacedUrls.has(row.source_url);
+  });
+  return [...freshRows, ...retained];
+}
 
 function normalizeEntityMatchKey(name: string): string {
   return name
@@ -1161,7 +1420,7 @@ export async function readNeBudgetMinutes(
           continue;
         }
         const html = Buffer.from(idxRes.bytes).toString('utf8');
-        collectedEntries.push(...parseNeBudgetIndexHtml(html, NE_AUDITOR_BASE_URL));
+        collectedEntries.push(...parseNeBudgetIndexHtml(html, NE_AUDITOR_BASE_URL, queryYear));
       }
     }
 
@@ -1177,8 +1436,17 @@ export async function readNeBudgetMinutes(
   const eligible = collectedEntries.filter(
     (entry) => classifyNeBudgetEntity(entry.subdivisionType, entry.entityName) !== null,
   );
-  const limit = options.maxReports ?? eligible.length;
-  const targets = eligible.slice(0, Math.max(0, limit));
+  const unread =
+    options.skipReportUrls !== undefined && options.skipReportUrls.size > 0
+      ? eligible.filter((entry) => !options.skipReportUrls?.has(entry.reportUrl))
+      : eligible;
+  const defaultLimit =
+    options.entries !== undefined ? unread.length : DEFAULT_NE_BUDGET_MAX_REPORTS;
+  const limit = Math.max(0, options.maxReports ?? defaultLimit);
+  const shouldRotate = options.rotateByDay ?? options.entries === undefined;
+  const targets = shouldRotate
+    ? selectRotatingSlice(unread, limit, ctx.today)
+    : unread.slice(0, limit);
 
   const countyIndexCache = new Map<string, readonly NeBudgetIndexEntry[]>();
   const rows: DirectoryRow[] = [];
@@ -1261,6 +1529,7 @@ export async function readNeBudgetMinutes(
     }
 
     documents += 1;
+    options.onReportRead?.(pdfUrl);
     const pages = await extractPages(pdfRes.bytes);
 
     if (

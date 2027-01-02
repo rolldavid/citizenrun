@@ -1,5 +1,5 @@
 {
-  "note": "Local contests across state results feeds (NC, WA, PA, IL, GA, UT, ID, LA, VA, CT, AL, and NM) exercising the state-results local contest title rules.",
+  "note": "Local contest title samples across state results feeds (NC, WA, PA, IL, GA, UT, ID, LA, VA, CT, AL, NM, NE, MO, WI, and AK) exercising data/local-contests.yaml placement rules.",
   "groups": [
     {
       "state": "NC",
@@ -6912,6 +6912,4036 @@
       "jurisdiction_text": "Fixture712 County",
       "county_fips": "42863",
       "key": "PA|census:950162|city-council|all"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "County Commissioner District 1",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970101|county-commission|district-1"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "County Board of Commissioners At-Large",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970101|county-commission|all"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "County Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970101|county-clerk|all"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "County Treasurer",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970101|county-treasurer|all"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "County Sheriff",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970101|sheriff|all"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "County Attorney",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970101|district-attorney|all"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "County Assessor",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970101|county-assessor|all"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "Register of Deeds",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970101|county-row-other|all"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "Clerk of the District Court",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970101|county-row-other|all"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "County Surveyor",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970101|county-row-other|all"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "County Engineer",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970101|county-row-other|all"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "County Public Defender",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970101|county-row-other|all"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "County Weed Control Board",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970101|county-row-other|all"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "Hastings Mayor",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970102|mayor|all"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "Mayor - City of Hastings",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970102|mayor|all"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "City of Hastings City Council Ward 2",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970102|city-council|ward-2"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "City Council Ward 3 - City of Hastings",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970102|city-council|ward-3"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "Hastings City Council At-Large",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970102|city-council|all"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "Village of Ayr Board of Trustees",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970103|city-council|all"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "Ayr Village Board",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970103|city-council|all"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "Board of Trustees - Village of Ayr",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970103|city-council|all"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "Ayr Township Board",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970104|township-board|all"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "Hastings Public Schools Board of Education District 2",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970105|school-board|district-2"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "Hastings Public Schools Board of Education",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970105|school-board|all"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "BOE Hastings Public Schools",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970105|school-board|all"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "Educational Service Unit No. 9 - District 2",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970106|school-board|district-2"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "Central Community College - District 3",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970107|community-college-board|district-3"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "Central Community College - At Large",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970107|community-college-board|all"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "Central Platte Natural Resources District - Subdistrict 8",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970108|soil-water-conservation-board|subdistrict-8"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "Central Platte Natural Resources District - At Large",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970108|soil-water-conservation-board|all"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "Southern Public Power District - Subdistrict 2",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970109|public-power-board|subdistrict-2"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "Southern Public Power District - At Large",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970109|public-power-board|all"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "Juniata Rural Fire Protection District Board of Directors",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970110|fire-district-board|all"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "Fillmore County Hospital District Board of Directors",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970111|hospital-district-board|all"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "Loup Basin Reclamation District - Subdivision 1",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970112|water-district-board|subdivision-1"
+    },
+    {
+      "state": "NE",
+      "source": "ne-county-results",
+      "year": 2026,
+      "office_text": "Hastings Airport Authority Board",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970113|special-district-other|all"
+    },
+    {
+      "state": "NE",
+      "source": "ne-canvass-book",
+      "year": 2026,
+      "office_text": "Central Platte Natural Resources District - Subdistrict 8",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970108|soil-water-conservation-board|subdistrict-8"
+    },
+    {
+      "state": "NE",
+      "source": "ne-canvass-book",
+      "year": 2026,
+      "office_text": "Central Platte Natural Resources District - At Large",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970108|soil-water-conservation-board|all"
+    },
+    {
+      "state": "NE",
+      "source": "ne-canvass-book",
+      "year": 2026,
+      "office_text": "Southern Public Power District - Subdistrict 4",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970109|public-power-board|subdistrict-4"
+    },
+    {
+      "state": "NE",
+      "source": "ne-canvass-book",
+      "year": 2026,
+      "office_text": "Southern Public Power District - At Large",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970109|public-power-board|all"
+    },
+    {
+      "state": "NE",
+      "source": "ne-canvass-book",
+      "year": 2026,
+      "office_text": "Educational Service Unit No. 9 - District 2",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970106|school-board|district-2"
+    },
+    {
+      "state": "NE",
+      "source": "ne-canvass-book",
+      "year": 2026,
+      "office_text": "Central Community College - District 1",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970107|community-college-board|district-1"
+    },
+    {
+      "state": "NE",
+      "source": "ne-canvass-book",
+      "year": 2026,
+      "office_text": "Central Community College - At Large",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970107|community-college-board|all"
+    },
+    {
+      "state": "NE",
+      "source": "ne-canvass-book",
+      "year": 2026,
+      "office_text": "Loup Basin Reclamation District - Subdivision 2",
+      "district_text": null,
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970112|water-district-board|subdivision-2"
+    },
+    {
+      "state": "NE",
+      "source": "ne-sos-results",
+      "year": 2026,
+      "office_text": "Central Platte Natural Resources District For Board of Directors",
+      "district_text": "Subdistrict 4",
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970108|soil-water-conservation-board|subdistrict-4"
+    },
+    {
+      "state": "NE",
+      "source": "ne-sos-results",
+      "year": 2026,
+      "office_text": "Southern Public Power District Director",
+      "district_text": "Subdistrict 3",
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970109|public-power-board|subdistrict-3"
+    },
+    {
+      "state": "NE",
+      "source": "ne-sos-results",
+      "year": 2026,
+      "office_text": "Educational Service Unit No. 9",
+      "district_text": "District 5",
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970106|school-board|district-5"
+    },
+    {
+      "state": "NE",
+      "source": "ne-sos-results",
+      "year": 2026,
+      "office_text": "Central Community College For Board of Governors",
+      "district_text": "District 2",
+      "jurisdiction_text": "Adams County",
+      "county_fips": "31001",
+      "key": "NE|census:970107|community-college-board|district-2"
+    },
+    {
+      "state": "MO",
+      "source": "mo-county-results",
+      "year": 2026,
+      "office_text": "Presiding Commissioner",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970201|county-commission|all"
+    },
+    {
+      "state": "MO",
+      "source": "mo-county-results",
+      "year": 2026,
+      "office_text": "County Commissioner District 1",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970201|county-commission|district-1"
+    },
+    {
+      "state": "MO",
+      "source": "mo-county-results",
+      "year": 2026,
+      "office_text": "County Executive",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970201|county-executive|all"
+    },
+    {
+      "state": "MO",
+      "source": "mo-county-results",
+      "year": 2026,
+      "office_text": "County Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970201|county-clerk|all"
+    },
+    {
+      "state": "MO",
+      "source": "mo-county-results",
+      "year": 2026,
+      "office_text": "Director of Elections",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970201|county-clerk|all"
+    },
+    {
+      "state": "MO",
+      "source": "mo-county-results",
+      "year": 2026,
+      "office_text": "County Auditor",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970201|county-clerk|all"
+    },
+    {
+      "state": "MO",
+      "source": "mo-county-results",
+      "year": 2026,
+      "office_text": "Collector of Revenue",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970201|county-treasurer|all"
+    },
+    {
+      "state": "MO",
+      "source": "mo-county-results",
+      "year": 2026,
+      "office_text": "Collector-Treasurer",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970201|county-treasurer|all"
+    },
+    {
+      "state": "MO",
+      "source": "mo-county-results",
+      "year": 2026,
+      "office_text": "County Treasurer",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970201|county-treasurer|all"
+    },
+    {
+      "state": "MO",
+      "source": "mo-county-results",
+      "year": 2026,
+      "office_text": "County Assessor",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970201|county-assessor|all"
+    },
+    {
+      "state": "MO",
+      "source": "mo-county-results",
+      "year": 2026,
+      "office_text": "Prosecuting Attorney",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970201|district-attorney|all"
+    },
+    {
+      "state": "MO",
+      "source": "mo-county-results",
+      "year": 2026,
+      "office_text": "County Sheriff",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970201|sheriff|all"
+    },
+    {
+      "state": "MO",
+      "source": "mo-county-results",
+      "year": 2026,
+      "office_text": "Circuit Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970201|county-row-other|all"
+    },
+    {
+      "state": "MO",
+      "source": "mo-county-results",
+      "year": 2026,
+      "office_text": "Recorder of Deeds",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970201|county-row-other|all"
+    },
+    {
+      "state": "MO",
+      "source": "mo-county-results",
+      "year": 2026,
+      "office_text": "Public Administrator",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970201|county-row-other|all"
+    },
+    {
+      "state": "MO",
+      "source": "mo-county-results",
+      "year": 2026,
+      "office_text": "Coroner",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970201|county-row-other|all"
+    },
+    {
+      "state": "MO",
+      "source": "mo-county-results",
+      "year": 2026,
+      "office_text": "County Surveyor",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970201|county-row-other|all"
+    },
+    {
+      "state": "MO",
+      "source": "mo-county-results",
+      "year": 2026,
+      "office_text": "County Emergency Services Board",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970201|county-row-other|all"
+    },
+    {
+      "state": "MO",
+      "source": "mo-county-results",
+      "year": 2026,
+      "office_text": "City of Columbia Mayor",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970202|mayor|all"
+    },
+    {
+      "state": "MO",
+      "source": "mo-county-results",
+      "year": 2026,
+      "office_text": "Mayor - City of Columbia",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970202|mayor|all"
+    },
+    {
+      "state": "MO",
+      "source": "mo-county-results",
+      "year": 2026,
+      "office_text": "City of Columbia Council Member Ward 2",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970202|city-council|ward-2"
+    },
+    {
+      "state": "MO",
+      "source": "mo-county-results",
+      "year": 2026,
+      "office_text": "Alderman Ward 1 - City of Columbia",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970202|city-council|ward-1"
+    },
+    {
+      "state": "MO",
+      "source": "mo-county-results",
+      "year": 2026,
+      "office_text": "Village of Ashland Board of Trustees",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970203|city-council|all"
+    },
+    {
+      "state": "MO",
+      "source": "mo-county-results",
+      "year": 2026,
+      "office_text": "Columbia 93 School District Board of Education Subdistrict 1",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970204|school-board|subdistrict-1"
+    },
+    {
+      "state": "MO",
+      "source": "mo-county-results",
+      "year": 2026,
+      "office_text": "Columbia 93 School District Board of Education",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970204|school-board|all"
+    },
+    {
+      "state": "MO",
+      "source": "mo-county-results",
+      "year": 2026,
+      "office_text": "Board of Education - Columbia 93 School District",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970204|school-board|all"
+    },
+    {
+      "state": "MO",
+      "source": "mo-county-results",
+      "year": 2026,
+      "office_text": "Moberly Area Community College District Board of Trustees",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970205|community-college-board|all"
+    },
+    {
+      "state": "MO",
+      "source": "mo-county-results",
+      "year": 2026,
+      "office_text": "Boone County Fire Protection District Board of Directors",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970206|fire-district-board|all"
+    },
+    {
+      "state": "MO",
+      "source": "mo-county-results",
+      "year": 2026,
+      "office_text": "Barton County Ambulance District Board of Directors",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970207|special-district-other|all"
+    },
+    {
+      "state": "MO",
+      "source": "mo-county-results",
+      "year": 2026,
+      "office_text": "Clark County Nursing Home District Board of Directors",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970208|special-district-other|all"
+    },
+    {
+      "state": "MO",
+      "source": "mo-county-results",
+      "year": 2026,
+      "office_text": "Boone County Public Water Supply District 1 Board of Directors",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970209|water-district-board|all"
+    },
+    {
+      "state": "MO",
+      "source": "mo-county-results",
+      "year": 2026,
+      "office_text": "Cedar County Hospital District Board of Directors",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970210|hospital-district-board|all"
+    },
+    {
+      "state": "MO",
+      "source": "mo-county-results",
+      "year": 2026,
+      "office_text": "Garrison Special Road District Board of Commissioners",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970211|special-district-other|all"
+    },
+    {
+      "state": "MO",
+      "source": "mo-county-results",
+      "year": 2026,
+      "office_text": "Boone County Public Library District Board of Trustees",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970212|special-district-other|all"
+    },
+    {
+      "state": "MO",
+      "source": "county-local-vote-papers",
+      "year": 2026,
+      "office_text": "City of Columbia Mayor",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970202|mayor|all"
+    },
+    {
+      "state": "MO",
+      "source": "county-local-vote-papers",
+      "year": 2026,
+      "office_text": "Mayor - City of Columbia",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970202|mayor|all"
+    },
+    {
+      "state": "MO",
+      "source": "county-local-vote-papers",
+      "year": 2026,
+      "office_text": "City of Columbia Council Member Ward 2",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970202|city-council|ward-2"
+    },
+    {
+      "state": "MO",
+      "source": "county-local-vote-papers",
+      "year": 2026,
+      "office_text": "Alderman Ward 1 - City of Columbia",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970202|city-council|ward-1"
+    },
+    {
+      "state": "MO",
+      "source": "county-local-vote-papers",
+      "year": 2026,
+      "office_text": "Village of Ashland Board of Trustees",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970203|city-council|all"
+    },
+    {
+      "state": "MO",
+      "source": "county-local-vote-papers",
+      "year": 2026,
+      "office_text": "Columbia 93 School District Board of Education Subdistrict 1",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970204|school-board|subdistrict-1"
+    },
+    {
+      "state": "MO",
+      "source": "county-local-vote-papers",
+      "year": 2026,
+      "office_text": "Columbia 93 School District Board of Education",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970204|school-board|all"
+    },
+    {
+      "state": "MO",
+      "source": "county-local-vote-papers",
+      "year": 2026,
+      "office_text": "Board of Education - Columbia 93 School District",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970204|school-board|all"
+    },
+    {
+      "state": "MO",
+      "source": "county-local-vote-papers",
+      "year": 2026,
+      "office_text": "Moberly Area Community College District Board of Trustees",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970205|community-college-board|all"
+    },
+    {
+      "state": "MO",
+      "source": "county-local-vote-papers",
+      "year": 2026,
+      "office_text": "Boone County Fire Protection District Board of Directors",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970206|fire-district-board|all"
+    },
+    {
+      "state": "MO",
+      "source": "county-local-vote-papers",
+      "year": 2026,
+      "office_text": "Barton County Ambulance District Board of Directors",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970207|special-district-other|all"
+    },
+    {
+      "state": "MO",
+      "source": "county-local-vote-papers",
+      "year": 2026,
+      "office_text": "Clark County Nursing Home District Board of Directors",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970208|special-district-other|all"
+    },
+    {
+      "state": "MO",
+      "source": "county-local-vote-papers",
+      "year": 2026,
+      "office_text": "Boone County Public Water Supply District 1 Board of Directors",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970209|water-district-board|all"
+    },
+    {
+      "state": "MO",
+      "source": "county-local-vote-papers",
+      "year": 2026,
+      "office_text": "Cedar County Hospital District Board of Directors",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970210|hospital-district-board|all"
+    },
+    {
+      "state": "MO",
+      "source": "county-local-vote-papers",
+      "year": 2026,
+      "office_text": "Garrison Special Road District Board of Commissioners",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970211|special-district-other|all"
+    },
+    {
+      "state": "MO",
+      "source": "county-local-vote-papers",
+      "year": 2026,
+      "office_text": "Boone County Public Library District Board of Trustees",
+      "district_text": null,
+      "jurisdiction_text": "Boone County",
+      "county_fips": "29019",
+      "key": "MO|census:970212|special-district-other|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-county-results",
+      "year": 2025,
+      "office_text": "County Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970301|county-clerk|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-county-results",
+      "year": 2025,
+      "office_text": "County Treasurer",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970301|county-treasurer|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-county-results",
+      "year": 2025,
+      "office_text": "County Sheriff",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970301|sheriff|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-county-results",
+      "year": 2025,
+      "office_text": "County Board Member District 1",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970301|county-commission|district-1"
+    },
+    {
+      "state": "IL",
+      "source": "il-county-results",
+      "year": 2025,
+      "office_text": "County Board Member At-Large",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970301|county-commission|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-county-results",
+      "year": 2025,
+      "office_text": "Clerk of the Circuit Court",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970301|county-row-other|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-county-results",
+      "year": 2025,
+      "office_text": "State's Attorney",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970301|district-attorney|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-county-results",
+      "year": 2025,
+      "office_text": "County Coroner",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970301|county-row-other|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-county-results",
+      "year": 2025,
+      "office_text": "County Recorder",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970301|county-row-other|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-county-results",
+      "year": 2025,
+      "office_text": "County Auditor",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970301|county-row-other|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-county-results",
+      "year": 2025,
+      "office_text": "City of Canton Mayor",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|mayor|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-county-results",
+      "year": 2025,
+      "office_text": "Mayor - City of Canton",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|mayor|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-county-results",
+      "year": 2025,
+      "office_text": "City of Canton City Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|city-officer|all|clerk"
+    },
+    {
+      "state": "IL",
+      "source": "il-county-results",
+      "year": 2025,
+      "office_text": "City of Canton City Treasurer",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|city-officer|all|treasurer"
+    },
+    {
+      "state": "IL",
+      "source": "il-county-results",
+      "year": 2025,
+      "office_text": "City of Canton Alderperson, Ward 2",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|city-council|ward-2"
+    },
+    {
+      "state": "IL",
+      "source": "il-county-results",
+      "year": 2025,
+      "office_text": "City of Canton City Council",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|city-council|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-county-results",
+      "year": 2025,
+      "office_text": "Village of Cuba Village President",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970303|mayor|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-county-results",
+      "year": 2025,
+      "office_text": "Village of Cuba Village Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970303|city-officer|all|clerk"
+    },
+    {
+      "state": "IL",
+      "source": "il-county-results",
+      "year": 2025,
+      "office_text": "Village of Cuba Trustees",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970303|city-council|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-county-results",
+      "year": 2025,
+      "office_text": "Canton Township Supervisor",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970304|township-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-county-results",
+      "year": 2025,
+      "office_text": "Canton Township Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970304|township-officer|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-county-results",
+      "year": 2025,
+      "office_text": "Canton Township Highway Commissioner",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970304|township-officer|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-county-results",
+      "year": 2025,
+      "office_text": "Canton Township Board of Trustees",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970304|township-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-county-results",
+      "year": 2025,
+      "office_text": "Canton Township Assessor",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970304|county-assessor|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-county-results",
+      "year": 2025,
+      "office_text": "Canton Union School District 66 Board of Education",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970305|school-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-county-results",
+      "year": 2025,
+      "office_text": "Spoon River Community College District 534 Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970306|community-college-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-county-results",
+      "year": 2025,
+      "office_text": "Canton Park District Commissioner",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970307|special-district-other|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-county-results",
+      "year": 2025,
+      "office_text": "Lewistown Public Library District Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970308|special-district-other|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-county-results",
+      "year": 2025,
+      "office_text": "Cuba Fire Protection District Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970309|fire-district-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-county-results",
+      "year": 2025,
+      "office_text": "Canton Sanitary District Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970310|water-district-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-regional-enr",
+      "year": 2025,
+      "office_text": "City of Canton Mayor",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|mayor|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-regional-enr",
+      "year": 2025,
+      "office_text": "Mayor - City of Canton",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|mayor|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-regional-enr",
+      "year": 2025,
+      "office_text": "City of Canton City Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|city-officer|all|clerk"
+    },
+    {
+      "state": "IL",
+      "source": "il-regional-enr",
+      "year": 2025,
+      "office_text": "City of Canton City Treasurer",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|city-officer|all|treasurer"
+    },
+    {
+      "state": "IL",
+      "source": "il-regional-enr",
+      "year": 2025,
+      "office_text": "City of Canton Alderperson, Ward 2",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|city-council|ward-2"
+    },
+    {
+      "state": "IL",
+      "source": "il-regional-enr",
+      "year": 2025,
+      "office_text": "City of Canton City Council",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|city-council|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-regional-enr",
+      "year": 2025,
+      "office_text": "Village of Cuba Village President",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970303|mayor|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-regional-enr",
+      "year": 2025,
+      "office_text": "Village of Cuba Village Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970303|city-officer|all|clerk"
+    },
+    {
+      "state": "IL",
+      "source": "il-regional-enr",
+      "year": 2025,
+      "office_text": "Village of Cuba Trustees",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970303|city-council|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-regional-enr",
+      "year": 2025,
+      "office_text": "Canton Township Supervisor",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970304|township-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-regional-enr",
+      "year": 2025,
+      "office_text": "Canton Township Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970304|township-officer|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-regional-enr",
+      "year": 2025,
+      "office_text": "Canton Township Highway Commissioner",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970304|township-officer|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-regional-enr",
+      "year": 2025,
+      "office_text": "Canton Township Board of Trustees",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970304|township-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-regional-enr",
+      "year": 2025,
+      "office_text": "Canton Township Assessor",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970304|county-assessor|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-regional-enr",
+      "year": 2025,
+      "office_text": "Canton Union School District 66 Board of Education",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970305|school-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-regional-enr",
+      "year": 2025,
+      "office_text": "Spoon River Community College District 534 Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970306|community-college-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-regional-enr",
+      "year": 2025,
+      "office_text": "Canton Park District Commissioner",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970307|special-district-other|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-regional-enr",
+      "year": 2025,
+      "office_text": "Lewistown Public Library District Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970308|special-district-other|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-regional-enr",
+      "year": 2025,
+      "office_text": "Cuba Fire Protection District Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970309|fire-district-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-regional-enr",
+      "year": 2025,
+      "office_text": "Canton Sanitary District Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970310|water-district-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-platinum-results",
+      "year": 2025,
+      "office_text": "County Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970301|county-clerk|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-platinum-results",
+      "year": 2025,
+      "office_text": "County Treasurer",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970301|county-treasurer|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-platinum-results",
+      "year": 2025,
+      "office_text": "County Sheriff",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970301|sheriff|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-platinum-results",
+      "year": 2025,
+      "office_text": "County Board Member District 1",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970301|county-commission|district-1"
+    },
+    {
+      "state": "IL",
+      "source": "il-platinum-results",
+      "year": 2025,
+      "office_text": "County Board Member At-Large",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970301|county-commission|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-platinum-results",
+      "year": 2025,
+      "office_text": "Clerk of the Circuit Court",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970301|county-row-other|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-platinum-results",
+      "year": 2025,
+      "office_text": "State's Attorney",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970301|district-attorney|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-platinum-results",
+      "year": 2025,
+      "office_text": "County Coroner",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970301|county-row-other|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-platinum-results",
+      "year": 2025,
+      "office_text": "County Recorder",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970301|county-row-other|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-platinum-results",
+      "year": 2025,
+      "office_text": "County Auditor",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970301|county-row-other|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-platinum-results",
+      "year": 2025,
+      "office_text": "City of Canton Mayor",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|mayor|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-platinum-results",
+      "year": 2025,
+      "office_text": "Mayor - City of Canton",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|mayor|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-platinum-results",
+      "year": 2025,
+      "office_text": "City of Canton City Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|city-officer|all|clerk"
+    },
+    {
+      "state": "IL",
+      "source": "il-platinum-results",
+      "year": 2025,
+      "office_text": "City of Canton City Treasurer",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|city-officer|all|treasurer"
+    },
+    {
+      "state": "IL",
+      "source": "il-platinum-results",
+      "year": 2025,
+      "office_text": "City of Canton Alderperson, Ward 2",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|city-council|ward-2"
+    },
+    {
+      "state": "IL",
+      "source": "il-platinum-results",
+      "year": 2025,
+      "office_text": "City of Canton City Council",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|city-council|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-platinum-results",
+      "year": 2025,
+      "office_text": "Village of Cuba Village President",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970303|mayor|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-platinum-results",
+      "year": 2025,
+      "office_text": "Village of Cuba Village Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970303|city-officer|all|clerk"
+    },
+    {
+      "state": "IL",
+      "source": "il-platinum-results",
+      "year": 2025,
+      "office_text": "Village of Cuba Trustees",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970303|city-council|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-platinum-results",
+      "year": 2025,
+      "office_text": "Canton Township Supervisor",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970304|township-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-platinum-results",
+      "year": 2025,
+      "office_text": "Canton Township Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970304|township-officer|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-platinum-results",
+      "year": 2025,
+      "office_text": "Canton Township Highway Commissioner",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970304|township-officer|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-platinum-results",
+      "year": 2025,
+      "office_text": "Canton Township Board of Trustees",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970304|township-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-platinum-results",
+      "year": 2025,
+      "office_text": "Canton Township Assessor",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970304|county-assessor|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-platinum-results",
+      "year": 2025,
+      "office_text": "Canton Union School District 66 Board of Education",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970305|school-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-platinum-results",
+      "year": 2025,
+      "office_text": "Spoon River Community College District 534 Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970306|community-college-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-platinum-results",
+      "year": 2025,
+      "office_text": "Canton Park District Commissioner",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970307|special-district-other|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-platinum-results",
+      "year": 2025,
+      "office_text": "Lewistown Public Library District Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970308|special-district-other|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-platinum-results",
+      "year": 2025,
+      "office_text": "Cuba Fire Protection District Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970309|fire-district-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-platinum-results",
+      "year": 2025,
+      "office_text": "Canton Sanitary District Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970310|water-district-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-electionstats-results",
+      "year": 2025,
+      "office_text": "City of Canton Mayor",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|mayor|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-electionstats-results",
+      "year": 2025,
+      "office_text": "Mayor - City of Canton",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|mayor|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-electionstats-results",
+      "year": 2025,
+      "office_text": "City of Canton City Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|city-officer|all|clerk"
+    },
+    {
+      "state": "IL",
+      "source": "il-electionstats-results",
+      "year": 2025,
+      "office_text": "City of Canton City Treasurer",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|city-officer|all|treasurer"
+    },
+    {
+      "state": "IL",
+      "source": "il-electionstats-results",
+      "year": 2025,
+      "office_text": "City of Canton Alderperson, Ward 2",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|city-council|ward-2"
+    },
+    {
+      "state": "IL",
+      "source": "il-electionstats-results",
+      "year": 2025,
+      "office_text": "City of Canton City Council",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|city-council|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-electionstats-results",
+      "year": 2025,
+      "office_text": "Village of Cuba Village President",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970303|mayor|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-electionstats-results",
+      "year": 2025,
+      "office_text": "Village of Cuba Village Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970303|city-officer|all|clerk"
+    },
+    {
+      "state": "IL",
+      "source": "il-electionstats-results",
+      "year": 2025,
+      "office_text": "Village of Cuba Trustees",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970303|city-council|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-electionstats-results",
+      "year": 2025,
+      "office_text": "Canton Township Supervisor",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970304|township-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-electionstats-results",
+      "year": 2025,
+      "office_text": "Canton Township Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970304|township-officer|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-electionstats-results",
+      "year": 2025,
+      "office_text": "Canton Township Highway Commissioner",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970304|township-officer|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-electionstats-results",
+      "year": 2025,
+      "office_text": "Canton Township Board of Trustees",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970304|township-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-electionstats-results",
+      "year": 2025,
+      "office_text": "Canton Township Assessor",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970304|county-assessor|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-electionstats-results",
+      "year": 2025,
+      "office_text": "Canton Union School District 66 Board of Education",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970305|school-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-electionstats-results",
+      "year": 2025,
+      "office_text": "Spoon River Community College District 534 Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970306|community-college-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-electionstats-results",
+      "year": 2025,
+      "office_text": "Canton Park District Commissioner",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970307|special-district-other|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-electionstats-results",
+      "year": 2025,
+      "office_text": "Lewistown Public Library District Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970308|special-district-other|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-electionstats-results",
+      "year": 2025,
+      "office_text": "Cuba Fire Protection District Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970309|fire-district-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-electionstats-results",
+      "year": 2025,
+      "office_text": "Canton Sanitary District Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970310|water-district-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-liberty-txt",
+      "year": 2025,
+      "office_text": "City of Canton Mayor",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|mayor|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-liberty-txt",
+      "year": 2025,
+      "office_text": "Mayor - City of Canton",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|mayor|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-liberty-txt",
+      "year": 2025,
+      "office_text": "City of Canton City Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|city-officer|all|clerk"
+    },
+    {
+      "state": "IL",
+      "source": "il-liberty-txt",
+      "year": 2025,
+      "office_text": "City of Canton City Treasurer",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|city-officer|all|treasurer"
+    },
+    {
+      "state": "IL",
+      "source": "il-liberty-txt",
+      "year": 2025,
+      "office_text": "City of Canton Alderperson, Ward 2",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|city-council|ward-2"
+    },
+    {
+      "state": "IL",
+      "source": "il-liberty-txt",
+      "year": 2025,
+      "office_text": "City of Canton City Council",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|city-council|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-liberty-txt",
+      "year": 2025,
+      "office_text": "Village of Cuba Village President",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970303|mayor|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-liberty-txt",
+      "year": 2025,
+      "office_text": "Village of Cuba Village Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970303|city-officer|all|clerk"
+    },
+    {
+      "state": "IL",
+      "source": "il-liberty-txt",
+      "year": 2025,
+      "office_text": "Village of Cuba Trustees",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970303|city-council|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-liberty-txt",
+      "year": 2025,
+      "office_text": "Canton Township Supervisor",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970304|township-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-liberty-txt",
+      "year": 2025,
+      "office_text": "Canton Township Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970304|township-officer|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-liberty-txt",
+      "year": 2025,
+      "office_text": "Canton Township Highway Commissioner",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970304|township-officer|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-liberty-txt",
+      "year": 2025,
+      "office_text": "Canton Township Board of Trustees",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970304|township-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-liberty-txt",
+      "year": 2025,
+      "office_text": "Canton Township Assessor",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970304|county-assessor|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-liberty-txt",
+      "year": 2025,
+      "office_text": "Canton Union School District 66 Board of Education",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970305|school-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-liberty-txt",
+      "year": 2025,
+      "office_text": "Spoon River Community College District 534 Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970306|community-college-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-liberty-txt",
+      "year": 2025,
+      "office_text": "Canton Park District Commissioner",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970307|special-district-other|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-liberty-txt",
+      "year": 2025,
+      "office_text": "Lewistown Public Library District Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970308|special-district-other|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-liberty-txt",
+      "year": 2025,
+      "office_text": "Cuba Fire Protection District Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970309|fire-district-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-liberty-txt",
+      "year": 2025,
+      "office_text": "Canton Sanitary District Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970310|water-district-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-kane-results",
+      "year": 2025,
+      "office_text": "City of Canton Mayor",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|mayor|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-kane-results",
+      "year": 2025,
+      "office_text": "Mayor - City of Canton",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|mayor|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-kane-results",
+      "year": 2025,
+      "office_text": "City of Canton City Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|city-officer|all|clerk"
+    },
+    {
+      "state": "IL",
+      "source": "il-kane-results",
+      "year": 2025,
+      "office_text": "City of Canton City Treasurer",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|city-officer|all|treasurer"
+    },
+    {
+      "state": "IL",
+      "source": "il-kane-results",
+      "year": 2025,
+      "office_text": "City of Canton Alderperson, Ward 2",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|city-council|ward-2"
+    },
+    {
+      "state": "IL",
+      "source": "il-kane-results",
+      "year": 2025,
+      "office_text": "City of Canton City Council",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|city-council|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-kane-results",
+      "year": 2025,
+      "office_text": "Village of Cuba Village President",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970303|mayor|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-kane-results",
+      "year": 2025,
+      "office_text": "Village of Cuba Village Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970303|city-officer|all|clerk"
+    },
+    {
+      "state": "IL",
+      "source": "il-kane-results",
+      "year": 2025,
+      "office_text": "Village of Cuba Trustees",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970303|city-council|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-kane-results",
+      "year": 2025,
+      "office_text": "Canton Township Supervisor",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970304|township-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-kane-results",
+      "year": 2025,
+      "office_text": "Canton Township Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970304|township-officer|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-kane-results",
+      "year": 2025,
+      "office_text": "Canton Township Highway Commissioner",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970304|township-officer|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-kane-results",
+      "year": 2025,
+      "office_text": "Canton Township Board of Trustees",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970304|township-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-kane-results",
+      "year": 2025,
+      "office_text": "Canton Township Assessor",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970304|county-assessor|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-kane-results",
+      "year": 2025,
+      "office_text": "Canton Union School District 66 Board of Education",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970305|school-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-kane-results",
+      "year": 2025,
+      "office_text": "Spoon River Community College District 534 Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970306|community-college-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-kane-results",
+      "year": 2025,
+      "office_text": "Canton Park District Commissioner",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970307|special-district-other|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-kane-results",
+      "year": 2025,
+      "office_text": "Lewistown Public Library District Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970308|special-district-other|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-kane-results",
+      "year": 2025,
+      "office_text": "Cuba Fire Protection District Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970309|fire-district-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-kane-results",
+      "year": 2025,
+      "office_text": "Canton Sanitary District Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970310|water-district-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "County Board Member District 1",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970301|county-commission|district-1"
+    },
+    {
+      "state": "IL",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "County Board Member At-Large",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970301|county-commission|all"
+    },
+    {
+      "state": "IL",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Clerk of the Circuit Court",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970301|county-row-other|all"
+    },
+    {
+      "state": "IL",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "State's Attorney",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970301|district-attorney|all"
+    },
+    {
+      "state": "IL",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "County Coroner",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970301|county-row-other|all"
+    },
+    {
+      "state": "IL",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "County Recorder",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970301|county-row-other|all"
+    },
+    {
+      "state": "IL",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "County Auditor",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970301|county-row-other|all"
+    },
+    {
+      "state": "IL",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "City of Canton Mayor",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|mayor|all"
+    },
+    {
+      "state": "IL",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Mayor - City of Canton",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|mayor|all"
+    },
+    {
+      "state": "IL",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "City of Canton City Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|city-officer|all|clerk"
+    },
+    {
+      "state": "IL",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "City of Canton City Treasurer",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|city-officer|all|treasurer"
+    },
+    {
+      "state": "IL",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "City of Canton Alderperson, Ward 2",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|city-council|ward-2"
+    },
+    {
+      "state": "IL",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "City of Canton City Council",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|city-council|all"
+    },
+    {
+      "state": "IL",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Village of Cuba Village President",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970303|mayor|all"
+    },
+    {
+      "state": "IL",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Village of Cuba Village Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970303|city-officer|all|clerk"
+    },
+    {
+      "state": "IL",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Village of Cuba Trustees",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970303|city-council|all"
+    },
+    {
+      "state": "IL",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Canton Township Supervisor",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970304|township-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Canton Township Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970304|township-officer|all"
+    },
+    {
+      "state": "IL",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Canton Township Highway Commissioner",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970304|township-officer|all"
+    },
+    {
+      "state": "IL",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Canton Township Board of Trustees",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970304|township-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Canton Township Assessor",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970304|county-assessor|all"
+    },
+    {
+      "state": "IL",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Canton Union School District 66 Board of Education",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970305|school-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Spoon River Community College District 534 Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970306|community-college-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Canton Park District Commissioner",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970307|special-district-other|all"
+    },
+    {
+      "state": "IL",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Lewistown Public Library District Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970308|special-district-other|all"
+    },
+    {
+      "state": "IL",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Cuba Fire Protection District Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970309|fire-district-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "enhanced-voting",
+      "year": 2025,
+      "office_text": "Canton Sanitary District Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970310|water-district-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "City of Canton Mayor",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|mayor|all"
+    },
+    {
+      "state": "IL",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "City of Canton Alderperson Ward 1",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970302|city-council|ward-1"
+    },
+    {
+      "state": "IL",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Canton Union School District 66 Board of Education",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970305|school-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Spoon River Community College District 534 Trustees",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970306|community-college-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Cuba Fire Protection District Trustees",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970309|fire-district-board|all"
+    },
+    {
+      "state": "IL",
+      "source": "clarity-enr",
+      "year": 2025,
+      "office_text": "Canton Sanitary District Trustees",
+      "district_text": null,
+      "jurisdiction_text": "Fulton County",
+      "county_fips": "17057",
+      "key": "IL|census:970310|water-district-board|all"
+    },
+    {
+      "state": "WI",
+      "source": "wi-county-canvass",
+      "year": 2026,
+      "office_text": "Dane County Executive",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970401|county-executive|all"
+    },
+    {
+      "state": "WI",
+      "source": "wi-county-canvass",
+      "year": 2026,
+      "office_text": "Dane County Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970401|county-clerk|all"
+    },
+    {
+      "state": "WI",
+      "source": "wi-county-canvass",
+      "year": 2026,
+      "office_text": "Dane County Treasurer",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970401|county-treasurer|all"
+    },
+    {
+      "state": "WI",
+      "source": "wi-county-canvass",
+      "year": 2026,
+      "office_text": "Register of Deeds",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970401|county-row-other|all"
+    },
+    {
+      "state": "WI",
+      "source": "wi-county-canvass",
+      "year": 2026,
+      "office_text": "Dane County District Attorney",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970401|district-attorney|all"
+    },
+    {
+      "state": "WI",
+      "source": "wi-county-canvass",
+      "year": 2026,
+      "office_text": "County Surveyor",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970401|county-row-other|all"
+    },
+    {
+      "state": "WI",
+      "source": "wi-county-canvass",
+      "year": 2026,
+      "office_text": "County Comptroller",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970401|county-row-other|all"
+    },
+    {
+      "state": "WI",
+      "source": "wi-county-canvass",
+      "year": 2026,
+      "office_text": "Dane County Board of Supervisors, District 6",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970401|county-commission|district-6"
+    },
+    {
+      "state": "WI",
+      "source": "wi-county-canvass",
+      "year": 2026,
+      "office_text": "City of Madison Mayor",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970402|mayor|all"
+    },
+    {
+      "state": "WI",
+      "source": "wi-county-canvass",
+      "year": 2026,
+      "office_text": "City of Madison Alderperson, District 4",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970402|city-council|district-4"
+    },
+    {
+      "state": "WI",
+      "source": "wi-county-canvass",
+      "year": 2026,
+      "office_text": "City of Madison Common Council",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970402|city-council|all"
+    },
+    {
+      "state": "WI",
+      "source": "wi-county-canvass",
+      "year": 2026,
+      "office_text": "Village of Waunakee Village President",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970403|mayor|all"
+    },
+    {
+      "state": "WI",
+      "source": "wi-county-canvass",
+      "year": 2026,
+      "office_text": "Village of Waunakee Trustee (3)",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970403|city-council|all"
+    },
+    {
+      "state": "WI",
+      "source": "wi-county-canvass",
+      "year": 2026,
+      "office_text": "Town of Westport Town Board Supervisor",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970404|township-board|all"
+    },
+    {
+      "state": "WI",
+      "source": "wi-county-canvass",
+      "year": 2026,
+      "office_text": "Town of Westport Town Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970404|township-officer|all"
+    },
+    {
+      "state": "WI",
+      "source": "wi-county-canvass",
+      "year": 2026,
+      "office_text": "Town of Westport Town Treasurer",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970404|township-officer|all"
+    },
+    {
+      "state": "WI",
+      "source": "wi-county-canvass",
+      "year": 2026,
+      "office_text": "Madison Metropolitan School District Board Member Seat 3",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970405|school-board|seat-3"
+    },
+    {
+      "state": "WI",
+      "source": "wi-county-canvass",
+      "year": 2026,
+      "office_text": "Madison Metropolitan School District Board Member (2)",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970405|school-board|all"
+    },
+    {
+      "state": "WI",
+      "source": "wi-dane-results",
+      "year": 2026,
+      "office_text": "Dane County Coroner",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970401|county-row-other|all"
+    },
+    {
+      "state": "WI",
+      "source": "wi-dane-results",
+      "year": 2026,
+      "office_text": "Dane County Executive",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970401|county-executive|all"
+    },
+    {
+      "state": "WI",
+      "source": "wi-dane-results",
+      "year": 2026,
+      "office_text": "Dane County Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970401|county-clerk|all"
+    },
+    {
+      "state": "WI",
+      "source": "wi-dane-results",
+      "year": 2026,
+      "office_text": "Dane County Treasurer",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970401|county-treasurer|all"
+    },
+    {
+      "state": "WI",
+      "source": "wi-dane-results",
+      "year": 2026,
+      "office_text": "Register of Deeds",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970401|county-row-other|all"
+    },
+    {
+      "state": "WI",
+      "source": "wi-dane-results",
+      "year": 2026,
+      "office_text": "Dane County District Attorney",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970401|district-attorney|all"
+    },
+    {
+      "state": "WI",
+      "source": "wi-dane-results",
+      "year": 2026,
+      "office_text": "County Surveyor",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970401|county-row-other|all"
+    },
+    {
+      "state": "WI",
+      "source": "wi-dane-results",
+      "year": 2026,
+      "office_text": "County Comptroller",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970401|county-row-other|all"
+    },
+    {
+      "state": "WI",
+      "source": "wi-dane-results",
+      "year": 2026,
+      "office_text": "Dane County Board of Supervisors, District 6",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970401|county-commission|district-6"
+    },
+    {
+      "state": "WI",
+      "source": "wi-dane-results",
+      "year": 2026,
+      "office_text": "City of Madison Mayor",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970402|mayor|all"
+    },
+    {
+      "state": "WI",
+      "source": "wi-dane-results",
+      "year": 2026,
+      "office_text": "City of Madison Alderperson, District 4",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970402|city-council|district-4"
+    },
+    {
+      "state": "WI",
+      "source": "wi-dane-results",
+      "year": 2026,
+      "office_text": "City of Madison Common Council",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970402|city-council|all"
+    },
+    {
+      "state": "WI",
+      "source": "wi-dane-results",
+      "year": 2026,
+      "office_text": "Village of Waunakee Village President",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970403|mayor|all"
+    },
+    {
+      "state": "WI",
+      "source": "wi-dane-results",
+      "year": 2026,
+      "office_text": "Village of Waunakee Trustee (3)",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970403|city-council|all"
+    },
+    {
+      "state": "WI",
+      "source": "wi-dane-results",
+      "year": 2026,
+      "office_text": "Town of Westport Town Board Supervisor",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970404|township-board|all"
+    },
+    {
+      "state": "WI",
+      "source": "wi-dane-results",
+      "year": 2026,
+      "office_text": "Town of Westport Town Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970404|township-officer|all"
+    },
+    {
+      "state": "WI",
+      "source": "wi-dane-results",
+      "year": 2026,
+      "office_text": "Town of Westport Town Treasurer",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970404|township-officer|all"
+    },
+    {
+      "state": "WI",
+      "source": "wi-dane-results",
+      "year": 2026,
+      "office_text": "Madison Metropolitan School District Board Member Seat 3",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970405|school-board|seat-3"
+    },
+    {
+      "state": "WI",
+      "source": "wi-dane-results",
+      "year": 2026,
+      "office_text": "Madison Metropolitan School District Board Member (2)",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970405|school-board|all"
+    },
+    {
+      "state": "WI",
+      "source": "county-local-vote-papers",
+      "year": 2026,
+      "office_text": "Dane County Board of Supervisors, District 6",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970401|county-commission|district-6"
+    },
+    {
+      "state": "WI",
+      "source": "county-local-vote-papers",
+      "year": 2026,
+      "office_text": "City of Madison Mayor",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970402|mayor|all"
+    },
+    {
+      "state": "WI",
+      "source": "county-local-vote-papers",
+      "year": 2026,
+      "office_text": "City of Madison Alderperson, District 4",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970402|city-council|district-4"
+    },
+    {
+      "state": "WI",
+      "source": "county-local-vote-papers",
+      "year": 2026,
+      "office_text": "City of Madison Common Council",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970402|city-council|all"
+    },
+    {
+      "state": "WI",
+      "source": "county-local-vote-papers",
+      "year": 2026,
+      "office_text": "Village of Waunakee Village President",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970403|mayor|all"
+    },
+    {
+      "state": "WI",
+      "source": "county-local-vote-papers",
+      "year": 2026,
+      "office_text": "Village of Waunakee Trustee (3)",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970403|city-council|all"
+    },
+    {
+      "state": "WI",
+      "source": "county-local-vote-papers",
+      "year": 2026,
+      "office_text": "Town of Westport Town Board Supervisor",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970404|township-board|all"
+    },
+    {
+      "state": "WI",
+      "source": "county-local-vote-papers",
+      "year": 2026,
+      "office_text": "Town of Westport Town Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970404|township-officer|all"
+    },
+    {
+      "state": "WI",
+      "source": "county-local-vote-papers",
+      "year": 2026,
+      "office_text": "Town of Westport Town Treasurer",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970404|township-officer|all"
+    },
+    {
+      "state": "WI",
+      "source": "county-local-vote-papers",
+      "year": 2026,
+      "office_text": "Madison Metropolitan School District Board Member Seat 3",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970405|school-board|seat-3"
+    },
+    {
+      "state": "WI",
+      "source": "county-local-vote-papers",
+      "year": 2026,
+      "office_text": "Madison Metropolitan School District Board Member (2)",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970405|school-board|all"
+    },
+    {
+      "state": "AK",
+      "source": "ak-county-results",
+      "year": 2026,
+      "office_text": "Assembly District No. 1",
+      "district_text": null,
+      "jurisdiction_text": "Matanuska-Susitna Borough",
+      "county_fips": "02170",
+      "key": "AK|census:970501|county-commission|district-1"
+    },
+    {
+      "state": "AK",
+      "source": "ak-county-results",
+      "year": 2026,
+      "office_text": "BOROUGH ASSEMBLY (3-Year Term)",
+      "district_text": null,
+      "jurisdiction_text": "Matanuska-Susitna Borough",
+      "county_fips": "02170",
+      "key": "AK|census:970501|county-commission|all"
+    },
+    {
+      "state": "AK",
+      "source": "ak-county-results",
+      "year": 2026,
+      "office_text": "BOROUGH MAYOR",
+      "district_text": null,
+      "jurisdiction_text": "Matanuska-Susitna Borough",
+      "county_fips": "02170",
+      "key": "AK|census:970501|county-executive|all"
+    },
+    {
+      "state": "AK",
+      "source": "ak-county-results",
+      "year": 2026,
+      "office_text": "Mayor",
+      "district_text": null,
+      "jurisdiction_text": "City of Cordova",
+      "county_fips": "02063",
+      "key": "AK|census:970503|mayor|all"
+    },
+    {
+      "state": "AK",
+      "source": "ak-county-results",
+      "year": 2026,
+      "office_text": "City Council Seat A",
+      "district_text": null,
+      "jurisdiction_text": "City of Cordova",
+      "county_fips": "02063",
+      "key": "AK|census:970503|city-council|seat-a"
+    },
+    {
+      "state": "AK",
+      "source": "ak-county-results",
+      "year": 2026,
+      "office_text": "City Council",
+      "district_text": null,
+      "jurisdiction_text": "City of Cordova",
+      "county_fips": "02063",
+      "key": "AK|census:970503|city-council|all"
+    },
+    {
+      "state": "AK",
+      "source": "ak-county-results",
+      "year": 2026,
+      "office_text": "School Board District No. 3",
+      "district_text": null,
+      "jurisdiction_text": "Matanuska-Susitna Borough",
+      "county_fips": "02170",
+      "key": "AK|census:970502|school-board|district-3"
+    },
+    {
+      "state": "AK",
+      "source": "ak-county-results",
+      "year": 2026,
+      "office_text": "School Board",
+      "district_text": null,
+      "jurisdiction_text": "City of Cordova",
+      "county_fips": "02063",
+      "key": "AK|census:970504|school-board|all"
+    },
+    {
+      "state": "AK",
+      "source": "ak-doe-results",
+      "year": 2026,
+      "office_text": "REAA #4 Lower Kuskokwim School District Seat A",
+      "district_text": null,
+      "jurisdiction_text": null,
+      "county_fips": "02050",
+      "key": "AK|census:970506|school-board|seat-a"
+    },
+    {
+      "state": "AK",
+      "source": "ak-doe-results",
+      "year": 2026,
+      "office_text": "Lower Kuskokwim School District Regional School Board",
+      "district_text": null,
+      "jurisdiction_text": null,
+      "county_fips": "02050",
+      "key": "AK|census:970506|school-board|all"
+    },
+    {
+      "state": "OH",
+      "source": "enhanced-voting",
+      "year": 2026,
+      "office_text": "Member of County Council District 3",
+      "district_text": null,
+      "jurisdiction_text": "Cuyahoga County",
+      "county_fips": "39035",
+      "key": "OH|census:971201|county-commission|3"
+    },
+    {
+      "state": "OH",
+      "source": "enhanced-voting",
+      "year": 2026,
+      "office_text": "Judge of the Court of Common Pleas General Division",
+      "district_text": null,
+      "jurisdiction_text": "Cuyahoga County",
+      "county_fips": "39035",
+      "key": "OH|census:971201|trial-judge|all"
+    },
+    {
+      "state": "IL",
+      "source": "il-regional-enr",
+      "year": 2026,
+      "office_text": "COUNTY BOARD 5TH DISTRICT MEMBER-4YR TERM",
+      "district_text": null,
+      "jurisdiction_text": "DuPage County",
+      "county_fips": "17043",
+      "key": "IL|census:140043|county-commission|5"
+    },
+    {
+      "state": "IL",
+      "source": "il-regional-enr",
+      "year": 2026,
+      "office_text": "ESR SUPERINTENDENT OF SCHOOLS (DUPAGE)",
+      "district_text": null,
+      "jurisdiction_text": "DuPage County",
+      "county_fips": "17043",
+      "key": "IL|census:140043|school-superintendent|all"
+    },
+    {
+      "state": "CA",
+      "source": "enhanced-voting",
+      "year": 2026,
+      "office_text": "City of Elk Grove Mayor",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:971002|mayor|all"
+    },
+    {
+      "state": "CA",
+      "source": "enhanced-voting",
+      "year": 2026,
+      "office_text": "City of Elk Grove City Council District 2",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:971002|city-council|district-2"
+    },
+    {
+      "state": "CA",
+      "source": "enhanced-voting",
+      "year": 2026,
+      "office_text": "City of Elk Grove City Council At-Large",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:971002|city-council|all"
+    },
+    {
+      "state": "CA",
+      "source": "enhanced-voting",
+      "year": 2026,
+      "office_text": "Elk Grove Unified School District Governing Board Member Trustee Area 3",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:971003|school-board|trustee-area-3"
+    },
+    {
+      "state": "CA",
+      "source": "enhanced-voting",
+      "year": 2026,
+      "office_text": "Elk Grove Unified School District Governing Board Member",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:971003|school-board|all"
+    },
+    {
+      "state": "CA",
+      "source": "enhanced-voting",
+      "year": 2026,
+      "office_text": "Los Rios Community College District Board of Trustees Trustee Area 4",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:971004|community-college-board|trustee-area-4"
+    },
+    {
+      "state": "CA",
+      "source": "enhanced-voting",
+      "year": 2026,
+      "office_text": "San Juan Water District Director Division 2",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:971005|water-district-board|division-2"
+    },
+    {
+      "state": "CA",
+      "source": "enhanced-voting",
+      "year": 2026,
+      "office_text": "San Juan Water District Director",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:971005|water-district-board|all"
+    },
+    {
+      "state": "CA",
+      "source": "enhanced-voting",
+      "year": 2026,
+      "office_text": "Sacramento Metropolitan Fire District Director Division 5",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:971006|fire-district-board|division-5"
+    },
+    {
+      "state": "CA",
+      "source": "enhanced-voting",
+      "year": 2026,
+      "office_text": "Fulton-El Camino Recreation and Park District Director Division 1",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:971007|special-district-other|division-1"
+    },
+    {
+      "state": "CA",
+      "source": "enhanced-voting",
+      "year": 2026,
+      "office_text": "Cosumnes Community Services District Director Division 3",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:971008|special-district-other|division-3"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-files",
+      "year": 2026,
+      "office_text": "City of Elk Grove Mayor",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:971002|mayor|all"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-files",
+      "year": 2026,
+      "office_text": "City of Elk Grove City Council District 2",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:971002|city-council|district-2"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-files",
+      "year": 2026,
+      "office_text": "City of Elk Grove City Council At-Large",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:971002|city-council|all"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-files",
+      "year": 2026,
+      "office_text": "Elk Grove Unified School District Governing Board Member Trustee Area 3",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:971003|school-board|trustee-area-3"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-files",
+      "year": 2026,
+      "office_text": "Elk Grove Unified School District Governing Board Member",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:971003|school-board|all"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-files",
+      "year": 2026,
+      "office_text": "Los Rios Community College District Board of Trustees Trustee Area 4",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:971004|community-college-board|trustee-area-4"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-files",
+      "year": 2026,
+      "office_text": "San Juan Water District Director Division 2",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:971005|water-district-board|division-2"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-files",
+      "year": 2026,
+      "office_text": "San Juan Water District Director",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:971005|water-district-board|all"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-files",
+      "year": 2026,
+      "office_text": "Sacramento Metropolitan Fire District Director Division 5",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:971006|fire-district-board|division-5"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-files",
+      "year": 2026,
+      "office_text": "Fulton-El Camino Recreation and Park District Director Division 1",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:971007|special-district-other|division-1"
+    },
+    {
+      "state": "CA",
+      "source": "ca-county-files",
+      "year": 2026,
+      "office_text": "Cosumnes Community Services District Director Division 3",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:971008|special-district-other|division-3"
+    },
+    {
+      "state": "CA",
+      "source": "civera-archives",
+      "year": 2026,
+      "office_text": "City of Elk Grove Mayor",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:971002|mayor|all"
+    },
+    {
+      "state": "CA",
+      "source": "civera-archives",
+      "year": 2026,
+      "office_text": "City of Elk Grove City Council District 2",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:971002|city-council|district-2"
+    },
+    {
+      "state": "CA",
+      "source": "civera-archives",
+      "year": 2026,
+      "office_text": "City of Elk Grove City Council At-Large",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:971002|city-council|all"
+    },
+    {
+      "state": "CA",
+      "source": "civera-archives",
+      "year": 2026,
+      "office_text": "Elk Grove Unified School District Governing Board Member Trustee Area 3",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:971003|school-board|trustee-area-3"
+    },
+    {
+      "state": "CA",
+      "source": "civera-archives",
+      "year": 2026,
+      "office_text": "Elk Grove Unified School District Governing Board Member",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:971003|school-board|all"
+    },
+    {
+      "state": "CA",
+      "source": "civera-archives",
+      "year": 2026,
+      "office_text": "Los Rios Community College District Board of Trustees Trustee Area 4",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:971004|community-college-board|trustee-area-4"
+    },
+    {
+      "state": "CA",
+      "source": "civera-archives",
+      "year": 2026,
+      "office_text": "San Juan Water District Director Division 2",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:971005|water-district-board|division-2"
+    },
+    {
+      "state": "CA",
+      "source": "civera-archives",
+      "year": 2026,
+      "office_text": "San Juan Water District Director",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:971005|water-district-board|all"
+    },
+    {
+      "state": "CA",
+      "source": "civera-archives",
+      "year": 2026,
+      "office_text": "Sacramento Metropolitan Fire District Director Division 5",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:971006|fire-district-board|division-5"
+    },
+    {
+      "state": "CA",
+      "source": "civera-archives",
+      "year": 2026,
+      "office_text": "Fulton-El Camino Recreation and Park District Director Division 1",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:971007|special-district-other|division-1"
+    },
+    {
+      "state": "CA",
+      "source": "civera-archives",
+      "year": 2026,
+      "office_text": "Cosumnes Community Services District Director Division 3",
+      "district_text": null,
+      "jurisdiction_text": "Sacramento County",
+      "county_fips": "06067",
+      "key": "CA|census:971008|special-district-other|division-3"
+    },
+    {
+      "state": "OR",
+      "source": "or-county-results",
+      "year": 2025,
+      "office_text": "Stayton Rural Fire Protection District, Position 1",
+      "district_text": null,
+      "jurisdiction_text": "Marion County",
+      "county_fips": "41047",
+      "key": "OR|census:971102|fire-district-board|position-1"
+    },
+    {
+      "state": "OR",
+      "source": "or-county-results",
+      "year": 2025,
+      "office_text": "Salem-Keizer School District 24J, Zone 3",
+      "district_text": null,
+      "jurisdiction_text": "Marion County",
+      "county_fips": "41047",
+      "key": "OR|census:971103|school-board|zone-3"
+    },
+    {
+      "state": "OR",
+      "source": "or-county-results",
+      "year": 2025,
+      "office_text": "Suburban East Salem Water District, Position 2",
+      "district_text": null,
+      "jurisdiction_text": "Marion County",
+      "county_fips": "41047",
+      "key": "OR|census:971104|water-district-board|position-2"
+    },
+    {
+      "state": "OR",
+      "source": "or-county-results",
+      "year": 2025,
+      "office_text": "Willamalane Park and Recreation District, Position 4",
+      "district_text": null,
+      "jurisdiction_text": "Marion County",
+      "county_fips": "41047",
+      "key": "OR|census:971105|special-district-other|position-4"
+    },
+    {
+      "state": "OR",
+      "source": "or-county-results",
+      "year": 2025,
+      "office_text": "Port of Newport Commissioner, Position 1",
+      "district_text": null,
+      "jurisdiction_text": "Marion County",
+      "county_fips": "41047",
+      "key": "OR|census:971106|special-district-other|position-1"
+    },
+    {
+      "state": "OR",
+      "source": "or-county-results",
+      "year": 2025,
+      "office_text": "Santiam Health District Director, Position 2",
+      "district_text": null,
+      "jurisdiction_text": "Marion County",
+      "county_fips": "41047",
+      "key": "OR|census:971107|hospital-district-board|position-2"
+    },
+    {
+      "state": "WI",
+      "source": "wi-dane-results",
+      "year": 2026,
+      "office_text": "City of Madison Municipal Judge",
+      "district_text": null,
+      "jurisdiction_text": "Dane County",
+      "county_fips": "55025",
+      "key": "WI|census:970402|trial-judge|all"
+    },
+    {
+      "state": "NY",
+      "source": "ny-greene-results",
+      "year": 2025,
+      "office_text": "Village Mayor of Catskill",
+      "district_text": null,
+      "jurisdiction_text": "Greene County",
+      "county_fips": "36039",
+      "key": "NY|census:971302|mayor|all"
+    },
+    {
+      "state": "NY",
+      "source": "ny-greene-results",
+      "year": 2025,
+      "office_text": "Town of Catskill Councilperson",
+      "district_text": null,
+      "jurisdiction_text": "Greene County",
+      "county_fips": "36039",
+      "key": "NY|census:971303|city-council|all"
+    },
+    {
+      "state": "NY",
+      "source": "ny-greene-results",
+      "year": 2025,
+      "office_text": "Town Councilperson for Town of Catskill",
+      "district_text": null,
+      "jurisdiction_text": "Greene County",
+      "county_fips": "36039",
+      "key": "NY|census:971303|city-council|all"
+    },
+    {
+      "state": "NY",
+      "source": "ny-greene-results",
+      "year": 2025,
+      "office_text": "Town Supervisor for Town of Catskill",
+      "district_text": null,
+      "jurisdiction_text": "Greene County",
+      "county_fips": "36039",
+      "key": "NY|census:971303|township-board|all"
+    },
+    {
+      "state": "NY",
+      "source": "ny-greene-results",
+      "year": 2025,
+      "office_text": "Town of Catskill Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Greene County",
+      "county_fips": "36039",
+      "key": "NY|census:971303|township-officer|all"
+    },
+    {
+      "state": "NY",
+      "source": "ny-greene-results",
+      "year": 2025,
+      "office_text": "Town Clerk for Town of Catskill",
+      "district_text": null,
+      "jurisdiction_text": "Greene County",
+      "county_fips": "36039",
+      "key": "NY|census:971303|township-officer|all"
+    },
+    {
+      "state": "NY",
+      "source": "ny-greene-results",
+      "year": 2025,
+      "office_text": "Town of Catskill Highway Superintendent",
+      "district_text": null,
+      "jurisdiction_text": "Greene County",
+      "county_fips": "36039",
+      "key": "NY|census:971303|township-officer|all"
+    },
+    {
+      "state": "NY",
+      "source": "ny-greene-results",
+      "year": 2025,
+      "office_text": "Highway Superintendent for Town of Catskill",
+      "district_text": null,
+      "jurisdiction_text": "Greene County",
+      "county_fips": "36039",
+      "key": "NY|census:971303|township-officer|all"
+    },
+    {
+      "state": "NY",
+      "source": "ny-greene-results",
+      "year": 2025,
+      "office_text": "Village of Catskill Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Greene County",
+      "county_fips": "36039",
+      "key": "NY|census:971302|city-council|all"
+    },
+    {
+      "state": "NY",
+      "source": "ny-greene-results",
+      "year": 2025,
+      "office_text": "Village Trustee for Village of Catskill",
+      "district_text": null,
+      "jurisdiction_text": "Greene County",
+      "county_fips": "36039",
+      "key": "NY|census:971302|city-council|all"
+    },
+    {
+      "state": "NY",
+      "source": "ny-greene-results",
+      "year": 2025,
+      "office_text": "City Council Member for City of Hudson, Ward 1",
+      "district_text": null,
+      "jurisdiction_text": "Greene County",
+      "county_fips": "36039",
+      "key": "NY|census:971304|city-council|ward-1"
+    },
+    {
+      "state": "NY",
+      "source": "ny-greene-results",
+      "year": 2025,
+      "office_text": "City of Hudson Common Council, Ward 2",
+      "district_text": null,
+      "jurisdiction_text": "Greene County",
+      "county_fips": "36039",
+      "key": "NY|census:971304|city-council|ward-2"
+    },
+    {
+      "state": "NY",
+      "source": "ny-greene-results",
+      "year": 2025,
+      "office_text": "County Legislator District 3",
+      "district_text": null,
+      "jurisdiction_text": "Greene County",
+      "county_fips": "36039",
+      "key": "NY|census:971301|county-commission|3"
+    },
+    {
+      "state": "NY",
+      "source": "ny-greene-results",
+      "year": 2025,
+      "office_text": "County Treasurer",
+      "district_text": null,
+      "jurisdiction_text": "Greene County",
+      "county_fips": "36039",
+      "key": "NY|census:971301|county-treasurer|all"
+    },
+    {
+      "state": "NY",
+      "source": "ny-dutchess-results",
+      "year": 2025,
+      "office_text": "Village Mayor of Rhinebeck",
+      "district_text": null,
+      "jurisdiction_text": "Dutchess County",
+      "county_fips": "36027",
+      "key": "NY|census:971402|mayor|all"
+    },
+    {
+      "state": "NY",
+      "source": "ny-dutchess-results",
+      "year": 2025,
+      "office_text": "Town of Hyde Park Councilperson",
+      "district_text": null,
+      "jurisdiction_text": "Dutchess County",
+      "county_fips": "36027",
+      "key": "NY|census:971403|city-council|all"
+    },
+    {
+      "state": "NY",
+      "source": "ny-dutchess-results",
+      "year": 2025,
+      "office_text": "Town Councilperson for Town of Hyde Park",
+      "district_text": null,
+      "jurisdiction_text": "Dutchess County",
+      "county_fips": "36027",
+      "key": "NY|census:971403|city-council|all"
+    },
+    {
+      "state": "NY",
+      "source": "ny-dutchess-results",
+      "year": 2025,
+      "office_text": "Town Supervisor for Town of Hyde Park",
+      "district_text": null,
+      "jurisdiction_text": "Dutchess County",
+      "county_fips": "36027",
+      "key": "NY|census:971403|township-board|all"
+    },
+    {
+      "state": "NY",
+      "source": "ny-dutchess-results",
+      "year": 2025,
+      "office_text": "Town of Hyde Park Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Dutchess County",
+      "county_fips": "36027",
+      "key": "NY|census:971403|township-officer|all"
+    },
+    {
+      "state": "NY",
+      "source": "ny-dutchess-results",
+      "year": 2025,
+      "office_text": "Town Clerk for Town of Hyde Park",
+      "district_text": null,
+      "jurisdiction_text": "Dutchess County",
+      "county_fips": "36027",
+      "key": "NY|census:971403|township-officer|all"
+    },
+    {
+      "state": "NY",
+      "source": "ny-dutchess-results",
+      "year": 2025,
+      "office_text": "Town of Hyde Park Highway Superintendent",
+      "district_text": null,
+      "jurisdiction_text": "Dutchess County",
+      "county_fips": "36027",
+      "key": "NY|census:971403|township-officer|all"
+    },
+    {
+      "state": "NY",
+      "source": "ny-dutchess-results",
+      "year": 2025,
+      "office_text": "Highway Superintendent for Town of Hyde Park",
+      "district_text": null,
+      "jurisdiction_text": "Dutchess County",
+      "county_fips": "36027",
+      "key": "NY|census:971403|township-officer|all"
+    },
+    {
+      "state": "NY",
+      "source": "ny-dutchess-results",
+      "year": 2025,
+      "office_text": "Village of Rhinebeck Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Dutchess County",
+      "county_fips": "36027",
+      "key": "NY|census:971402|city-council|all"
+    },
+    {
+      "state": "NY",
+      "source": "ny-dutchess-results",
+      "year": 2025,
+      "office_text": "Village Trustee for Village of Rhinebeck",
+      "district_text": null,
+      "jurisdiction_text": "Dutchess County",
+      "county_fips": "36027",
+      "key": "NY|census:971402|city-council|all"
+    },
+    {
+      "state": "NY",
+      "source": "ny-dutchess-results",
+      "year": 2025,
+      "office_text": "City Council Member for City of Poughkeepsie, Ward 1",
+      "district_text": null,
+      "jurisdiction_text": "Dutchess County",
+      "county_fips": "36027",
+      "key": "NY|census:971404|city-council|ward-1"
+    },
+    {
+      "state": "NY",
+      "source": "ny-dutchess-results",
+      "year": 2025,
+      "office_text": "City of Poughkeepsie Common Council, Ward 2",
+      "district_text": null,
+      "jurisdiction_text": "Dutchess County",
+      "county_fips": "36027",
+      "key": "NY|census:971404|city-council|ward-2"
+    },
+    {
+      "state": "NY",
+      "source": "ny-dutchess-results",
+      "year": 2025,
+      "office_text": "County Legislator District 3",
+      "district_text": null,
+      "jurisdiction_text": "Dutchess County",
+      "county_fips": "36027",
+      "key": "NY|census:971401|county-commission|3"
+    },
+    {
+      "state": "NY",
+      "source": "ny-dutchess-results",
+      "year": 2025,
+      "office_text": "County Treasurer",
+      "district_text": null,
+      "jurisdiction_text": "Dutchess County",
+      "county_fips": "36027",
+      "key": "NY|census:971401|county-treasurer|all"
+    },
+    {
+      "state": "NY",
+      "source": "ny-dutchess-results",
+      "year": 2026,
+      "office_text": "County Legislator for County Legislative District 1",
+      "district_text": null,
+      "jurisdiction_text": "Dutchess County",
+      "county_fips": "36027",
+      "key": "NY|census:971401|county-commission|1"
+    },
+    {
+      "state": "NY",
+      "source": "ny-dutchess-results",
+      "year": 2026,
+      "office_text": "Town of Hyde Park Council Member Ward 1",
+      "district_text": null,
+      "jurisdiction_text": "Dutchess County",
+      "county_fips": "36027",
+      "key": "NY|census:971403|city-council|ward-1"
     }
   ],
   "unplaced": [
@@ -9712,6 +13742,627 @@
       "name": "Marin County",
       "county_geoids": [
         "06041"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970101",
+      "kind": "county",
+      "name": "Adams County",
+      "county_geoids": [
+        "31001"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970102",
+      "kind": "city",
+      "name": "Hastings city",
+      "county_geoids": [
+        "31001"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970103",
+      "kind": "city",
+      "name": "Ayr village",
+      "county_geoids": [
+        "31001"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970104",
+      "kind": "township",
+      "name": "Ayr township",
+      "county_geoids": [
+        "31001"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970105",
+      "kind": "school_district",
+      "name": "Hastings Public Schools",
+      "county_geoids": [
+        "31001"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970106",
+      "kind": "school_district",
+      "name": "Educational Serv Unit 9",
+      "county_geoids": [
+        "31001"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970107",
+      "kind": "school_district",
+      "name": "Central Community College Area",
+      "county_geoids": [
+        "31001"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970108",
+      "kind": "special_district",
+      "name": "Central Platte Natural Resources District",
+      "county_geoids": [
+        "31001"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970109",
+      "kind": "special_district",
+      "name": "Southern Public Power District",
+      "county_geoids": [
+        "31001"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970110",
+      "kind": "special_district",
+      "name": "Juniata Rural Fire Protection District",
+      "county_geoids": [
+        "31001"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970111",
+      "kind": "special_district",
+      "name": "Fillmore County Hospital District",
+      "county_geoids": [
+        "31001"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970112",
+      "kind": "special_district",
+      "name": "Loup Basin Reclamation District",
+      "county_geoids": [
+        "31001"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970113",
+      "kind": "special_district",
+      "name": "Hastings Airport Authority",
+      "county_geoids": [
+        "31001"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970201",
+      "kind": "county",
+      "name": "Boone County",
+      "county_geoids": [
+        "29019"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970202",
+      "kind": "city",
+      "name": "Columbia city",
+      "county_geoids": [
+        "29019"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970203",
+      "kind": "city",
+      "name": "Ashland village",
+      "county_geoids": [
+        "29019"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970204",
+      "kind": "school_district",
+      "name": "Columbia 93 School District",
+      "county_geoids": [
+        "29019"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970205",
+      "kind": "school_district",
+      "name": "Moberly Area Community College District",
+      "county_geoids": [
+        "29019"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970206",
+      "kind": "special_district",
+      "name": "Boone County Fire Protection District",
+      "county_geoids": [
+        "29019"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970207",
+      "kind": "special_district",
+      "name": "Barton County Ambulance District",
+      "county_geoids": [
+        "29019"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970208",
+      "kind": "special_district",
+      "name": "Clark County Nursing Home District",
+      "county_geoids": [
+        "29019"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970209",
+      "kind": "special_district",
+      "name": "Boone County Public Water Supply District 1",
+      "county_geoids": [
+        "29019"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970210",
+      "kind": "special_district",
+      "name": "Cedar County Hospital District",
+      "county_geoids": [
+        "29019"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970211",
+      "kind": "special_district",
+      "name": "Garrison Special Road District",
+      "county_geoids": [
+        "29019"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970212",
+      "kind": "special_district",
+      "name": "Boone County Public Library District",
+      "county_geoids": [
+        "29019"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970301",
+      "kind": "county",
+      "name": "Fulton County",
+      "county_geoids": [
+        "17057"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970302",
+      "kind": "city",
+      "name": "Canton city",
+      "county_geoids": [
+        "17057"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970303",
+      "kind": "city",
+      "name": "Cuba village",
+      "county_geoids": [
+        "17057"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970304",
+      "kind": "township",
+      "name": "Canton township",
+      "county_geoids": [
+        "17057"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970305",
+      "kind": "school_district",
+      "name": "Canton Union School District 66",
+      "county_geoids": [
+        "17057"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970306",
+      "kind": "school_district",
+      "name": "Spoon River Community College District 534",
+      "county_geoids": [
+        "17057"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970307",
+      "kind": "special_district",
+      "name": "Canton Park District",
+      "county_geoids": [
+        "17057"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970308",
+      "kind": "special_district",
+      "name": "Lewistown Public Library District",
+      "county_geoids": [
+        "17057"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970309",
+      "kind": "special_district",
+      "name": "Cuba Fire Protection District",
+      "county_geoids": [
+        "17057"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970310",
+      "kind": "special_district",
+      "name": "Canton Sanitary District",
+      "county_geoids": [
+        "17057"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970401",
+      "kind": "county",
+      "name": "Dane County",
+      "county_geoids": [
+        "55025"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970402",
+      "kind": "city",
+      "name": "Madison city",
+      "county_geoids": [
+        "55025"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970403",
+      "kind": "city",
+      "name": "Waunakee village",
+      "county_geoids": [
+        "55025"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970404",
+      "kind": "township",
+      "name": "Westport town",
+      "county_geoids": [
+        "55025"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970405",
+      "kind": "school_district",
+      "name": "Madison Metropolitan School District",
+      "county_geoids": [
+        "55025"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970501",
+      "kind": "county",
+      "name": "Matanuska-Susitna Borough",
+      "county_geoids": [
+        "02170"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970502",
+      "kind": "school_district",
+      "name": "Matanuska-Susitna Borough School District",
+      "county_geoids": [
+        "02170"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970503",
+      "kind": "city",
+      "name": "Cordova city",
+      "county_geoids": [
+        "02063"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970504",
+      "kind": "school_district",
+      "name": "Cordova City School District",
+      "county_geoids": [
+        "02063"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970505",
+      "kind": "city",
+      "name": "Wrangell city and borough",
+      "county_geoids": [
+        "02275"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:970506",
+      "kind": "school_district",
+      "name": "Lower Kuskokwim School District",
+      "county_geoids": [
+        "02050"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:971002",
+      "kind": "city",
+      "name": "Elk Grove city",
+      "county_geoids": [
+        "06067"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:971003",
+      "kind": "school_district",
+      "name": "Elk Grove Unified School District",
+      "county_geoids": [
+        "06067"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:971004",
+      "kind": "school_district",
+      "name": "Los Rios Community College District",
+      "county_geoids": [
+        "06067"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:971005",
+      "kind": "special_district",
+      "name": "San Juan Water District",
+      "county_geoids": [
+        "06067"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:971006",
+      "kind": "special_district",
+      "name": "Sacramento Metropolitan Fire District",
+      "county_geoids": [
+        "06067"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:971007",
+      "kind": "special_district",
+      "name": "Fulton-El Camino Recreation and Park District",
+      "county_geoids": [
+        "06067"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:971008",
+      "kind": "special_district",
+      "name": "Cosumnes Community Services District",
+      "county_geoids": [
+        "06067"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:971101",
+      "kind": "county",
+      "name": "Marion County",
+      "county_geoids": [
+        "41047"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:971102",
+      "kind": "special_district",
+      "name": "Stayton Rural Fire Protection District",
+      "county_geoids": [
+        "41047"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:971103",
+      "kind": "school_district",
+      "name": "Salem-Keizer School District 24J",
+      "county_geoids": [
+        "41047"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:971104",
+      "kind": "special_district",
+      "name": "Suburban East Salem Water District",
+      "county_geoids": [
+        "41047"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:971105",
+      "kind": "special_district",
+      "name": "Willamalane Park and Recreation District",
+      "county_geoids": [
+        "41047"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:971106",
+      "kind": "special_district",
+      "name": "Port of Newport",
+      "county_geoids": [
+        "41047"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:971107",
+      "kind": "special_district",
+      "name": "Santiam Health District",
+      "county_geoids": [
+        "41047"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:971201",
+      "kind": "county",
+      "name": "Cuyahoga County",
+      "county_geoids": [
+        "39035"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:971301",
+      "kind": "county",
+      "name": "Greene County",
+      "county_geoids": [
+        "36039"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:971302",
+      "kind": "city",
+      "name": "Catskill village",
+      "county_geoids": [
+        "36039"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:971303",
+      "kind": "township",
+      "name": "Catskill town",
+      "county_geoids": [
+        "36039"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:971304",
+      "kind": "city",
+      "name": "Hudson city",
+      "county_geoids": [
+        "36039"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:971401",
+      "kind": "county",
+      "name": "Dutchess County",
+      "county_geoids": [
+        "36027"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:971402",
+      "kind": "city",
+      "name": "Rhinebeck village",
+      "county_geoids": [
+        "36027"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:971403",
+      "kind": "township",
+      "name": "Hyde Park town",
+      "county_geoids": [
+        "36027"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:971404",
+      "kind": "city",
+      "name": "Poughkeepsie city",
+      "county_geoids": [
+        "36027"
       ],
       "active": true
     }

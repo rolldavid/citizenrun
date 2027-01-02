@@ -17,6 +17,11 @@ import type {
 } from '../lib/fetch/types.ts';
 import type { RunContext } from '../lib/runner.ts';
 import {
+  CHICAGO_ELMS_FIRST_DAY,
+  ChicagoElmsRequestError,
+  chicagoElmsVoteRows,
+} from '../sources/chicago-elms.ts';
+import {
   CIVICCLERK_TENANTS,
   CivicclerkRequestError,
   civicclerkEvents,
@@ -599,6 +604,41 @@ function socrataReader(set: SocrataVoteSet): Reader {
   };
 }
 
+function chicagoElmsReader(): Reader {
+  return {
+    source: 'chicago-elms',
+    firstDay: CHICAGO_ELMS_FIRST_DAY,
+    mainBody: () => Promise.resolve(null),
+    async events(ctx, _main, from, before) {
+      const rows = await chicagoElmsVoteRows(ctx, { from, before });
+      const byEvent = new Map<string, LocalItem[]>();
+      for (const item of rows.items) {
+        const list = byEvent.get(item.eventId) ?? [];
+        list.push(item);
+        byEvent.set(item.eventId, list);
+      }
+      return [...byEvent.entries()].map(([id, items]) => {
+        const itemIds = new Set(items.map((item) => item.itemId));
+        const matterIds = new Set(items.map((item) => item.matterId));
+        const content: EventContent = {
+          items,
+          votes: rows.votes.filter((vote) => itemIds.has(vote.itemId)),
+          texts: rows.texts.filter((text) => matterIds.has(text.matterId)),
+        };
+        return {
+          id,
+          date: items[0]?.eventDate ?? from,
+          lastModified: null,
+          read: () => Promise.resolve(content),
+        };
+      });
+    },
+    changedEvents: null,
+    officeRecords: () => Promise.resolve([]),
+    matterText: null,
+  };
+}
+
 /** The body's reader by its `source`, through the source's registry; null when the slug has none. */
 function readerOf(c: ClientInput): Reader | null {
   const slug = c.client.client;
@@ -613,6 +653,8 @@ function readerOf(c: ClientInput): Reader | null {
       const set = Object.hasOwn(SOCRATA_SETS, slug) ? SOCRATA_SETS[slug] : undefined;
       return set === undefined ? null : socrataReader(set);
     }
+    case 'chicago-elms':
+      return chicagoElmsReader();
     case 'voteview':
     case 'openstates':
     case 'none':
@@ -665,7 +707,8 @@ function failureReason(error: unknown): LocalBodyStatusRow['reason'] {
   if (
     error instanceof LegistarRequestError ||
     error instanceof CivicclerkRequestError ||
-    error instanceof SocrataRequestError
+    error instanceof SocrataRequestError ||
+    error instanceof ChicagoElmsRequestError
   ) {
     return 'adapter_error';
   }

@@ -10,6 +10,7 @@ import { readSavedSample } from '../../testing/saved-sample.ts';
 import {
   SC_SPD_DIRECTORY,
   SC_SPD_DIRECTORY_URL,
+  normalizeScSpdDistrictName,
   parseScSpdDirectory,
   parseScSpdDistricts,
   planRosters,
@@ -34,66 +35,42 @@ const itemsOf = (bytes: Uint8Array): Promise<PdfItem[][]> =>
   );
 
 describe('parseScSpdDirectory', () => {
-  it('reads each board member with the district, county, selection, term end and title', async () => {
-    const { rows, unread } = parseScSpdDirectory(await itemsOf(await saved()), SOURCE);
+  it('emits only active elected board members by default while preserving full district summaries', async () => {
+    const { rows, unread, districts } = parseScSpdDistricts(await itemsOf(await saved()), SOURCE);
     expect(unread).toEqual([]);
+    // Appointed boards are filtered out by default; elected members within the 1-year reader floor
+    // are kept so stage 9 decides past-term holds.
     expect(rows.map((row) => [row.unit.name, row.holder?.full, row.termEnd, row.role])).toEqual([
-      [
-        'Donalds - Due West Water and Sewer Authority',
-        'Hartwell Anthony Williamson',
-        '2026-06-30',
-        'Member',
-      ],
-      [
-        'Donalds - Due West Water and Sewer Authority',
-        'Ralph Dee McDill Jr.',
-        '2026-06-30',
-        'Secretary-Treasurer',
-      ],
-      ['Donalds - Due West Water and Sewer Authority', 'Steven D. Dunlap', '2025-06-30', 'Member'],
-      ['Donalds - Due West Water and Sewer Authority', 'Wayne E. Hannah', '2026-06-30', 'Member'],
-      [
-        'Donalds - Due West Water and Sewer Authority',
-        'Ernest T. Campbell',
-        '2026-06-30',
-        'Member',
-      ],
-      ['Donalds - Due West Water and Sewer Authority', 'Katie U. Parnell', '2027-06-30', 'Chair'],
-      ['Donalds - Due West Water and Sewer Authority', 'Eric Gray', '2025-06-30', 'Vice Chair'],
-      ['Starr - Iva Water and Sewer District', 'Billy Peele', '2027-03-01', 'Member'],
-      // The table carries on over the page break.
-      ['Starr - Iva Water and Sewer District', 'John R. Hawkins', '2024-03-01', 'Vice-Chairman'],
-      ['Starr - Iva Water and Sewer District', 'Robert Stan Adams', '2022-03-01', 'Member'],
-      ['Starr - Iva Water and Sewer District', 'John Michael Thomas', '2026-03-01', 'Chairman'],
-      ['Starr - Iva Water and Sewer District', 'Thomas C. Dickerson', '2026-03-01', 'Member'],
-      ['Starr - Iva Water and Sewer District', 'James Levis Herron', '2028-03-01', 'Member'],
       ['Bath Water and Sewer District', 'Billy L. Kight', '2030-06-30', 'Chairman'],
       ['Bath Water and Sewer District', 'Russell Whitaker', '2028-11-01', 'Commissioner'],
       ['Bath Water and Sewer District', 'Jerry Cromer', '2026-06-30', 'Commissioner'],
+    ]);
+    // Past the 1-year reader floor (`2027-12-14`), expired 2026-06-30 members are filtered out.
+    const pastFloor = parseScSpdDistricts(await itemsOf(await saved()), {
+      ...SOURCE,
+      readOn: '2027-12-14',
+    });
+    expect(
+      pastFloor.rows.map((row) => [row.unit.name, row.holder?.full, row.termEnd, row.role]),
+    ).toEqual([
+      ['Bath Water and Sewer District', 'Billy L. Kight', '2030-06-30', 'Chairman'],
+      ['Bath Water and Sewer District', 'Russell Whitaker', '2028-11-01', 'Commissioner'],
     ]);
     expect(rows[0]).toMatchObject({
       directory: 'sc-sos-spd-directory',
       unit: {
         state: 'SC',
-        name: 'Donalds - Due West Water and Sewer Authority',
+        name: 'Bath Water and Sewer District',
         kind: 'special_district',
-        county: 'Abbeville',
+        county: 'Aiken',
       },
       officeTitle: 'Board of Directors',
       bodyName: 'Board of Directors',
-      selection: 'appointed',
-      quote:
-        'Donalds - Due West Water and Sewer Authority, SPD # 42 | Selection Method: Appointed by Governor | Hartwell Anthony Williamson | 06/30/2026 | Member',
-    });
-    expect(rows.at(-1)).toMatchObject({
-      unit: { county: 'Aiken' },
       selection: 'elected',
       bodySize: 3,
     });
-    expect(rows[0]?.bodySize).toBeNull();
 
-    // Board-level summaries carry selection method and only store odd sizes (3, 5, 7, 9) for elected boards.
-    const { districts } = parseScSpdDistricts(await itemsOf(await saved()), SOURCE);
+    // Board-level summaries still carry every district's selection method and verified odd size.
     expect(districts.map((d) => [d.name, d.selection, d.memberCount, d.verifiedBoardSize])).toEqual(
       [
         ['Donalds - Due West Water and Sewer Authority', 'appointed', 7, null],
@@ -101,6 +78,52 @@ describe('parseScSpdDirectory', () => {
         ['Bath Water and Sewer District', 'elected', 3, 3],
         ['Beech Island Rural Community Water and Sewer District', null, 0, null],
       ],
+    );
+
+    // Full unfiltered inspection remains available when requested explicitly.
+    const all = parseScSpdDirectory(await itemsOf(await saved()), {
+      ...SOURCE,
+      includeAppointedAndExpired: true,
+    });
+    expect(all.rows).toHaveLength(16);
+    expect(all.rows[0]).toMatchObject({
+      unit: { name: 'Donalds - Due West Water and Sewer Authority', county: 'Abbeville' },
+      selection: 'appointed',
+      bodySize: null,
+    });
+  });
+
+  it('normalizes verified South Carolina SPD alternate spellings and Greenville/rural-water canonical names', () => {
+    expect(normalizeScSpdDistrictName('Hilton Head No. 1 Public Service District')).toBe(
+      'Hilton Head Public Service District 1',
+    );
+    expect(normalizeScSpdDistrictName('St. Andrew Public Service District')).toBe(
+      'St. Andrews Public Service District',
+    );
+    expect(normalizeScSpdDistrictName('Dalzell Rural Community Water District')).toBe(
+      'Dalzell Water District',
+    );
+    expect(normalizeScSpdDistrictName('Bethlehem - Roanoke Rural Community Water District')).toBe(
+      'Bethlehem-Roanoke Rural Community Water District',
+    );
+    expect(normalizeScSpdDistrictName('Santuck-Carlisle Fire District')).toBe(
+      'Santuck Fire District',
+    );
+    expect(normalizeScSpdDistrictName('Piedmont Public Service District')).toBe(
+      'Piedmont Public Service District',
+    );
+    expect(normalizeScSpdDistrictName('Piedmont Public Service Area Commission')).toBe(
+      'Piedmont Public Service District',
+    );
+    expect(normalizeScSpdDistrictName('Parker Sewer and Fire Sub-District')).toBe(
+      'Parker Sewer and Fire Subdistrict',
+    );
+    expect(normalizeScSpdDistrictName('Gowensville Fire Department')).toBe(
+      'Gowensville Fire District',
+    );
+    expect(normalizeScSpdDistrictName('Dunklin Fire District')).toBe('Dunklin Fire District');
+    expect(normalizeScSpdDistrictName('North Greenville Fire District')).toBe(
+      'North Greenville Fire District',
     );
   });
 
@@ -137,7 +160,7 @@ describe('readScSpdDirectory', () => {
     ]);
     expect(read).toMatchObject({
       kind: 'ok',
-      counts: { documents: 1, rows: 16, holders: 16, droppedContact: 0, unread: 0 },
+      counts: { documents: 1, rows: 3, holders: 3, droppedContact: 0, unread: 0 },
     });
   });
 

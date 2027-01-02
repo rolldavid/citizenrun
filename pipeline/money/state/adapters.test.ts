@@ -75,9 +75,22 @@ import type { StateAdapterEntry, StateScopeEntry, StateWindowRule } from './type
 // The registered scopes with no entry in data/funding/scopes.yaml, ascending; [] when none.
 const STATES_AWAITING_SCOPE_ENTRY: readonly string[] = [];
 
-// The states with a data/funding/scopes.yaml entry and no registered adapter, ascending; [] when
-// none. Each such entry says `statewide: true` with no adapter to list a statewide filer.
-const STATES_AWAITING_ADAPTER: readonly string[] = [];
+// The states/scopes with a data/funding/scopes.yaml entry and no registered itemised adapter, ascending.
+const STATES_AWAITING_ADAPTER: readonly string[] = [
+  'CA-OAK',
+  'CO-AUR',
+  'FL',
+  'IL',
+  'ME',
+  'MN-MSP',
+  'MT',
+  'NE',
+  'NM-ABQ',
+  'OK-LOCAL',
+  'PR',
+  'SD',
+  'TN',
+];
 
 /**
  * The campaign finance entries of states that have no adapter, each recorded `adapter: none` with
@@ -448,12 +461,13 @@ describe('the state funding registry', () => {
       // A local scope covers only the offices of the jurisdictions it lists.
       expect(scope.statewide === true, entry.id).toBe(false);
     }
-    // The District's state scope lists the city whose commissioners it covers; Hawaii, South
-    // Carolina and Washington cover every jurisdiction of their states.
+    // The District's state scope lists the city whose commissioners it covers; Hawaii, Iowa,
+    // Kentucky, Massachusetts, Maryland, New Jersey, South Carolina and Washington cover every
+    // jurisdiction of their states.
     expect(entries.get('DC')?.local?.jurisdictions).toEqual(['census:124214']);
-    expect(entries.get('HI')?.local?.jurisdictions).toBe('all');
-    expect(entries.get('SC')?.local?.jurisdictions).toBe('all');
-    expect(entries.get('WA')?.local?.jurisdictions).toBe('all');
+    for (const allLocalState of ['HI', 'IA', 'KY', 'MA', 'MD', 'NJ', 'SC', 'WA']) {
+      expect(entries.get(allLocalState)?.local?.jurisdictions, allLocalState).toBe('all');
+    }
     // Only these scopes have a local key.
     const withLocal = [...entries.values()]
       .filter((scope) => scope.local !== undefined)
@@ -461,10 +475,20 @@ describe('the state funding registry', () => {
       .sort();
     expect(withLocal).toEqual([
       'CA-LAC',
+      'CA-OAK',
       'CA-SF',
+      'CO-AUR',
       'DC',
       'HI',
+      'IA',
+      'KY',
+      'MA',
+      'MD',
+      'MN-MSP',
+      'NJ',
+      'NM-ABQ',
       'NY-NYC',
+      'OK-LOCAL',
       'SC',
       'TX-AUS',
       'TX-DAL',
@@ -490,7 +514,7 @@ describe('the state funding registry', () => {
         id,
       ).toBe(true);
       expect(stateAdapterFor(expected.state), id).toBeNull();
-      expect(scopes.has(expected.state), id).toBe(false);
+      expect(scopes.has(expected.state), id).toBe(STATES_AWAITING_ADAPTER.includes(expected.state));
       expect(NO_ADAPTER, id).toContain(expected.state);
     }
   });
@@ -848,13 +872,36 @@ describe('the state funding registry', () => {
     expect(draft.fetcher.calls).toEqual([]);
   });
 
-  it('reviewedStates and precondition pass for MI, NC, VT, NY-NYC and TX-DAL while VA, SC and CO stay unreviewed, and each unlocked donors.yaml builds a conflict-free donor index', async () => {
+  it('reviewedStates and precondition pass for all unblocked state and local scopes, and each unlocked donors.yaml builds a conflict-free donor index', async () => {
     const root = repoRoot();
     const reviewed = reviewedStates({ repoRoot: root, adapters: STATE_ADAPTERS });
-    for (const scope of ['MI', 'NC', 'VT', 'NY-NYC', 'TX-DAL']) {
+    for (const scope of [
+      'MI',
+      'NC',
+      'VT',
+      'NY-NYC',
+      'TX-DAL',
+      'CO',
+      'SC',
+      'VA',
+      'FL',
+      'MT',
+      'TN',
+      'IL',
+      'PR',
+      'CA-OAK',
+      'ME',
+      'SD',
+      'NE',
+      'CO-AUR',
+      'MN-MSP',
+      'NM-ABQ',
+      'OK-LOCAL',
+    ]) {
       expect(reviewed, scope).toContain(scope);
       const table = loadStateDonorTable(root, scope);
       expect(table, scope).not.toBeNull();
+      expect(table?.reviewedOn, scope).not.toBeNull();
       if (table !== null) {
         expect(() => donorIndex(table), scope).not.toThrow();
       }
@@ -865,16 +912,6 @@ describe('the state funding registry', () => {
       expect(result.result?.checks, scope).toContainEqual(
         expect.objectContaining({ name: 'donor_table', passed: true }),
       );
-    }
-    for (const deferred of ['CO', 'SC', 'VA']) {
-      expect(reviewed, deferred).not.toContain(deferred);
-      const { ctx, fetcher } = context();
-      expect(await runMoneyState(ctx, deferred, { repoRoot: root }), deferred).toEqual({
-        outcome: 'refused',
-        reason: 'no_reviewed_table',
-        result: null,
-      });
-      expect(fetcher.calls, deferred).toEqual([]);
     }
   }, 180_000);
 });

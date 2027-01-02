@@ -13,13 +13,14 @@ import { sidecarPath } from '../testing/saved-sample.ts';
 import { localFixturesFolder } from './local-fixtures.ts';
 import { ClientSlugSchema, RollCallKeySchema } from './rows.ts';
 
-export type CaseSuffix = 'items' | 'votes' | 'event' | 'meeting' | 'rows';
+export type CaseSuffix = 'items' | 'votes' | 'event' | 'meeting' | 'rows' | 'matter';
 
 /** The replies each source's case is made of. */
 const SOURCE_SUFFIXES: Readonly<Record<LocalSource, readonly CaseSuffix[]>> = Object.freeze({
   legistar: ['items', 'votes', 'event'],
   civicclerk: ['meeting'],
   socrata: ['rows'],
+  'chicago-elms': ['matter'],
   // A minutes body has no action table, so no case of its replies is saved.
   minutes: [],
 });

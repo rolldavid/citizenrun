@@ -96,6 +96,9 @@ rules:
     verified: plan_verified
     open_offices_answered: 126
     note: null
+    amount_cents: 90000
+    period: month
+    annual_limit_cents: 1080000
   - key: ar-city
     state: AR
     office_kind: city
@@ -182,10 +185,13 @@ rules:
     who_sets_summary: no pay
     citation: A.R.S. 48-803(D)
     source_url: https://www.azleg.gov/ars/48/00803.htm
-    quote: null
-    verified: plan_verified
+    quote: Members of the district board shall serve without compensation
+    verified: official_text
     open_offices_answered: 140
     note: null
+    amount_cents: 0
+    period: year
+    annual_limit_cents: 0
   - key: ca-city
     state: CA
     office_kind: city
@@ -246,6 +252,10 @@ rules:
     verified: plan_verified
     open_offices_answered: 1112
     note: null
+    amount_min_cents: 60000
+    amount_cents: 450000
+    period: month
+    annual_limit_cents: 5400000
   - key: ca-special-district-hospital
     state: CA
     office_kind: special_district
@@ -262,7 +272,8 @@ rules:
     quote: null
     verified: plan_verified
     open_offices_answered: 47
-    note: Board may adjust the statutory base up to 5 percent per year; shown only as statutory cap authority.
+    note: Board may adjust the statutory base up to 5 percent per year; shown only as statutory cap
+      authority.
   - key: ca-special-district-local-fire
     state: CA
     office_kind: special_district
@@ -279,7 +290,8 @@ rules:
     quote: null
     verified: plan_verified
     open_offices_answered: 322
-    note: Board may adjust the statutory base up to 5 percent per year; shown only as statutory cap authority.
+    note: Board may adjust the statutory base up to 5 percent per year; shown only as statutory cap
+      authority.
   - key: ca-special-district-other-multi
     state: CA
     office_kind: special_district
@@ -296,7 +308,8 @@ rules:
     quote: null
     verified: plan_verified
     open_offices_answered: 278
-    note: Board may adjust the statutory base up to 5 percent per year; shown only as statutory cap authority.
+    note: Board may adjust the statutory base up to 5 percent per year; shown only as statutory cap
+      authority.
   - key: ca-special-district-parks
     state: CA
     office_kind: special_district
@@ -313,7 +326,8 @@ rules:
     quote: null
     verified: plan_verified
     open_offices_answered: 101
-    note: Board may adjust the statutory base up to 5 percent per year; shown only as statutory cap authority.
+    note: Board may adjust the statutory base up to 5 percent per year; shown only as statutory cap
+      authority.
   - key: ca-special-district-sewerage
     state: CA
     office_kind: special_district
@@ -330,7 +344,8 @@ rules:
     quote: null
     verified: plan_verified
     open_offices_answered: 90
-    note: Board may adjust the statutory base up to 5 percent per year; shown only as statutory cap authority.
+    note: Board may adjust the statutory base up to 5 percent per year; shown only as statutory cap
+      authority.
   - key: ca-special-district-soil
     state: CA
     office_kind: special_district
@@ -345,7 +360,11 @@ rules:
     quote: null
     verified: plan_verified
     open_offices_answered: 94
-    note: Board may adjust the statutory base up to 5 percent per year; shown only as statutory cap authority.
+    note: Board may adjust the statutory base up to 5 percent per year; shown only as statutory cap
+      authority.
+    amount_cents: 0
+    period: year
+    annual_limit_cents: 0
   - key: ca-special-district-water-supply
     state: CA
     office_kind: special_district
@@ -362,7 +381,8 @@ rules:
     quote: null
     verified: plan_verified
     open_offices_answered: 546
-    note: Board may adjust the statutory base up to 5 percent per year; shown only as statutory cap authority.
+    note: Board may adjust the statutory base up to 5 percent per year; shown only as statutory cap
+      authority.
   - key: co-city
     state: CO
     office_kind: city
@@ -393,6 +413,9 @@ rules:
     verified: plan_verified
     open_offices_answered: 185
     note: null
+    amount_cents: 15000
+    period: day
+    annual_limit_cents: null
   - key: ct-city
     state: CT
     office_kind: city
@@ -404,10 +427,9 @@ rules:
     who_sets_summary: the legislative body, with the budget authority
     citation: C.G.S. 7-460
     source_url: https://www.cga.ct.gov/current/pub/chap_113.htm
-    quote:
-      Unless otherwise specifically provided in the general statutes, any municipality or subdivision
-      thereof, through its legislative body, may fix the compensation of its officials and employees, subject
-      to the approval of its budget authority.
+    quote: Unless otherwise specifically provided in the general statutes, any municipality or
+      subdivision thereof, through its legislative body, may fix the compensation of its officials
+      and employees, subject to the approval of its budget authority.
     verified: official_text
     open_offices_answered: 61
     note: null
@@ -426,6 +448,9 @@ rules:
     verified: plan_verified
     open_offices_answered: 17
     note: null
+    amount_cents: 0
+    period: year
+    annual_limit_cents: 0
   - key: ct-special-district
     state: CT
     office_kind: special_district
@@ -437,9 +462,8 @@ rules:
     who_sets_summary: the district, by ordinance defining duties and compensation of its officers
     citation: C.G.S. 7-328
     source_url: https://www.cga.ct.gov/current/pub/chap_105.htm
-    quote:
-      The district may adopt ordinances, with penalties to secure their enforcement, for the purpose
-      of regulating the carrying out of the provisions of sections 7-324 to 7-329
+    quote: The district may adopt ordinances, with penalties to secure their enforcement, for the
+      purpose of regulating the carrying out of the provisions of sections 7-324 to 7-329
     verified: official_text
     open_offices_answered: 283
     note: Village, fire, sewer, lighting, beach, and improvement districts under C.G.S. ch. 105.
@@ -454,10 +478,9 @@ rules:
     who_sets_summary: the legislative body, with the budget authority
     citation: C.G.S. 7-460
     source_url: https://www.cga.ct.gov/current/pub/chap_113.htm
-    quote:
-      Unless otherwise specifically provided in the general statutes, any municipality or subdivision
-      thereof, through its legislative body, may fix the compensation of its officials and employees, subject
-      to the approval of its budget authority.
+    quote: Unless otherwise specifically provided in the general statutes, any municipality or
+      subdivision thereof, through its legislative body, may fix the compensation of its officials
+      and employees, subject to the approval of its budget authority.
     verified: official_text
     open_offices_answered: 1112
     note: null
@@ -476,6 +499,9 @@ rules:
     verified: plan_verified
     open_offices_answered: 11
     note: null
+    amount_cents: 0
+    period: year
+    annual_limit_cents: 0
   - key: fl-school-district
     state: FL
     office_kind: school_district
@@ -491,6 +517,10 @@ rules:
     verified: plan_verified
     open_offices_answered: 66
     note: null
+    amount_min_cents: 500000
+    amount_cents: 1000000
+    period: year
+    annual_limit_cents: null
   - key: ga-county-board
     state: GA
     office_kind: county_board
@@ -611,6 +641,9 @@ rules:
     verified: plan_verified
     open_offices_answered: 31
     note: null
+    amount_cents: 0
+    period: year
+    annual_limit_cents: 0
   - key: id-city
     state: ID
     office_kind: city
@@ -671,6 +704,9 @@ rules:
     verified: plan_verified
     open_offices_answered: 1
     note: null
+    amount_cents: 0
+    period: year
+    annual_limit_cents: 0
   - key: id-special-district-cemeter
     state: ID
     office_kind: special_district
@@ -682,10 +718,16 @@ rules:
     who_sets_summary: at most $25 a day and $1,000 a year
     citation: Idaho Code 27-119
     source_url: https://legislature.idaho.gov/statutesrules/idstat/Title27/T27CH1/SECT27-119/
-    quote: null
-    verified: plan_verified
+    quote: The cemetery maintenance board commissioners may receive compensation of not more than
+      twenty-five dollars ($25.00) per day for each day spent engaged in meetings or on district
+      business authorized by the board; provided that no commissioner shall receive per diem
+      payments totaling more than one thousand dollars ($1,000) during any fiscal year
+    verified: official_text
     open_offices_answered: 183
     note: null
+    amount_cents: 2500
+    period: day
+    annual_limit_cents: 100000
   - key: id-special-district-highways
     state: ID
     office_kind: special_district
@@ -712,10 +754,15 @@ rules:
     who_sets_summary: at most $100 a day
     citation: Idaho Code 31-1421
     source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH14/SECT31-1421/
-    quote: null
-    verified: plan_verified
+    quote:
+      Compensation for performing district business shall not exceed one hundred dollars ($100) per
+      day
+    verified: official_text
     open_offices_answered: 155
     note: null
+    amount_cents: 10000
+    period: day
+    annual_limit_cents: null
   - key: il-city
     state: IL
     office_kind: city
@@ -776,6 +823,9 @@ rules:
     verified: plan_verified
     open_offices_answered: 4
     note: null
+    amount_cents: 0
+    period: year
+    annual_limit_cents: 0
   - key: il-special-district-local-fire
     state: IL
     office_kind: special_district
@@ -785,12 +835,19 @@ rules:
     form: cap
     set_by: district_board
     who_sets_summary: at most $1,000 to $2,000 a year
-    citation: 70 ILCS 705/6
-    source_url: https://www.ilga.gov/legislation/ilcs/documents/007007050K6.htm
-    quote: null
-    verified: plan_verified
+    citation: 70 ILCS 705/6(c)
+    source_url: https://ilga.gov/Documents/legislation/ilcs/documents/007007050K6.htm
+    quote: in a district having fewer than 4 full time paid firemen, a sum not to exceed $1,000 per
+      annum; in a district having more than 3 but less than 10 full time paid firemen, a sum not to
+      exceed $1,500 per annum; in a district having either 10 or more full time paid firemen, a sum
+      not to exceed $2,000 per annum
+    verified: official_text
     open_offices_answered: 844
     note: null
+    amount_min_cents: 100000
+    amount_cents: 200000
+    period: year
+    annual_limit_cents: 200000
   - key: il-special-district-parks
     state: IL
     office_kind: special_district
@@ -802,10 +859,13 @@ rules:
     who_sets_summary: no pay
     citation: 70 ILCS 1205/4-1
     source_url: https://ilga.gov/Documents/legislation/ilcs/documents/007012050K4-1.htm
-    quote: null
+    quote: The members of such governing boards shall act as such without compensation
     verified: official_text
     open_offices_answered: 40
     note: null
+    amount_cents: 0
+    period: year
+    annual_limit_cents: 0
   - key: il-special-district-water-supply
     state: IL
     office_kind: special_district
@@ -814,13 +874,18 @@ rules:
     population_max: null
     form: cap
     set_by: district_board
-    who_sets_summary: at most $600 to $2,000 a year (public water districts)
+    who_sets_summary: at most $1,200 a year (public water districts, terms after 2009)
     citation: 70 ILCS 3705/4
     source_url: https://ilga.gov/Documents/legislation/ilcs/documents/007037050K4.htm
-    quote: null
+    quote: For terms commencing on or after the effective date of this amendatory Act of the 96th
+      General Assembly, the trustees shall be paid a sum of not to exceed $1,200 per annum
     verified: official_text
-    open_offices_answered: 138
-    note: null
+    open_offices_answered: 25
+    note: Narrowed to Illinois public water districts under 70 ILCS 3705/4 (25 districts by name).
+    name_pattern: public water district
+    amount_cents: 120000
+    period: year
+    annual_limit_cents: 120000
   - key: il-township
     state: IL
     office_kind: township
@@ -830,8 +895,8 @@ rules:
     form: rule
     set_by: township_board
     who_sets_summary:
-      the township board, 180 days before the term; highway commissioner a day rate or at
-      least $3,000 a year
+      the township board, 180 days before the term; highway commissioner a day rate or
+      at least $3,000 a year
     citation: 60 ILCS 1/65-20; 605 ILCS 5/6-207
     source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K65-20.htm
     quote: null
@@ -891,9 +956,7 @@ rules:
     population_max: null
     form: cap
     set_by: school_board
-    who_sets_summary:
-      at most 10% of the lowest teacher starting salary of the district a year, plus a per
-      diem
+    who_sets_summary: at most 10% of the lowest teacher starting salary of the district a year, plus a per diem
     citation: IC 20-26-4-7, changed by P.L.195-2025
     source_url: https://iga.in.gov/ic/2026/Title_20/Article_26/Chapter_4.pdf
     quote: null
@@ -931,9 +994,8 @@ rules:
       by ordinance may abolish any office created by the council whenever deemed expedient.
     verified: official_text
     open_offices_answered: 281
-    note:
-      Applies to Kansas cities of the second class; K.S.A. 15-204 and 14-1501 cover appointed officers
-      only.
+    note: Applies to Kansas cities of the second class; K.S.A. 15-204 and 14-1501 cover appointed
+      officers only.
   - key: ks-city-third-class-no-pay-law
     state: KS
     office_kind: city
@@ -948,7 +1010,9 @@ rules:
     quote: null
     verified: official_text
     open_offices_answered: 1012
-    note: K.S.A. 15-201 names no pay; do not label as unpaid and do not apply K.S.A. 15-204 (appointed officers).
+    note:
+      K.S.A. 15-201 names no pay; do not label as unpaid and do not apply K.S.A. 15-204 (appointed
+      officers).
   - key: ks-school-district
     state: KS
     office_kind: school_district
@@ -991,11 +1055,15 @@ rules:
     set_by: null
     who_sets_summary: no pay
     citation: K.S.A. 24-1210
-    source_url: null
-    quote: null
-    verified: plan_verified
-    open_offices_answered: 86
-    note: null
+    source_url: https://www.ksrevisor.gov/statutes/chapters/ch24/024_012_0010.html
+    quote: Such directors shall serve without compensation
+    verified: official_text
+    open_offices_answered: 72
+    note: Applies to Kansas watershed districts under K.S.A. 24-1210, not drainage districts.
+    name_pattern: watershed
+    amount_cents: 0
+    period: year
+    annual_limit_cents: 0
   - key: ks-special-district-soil
     state: KS
     office_kind: special_district
@@ -1011,6 +1079,9 @@ rules:
     verified: plan_verified
     open_offices_answered: 5
     note: null
+    amount_cents: 0
+    period: year
+    annual_limit_cents: 0
   - key: ks-township
     state: KS
     office_kind: township
@@ -1023,8 +1094,8 @@ rules:
     citation: K.S.A. 80-207
     source_url: https://www.ksrevisor.gov/statutes/chapters/ch80/080_002_0007.html
     quote:
-      Members of the township board shall receive compensation for their services while actually and
-      necessarily conducting township business.
+      Members of the township board shall receive compensation for their services while actually
+      and necessarily conducting township business.
     verified: official_text
     open_offices_answered: 3636
     note: null
@@ -1073,6 +1144,9 @@ rules:
     verified: plan_verified
     open_offices_answered: 15
     note: null
+    amount_cents: 15000
+    period: day
+    annual_limit_cents: 600000
   - key: la-city
     state: LA
     office_kind: city
@@ -1159,10 +1233,15 @@ rules:
     who_sets_summary: at most $40 a day, chair $50, only for old projects
     citation: G.L. c.121B s.7
     source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter121B/Section7
-    quote: null
-    verified: plan_verified
+    quote:
+      Such compensation shall not exceed fifty dollars a day for the chairman and forty dollars a
+      day for a member other than the chairman
+    verified: official_text
     open_offices_answered: 206
     note: null
+    amount_cents: 4000
+    period: day
+    annual_limit_cents: null
   - key: ma-township
     state: MA
     office_kind: township
@@ -1223,21 +1302,10 @@ rules:
     verified: plan_verified
     open_offices_answered: 20
     note: null
-  - key: me-school-district
-    state: ME
-    office_kind: school_district
-    district_function: null
-    population_min: null
-    population_max: null
-    form: range
-    set_by: school_board
-    who_sets_summary: $10 to $25 a meeting
-    citation: 20-A 1471, 1251
-    source_url: https://legislature.maine.gov/statutes/20-A/title20-Asec1471.html
-    quote: null
-    verified: plan_verified
-    open_offices_answered: 174
-    note: null
+    amount_min_cents: 200000
+    amount_cents: 2700000
+    period: year
+    annual_limit_cents: null
   - key: me-special-district-sewerage
     state: ME
     office_kind: special_district
@@ -1246,16 +1314,14 @@ rules:
     population_max: null
     form: rule
     set_by: district_board
-    who_sets_summary:
-      recommended by the trustees and approved by municipal officers representing a majority
-      of district population
+    who_sets_summary: recommended by the trustees and approved by municipal officers representing a
+      majority of district population
     citation: 38 M.R.S. 1036(7)
     source_url: https://legislature.maine.gov/statutes/38/title38sec1036.html
-    quote:
-      The trustees of a sewer district receive compensation as recommended by the trustees and approved
-      by majority vote of the municipal officers in municipalities representing a majority of the population
-      within the sewer district, including compensation for any duties they perform as officers, as well
-      as for their duties as trustees.
+    quote: The trustees of a sewer district receive compensation as recommended by the trustees and
+      approved by majority vote of the municipal officers in municipalities representing a majority
+      of the population within the sewer district, including compensation for any duties they
+      perform as officers, as well as for their duties as trustees.
     verified: official_text
     open_offices_answered: 73
     note: null
@@ -1270,10 +1336,9 @@ rules:
     who_sets_summary: recommended by the trustees and approved by a majority of the municipal officers
     citation: 35-A M.R.S. 6410(7)
     source_url: https://legislature.maine.gov/statutes/35-A/title35-Asec6410.html
-    quote:
-      The trustees of a water district receive compensation as recommended by the trustees and approved
-      by a majority of the municipal officers of the municipality, including compensation for any duties
-      they perform as officers, as well as for their duties as trustees.
+    quote: The trustees of a water district receive compensation as recommended by the trustees and
+      approved by a majority of the municipal officers of the municipality, including compensation
+      for any duties they perform as officers, as well as for their duties as trustees.
     verified: official_text
     open_offices_answered: 73
     note: null
@@ -1423,10 +1488,9 @@ rules:
     who_sets_summary: the town board
     citation: Minn. Stat. 367.05
     source_url: https://www.revisor.mn.gov/statutes/cite/367.05
-    quote:
-      The town board shall set the compensation of supervisors, town assessors, the treasurer, clerk,
-      deputy clerk, if one is employed, deputy treasurer, if one is employed, and other employees of the
-      town.
+    quote: The town board shall set the compensation of supervisors, town assessors, the treasurer,
+      clerk, deputy clerk, if one is employed, deputy treasurer, if one is employed, and other
+      employees of the town.
     verified: official_text
     open_offices_answered: 5325
     note: null
@@ -1490,6 +1554,9 @@ rules:
     verified: plan_verified
     open_offices_answered: 13
     note: null
+    amount_cents: 0
+    period: year
+    annual_limit_cents: 0
   - key: mo-special-district-local-fire
     state: MO
     office_kind: special_district
@@ -1501,10 +1568,18 @@ rules:
     who_sets_summary: at most $100 a meeting
     citation: RSMo 321.190
     source_url: https://revisor.mo.gov/main/OneSection.aspx?section=321.190
-    quote: null
-    verified: plan_verified
+    quote:
+      Each member of the board may receive an attendance fee not to exceed one hundred dollars for
+      attending each regularly called board meeting, or special meeting, but shall not be paid for
+      attending more than two in any calendar month, except that in a county of the first class
+      having a charter form of government, he shall not be paid for attending more than four in any
+      calendar month.
+    verified: official_text
     open_offices_answered: 427
     note: null
+    amount_cents: 10000
+    period: meeting
+    annual_limit_cents: 240000
   - key: mo-township
     state: MO
     office_kind: township
@@ -1580,6 +1655,9 @@ rules:
     verified: plan_verified
     open_offices_answered: 65
     note: null
+    amount_cents: 11200
+    period: meeting
+    annual_limit_cents: 403200
   - key: mt-city
     state: MT
     office_kind: city
@@ -1618,9 +1696,8 @@ rules:
     population_max: null
     form: rule
     set_by: county_commission
-    who_sets_summary:
-      the commissioners after advice of the compensation board; one base for all row officers,
-      sheriff $2,000 more
+    who_sets_summary: the commissioners after advice of the compensation board; one base for all row
+      officers, sheriff $2,000 more
     citation: MCA 7-4-2503
     source_url: https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0250/section_0030/0070-0040-0250-0030.html
     quote: null
@@ -1657,6 +1734,9 @@ rules:
     verified: plan_verified
     open_offices_answered: 57
     note: null
+    amount_cents: 0
+    period: year
+    annual_limit_cents: 0
   - key: mt-special-district-local-fire-no-pay-law
     state: MT
     office_kind: special_district
@@ -1702,6 +1782,9 @@ rules:
     verified: plan_verified
     open_offices_answered: 55
     note: null
+    amount_cents: 0
+    period: year
+    annual_limit_cents: 0
   - key: mt-special-district-water-supply
     state: MT
     office_kind: special_district
@@ -1915,6 +1998,9 @@ rules:
     verified: plan_verified
     open_offices_answered: 31
     note: null
+    amount_cents: 1344000
+    period: year
+    annual_limit_cents: 1344000
   - key: ne-township
     state: NE
     office_kind: township
@@ -2067,6 +2153,9 @@ rules:
     verified: plan_verified
     open_offices_answered: 31
     note: null
+    amount_cents: 0
+    period: year
+    annual_limit_cents: 0
   - key: nv-county-officers
     state: NV
     office_kind: county_officers
@@ -2097,6 +2186,9 @@ rules:
     verified: plan_verified
     open_offices_answered: 13
     note: null
+    amount_cents: 600000
+    period: year
+    annual_limit_cents: 600000
   - key: ny-city
     state: NY
     office_kind: city
@@ -2156,7 +2248,9 @@ rules:
     quote: null
     verified: official_text
     open_offices_answered: 685
-    note: Only the student member is named as unpaid; never label elected members as unpaid without a statute.
+    note:
+      Only the student member is named as unpaid; never label elected members as unpaid without a
+      statute.
   - key: ny-special-district-librar
     state: NY
     office_kind: special_district
@@ -2172,6 +2266,9 @@ rules:
     verified: official_text
     open_offices_answered: 207
     note: null
+    amount_cents: 0
+    period: year
+    annual_limit_cents: 0
   - key: ny-special-district-local-fire
     state: NY
     office_kind: special_district
@@ -2247,6 +2344,9 @@ rules:
     verified: plan_verified
     open_offices_answered: 5
     note: null
+    amount_cents: 12500
+    period: meeting
+    annual_limit_cents: 500000
   - key: ok-city
     state: OK
     office_kind: city
@@ -2309,6 +2409,9 @@ rules:
     verified: plan_verified
     open_offices_answered: 537
     note: null
+    amount_cents: 2500
+    period: meeting
+    annual_limit_cents: 120000
   - key: or-school-district
     state: OR
     office_kind: school_district
@@ -2325,6 +2428,9 @@ rules:
     verified: official_text
     open_offices_answered: 206
     note: null
+    amount_cents: 50000
+    period: month
+    annual_limit_cents: 600000
   - key: or-special-district-cemeter
     state: OR
     office_kind: special_district
@@ -2336,10 +2442,15 @@ rules:
     who_sets_summary: at most $50 a day
     citation: ORS 198.190
     source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors198.html
-    quote: null
-    verified: plan_verified
+    quote:
+      A member of the governing body of a district may receive an amount not to exceed $50 for each
+      day or portion thereof
+    verified: official_text
     open_offices_answered: 65
     note: null
+    amount_cents: 5000
+    period: day
+    annual_limit_cents: null
   - key: or-special-district-highways
     state: OR
     office_kind: special_district
@@ -2351,10 +2462,15 @@ rules:
     who_sets_summary: at most $50 a day
     citation: ORS 198.190
     source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors198.html
-    quote: null
-    verified: plan_verified
+    quote:
+      A member of the governing body of a district may receive an amount not to exceed $50 for each
+      day or portion thereof
+    verified: official_text
     open_offices_answered: 110
     note: null
+    amount_cents: 5000
+    period: day
+    annual_limit_cents: null
   - key: or-special-district-librar
     state: OR
     office_kind: special_district
@@ -2366,10 +2482,15 @@ rules:
     who_sets_summary: at most $50 a day
     citation: ORS 198.190
     source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors198.html
-    quote: null
-    verified: plan_verified
+    quote:
+      A member of the governing body of a district may receive an amount not to exceed $50 for each
+      day or portion thereof
+    verified: official_text
     open_offices_answered: 26
     note: null
+    amount_cents: 5000
+    period: day
+    annual_limit_cents: null
   - key: or-special-district-parks
     state: OR
     office_kind: special_district
@@ -2381,10 +2502,15 @@ rules:
     who_sets_summary: at most $50 a day
     citation: ORS 198.190
     source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors198.html
-    quote: null
-    verified: plan_verified
+    quote:
+      A member of the governing body of a district may receive an amount not to exceed $50 for each
+      day or portion thereof
+    verified: official_text
     open_offices_answered: 53
     note: null
+    amount_cents: 5000
+    period: day
+    annual_limit_cents: null
   - key: or-special-district-sewer
     state: OR
     office_kind: special_district
@@ -2396,10 +2522,15 @@ rules:
     who_sets_summary: at most $50 a day
     citation: ORS 198.190
     source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors198.html
-    quote: null
-    verified: plan_verified
+    quote:
+      A member of the governing body of a district may receive an amount not to exceed $50 for each
+      day or portion thereof
+    verified: official_text
     open_offices_answered: 43
     note: null
+    amount_cents: 5000
+    period: day
+    annual_limit_cents: null
   - key: or-special-district-soil
     state: OR
     office_kind: special_district
@@ -2411,10 +2542,15 @@ rules:
     who_sets_summary: at most $50 a day
     citation: ORS 198.190
     source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors198.html
-    quote: null
-    verified: plan_verified
+    quote:
+      A member of the governing body of a district may receive an amount not to exceed $50 for each
+      day or portion thereof
+    verified: official_text
     open_offices_answered: 46
     note: null
+    amount_cents: 5000
+    period: day
+    annual_limit_cents: null
   - key: or-special-district-water
     state: OR
     office_kind: special_district
@@ -2426,10 +2562,15 @@ rules:
     who_sets_summary: at most $50 a day
     citation: ORS 198.190
     source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors198.html
-    quote: null
-    verified: plan_verified
+    quote:
+      A member of the governing body of a district may receive an amount not to exceed $50 for each
+      day or portion thereof
+    verified: official_text
     open_offices_answered: 18
     note: null
+    amount_cents: 5000
+    period: day
+    annual_limit_cents: null
   - key: pa-city
     state: PA
     office_kind: city
@@ -2438,9 +2579,8 @@ rules:
     population_max: null
     form: rule
     set_by: council
-    who_sets_summary:
-      the council, by ordinance inside limits; tax collectors by a share of the tax; constables
-      by a fee table
+    who_sets_summary: the council, by ordinance inside limits; tax collectors by a share of the tax;
+      constables by a fee table
     citation: 8 Pa.C.S. 1001(e), 10A04; 72 P.S. 5511.34 and 5511.35; 44 Pa.C.S. 7161
     source_url: https://www.legis.state.pa.us/cfdocs/legis/LI/consCheck.cfm?txtType=HTM&ttl=08&div=0&chpt=10
     quote: null
@@ -2492,6 +2632,9 @@ rules:
     verified: plan_verified
     open_offices_answered: 2
     note: null
+    amount_cents: 0
+    period: year
+    annual_limit_cents: 0
   - key: pa-township
     state: PA
     office_kind: township
@@ -2638,14 +2781,16 @@ rules:
     who_sets_summary: at most $166 a day
     citation: 13-8-37
     source_url: https://sdlegislature.gov/Statutes/13-8-37
-    quote:
-      Each local school board shall set the amount of per diem that each member of that local school
-      board may receive. However, the amount of per diem set by the local school board may not
-      exceed the per diem authorized for the members of the South Dakota Board of Education
+    quote: Each local school board shall set the amount of per diem that each member of that local
+      school board may receive. However, the amount of per diem set by the local school board may
+      not exceed the per diem authorized for the members of the South Dakota Board of Education
       Standards, pursuant to § 4-7-10.4.
     verified: official_text
     open_offices_answered: 148
     note: null
+    amount_cents: 16600
+    period: day
+    annual_limit_cents: null
   - key: sd-special-district-soil
     state: SD
     office_kind: special_district
@@ -2738,6 +2883,10 @@ rules:
     verified: plan_verified
     open_offices_answered: 150
     note: null
+    amount_min_cents: 400
+    amount_cents: null
+    period: day
+    annual_limit_cents: null
   - key: tx-city
     state: TX
     office_kind: city
@@ -2813,6 +2962,9 @@ rules:
     verified: official_text
     open_offices_answered: 118
     note: null
+    amount_cents: 0
+    period: year
+    annual_limit_cents: 0
   - key: tx-special-district-local-fire
     state: TX
     office_kind: special_district
@@ -2821,14 +2973,11 @@ rules:
     population_max: null
     form: cap
     set_by: district_board
-    who_sets_summary:
-      emergency services district commissioners capped at $7,200 a year under Water Code
-      49.060
+    who_sets_summary: emergency services district commissioners capped at $7,200 a year under Water Code 49.060
     citation: Tex. Health & Safety Code 775.038(a-1)
     source_url: https://tcss.legis.texas.gov/resources/HS/htm/HS.775.htm
-    quote:
-      A commissioner of a district is entitled to receive compensation in the same manner and amount
-      as are provided by Section 49.060, Water Code.
+    quote: A commissioner of a district is entitled to receive compensation in the same manner and
+      amount as are provided by Section 49.060, Water Code.
     verified: official_text
     open_offices_answered: 38
     note: null
@@ -2847,6 +2996,9 @@ rules:
     verified: plan_verified
     open_offices_answered: 18
     note: null
+    amount_cents: 25000
+    period: day
+    annual_limit_cents: null
   - key: tx-special-district-water-utility
     state: TX
     office_kind: special_district
@@ -2860,11 +3012,14 @@ rules:
     source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
     quote:
       Except for a district that is a special water authority engaged in the distribution and sale
-      of electric energy to the public, a district may not set the annual limit at an amount greater than
-      $7,200.
+      of electric energy to the public, a district may not set the annual limit at an amount greater
+      than $7,200.
     verified: official_text
     open_offices_answered: 240
     note: Excludes landowner-elected irrigation and water improvement districts on hold.
+    amount_cents: 720000
+    period: year
+    annual_limit_cents: 720000
   - key: ut-city
     state: UT
     office_kind: city
@@ -3090,6 +3245,9 @@ rules:
     verified: plan_verified
     open_offices_answered: 51
     note: null
+    amount_cents: 16100
+    period: day
+    annual_limit_cents: null
   - key: wa-special-district-hospital
     state: WA
     office_kind: special_district
@@ -3102,11 +3260,14 @@ rules:
     citation: RCW 70.44.050
     source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=70.44.050
     quote:
-      the total compensation paid to such commissioner during any one year shall not exceed eight thousand
-      six hundred forty dollars.
+      the total compensation paid to such commissioner during any one year shall not exceed eight
+      thousand six hundred forty dollars.
     verified: official_text
     open_offices_answered: 11
     note: Adjusted for inflation by the Washington Office of Financial Management.
+    amount_cents: 864000
+    period: year
+    annual_limit_cents: 864000
   - key: wa-special-district-other-multi
     state: WA
     office_kind: special_district
@@ -3122,6 +3283,9 @@ rules:
     verified: plan_verified
     open_offices_answered: 119
     note: null
+    amount_cents: 16100
+    period: day
+    annual_limit_cents: null
   - key: wa-special-district-port
     state: WA
     office_kind: special_district
@@ -3137,6 +3301,9 @@ rules:
     verified: plan_verified
     open_offices_answered: 73
     note: null
+    amount_cents: 16100
+    period: day
+    annual_limit_cents: null
   - key: wi-city
     state: WI
     office_kind: city
@@ -3162,14 +3329,11 @@ rules:
     population_max: null
     form: rule
     set_by: county_board
-    who_sets_summary:
-      the county board at its annual meeting by two-thirds vote of all members for the next
-      term
+    who_sets_summary: the county board at its annual meeting by two-thirds vote of all members for the next term
     citation: Wis. Stat. 59.10(3)(f)
     source_url: https://docs.legis.wisconsin.gov/statutes/statutes/59/iii/10
-    quote:
-      Any board may, at its annual meeting, by a two-thirds vote of all the members, fix the compensation
-      of the board members to be next elected.
+    quote: Any board may, at its annual meeting, by a two-thirds vote of all the members, fix the
+      compensation of the board members to be next elected.
     verified: official_text
     open_offices_answered: 71
     note: Milwaukee County is governed by Wis. Stat. 59.10(2)(c)1.
@@ -3184,11 +3348,11 @@ rules:
     who_sets_summary: the county board, for the whole term, before the first filing day
     citation: Wis. Stat. 59.22(1)
     source_url: https://docs.legis.wisconsin.gov/statutes/statutes/59/iv/22
-    quote:
-      The board shall, before the earliest time for filing nomination papers for any elective office
-      to be voted on in the county, other than supervisors and circuit judges, which officer is paid in
-      whole or part from the county treasury, establish the total annual compensation for services to be
-      paid to the officer exclusive of reimbursements for expenses out-of-pocket provided for in sub. (3).
+    quote: The board shall, before the earliest time for filing nomination papers for any elective
+      office to be voted on in the county, other than supervisors and circuit judges, which officer
+      is paid in whole or part from the county treasury, establish the total annual compensation for
+      services to be paid to the officer exclusive of reimbursements for expenses out-of-pocket
+      provided for in sub. (3).
     verified: official_text
     open_offices_answered: 400
     note: null
@@ -3314,6 +3478,9 @@ rules:
     verified: plan_verified
     open_offices_answered: 8
     note: null
+    amount_cents: 0
+    period: year
+    annual_limit_cents: 0
   - key: wy-special-district-local-fire
     state: WY
     office_kind: special_district
@@ -3329,6 +3496,9 @@ rules:
     verified: plan_verified
     open_offices_answered: 65
     note: null
+    amount_cents: 0
+    period: year
+    annual_limit_cents: 0
   - key: wy-special-district-other-multi
     state: WY
     office_kind: special_district
@@ -3344,6 +3514,9 @@ rules:
     verified: plan_verified
     open_offices_answered: 72
     note: null
+    amount_cents: 0
+    period: year
+    annual_limit_cents: 0
   - key: wy-special-district-water-supply
     state: WY
     office_kind: special_district
@@ -3359,3 +3532,6 @@ rules:
     verified: plan_verified
     open_offices_answered: 92
     note: null
+    amount_cents: 0
+    period: year
+    annual_limit_cents: 0

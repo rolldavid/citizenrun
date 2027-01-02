@@ -19,6 +19,8 @@ import {
 } from '../../lib/fetch/recipes/aspnet-export.ts';
 import type { Fetcher } from '../../lib/fetch/types.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { validateFiledReports } from '../../money/state/filed-reports.ts';
+import type { StateFiledReport } from '../../money/state/types.ts';
 import type { FinanceAdapter, FinanceBalance, FinanceEdition } from '../finance.ts';
 import {
   datedCashBalance,
@@ -50,20 +52,54 @@ export const NE_SUMMARY_DATASET = 'ne-nadc-cf-summary';
 export const NE_RACE_SEARCH_URL =
   'https://nadc-e.nebraska.gov/PublicSite/SearchPages/PoliticalRaceSearch.aspx';
 
-/** Control names on PoliticalRaceSearch.aspx. */
+/** Control names on PoliticalRaceSearch.aspx (current `ctl00$Content$` master prefix). */
 export const NE_CONTROLS = Object.freeze({
-  electionYear: 'ctl00$ContentPlaceHolder$ddlElectionYear',
-  office: 'ctl00$ContentPlaceHolder$ddlOffice',
-  yearToShow: 'ctl00$ContentPlaceHolder$ddlYearToShow',
-  searchButton: 'ctl00$ContentPlaceHolder$btnSearch',
-  exportCsv: 'ctl00$ContentPlaceHolder$ucExport$ibtnCSV',
-  // Short control ids also accepted by some vendor tenants.
+  committeeType: 'ctl00$Content$ddlCommitteeType',
+  election: 'ctl00$Content$ddlElection',
+  electionYear: 'ctl00$Content$ddlElectionYear',
+  jurisdictionType: 'ctl00$Content$ddlJurisdictionType',
+  jurisdiction: 'ctl00$Content$ddlJurisdiction',
+  office: 'ctl00$Content$ddlOffice',
+  yearToShow: 'ctl00$Content$ddlYearToShow',
+  searchButton: 'ctl00$Content$btnSearch',
+  exportCsv: 'ctl00$Content$ucExport$ibtnCSV',
+  // Short control ids also accepted when form controls omit the master prefix.
+  shortCommitteeType: 'ddlCommitteeType',
+  shortElection: 'ddlElection',
   shortElectionYear: 'ddlElectionYear',
+  shortJurisdictionType: 'ddlJurisdictionType',
+  shortJurisdiction: 'ddlJurisdiction',
   shortOffice: 'ddlOffice',
   shortYearToShow: 'ddlYearToShow',
   shortSearchButton: 'btnSearch',
   shortExportCsv: 'ucExport$ibtnCSV',
 });
+
+/** Nebraska NADC `ddlElection` values by election year (statewide and Lincoln municipal). */
+export const NE_ELECTION_IDS: Readonly<Record<string, string>> = Object.freeze({
+  '2026': '57',
+  '2027': '70',
+  '2028': '71',
+});
+
+const NE_POWER_DISTRICT_CUE = /\b(?:public\s+power|power(?:\s+and\s+irrigation)?\s+district)\b/iu;
+const NE_AT_LARGE_CUE = /\bat[\s-]*large\b/iu;
+
+/**
+ * True when a Nebraska row belongs to a Public Power District that is NOT elected at large
+ * (subdivision/conditioned power districts are excluded from general office totals).
+ */
+export function isExcludedNePowerDistrict(
+  office: string,
+  jurisdiction: string | null,
+  district: string | null,
+): boolean {
+  const combined = `${office} ${jurisdiction ?? ''}`.trim();
+  if (!NE_POWER_DISTRICT_CUE.test(combined)) {
+    return false;
+  }
+  return !NE_AT_LARGE_CUE.test(`${office} ${district ?? ''}`);
+}
 
 export const NE_STATEWIDE_MAP: Readonly<Record<string, string>> = Object.freeze({
   Governor: 'governor',
@@ -79,28 +115,75 @@ export const NE_STATEWIDE_MAP: Readonly<Record<string, string>> = Object.freeze(
 const NE_STATE_OFFICE_CUE =
   /^(?:governor|lieutenant\s+governor|secretary\s+of\s+state|attorney\s+general|state\s+treasurer|auditor|state\s+auditor|public\s+service|legislature|state\s+senat|unicameral)/iu;
 
+function findNeControl(
+  formControls: readonly (readonly [string, string])[],
+  suffix: string,
+  fallback: string,
+): string {
+  return (
+    formControls.find(([name]) => name === suffix || name.endsWith(`$${suffix}`))?.[0] ?? fallback
+  );
+}
+
 /**
  * Builds the WebForms search postback fields for Nebraska `PoliticalRaceSearch.aspx`.
- * Always sets `ddlOffice=-2` AND `ddlYearToShow=-2` so the CSV export button renders!
+ * Always sets `ddlOffice=-2` AND `ddlYearToShow=-2` so the CSV export button renders, and uses the
+ * `ctl00$Content$` control prefix when matching live cascading controls.
  */
 export function neSearchExtraFields(
-  electionYearValue: string,
+  electionValue: string,
   formControls: readonly (readonly [string, string])[] = [],
 ): Record<string, string> {
-  const findControl = (suffix: string, fallback: string): string =>
-    formControls.find(([name]) => name === suffix || name.endsWith(`$${suffix}`))?.[0] ?? fallback;
+  const hasElectionDropdown = formControls.some(
+    ([name]) => name === 'ddlElection' || name.endsWith('$ddlElection'),
+  );
+  const hasCommitteeType = formControls.some(
+    ([name]) => name === 'ddlCommitteeType' || name.endsWith('$ddlCommitteeType'),
+  );
+  const hasJurisdictionType = formControls.some(
+    ([name]) => name === 'ddlJurisdictionType' || name.endsWith('$ddlJurisdictionType'),
+  );
+  const hasJurisdiction = formControls.some(
+    ([name]) => name === 'ddlJurisdiction' || name.endsWith('$ddlJurisdiction'),
+  );
 
-  const yearField = findControl('ddlElectionYear', NE_CONTROLS.shortElectionYear);
-  const officeField = findControl('ddlOffice', NE_CONTROLS.shortOffice);
-  const yearToShowField = findControl('ddlYearToShow', NE_CONTROLS.shortYearToShow);
-  const searchBtn = findControl('btnSearch', NE_CONTROLS.shortSearchButton);
+  const officeField = findNeControl(
+    formControls,
+    'ddlOffice',
+    hasElectionDropdown ? NE_CONTROLS.office : NE_CONTROLS.shortOffice,
+  );
+  const yearToShowField = findNeControl(
+    formControls,
+    'ddlYearToShow',
+    hasElectionDropdown ? NE_CONTROLS.yearToShow : NE_CONTROLS.shortYearToShow,
+  );
+  const searchBtn = findNeControl(
+    formControls,
+    'btnSearch',
+    hasElectionDropdown ? NE_CONTROLS.searchButton : NE_CONTROLS.shortSearchButton,
+  );
 
-  return {
-    [yearField]: electionYearValue,
-    [officeField]: '-2',
-    [yearToShowField]: '-2',
-    [searchBtn]: 'Search',
-  };
+  const fields: Record<string, string> = {};
+  if (hasCommitteeType) {
+    fields[findNeControl(formControls, 'ddlCommitteeType', NE_CONTROLS.committeeType)] = '3';
+  }
+  if (hasElectionDropdown) {
+    fields[findNeControl(formControls, 'ddlElection', NE_CONTROLS.election)] =
+      NE_ELECTION_IDS[electionValue] ?? electionValue;
+  } else {
+    fields[findNeControl(formControls, 'ddlElectionYear', NE_CONTROLS.shortElectionYear)] =
+      electionValue;
+  }
+  if (hasJurisdictionType) {
+    fields[findNeControl(formControls, 'ddlJurisdictionType', NE_CONTROLS.jurisdictionType)] = '2';
+  }
+  if (hasJurisdiction) {
+    fields[findNeControl(formControls, 'ddlJurisdiction', NE_CONTROLS.jurisdiction)] = '99';
+  }
+  fields[officeField] = '-2';
+  fields[yearToShowField] = '-2';
+  fields[searchBtn] = 'Search';
+  return fields;
 }
 
 /** Finds the CSV export control UniqueID on the post-search results page. */
@@ -210,11 +293,22 @@ export function parseNeRaceCsv(input: {
     const rawDistrict = pickCell(raw, ['district', 'legislative_district', 'subdistrict']) || null;
     const district = normaliseDistrictToken(rawDistrict ?? office);
     const rawJurisdiction = pickCell(raw, [
+      'place',
       'jurisdiction',
       'county',
       'political_subdivision',
       'district_name',
     ]);
+    if (
+      isExcludedNePowerDistrict(
+        office,
+        rawJurisdiction === '' ? null : rawJurisdiction,
+        rawDistrict,
+      )
+    ) {
+      counts.incompleteSkipped += 1;
+      continue;
+    }
     const scope = classifyScope(office, rawJurisdiction === '' ? null : rawJurisdiction);
     const jurisdictionText = scope === 'local' && rawJurisdiction !== '' ? rawJurisdiction : null;
 
@@ -225,20 +319,37 @@ export function parseNeRaceCsv(input: {
     const electionYear = rawYear !== null && rawYear <= currentYear ? rawYear : null;
 
     const baseRaised = parseMoneyCents(
-      pickCell(raw, ['total_receipts', 'receipts', 'total_contributions', 'contributions']),
+      pickCell(raw, [
+        'receipts_from_all_sources',
+        'total_receipts',
+        'receipts',
+        'total_contributions',
+        'contributions',
+      ]),
     );
     const inKind = parseMoneyCents(pickCell(raw, ['in_kind_contributions', 'in_kind', 'inkind']));
     const raisedRaw =
-      baseRaised !== null && inKind !== null && !Object.hasOwn(raw, 'total_receipts')
+      baseRaised !== null &&
+      inKind !== null &&
+      !Object.hasOwn(raw, 'total_receipts') &&
+      !Object.hasOwn(raw, 'receipts_from_all_sources')
         ? baseRaised + inKind
         : (baseRaised ?? inKind);
     const raisedCents = withholdNegative(raisedRaw, () => {
       counts.negativeWithheld += 1;
     });
 
+    // Note: Nebraska reports "expenditures and unpaid bills"; raised minus spent is not cash.
     const spentCents = withholdNegative(
       parseMoneyCents(
-        pickCell(raw, ['total_expenditures', 'expenditures', 'spending', 'total_disbursements']),
+        pickCell(raw, [
+          'expenditures_and_unpaid_bills',
+          'total_expenditures_and_unpaid_bills',
+          'total_expenditures',
+          'expenditures',
+          'spending',
+          'total_disbursements',
+        ]),
       ),
       () => {
         counts.negativeWithheld += 1;
@@ -249,6 +360,7 @@ export function parseNeRaceCsv(input: {
       pickCell(raw, [
         'last_filed_date',
         'lastfileddate',
+        'last_filed_day',
         'report_end_date',
         'period_end_date',
         'filed_date',
@@ -257,7 +369,7 @@ export function parseNeRaceCsv(input: {
     );
     let cashOnHandCents = withholdNegative(
       parseMoneyCents(
-        pickCell(raw, ['cash_on_hand', 'ending_cash', 'ending_balance', 'cash_balance', 'cash']),
+        pickCell(raw, ['cash_balance', 'cash_on_hand', 'ending_cash', 'ending_balance', 'cash']),
       ),
       () => {
         counts.negativeWithheld += 1;
@@ -327,8 +439,13 @@ export function resolveNeFinanceOffice(
 }
 
 /**
- * Executes the two-step ASP.NET WebForms search + CSV export for one election list value on
- * `PoliticalRaceSearch.aspx`, always sending `ddlOffice=-2` and `ddlYearToShow=-2`.
+ * Executes the ASP.NET WebForms search + CSV export sequence for one election on
+ * `PoliticalRaceSearch.aspx`:
+ * - When the page presents the cascading `ctl00$Content$` dropdowns (`ddlCommitteeType`,
+ *   `ddlElection`, `ddlJurisdictionType`, `ddlJurisdiction`), posts them in sequence
+ *   (`3`, election id, `2`, `99`), then posts `ddlOffice=-2`, `ddlYearToShow=-2` with
+ *   `btnSearch`, then exports via `ucExport$ibtnCSV.x/.y`.
+ * - Falls back to the two-step postback when the form exposes only `ddlElectionYear`.
  */
 export async function fetchNeRaceCsvForElection(
   fetcher: Pick<Fetcher, 'stream'>,
@@ -344,45 +461,184 @@ export async function fetchNeRaceCsvForElection(
   if (pageBuf === null) {
     return null;
   }
-  const pageHtml = pageBuf.toString('utf8');
-  const searchForm = readAspnetForm(pageHtml, NE_RACE_SEARCH_URL);
-  if (searchForm === null) {
+  let currentHtml = pageBuf.toString('utf8');
+  let currentForm = readAspnetForm(currentHtml, NE_RACE_SEARCH_URL);
+  if (currentForm === null) {
     return null;
   }
-  // Step 2: POST search with ddlElectionYear, ddlOffice=-2, AND ddlYearToShow=-2.
-  const extra = neSearchExtraFields(electionYearValue, searchForm.controls);
-  const resultsBuf = await streamRequestBuffer(fetcher, {
-    url: searchForm.action,
-    class: 'adapter',
-    method: 'POST',
-    state: 'NE',
-    headers: { 'content-type': 'application/x-www-form-urlencoded' },
-    body: formBody(exportFields(searchForm, '', 'grid', extra)),
-  });
-  if (resultsBuf === null) {
+
+  const postStep = async (
+    target: string,
+    extra: Readonly<Record<string, string>>,
+  ): Promise<boolean> => {
+    if (currentForm === null) return false;
+    const buf = await streamRequestBuffer(fetcher, {
+      url: currentForm.action,
+      class: 'adapter',
+      method: 'POST',
+      state: 'NE',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: formBody(exportFields(currentForm, target, 'grid', extra)),
+    });
+    if (buf === null) return false;
+    currentHtml = buf.toString('utf8');
+    currentForm = readAspnetForm(currentHtml, currentForm.action);
+    return currentForm !== null;
+  };
+
+  const hasCascading = currentForm.controls.some(
+    ([name]) =>
+      name === 'ddlCommitteeType' ||
+      name.endsWith('$ddlCommitteeType') ||
+      name === 'ddlElection' ||
+      name.endsWith('$ddlElection'),
+  );
+
+  if (hasCascading) {
+    const electionId = NE_ELECTION_IDS[electionYearValue] ?? electionYearValue;
+    const committeeField = findNeControl(
+      currentForm.controls,
+      'ddlCommitteeType',
+      NE_CONTROLS.committeeType,
+    );
+    if (!(await postStep(committeeField, { [committeeField]: '3' }))) return null;
+
+    const electionField = findNeControl(currentForm.controls, 'ddlElection', NE_CONTROLS.election);
+    if (
+      !(await postStep(electionField, {
+        [committeeField]: '3',
+        [electionField]: electionId,
+      }))
+    ) {
+      return null;
+    }
+
+    const jurTypeField = findNeControl(
+      currentForm.controls,
+      'ddlJurisdictionType',
+      NE_CONTROLS.jurisdictionType,
+    );
+    if (
+      !(await postStep(jurTypeField, {
+        [committeeField]: '3',
+        [electionField]: electionId,
+        [jurTypeField]: '2',
+      }))
+    ) {
+      return null;
+    }
+
+    const jurField = findNeControl(
+      currentForm.controls,
+      'ddlJurisdiction',
+      NE_CONTROLS.jurisdiction,
+    );
+    if (
+      !(await postStep(jurField, {
+        [committeeField]: '3',
+        [electionField]: electionId,
+        [jurTypeField]: '2',
+        [jurField]: '99',
+      }))
+    ) {
+      return null;
+    }
+
+    const searchBtn = findNeControl(currentForm.controls, 'btnSearch', NE_CONTROLS.searchButton);
+    const extra = neSearchExtraFields(electionId, currentForm.controls);
+    if (!(await postStep(searchBtn, extra))) return null;
+  } else {
+    // Two-step form with ddlElectionYear, ddlOffice=-2, and ddlYearToShow=-2.
+    const extra = neSearchExtraFields(electionYearValue, currentForm.controls);
+    if (!(await postStep('', extra))) return null;
+  }
+
+  const target = neExportTarget(currentHtml);
+  if (target === null) {
     return null;
   }
-  const resultsHtml = resultsBuf.toString('utf8');
-  const resultsForm = readAspnetForm(resultsHtml, searchForm.action);
-  const target = neExportTarget(resultsHtml);
-  if (resultsForm === null || target === null) {
-    return null;
-  }
-  // Step 3: POST export button (`ucExport$ibtnCSV`) to download the CSV.
+  // Final step: POST export button (`ucExport$ibtnCSV`) to download the CSV.
   const csvBuf = await streamRequestBuffer(fetcher, {
-    url: resultsForm.action,
+    url: currentForm.action,
     class: 'adapter',
     method: 'POST',
     state: 'NE',
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body: formBody(
-      exportFields(resultsForm, target, 'grid', {
+      exportFields(currentForm, target, 'grid', {
         [`${target}.x`]: '1',
         [`${target}.y`]: '1',
       }),
     ),
   });
   return csvBuf === null ? null : csvBuf.toString('utf8');
+}
+
+/**
+ * Converts Nebraska NADC summary rows into `StateFiledReport` records.
+ * Never computes cash from raised minus spent (Nebraska reports expenditures + unpaid bills),
+ * and leaves `closingCashCents` null whenever the source provides no explicit filing date.
+ */
+export function buildNeFiledReports(
+  rows: readonly FinanceSummaryRow[],
+  today: string,
+): StateFiledReport[] {
+  const defaultYear = Number(today.slice(0, 4));
+  const raw: StateFiledReport[] = [];
+  for (const row of rows) {
+    if (row.raisedCents === null && row.spentCents === null && row.cashOnHandCents === null) {
+      continue;
+    }
+    const year = row.electionYear ?? defaultYear;
+    const periodFrom = `${String(year - 1)}-01-01`;
+    const yearEnd = `${String(year)}-12-31`;
+    const periodTo = row.reportDate ?? (yearEnd > today ? today : yearEnd);
+    if (periodFrom > periodTo) continue;
+    raw.push({
+      filerId: row.filerId,
+      reportId: `ne-nadc:${row.filerId}:${String(year)}:${periodTo}`,
+      periodFrom,
+      periodTo,
+      reportDate: row.reportDate ?? today,
+      openingCashCents: null,
+      raisedCents: row.raisedCents ?? 0,
+      spentCents: row.spentCents ?? 0,
+      closingCashCents: row.reportDate === null ? null : row.cashOnHandCents,
+      loansIncludedInRaised: null,
+      carryForwardIncludedInRaised: null,
+      sourceUrl: row.sourceUrl,
+    });
+  }
+  return validateFiledReports(raw).valid;
+}
+
+/**
+ * Reads Nebraska NADC race summaries across the requested election years and returns validated
+ * `StateFiledReport` records with zero contact PII.
+ */
+export async function readNeFiledReports(
+  ctx: RunContext,
+  opts: { readonly electionYears?: readonly number[] } = {},
+): Promise<{
+  readonly summaries: readonly FinanceSummaryRow[];
+  readonly reports: readonly StateFiledReport[];
+}> {
+  const currentYear = Number(ctx.today.slice(0, 4));
+  const years =
+    opts.electionYears !== undefined && opts.electionYears.length > 0
+      ? opts.electionYears.map((y) => String(y))
+      : Object.keys(NE_ELECTION_IDS).filter((y) => Number(y) <= currentYear);
+  const queryValues = years.length > 0 ? years : [String(currentYear)];
+  const counts = emptySummaryCounts();
+  const summaries: FinanceSummaryRow[] = [];
+  for (const yearVal of queryValues) {
+    const csvText = await fetchNeRaceCsvForElection(ctx.fetcher, yearVal);
+    if (csvText === null) continue;
+    summaries.push(...parseNeRaceCsv({ csvText, today: ctx.today, counts }));
+  }
+  const sorted = sortSummaryRows(summaries);
+  const reports = buildNeFiledReports(sorted, ctx.today);
+  return { summaries: sorted, reports };
 }
 
 async function fetchNeSummaryPayload(
@@ -424,7 +680,12 @@ export function ensureNeFinanceEdition(
   electionYearValues?: readonly string[],
 ): Promise<FinanceEdition | null> {
   const currentYear = Number(ctx.today.slice(0, 4));
-  const years = electionYearValues ?? [String(currentYear), String(currentYear - 2)];
+  const defaultIds = Object.entries(NE_ELECTION_IDS)
+    .filter(([year]) => Number(year) <= currentYear)
+    .map(([, id]) => id);
+  const years =
+    electionYearValues ??
+    (defaultIds.length > 0 ? defaultIds : [String(currentYear), String(currentYear - 2)]);
   return ensureSummaryEdition({
     ctx,
     dataset: NE_SUMMARY_DATASET,

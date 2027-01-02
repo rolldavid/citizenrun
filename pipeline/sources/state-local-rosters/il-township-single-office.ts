@@ -10,7 +10,7 @@ import { load } from 'cheerio';
 import type { CountyLocalDirectoryEntry } from '../../lib/data-files.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import {
-  cleanHolder,
+  cleanHolderWithNameFallback,
   finalizeDirectoryRead,
   isPdfBytes,
   normalizeCase,
@@ -20,7 +20,6 @@ import {
 } from './batch23-shared.ts';
 import {
   directoryRow,
-  holderName,
   readFailure,
   rowCarriesContact,
   words,
@@ -83,7 +82,7 @@ function parseCleanPerson(raw: string): HolderName | null {
     trimmed === trimmed.toUpperCase() && /[A-Z]{2}/u.test(trimmed)
       ? normalizeCase(trimmed)
       : trimmed;
-  const holder = cleanHolder(normalized) ?? holderName(normalized);
+  const holder = cleanHolderWithNameFallback(normalized);
   if (holder === null || holder.first === null || holder.last === null) return null;
   if (VACANT_RE.test(holder.full)) return null;
   return holder;

@@ -28,6 +28,7 @@ import {
 } from '../../stages/local/roster-retention.ts';
 import {
   cleanHolder,
+  cleanHolderWithNameFallback,
   finalizeDirectoryRead,
   isPdfBytes,
   normalizeCase,
@@ -519,6 +520,7 @@ export const SOURCE_IDS = [
   'mo-semorpc-municipal-directory',
   'mo-scocog-municipal-directory',
   'mo-jackson-school-boards',
+  'mo-jackson-cities',
   'mo-polk-special-districts',
   'mo-pettis-local-directory',
   'mo-audrain-municipal-directory',
@@ -688,6 +690,8 @@ export const SOURCE_IDS = [
   'mt-beaverhead-local-directory',
   'mt-gardiner-resort-directory',
   'mt-petroleum-winnett-directory',
+  'mt-prairie-local-directory',
+  'mt-daniels-local-directory',
   'pa-warren-local-directory',
   'pa-wayne-local-directory',
   'pa-potter-local-directory',
@@ -2233,7 +2237,7 @@ function parseGuardedHolder(
     diagnostics.refusedPlaceNames.push(nameText);
     return null;
   }
-  const holder = cleanHolder(nameText) ?? holderName(normalizeCase(nameText));
+  const holder = cleanHolderWithNameFallback(nameText);
   if (holder === null) return null;
   if (isOfficeTitleAsPersonName(holder.full)) return null;
   if (isHiredFirm(holder.full)) {
@@ -2982,7 +2986,7 @@ export function parseWaukeshaSchoolSection(options: {
     ) {
       return;
     }
-    const holder = cleanHolder(cleaned) ?? holderName(cleaned);
+    const holder = cleanHolderWithNameFallback(cleaned);
     if (holder === null || holder.first === null || holder.last === null || holder.last.length < 2)
       return;
 
@@ -3605,6 +3609,137 @@ export function parseHubbardTownshipGrid(
  * statutory term-end expiration, place-name refusal, immediate board closing, hired-firm rejection,
  * missing-place alarm, over-seat board alarm, and county board >=80% district coverage guard).
  */
+const ROSEAU_COUNTY_TOWNSHIPS: readonly string[] = [
+  'Barnett',
+  'Barto',
+  'Beaver',
+  'Cedarbend',
+  'Deer',
+  'Dewey',
+  'Dieter',
+  'Enstrom',
+  'Falun',
+  'Golden Valley',
+  'Grimstad',
+  'Hereim',
+  'Huss',
+  'Jadis',
+  'Lake',
+  'Laona',
+  'Lind',
+  'Malung',
+  'Mickinock',
+  'Moose',
+  'Moranville',
+  'Nereson',
+  'Palmville',
+  'Pohlitz',
+  'Polonia',
+  'Poplar Grove',
+  'Reine',
+  'Ross',
+  'Skagen',
+  'Soler',
+  'Spruce',
+  'Stafford',
+  'Stokes',
+];
+
+/**
+ * Parses Roseau County's 5-column horizontal township officers PDF by routing directly through
+ * `parseCensusAnchoredBlockDirectory` with county-scoped township units and enforcing per-column
+ * term expiration and the March 2027 Minnesota township turnover hold.
+ */
+function parseRoseauTownshipDirectory(
+  options: ParseCountyDirectoryOptions,
+  editionDate: string | null,
+  isUndated: boolean,
+): CountyDirectoryParseResult {
+  const { entry, lines, sourceUrl, readOn, units } = options;
+  const turnoverHoldOn = entry.turnover_hold_on ?? null;
+  const turnoverHoldActive =
+    turnoverHoldOn !== null &&
+    readOn >= turnoverHoldOn &&
+    (editionDate === null || editionDate < turnoverHoldOn);
+
+  const countyUnits: BlockExpectedUnit[] =
+    units !== undefined && units.length > 0
+      ? units
+          .filter(
+            (u) =>
+              u.state === entry.state &&
+              u.census_active &&
+              unitBelongsToCounty(u, entry.county_geoid),
+          )
+          .map((u) => {
+            const mapped = mapJurisdictionKind(u.kind);
+            if (mapped === null) return null;
+            return { source_key: u.source_key, name: u.name, kind: mapped };
+          })
+          .filter((u): u is BlockExpectedUnit => u !== null)
+      : ROSEAU_COUNTY_TOWNSHIPS.map((name, idx) => ({
+          source_key: `township:MN:${entry.county_geoid}:${String(idx + 1)}`,
+          name: `${name} Township`,
+          kind: 'township' as const,
+        }));
+
+  const placeNames = new Set<string>([
+    entry.county.toLowerCase(),
+    ...countyUnits.map((u) => u.name.replace(/\s+township$/iu, '').toLowerCase()),
+  ]);
+
+  const blockParsed = parseCensusAnchoredBlockDirectory({
+    entry,
+    lines,
+    countyUnits,
+    placeNames,
+    sourceUrl,
+    readOn,
+    editionDate,
+    undated: isUndated,
+  });
+
+  if (turnoverHoldActive) {
+    return {
+      rows: [],
+      unreadLines: [],
+      diagnostics: {
+        editionDate,
+        refusedPreElectionEdition: false,
+        heldFutureEdition: false,
+        turnoverHoldActive: true,
+        heldTurnoverRows: blockParsed.rows.length,
+        expiredTermRows: blockParsed.expiredTermRows,
+        refusedPlaceNames: [],
+        rejectedFirms: [],
+        missingPlacesInText: [],
+        overSeatBodies: [],
+        countyBoard: null,
+        guardFailed: false,
+      },
+    };
+  }
+
+  return {
+    rows: blockParsed.rows,
+    unreadLines: [],
+    diagnostics: {
+      editionDate,
+      refusedPreElectionEdition: false,
+      heldFutureEdition: false,
+      turnoverHoldActive: false,
+      heldTurnoverRows: 0,
+      expiredTermRows: blockParsed.expiredTermRows,
+      refusedPlaceNames: [],
+      rejectedFirms: [],
+      missingPlacesInText: [],
+      overSeatBodies: [],
+      countyBoard: null,
+      guardFailed: false,
+    },
+  };
+}
+
 export function parseCountyLocalDirectory(
   options: ParseCountyDirectoryOptions,
 ): CountyDirectoryParseResult {
@@ -3655,6 +3790,10 @@ export function parseCountyLocalDirectory(
         guardFailed: true,
       },
     };
+  }
+
+  if (entry.directory === 'mn-roseau-local-directory') {
+    return parseRoseauTownshipDirectory(options, editionDate, isUndated);
   }
 
   // Hold future editions whose effective date has not arrived yet (e.g. Warren NY for 2027).
@@ -6271,7 +6410,8 @@ export function extractHtmlLines(html: string): string[] {
     }
   };
 
-  const BLOCK_CHILD_SELECTOR = 'h1, h2, h3, h4, h5, h6, p, li, ul, ol, dl, dt, dd, tr, table, div';
+  const BLOCK_CHILD_SELECTOR =
+    'h1, h2, h3, h4, h5, h6, p, li, ul, ol, dl, dt, dd, tr, table, div, section, article, main, aside';
 
   const extractOwnInlineText = (el: Parameters<typeof $>[0]): string => {
     const clone = $(el).clone();
@@ -6313,10 +6453,7 @@ export function extractHtmlLines(html: string): string[] {
       }
       return;
     }
-    if (
-      tag === 'div' &&
-      $(el).children('h1, h2, h3, h4, h5, h6, p, li, tr, table, div, ul, ol').length > 0
-    ) {
+    if (tag === 'div' && $(el).children(BLOCK_CHILD_SELECTOR).length > 0) {
       pushText(extractOwnInlineText(el));
       return;
     }
@@ -8411,7 +8548,7 @@ export function parseYoloSpecialDistrictsHtml(
         continue;
       }
 
-      const holder = cleanHolder(officialRaw) ?? holderName(normalizeCase(officialRaw));
+      const holder = cleanHolderWithNameFallback(officialRaw);
       if (holder === null) {
         unreadLines.push(`${currentDistrict} | ${officialRaw}`);
         continue;
@@ -9036,6 +9173,33 @@ export async function readCountyLocalDirectory(
     }
   }
 
+  if (entry.directory === 'mt-prairie-local-directory' && entry.format === 'html') {
+    const prairieRows = parseMtPrairieElectedOfficialsHtml(fetched.bytes.toString('utf8'), {
+      directory: entry.directory,
+      sourceUrl: fetched.finalUrl,
+      readOn,
+      asOf: entry.edition_date,
+    });
+    if (prairieRows.length < MT_PRAIRIE_MIN_EXPECTED_ROWS) {
+      ctx.log.warn('mt_prairie_low_row_count', {
+        directory: entry.directory,
+        rows: prairieRows.length,
+        minExpected: MT_PRAIRIE_MIN_EXPECTED_ROWS,
+      });
+    }
+    return finalizeDirectoryRead(entry.directory, fetched.finalUrl, prairieRows, documents);
+  }
+
+  if (entry.directory === 'mt-daniels-local-directory' && entry.format === 'html') {
+    const danielsRows = parseMtDanielsCountyBoardsHtml(fetched.bytes.toString('utf8'), {
+      directory: entry.directory,
+      sourceUrl: fetched.finalUrl,
+      readOn,
+      asOf: entry.edition_date,
+    });
+    return finalizeDirectoryRead(entry.directory, fetched.finalUrl, danielsRows, documents);
+  }
+
   let lines: string[];
   let pdfPages: readonly (readonly PdfLine[])[] | null = null;
   if (entry.format === 'pdf') {
@@ -9310,4 +9474,508 @@ export function parseBeaverheadAcclamationMinutes(
   }
 
   return rows;
+}
+
+// --- Prairie County & Daniels County, MT One-Page Elected Officials / Boards Parsers ------------
+
+export const MT_PRAIRIE_MIN_EXPECTED_ROWS = 35;
+
+const MT_CONTACT_SCRUB_RE =
+  /(?:\S+@\S+|(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}|\bP\.?\s*O\.?\s*Box\s+[A-Za-z0-9-]+|\bMT\s+\d{5}(?:-\d{4})?\b)/giu;
+
+const MT_APPOINTED_OR_STAFF_RE =
+  /\b(?:appointed|associate|advisory|(?<!election\s+)administrator|coordinator|district\s+manager|secretary|office\s+manager|bookkeeper|staff|ex[- ]officio|vacant|vacancy|open\s+seat)\b/iu;
+
+const MT_EXCLUDED_SECTION_RE =
+  /\b(?:federal|state\s+(?:senate|house|representative|senator|legislat)|congress|u\.?s\.?\s+(?:senat|rep)|planning\s+board|zoning|weed|fair\s+board|library|museum|airport|tax\s+appeal|board\s+of\s+health|solid\s+waste|cemetery|mosquito|park\s+board|ambulance)\b/iu;
+
+function scrubMtText(raw: string): string {
+  return words(raw.replace(MT_CONTACT_SCRUB_RE, ' '));
+}
+
+type MtPrairieSection = {
+  readonly unitName: string;
+  readonly unitKind: DirectoryUnitKind;
+  readonly defaultOffice: string;
+  readonly bodyName: string | null;
+  readonly termEndDay: '12-31' | '05-31';
+};
+
+function classifyMtPrairieSection(rawHeading: string): MtPrairieSection | 'excluded' | null {
+  const h = scrubMtText(rawHeading)
+    .replace(/[:–—-]+$/u, '')
+    .trim();
+  if (h === '' || h.length > 90) return null;
+  if (MT_EXCLUDED_SECTION_RE.test(h)) return 'excluded';
+  if (/\bconservation\s+district\b/iu.test(h)) {
+    return {
+      unitName: /\bprairie\b/iu.test(h) ? h : 'Prairie County Conservation District',
+      unitKind: 'special_district',
+      defaultOffice: 'Supervisor',
+      bodyName: 'Board of Supervisors',
+      termEndDay: '12-31',
+    };
+  }
+  if (/\b(?:water\s+and\s+sewer|sewer)\s+(?:district|board)\b/iu.test(h)) {
+    return {
+      unitName: h.replace(/\s+board$/iu, ' District'),
+      unitKind: 'special_district',
+      defaultOffice: 'Director',
+      bodyName: 'Board of Directors',
+      termEndDay: '05-31',
+    };
+  }
+  if (/\bhospital\s+(?:district|board)\b/iu.test(h)) {
+    return {
+      unitName: /\bprairie\b/iu.test(h)
+        ? h.replace(/\s+board$/iu, ' District')
+        : 'Prairie County Hospital District',
+      unitKind: 'special_district',
+      defaultOffice: 'Trustee',
+      bodyName: 'Board of Trustees',
+      termEndDay: '05-31',
+    };
+  }
+  if (/\b(?:rural\s+)?fire\s+(?:protection\s+)?(?:district|board)\b/iu.test(h)) {
+    return {
+      unitName: h.replace(/\s+board$/iu, ' District'),
+      unitKind: 'special_district',
+      defaultOffice: 'Trustee',
+      bodyName: 'Board of Trustees',
+      termEndDay: '05-31',
+    };
+  }
+  if (/\b(?:school\s+district|public\s+schools?|school\s+board)\b/iu.test(h)) {
+    return {
+      unitName: h.replace(/\s+board$/iu, ''),
+      unitKind: 'school_district',
+      defaultOffice: 'Trustee',
+      bodyName: 'Board of Trustees',
+      termEndDay: '05-31',
+    };
+  }
+  if (/\b(?:town\s+of\s+terry|terry\s+town)\b/iu.test(h)) {
+    return {
+      unitName: 'Terry',
+      unitKind: 'town',
+      defaultOffice: 'Council Member',
+      bodyName: 'Town Council',
+      termEndDay: '12-31',
+    };
+  }
+  if (
+    /\b(?:county\s+commissioners?|county\s+(?:elected\s+)?officials?|county\s+officers?|prairie\s+county\s+(?:elected\s+)?officials?)\b/iu.test(
+      h,
+    )
+  ) {
+    return {
+      unitName: 'Prairie County',
+      unitKind: 'county',
+      defaultOffice: /\bcommissioner\b/iu.test(h) ? 'County Commissioner' : 'County Official',
+      bodyName: /\bcommissioner\b/iu.test(h) ? 'Board of County Commissioners' : null,
+      termEndDay: '12-31',
+    };
+  }
+  return null;
+}
+
+function extractMtExpiryYear(raw: string): number | null {
+  const matches = [...raw.matchAll(/\b(20\d{2})\b/gu)].map((m) => Number(m[1]));
+  if (matches.length === 0) return null;
+  return matches[matches.length - 1] ?? null;
+}
+
+/**
+ * Parses Prairie County, Montana's `/elected_officials` HTML page (`heading, office, name, year
+ * of expiry`). Drops terms ending before the current year (`Number(readOn.slice(0, 4))`), skips
+ * explicitly appointed/associate conservation supervisors, preserves merged offices held by one
+ * person, and drops all personal contact data.
+ */
+export function parseMtPrairieElectedOfficialsHtml(
+  html: string,
+  opts: {
+    readonly directory: string;
+    readonly sourceUrl: string;
+    readonly readOn: string;
+    readonly asOf: string | null;
+  },
+): readonly DirectoryRow[] {
+  const $ = load(html);
+  $('header, nav, footer, script, style').remove();
+
+  const currentYear = Number(opts.readOn.slice(0, 4));
+  const rows: DirectoryRow[] = [];
+  const seen = new Set<string>();
+  let currentSection: MtPrairieSection | null = null;
+  let pendingOffice: string | null = null;
+
+  const pushPrairieRow = (
+    section: MtPrairieSection,
+    officeRaw: string,
+    nameRaw: string,
+    expiryYear: number | null,
+    quoteRaw: string,
+  ): void => {
+    if (expiryYear !== null && Number.isFinite(currentYear) && expiryYear < currentYear) return;
+    if (MT_APPOINTED_OR_STAFF_RE.test(officeRaw) || MT_APPOINTED_OR_STAFF_RE.test(nameRaw)) return;
+
+    const cleanOffice = scrubMtText(officeRaw) || section.defaultOffice;
+    const roleMatch =
+      /(?:,\s*|\s*\(|\s*[-–—]\s*)(Chair(?:man|woman|person)?|Vice[- ]?Chair|President|Mayor)\)?$/iu.exec(
+        nameRaw,
+      );
+    const role = roleMatch?.[1] !== undefined ? words(roleMatch[1]) : null;
+    const cleanedName = scrubMtText(
+      nameRaw
+        .replace(
+          /(?:,\s*|\s*\(|\s*[-–—]\s*)(?:Chair(?:man|woman|person)?|Vice[- ]?Chair|President|Mayor)\)?$/iu,
+          '',
+        )
+        .replace(/\b(?:term\s+expires?|exp(?:ires?)?)\b.*$/iu, '')
+        .replace(/\b\d{1,2}\/\d{1,2}\/20\d{2}\b/gu, '')
+        .replace(/\b20\d{2}\b/gu, ''),
+    );
+    const holder = cleanHolder(cleanedName);
+    if (holder === null) return;
+
+    const termEnd = expiryYear !== null ? `${String(expiryYear)}-${section.termEndDay}` : null;
+    const dedupeKey = `${section.unitName.toLowerCase()}|${cleanOffice.toLowerCase()}|${holder.full.toLowerCase()}`;
+    if (seen.has(dedupeKey)) return;
+    seen.add(dedupeKey);
+
+    const isCommissioner = /\bcommissioner\b/iu.test(cleanOffice);
+    const row = directoryRow({
+      directory: opts.directory,
+      unit: {
+        state: 'MT',
+        kind: section.unitKind,
+        name: section.unitName,
+        county: 'Prairie County',
+      },
+      officeTitle: cleanOffice,
+      bodyName: isCommissioner ? 'Board of County Commissioners' : section.bodyName,
+      seat:
+        /\b(?:district|dist\.?|ward|pos(?:ition)?)\s*#?\s*\d+\b/iu.exec(cleanOffice)?.[0] ?? null,
+      holder,
+      role,
+      termEnd,
+      selection: 'elected',
+      readOn: opts.readOn,
+      asOf: opts.asOf,
+      sourceUrl: opts.sourceUrl,
+      quote: scrubMtText(quoteRaw).slice(0, 220),
+    });
+    if (!rowCarriesContact(row)) rows.push(row);
+  };
+
+  const root = $('main, article, .entry-content, #content, body').first();
+  root.find('h1, h2, h3, h4, h5, table, p, li').each((_, el) => {
+    const tag = el.tagName.toLowerCase();
+    if ((tag === 'p' || tag === 'li') && $(el).closest('table').length > 0) return;
+
+    if (tag === 'table') {
+      $(el)
+        .find('tr')
+        .each((__, tr) => {
+          const cells = $(tr)
+            .children('th, td')
+            .toArray()
+            .map((cell) => scrubMtText($(cell).text()));
+          const nonEmpty = cells.filter((c) => c !== '');
+          if (nonEmpty.length === 0) return;
+          if (nonEmpty.length === 1) {
+            const sec = classifyMtPrairieSection(nonEmpty[0] ?? '');
+            if (sec === 'excluded') {
+              currentSection = null;
+              pendingOffice = null;
+            } else if (sec !== null) {
+              currentSection = sec;
+              pendingOffice = null;
+            }
+            return;
+          }
+          if (
+            /^(?:office|position|title|board)$/iu.test(cells[0] ?? '') &&
+            /^(?:name|official|member|incumbent)$/iu.test(cells[1] ?? '')
+          ) {
+            return;
+          }
+          if (currentSection === null) return;
+          const officeCell = cells[0] ?? '';
+          const nameCell = cells[1] ?? '';
+          const yearCell = cells.slice(2).join(' ') || `${officeCell} ${nameCell}`;
+          const expiryYear = extractMtExpiryYear(yearCell);
+          pushPrairieRow(
+            currentSection,
+            officeCell,
+            nameCell,
+            expiryYear,
+            `${currentSection.unitName} | ${officeCell} | ${nameCell}${expiryYear ? ` | ${String(expiryYear)}` : ''}`,
+          );
+        });
+      return;
+    }
+
+    const text = scrubMtText($(el).text());
+    if (text === '') return;
+
+    const sec = classifyMtPrairieSection(text);
+    if (sec === 'excluded') {
+      currentSection = null;
+      pendingOffice = null;
+      return;
+    }
+    if (sec !== null) {
+      currentSection = sec;
+      pendingOffice = null;
+      return;
+    }
+
+    if (currentSection === null || tag.startsWith('h')) return;
+
+    // Inline pattern: "Office: Name (2028)" or "Office - Name - 2028"
+    const colon = /^([^:]{2,70}):\s*(.+)$/u.exec(text);
+    if (colon?.[1] !== undefined && colon[2] !== undefined) {
+      const expiryYear = extractMtExpiryYear(colon[2]);
+      pushPrairieRow(
+        currentSection,
+        colon[1],
+        colon[2],
+        expiryYear,
+        `${currentSection.unitName} | ${text}`,
+      );
+      pendingOffice = null;
+      return;
+    }
+
+    const dashParts = text.split(/\s+[–—-]\s+/u).map((s) => words(s));
+    if (dashParts.length >= 2) {
+      const expiryYear = extractMtExpiryYear(text);
+      const first = dashParts[0] ?? '';
+      const second = dashParts[1] ?? '';
+      // Distinguish "Office - Name - 2028" vs "Name - 2028"
+      if (
+        dashParts.length >= 3 ||
+        (extractMtExpiryYear(second) === null && cleanHolder(first) === null)
+      ) {
+        pushPrairieRow(
+          currentSection,
+          first,
+          dashParts.slice(1).join(' '),
+          expiryYear,
+          `${currentSection.unitName} | ${text}`,
+        );
+        pendingOffice = null;
+        return;
+      }
+      pushPrairieRow(
+        currentSection,
+        pendingOffice ?? currentSection.defaultOffice,
+        first,
+        expiryYear,
+        `${currentSection.unitName} | ${text}`,
+      );
+      return;
+    }
+
+    const expiryYear = extractMtExpiryYear(text);
+    if (expiryYear !== null) {
+      pushPrairieRow(
+        currentSection,
+        pendingOffice ?? currentSection.defaultOffice,
+        text,
+        expiryYear,
+        `${currentSection.unitName} | ${text}`,
+      );
+      return;
+    }
+
+    if (cleanHolder(text) === null && text.length <= 65) {
+      pendingOffice = text;
+    } else {
+      pushPrairieRow(
+        currentSection,
+        pendingOffice ?? currentSection.defaultOffice,
+        text,
+        null,
+        `${currentSection.unitName} | ${text}`,
+      );
+    }
+  });
+
+  return cleanRows(rows).rows;
+}
+
+type MtDanielsAllowedBoard = {
+  readonly unitName: string;
+  readonly unitKind: DirectoryUnitKind;
+  readonly officeTitle: string;
+  readonly bodyName: string;
+};
+
+function classifyMtDanielsBoardHeading(
+  rawHeading: string,
+): MtDanielsAllowedBoard | 'excluded' | null {
+  const h = scrubMtText(rawHeading)
+    .replace(/[:–—-]+$/u, '')
+    .trim();
+  if (h === '' || h.length > 90) return null;
+  if (/\b(?:county\s+)?commissioners?\b/iu.test(h) && !MT_APPOINTED_OR_STAFF_RE.test(h)) {
+    return {
+      unitName: 'Daniels County',
+      unitKind: 'county',
+      officeTitle: 'County Commissioner',
+      bodyName: 'Board of County Commissioners',
+    };
+  }
+  if (/\bconservation\s+district\b/iu.test(h)) {
+    return {
+      unitName: 'Daniels County Conservation District',
+      unitKind: 'special_district',
+      officeTitle: 'Supervisor',
+      bodyName: 'Board of Supervisors',
+    };
+  }
+  if (/\bhospital\s+(?:district|board)\b|\bdaniels\s+memorial\b/iu.test(h)) {
+    return {
+      unitName: 'Daniels County Hospital District',
+      unitKind: 'special_district',
+      officeTitle: 'Trustee',
+      bodyName: 'Board of Trustees',
+    };
+  }
+  if (/\bpeerless\b.*\bfire\b|\bfire\b.*\bpeerless\b/iu.test(h)) {
+    return {
+      unitName: 'Peerless Rural Fire District',
+      unitKind: 'special_district',
+      officeTitle: 'Trustee',
+      bodyName: 'Board of Trustees',
+    };
+  }
+  // Any other board heading closes the active allowlisted board so unrelated boards never leak in.
+  if (
+    /\b(?:board|commission|committee|district|authority|council|trustees?|fire|weed|fair|library|museum|airport|planning|zoning|cemetery|health|ambulance|tax\s+appeal)\b/iu.test(
+      h,
+    )
+  ) {
+    return 'excluded';
+  }
+  return null;
+}
+
+/**
+ * Parses Daniels County, Montana's `/county-boards` HTML page, strictly taking ONLY:
+ * 1. County Commissioners
+ * 2. Conservation District
+ * 3. Hospital District
+ * 4. Peerless Rural Fire District
+ * All other boards, appointed/associate members, staff, and contact details are excluded.
+ */
+export function parseMtDanielsCountyBoardsHtml(
+  html: string,
+  opts: {
+    readonly directory: string;
+    readonly sourceUrl: string;
+    readonly readOn: string;
+    readonly asOf: string | null;
+  },
+): readonly DirectoryRow[] {
+  const $ = load(html);
+  $('header, nav, footer, script, style').remove();
+
+  const rows: DirectoryRow[] = [];
+  const seen = new Set<string>();
+  let activeBoard: MtDanielsAllowedBoard | null = null;
+
+  const pushDanielsMember = (board: MtDanielsAllowedBoard, rawPiece: string): void => {
+    const piece = scrubMtText(rawPiece);
+    if (piece === '' || MT_APPOINTED_OR_STAFF_RE.test(piece)) return;
+    const roleMatch =
+      /(?:,\s*|\s*\(|\s*[-–—]\s*)(Chair(?:man|woman|person)?|Vice[- ]?Chair|President|Secretary|Treasurer)\)?$/iu.exec(
+        piece,
+      );
+    const role = roleMatch?.[1] !== undefined ? words(roleMatch[1]) : null;
+    const cleanName = words(
+      piece
+        .replace(/^[-*•]\s*/u, '')
+        .replace(
+          /^(?:District\s+\d+\s*[-–—:]\s*|Commissioner\s*[-–—:]\s*|Supervisor\s*[-–—:]\s*|Trustee\s*[-–—:]\s*)/iu,
+          '',
+        )
+        .replace(
+          /(?:,\s*|\s*\(|\s*[-–—]\s*)(?:Chair(?:man|woman|person)?|Vice[- ]?Chair|President|Secretary|Treasurer)\)?$/iu,
+          '',
+        ),
+    );
+    const holder = cleanHolder(cleanName);
+    if (holder === null) return;
+    const dedupeKey = `${board.unitName.toLowerCase()}|${holder.full.toLowerCase()}`;
+    if (seen.has(dedupeKey)) return;
+    seen.add(dedupeKey);
+
+    const row = directoryRow({
+      directory: opts.directory,
+      unit: {
+        state: 'MT',
+        kind: board.unitKind,
+        name: board.unitName,
+        county: 'Daniels County',
+      },
+      officeTitle: board.officeTitle,
+      bodyName: board.bodyName,
+      seat: /\b(?:district|dist\.?)\s*#?\s*(\d+)\b/iu.exec(piece)?.[0] ?? null,
+      holder,
+      role,
+      termEnd: null,
+      selection: 'elected',
+      readOn: opts.readOn,
+      asOf: opts.asOf,
+      sourceUrl: opts.sourceUrl,
+      quote: `${board.unitName} | ${board.officeTitle} | ${holder.full}`,
+    });
+    if (!rowCarriesContact(row)) rows.push(row);
+  };
+
+  const root = $('main, article, .entry-content, #content, body').first();
+  root.find('h1, h2, h3, h4, h5, dt, th, p, li, td, dd').each((_, el) => {
+    const tag = el.tagName.toLowerCase();
+    // Split `<br>` tags inside `<p>` or `<td>` into separate member lines.
+    const htmlChunk = $(el).html() ?? '';
+    const lineParts = htmlChunk
+      .split(/<br\s*\/?>/iu)
+      .map((frag) => scrubMtText(load(`<div>${frag}</div>`).text()))
+      .filter((s) => s !== '');
+    if (lineParts.length === 0) return;
+
+    for (const part of lineParts) {
+      const boardMatch = classifyMtDanielsBoardHeading(part);
+      if (boardMatch === 'excluded') {
+        activeBoard = null;
+        continue;
+      }
+      if (boardMatch !== null) {
+        activeBoard = boardMatch;
+        continue;
+      }
+      if (tag === 'h1' || tag === 'h2' || tag === 'h3' || tag === 'h4' || tag === 'h5') {
+        activeBoard = null;
+        continue;
+      }
+      if (activeBoard === null) continue;
+      if (
+        /\b(?:meets?|meeting|monday|tuesday|wednesday|thursday|friday|courthouse|p\.?o\.?\s*box)\b/iu.test(
+          part,
+        )
+      ) {
+        continue;
+      }
+      for (const piece of part.split(
+        /\s*;\s*|\s*,(?!\s*(?:Chair(?:man|woman|person)?|Vice[- ]?Chair|President|Secretary|Treasurer|Jr\.?|Sr\.?|II|III|IV)\b)\s*/iu,
+      )) {
+        pushDanielsMember(activeBoard, piece);
+      }
+    }
+  });
+
+  return cleanRows(rows).rows;
 }

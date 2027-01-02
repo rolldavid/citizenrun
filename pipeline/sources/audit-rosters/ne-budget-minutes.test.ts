@@ -5,10 +5,12 @@ import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fak
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { NE_AUDITOR_INDEX_URL } from './ne-auditor-reports.ts';
 import {
+  DEFAULT_NE_BUDGET_MAX_REPORTS,
   NE_BUDGET_MINUTES,
   NE_BUDGET_MINUTES_KEY,
   NE_BUDGET_SUBTYPE_AIRPORT,
   NE_BUDGET_SUBTYPE_CEMETERY,
+  NE_BUDGET_SUBTYPE_CITIES_AND_VILLAGES,
   NE_BUDGET_SUBTYPE_FIRE,
   NE_BUDGET_SUBTYPE_HEALTH_CARE,
   NE_BUDGET_SUBTYPE_ROAD,
@@ -17,15 +19,18 @@ import {
   applyPostRollFireMeetingVote,
   buildNeBudgetIndexBody,
   classifyNeBudgetEntity,
+  corroborateNeVillageBudgetRows,
   extractNeBudgetBoardFromPages,
   extractNeBudgetPdfPages,
   hasMinutesVoteLineAgreement,
+  mergeNeBudgetMinutesRows,
   parseNeBudgetIndexHtml,
   priorNeBudgetYears,
   readNeBudgetMinutes,
   resolveFireBoardAcrossBudgetYears,
   type BrokenNeBudgetLink,
 } from './ne-budget-minutes.ts';
+import { directoryRow } from '../state-local-rosters/types.ts';
 
 const TEST_TODAY = '2026-12-28';
 
@@ -543,5 +548,179 @@ describe('ne-budget-minutes', () => {
       applyPostRollFireMeetingVote([], 'Nominated and re-elected Avery Vance for a 3-year term.')
         .annualVoteDetected,
     ).toBe(true);
+  });
+
+  it('extracts Cities and Villages budget minutes strictly as requiresSecondProof corroboration and never seats alone', () => {
+    expect(
+      classifyNeBudgetEntity(NE_BUDGET_SUBTYPE_CITIES_AND_VILLAGES, 'Village of Cedar Bend'),
+    ).toBe('city_village');
+    expect(
+      classifyNeBudgetEntity(NE_BUDGET_SUBTYPE_CITIES_AND_VILLAGES, 'City of Prairie View'),
+    ).toBe('city_village');
+    expect(
+      classifyNeBudgetEntity(NE_BUDGET_SUBTYPE_CITIES_AND_VILLAGES, 'Cedar Bend Housing Authority'),
+    ).toBeNull();
+
+    const villageEntry = {
+      county: 'Saunders',
+      subdivisionType: NE_BUDGET_SUBTYPE_CITIES_AND_VILLAGES,
+      entityName: 'Village of Cedar Bend',
+      budgetYear: '2026-2027',
+      reportUrl: 'https://auditors.nebraska.gov/Budgets_Filed/2027/Cedar_Bend_B2627.pdf',
+    };
+
+    // Full 5-member village board extracts with unit.kind = 'village' and requiresSecondProof = true.
+    const fullVillage = extractNeBudgetBoardFromPages(
+      [
+        `Budget Hearing Minutes - September 14, 2026
+         Trustees Present: Avery Vance, Jordan Mercer, Elena Brooks, Devon Caldwell
+         Absent: Nadia Okafor`,
+      ],
+      { entry: villageEntry, today: TEST_TODAY },
+    );
+    expect(fullVillage.status).toBe('seated');
+    expect(fullVillage.rows).toHaveLength(5);
+    expect(fullVillage.rows.every((r) => r.unit.kind === 'village')).toBe(true);
+    expect(fullVillage.rows.every((r) => r.officeTitle === 'Village Trustee')).toBe(true);
+    expect(fullVillage.rows.every((r) => r.requiresSecondProof === true)).toBe(true);
+
+    // 4-of-5 village board also extracts with requiresSecondProof = true; 6+ holds as overflow.
+    const fourOfFive = extractNeBudgetBoardFromPages(
+      [
+        `Budget Hearing Minutes - September 14, 2026
+         Trustees Present: Avery Vance, Jordan Mercer, Elena Brooks, Devon Caldwell`,
+      ],
+      { entry: villageEntry, today: TEST_TODAY },
+    );
+    expect(fourOfFive.status).toBe('seated');
+    expect(fourOfFive.rows).toHaveLength(4);
+    expect(fourOfFive.rows.every((r) => r.requiresSecondProof === true)).toBe(true);
+
+    const overflowVillage = extractNeBudgetBoardFromPages(
+      [
+        `Budget Hearing Minutes - September 14, 2026
+         Trustees Present: Alex One, Blair Two, Casey Three, Devon Four, Evan Five, Fran Six`,
+      ],
+      { entry: villageEntry, today: TEST_TODAY },
+    );
+    expect(overflowVillage.status).toBe('held_board_overflow');
+    expect(overflowVillage.rows).toHaveLength(0);
+
+    // Surname-only and handwritten village minutes are still rejected cleanly.
+    const surnameOnlyVillage = extractNeBudgetBoardFromPages(
+      [
+        `Budget Hearing Minutes - September 14, 2026\nPresent: Vance, Mercer, Brooks, Caldwell, Okafor`,
+      ],
+      { entry: villageEntry, today: TEST_TODAY },
+    );
+    expect(surnameOnlyVillage.status).toBe('held_surname_only');
+    expect(surnameOnlyVillage.rows).toHaveLength(0);
+
+    // Corroboration gate: never clears requiresSecondProof without an independent second proof.
+    const soloCheck = corroborateNeVillageBudgetRows({
+      budgetRows: fullVillage.rows,
+      secondProofRows: [],
+    });
+    expect(soloCheck.corroborated).toHaveLength(0);
+    expect(soloCheck.heldUnconfirmed).toHaveLength(5);
+    expect(soloCheck.heldUnconfirmed.every((r) => r.requiresSecondProof === true)).toBe(true);
+
+    const secondProof = directoryRow({
+      directory: 'ne-election-results-2026',
+      unit: { state: 'NE', kind: 'village', name: 'Cedar Bend village', county: 'Saunders' },
+      officeTitle: 'Village Trustee',
+      bodyName: 'Board of Trustees',
+      holder: {
+        full: 'Avery Vance',
+        first: 'Avery',
+        middle: null,
+        last: 'Vance',
+        suffix: null,
+        nickname: null,
+      },
+      selection: 'elected',
+      sourceUrl: 'https://sos.nebraska.gov/elections/2026-results',
+      quote: 'Village of Cedar Bend Board of Trustees: Avery Vance',
+      readOn: TEST_TODAY,
+    });
+    const corroborated = corroborateNeVillageBudgetRows({
+      budgetRows: fullVillage.rows,
+      secondProofRows: [secondProof],
+    });
+    expect(corroborated.corroborated).toHaveLength(1);
+    expect(corroborated.corroborated[0]?.holder?.full).toBe('Avery Vance');
+    expect(corroborated.corroborated[0]?.requiresSecondProof).toBe(false);
+    expect(corroborated.heldConflict).toHaveLength(4);
+    expect(corroborated.heldConflict.every((c) => c.budgetRow.requiresSecondProof === true)).toBe(
+      true,
+    );
+  });
+
+  it('parses the live sideways transposed Nebraska Auditor table and rotates 60-paper slices cleanly', () => {
+    expect(DEFAULT_NE_BUDGET_MAX_REPORTS).toBe(60);
+
+    const sidewaysHtml = `
+      <table>
+        <tr><th>County Name</th><td>Saunders County</td><td>Garden County</td><td>Hall County</td></tr>
+        <tr><th>Type of Subdivision</th><td>Fire Districts</td><td>Cemetery Districts</td><td>Road Improvement Districts</td></tr>
+        <tr><th>Name of Subdivision</th><td>Pine Ridge Rural Fire District</td><td>Meadow Creek Cemetery District</td><td>Cedar Lane Road Improvement District</td></tr>
+        <tr><th>Budget Year</th><td>2026-2027</td><td>2026-2027</td><td>2026-2027</td></tr>
+        <tr><th>Link to Report</th>
+          <td><a href="https://auditors.nebraska.gov/Budgets_Filed/2027/Pine_Ridge_Fire_B2627.pdf">View</a></td>
+          <td><a href="https://auditors.nebraska.gov/Budgets_Filed/2027/Meadow_Creek_Cem_B2627.pdf">View</a></td>
+          <td><a href="https://auditors.nebraska.gov/Budgets_Filed/2027/Cedar_Lane_Road_B2627.pdf">View</a></td>
+        </tr>
+      </table>
+    `;
+    const parsed = parseNeBudgetIndexHtml(sidewaysHtml);
+    expect(parsed).toEqual([
+      {
+        county: 'Saunders',
+        subdivisionType: 'Fire Districts',
+        entityName: 'Pine Ridge Rural Fire District',
+        budgetYear: '2026-2027',
+        reportUrl: 'https://auditors.nebraska.gov/Budgets_Filed/2027/Pine_Ridge_Fire_B2627.pdf',
+      },
+      {
+        county: 'Garden',
+        subdivisionType: 'Cemetery Districts',
+        entityName: 'Meadow Creek Cemetery District',
+        budgetYear: '2026-2027',
+        reportUrl: 'https://auditors.nebraska.gov/Budgets_Filed/2027/Meadow_Creek_Cem_B2627.pdf',
+      },
+      {
+        county: 'Hall',
+        subdivisionType: 'Road Improvement Districts',
+        entityName: 'Cedar Lane Road Improvement District',
+        budgetYear: '2026-2027',
+        reportUrl: 'https://auditors.nebraska.gov/Budgets_Filed/2027/Cedar_Lane_Road_B2627.pdf',
+      },
+    ]);
+
+    const merged = mergeNeBudgetMinutesRows(
+      [
+        {
+          unit_name: 'Pine Ridge Rural Fire District',
+          unit_county: 'Saunders',
+          source_url: 'https://auditors.nebraska.gov/Budgets_Filed/2027/Pine_Ridge_Fire_B2627.pdf',
+          holder: 'Old Name',
+        },
+        {
+          unit_name: 'Meadow Creek Cemetery District',
+          unit_county: 'Garden',
+          source_url: 'https://auditors.nebraska.gov/Budgets_Filed/2027/Meadow_Creek_Cem_B2627.pdf',
+          holder: 'Kept Name',
+        },
+      ],
+      [
+        {
+          unit_name: 'Pine Ridge Rural Fire District',
+          unit_county: 'Saunders',
+          source_url: 'https://auditors.nebraska.gov/Budgets_Filed/2027/Pine_Ridge_Fire_B2627.pdf',
+          holder: 'Fresh Name',
+        },
+      ],
+    );
+    expect(merged.map((m) => m.holder).sort()).toEqual(['Fresh Name', 'Kept Name']);
   });
 });

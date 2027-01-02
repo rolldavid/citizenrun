@@ -13,7 +13,7 @@ export type { PayStage } from './authority-rules.ts';
 export const PayRegisterRowSchema = z.strictObject({
   register: z.string(),
   year: z.int().min(2000).max(2100),
-  jurisdiction_key: z.string().regex(/^census:\d{6}$/),
+  jurisdiction_key: z.string().regex(/^(?:census:\d{6}|state:[A-Z]{2})$/),
   office_type_id: RefIdSchema,
   title_contains: text(120).nullable(),
   position: text(200),

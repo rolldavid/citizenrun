@@ -154,9 +154,25 @@ describe('pa-county-directories', () => {
       'A - 2027',
       'A - Taylor Example, PO Box 42, Berlin, PA 15530 2031-2029 D',
       'Morgan Fiction 456 Laurel Rd, Somerset, PA 15501 2029-2027 R',
+      'Casey Route 1234 State Route 281, Stoystown, 15563 2029-2027 R',
+      'Drew Comma, Berlin, 2027 D',
       'Judge of Election',
       'JE - Riley Fiction 2029 R',
       'MI - Avery Mock 2029 D',
+      'VOTING LOCATION',
+      'Addison Vol Fire Hall, 123 Main St, Addison, PA 15411',
+      'Berlin Borough',
+      'BOROUGH COUNCIL ADDRESS DEC. 31 PARTY',
+      'Quinn Example 10 Main St, Berlin, PA 15530 2029 R',
+      'A - Robin Sample 22 Pine St, Berlin, PA 15530 2029-2027 D',
+      'Pres - Quinn Example',
+      'MAYOR',
+      'Sam Fixture 45 Oak St, Berlin, PA 15530 2029 NP',
+      'CONSTABLE',
+      'Resigned Officer (res 7/23) 99 Elm St, Berlin, PA 15530 2027 R',
+      'Brothersvalley Township',
+      'TOWNSHIP SUPERVISOR ADDRESS DEC. 31 PARTY',
+      'Jamie Supervisor 77 Hill Rd, Berlin, PA 15530 2031 R',
     ];
     const rows = parsePaSomersetDirectoryLines(
       lines,
@@ -181,29 +197,38 @@ describe('pa-county-directories', () => {
       ['Auditor', null, true, '2027-12-31', [], null],
       ['Auditor', 'Taylor Example', false, '2031-12-31', [2029], 'Democratic'],
       ['Auditor', 'Morgan Fiction', false, '2029-12-31', [2027], 'Republican'],
+      ['Auditor', 'Casey Route', false, '2029-12-31', [2027], 'Republican'],
+      ['Auditor', 'Drew Comma', false, '2027-12-31', [], 'Democratic'],
       ['Judge of Election', 'Riley Fiction', false, '2029-12-31', [], 'Republican'],
       ['Inspector of Election', 'Avery Mock', false, '2029-12-31', [], 'Democratic'],
+      ['Council', 'Quinn Example', false, '2029-12-31', [], 'Republican'],
+      ['Council', 'Robin Sample', false, '2029-12-31', [2027], 'Democratic'],
+      ['Mayor', 'Sam Fixture', false, '2029-12-31', [], null],
+      ['Board of Supervisors', 'Jamie Supervisor', false, '2031-12-31', [], 'Republican'],
     ]);
     expect(JSON.stringify(rows)).not.toMatch(
-      /123 Main|PO Box|456 Laurel|555-0100|15411|15530|15501|YEAR TO BE|DEPUTY/i,
+      /123 Main|PO Box|456 Laurel|555-0100|15411|15530|15501|YEAR TO BE|DEPUTY|Resigned Officer|Fire Hall/i,
     );
   });
 
-  it('parses Huntingdon County combined municipality-office headings and stops immediately at Authority headings while stripping contacts', () => {
+  it('parses Huntingdon County combined municipality-office headings, role-prefixed email/city lines, and stops at Authority headings while stripping contacts', () => {
     const lines = [
       'Alexandria Borough Council',
-      'Drew Example, President',
+      'President Drew Example drew@example.org 814-555-0123',
       '100 Oak Ave, Alexandria, PA 16611',
       '814-555-0123',
-      'Quinn Fiction',
+      'Member Quinn Fiction ALEXANDRIA, PA 16611 814-555-0199',
       'Mayor: Robin Sample',
       '123 Main St',
       'Alexandria, PA 16611',
       'Alexandria Water Authority',
       'Sam Authority',
       'Pat Boardmember',
-      'Barree Township Supervisors',
-      'Jamie Supervisor',
+      'Alexandria Borough Auditors',
+      'Casey Fixture ALEXANDRIA, PA 16611',
+      'Barree Township Board of Supervisors',
+      'Chairman Jamie Supervisor jamie@example.org 814-555-0144',
+      'Vice Chairman Morgan Example MILL CREEK, PA 17060 814-555-0155',
     ];
     const rows = parsePaHuntingdonDirectoryLines(
       lines,
@@ -218,9 +243,13 @@ describe('pa-county-directories', () => {
       ['Alexandria', 'Council', 'Drew Example'],
       ['Alexandria', 'Council', 'Quinn Fiction'],
       ['Alexandria', 'Mayor', 'Robin Sample'],
+      ['Alexandria', 'Auditor', 'Casey Fixture'],
       ['Barree', 'Board of Supervisors', 'Jamie Supervisor'],
+      ['Barree', 'Board of Supervisors', 'Morgan Example'],
     ]);
-    expect(JSON.stringify(rows)).not.toMatch(/123 Main|100 Oak|555-0123|Authority/i);
+    expect(JSON.stringify(rows)).not.toMatch(
+      /123 Main|100 Oak|555-0123|555-0199|example\.org|Authority|16611|17060/i,
+    );
   });
 
   it('parses Lycoming County name-first order (name -> term -> office including Council (2nd Ward)), excludes Williamsport and County Treasurer, and emits vacant seats', () => {

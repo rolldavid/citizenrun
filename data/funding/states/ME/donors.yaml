@@ -1,0 +1,6 @@
+# DATA-funding-state-donors
+# Organisational spellings stay withheld from named receipt rows until individually reviewed;
+# all contribution totals still publish in money_person_cycles.
+state: ME
+reviewed_on: '2027-01-01'
+donors: []

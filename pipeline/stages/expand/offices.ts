@@ -23,7 +23,6 @@ import { isIowaAppointedTownship } from '../../lib/ia-appointed-townships.ts';
 import type { MunicipalPartisanEntry } from '../../lib/municipal-partisan.ts';
 import { texasBoards } from '../../sources/tx-school-boards.ts';
 import { officeIdentity } from '../../lib/slug.ts';
-import { findPayAuthorityFallback } from '../../pay/authority-rules.ts';
 import { countyPayOn } from '../../pay/county-period.ts';
 import {
   HI_EXECUTIVES,
@@ -42,7 +41,7 @@ import type { RelevanceDefaults } from '../shared/reference.ts';
 import { entryEligibility } from './eligibility.ts';
 import { matchUnit, patternMatches, texasWaterBlock } from './match.ts';
 import { ohioCouncilChoices, ohioCouncilIdentityKey } from './ohio-councils.ts';
-import { NO_PAY_INPUTS, officePay } from './pay.ts';
+import { NO_PAY_INPUTS, officePay, resolvePaySetByFallback } from './pay.ts';
 import type { OfficePayYear, PayInputs, StatedPay } from './pay.ts';
 import {
   ELECTION_BOARD_OFFICE_TYPE,
@@ -155,16 +154,49 @@ const PLACEHOLDER_TYPE: Readonly<Record<ExpandUnitKind, string>> = {
   special_district: 'special-district-other',
 };
 
+const STATE_GEOID = /^tiger:state:(\d{2})$/u;
+const COUSUB_GEOID = /^tiger:cousub:(\d{10})$/u;
 const SCHOOL_DISTRICT_GEOID = /^tiger:(?:unsd|elsd|scsd):(\d{7})$/u;
+const CONGRESSIONAL_DISTRICT_LABEL = /^congressional-district-(\d+)(?:-(?:position|seat)-\d+)?$/u;
+const UNION_SEAT_POSITION_LABEL = /(?:^|[\s,-])(?:position|department|seat|place)\s+[a-z0-9]+$/iu;
 
-function targetWardUnitGeoid(target: EntryTarget): string | null {
+export function targetWardUnitGeoid(target: {
+  readonly jurisdictionKind: EntryTarget['jurisdictionKind'];
+  readonly countyGeoid: string | null;
+  readonly placeGeoid: string | null;
+  readonly ownDistrictKey: string;
+}): string | null {
+  if (target.jurisdictionKind === 'state') {
+    return STATE_GEOID.exec(target.ownDistrictKey)?.[1] ?? null;
+  }
   if (target.jurisdictionKind === 'county') {
     return target.countyGeoid;
   }
   if (target.jurisdictionKind === 'school_district') {
     return SCHOOL_DISTRICT_GEOID.exec(target.ownDistrictKey)?.[1] ?? null;
   }
-  return target.placeGeoid;
+  if (target.placeGeoid !== null) {
+    return target.placeGeoid;
+  }
+  return COUSUB_GEOID.exec(target.ownDistrictKey)?.[1] ?? null;
+}
+
+/**
+ * Resolves a ward district key for `(wardUnit, officeTypeId, labelKey)` against `districtKeys`,
+ * preferring an office-kind-qualified key `ward:<unit>:<officeType>:<label>` when present and
+ * falling back to `ward:<unit>:<label>`.
+ */
+export function resolveWardDistrictKey(
+  districtKeys: ReadonlySet<string>,
+  wardUnit: string | null,
+  officeTypeId: string,
+  labelKey: string,
+): string | null {
+  if (wardUnit === null) return null;
+  const typed = `ward:${wardUnit}:${officeTypeId}:${labelKey}`;
+  if (districtKeys.has(typed)) return typed;
+  const plain = `ward:${wardUnit}:${labelKey}`;
+  return districtKeys.has(plain) ? plain : null;
 }
 
 /** The office columns no source of this stage fills. */
@@ -769,20 +801,21 @@ export function entryOffices(
     });
     // Overwriting a key keeps its place, so the template's benefits proof keeps its position.
     const fieldMeta: Record<string, FieldMetaRow> = { ...facts, ...joined.meta };
-    // Apply statutory pay-authority fallback only when no template pay_set_by and no concrete
-    // dollar/unpaid pay was resolved from templates, statutes, or pay registers.
+    // Apply statutory pay-authority fallback (authority-rules.yaml, then live law-rules.yaml)
+    // only when no template pay_set_by and no concrete dollar/unpaid pay was resolved.
     const payAuthorityFallback =
       !placeholder && paySetBy === null && joined.columns.pay_kind === null
-        ? findPayAuthorityFallback(
+        ? resolvePaySetByFallback(
             {
               state: ctx.state,
               jurisdiction_kind: target.jurisdictionKind,
               office_type_id: entry.office_type,
               special_district_function: target.specialDistrictFunction ?? null,
+              unit_name: target.jurisdictionName,
               population,
               placeholder,
             },
-            ctx.pay?.authorityRules ?? [],
+            ctx.pay ?? NO_PAY_INPUTS,
             ctx.now,
           )
         : null;
@@ -913,16 +946,21 @@ export function entryOffices(
           ctx.wholeUnitVoters.has(`${target.jurisdictionKey}|${entry.office_type}`));
       const allowedTypes = wardUnit === null ? undefined : ctx.wardOfficeTypes?.get(wardUnit);
       const typeAllowed = allowedTypes === undefined || allowedTypes.has(entry.office_type);
-      const ward = wardUnit === null ? null : `ward:${wardUnit}:${labelKey}`;
+      const ward = resolveWardDistrictKey(ctx.districtKeys, wardUnit, entry.office_type, labelKey);
+      const cdMatch =
+        target.jurisdictionKind === 'state' && union === null && wardUnit !== null
+          ? CONGRESSIONAL_DISTRICT_LABEL.exec(labelKey)
+          : null;
+      const cdKey =
+        wardUnit !== null && cdMatch?.[1] !== undefined
+          ? `tiger:cd:${wardUnit}${cdMatch[1].padStart(2, '0')}`
+          : null;
+      const exactUnionPosition = union !== null && UNION_SEAT_POSITION_LABEL.test(label.trim());
       let districtKey: string;
-      if (
-        !wholeUnit &&
-        ward !== null &&
-        union === null &&
-        typeAllowed &&
-        ctx.districtKeys.has(ward)
-      ) {
+      if (!wholeUnit && ward !== null && union === null && typeAllowed) {
         districtKey = ward;
+      } else if (cdKey !== null && ctx.districtKeys.has(cdKey)) {
+        districtKey = cdKey;
       } else {
         districtKey = `parent_fallback:${target.jurisdictionKey}:${labelKey}`;
         fallbacks.push({
@@ -931,7 +969,7 @@ export function entryOffices(
           name: `${target.jurisdictionName} ${label}`,
           ownDistrictKey,
           viaKeys: exactViaKeys,
-          ...(wholeUnit ? { wholeUnitVoters: true } : {}),
+          ...(wholeUnit || exactUnionPosition ? { wholeUnitVoters: true } : {}),
         });
       }
       // Multi-seat staggered wards (e.g. Wyoming cities with 3 seats per ward) vote on every

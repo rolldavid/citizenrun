@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { assignOfficeSlugs, assignSlugs } from '../../lib/slug.ts';
 import type { InventoryRow } from '../contests/inventory.ts';
 import { verifiedBoardSizesForState } from './board-sizes.ts';
-import { inventoryOffices, officerTitleClass } from './inventory-offices.ts';
+import { inventoryOffices, officerTitleClass, resolveStateNamedArea } from './inventory-offices.ts';
+import { targetWardUnitGeoid } from './offices.ts';
 import type { InventoryOfficesInput, InventoryUnitOffice } from './inventory-offices.ts';
 import type { ExpandUnit } from './units.ts';
 
@@ -1085,5 +1086,151 @@ describe('inventoryOffices', () => {
     // state rosters keep placing all board members onto the whole-unit template office.
     expect(out.replacedPlaceholders).toEqual([]);
     expect(out.offices).toHaveLength(0);
+  });
+
+  it('resolves 5-digit county and 7-digit school district ward keys for ballot-derived offices', () => {
+    const county = unit('census:990001', 'county', 'Fixture County', {
+      countyGeoid: '99001',
+      placeGeoid: null,
+      ownDistrictKey: 'tiger:county:99001',
+      exactViaKeys: ['tiger:county:99001'],
+    });
+    const school = unit('census:990010', 'school_district', 'Fixture Unified School District', {
+      countyGeoid: '99001',
+      placeGeoid: null,
+      ownDistrictKey: 'tiger:unsd:9900010',
+      exactViaKeys: ['tiger:unsd:9900010'],
+    });
+
+    const out = plan({
+      units: new Map([
+        [county.key, county],
+        [school.key, school],
+      ]),
+      rows: [
+        row(
+          county.key,
+          'county-commission',
+          'Precinct 1',
+          'Fixture County Commissioner, Precinct 1',
+        ),
+        row(
+          county.key,
+          'county-commission',
+          'Precinct 2',
+          'Fixture County Commissioner, Precinct 2',
+        ),
+        row(school.key, 'school-board', 'Zone 1', 'Fixture Unified School Board, Zone 1'),
+      ],
+      wards: new Set([
+        'ward:99001:precinct-1',
+        'ward:99001:county-commission:precinct-2',
+        'ward:9900010:zone-1',
+      ]),
+    });
+
+    expect(out.fallbackPlans).toEqual([]);
+    expect(out.offices.map((o) => [o.office_type_id, o.district_key])).toEqual([
+      ['county-commission', 'ward:99001:precinct-1'],
+      ['county-commission', 'ward:99001:county-commission:precinct-2'],
+      ['school-board', 'ward:9900010:zone-1'],
+    ]);
+  });
+
+  it('resolves statewide county judicial labels (including multi-word counties) and congressional district regents', () => {
+    const waDistricts = [
+      { source_key: 'tiger:state:53', name: 'Washington' },
+      { source_key: 'tiger:county:53005', name: 'Benton County' },
+      { source_key: 'tiger:county:53019', name: 'Ferry County' },
+      { source_key: 'tiger:county:53021', name: 'Franklin County' },
+      { source_key: 'tiger:county:53051', name: 'Pend Oreille County' },
+      { source_key: 'tiger:county:53063', name: 'Spokane County' },
+      { source_key: 'tiger:county:53065', name: 'Stevens County' },
+    ];
+    expect(resolveStateNamedArea('Spokane County, Position 5', '53', waDistricts)).toEqual({
+      kind: 'counties',
+      countyKeys: ['tiger:county:53063'],
+    });
+    expect(
+      resolveStateNamedArea('Benton and Franklin Counties, Position 1', '53', waDistricts),
+    ).toEqual({
+      kind: 'counties',
+      countyKeys: ['tiger:county:53005', 'tiger:county:53021'],
+    });
+    expect(
+      resolveStateNamedArea(
+        'Ferry, Pend Oreille and Stevens Counties, Position 2',
+        '53',
+        waDistricts,
+      ),
+    ).toEqual({
+      kind: 'counties',
+      countyKeys: ['tiger:county:53019', 'tiger:county:53051', 'tiger:county:53065'],
+    });
+    expect(resolveStateNamedArea('Position 5', '53', waDistricts)).toBeNull();
+
+    const coDistricts = [
+      { source_key: 'tiger:state:08', name: 'Colorado' },
+      { source_key: 'tiger:cd:0803', name: 'Congressional District 3' },
+    ];
+    expect(resolveStateNamedArea('Congressional District 3', '08', coDistricts)).toEqual({
+      kind: 'exact',
+      districtKey: 'tiger:cd:0803',
+    });
+
+    const stateUnit = unit('state:WA', 'county', 'Washington', {
+      countyGeoid: null,
+      placeGeoid: null,
+      ownDistrictKey: 'tiger:state:53',
+      exactViaKeys: ['tiger:state:53'],
+    });
+    const out = plan({
+      state: 'WA',
+      units: new Map([[stateUnit.key, stateUnit]]),
+      rows: [
+        row(
+          stateUnit.key,
+          'trial-judge',
+          'Spokane County, Position 5',
+          'Superior Court Judge, Spokane County, Position 5',
+        ),
+        row(
+          stateUnit.key,
+          'trial-judge',
+          'Ferry, Pend Oreille and Stevens Counties, Position 2',
+          'Superior Court Judge, Ferry, Pend Oreille and Stevens Counties, Position 2',
+        ),
+      ],
+      stateDistricts: waDistricts,
+    });
+    expect(out.fallbackPlans).toEqual([
+      expect.objectContaining({
+        key: 'parent_fallback:state:WA:ferry-pend-oreille-and-stevens-counties-position-2',
+        viaKeys: ['tiger:county:53019', 'tiger:county:53051', 'tiger:county:53065'],
+      }),
+      expect.objectContaining({
+        key: 'parent_fallback:state:WA:spokane-county-position-5',
+        ownDistrictKey: 'tiger:county:53063',
+        viaKeys: ['tiger:county:53063'],
+        wholeUnitVoters: true,
+      }),
+    ]);
+
+    expect(
+      targetWardUnitGeoid({
+        jurisdictionKind: 'state',
+        countyGeoid: null,
+        placeGeoid: null,
+        ownDistrictKey: 'tiger:state:31',
+      }),
+    ).toBe('31');
+    expect(
+      targetWardUnitGeoid({
+        jurisdictionKind: 'township',
+        countyGeoid: '44003',
+        placeGeoid: null,
+        ownDistrictKey: 'tiger:cousub:4400318640',
+      }),
+    ).toBe('4400318640');
   });
 });

@@ -1,8 +1,11 @@
 import { existsSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { BGeometrySchema } from '@citizenrun/shared';
 import type { BGeometry, BZipCentroid, BundleManifest } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import type { Fact } from '../lib/facts.ts';
+import { encodeNdjsonGz } from '../lib/ndjson.ts';
+import { encodeFileAsync, sha256Hex } from './files.ts';
 import { planGeometryAsync } from './geometry.ts';
 import { BundleSpillStore, geometrySummaryRow } from './spill.ts';
 
@@ -200,6 +203,54 @@ describe('BundleSpillStore', () => {
       expect(await store.takeFacts('MI')).toEqual(facts);
       // Taking a second time returns empty because the file was consumed and removed.
       expect(await store.takeFacts('MI')).toEqual([]);
+    } finally {
+      await store.cleanup();
+    }
+  });
+
+  it('spills verified accepted geometry bytes directly without retaining WKB or re-encoding canonical files', async () => {
+    const store = new BundleSpillStore();
+    const wyRows = [
+      geomRow('tiger:state:56', 'e'.repeat(64)),
+      geomRow('tiger:vtd:560010001', 'f'.repeat(64)),
+    ];
+    try {
+      const canonical = await encodeFileAsync(wyRows, BGeometrySchema, 'geometry');
+      const summary = await store.spillVerifiedGeometryBytes(
+        'WY',
+        canonical.bytes,
+        canonical.sha256,
+      );
+      expect(summary).toEqual(wyRows.map(geometrySummaryRow));
+      expect(store.geometryMeta('WY')).toMatchObject({
+        state: 'WY',
+        sha256: canonical.sha256,
+        bytes: canonical.bytes.byteLength,
+        rows: 2,
+      });
+      expect(await store.readGeometry('WY')).toEqual(wyRows);
+
+      // Non-canonical gzip bytes (OS byte 0xff / unsorted rows) still normalize to canonical output.
+      const [firstWy, secondWy] = wyRows;
+      if (firstWy === undefined || secondWy === undefined) throw new Error('expected 2 WY rows');
+      const nonCanonical = encodeNdjsonGz([secondWy, firstWy]);
+      const normalizedSummary = await store.spillVerifiedGeometryBytes(
+        'WY',
+        nonCanonical,
+        sha256Hex(nonCanonical),
+      );
+      expect(normalizedSummary).toEqual([secondWy, firstWy].map(geometrySummaryRow));
+      expect(store.geometryMeta('WY')?.sha256).toBe(canonical.sha256);
+      expect(await store.readGeometry('WY')).toEqual(wyRows);
+
+      // Digest mismatch or invalid geometry line returns null.
+      expect(
+        await store.spillVerifiedGeometryBytes('WY', canonical.bytes, '0'.repeat(64)),
+      ).toBeNull();
+      const badBytes = encodeNdjsonGz([{ source_key: 'bad-geom', geom_hash: 'not-a-hash' }]);
+      expect(
+        await store.spillVerifiedGeometryBytes('WY', badBytes, sha256Hex(badBytes)),
+      ).toBeNull();
     } finally {
       await store.cleanup();
     }

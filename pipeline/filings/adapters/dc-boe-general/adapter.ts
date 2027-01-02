@@ -5,7 +5,7 @@
 // code, phone, email, pick-up date and filing date. Only the name and party, the heading and the
 // filing date are read; the contact person, address, ZIP, phone and email cells are never read into
 // a variable that leaves `parse` (D-084).
-import type { AllowedFilingRow, ElectionKind } from '@citizenrun/shared';
+import type { AllowedFilingRow, CandidacyStatusFromFiling, ElectionKind } from '@citizenrun/shared';
 import { filingKey } from '../../filing-key.ts';
 import { nameParts } from '../../name-parts.ts';
 import { FilingFormatError } from '../../types.ts';
@@ -98,11 +98,22 @@ function filedOn(row: readonly Cell[]): string | null {
 
 type Read = { row: AllowedFilingRow; electionKind: ElectionKind; officeHint: string | null };
 
+/** Options for reusing the DC BOE general-layout table parser on another election list. */
+export type ParseDcBoeGeneralOptions = {
+  readonly sourceId?: string;
+  readonly presenceStatus?: CandidacyStatusFromFiling;
+  readonly defaultElection?: {
+    readonly electionDate: string;
+    readonly kind: ElectionKind;
+  } | null;
+};
+
 /** The rows and unparsed lines of one part (the reader of the saved list's layout). */
 function parsePart(
   part: BodyPart,
   parse: ParseContext,
   partyLabels: Set<string>,
+  opts: Required<ParseDcBoeGeneralOptions>,
 ): { rows: Read[]; errors: number } {
   // The running title heads the first page; it could share a row with a page's first candidate.
   const [header, ...rest] = part.rows
@@ -111,7 +122,7 @@ function parsePart(
   if (header === undefined || !isHeaderRow(header, DC_BOE_GENERAL_HEADER)) {
     throw new FilingFormatError('the list header changed');
   }
-  const election = listElection(part.rows);
+  const election = listElection(part.rows) ?? opts.defaultElection;
   const rows: Read[] = [];
   let errors = 0;
   let office: string | null = null;
@@ -149,7 +160,7 @@ function parsePart(
       jurisdiction_text: DC_JURISDICTION,
       party: label === null ? null : dcBoeParty(label),
       filed_on: filedOn(row),
-      status: DC_BOE_PRESENCE,
+      status: opts.presenceStatus,
       election_date: election.electionDate,
       source_url: part.url,
     };
@@ -162,18 +173,27 @@ function byteOrder(a: string, b: string): number {
   return Buffer.compare(Buffer.from(a), Buffer.from(b));
 }
 
-/** Pure: the combined body of the general list to allow-listed rows. */
-function parseDcBoeGeneral(raw: Uint8Array, parse: ParseContext): ParseResult {
+/** Pure: parses any DC BOE general-layout candidate list text layer into allow-listed rows. */
+export function parseDcBoeGeneralList(
+  raw: Uint8Array,
+  parse: ParseContext,
+  opts: ParseDcBoeGeneralOptions = {},
+): ParseResult {
+  const resolved: Required<ParseDcBoeGeneralOptions> = {
+    sourceId: opts.sourceId ?? DC_BOE_GENERAL_SOURCE_ID,
+    presenceStatus: opts.presenceStatus ?? DC_BOE_PRESENCE,
+    defaultElection: opts.defaultElection ?? null,
+  };
   const partyLabels = new Set<string>();
   const filings = new Map<string, ParsedFiling>();
   let errors = 0;
   for (const part of bodyParts(raw)) {
-    const result = parsePart(part, parse, partyLabels);
+    const result = parsePart(part, parse, partyLabels, resolved);
     errors += result.errors;
     for (const read of result.rows) {
       const key = filingKey({
         state: DC_BOE_STATE,
-        source: DC_BOE_GENERAL_SOURCE_ID,
+        source: resolved.sourceId,
         electionDate: read.row.election_date,
         officeText: read.row.office_text,
         rawName: read.row.name,
@@ -191,6 +211,11 @@ function parseDcBoeGeneral(raw: Uint8Array, parse: ParseContext): ParseResult {
     partyLabels: [...partyLabels].sort(byteOrder),
     statusLabels: [],
   };
+}
+
+/** Pure: the combined body of the general list to allow-listed rows. */
+function parseDcBoeGeneral(raw: Uint8Array, parse: ParseContext): ParseResult {
+  return parseDcBoeGeneralList(raw, parse);
 }
 
 /** The adapter with its own fetcher (the run's when null). */

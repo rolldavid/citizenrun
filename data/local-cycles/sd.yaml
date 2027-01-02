@@ -1,12 +1,45 @@
-# Cited municipal election dates for South Dakota municipalities.
+# Cited local election dates for South Dakota.
 #
-# Under SDCL 9-13-1, each municipality chooses by January 14 of the election year whether to hold
-# its regular municipal election on the first Tuesday after the first Monday in June (June 8, 2027)
-# or November (November 2, 2027). Under SDCL 9-13-1.3, a municipal governing body may instead adopt
-# an ordinance requiring regular elections to be held only in even-numbered years (in which case no
-# 2027 election is held and terms expiring in 2027 run a year longer).
+# Municipalities (SDCL 9-13-1 / SDCL 9-13-1.3): each municipality chooses by January 14 of the
+# election year whether to hold its regular municipal election on the first Tuesday after the first
+# Monday in June (June 8, 2027) or November (November 2, 2027), or even-numbered years only. Leave
+# unconfirmed municipalities out of this file so no false 2027 municipal votes are emitted.
 #
-# Leave unconfirmed municipalities out of this file so no false 2027 votes are emitted. Add a row
-# only after confirming (1) the municipality has not adopted an even-year-only ordinance under
-# SDCL 9-13-1.3 and (2) the council's adopted June or November date after January 14, 2027.
-[]
+# Organized civil townships (SDCL 8-3-1): statutory annual township meeting is held every year on
+# the first Tuesday of March (March 2, 2027; weather fallback March 9, 2027).
+- state: SD
+  unit_key: census:175521
+  office_type_id: township-board
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: 2027-03-02
+  status: held
+  citation: SDCL 8-3-1
+  source_url: https://sdlegislature.gov/api/Statutes/8-3-1.html
+  quote: The citizens of each organized civil township qualified to vote at general elections shall annually assemble and hold a township meeting on the first Tuesday of March
+  read_on: 2026-12-30
+- state: SD
+  unit_key: census:175519
+  office_type_id: township-board
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: 2027-03-02
+  status: held
+  citation: SDCL 8-3-1
+  source_url: https://sdlegislature.gov/api/Statutes/8-3-1.html
+  quote: The citizens of each organized civil township qualified to vote at general elections shall annually assemble and hold a township meeting on the first Tuesday of March
+  read_on: 2026-12-30
+- state: SD
+  unit_key: census:225726
+  office_type_id: township-board
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: 2027-03-02
+  status: held
+  citation: SDCL 8-3-1
+  source_url: https://sdlegislature.gov/api/Statutes/8-3-1.html
+  quote: The citizens of each organized civil township qualified to vote at general elections shall annually assemble and hold a township meeting on the first Tuesday of March
+  read_on: 2026-12-30

@@ -1,8 +1,8 @@
 {
   "kind": "derived",
-  "sha256": "d26494ca7f75e17a96f26e96bb4cac128181db203e27521c2dfeacd0e4e9cf80",
+  "sha256": "e397c120fb69ae4ae9b2cda33243b6eaacca1759b9dd1e8bf335980e2205e25c",
   "contentType": "application/json",
-  "description": "Local contest title samples across state results feeds (NC, WA, PA, IL, GA, UT, ID, LA, VA, CT, AL, and NM) paired with stage 1 units exercising data/local-contests.yaml placement rules.",
+  "description": "Local contest title samples across state results feeds (NC, WA, PA, IL, GA, UT, ID, LA, VA, CT, AL, NM, NE, MO, WI, and AK) paired with stage 1 units exercising data/local-contests.yaml placement rules.",
   "inputs": [
     {
       "dataset": "nc-enrs",
@@ -55,6 +55,86 @@
     {
       "dataset": "pa-county-results",
       "edition": "2023-2025"
+    },
+    {
+      "dataset": "ne-county-results",
+      "edition": "2020-2026"
+    },
+    {
+      "dataset": "ne-canvass-book",
+      "edition": "2022-2026"
+    },
+    {
+      "dataset": "ne-sos-results",
+      "edition": "2024-2026"
+    },
+    {
+      "dataset": "mo-county-results",
+      "edition": "2024-2026"
+    },
+    {
+      "dataset": "county-local-vote-papers",
+      "edition": "2025-2026"
+    },
+    {
+      "dataset": "il-county-results",
+      "edition": "2023-2025"
+    },
+    {
+      "dataset": "il-platinum-results",
+      "edition": "2025"
+    },
+    {
+      "dataset": "il-electionstats-results",
+      "edition": "2023-2025"
+    },
+    {
+      "dataset": "il-liberty-txt",
+      "edition": "2023-2025"
+    },
+    {
+      "dataset": "il-kane-results",
+      "edition": "2023-2025"
+    },
+    {
+      "dataset": "wi-county-canvass",
+      "edition": "2025-2026"
+    },
+    {
+      "dataset": "wi-dane-results",
+      "edition": "2025-2026"
+    },
+    {
+      "dataset": "ak-county-results",
+      "edition": "2026"
+    },
+    {
+      "dataset": "ak-doe-results",
+      "edition": "2025-2026"
+    },
+    {
+      "dataset": "ca-county-files",
+      "edition": "2026"
+    },
+    {
+      "dataset": "civera-archives",
+      "edition": "2026"
+    },
+    {
+      "dataset": "or-county-results",
+      "edition": "2025"
+    },
+    {
+      "dataset": "ny-greene-results",
+      "edition": "2025"
+    },
+    {
+      "dataset": "ny-dutchess-results",
+      "edition": "2025-2026"
+    },
+    {
+      "dataset": "il-regional-enr",
+      "edition": "2026"
     }
   ],
   "tool": {

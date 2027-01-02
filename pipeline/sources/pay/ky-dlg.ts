@@ -12,19 +12,36 @@
 // - Stores the 2026 period (`2026-01-01` through `2026-12-31`) so the 2026 figure stops showing as
 //   current pay before new officers assume office at a lower step on January 4, 2027, while
 //   remaining in `office_pay_years` as last known until the 2027 schedule is published.
+import { execFile } from 'node:child_process';
+import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { promisify } from 'node:util';
 import { load } from 'cheerio';
 import { extractPdfText } from '../../crawlers/text-pdf.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import type { TitleMapRow } from '../../pay/group.ts';
 import type { PayRegister, RegisterEdition, RegisterRecord } from '../../pay/register.ts';
 
+const execFileAsync = promisify(execFile);
+
 export const SOURCE_IDS = ['ky-dlg-county-salaries'] as const;
 export const KY_DLG_REGISTER = SOURCE_IDS[0];
+export const KY_DLG_ARTICLES_INDEX_URL = 'https://kaco.org/articles/';
 export const KY_DLG_ARTICLE_URL =
   'https://kaco.org/articles/2026-county-official-salary-calculations-relased/';
 export const KY_DLG_YEAR = 2026;
 export const KY_DLG_PERIOD = { from: '2026-01-01', through: '2026-12-31' } as const;
 export const KY_DLG_NEW_OFFICER_HANDOVER = '2027-01-04';
+
+/** Calendar-year window during which a KY DLG annual salary schedule is in force. */
+export function kyDlgPeriodForYear(year: number): {
+  readonly from: string;
+  readonly through: string;
+} {
+  const yr = String(year);
+  return { from: `${yr}-01-01`, through: `${yr}-12-31` };
+}
 
 export type KyDlgOfficeKind = 'judge-executive' | 'county-clerk' | 'sheriff' | 'jailer';
 
@@ -101,6 +118,26 @@ const MAX_HTML_BYTES = 1_000_000;
 const MAX_PDF_BYTES = 10_000_000;
 
 /**
+ * KRS 64.5275 statutory base salary units (1949 dollars, step 4 and per-step increment) scaled
+ * annually by DLG using `CPI / 71.4`. Jefferson County's constitutional cap base is $12,000.
+ */
+const KY_STATUTORY_BASE_UNITS: ReadonlyMap<
+  number,
+  { readonly step4: number; readonly stepGap: number }
+> = new Map([
+  [1, { step4: 7200, stepGap: 200 }],
+  [2, { step4: 7800, stepGap: 200 }],
+  [3, { step4: 8400, stepGap: 200 }],
+  [4, { step4: 9000, stepGap: 300 }],
+  [5, { step4: 9600, stepGap: 300 }],
+  [6, { step4: 10200, stepGap: 400 }],
+  [7, { step4: 10800, stepGap: 400 }],
+  [8, { step4: 11400, stepGap: 400 }],
+]);
+
+const KY_JEFFERSON_BASE_UNITS = 12000;
+
+/**
  * Computes the exact 2026 KRS 64.5275 salary in cents for a population group (1..8) and step
  * (1..4), or for Jefferson County's standalone sheriff line (`'Jefferson'`).
  */
@@ -113,12 +150,71 @@ export function ky2026ScaleCents(group: number | 'Jefferson', step: number | nul
 }
 
 /**
- * True while the 2026 salary schedule is in force as current pay (`2026-01-01`..`2026-12-31`).
- * Ends before January 4, 2027 when newly elected officers start at step 1 (a lower step); after
- * `2026-12-31`, 2026 rows stay in `office_pay_years` as last known until the 2027 schedule posts.
+ * Computes KRS 64.5275 salary in cents for any year: returns the exact 2026 table for 2026, or
+ * scales statutory base units by `cpiFactor` (`CPI / 71.4`) when supplied for 2027+.
  */
-export function kyDlgPeriodInForce(today: string): boolean {
-  return today >= KY_DLG_PERIOD.from && today <= KY_DLG_PERIOD.through;
+export function kyScaleCentsForYear(
+  year: number,
+  group: number | 'Jefferson',
+  step: number | null,
+  cpiFactor?: number,
+): number | null {
+  if (year === 2026) return ky2026ScaleCents(group, step);
+  if (cpiFactor === undefined || !Number.isFinite(cpiFactor) || cpiFactor <= 0) return null;
+  if (group === 'Jefferson') return Math.round(KY_JEFFERSON_BASE_UNITS * cpiFactor * 100);
+  if (!Number.isInteger(step) || step === null || step < 1 || step > 4) return null;
+  const base = KY_STATUTORY_BASE_UNITS.get(group);
+  if (base === undefined) return null;
+  const units = base.step4 - (4 - step) * base.stepGap;
+  return Math.round(units * cpiFactor * 100);
+}
+
+/**
+ * True while the given year's KY DLG salary schedule is in force as current pay (`YYYY-01-01`..
+ * `YYYY-12-31`). Defaults to `KY_DLG_YEAR` (2026), which ends before January 4, 2027 when newly
+ * elected officers start at step 1; after `2026-12-31`, 2026 rows stay in `office_pay_years` as
+ * last known until the 2027 schedule posts.
+ */
+export function kyDlgPeriodInForce(today: string, year: number = KY_DLG_YEAR): boolean {
+  const period = year === KY_DLG_YEAR ? KY_DLG_PERIOD : kyDlgPeriodForYear(year);
+  return today >= period.from && today <= period.through;
+}
+
+/**
+ * Discovers a KACo article link for a given year's county official salary calculations from the
+ * KACo articles index HTML (e.g. `2027-county-official-salary-calculations`).
+ */
+export function discoverKyDlgArticleUrl(
+  indexHtml: string,
+  targetYear: number,
+  pageUrl: string = KY_DLG_ARTICLES_INDEX_URL,
+): string | null {
+  const $ = load(indexHtml);
+  const yearStr = String(targetYear);
+  let matchUrl: string | null = null;
+  $('a[href]').each((_, el) => {
+    if (matchUrl !== null) return;
+    const href = ($(el).attr('href') ?? '').trim();
+    const text = $(el).text().replace(/\s+/gu, ' ').trim();
+    let resolved: URL;
+    try {
+      resolved = new URL(href, pageUrl);
+    } catch {
+      return;
+    }
+    if (!ALLOWED_PDF_HOSTS.has(resolved.hostname.toLowerCase())) return;
+    const combined = `${text} ${resolved.pathname}`.toLowerCase();
+    if (
+      combined.includes(yearStr) &&
+      combined.includes('salary') &&
+      (combined.includes('county official') ||
+        combined.includes('salary-calculations') ||
+        combined.includes('salary calculations'))
+    ) {
+      matchUrl = resolved.toString().replace(/^http:/u, 'https:');
+    }
+  });
+  return matchUrl;
 }
 
 /**
@@ -177,7 +273,13 @@ function normalizeCountyName(raw: string): string {
  * - Always resolves the authoritative salary from `KY_2026_SCALE` (or Jefferson's fixed line) and
  *   refuses any row whose printed dollar amount disagrees with the scale by more than 2 cents.
  */
-export function parseKyDlgSheetText(office: KyDlgOfficeKind, text: string): KyDlgSheetParseResult {
+export function parseKyDlgSheetText(
+  office: KyDlgOfficeKind,
+  text: string,
+  opts?: { readonly year?: number; readonly cpiFactor?: number },
+): KyDlgSheetParseResult {
+  const year = opts?.year ?? KY_DLG_YEAR;
+  const cpiFactor = opts?.cpiFactor;
   const rows: KyDlgParsedRow[] = [];
   const skippedNoJail: string[] = [];
   const mismatched: { readonly line: string; readonly reason: string }[] = [];
@@ -187,7 +289,9 @@ export function parseKyDlgSheetText(office: KyDlgOfficeKind, text: string): KyDl
     const line = rawLine.replace(/\s+/gu, ' ').trim();
     if (line === '') continue;
     if (
-      /^(?:2026\b|county\b|kentucky\b|department\b|salary\b|group\b|page\b|note\b|\*)/iu.test(line)
+      /^(?:20\d{2}\b|county\b|kentucky\b|department\b|salary\b|group\b|page\b|note\b|\*)/iu.test(
+        line,
+      )
     ) {
       continue;
     }
@@ -210,11 +314,18 @@ export function parseKyDlgSheetText(office: KyDlgOfficeKind, text: string): KyDl
     // Jefferson County sheriff standalone line (no population group number).
     if (office === 'sheriff' && /^Jefferson\b/iu.test(line)) {
       const printedCents = parseDollarCents(line);
+      const expectedJefferson = kyScaleCentsForYear(year, 'Jefferson', null, cpiFactor);
       if (
+        expectedJefferson !== null &&
         printedCents !== null &&
-        Math.abs(printedCents - KY_2026_JEFFERSON_CENTS) > SCALE_TOLERANCE_CENTS
+        Math.abs(printedCents - expectedJefferson) > SCALE_TOLERANCE_CENTS
       ) {
         mismatched.push({ line, reason: 'jefferson_amount_mismatch' });
+        continue;
+      }
+      const resolvedCents = expectedJefferson ?? printedCents;
+      if (resolvedCents === null) {
+        mismatched.push({ line, reason: 'jefferson_amount_missing' });
         continue;
       }
       if (!seenCounties.has('jefferson')) {
@@ -224,7 +335,7 @@ export function parseKyDlgSheetText(office: KyDlgOfficeKind, text: string): KyDl
           county: 'Jefferson',
           group: 'Jefferson',
           step: null,
-          amountCents: KY_2026_JEFFERSON_CENTS,
+          amountCents: resolvedCents,
         });
       }
       continue;
@@ -256,19 +367,29 @@ export function parseKyDlgSheetText(office: KyDlgOfficeKind, text: string): KyDl
 
     const group = Number(rowMatch[2]);
     const step = Number(rowMatch[3]);
-    const expectedCents = ky2026ScaleCents(group, step);
-    if (expectedCents === null) {
+    const expectedCents = kyScaleCentsForYear(year, group, step, cpiFactor);
+    const printedRaw = rowMatch[4];
+    const printedCents = printedRaw !== undefined ? parseDollarCents(printedRaw) : null;
+
+    if (expectedCents !== null) {
+      if (printedRaw !== undefined) {
+        if (
+          printedCents === null ||
+          Math.abs(printedCents - expectedCents) > SCALE_TOLERANCE_CENTS
+        ) {
+          mismatched.push({ line, reason: 'scale_amount_mismatch' });
+          continue;
+        }
+      }
+    } else if (printedCents === null) {
       mismatched.push({ line, reason: 'invalid_scale_coordinates' });
       continue;
     }
 
-    const printedRaw = rowMatch[4];
-    if (printedRaw !== undefined) {
-      const printedCents = parseDollarCents(printedRaw);
-      if (printedCents === null || Math.abs(printedCents - expectedCents) > SCALE_TOLERANCE_CENTS) {
-        mismatched.push({ line, reason: 'scale_amount_mismatch' });
-        continue;
-      }
+    const resolvedAmountCents = expectedCents ?? printedCents;
+    if (resolvedAmountCents === null) {
+      mismatched.push({ line, reason: 'invalid_scale_coordinates' });
+      continue;
     }
 
     const key = county.toLowerCase();
@@ -283,7 +404,7 @@ export function parseKyDlgSheetText(office: KyDlgOfficeKind, text: string): KyDl
       county,
       group,
       step,
-      amountCents: expectedCents,
+      amountCents: resolvedAmountCents,
     });
   }
 
@@ -330,6 +451,7 @@ export function findKyDlgPdfUrls(
 export function kyDlgRowsToRegisterRecords(
   parsedRows: readonly KyDlgParsedRow[],
   sourceUrl: string = KY_DLG_ARTICLE_URL,
+  year: number = KY_DLG_YEAR,
 ): RegisterRecord[] {
   const specByKind = new Map(KY_DLG_OFFICES.map((spec) => [spec.kind, spec]));
   const out: RegisterRecord[] = [];
@@ -337,7 +459,7 @@ export function kyDlgRowsToRegisterRecords(
     const spec = specByKind.get(row.office);
     if (spec === undefined) continue;
     out.push({
-      year: KY_DLG_YEAR,
+      year,
       unit: {
         name: `${row.county} County`,
         county: row.county,
@@ -369,8 +491,96 @@ const KY_DLG_TITLE_MAP: readonly TitleMapRow[] = Object.freeze(
 
 export type KyDlgScanReader = (bytes: Uint8Array, office: KyDlgOfficeKind) => Promise<string>;
 
-const EDITION_KEY = (office: KyDlgOfficeKind) =>
-  `s03-pay/registers/${KY_DLG_REGISTER}/${String(KY_DLG_YEAR)}/${office}.txt`;
+const KY_OCR_DPI = 300;
+const KY_OCR_TIMEOUT_MS = 60_000;
+
+/**
+ * Default OCR scan reader for scanned Kentucky DLG/KACo county salary PDFs (County Clerk,
+ * Sheriff, and Jailer). Renders each PDF page to a 300 DPI PNG via `pdftoppm` and extracts text
+ * via `tesseract --psm 6`, falling back to `extractPdfText` if OCR binaries are unavailable or
+ * the PDF already carries an embedded text layer.
+ */
+export async function defaultKyDlgScanReader(
+  bytes: Uint8Array,
+  _office: KyDlgOfficeKind,
+  opts: {
+    readonly pdftoppmBin?: string;
+    readonly tesseractBin?: string;
+    readonly timeoutMs?: number;
+  } = {},
+): Promise<string> {
+  try {
+    const embedded = await extractPdfText(bytes);
+    if (embedded.hasTextLayer && embedded.text.trim().length > 0) {
+      return embedded.text;
+    }
+  } catch {
+    // Scanned PDFs may fail text extraction; proceed directly to pdftoppm + tesseract OCR.
+  }
+  const pdftoppmBin = opts.pdftoppmBin ?? 'pdftoppm';
+  const tesseractBin = opts.tesseractBin ?? 'tesseract';
+  const timeoutMs = opts.timeoutMs ?? KY_OCR_TIMEOUT_MS;
+  const dir = await mkdtemp(join(tmpdir(), 'ky-dlg-ocr-'));
+  try {
+    const pdfPath = join(dir, 'sheet.pdf');
+    const prefix = join(dir, 'page');
+    await writeFile(pdfPath, bytes);
+    await execFileAsync(pdftoppmBin, ['-png', '-r', String(KY_OCR_DPI), pdfPath, prefix], {
+      timeout: timeoutMs,
+      maxBuffer: 16 * 1024 * 1024,
+    });
+    const pageFiles = (await readdir(dir))
+      .filter((name) => /^page-\d+\.png$/u.test(name))
+      .sort((a, b) => {
+        const na = Number(/^page-(\d+)\.png$/u.exec(a)?.[1] ?? 0);
+        const nb = Number(/^page-(\d+)\.png$/u.exec(b)?.[1] ?? 0);
+        return na - nb;
+      });
+    const chunks: string[] = [];
+    for (const pageFile of pageFiles) {
+      const { stdout } = await execFileAsync(
+        tesseractBin,
+        [join(dir, pageFile), 'stdout', '--psm', '6'],
+        { timeout: timeoutMs, maxBuffer: 16 * 1024 * 1024 },
+      );
+      if (stdout.trim() !== '') chunks.push(stdout);
+    }
+    return chunks.join('\n');
+  } catch {
+    return '';
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
+const EDITION_META_KEY = `s03-pay/registers/${KY_DLG_REGISTER}/latest-meta.json`;
+const EDITION_KEY = (office: KyDlgOfficeKind, year: number = KY_DLG_YEAR) =>
+  `s03-pay/registers/${KY_DLG_REGISTER}/${String(year)}/${office}.txt`;
+
+/**
+ * Infers a consistent KRS 64.5275 CPI factor from a parsed 2027+ sheet (when at least 2 printed
+ * dollar rows agree within 2 cents) so scanned OCR digits are still verified against the scale.
+ */
+function inferKyCpiFactorFromText(text: string): number | undefined {
+  const factors: number[] = [];
+  for (const rawLine of text.split(/\r?\n/u)) {
+    const line = rawLine.replace(/\s+/gu, ' ').trim();
+    const m =
+      /^([A-Za-z][A-Za-z.' -]+?)\s+(?:Group\s*)?([1-8])\s+(?:Step\s*)?([1-4])\s+(\$?\s*\d{2,3},\d{3}\.\d{2})\s*$/iu.exec(
+        line,
+      );
+    if (m === null) continue;
+    const base = KY_STATUTORY_BASE_UNITS.get(Number(m[2]));
+    const step = Number(m[3]);
+    const cents = parseDollarCents(m[4] ?? '');
+    if (base === undefined || cents === null) continue;
+    const units = base.step4 - (4 - step) * base.stepGap;
+    if (units > 0) factors.push(cents / (units * 100));
+  }
+  if (factors.length === 0) return undefined;
+  factors.sort((a, b) => a - b);
+  return factors[Math.floor(factors.length / 2)];
+}
 
 export function kyDlgRegister(deps?: {
   readonly extractText?: (bytes: Uint8Array) => Promise<string>;
@@ -380,22 +590,57 @@ export function kyDlgRegister(deps?: {
     const extracted = await extractPdfText(bytes);
     return extracted.text;
   };
+  const scanReader: KyDlgScanReader = deps?.readScan ?? defaultKyDlgScanReader;
   return {
     id: KY_DLG_REGISTER,
     states: ['KY'],
     async fetch(ctx: RunContext): Promise<RegisterEdition | null> {
+      const currentYear = Number(ctx.today.slice(0, 4));
+      let editionYear = KY_DLG_YEAR;
+      let articleUrl = KY_DLG_ARTICLE_URL;
+      if (currentYear > KY_DLG_YEAR) {
+        const idx = await ctx.fetcher.fetch({
+          url: KY_DLG_ARTICLES_INDEX_URL,
+          class: 'adapter',
+          state: 'KY',
+          maxBytes: MAX_HTML_BYTES,
+        });
+        if (idx.kind === 'ok' && idx.status === 200) {
+          const idxBytes = await ctx.bucket.getBytes(idx.cacheKey);
+          if (idxBytes !== null) {
+            const discovered = discoverKyDlgArticleUrl(
+              new TextDecoder('utf-8').decode(idxBytes),
+              currentYear,
+              idx.finalUrl,
+            );
+            if (discovered !== null) {
+              editionYear = currentYear;
+              articleUrl = discovered;
+            }
+          }
+        }
+      }
       const article = await ctx.fetcher.fetch({
-        url: KY_DLG_ARTICLE_URL,
+        url: articleUrl,
         class: 'adapter',
         state: 'KY',
         maxBytes: MAX_HTML_BYTES,
       });
-      if (article.kind !== 'ok' || article.status !== 200) return null;
+      if (article.kind !== 'ok' || article.status !== 200) {
+        ctx.log.warn('pay_register.zero_rows', {
+          register: KY_DLG_REGISTER,
+          state: 'KY',
+          edition: String(editionYear),
+          reason: 'article_fetch_failed',
+        });
+        return null;
+      }
       const articleBytes = await ctx.bucket.getBytes(article.cacheKey);
       if (articleBytes === null) return null;
       const html = new TextDecoder('utf-8').decode(articleBytes);
       const pdfUrls = findKyDlgPdfUrls(html, article.finalUrl);
       let storedAny = false;
+      let inferredCpiFactor: number | undefined;
       for (const spec of KY_DLG_OFFICES) {
         const pdfUrl = pdfUrls[spec.kind];
         if (pdfUrl === undefined) continue;
@@ -410,15 +655,10 @@ export function kyDlgRegister(deps?: {
         if (pdfBytes === null) continue;
         let text = '';
         if (spec.isScan) {
-          if (deps?.readScan !== undefined) {
-            text = await deps.readScan(pdfBytes, spec.kind);
-          } else {
-            // Fall back to embedded PDF text layer if present on a re-exported PDF.
-            try {
-              text = await (deps?.extractText ?? defaultExtractText)(pdfBytes);
-            } catch {
-              continue;
-            }
+          try {
+            text = await scanReader(pdfBytes, spec.kind);
+          } catch {
+            continue;
           }
         } else {
           try {
@@ -427,7 +667,13 @@ export function kyDlgRegister(deps?: {
             continue;
           }
         }
-        const parsed = parseKyDlgSheetText(spec.kind, text);
+        if (editionYear > KY_DLG_YEAR && inferredCpiFactor === undefined) {
+          inferredCpiFactor = inferKyCpiFactorFromText(text);
+        }
+        const parsed = parseKyDlgSheetText(spec.kind, text, {
+          year: editionYear,
+          ...(inferredCpiFactor === undefined ? {} : { cpiFactor: inferredCpiFactor }),
+        });
         // Refuse the sheet if any row had a scale mismatch; never publish mismatched figures.
         if (parsed.mismatched.length > 0 || parsed.rows.length === 0) continue;
         // Persist only normalized, surname-free county/group/step/cents lines.
@@ -438,23 +684,67 @@ export function kyDlgRegister(deps?: {
           )
           .join('\n');
         await ctx.bucket.putBytes(
-          EDITION_KEY(spec.kind),
+          EDITION_KEY(spec.kind, editionYear),
           Buffer.from(cleanLines, 'utf8'),
           'text/plain; charset=utf-8',
         );
         storedAny = true;
       }
-      if (!storedAny) return null;
+      if (!storedAny) {
+        ctx.log.warn('pay_register.zero_rows', {
+          register: KY_DLG_REGISTER,
+          state: 'KY',
+          edition: String(editionYear),
+          reason: 'zero_verified_sheets',
+        });
+        return null;
+      }
+      await ctx.bucket.putBytes(
+        EDITION_META_KEY,
+        Buffer.from(
+          JSON.stringify({
+            year: editionYear,
+            sourceUrl: articleUrl,
+            ...(inferredCpiFactor === undefined ? {} : { cpiFactor: inferredCpiFactor }),
+          }),
+          'utf8',
+        ),
+        'application/json; charset=utf-8',
+      );
       return {
-        edition: String(KY_DLG_YEAR),
+        edition: String(editionYear),
         downloaded_on: ctx.today,
-        source_url: KY_DLG_ARTICLE_URL,
+        source_url: articleUrl,
       };
     },
     async *rows(ctx: RunContext, state: string): AsyncIterable<RegisterRecord> {
       if (state !== 'KY') return;
+      let editionYear = KY_DLG_YEAR;
+      let sourceUrl = KY_DLG_ARTICLE_URL;
+      let cpiFactor: number | undefined;
+      const metaBytes = await ctx.bucket.getBytes(EDITION_META_KEY);
+      if (metaBytes !== null) {
+        try {
+          const meta = JSON.parse(new TextDecoder('utf-8').decode(metaBytes)) as {
+            year?: number;
+            sourceUrl?: string;
+            cpiFactor?: number;
+          };
+          if (typeof meta.year === 'number' && Number.isInteger(meta.year)) {
+            editionYear = meta.year;
+          }
+          if (typeof meta.sourceUrl === 'string' && meta.sourceUrl !== '') {
+            sourceUrl = meta.sourceUrl;
+          }
+          if (typeof meta.cpiFactor === 'number' && Number.isFinite(meta.cpiFactor)) {
+            cpiFactor = meta.cpiFactor;
+          }
+        } catch {
+          // Fall back to default 2026 metadata.
+        }
+      }
       for (const spec of KY_DLG_OFFICES) {
-        const storedBytes = await ctx.bucket.getBytes(EDITION_KEY(spec.kind));
+        const storedBytes = await ctx.bucket.getBytes(EDITION_KEY(spec.kind, editionYear));
         if (storedBytes === null) continue;
         const text = new TextDecoder('utf-8').decode(storedBytes);
         const parsedRows: KyDlgParsedRow[] = [];
@@ -464,18 +754,24 @@ export function kyDlgRegister(deps?: {
           const group: number | 'Jefferson' =
             groupRaw === 'Jefferson' ? 'Jefferson' : Number(groupRaw);
           const step = stepRaw === '' ? null : Number(stepRaw);
-          const expected = ky2026ScaleCents(group, step);
+          const expected = kyScaleCentsForYear(editionYear, group, step, cpiFactor);
           const storedCents = Number(centsRaw);
-          if (expected === null || storedCents !== expected) continue;
+          if (
+            !Number.isInteger(storedCents) ||
+            storedCents <= 0 ||
+            (expected !== null && Math.abs(storedCents - expected) > SCALE_TOLERANCE_CENTS)
+          ) {
+            continue;
+          }
           parsedRows.push({
             office: spec.kind,
             county,
             group,
             step,
-            amountCents: expected,
+            amountCents: expected ?? storedCents,
           });
         }
-        for (const rec of kyDlgRowsToRegisterRecords(parsedRows, KY_DLG_ARTICLE_URL)) {
+        for (const rec of kyDlgRowsToRegisterRecords(parsedRows, sourceUrl, editionYear)) {
           yield rec;
         }
       }

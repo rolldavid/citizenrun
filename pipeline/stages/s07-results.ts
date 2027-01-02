@@ -76,6 +76,11 @@ import {
 import type { MedslRow, MedslYear, MedslYearSource } from '../sources/medsl.ts';
 import { choiceRole } from '../sources/state-results/aggregate.ts';
 import {
+  DEFAULT_DISCOVERED_CANVASS_STATE_TIMEOUT_MS,
+  emitUnverifiedElectionReviewLeads,
+  ingestDiscoveredCountyCanvassesForState,
+} from '../sources/state-results/discovered-county-canvasses.ts';
+import {
   RESULTS_STATES,
   ResultsFormatError,
   STATE_RESULTS_SOURCES,
@@ -243,6 +248,12 @@ export type S07ResultsDeps = {
   readonly loadUnopposedWinners?: typeof loadUncontestedWinnersForState;
   /** Optional official House Clerk top federal contest benchmarks for precinct file completeness checks. */
   readonly houseClerkBenchmarks?: readonly HouseClerkBenchmark[];
+  /** Optional bounded rotating discovered county canvass PDF ingestion hook. */
+  readonly ingestDiscoveredCanvasses?: typeof ingestDiscoveredCountyCanvassesForState;
+  /** Optional zero-PII unverified election review-lead emitter (`off_ballot_cancel` / `special_election_vacancy`). */
+  readonly emitDiscoveredElectionLeads?: typeof emitUnverifiedElectionReviewLeads;
+  /** Optional per-state timeout budget (ms) for discovered county canvass PDF ingestion. */
+  readonly discoveredCanvassTimeoutMs?: number;
 };
 
 /** The check of a history run, with its counts as JSON (`results_history:<ST>` and per source). */
@@ -1760,6 +1771,98 @@ export function evaluateResultsZeroPlacedAlarm(input: {
   };
 }
 
+/** Minimum contest count before flagging a low-placement reader warning. */
+export const RESULTS_LOW_PLACEMENT_MIN_CONTESTS = 50;
+
+/** Minimum fraction of contests placed before flagging a low-placement reader warning (20%). */
+export const RESULTS_LOW_PLACEMENT_MIN_RATE = 0.2;
+
+export type ResultsLowPlacementAlarm = {
+  readonly sourceId: string;
+  readonly state: string;
+  readonly contests: number;
+  readonly placed: number;
+  readonly placementRate: number;
+  readonly placementPercent: number;
+  readonly reasons?: ResultsUnplacedReasons | undefined;
+};
+
+/**
+ * Flags a results reader with at least `RESULTS_LOW_PLACEMENT_MIN_CONTESTS` contests that places
+ * strictly less than `RESULTS_LOW_PLACEMENT_MIN_RATE` (20%) of its contests, unless documented in
+ * `knownReasons`.
+ */
+export function evaluateResultsLowPlacementAlarm(input: {
+  readonly sourceId: string;
+  readonly state: string;
+  readonly contests: number;
+  readonly placed: number;
+  readonly reasons?: ResultsUnplacedReasons | undefined;
+  readonly knownReasons?: Readonly<Record<string, string>>;
+}): ResultsLowPlacementAlarm | null {
+  if (input.contests < RESULTS_LOW_PLACEMENT_MIN_CONTESTS) {
+    return null;
+  }
+  const placementRate = input.placed / input.contests;
+  if (placementRate >= RESULTS_LOW_PLACEMENT_MIN_RATE) {
+    return null;
+  }
+  if (input.knownReasons !== undefined && Object.hasOwn(input.knownReasons, input.sourceId)) {
+    return null;
+  }
+  return {
+    sourceId: input.sourceId,
+    state: input.state,
+    contests: input.contests,
+    placed: input.placed,
+    placementRate,
+    placementPercent: Number((placementRate * 100).toFixed(1)),
+    ...(input.reasons === undefined ? {} : { reasons: input.reasons }),
+  };
+}
+
+/**
+ * Evaluates per-source `results_export:<ST>:<source>` checks and returns structured low-placement
+ * warnings for any reader with >= 50 contests placing < 20%, without mutating check pass/fail state.
+ */
+export function evaluateResultsExportChecksForLowPlacement(
+  state: string,
+  checks: readonly Check[],
+  knownReasons?: Readonly<Record<string, string>>,
+): { readonly alarms: readonly ResultsLowPlacementAlarm[] } {
+  const prefix = `results_export:${state}:`;
+  const alarms: ResultsLowPlacementAlarm[] = [];
+  for (const check of checks) {
+    if (!check.name.startsWith(prefix)) continue;
+    const suffix = check.name.slice(prefix.length);
+    if (/^\d{4}(?:-\d{2}-\d{2})?$/u.test(suffix)) continue;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(check.detail);
+    } catch {
+      continue;
+    }
+    if (typeof parsed !== 'object' || parsed === null) continue;
+    const record = parsed as Record<string, unknown>;
+    const contests = typeof record['contests'] === 'number' ? record['contests'] : 0;
+    const mapped = typeof record['mapped'] === 'number' ? record['mapped'] : 0;
+    const sourceId = typeof record['source'] === 'string' ? record['source'] : suffix;
+    const reasons = parseUnplacedReasons(record['reasons']);
+    const alarm = evaluateResultsLowPlacementAlarm({
+      sourceId,
+      state,
+      contests,
+      placed: mapped,
+      ...(reasons === undefined ? {} : { reasons }),
+      ...(knownReasons === undefined ? {} : { knownReasons }),
+    });
+    if (alarm !== null) {
+      alarms.push(alarm);
+    }
+  }
+  return { alarms };
+}
+
 /**
  * Evaluates per-source `results_export:<ST>:<source>` checks and marks any reader that parsed
  * over 50 contests with zero canonical placements as failed (`passed: false`).
@@ -1837,17 +1940,64 @@ async function statePart(
     ).map((row) => [row.election_key, row.date] as const),
   );
   try {
+    const parseContext = await loadParseContext(ctx, state, ctx.today);
+    const archivedCertification = archivedCertificationOf(state, refs);
     const outcome = await (deps.runStateResults ?? runStateResults)(ctx, state, {
-      parseContext: await loadParseContext(ctx, state, ctx.today),
+      parseContext,
       certificationByElectionKey: certification,
       inventory,
-      archivedCertification: archivedCertificationOf(state, refs),
+      archivedCertification,
       ...(deps.fromYear === undefined ? {} : { history: { fromYear: deps.fromYear } }),
     });
     await (deps.readNewestExport ?? readNewestExport)(ctx, state);
+    try {
+      await (deps.emitDiscoveredElectionLeads ?? emitUnverifiedElectionReviewLeads)(ctx, state);
+    } catch (error) {
+      ctx.log.warn('s07_results.discovered_election_leads_failed', {
+        state,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+    const existingSourceKeys = new Set(outcome.rows.map((row) => row.source_key));
+    let supplementalRows: readonly BResult[] = [];
+    let supplementalTerms: readonly ContestTermRow[] = [];
+    try {
+      const discovered = await (
+        deps.ingestDiscoveredCanvasses ?? ingestDiscoveredCountyCanvassesForState
+      )(ctx, state, {
+        parseContext,
+        inventory,
+        certificationByElectionKey: certification,
+        archivedCertification,
+        existingSourceKeys,
+        timeoutMs: deps.discoveredCanvassTimeoutMs ?? DEFAULT_DISCOVERED_CANVASS_STATE_TIMEOUT_MS,
+      });
+      supplementalRows = discovered.resolvedRows.filter(
+        (row) => !existingSourceKeys.has(row.source_key),
+      );
+      const addedKeys = new Set(supplementalRows.map((row) => row.source_key));
+      supplementalTerms = discovered.contestTerms.filter((term) => addedKeys.has(term.result_key));
+    } catch (error) {
+      ctx.log.warn('s07_results.discovered_county_canvasses_failed', {
+        state,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+    const combinedRows =
+      supplementalRows.length === 0
+        ? outcome.rows
+        : [...outcome.rows, ...supplementalRows].sort((a, b) =>
+            byteOrder(a.source_key, b.source_key),
+          );
+    const combinedContestTerms =
+      supplementalTerms.length === 0
+        ? (outcome.contestTerms ?? [])
+        : [...(outcome.contestTerms ?? []), ...supplementalTerms].sort((a, b) =>
+            byteOrder(a.result_key, b.result_key),
+          );
     const localMatchReport = computeStateLocalMatchReport({
       state,
-      contests: outcome.rows.map((row) => ({
+      contests: combinedRows.map((row) => ({
         contestName: row.office_key,
         choices: (row.candidates ?? []).map((c) => c.name),
         matchedOfficeKey: row.office_key,
@@ -1892,12 +2042,35 @@ async function statePart(
             }),
       });
     }
+    const lowPlacement = evaluateResultsExportChecksForLowPlacement(
+      state,
+      evaluatedSourceChecks.checks,
+    );
+    for (const alarm of lowPlacement.alarms) {
+      ctx.log.warn('s07_results.reader_low_placement_alarm', {
+        state: alarm.state,
+        source: alarm.sourceId,
+        contests: alarm.contests,
+        placed: alarm.placed,
+        placement_percent: alarm.placementPercent,
+        ...(alarm.reasons === undefined
+          ? {}
+          : {
+              unresolved: alarm.reasons.unresolved,
+              shared_key: alarm.reasons.sharedKey,
+              turnout: alarm.reasons.turnout,
+              empty: alarm.reasons.empty,
+              write_in_only: alarm.reasons.writeInOnly,
+              magnitude: alarm.reasons.magnitude,
+            }),
+      });
+    }
     const overallCheck =
       evaluatedSourceChecks.alarms.length > 0 ? { ...outcome.check, passed: false } : outcome.check;
     return {
       kind: 'rows',
-      rows: outcome.rows,
-      contestTerms: outcome.contestTerms ?? [],
+      rows: combinedRows,
+      contestTerms: combinedContestTerms,
       checks: [
         overallCheck,
         // One check per source of the state (`results_export:<ST>:<source id>`).

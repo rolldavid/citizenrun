@@ -1,0 +1,3152 @@
+{
+  "schema_version": 1,
+  "table_id": "nj-governing-bodies-2026",
+  "basis": "board_budget_total",
+  "year": 2026,
+  "source": "New Jersey DCA User-Friendly Budget Database (2026 Summary)",
+  "source_url": "https://www.nj.gov/dca/dlgs/programs/mc_budget_docs/UFB%20Database%20-%20FINAL.xlsm",
+  "covers": "Budgeted base pay of the governing body combined (including mayor); body total only, never single-person pay.",
+  "rows": [
+    {
+      "slug": "nj-absecon-city-council-member-at-large",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 7750000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 8
+    },
+    {
+      "slug": "nj-absecon-city-council-member-ward-1",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 7750000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 8
+    },
+    {
+      "slug": "nj-absecon-city-council-member-ward-2",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 7750000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 8
+    },
+    {
+      "slug": "nj-alexandria-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2040000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-allamuchy-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 4056000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-allentown-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2724915,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-alloway-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2749900,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 3
+    },
+    {
+      "slug": "nj-alpha-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1600000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-andover-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2150000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-andover-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1903000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-atlantic-highlands-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2600000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-barnegat-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 4875000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-barrington-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3960000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-bass-river-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1346070,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 3
+    },
+    {
+      "slug": "nj-bay-head-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2454600,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-beachwood-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 13949100,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-bedminster-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3236600,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-bergenfield-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 9600000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-berlin-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 8200000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-berlin-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 16220000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-bernards-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2720000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-bethlehem-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1323000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-blairstown-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2695000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-bloomingdale-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1100000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-bogota-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3700000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-boonton-town-council-member-ward-1",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 4500000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 9
+    },
+    {
+      "slug": "nj-boonton-town-council-member-ward-2",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 4500000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 9
+    },
+    {
+      "slug": "nj-boonton-town-council-member-ward-3",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 4500000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 9
+    },
+    {
+      "slug": "nj-boonton-town-council-member-ward-4",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 4500000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 9
+    },
+    {
+      "slug": "nj-branchburg-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 7041100,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-branchville-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3528000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-brielle-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 700000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-brooklawn-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3510000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-buena-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5550000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-buena-vista-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 8874162,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-burlington-city-council-member-at-large",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5050000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 8
+    },
+    {
+      "slug": "nj-burlington-city-council-member-ward-1",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5050000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 8
+    },
+    {
+      "slug": "nj-burlington-city-council-member-ward-2",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5050000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 8
+    },
+    {
+      "slug": "nj-butler-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3328424,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-byram-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1750000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-caldwell-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 4200000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-califon-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 850000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-carlstadt-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5504904,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-carneys-point-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3743854,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-carteret-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 33500000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-chatham-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-chesilhurst-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 6497000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-chester-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2975000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-chester-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3000000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-chesterfield-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3250000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-clayton-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2144500,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-cliffside-park-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 23600000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-closter-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5550000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-colts-neck-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-cranbury-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2695022,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-cranford-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1304600,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-deerfield-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 4777324,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-delanco-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-demarest-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2300000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-dennis-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3970928,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-dover-town-council-member-ward-1",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 13108940,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 9
+    },
+    {
+      "slug": "nj-dover-town-council-member-ward-2",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 13108940,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 9
+    },
+    {
+      "slug": "nj-dover-town-council-member-ward-3",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 13108940,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 9
+    },
+    {
+      "slug": "nj-dover-town-council-member-ward-4",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 13108940,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 9
+    },
+    {
+      "slug": "nj-downe-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3500000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-dumont-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1450000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-dunellen-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2030000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-eagleswood-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 840000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 3
+    },
+    {
+      "slug": "nj-east-brunswick-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5300000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-east-greenwich-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5017657,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-east-hanover-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 13000000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-east-newark-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3288000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-east-rutherford-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3700034,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-eastampton-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2500100,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-eatontown-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 7000000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-edgewater-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 19500000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-edgewater-park-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1800000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-egg-harbor-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 9050000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-elk-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 368000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 3
+    },
+    {
+      "slug": "nj-elmer-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2461400,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-elmwood-park-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 8650000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-elsinboro-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1922000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 3
+    },
+    {
+      "slug": "nj-emerson-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2339500,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-englewood-cliffs-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1800000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-englishtown-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 100,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-evesham-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 6200000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-fairfield-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5500000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-fairview-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 4800000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-farmingdale-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2275000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-flemington-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3600000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-folsom-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2200000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-frankford-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1700000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-franklin-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2427000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-franklin-lakes-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3600000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-franklin-township-township-committee-2",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2043600,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-fredon-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1460000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-freehold-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5181100,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-freehold-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 6300000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-frelinghuysen-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1875000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-gibbsboro-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2292800,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-glassboro-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 6643700,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-glen-gardner-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2145800,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-glen-rock-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2377000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-green-brook-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2426900,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-greenwich-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 735000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 3
+    },
+    {
+      "slug": "nj-greenwich-township-township-committee-2",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5892500,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-greenwich-township-township-committee-3",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2433500,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-haddon-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3845000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 3
+    },
+    {
+      "slug": "nj-hainesport-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2675000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-hamburg-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 4048750,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-hamilton-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 6623720,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-hampton-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1510000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-hampton-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2551500,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-hanover-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 4044540,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-harding-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-hardwick-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1221000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 3
+    },
+    {
+      "slug": "nj-hardyston-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2500000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-harmony-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1946400,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 3
+    },
+    {
+      "slug": "nj-harrison-town-council-member-ward-1",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 6000000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 9
+    },
+    {
+      "slug": "nj-harrison-town-council-member-ward-2",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 6000000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 9
+    },
+    {
+      "slug": "nj-harrison-town-council-member-ward-3",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 6000000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 9
+    },
+    {
+      "slug": "nj-harrison-town-council-member-ward-4",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 6000000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 9
+    },
+    {
+      "slug": "nj-harrison-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2840000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-hasbrouck-heights-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3900000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-haworth-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2852000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-hazlet-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3850000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-helmetta-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 500000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-high-bridge-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-highland-park-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 6206265,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-hightstown-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3340000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-hillsborough-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2060000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-hillsdale-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 6600000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-holland-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1000000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-holmdel-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2296800,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-hopatcong-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1525000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-hope-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 688600,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 3
+    },
+    {
+      "slug": "nj-hopewell-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5278500,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-hopewell-township-township-committee-2",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 6301347,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-howell-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 6250000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-independence-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2507900,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-island-heights-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5240000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-jamesburg-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3460000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-kearny-town-council-member-ward-1",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5550000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 9
+    },
+    {
+      "slug": "nj-kearny-town-council-member-ward-2",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5550000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 9
+    },
+    {
+      "slug": "nj-kearny-town-council-member-ward-3",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5550000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 9
+    },
+    {
+      "slug": "nj-kearny-town-council-member-ward-4",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5550000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 9
+    },
+    {
+      "slug": "nj-kenilworth-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 375000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-keyport-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2550000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-kingwood-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1100000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 3
+    },
+    {
+      "slug": "nj-kinnelon-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1950000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-knowlton-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2460000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-lacey-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5100000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-lafayette-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1342600,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-lake-como-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2060000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-lakehurst-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5070000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-lavallette-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 7360000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-lawnside-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5500000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-lawrence-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3600000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 3
+    },
+    {
+      "slug": "nj-lawrence-township-township-committee-2",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 6983200,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-lebanon-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2000000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-liberty-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1152500,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-lindenwold-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5700000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-linwood-city-council-member-at-large",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 6593500,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 8
+    },
+    {
+      "slug": "nj-linwood-city-council-member-ward-1",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 6593500,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 8
+    },
+    {
+      "slug": "nj-linwood-city-council-member-ward-2",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 6593500,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 8
+    },
+    {
+      "slug": "nj-little-egg-harbor-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5300000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-little-silver-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1251000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-livingston-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 4131742,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-long-beach-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 4766900,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 3
+    },
+    {
+      "slug": "nj-long-hill-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1850000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-lopatcong-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3600000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-lower-alloways-creek-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 4770000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-lower-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 10300000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-lumberton-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2148945,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-lyndhurst-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 4400000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-magnolia-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 8000000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-manalapan-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5766600,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-mannington-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2315000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 3
+    },
+    {
+      "slug": "nj-mansfield-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3910492,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-mansfield-township-township-committee-2",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1950000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-mantua-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 4000000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-manville-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3811000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-maple-shade-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3999800,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-matawan-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3595754,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-maurice-river-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3726380,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 3
+    },
+    {
+      "slug": "nj-medford-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2499500,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-mendham-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3750000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-mendham-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1170000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-merchantville-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 920000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-middle-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5232000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 3
+    },
+    {
+      "slug": "nj-middlesex-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-middletown-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2000000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-midland-park-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2868400,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-milford-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1764000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-millburn-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3750000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-millstone-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5100000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-milltown-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1932600,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-montague-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1600000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-montvale-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 6199500,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-montville-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 6000000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-moonachie-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 4800000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-moorestown-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2443000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-morris-plains-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5361000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-morris-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5664157,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-mount-arlington-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 4452700,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-mount-holly-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2250000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-mount-laurel-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3010000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-mountainside-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2500000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-mullica-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 290000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-national-park-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 725000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-neptune-city-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 4847300,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-neptune-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5700000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-netcong-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 4904300,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-new-hanover-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 4100000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-new-milford-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2950000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-new-providence-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 4350000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-newfield-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1450000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-north-arlington-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 8330717,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-north-bergen-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 23000000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-north-haledon-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 14040000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-north-hanover-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2510000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-north-wildwood-city-council-member-at-large",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 14302265,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 8
+    },
+    {
+      "slug": "nj-north-wildwood-city-council-member-ward-1",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 14302265,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 8
+    },
+    {
+      "slug": "nj-north-wildwood-city-council-member-ward-2",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 14302265,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 8
+    },
+    {
+      "slug": "nj-northfield-city-council-member-at-large",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 7095500,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 8
+    },
+    {
+      "slug": "nj-northfield-city-council-member-ward-1",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 7095500,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 8
+    },
+    {
+      "slug": "nj-northfield-city-council-member-ward-2",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 7095500,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 8
+    },
+    {
+      "slug": "nj-northvale-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3500000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-nutley-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1175000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-oakland-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 6280000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-oaklyn-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2300000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-ocean-gate-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1300000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-ocean-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2755000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-ocean-township-township-committee-2",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2142421,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 3
+    },
+    {
+      "slug": "nj-ogdensburg-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1550000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-old-tappan-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5486036,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-oldmans-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3327000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-oradell-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 4600000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-oxford-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1474548,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 3
+    },
+    {
+      "slug": "nj-palmyra-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2366000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-paramus-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5200000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-park-ridge-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 4320000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-passaic-city-council-member-at-large",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 42031786,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 8
+    },
+    {
+      "slug": "nj-passaic-city-council-member-ward-1",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 42031786,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 8
+    },
+    {
+      "slug": "nj-passaic-city-council-member-ward-2",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 42031786,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 8
+    },
+    {
+      "slug": "nj-paulsboro-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5448651,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-peapack-and-gladstone-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1550000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-pemberton-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1050200,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-pennsauken-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 8800000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-pennsville-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3515000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-pequannock-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3020000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-pilesgrove-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2405200,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 3
+    },
+    {
+      "slug": "nj-pine-beach-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2300000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-pine-hill-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3179700,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-pittsgrove-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2652612,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-plainsboro-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 8099100,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-plumsted-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 500,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-pohatcong-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1261500,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-point-pleasant-beach-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3350000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-point-pleasant-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 4668000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-pompton-lakes-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 7000000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-port-republic-city-council-member-at-large",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 700000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 8
+    },
+    {
+      "slug": "nj-port-republic-city-council-member-ward-1",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 700000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 8
+    },
+    {
+      "slug": "nj-port-republic-city-council-member-ward-2",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 700000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 8
+    },
+    {
+      "slug": "nj-quinton-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2853000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 3
+    },
+    {
+      "slug": "nj-ramsey-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5000000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-raritan-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2100000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-raritan-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3300000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-readington-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 4623100,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-red-bank-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3007703,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-ridgefield-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3375000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-ringwood-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2900000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-river-edge-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2900100,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-riverdale-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 4500000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-riverside-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1130000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-rochelle-park-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2500000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-rockaway-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3500000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-roseland-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 4054000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-roselle-park-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 7500000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-runnemede-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5750000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-rutherford-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2200000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-sandyston-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1210568,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 3
+    },
+    {
+      "slug": "nj-scotch-plains-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3000000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-sea-bright-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1800000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-sea-girt-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2550000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-seaside-heights-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 7500100,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-seaside-park-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5250000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-shamong-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2080000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-ship-bottom-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 4300000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-shrewsbury-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1000000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 3
+    },
+    {
+      "slug": "nj-somerdale-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5720000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-somers-point-city-council-member-at-large",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 8050000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 8
+    },
+    {
+      "slug": "nj-somers-point-city-council-member-ward-1",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 8050000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 8
+    },
+    {
+      "slug": "nj-somers-point-city-council-member-ward-2",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 8050000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 8
+    },
+    {
+      "slug": "nj-somerville-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 800000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-south-hackensack-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3500000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-south-harrison-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1761200,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-south-river-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2600000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-south-toms-river-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1415400,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-southampton-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5880000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-sparta-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3100000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-spring-lake-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2656900,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-springfield-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 6000000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-springfield-township-township-committee-2",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1750000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-stanhope-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1944800,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-stillwater-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2692000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-stow-creek-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1310000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 3
+    },
+    {
+      "slug": "nj-stratford-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5100000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-surf-city-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5604300,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-sussex-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2511800,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-swedesboro-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1120000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-tabernacle-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2500000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-tewksbury-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2665000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-totowa-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3160000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-tuckerton-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5675400,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-upper-deerfield-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 7475000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-upper-freehold-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2600000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-upper-pittsgrove-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2326800,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-upper-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 7350000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-verona-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1350000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-victory-gardens-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3300000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-voorhees-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 6290000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-waldwick-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1450000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-wall-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5000000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-wallington-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 4900000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-wanaque-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 4557056,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-wantage-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1800000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 3
+    },
+    {
+      "slug": "nj-warren-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5700000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-washington-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2800000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-watchung-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 5000000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-waterford-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3700000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-weehawken-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 4124912,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-west-amwell-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1514483,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-west-deptford-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 6000000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-west-long-branch-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 400000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-westwood-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3900000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-weymouth-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2111900,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 3
+    },
+    {
+      "slug": "nj-wharton-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 8966500,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-white-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1624300,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 3
+    },
+    {
+      "slug": "nj-willingboro-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 9479237,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-woodbine-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 7899981,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-woodbury-heights-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2417300,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-woodcliff-lake-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3749960,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-woodland-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2215000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 3
+    },
+    {
+      "slug": "nj-woodlynne-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 1250000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-woodstown-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 3813500,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-woolwich-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 4299984,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    },
+    {
+      "slug": "nj-wrightstown-borough-council",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2615000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 7
+    },
+    {
+      "slug": "nj-wyckoff-township-township-committee",
+      "state": "NJ",
+      "form": "body_total",
+      "amount_cents": 2548000,
+      "period": "year",
+      "year": 2026,
+      "seats_counted": 5
+    }
+  ]
+}

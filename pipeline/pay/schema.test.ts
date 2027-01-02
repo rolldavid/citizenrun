@@ -39,8 +39,11 @@ describe('PayRegisterRowSchema', () => {
     }
   });
 
-  it('refuses a unit that is not a Census key, an http source and a pay of kind none', () => {
+  it('accepts a state key and refuses an invalid unit key, an http source and a pay of kind none', () => {
     expect(PayRegisterRowSchema.safeParse({ ...ROW, jurisdiction_key: 'state:ZZ' }).success).toBe(
+      true,
+    );
+    expect(PayRegisterRowSchema.safeParse({ ...ROW, jurisdiction_key: 'county:99' }).success).toBe(
       false,
     );
     expect(

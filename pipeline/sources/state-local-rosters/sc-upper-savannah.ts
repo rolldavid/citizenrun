@@ -14,11 +14,10 @@
 //    as `Mayor: Vacant` (Abbeville) — never invents a person.
 // 5. Stamps every row `asOf: '2026-04-01'` so November 3, 2026 county election results strictly
 //    supersede the April 2026 directory.
-import { cleanHolder, normalizeCase, type PdfLine } from './batch23-shared.ts';
+import { cleanHolderWithNameFallback, normalizeCase, type PdfLine } from './batch23-shared.ts';
 import {
   cleanRows,
   directoryRow,
-  holderName,
   rowCarriesContact,
   words,
   type DirectoryRow,
@@ -135,7 +134,7 @@ function parsePerson(raw: string): HolderName | null {
   if (cleaned === cleaned.toUpperCase() && /[A-Z]{2}/u.test(cleaned)) {
     cleaned = normalizeCase(cleaned);
   }
-  const holder = cleanHolder(cleaned) ?? holderName(cleaned);
+  const holder = cleanHolderWithNameFallback(cleaned);
   if (holder === null || holder.first === null || holder.last === null) return null;
   return holder;
 }

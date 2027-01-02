@@ -12,7 +12,7 @@ const PRECINCT_WORD_RE = /\bprecincts?\b/iu;
 const DECLINED_OR_RESIGNED_RE = /\b(?:declined|resigned)\b/iu;
 
 const PAGE_FURNITURE_RE =
-  /^(?:contest\s+totals?|total\s+votes(?:\s+cast)?|cast\s+votes|summary\s+results?\s+report|election\s+summary(?:\s+report)?|official\s+(?:results?|canvass|summary|final|election\s+results?)|certified\s+(?:official|final|canvass|results?)|statement\s+of\s+votes\s+cast|page\s+\d+(?:\s+of\s+\d+)?|run\s+(?:date|time).*|printed\s+on.*|report\s+generated.*|registered\s+voters|ballots?\s+cast|times\s+(?:cast|counted|blanked)|voter\s+turnout|turnout|precincts?\s+(?:reported|reporting|counted)|electionware|dominion\s+voting.*|hart\s+intercivic.*|verity\b.*|statistics\b.*)$/iu;
+  /^(?:contest\s+totals?|total\s+votes(?:\s+cast)?|cast\s+votes|voters?\s+cast|total\s+voters?\s+cast|continuing\s+ballots?|exhausted(?:\s+ballots?)?|summary\s+results?\s+report|election\s+summary(?:\s+report)?|official\s+(?:results?|canvass|summary|final|election\s+results?)|certified\s+(?:official|final|canvass|results?)|statement\s+of\s+votes\s+cast|page\s+\d+(?:\s+of\s+\d+)?|run\s+(?:date|time).*|printed\s+on.*|report\s+generated.*|registered\s+voters|ballots?\s+cast|times\s+(?:cast|counted|blanked)|voter\s+turnout|turnout|precincts?\s+(?:reported|reporting|counted)|electionware|dominion\s+voting.*|hart\s+intercivic.*|verity\b.*|statistics\b.*)$/iu;
 
 export type SuspiciousWinnerReason =
   'digit' | 'hash' | 'precinct' | 'page_furniture' | 'declined_or_resigned' | 'no_letters';

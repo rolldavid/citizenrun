@@ -25,6 +25,7 @@ import {
   hasUnsafeComma,
   holderName,
   readFailure,
+  selectRotatingSlice,
   words,
 } from './types.ts';
 import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
@@ -41,6 +42,9 @@ export const AL_DEFAULT_COUNCIL_CAP = 5;
 
 /** Minimum municipality roster IDs required from ShowAll pagination before fetching profiles. */
 export const AL_MIN_ROSTER_IDS = 400;
+
+/** Default nightly rotating slice of Alabama municipality profiles. */
+export const DEFAULT_AL_ALM_MAX_PROFILES = 80;
 
 export const AL_ALM_MUNICIPAL: DirectorySource = {
   key: SOURCE_IDS[0],
@@ -488,9 +492,50 @@ async function streamHtml(
   return { kind: 'ok', url: res.finalUrl, html: Buffer.concat(chunks).toString('utf8') };
 }
 
+export type AlAlmMergeRow =
+  | Pick<DirectoryRow, 'sourceUrl' | 'unit'>
+  | { readonly source_url: string; readonly unit_name: string };
+
+function alAlmRowKey(row: AlAlmMergeRow): string {
+  const url = 'sourceUrl' in row ? row.sourceUrl : row.source_url;
+  const idMatch = /\bID=(\d+)/iu.exec(url);
+  if (idMatch?.[1] !== undefined) return `id:${idMatch[1]}`;
+  const unitName = 'unit' in row ? row.unit.name : row.unit_name;
+  return `unit:${words(unitName).toLowerCase()}`;
+}
+
+/**
+ * Merges freshly fetched Alabama League of Municipalities slice rows into previously stored rows:
+ * replaces only municipalities updated in `freshRows` and preserves all stored rows for unvisited
+ * municipalities so rotating slices never drop officeholders.
+ */
+export function mergeAlAlmRows<T extends AlAlmMergeRow>(
+  priorRows: readonly T[],
+  freshRows: readonly T[],
+  replacedKeys?: ReadonlySet<string>,
+): T[] {
+  const replaced = new Set<string>(replacedKeys ?? []);
+  for (const row of freshRows) {
+    replaced.add(alAlmRowKey(row));
+  }
+  const merged: T[] = [];
+  for (const row of priorRows) {
+    if (replaced.has(alAlmRowKey(row))) continue;
+    merged.push(row);
+  }
+  for (const row of freshRows) {
+    merged.push(row);
+  }
+  return merged;
+}
+
 export type AlAlmOptions = {
   /** Optional cap on profile fetches for incremental or test runs. */
   readonly maxProfiles?: number;
+  /** When true, selects a deterministic daily rotating slice of `maxProfiles` (default 80). */
+  readonly rotateByDay?: boolean;
+  /** Optional previously stored rows to merge with tonight's slice so unvisited towns stay intact. */
+  readonly priorRows?: readonly DirectoryRow[];
   /** Minimum municipality IDs required before reading profiles (defaults to AL_MIN_ROSTER_IDS = 400). */
   readonly minRosterIds?: number;
 };
@@ -547,7 +592,15 @@ export async function readAlAlmMunicipal(
     (entry) => entry.name === null || !SKIPPED_MUNICIPALITIES.has(entry.name.toLowerCase()),
   );
   const targetEntries =
-    options.maxProfiles !== undefined ? activeEntries.slice(0, options.maxProfiles) : activeEntries;
+    options.rotateByDay === true
+      ? selectRotatingSlice(
+          activeEntries,
+          options.maxProfiles ?? DEFAULT_AL_ALM_MAX_PROFILES,
+          ctx.today,
+        )
+      : options.maxProfiles !== undefined
+        ? activeEntries.slice(0, options.maxProfiles)
+        : activeEntries;
   const rawRows: DirectoryRow[] = [];
   const unreadLines: string[] = [];
   const refused: string[] = [];
@@ -580,7 +633,11 @@ export async function readAlAlmMunicipal(
     unreadLines.push(...parsed.unread);
   }
 
-  const cleaned = cleanRows(rawRows);
+  const mergedRows =
+    options.priorRows !== undefined && options.priorRows.length > 0
+      ? mergeAlAlmRows(options.priorRows, rawRows)
+      : rawRows;
+  const cleaned = cleanRows(mergedRows);
   if (cleaned.rows.length === 0) {
     return refused.length > 0
       ? { kind: 'refused', directory, url: refused[0] ?? AL_ALM_DIRECTORY_URL, status: 403 }

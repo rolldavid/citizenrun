@@ -159,7 +159,14 @@ export function parseVendorSummary(text: string, today: string): VendorFinancial
   ]);
   const reportDate = firstDateField(
     obj,
-    ['reportEndDate', 'periodEndDate', 'endDate', 'lastReportEndDate', 'endingDate'],
+    [
+      'reportEndDate',
+      'periodEndDate',
+      'endDate',
+      'lastReportEndDate',
+      'endingDate',
+      'lastFilingDate',
+    ],
     today,
   );
   return { raisedCents, spentCents, cashOnHandCents, reportDate };
@@ -182,7 +189,7 @@ export function parseVendorLatestReportDate(
   let newest: string | null = null;
   for (const item of page.items) {
     if (filerGuid !== undefined) {
-      const rowGuid = stringField(item, 'filerRegistrationGuid');
+      const rowGuid = stringField(item, 'filerRegistrationGuid') || stringField(item, 'guid');
       if (rowGuid !== '' && rowGuid.toLowerCase() !== filerGuid.toLowerCase()) {
         continue;
       }
@@ -210,7 +217,9 @@ export function parseVendorReportDateMap(
   const byGuid = new Map<string, string>();
   for (const item of items) {
     const guid = oneSpace(
-      stringField(item, 'filerRegistrationGuid') || stringField(item, 'filingEntityId'),
+      stringField(item, 'filerRegistrationGuid') ||
+        stringField(item, 'guid') ||
+        stringField(item, 'filingEntityId'),
     );
     if (guid === '') {
       continue;

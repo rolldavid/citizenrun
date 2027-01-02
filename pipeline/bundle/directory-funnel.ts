@@ -264,7 +264,18 @@ export type BuildStateDirectoryFunnelInput = {
   readonly mergeAttribution: Readonly<Record<string, DirectoryMergeAttribution>>;
 };
 
+function hasHighCodeUnit(value: string): boolean {
+  for (let i = 0; i < value.length; i += 1) {
+    if (value.charCodeAt(i) >= 0xd800) return true;
+  }
+  return false;
+}
+
 function byteOrder(a: string, b: string): number {
+  if (a === b) return 0;
+  if (!hasHighCodeUnit(a) && !hasHighCodeUnit(b)) {
+    return a < b ? -1 : 1;
+  }
   return Buffer.compare(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
 }
 
@@ -1145,7 +1156,7 @@ export async function previousStateHolderCounts(
         return { status: 'unavailable', reason: 'file_unverified', version: manifest.version };
       }
       for await (const row of readNdjsonGz(
-        Readable.from([Buffer.from(bytes)]),
+        Readable.from([Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength)]),
         PublishedJurisdictionSchema,
       )) {
         if (row.state !== null && /^[A-Z]{2}$/.test(row.state)) {
@@ -1161,13 +1172,14 @@ export async function previousStateHolderCounts(
         return { status: 'unavailable', reason: 'file_unverified', version: manifest.version };
       }
       for await (const row of readNdjsonGz(
-        Readable.from([Buffer.from(bytes)]),
+        Readable.from([Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength)]),
         PublishedOfficeStateSchema,
       )) {
         const state = jurisdictionState.get(row.jurisdiction_key);
         if (state !== undefined) officeState.set(row.source_key, state);
       }
     }
+    jurisdictionState.clear();
 
     const distinctByState = new Map<string, Set<string>>();
     const termEndedKeysByState = new Map<string, Set<string>>();
@@ -1178,7 +1190,7 @@ export async function previousStateHolderCounts(
         return { status: 'unavailable', reason: 'file_unverified', version: manifest.version };
       }
       for await (const row of readNdjsonGz(
-        Readable.from([Buffer.from(bytes)]),
+        Readable.from([Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength)]),
         PublishedHolderStateSchema,
       )) {
         if (row.until !== null) continue;
@@ -1199,11 +1211,13 @@ export async function previousStateHolderCounts(
         }
       }
     }
+    officeState.clear();
 
     const counts = new Map<string, number>();
     for (const [state, set] of distinctByState) {
       counts.set(state, set.size);
     }
+    distinctByState.clear();
     const termEndedByState = new Map<string, number>();
     for (const [state, set] of termEndedKeysByState) {
       termEndedByState.set(state, set.size);

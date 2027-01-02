@@ -1,0 +1,46 @@
+# Lycoming County, Pennsylvania: May 18, 2027 Municipal Primary candidate filing list watch.
+# Statutory petition circulation opens February 16, 2027 and closes March 9, 2027 at 5:00 p.m.
+# Watches the official Voter Services page for the published 2027 primary candidate list PDF.
+source: pa-lycoming-2027-primary
+state: PA
+jurisdiction_key: 'tiger:county:42081'
+page: https://lycomingcountypa.gov/government/departments/voter_services/index.php
+link_pattern: '(?:2027[^"''<>]*(?:candidate|primary|ballot|filing)[^"''<>]*\.pdf|(?:candidate|primary|filing)[^"''<>]*2027[^"''<>]*\.pdf)'
+format: free_list
+conditional: false
+name_format: first_last
+presence_status: filed
+contest_rules:
+  - id: county-commission
+    office_text: '^county\s+commissioner\b'
+    office_key: county-commission
+    case: { office_text: 'County Commissioner', office_key: county-commission }
+  - id: sheriff
+    office_text: '^sheriff\b'
+    office_key: sheriff
+    case: { office_text: 'Sheriff', office_key: sheriff }
+  - id: district-attorney
+    office_text: '^district\s+attorney\b'
+    office_key: district-attorney
+    case: { office_text: 'District Attorney', office_key: district-attorney }
+  - id: county-treasurer
+    office_text: '^(?:county\s+)?treasurer\b'
+    office_key: county-treasurer
+    case: { office_text: 'County Treasurer', office_key: county-treasurer }
+  - id: school-board
+    office_text: '^school\s+director\b'
+    office_key: school-board
+    jurisdiction: row
+    case: { office_text: 'School Director', office_key: school-board }
+  - id: city-council
+    office_text: '^(?:city|borough)\s+council\b'
+    office_key: city-council
+    jurisdiction: row
+    case: { office_text: 'Borough Council', office_key: city-council }
+  - id: township-board
+    office_text: '^township\s+supervisor\b'
+    office_key: township-board
+    jurisdiction: row
+    case: { office_text: 'Township Supervisor', office_key: township-board }
+election: { from: fixed, date: '2027-05-18', kind: primary }
+opens_on: '2027-02-16'

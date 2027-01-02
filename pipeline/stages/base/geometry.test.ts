@@ -362,6 +362,47 @@ describe('geometry', () => {
     expect(Math.max(...xs)).toBe(-0.6);
   });
 
+  it('dissolves GeoJSON layers when dissolveFields contains a mapshaper option keyword like name or target', async () => {
+    const fc = {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: { name: 'District 1', target: 'County A' },
+          geometry: { type: 'Polygon', coordinates: [square(-80.6, 34.4, 0.2)] },
+        },
+        {
+          type: 'Feature',
+          properties: { name: 'District 1', target: 'County A' },
+          geometry: { type: 'Polygon', coordinates: [square(-80.4, 34.4, 0.2)] },
+        },
+        {
+          type: 'Feature',
+          properties: { name: 'District 2', target: 'County A' },
+          geometry: { type: 'Polygon', coordinates: [square(-80.6, 34.6, 0.2)] },
+        },
+      ],
+    };
+    const single = await readGeoJsonLayer(fc, {
+      layer: 'zz-name-dissolve',
+      fields: { id: 'name', name: 'name' },
+      dissolveFields: ['name'],
+    });
+    expect(single.invalid).toEqual([]);
+    expect(single.features.map((f) => f.namelsad).sort()).toEqual(['District 1', 'District 2']);
+
+    const multi = await readGeoJsonLayer(fc, {
+      layer: 'zz-multi-name-dissolve',
+      fields: { id: 'target', name: 'name' },
+      dissolveFields: ['target', 'name'],
+    });
+    expect(multi.invalid).toEqual([]);
+    expect(multi.features.map((f) => `${f.geoid}|${f.namelsad}`).sort()).toEqual([
+      'County A|District 1',
+      'County A|District 2',
+    ]);
+  });
+
   it('a feature outside the mask keeps an unclipped display geometry', async () => {
     const inside = feature('99001', [[square(0, 0, 1)]]);
     const outside = feature('99002', [[square(50, 50, 1)]]);

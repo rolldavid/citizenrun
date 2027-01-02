@@ -20,18 +20,26 @@ import type { StateRules } from '@citizenrun/rules';
 import { district, office, officeRef } from '../bundle/testing/rows.ts';
 import {
   CoverageRowSchema,
+  RESULTS_LOW_PLACEMENT_MIN_CONTESTS,
+  RESULTS_LOW_PLACEMENT_MIN_RATE,
   RESULTS_SHRINK_CHECK,
   adultsByOffice,
   archivedCertificationOf,
   checkResultsShrink,
   combineDistinctDistrictContests,
   electorPopularShrinkCheck,
+  evaluateResultsExportChecksForLowPlacement,
+  evaluateResultsLowPlacementAlarm,
   makeS07Results,
   overAdults,
   readNewestExport,
   resultsShrinkCheck,
   scanPrecincts,
 } from './s07-results.ts';
+import {
+  UnverifiedElectionReviewLeadsReportSchema,
+  unverifiedElectionLeadsKey,
+} from '../sources/state-results/discovered-county-canvasses.ts';
 import { ExportSidecarSchema, exportKey } from '../sources/state-results/store.ts';
 import { SOURCE as tnSosResults } from '../sources/state-results/tn.ts';
 import { tnRutherfordResults } from '../sources/state-results/tn-rutherford.ts';
@@ -1224,5 +1232,281 @@ describe('results shrink guard and failed-year retention', () => {
       'Charles Owen',
       'Diane Shaw',
     ]);
+  });
+});
+
+describe('low-placement results telemetry alarm', () => {
+  it('flags readers with >= 50 contests placing < 20% while leaving healthy and small sources quiet', () => {
+    expect(RESULTS_LOW_PLACEMENT_MIN_CONTESTS).toBe(50);
+    expect(RESULTS_LOW_PLACEMENT_MIN_RATE).toBe(0.2);
+
+    // Below contest floor (49 contests, 0 placed) stays silent.
+    expect(
+      evaluateResultsLowPlacementAlarm({
+        sourceId: 'clarity-enr',
+        state: 'IA',
+        contests: 49,
+        placed: 0,
+      }),
+    ).toBeNull();
+
+    // At 50 contests with 10 placed (exactly 20.0%) stays silent.
+    expect(
+      evaluateResultsLowPlacementAlarm({
+        sourceId: 'clarity-enr',
+        state: 'IA',
+        contests: 50,
+        placed: 10,
+      }),
+    ).toBeNull();
+
+    // At 50 contests with 9 placed (18.0%) triggers structured alarm.
+    expect(
+      evaluateResultsLowPlacementAlarm({
+        sourceId: 'clarity-enr',
+        state: 'IA',
+        contests: 50,
+        placed: 9,
+        reasons: {
+          empty: 0,
+          writeInOnly: 1,
+          unresolved: 40,
+          magnitude: 0,
+          turnout: 0,
+          sharedKey: 0,
+        },
+      }),
+    ).toEqual({
+      sourceId: 'clarity-enr',
+      state: 'IA',
+      contests: 50,
+      placed: 9,
+      placementRate: 0.18,
+      placementPercent: 18,
+      reasons: {
+        empty: 0,
+        writeInOnly: 1,
+        unresolved: 40,
+        magnitude: 0,
+        turnout: 0,
+        sharedKey: 0,
+      },
+    });
+
+    // Documented knownReasons suppress the alarm.
+    expect(
+      evaluateResultsLowPlacementAlarm({
+        sourceId: 'clarity-enr',
+        state: 'IA',
+        contests: 100,
+        placed: 5,
+        knownReasons: { 'clarity-enr': 'party-only export' },
+      }),
+    ).toBeNull();
+  });
+
+  it('evaluates per-source checks without mutating pass status and skips year/vote-day summaries', () => {
+    const checks = [
+      {
+        name: 'results_export:IA:clarity-enr',
+        passed: true,
+        detail: JSON.stringify({ source: 'clarity-enr', contests: 100, mapped: 12 }),
+      },
+      {
+        name: 'results_export:IA:ia-clarity-results',
+        passed: true,
+        detail: JSON.stringify({ source: 'ia-clarity-results', contests: 200, mapped: 140 }),
+      },
+      {
+        name: 'results_export:IA:2025',
+        passed: true,
+        detail: JSON.stringify({ contests: 100, mapped: 5 }),
+      },
+      {
+        name: 'results_export:IA:2025-11-04',
+        passed: true,
+        detail: JSON.stringify({ contests: 100, mapped: 5 }),
+      },
+    ];
+    const { alarms } = evaluateResultsExportChecksForLowPlacement('IA', checks);
+    expect(alarms).toEqual([
+      {
+        sourceId: 'clarity-enr',
+        state: 'IA',
+        contests: 100,
+        placed: 12,
+        placementRate: 0.12,
+        placementPercent: 12,
+      },
+    ]);
+    // Non-blocking: existing check objects stay untouched.
+    expect(checks[0]?.passed).toBe(true);
+  });
+});
+
+describe('discovered county canvasses and unverified election leads integration in s07-results', () => {
+  function writeStageFiles(
+    id: StageId,
+    files: Readonly<Record<string, readonly Readonly<Record<string, unknown>>[]>>,
+  ): StageModule {
+    return {
+      id,
+      milestone: 2,
+      blockingChecks: [],
+      states: () => Promise.resolve(['AZ']),
+      async run(_ctx, _state, opts) {
+        const written: StageResult['files'][number][] = [];
+        for (const [name, rows] of Object.entries(files)) {
+          written.push(await opts.out.writeRows(name, rows));
+        }
+        return { files: written, checks: [], datasets: {} };
+      },
+    };
+  }
+
+  it('merges non-colliding discovered canvass rows and persists unverified review leads without mutating curated keys', async () => {
+    const run = scriptedRun(() => undefined, new Date('2026-12-20T12:00:00.000Z'));
+    await runStage(
+      writeStageFiles('s01-base', {
+        districts: [
+          district('tiger:state:04', {
+            name: 'Arizona',
+            level: 'state',
+            population: 1_000_000,
+            population_18: 800_000,
+          }),
+        ],
+        geometry: [],
+      }),
+      run.ctx,
+      ['AZ'],
+      { dryRun: false },
+    );
+    await runStage(
+      writeStageFiles('s02-known', {
+        offices: [
+          office('az-sample-mayor', { title: 'Mayor', office_type_id: 'mayor' }),
+          office('az-curated-mayor', { title: 'Mayor', office_type_id: 'mayor' }),
+        ],
+        [OFFICE_REFS_FILE]: [
+          officeRef('az-sample-mayor', {
+            office_type_id: 'mayor',
+            jurisdiction_key: 'state:AZ',
+            district_key: 'tiger:state:04',
+          }),
+          officeRef('az-curated-mayor', {
+            office_type_id: 'mayor',
+            jurisdiction_key: 'state:AZ',
+            district_key: 'tiger:state:04',
+          }),
+        ],
+      }),
+      run.ctx,
+      ['AZ'],
+      { dryRun: false },
+    );
+
+    const curatedRow = BResultSchema.parse({
+      source_key: 'az-curated-mayor|2025-11-04|general|',
+      office_key: 'az-curated-mayor',
+      election_key: null,
+      election_date: '2025-11-04',
+      kind: 'general',
+      party: null,
+      total_votes: 500,
+      winner_votes: 320,
+      margin_votes: 140,
+      contested: true,
+      candidates: [
+        { name: 'Curated Winner', party: null, votes: 320, winner: true },
+        { name: 'Curated Challenger', party: null, votes: 180, winner: false },
+      ],
+      certified: true,
+      turnout_class: 'odd_year_general',
+      source_url: 'https://curated.example.gov/results.pdf',
+      checked_at: '2026-12-20T12:00:00.000Z',
+    });
+
+    const discoveredNewRow = BResultSchema.parse({
+      source_key: 'az-sample-mayor|2025-11-04|general|',
+      office_key: 'az-sample-mayor',
+      election_key: null,
+      election_date: '2025-11-04',
+      kind: 'general',
+      party: null,
+      total_votes: 900,
+      winner_votes: 510,
+      margin_votes: 120,
+      contested: true,
+      candidates: [
+        { name: 'Alex Rivera', party: null, votes: 510, winner: true },
+        { name: 'Jordan Ellis', party: null, votes: 390, winner: false },
+      ],
+      certified: true,
+      turnout_class: 'odd_year_general',
+      source_url: 'https://discovered.example.gov/2025-official-canvass.pdf',
+      checked_at: '2026-12-20T12:00:00.000Z',
+    });
+
+    const collidingDiscoveredRow = BResultSchema.parse({
+      ...curatedRow,
+      total_votes: 999,
+      winner_votes: 999,
+      source_url: 'https://discovered.example.gov/colliding.pdf',
+    });
+
+    const stage = makeS07Results({
+      withScratchDb: () => Promise.reject(new Error('unused')),
+      resultsHosts: () => Promise.resolve(new Set()),
+      loadUnits: () => Promise.resolve([]),
+      readNewestExport: () => Promise.resolve(),
+      runStateResults: () =>
+        Promise.resolve({
+          rows: [curatedRow],
+          datasets: {},
+          check: { name: 'results_export:AZ', passed: true, detail: 'loaded' },
+          coverage: { status: 'loaded', dates: 1, contests: 1, mapped: 1, unmapped: 0, skipped: 0 },
+        }),
+      ingestDiscoveredCanvasses: () =>
+        Promise.resolve({
+          state: 'AZ',
+          today: '2026-12-20',
+          totalEligible: 2,
+          sliceIndex: 0,
+          totalSlices: 1,
+          attempted: 2,
+          parsed: 2,
+          talliesCount: 2,
+          resolvedRows: [discoveredNewRow, collidingDiscoveredRow],
+          contestTerms: [],
+          entries: [],
+          timedOut: false,
+          fetcherUnavailable: false,
+          skippedUnofficial: 0,
+          failed: 0,
+          piiStrippedCount: 0,
+        }),
+    });
+
+    const { exitCode } = await runStage(stage, run.ctx, ['AZ'], { dryRun: false, part: 'state' });
+    expect(exitCode).toBe(0);
+
+    const written =
+      (await loadStageRows(run.ctx, 's07-results', 'AZ', 'results', BResultSchema)) ?? [];
+    expect(written.map((r) => [r.source_key, r.total_votes])).toEqual([
+      ['az-curated-mayor|2025-11-04|general|', 500],
+      ['az-sample-mayor|2025-11-04|general|', 900],
+    ]);
+
+    // Unverified election review leads persisted with verified: false, auto_proof: false and zero no_vote rows created.
+    expect(written.every((r) => r.no_vote === undefined || r.no_vote === null)).toBe(true);
+    const leads = await run.bucket.getJson(
+      unverifiedElectionLeadsKey('AZ'),
+      UnverifiedElectionReviewLeadsReportSchema,
+    );
+    expect(leads).not.toBeNull();
+    expect(leads?.verified).toBe(false);
+    expect(leads?.auto_proof).toBe(false);
+    expect(leads?.counts.off_ballot_cancel).toBeGreaterThan(0);
   });
 });

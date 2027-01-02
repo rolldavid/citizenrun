@@ -17,8 +17,8 @@ openstates:
       end: 2028-05-31
 own_source:
   host: legislature.vermont.gov
-  listing_url: 'https://legislature.vermont.gov/bill/introduced/2026'
-  format: html
-  parser: null
-  reason: "no parser yet: the biennium's bill list links each bill's status page, whose roll-call tab (bill/loadBillRollCalls) gives each House and Senate roll call with the Journal's action line, and each roll call's member votes (bill/loadBillRollCallDetails), as JSON"
+  listing_url: 'https://legislature.vermont.gov/bill/loadBillsIntroduced/2028'
+  format: json
+  parser: vt-json
+  reason: null
 chambers: [vt-house, vt-senate]

@@ -1,13 +1,19 @@
+import { Readable } from 'node:stream';
 import { deflateRawSync } from 'node:zlib';
+import { createLogger } from '@citizenrun/shared';
+import { PDFDocument, StandardFonts } from '@cantoo/pdf-lib';
 import { describe, expect, it } from 'vitest';
+import type { Fetcher } from '../../lib/fetch/types.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import type { PdfLine } from './batch23-shared.ts';
 import { countyLocalDirectories, countyLocalDirectoryReaders } from './county-local-directories.ts';
 import {
   MO_APRIL_2027_ELECTION,
+  MO_JACKSON_MEDIA_INDEX_URL,
   extractBoonslickCityLinks,
   extractDocxParagraphs,
+  extractEvenPdfPagesOnly,
   extractMeramecCityLinks,
   extractSemorpcCountyLinks,
   parseBoonslickCityPage,
@@ -19,6 +25,7 @@ import {
   parseMoCarrollMunicipalPdfPages,
   parseMoCarrollTownshipsHtml,
   parseMoDaviessHtml,
+  parseMoJacksonCitiesPdfPages,
   parseMoJacksonSchoolsPdfPages,
   parseMoPettisLocalPdfPages,
   parseMoPolkSpecialRoadPdfPages,
@@ -28,6 +35,7 @@ import {
   parseScocogRosterPdfPages,
   parseSemorpcCountyPage,
   readMoLocalDirectory,
+  selectNewestMoJacksonMediaFiles,
 } from './mo-local-directories.ts';
 import { readOhCountyDirectory } from './oh-county-directories.ts';
 import {
@@ -94,9 +102,9 @@ describe('Missouri and Ohio county local directory registration & deduplication'
     const moEntries = countyLocalDirectories('MO');
 
     expect(ohEntries).toHaveLength(35);
-    expect(moEntries).toHaveLength(20);
+    expect(moEntries).toHaveLength(21);
     expect(countyLocalDirectoryReaders('OH')).toHaveLength(35);
-    expect(countyLocalDirectoryReaders('MO')).toHaveLength(20);
+    expect(countyLocalDirectoryReaders('MO')).toHaveLength(21);
 
     // Zero duplicate OH directory keys (Muskingum has distinct villages and townships pages)
     expect(new Set(ohEntries.map((e) => e.directory)).size).toBe(ohEntries.length);
@@ -137,6 +145,7 @@ describe('Missouri and Ohio county local directory registration & deduplication'
       'mo-semorpc-municipal-directory',
       'mo-scocog-municipal-directory',
       'mo-jackson-school-boards',
+      'mo-jackson-cities',
       'mo-polk-special-districts',
       'mo-pettis-local-directory',
       'mo-audrain-municipal-directory',
@@ -657,12 +666,12 @@ describe('Missouri township, regional municipal, school, and special district pa
     const jacksonRows = parseMoJacksonSchoolsPdfPages(
       [
         [
-          pdfLine(740, [329, 'ELECTED OFFICIALS'], [363, 'SCHOOLS'], [378, '4/22/2024']),
+          pdfLine(740, [329, 'ELECTED OFFICIALS'], [363, 'SCHOOLS'], [378, '4/29/2026']),
           pdfLine(
             700,
             [70, 'REORGANIZED SCHOOL DISTRICT'],
             [381, 'DIRECTOR'],
-            [448, 'TAYLOR BROOKS'],
+            [448, 'TAYLOR BROOKS P'],
             [645, '24'],
             [696, '27'],
           ),
@@ -672,16 +681,17 @@ describe('Missouri township, regional municipal, school, and special district pa
             [381, 'DIRECTOR'],
             [448, 'EXPIRED MEMBER'],
             [645, '22'],
-            [696, '25'],
+            [696, '26'],
           ),
         ],
       ],
-      'https://jcebmo.org/wp-content/uploads/2024-Elected-Officials-All-School-1.pdf',
+      'https://jcebmo.org/wp-content/uploads/2026-All-School.pdf',
       '2026-12-27',
     );
     assertCleanRows(jacksonRows);
     expect(jacksonRows).toHaveLength(1);
     expect(jacksonRows[0]?.unit.name).toBe('Blue Springs R-IV School District');
+    expect(jacksonRows[0]?.role).toBe('President');
     expect(jacksonRows[0]?.termEnd).toBe('2027-04-06');
 
     const polkRows = parseMoPolkSpecialRoadPdfPages(
@@ -890,5 +900,223 @@ describe('Missouri township, regional municipal, school, and special district pa
       ['Stokes Mound', 'Board Member', 'Casey West'],
       ['Stokes Mound', 'Clerk', 'Riley East'],
     ]);
+  });
+
+  it('discovers newest Jackson County MO media PDFs, warns when stale (>13 months), skips odd contact pages, and parses 2026 Cities (Sibley, Unity Village, Buckner, Levasy)', async () => {
+    const freshMedia = selectNewestMoJacksonMediaFiles(
+      [
+        {
+          date: '2024-04-22T10:00:00',
+          source_url:
+            'https://jcebmo.org/wp-content/uploads/2024-Elected-Officials-All-School-1.pdf',
+        },
+        {
+          date: '2026-04-29T12:00:00',
+          source_url: 'https://jcebmo.org/wp-content/uploads/2026-All-School.pdf',
+        },
+        {
+          date: '2026-04-29T12:05:00',
+          source_url: 'https://jcebmo.org/wp-content/uploads/2026-All-Cities2.pdf',
+        },
+        {
+          date: '2026-04-29T12:10:00',
+          source_url: 'https://jcebmo.org/wp-content/uploads/2026-All-Water.pdf',
+        },
+        {
+          date: '2026-04-29T12:15:00',
+          source_url: 'https://jcebmo.org/wp-content/uploads/2026-All-Fire.pdf',
+        },
+      ],
+      '2026-12-30',
+    );
+    expect(freshMedia.staleWarning).toBe(false);
+    expect(freshMedia.byCategory.cities?.url).toBe(
+      'https://jcebmo.org/wp-content/uploads/2026-All-Cities2.pdf',
+    );
+    expect(freshMedia.byCategory.schools?.url).toBe(
+      'https://jcebmo.org/wp-content/uploads/2026-All-School.pdf',
+    );
+    expect(freshMedia.byCategory.water?.url).toContain('2026-All-Water.pdf');
+    expect(freshMedia.byCategory.fire?.url).toContain('2026-All-Fire.pdf');
+
+    const staleMedia = selectNewestMoJacksonMediaFiles(
+      [
+        {
+          date: '2025-04-29T12:00:00',
+          source_url: 'https://jcebmo.org/wp-content/uploads/2025-All-Cities.pdf',
+        },
+      ],
+      '2026-07-15',
+    );
+    expect(staleMedia.staleWarning).toBe(true);
+
+    // Multi-page PDF fixture: odd pages (1, 3, 5) carry contacts and MUST NEVER be read.
+    const oddContactPage: PdfLine[] = [
+      pdfLine(740, [329, 'ELECTED OFFICIALS'], [363, 'CITIES'], [378, '4/29/2026']),
+      pdfLine(
+        700,
+        [70, 'VILLAGE OF SIBLEY'],
+        [381, 'TRUSTEE'],
+        [448, 'ODD PAGE LEAK 816-555-0199'],
+        [645, '26'],
+        [696, '28'],
+      ),
+    ];
+    const sibleyEvenPage: PdfLine[] = [
+      pdfLine(740, [329, 'ELECTED OFFICIALS'], [363, 'CITIES'], [378, '4/29/2026']),
+      pdfLine(
+        700,
+        [70, 'VILLAGE OF SIBLEY'],
+        [381, 'TRUSTEE'],
+        [448, 'AVERY MERCER P'],
+        [645, '25'],
+        [696, '27'],
+      ),
+      pdfLine(685, [381, 'TRUSTEE'], [448, 'JORDAN ELLIS'], [645, '25'], [696, '27']),
+      pdfLine(670, [381, 'TRUSTEE'], [448, 'MORGAN VANCE'], [645, '26'], [696, '28']),
+      pdfLine(655, [381, 'TRUSTEE'], [448, 'CASEY BROOKS (UNEXPIRED)'], [645, '26'], [696, '27']),
+      pdfLine(640, [381, 'TRUSTEE'], [448, 'DEVON PARK'], [645, '26'], [696, '28']),
+    ];
+    const unityEvenPage: PdfLine[] = [
+      pdfLine(740, [329, 'ELECTED OFFICIALS'], [363, 'CITIES'], [378, '4/29/2026']),
+      pdfLine(
+        700,
+        [70, 'UNITY VILLAGE'],
+        [381, 'TRUSTEE'],
+        [448, 'ROBIN CHEN P'],
+        [645, '25'],
+        [696, '27'],
+      ),
+      pdfLine(685, [448, 'TAYLOR FINCH'], [645, '25'], [696, '27']),
+      pdfLine(670, [448, 'QUINN HARROW'], [645, '26'], [696, '28']),
+      pdfLine(655, [448, 'ROWAN PELL'], [645, '26'], [696, '28']),
+      pdfLine(640, [448, 'HARPER THORNE'], [645, '26'], [696, '28']),
+    ];
+    const bucknerLevasyEvenPage: PdfLine[] = [
+      pdfLine(740, [329, 'ELECTED OFFICIALS'], [363, 'CITIES'], [378, '5/13/2025']),
+      pdfLine(
+        700,
+        [70, 'CITY OF BUCKNER'],
+        [381, 'MAYOR'],
+        [448, 'SAMIRA PATEL'],
+        [645, '23'],
+        [696, '27'],
+      ),
+      pdfLine(685, [381, 'ALDERMAN WARD 1'], [448, 'OLD EXPIRED'], [645, '24'], [696, '26']),
+      pdfLine(670, [70, 'CITY OF LEVASY'], [381, 'MAYOR'], [448, 'N/A'], [645, '25'], [696, '27']),
+      pdfLine(
+        655,
+        [381, 'ALDERMAN WARD 2'],
+        [448, 'ELENA BROOKS'],
+        [645, '25 UNEXPIRED'],
+        [696, '27'],
+      ),
+    ];
+
+    const cityRows = parseMoJacksonCitiesPdfPages(
+      [
+        oddContactPage,
+        sibleyEvenPage,
+        oddContactPage,
+        unityEvenPage,
+        oddContactPage,
+        bucknerLevasyEvenPage,
+      ],
+      'https://jcebmo.org/wp-content/uploads/2026-All-Cities2.pdf',
+      '2026-12-30',
+    );
+    assertCleanRows(cityRows);
+    expect(cityRows.some((r) => r.holder?.full.includes('Odd Page'))).toBe(false);
+    expect(cityRows.some((r) => r.holder?.full.includes('Old Expired'))).toBe(false);
+    expect(cityRows.filter((r) => r.unit.name === 'Sibley')).toHaveLength(5);
+    expect(cityRows.filter((r) => r.unit.name === 'Unity Village')).toHaveLength(5);
+    expect(cityRows.find((r) => r.holder?.full === 'Avery Mercer')?.role).toBe('President');
+    expect(cityRows.find((r) => r.holder?.full === 'Casey Brooks')?.termEnd).toBe('2027-04-06');
+    expect(cityRows.find((r) => r.unit.name === 'Buckner')?.asOf).toBe('2025-05-13');
+    expect(cityRows.filter((r) => r.unit.name === 'Levasy').map((r) => r.holder?.full)).toEqual([
+      'Elena Brooks',
+    ]);
+
+    // Verify extractEvenPdfPagesOnly never reads odd pages from a real 2-page PDF buffer,
+    // and readMoLocalDirectory logs mo_jackson_media_stale when the media feed is older than 13 months.
+    const doc = await PDFDocument.create();
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+    const p1 = doc.addPage([792, 612]);
+    p1.drawText('CONTACT PAGE 816-555-0199 secret@example.test', { x: 70, y: 550, size: 10, font });
+    const p2 = doc.addPage([792, 612]);
+    p2.drawText('ELECTED OFFICIALS CITIES 4/29/2026', { x: 329, y: 550, size: 10, font });
+    p2.drawText('VILLAGE OF SIBLEY', { x: 70, y: 500, size: 10, font });
+    p2.drawText('TRUSTEE', { x: 381, y: 500, size: 10, font });
+    p2.drawText('AVERY MERCER P', { x: 448, y: 500, size: 10, font });
+    p2.drawText('25', { x: 645, y: 500, size: 10, font });
+    p2.drawText('27', { x: 696, y: 500, size: 10, font });
+    const pdfBytes = Buffer.from(await doc.save());
+
+    const extractedEven = await extractEvenPdfPagesOnly(pdfBytes);
+    expect(extractedEven).toHaveLength(2);
+    expect(extractedEven[0]).toEqual([]);
+    expect(extractedEven[1]?.length).toBeGreaterThan(0);
+
+    const bucket = createMemoryBucket();
+    const base = fakeFetcher(bucket, {});
+    const warnings: string[] = [];
+    const staleFeedJson = Buffer.from(
+      JSON.stringify([
+        {
+          date: '2025-04-29T12:00:00',
+          source_url: 'https://jcebmo.org/wp-content/uploads/2025-All-Cities.pdf',
+        },
+      ]),
+      'utf8',
+    );
+    const fetcher: Fetcher = {
+      ...base,
+      async stream(req, consume) {
+        const body = req.url === MO_JACKSON_MEDIA_INDEX_URL ? staleFeedJson : pdfBytes;
+        await consume(Readable.from([body]), {
+          status: 200,
+          contentType:
+            req.url === MO_JACKSON_MEDIA_INDEX_URL ? 'application/json' : 'application/pdf',
+          etag: null,
+          lastModified: null,
+          contentRange: null,
+          contentLength: body.byteLength,
+        });
+        return {
+          kind: 'streamed',
+          finalUrl: req.url,
+          status: 200,
+          contentType:
+            req.url === MO_JACKSON_MEDIA_INDEX_URL ? 'application/json' : 'application/pdf',
+          bytes: body.byteLength,
+          aborted: false,
+        };
+      },
+    };
+    const baseCtx = fixtureContext({
+      bucket,
+      fetcher,
+      now: new Date('2026-07-15T12:00:00Z'),
+    });
+    const ctx = {
+      ...baseCtx,
+      log: createLogger({
+        service: 'pipeline',
+        level: 'warn',
+        sink: (line) => warnings.push(line),
+      }),
+    };
+    const entry = countyLocalDirectories('MO').find((e) => e.directory === 'mo-jackson-cities');
+    expect(entry).toBeDefined();
+    if (entry !== undefined) {
+      const read = await readMoLocalDirectory(ctx, entry);
+      expect(read.kind).toBe('ok');
+      if (read.kind === 'ok') {
+        expect(read.rows.map((r) => [r.unit.name, r.holder?.full, r.role])).toEqual([
+          ['Sibley', 'Avery Mercer', 'President'],
+        ]);
+      }
+      expect(warnings.some((w) => w.includes('mo_jackson_media_stale'))).toBe(true);
+    }
   });
 });

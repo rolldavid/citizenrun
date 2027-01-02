@@ -10,15 +10,38 @@
 import { parse as parseCsvSync } from 'csv-parse/sync';
 import { looksPersonal } from '@citizenrun/shared';
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
+import type { RunContext } from '../../lib/runner.ts';
 import type { RegisterRecord } from '../../pay/register.ts';
 import type { FallbackHolderCandidate } from '../../stages/derive/holders.ts';
-import { holderName, words } from './types.ts';
-import type { HolderName } from './types.ts';
+import { cleanRows, countsOf, directoryRow, holderName, words } from './types.ts';
+import type { DirectoryRead, DirectoryRow, DirectorySource, HolderName } from './types.ts';
 
+export const SOURCE_IDS = ['in-gateway-100r'] as const;
 export const IN_GATEWAY_100R_DATASET = 'in-gateway-100r';
 export const IN_GATEWAY_100R_BASE = 'https://gateway.ifionline.org';
 export const IN_GATEWAY_100R_URL =
   'https://gateway.ifionline.org/report_builder/Default3a.aspx?rptType=employComp&rpt=EmployComp&rptName=Employee%20Compensation';
+
+export const IN_GATEWAY_100R_SOURCE: DirectorySource = {
+  key: IN_GATEWAY_100R_DATASET,
+  state: 'IN',
+  name: 'Indiana Gateway Form 100R Township Elected Officials',
+  publisher: 'Indiana State Board of Accounts / Indiana Gateway',
+  url: IN_GATEWAY_100R_URL,
+  hosts: ['gateway.ifionline.org'],
+  form: 'csv',
+  cadence: 'monthly',
+  terms: {
+    decision: 'allow',
+    url: 'https://gateway.ifionline.org/',
+    sentence:
+      'Public Indiana Gateway Form 100R Employee Compensation filings published by the Indiana State Board of Accounts.',
+    readOn: '2026-12-31',
+  },
+  fields: ['officeTitle', 'bodyName', 'holder', 'selection'],
+  notes:
+    'Fallback-only township elected-official reader (Township Trustee, Township Board, Township Assessor) from saved Indiana Gateway Form 100R exports; excludes all non-elected staff and always yields to certified election winners.',
+};
 
 export const IN_GATEWAY_100R_FIELDS = Object.freeze({
   year: 'ReportViewer1$ctl04$ctl03$ddValue',
@@ -594,4 +617,92 @@ export function buildIn100RFallbackHolders(input: {
   }
 
   return { candidates, unmatchedUnits, skippedDistricted };
+}
+
+type SavedIn100RManifestEntry = {
+  readonly file: string;
+  readonly year: number;
+  readonly county: string;
+  readonly township: string;
+  readonly sourceUrl?: string;
+};
+
+/**
+ * Standard `DirectoryRead` entrypoint for saved Indiana Gateway Form 100R township CSV exports
+ * indexed at `datasets/in-gateway-100r/index.json`. Emits strictly elected township offices
+ * (never non-elected staff) and runs as a fallback-only directory so certified winners always win.
+ */
+export async function readInGateway100R(ctx: RunContext): Promise<DirectoryRead> {
+  const manifestBytes = await ctx.bucket.getBytes(`datasets/${IN_GATEWAY_100R_DATASET}/index.json`);
+  if (manifestBytes === null) {
+    return { kind: 'not_found', directory: IN_GATEWAY_100R_DATASET, url: IN_GATEWAY_100R_URL };
+  }
+  let entries: SavedIn100RManifestEntry[];
+  try {
+    const parsed: unknown = JSON.parse(new TextDecoder('utf-8').decode(manifestBytes));
+    if (!Array.isArray(parsed)) {
+      return { kind: 'not_found', directory: IN_GATEWAY_100R_DATASET, url: IN_GATEWAY_100R_URL };
+    }
+    entries = parsed.filter(
+      (item): item is SavedIn100RManifestEntry =>
+        typeof item === 'object' &&
+        item !== null &&
+        typeof (item as Record<string, unknown>)['file'] === 'string' &&
+        typeof (item as Record<string, unknown>)['year'] === 'number' &&
+        typeof (item as Record<string, unknown>)['county'] === 'string' &&
+        typeof (item as Record<string, unknown>)['township'] === 'string',
+    );
+  } catch {
+    return { kind: 'not_found', directory: IN_GATEWAY_100R_DATASET, url: IN_GATEWAY_100R_URL };
+  }
+
+  const rawRows: DirectoryRow[] = [];
+  let documents = 0;
+
+  for (const entry of entries) {
+    const csvBytes = await ctx.bucket.getBytes(`datasets/${IN_GATEWAY_100R_DATASET}/${entry.file}`);
+    if (csvBytes === null) continue;
+    documents += 1;
+    const parsed = parseIn100RCsv(new TextDecoder('utf-8').decode(csvBytes), {
+      year: entry.year,
+      county: entry.county,
+      township: entry.township,
+      sourceUrl: entry.sourceUrl ?? IN_GATEWAY_100R_URL,
+      readOn: ctx.today,
+    });
+    for (const row of parsed.officials) {
+      rawRows.push(
+        directoryRow({
+          directory: IN_GATEWAY_100R_DATASET,
+          unit: {
+            state: 'IN',
+            name: row.township,
+            kind: 'township',
+            county: row.county,
+          },
+          officeTitle: row.officeLabel,
+          bodyName: row.office === 'township_board' ? 'Township Board' : row.officeLabel,
+          holder: row.holder,
+          selection: 'elected',
+          sourceUrl: row.sourceUrl,
+          quote: row.quote,
+          readOn: ctx.today,
+        }),
+      );
+    }
+  }
+
+  if (documents === 0 || rawRows.length === 0) {
+    return { kind: 'not_found', directory: IN_GATEWAY_100R_DATASET, url: IN_GATEWAY_100R_URL };
+  }
+  const clean = cleanRows(rawRows);
+  return {
+    kind: 'ok',
+    directory: IN_GATEWAY_100R_DATASET,
+    rows: clean.rows,
+    counts: countsOf(clean.rows, documents, clean.droppedContact, 0),
+    refused: [],
+    failed: [],
+    unreadLines: [],
+  };
 }

@@ -168,6 +168,7 @@ import {
 import type { ReadExport } from './store.ts';
 import { countyTableSource } from './table-adapter.ts';
 import { SOURCE as tnSosResults } from './tn.ts';
+import { tnCountyCanvassResults } from './tn-county-canvass.ts';
 import { tnRutherfordResults } from './tn-rutherford.ts';
 import { SOURCE as txSosResults } from './tx.ts';
 import { SOURCE as txMay2026DistrictResults } from './tx-may-2026-districts.ts';
@@ -217,6 +218,21 @@ export type {
   ResultsRouteDisposition,
   TerritoryResultsRouteAudit,
 } from './route-audit.ts';
+export {
+  parseClarityJsonPartyPrecincts,
+  parseClarityXmlPartyPrecincts,
+  parseCountySummaryHtmlPartyPrecincts,
+  parseEnhancedVotingPartyPrecincts,
+  parseEssCountyCsvPartyPrecincts,
+  parsePartyPrecinctFromTallies,
+} from './party-precinct-shared.ts';
+export {
+  extractTxContestedStateRaces,
+  parseAzSchoolContestTerm,
+  reconcileAzSchoolCanvassWithCopy,
+  reconcileTxContestedCountyCanvass,
+  txCandidateNamesMatch,
+} from './tx-az-2024-county-canvass.ts';
 
 export type { InventoryResolveContext } from './contest.ts';
 
@@ -318,7 +334,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   RI: [riBoeResults],
   SC: [scResults],
   SD: SD_SOURCES,
-  TN: [tnSosResults, tnRutherfordResults],
+  TN: [tnSosResults, tnRutherfordResults, tnCountyCanvassResults],
   TX: [txSosResults, txTlcResults, txSosUnopposedResults, txMay2026DistrictResults],
   UT: [utLtgovResults],
   VA: [vaResults],
@@ -1933,6 +1949,16 @@ async function runSource(
       skipped: counts.tooMany + counts.tie,
       durationMs: Date.now() - started,
     });
+    if (counts.contests >= 50 && counts.mapped * 5 < counts.contests) {
+      ctx.log.warn('results_export.low_placement', {
+        state,
+        source: source.id,
+        contests: counts.contests,
+        mapped: counts.mapped,
+        unmapped: counts.unmapped,
+        placement_percent: Number(((counts.mapped / counts.contests) * 100).toFixed(1)),
+      });
+    }
     return {
       source,
       rows,

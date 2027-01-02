@@ -12,11 +12,10 @@
 // - Guards multi-county districts whose Fresno roster prints only Fresno County seats (Alta,
 //   Laguna, Orange Cove, and Central California irrigation districts) so partial seat prints never
 //   overwrite out-of-county seats.
-import { cleanHolder, normalizeCase, type PdfLine } from './batch23-shared.ts';
+import { cleanHolderWithNameFallback, normalizeCase, type PdfLine } from './batch23-shared.ts';
 import {
   cleanRows,
   directoryRow,
-  holderName,
   isTermEndBeyondReaderFloor,
   rowCarriesContact,
   words,
@@ -201,7 +200,7 @@ function parseFresnoPerson(raw: string): HolderName | null {
   if (cleaned === cleaned.toUpperCase() && /[A-Z]{2}/u.test(cleaned)) {
     cleaned = normalizeCase(cleaned);
   }
-  const holder = cleanHolder(cleaned) ?? holderName(cleaned);
+  const holder = cleanHolderWithNameFallback(cleaned);
   if (holder === null || holder.first === null || holder.last === null) return null;
   return holder;
 }

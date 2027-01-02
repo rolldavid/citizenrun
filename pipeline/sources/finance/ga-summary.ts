@@ -93,8 +93,8 @@ export function selectGaNewestCandidates(
       counts.transfersDropped += 1;
       continue;
     }
-    const filerId = stringField(item, 'filerEntityId');
-    const guid = stringField(item, 'filerRegistrationGuid');
+    const filerId = stringField(item, 'filerEntityID') || stringField(item, 'filerEntityId');
+    const guid = stringField(item, 'guid') || stringField(item, 'filerRegistrationGuid');
     const office = stringField(item, 'office');
     if (filerId === '' || guid === '' || office === '') {
       counts.incompleteSkipped += 1;
@@ -112,14 +112,24 @@ export function selectGaNewestCandidates(
     const rawYear = validElectionCycleYear(item['electionCycle'] ?? item['electionYear'], today);
     const electionYear = rawYear !== null && rawYear <= maxYear + 2 ? rawYear : null;
     const district = normaliseDistrictToken(
-      typeof item['districtName'] === 'string' ? oneSpace(item['districtName']) : null,
+      typeof item['districtName'] === 'string'
+        ? oneSpace(item['districtName'])
+        : typeof item['district'] === 'string'
+          ? oneSpace(item['district'])
+          : null,
     );
-    const listRaisedCents = withholdNegative(parseMoneyCents(item['totalContributions']), () => {
-      counts.negativeWithheld += 1;
-    });
-    const listSpentCents = withholdNegative(parseMoneyCents(item['totalExpenditures']), () => {
-      counts.negativeWithheld += 1;
-    });
+    const listRaisedCents = withholdNegative(
+      parseMoneyCents(item['totalContributions'] ?? item['totalRaised']),
+      () => {
+        counts.negativeWithheld += 1;
+      },
+    );
+    const listSpentCents = withholdNegative(
+      parseMoneyCents(item['totalExpenditures'] ?? item['totalSpent']),
+      () => {
+        counts.negativeWithheld += 1;
+      },
+    );
 
     const candidate: GaCandidateListing = {
       filerId,

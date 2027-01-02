@@ -15,6 +15,6 @@ own_source:
   host: www.akleg.gov
   listing_url: 'https://www.akleg.gov/basis/Home/BillsandLaws'
   format: html
-  parser: null
-  reason: 'no parser yet: floor roll calls are published in the daily House and Senate journals and bill status pages on akleg.gov'
+  parser: ak-journals
+  reason: null
 chambers: [ak-house, ak-senate]

@@ -38,6 +38,7 @@ import { alleghenyPrecincts, alleghenyQuota } from './pa-allegheny.ts';
 import { divisionQuota, philadelphiaDivisions } from './pa-divisions.ts';
 import { maCtLocalPartyCommittees } from './ma-ct-party.ts';
 import { stateAndDistrictPartyCommittees } from './state-party-units.ts';
+import type { UnionRowFn } from './statewide.ts';
 import { patternMatches } from './match.ts';
 import { appliesTo, entryOffices } from './offices.ts';
 import type { DraftOffice, EntryTarget, OfficeContext } from './offices.ts';
@@ -183,6 +184,8 @@ export async function partyCommittees(input: {
   readonly geometry: ReadonlyMap<string, BGeometry>;
   readonly countyZone?: ((countyGeoid: string) => string | null) | undefined;
   readonly fallbackRow: FallbackRowFn;
+  readonly unionRow?: UnionRowFn | undefined;
+  readonly stateFips?: string | undefined;
   readonly vtd?: PrecinctInput | null | undefined;
   readonly rollout?: boolean | undefined;
   readonly units?: readonly ExpandUnit[] | undefined;
@@ -638,6 +641,7 @@ export async function partyCommittees(input: {
     };
     const local = await maCtLocalPartyCommittees({
       state,
+      stateFips: input.stateFips,
       template: input.template,
       committee: localCommittee,
       selection,
@@ -647,6 +651,7 @@ export async function partyCommittees(input: {
       geometry: input.geometry,
       countyZone: input.countyZone,
       fallbackRow: input.fallbackRow,
+      unionRow: input.unionRow,
     });
     out.jurisdictions.push(...local.jurisdictions);
     out.districts.push(...local.districts);
@@ -656,6 +661,7 @@ export async function partyCommittees(input: {
   }
   const extra = await stateAndDistrictPartyCommittees({
     state,
+    stateFips: input.stateFips,
     stateName: input.stateName,
     template: input.template,
     committee,
@@ -664,6 +670,7 @@ export async function partyCommittees(input: {
     geometry: input.geometry,
     countyZone: input.countyZone,
     fallbackRow: input.fallbackRow,
+    unionRow: input.unionRow,
     units: input.units,
   });
   out.jurisdictions.push(...extra.jurisdictions);

@@ -2,6 +2,7 @@ import type { DirectoryReader } from './types.ts';
 import { civicPatchVerifiedReader } from '../../../sources/state-local-rosters/civicpatch-verified.ts';
 import {
   LIBRARY_DISTRICT_BOARDS,
+  loadLibraryDistrictTargets,
   readLibraryDistrictBoards,
 } from '../../../sources/state-local-rosters/library-districts.ts';
 import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
@@ -96,7 +97,10 @@ export const READERS: readonly DirectoryReader[] = [
   [ID_BONNER_UNOPPOSED_PRESS.key, (ctx) => readIdBonnerUnopposedPress(ctx)],
   ...countyLocalDirectoryReaders('ID'),
   civicPatchVerifiedReader('ID'),
-  [LIBRARY_DISTRICT_BOARDS.key, (ctx) => readLibraryDistrictBoards(ctx, 'ID')],
+  [
+    LIBRARY_DISTRICT_BOARDS.key,
+    (ctx) => readLibraryDistrictBoards(ctx, 'ID', loadLibraryDistrictTargets('ID')),
+  ],
 ];
 
 export const GATED_READERS: readonly string[] = [

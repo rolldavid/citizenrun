@@ -110,6 +110,7 @@ import {
   nycLegistarToken,
   nyOpenLegKey,
   missedSince,
+  tryLoadBucketEnv,
 } from './env.ts';
 import { aiCommands } from './extract/commands.ts';
 import type { LabelCommandDeps } from './extract/commands.ts';
@@ -154,6 +155,7 @@ import {
   validateDataFiles,
   BoundarySourceSchema,
   loadBoundarySources,
+  loadWholeUnitDistricts,
 } from './lib/data-files.ts';
 import type {
   BoundarySource,
@@ -193,7 +195,7 @@ import type { PlanInputs } from './collect/plan.ts';
 import { COLLECT_RECIPES, recipesById } from './collect/registry.ts';
 import { collectSummaryLine, runCollect } from './collect/run.ts';
 import { dataDir, repoRoot } from './lib/paths.ts';
-import { PIPELINE_STATES } from './lib/states.ts';
+import { PIPELINE_STATES, stateByCode } from './lib/states.ts';
 import { ReachabilityReportSchema, probeReachability } from './lib/reachability.ts';
 import { createLoader, openProbeBrowser } from './spike/browser-probe/load.ts';
 import type { PageLoader } from './spike/browser-probe/load.ts';
@@ -226,6 +228,7 @@ import { rekeySharedExports } from './sources/state-results/rekey.ts';
 import { reconcileResultsRoutes } from './sources/state-results/route-audit.ts';
 import { listStageStates } from './stages/shared/stage-io.ts';
 import { s01Base } from './stages/s01-base.ts';
+import { planChangedBaseStates } from './stages/base/config-hashes.ts';
 import { s02Coops } from './stages/s02-coops.ts';
 import { s02Known } from './stages/s02-known.ts';
 import { checkTemplates, s03Templates } from './stages/s03-templates.ts';
@@ -351,6 +354,15 @@ import {
   WardJournalSchema,
 } from './stages/base/ward-discover.ts';
 import type { DiscoverKind } from './stages/base/ward-discover.ts';
+import {
+  discoverStateArcGisRootsForWards,
+  loadOfficialArcGisServiceRoots,
+} from './stages/base/arcgis-service-root-discover.ts';
+import {
+  normalizeArcGisLayerUrl,
+  resolveDiscoveredArcGisBoundarySources,
+} from './stages/base/discovered-arcgis-boundaries.ts';
+import type { DiscoveredArcGisUnitContext } from './stages/base/discovered-arcgis-boundaries.ts';
 import { LISTING_DATASET, LISTING_EDITION, readParsedListing } from './sources/census-gus.ts';
 import type { ParsedListingRow } from './sources/census-gus.ts';
 import { censusListingRowToMoUnit, runMoFilingNoticesDaily } from './sources/mo-public-notices.ts';
@@ -440,12 +452,25 @@ import {
 } from './ops/weekly-sweep-fanout.ts';
 import type { RawSweepAddressRow, SweepFetchResponse } from './ops/weekly-sweep-fanout.ts';
 import {
+  buildWeeklySweepCountyDocsReport,
+  buildWeeklySweepDiscoveredReport,
+  extractSanitizedSweepLinks,
   heldDiscoverySweepTargets,
+  loadCountyDocSnapshotsFromBucket,
+  persistWeeklySweepCountyDocsReport,
+  persistWeeklySweepDiscoveredReport,
   planCountyDocCenterWalks,
   planWeeklySweepEngineDispatch,
+  runWeeklySweepVacancyRss,
 } from './ops/collection/weekly-sweep.ts';
+import type { WeeklySweepDiscoveredLink } from './ops/collection/weekly-sweep.ts';
 import { walkCountyDocCenters } from './sources/county-doc-center-walker.ts';
-import type { CountyDocWalkResponse } from './sources/county-doc-center-walker.ts';
+import type {
+  CountyDocCenterSnapshot,
+  CountyDocWalkResponse,
+} from './sources/county-doc-center-walker.ts';
+import { loadVacancyMonitorInventory } from './sources/vacancy-rss-monitor.ts';
+import type { FeedProbeResponse } from './sources/vacancy-rss-monitor.ts';
 import { OfficeSpineWatchSchema } from './ops/collection/engine-spine.ts';
 import type { SiteHealthSnapshot } from './ops/collection/site-health.ts';
 import { publishPriorities } from './ops/office-scan.ts';
@@ -1106,6 +1131,8 @@ export async function runWardsDiscover(
   const clock = opts.clock ?? Date.now;
   const deadline = opts.budgetMinutes === undefined ? null : clock() + opts.budgetMinutes * 60_000;
   let registered: BoundarySource[] = [...(await loadBoundarySources())];
+  const officialArcGisRoots = await loadOfficialArcGisServiceRoots();
+  const wholeUnitDistricts = await loadWholeUnitDistricts();
   const listings = new Map<string, Map<string, ParsedListingRow>>();
   const lines: WardsDiscoverLine[] = [];
   let added = 0;
@@ -1181,6 +1208,55 @@ export async function runWardsDiscover(
       added += found.accepted.length;
       if (!opts.dryRun) await addBoundarySources(path, found.accepted);
     }
+    if (deadline === null || clock() < deadline) {
+      const knownLayerUrls = new Set(registered.map((entry) => normalizeArcGisLayerUrl(entry.url)));
+      const rootScan = await discoverStateArcGisRootsForWards(ctx, {
+        state,
+        today: ctx.today,
+        knownLayerUrls,
+        extractedRoots: officialArcGisRoots,
+        deadlineMs: deadline,
+        clock,
+      });
+      if (rootScan.candidates.length > 0) {
+        const unitContexts: DiscoveredArcGisUnitContext[] = [];
+        for (const unit of units) {
+          const geoid = unit.kind === 'county' ? unit.countyGeoid : unit.placeGeoid;
+          if (geoid === null) continue;
+          unitContexts.push({
+            jurisdictionKey: unit.key,
+            kind: unit.kind,
+            name: unit.name,
+            geoid,
+            website: unit.website,
+          });
+        }
+        const resolved = resolveDiscoveredArcGisBoundarySources({
+          state,
+          stateFips: stateByCode(state).fips,
+          candidates: rootScan.candidates,
+          units: unitContexts,
+          existingBoundarySources: registered,
+          wholeUnitDistricts,
+          verifiedOn: ctx.today,
+        });
+        if (resolved.entries.length > 0) {
+          registered = [...registered, ...resolved.entries];
+          added += resolved.entries.length;
+          if (!opts.dryRun) await addBoundarySources(path, resolved.entries);
+        }
+      }
+      if (rootScan.rootsAttempted > 0) {
+        ctx.log.info('wards.arcgis_root_discover', {
+          state,
+          rootsAvailable: rootScan.rootsAvailable,
+          rootsAttempted: rootScan.rootsAttempted,
+          hubPortals: rootScan.hubPortalsCount,
+          discovered: rootScan.candidates.length,
+          stoppedByDeadline: rootScan.stoppedByDeadline,
+        });
+      }
+    }
   }
   return { lines, added: opts.dryRun ? 0 : added };
 }
@@ -1243,6 +1319,7 @@ const SEED_LINE = 'datasets seed --dataset <id> --edition <e> --file <path> --so
 const SEED_USAGE = `usage: pnpm run pipeline ${SEED_LINE}`;
 const SEED_FLAGS: ReadonlySet<string> = new Set(['dataset', 'edition', 'file', 'source-url']);
 const PLAN_OUT = 'plan-out';
+const ONLY_CHANGED = 'only-changed';
 
 /** `base --part websites|wards`: rerun step 10 or ward layers alone on the state's newest stage 1 output. */
 const BASE_PARTS: readonly NonNullable<StageOptions['part']>[] = ['websites', 'wards'];
@@ -1260,12 +1337,14 @@ function stageCommand(opts: {
   module: StageModule;
   refresh?: readonly NonNullable<StageOptions['refresh']>[];
   parts?: readonly NonNullable<StageOptions['part']>[];
+  planChanged?: (ctx: RunContext, states: readonly string[]) => Promise<readonly string[]>;
 }): Command {
   const refreshParts = opts.refresh ?? [];
   const stageParts = opts.parts ?? [];
   const refreshUsage = refreshParts.length === 0 ? '' : ` [--refresh ${refreshParts.join('|')}]`;
   const partUsage = stageParts.length === 0 ? '' : ` [--part ${stageParts.join('|')}]`;
-  const usage = `${opts.name} [--state <${opts.states}>] [--dry-run] [--plan-out <path>]${refreshUsage}${partUsage}`;
+  const changedUsage = opts.planChanged === undefined ? '' : ' [--only-changed]';
+  const usage = `${opts.name} [--state <${opts.states}>] [--dry-run] [--plan-out <path>]${refreshUsage}${partUsage}${changedUsage}`;
   return {
     name: opts.name,
     usage,
@@ -1277,13 +1356,18 @@ function stageCommand(opts: {
       const partValue = args.flags.get(PART);
       const part =
         partValue === undefined ? undefined : stageParts.find((value) => value === partValue);
+      const onlyChangedValue = args.flags.get(ONLY_CHANGED);
+      const onlyChanged = onlyChangedValue === SWITCH_ON;
       if (
         [...args.flags.keys()].some(
           (flag) =>
             flag !== PLAN_OUT &&
+            !(flag === ONLY_CHANGED && opts.planChanged !== undefined) &&
             !(flag === REFRESH && refreshParts.length > 0) &&
             !(flag === PART && stageParts.length > 0),
         ) ||
+        (onlyChangedValue !== undefined && !onlyChanged) ||
+        (onlyChanged && !args.flags.has(PLAN_OUT)) ||
         (refreshValue !== undefined && refresh === undefined) ||
         (partValue !== undefined && part === undefined) ||
         (refresh !== undefined && part !== undefined)
@@ -1295,8 +1379,12 @@ function stageCommand(opts: {
       if (planOut !== undefined) {
         const all = await opts.module.states(ctx);
         const wanted = args.states;
-        const states =
+        const selected =
           wanted === null || wanted === 'all' ? all : all.filter((code) => wanted.includes(code));
+        const states =
+          onlyChanged && opts.planChanged !== undefined
+            ? await opts.planChanged(ctx, selected)
+            : selected;
         writeFileSync(planOut, `${JSON.stringify({ states })}\n`);
         return 0;
       }
@@ -2468,13 +2556,14 @@ const wavesCommand: Command = {
 };
 
 const FILINGS_USAGE =
-  'filings [--source <id[,id]>] [--state <ST,ST|all>] [--from-archive] [--no-publish | --artifact-dir <dir>] [--dry-run] | filings [--state <ST,ST|all>] [--due] --plan-out <path> [--dry-run]';
+  'filings [--source <id[,id]>] [--state <ST,ST|all>] [--from-archive] [--open-window-alarm] [--no-publish | --artifact-dir <dir>] [--dry-run] | filings [--state <ST,ST|all>] [--due] [--open-window-alarm] --plan-out <path> [--dry-run]';
 const FILINGS_PUBLISH_USAGE = 'filings publish --run <run id> [--artifact-dir <dir>] [--dry-run]';
 const FILINGS_SPECIAL_WATCH_USAGE =
   'filings special-watch [--state <ST,ST|all>] [--out <path>] [--dry-run]';
 const FILINGS_OFFICE_WATCH_USAGE =
   'filings office-watch [--state <ST,ST|all>] [--max-requests <N>] [--dry-run]';
 const NO_PUBLISH = 'no-publish';
+const OPEN_WINDOW_ALARM = 'open-window-alarm';
 const HOURLY = 'hourly';
 /** `records-documents --if-changed`: a scope runs only when one of its sources changed (D-945). */
 const IF_CHANGED = 'if-changed';
@@ -2729,7 +2818,15 @@ function filingsStates(args: ParsedArgs): readonly string[] | null {
  * adapter registered it prints so and exits 0 without reading the environment.
  */
 function filingsCommand(deps: CliDeps): Command {
-  const allowed = new Set(['source', FROM_ARCHIVE, NO_PUBLISH, DUE, PLAN_OUT, ARTIFACT_DIR]);
+  const allowed = new Set([
+    'source',
+    FROM_ARCHIVE,
+    NO_PUBLISH,
+    OPEN_WINDOW_ALARM,
+    DUE,
+    PLAN_OUT,
+    ARTIFACT_DIR,
+  ]);
   return {
     name: 'filings',
     usage: FILINGS_USAGE,
@@ -2737,7 +2834,9 @@ function filingsCommand(deps: CliDeps): Command {
       !args.flags.has(FROM_ARCHIVE) && !args.flags.has(PLAN_OUT) && deps.filingAdapters.length > 0,
     async beforeEnv(args) {
       const sources = sourceList(args);
-      const switches = [FROM_ARCHIVE, NO_PUBLISH, DUE].map((name) => args.flags.get(name));
+      const switches = [FROM_ARCHIVE, NO_PUBLISH, OPEN_WINDOW_ALARM, DUE].map((name) =>
+        args.flags.get(name),
+      );
       const planning = args.flags.has(PLAN_OUT);
       if (
         [...args.flags.keys()].some((flag) => !allowed.has(flag)) ||
@@ -2788,6 +2887,7 @@ function filingsCommand(deps: CliDeps): Command {
           localOnly,
           states: filingsStates(args),
           due: args.flags.has(DUE),
+          ...(args.flags.has(OPEN_WINDOW_ALARM) ? { closedWindowDailyOnly: true } : {}),
         });
         const uncovered = await evaluateUncoveredOpenFilingIssuers({
           windows: windows.openWindowList,
@@ -2795,14 +2895,17 @@ function filingsCommand(deps: CliDeps): Command {
           adapters: registry.adapters,
           jurisdictions: registry.jurisdictions,
           snapshots,
+          ctx,
         });
-        if (uncovered.tasks.length > 0) {
+        if (uncovered.tasks.length > 0 || uncovered.missingVoteDayTotal > 0) {
           ctx.log.warn('filings.uncovered_open_issuers', {
             total: uncovered.tasks.length,
+            missingVoteDayTotal: uncovered.missingVoteDayTotal,
             states: uncovered.summary.map((row) => ({
               state: row.state,
               windows: row.count,
               issuers: row.issuers.length,
+              missingVoteDayBodies: row.missingVoteDayBodies ?? 0,
               earliestClose: row.earliestClose,
               latestClose: row.latestClose,
             })),
@@ -2816,6 +2919,7 @@ function filingsCommand(deps: CliDeps): Command {
         return 0;
       }
       const noPublish = args.flags.has(NO_PUBLISH);
+      const openWindowAlarm = args.flags.has(OPEN_WINDOW_ALARM);
       const result = await runFilings(ctx, {
         sources: sourceList(args) ?? null,
         states: filingsStates(args),
@@ -2831,6 +2935,7 @@ function filingsCommand(deps: CliDeps): Command {
           await loadSources(),
           await readRecordedHostModes(ctx.bucket),
         ),
+        ...(openWindowAlarm ? { openWindowAlarm: true } : {}),
       });
       if (args.dryRun) {
         for (const o of result.outcomes) {
@@ -7533,6 +7638,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       module: stages.base,
       refresh: REFRESH_PARTS,
       parts: BASE_PARTS,
+      planChanged: (ctx, states) => planChangedBaseStates(ctx, states),
     }),
     stageCommand({ name: 'known', states: 'ST,ST|all', needsFetcher: true, module: stages.known }),
     stageCommand({ name: 'coops', states: 'ST,ST|all', needsFetcher: true, module: stages.coops }),
@@ -8890,7 +8996,7 @@ function spikeFecSelftestCommand(): Command {
 }
 
 const WEEKLY_SWEEP_USAGE =
-  'weekly-sweep (--input <csv> | --discovered | --county-docs) [--new-input <csv>] [--shard <0-6>] [--day <YYYY-MM-DD>] [--state <ST>] [--execute] [--limit <n>]';
+  'weekly-sweep (--input <csv> | --discovered | --county-docs | --vacancy-rss) [--new-input <csv>] [--shard <0-6>] [--day <YYYY-MM-DD>] [--state <ST>] [--execute] [--limit <n>] [--probe]';
 
 async function boundedLiveSweepFetch(url: string): Promise<SweepFetchResponse> {
   const controller = new AbortController();
@@ -8938,6 +9044,23 @@ async function boundedCountyDocFetch(url: string): Promise<CountyDocWalkResponse
   return { status: res.status, body: res.html, finalUrl: url };
 }
 
+function tryOpenOptionalBucket(dryRun: boolean): DataBucket | null {
+  const log = createLogger({ service: 'pipeline', level: 'info' });
+  const env = tryLoadBucketEnv(undefined, log);
+  if (env === null) return null;
+  return createDataBucket(dataBucketConfig(env), { dryRun, log });
+}
+
+async function boundedVacancyRssFetch(url: string): Promise<FeedProbeResponse> {
+  const res = await boundedLiveSweepFetch(url);
+  return {
+    status: res.status,
+    body: res.html,
+    ...(res.contentType !== undefined ? { contentType: res.contentType } : {}),
+    finalUrl: url,
+  };
+}
+
 function weeklySweepCommand(): Command {
   return {
     name: 'weekly-sweep',
@@ -8949,6 +9072,8 @@ function weeklySweepCommand(): Command {
       const newInputPath = args.flags.get('new-input');
       const discovered = args.flags.get('discovered') === SWITCH_ON;
       const countyDocs = args.flags.get('county-docs') === SWITCH_ON;
+      const vacancyRss = args.flags.get('vacancy-rss') === SWITCH_ON;
+      const probe = args.flags.get('probe') === SWITCH_ON;
       const day = args.flags.get('day') ?? new Date().toISOString().slice(0, 10);
       const shardRaw = args.flags.get('shard');
       const execute = args.flags.get('execute') === SWITCH_ON;
@@ -8960,7 +9085,7 @@ function weeklySweepCommand(): Command {
           : Number.parseInt(shardRaw, 10);
       const hasCsvInput = inputPath !== undefined && existsSync(inputPath);
       if (
-        (!hasCsvInput && !discovered && !countyDocs) ||
+        (!hasCsvInput && !discovered && !countyDocs && !vacancyRss) ||
         (inputPath !== undefined && !existsSync(inputPath)) ||
         !Number.isInteger(shard) ||
         shard < 0 ||
@@ -8972,9 +9097,44 @@ function weeklySweepCommand(): Command {
         return 2;
       }
 
+      if (vacancyRss) {
+        const targetState =
+          args.states !== null && args.states.length === 1 ? args.states[0] : undefined;
+        const inventory = loadVacancyMonitorInventory(
+          targetState !== undefined ? { state: targetState } : {},
+        );
+        if (execute) {
+          const result = await runWeeklySweepVacancyRss({
+            ...(targetState !== undefined ? { state: targetState } : {}),
+            fetchFn: boundedVacancyRssFetch,
+            probeUntestedHosts: probe,
+            maxProbes: limit,
+          });
+          console.log(
+            `weekly-sweep vacancy-rss day=${day} newspapers=${String(result.totalNewspapers)} feeds=${String(result.report.hostsAttempted)} ok=${String(result.report.hostsSucceeded)} failed=${String(result.report.hostsIsolatedErrors)} triggers=${String(result.report.triggers.length)} probes=${String(result.probes.length)}`,
+          );
+          return 0;
+        }
+        console.log(
+          `weekly-sweep vacancy-rss day=${day} newspapers=${String(inventory.totalNewspapers)} working_feeds=${String(inventory.workingFeeds.length)} candidate_hosts=${String(inventory.candidateHostsToProbe.length)}`,
+        );
+        return 0;
+      }
+
       if (countyDocs) {
         const stateSet = args.states !== null ? new Set(args.states) : null;
-        const plan = planCountyDocCenterWalks({ today: day });
+        const bucket = execute ? tryOpenOptionalBucket(args.dryRun) : null;
+        const previousSnapshots = execute
+          ? await loadCountyDocSnapshotsFromBucket(bucket)
+          : new Map<string, CountyDocCenterSnapshot>();
+        const lastWalkedByHost = new Map<string, string>();
+        for (const [host, snap] of previousSnapshots) {
+          lastWalkedByHost.set(host, snap.walkedOn);
+        }
+        const plan = planCountyDocCenterWalks({
+          today: day,
+          ...(lastWalkedByHost.size > 0 ? { lastWalkedByHost } : {}),
+        });
         const dueFiltered = plan.dueSites.filter(
           (site) => stateSet === null || stateSet.has(site.state),
         );
@@ -8983,15 +9143,33 @@ function weeklySweepCommand(): Command {
             shardIndexForFetchUrl(`https://${site.host}`, WEEKLY_SWEEP_SHARD_COUNT) === shard,
         );
         if (execute) {
+          const checkedAt = new Date().toISOString();
           const bounded = shardSites.slice(0, limit);
           const outcomes = await walkCountyDocCenters(bounded, boundedCountyDocFetch, {
             today: day,
+            ...(previousSnapshots.size > 0 ? { previousSnapshots } : {}),
           });
-          const ok = outcomes.filter((o) => o.status === 'ok').length;
-          const refused = outcomes.filter((o) => o.status === 'refused').length;
-          const filesFound = outcomes.reduce((sum, o) => sum + (o.snapshot?.files.length ?? 0), 0);
+          const report = buildWeeklySweepCountyDocsReport({
+            day,
+            shard,
+            shardCount: WEEKLY_SWEEP_SHARD_COUNT,
+            checkedAt,
+            heldSites: plan.totalHeldSites,
+            dueSites: dueFiltered.length,
+            shardSites: shardSites.length,
+            outcomes,
+          });
+          const saved = await persistWeeklySweepCountyDocsReport({
+            bucket,
+            report,
+            outcomes,
+            previousSnapshots,
+            logJson: (line) => {
+              console.log(line);
+            },
+          });
           console.log(
-            `weekly-sweep county-docs day=${day} shard=${String(shard)}/${String(WEEKLY_SWEEP_SHARD_COUNT)} held_sites=${String(plan.totalHeldSites)} due=${String(dueFiltered.length)} shard_sites=${String(shardSites.length)} walked=${String(outcomes.length)} ok=${String(ok)} refused=${String(refused)} files=${String(filesFound)}`,
+            `weekly-sweep county-docs day=${day} shard=${String(shard)}/${String(WEEKLY_SWEEP_SHARD_COUNT)} held_sites=${String(plan.totalHeldSites)} due=${String(dueFiltered.length)} shard_sites=${String(shardSites.length)} walked=${String(outcomes.length)} ok=${String(report.counts.ok)} refused=${String(report.counts.refused)} files=${String(report.counts.filesFound)} persisted=${saved.persisted ? 'bucket' : 'stdout'}`,
           );
           return 0;
         }
@@ -9010,23 +9188,24 @@ function weeklySweepCommand(): Command {
           : null;
       const discoveredIngest = discovered
         ? ingestSweepAddressRows(
-            heldDiscoverySweepTargets({ includeCivicWebPortals: true }).map(
-              (target, idx): RawSweepAddressRow => ({
-                rowId: `discovered:${String(idx)}`,
-                address: target.url,
-                state: target.state,
-                unitKey: target.unitKey,
-                addressClass: target.addressClass,
-                turn: target.turn,
-                openSeats: target.openSeats,
-                hostInCode: target.hostInCode,
-                ...(target.officeFamily !== undefined ? { officeFamily: target.officeFamily } : {}),
-                ...(target.newAddressKind !== undefined
-                  ? { newAddressKind: target.newAddressKind }
-                  : {}),
-                requiresSiteCheck: target.requiresSiteCheck,
-              }),
-            ),
+            heldDiscoverySweepTargets({
+              includeCivicWebPortals: true,
+              includeRssFeeds: true,
+            }).map((target, idx): RawSweepAddressRow => ({
+              rowId: `discovered:${String(idx)}`,
+              address: target.url,
+              state: target.state,
+              unitKey: target.unitKey,
+              addressClass: target.addressClass,
+              turn: target.turn,
+              openSeats: target.openSeats,
+              hostInCode: target.hostInCode,
+              ...(target.officeFamily !== undefined ? { officeFamily: target.officeFamily } : {}),
+              ...(target.newAddressKind !== undefined
+                ? { newAddressKind: target.newAddressKind }
+                : {}),
+              requiresSiteCheck: target.requiresSiteCheck,
+            })),
             { day },
           )
         : null;
@@ -9051,15 +9230,73 @@ function weeklySweepCommand(): Command {
 
       const plan = planWeeklySweepShard({ day, shard, scopeLinks: allScopes });
       if (execute) {
+        const checkedAt = new Date().toISOString();
         const boundedJobs = plan.jobs.slice(0, limit);
+        const scopeMetaByUrl = new Map<string, { state: string; unitKey: string | null }>();
+        for (const job of boundedJobs) {
+          const first = job.scopeLinks[0];
+          if (first !== undefined) {
+            scopeMetaByUrl.set(job.normalizedFetchUrl, {
+              state: first.state,
+              unitKey: first.unitKey,
+            });
+          }
+        }
+        const discoveredLinks: WeeklySweepDiscoveredLink[] = [];
+        const seenLinkKeys = new Set<string>();
+        const capturingFetch = async (url: string): Promise<SweepFetchResponse> => {
+          const res = await boundedLiveSweepFetch(url);
+          if (res.status >= 200 && res.status < 300 && res.html !== '') {
+            const meta = scopeMetaByUrl.get(url);
+            if (meta !== undefined) {
+              for (const link of extractSanitizedSweepLinks(res.html, url)) {
+                const key = `${url}|${link.url}`;
+                if (seenLinkKeys.has(key)) continue;
+                seenLinkKeys.add(key);
+                discoveredLinks.push({
+                  sourceUrl: url,
+                  linkUrl: link.url,
+                  label: link.label,
+                  kind: link.kind,
+                  state: meta.state,
+                  unitKey: meta.unitKey,
+                });
+              }
+            }
+          }
+          return res;
+        };
         const execResult = await executeWeeklySweepFanOut({
           jobs: boundedJobs,
-          fetcher: boundedLiveSweepFetch,
-          checkedAt: new Date().toISOString(),
+          fetcher: capturingFetch,
+          checkedAt,
         });
-        const verified = execResult.outcomes.filter((o) => o.matched).length;
+        const report = buildWeeklySweepDiscoveredReport({
+          day: plan.day,
+          shard: plan.shard,
+          shardCount: plan.shardCount,
+          checkedAt,
+          jobs: plan.jobs.length,
+          scopeLinks: plan.totalScopeLinks,
+          needsStateId,
+          splitMultiState,
+          excluded,
+          fetchesExecuted: execResult.fetchesExecuted,
+          skippedRefusedHosts: execResult.skippedRefusedHosts,
+          receipts: execResult.receipts,
+          outcomes: execResult.outcomes,
+          discoveredLinks,
+        });
+        const bucket = tryOpenOptionalBucket(args.dryRun);
+        const saved = await persistWeeklySweepDiscoveredReport({
+          bucket,
+          report,
+          logJson: (line) => {
+            console.log(line);
+          },
+        });
         console.log(
-          `weekly-sweep day=${plan.day} shard=${String(plan.shard)}/${String(plan.shardCount)} jobs=${String(plan.jobs.length)} scope_links=${String(plan.totalScopeLinks)} needs_state_id=${String(needsStateId)} split_multi_state=${String(splitMultiState)} excluded=${String(excluded)} fetched=${String(execResult.fetchesExecuted)} verified=${String(verified)} skipped_refused=${String(execResult.skippedRefusedHosts)}`,
+          `weekly-sweep day=${plan.day} shard=${String(plan.shard)}/${String(plan.shardCount)} jobs=${String(plan.jobs.length)} scope_links=${String(plan.totalScopeLinks)} needs_state_id=${String(needsStateId)} split_multi_state=${String(splitMultiState)} excluded=${String(excluded)} fetched=${String(execResult.fetchesExecuted)} verified=${String(report.counts.verified)} skipped_refused=${String(execResult.skippedRefusedHosts)} discovered_links=${String(report.counts.discoveredLinks)} persisted=${saved.persisted ? 'bucket' : 'stdout'}`,
         );
         return 0;
       }
@@ -9547,7 +9784,10 @@ export async function main(
   const merge = resume === null ? null : takeSwitch(resume.argv, MERGE);
   const fetchSwitch = merge === null ? null : takeSwitch(merge.argv, FETCH_SWITCH);
   const noPublish = fetchSwitch === null ? null : takeSwitch(fetchSwitch.argv, NO_PUBLISH);
-  const hourlySwitch = noPublish === null ? null : takeSwitch(noPublish.argv, HOURLY);
+  const openWindowAlarmSwitch =
+    noPublish === null ? null : takeSwitch(noPublish.argv, OPEN_WINDOW_ALARM);
+  const hourlySwitch =
+    openWindowAlarmSwitch === null ? null : takeSwitch(openWindowAlarmSwitch.argv, HOURLY);
   const ifChangedSwitch = hourlySwitch === null ? null : takeSwitch(hourlySwitch.argv, IF_CHANGED);
   const fromRegister =
     ifChangedSwitch === null ? null : takeSwitch(ifChangedSwitch.argv, FROM_REGISTER);
@@ -9590,7 +9830,10 @@ export async function main(
     executeSwitch === null ? null : takeSwitch(executeSwitch.argv, 'discovered');
   const countyDocsSwitch =
     discoveredSwitch === null ? null : takeSwitch(discoveredSwitch.argv, 'county-docs');
-  const replayState = countyDocsSwitch === null ? null : takeReplayState(countyDocsSwitch.argv);
+  const vacancyRssSwitch =
+    countyDocsSwitch === null ? null : takeSwitch(countyDocsSwitch.argv, 'vacancy-rss');
+  const probeSwitch = vacancyRssSwitch === null ? null : takeSwitch(vacancyRssSwitch.argv, 'probe');
+  const replayState = probeSwitch === null ? null : takeReplayState(probeSwitch.argv);
   if (
     help === null ||
     check === null ||
@@ -9608,6 +9851,7 @@ export async function main(
     merge === null ||
     fetchSwitch === null ||
     noPublish === null ||
+    openWindowAlarmSwitch === null ||
     hourlySwitch === null ||
     ifChangedSwitch === null ||
     fromRegister === null ||
@@ -9636,6 +9880,8 @@ export async function main(
     executeSwitch === null ||
     discoveredSwitch === null ||
     countyDocsSwitch === null ||
+    vacancyRssSwitch === null ||
+    probeSwitch === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -9685,6 +9931,7 @@ export async function main(
       [merge.on, MERGE],
       [fetchSwitch.on, FETCH_SWITCH],
       [noPublish.on, NO_PUBLISH],
+      [openWindowAlarmSwitch.on, OPEN_WINDOW_ALARM],
       [hourlySwitch.on, HOURLY],
       [ifChangedSwitch.on, IF_CHANGED],
       [fromRegister.on, FROM_REGISTER],
@@ -9713,6 +9960,8 @@ export async function main(
       [executeSwitch.on, 'execute'],
       [discoveredSwitch.on, 'discovered'],
       [countyDocsSwitch.on, 'county-docs'],
+      [vacancyRssSwitch.on, 'vacancy-rss'],
+      [probeSwitch.on, 'probe'],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {

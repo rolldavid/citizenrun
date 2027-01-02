@@ -1,8 +1,9 @@
 // Synthesizes verified direct-roster `GoverningBodyRow` entries for `loadStateBodies` from the
 // committed address-only discovery registries under `data/discovered/`:
-// - `exa-municipal-councils-and-towns.json` (municipal councils, towns, townships, boroughs)
-// - `exa-school-and-special-districts.json` (public school boards only; unverified special
-//   districts stay excluded)
+// - `exa-municipal-councils-and-towns.json` (municipal councils, towns, townships, boroughs,
+//   Vermont selectboards, Michigan townships)
+// - `exa-school-and-special-districts.json` (public school boards and non-conditioned
+//   resident-voter special districts; conditioned-vote districts stay strictly excluded)
 // - `new-england-board-pages.json` (verified New England school boards, town officer pages,
 //   and elected board pages with canonical `census:<PID6>` unit keys)
 //
@@ -66,6 +67,8 @@ const MUNICIPAL_BUCKETS: ReadonlySet<string> = new Set([
   'pa_township_borough',
   'new_england_towns',
   'ma_towns',
+  'vt_selectboard',
+  'mi_township',
 ]);
 
 const TOWNSHIP_BUCKETS: ReadonlySet<string> = new Set([
@@ -73,6 +76,8 @@ const TOWNSHIP_BUCKETS: ReadonlySet<string> = new Set([
   'pa_township_borough',
   'new_england_towns',
   'ma_towns',
+  'vt_selectboard',
+  'mi_township',
 ]);
 
 const SCHOOL_BUCKETS: ReadonlySet<string> = new Set([
@@ -83,11 +88,91 @@ const SCHOOL_BUCKETS: ReadonlySet<string> = new Set([
   'school_no_route',
 ]);
 
+const SPECIAL_DISTRICT_BUCKETS: ReadonlySet<string> = new Set([
+  'ny_fire_district',
+  'il_special_district',
+  'il_elected_districts',
+  'ca_special_district',
+  'wa_special_district',
+]);
+
+const CONDITIONED_VOTE_DISTRICT_RE =
+  /\b(?:drainage|levee|irrigation|reclamation|water[- ]user|landowner|livestock|utility[- ]member|business\s+improvement|tourism\s+improvement|special\s+assessment|community\s+facilities|mello[- ]roos|bid|tid|waterway|rural\s+water|public\s+water|water\s+service|water\s+district)\b/iu;
+
+const NON_OFFICIAL_SPECIAL_DISTRICT_HOSTS: ReadonlySet<string> = new Set([
+  'buildtrust.us',
+  'firedeptfinder.com',
+  'jurisdictional.org',
+  'newyorkbids.net',
+  'neris.fsri.org',
+  'utilitydocket.com',
+  'mytapwater.us',
+  'shawlocal.com',
+  'vermilioncountyfirst.com',
+  'beardstownnewspapers.com',
+]);
+
+const RESIDENT_FIRE_DISTRICT_RE = /\bfire(?:\s+(?:and\s+ambulance\s+)?protection)?\s+district\b/iu;
+const RESIDENT_HOSPITAL_DISTRICT_RE = /\b(?:hospital|healthcare)\s+district\b/iu;
+const RESIDENT_CIVIC_DISTRICT_RE =
+  /\b(?:park|forest\s+preserve|library|sanitary|sanitation)\s+district\b/iu;
+
+/**
+ * Returns true when a special district's name or URL path indicates a conditioned-vote district
+ * (landowner, water-user, utility-member, livestock, drainage, levee, irrigation, reclamation,
+ * BID, or TID) that must stay strictly excluded from resident-voter governing bodies.
+ */
+export function isConditionedVoteDistrict(name: string, url?: string): boolean {
+  if (CONDITIONED_VOTE_DISTRICT_RE.test(name)) return true;
+  if (url !== undefined && url.trim() !== '') {
+    try {
+      const pathname = decodeURIComponent(new URL(url).pathname).replace(/[-_]+/gu, ' ');
+      if (CONDITIONED_VOTE_DISTRICT_RE.test(pathname)) return true;
+    } catch {
+      if (CONDITIONED_VOTE_DISTRICT_RE.test(url)) return true;
+    }
+  }
+  return false;
+}
+
+function classifyResidentSpecialDistrict(
+  bucket: string,
+  name: string,
+  url: string,
+  host: string,
+): { readonly officeTypeIds: readonly string[]; readonly fallbackSuffix: string } | null {
+  if (!SPECIAL_DISTRICT_BUCKETS.has(bucket)) return null;
+  const cleanHost = host
+    .trim()
+    .toLowerCase()
+    .replace(/^www\./u, '');
+  if (
+    NON_OFFICIAL_SPECIAL_DISTRICT_HOSTS.has(cleanHost) ||
+    [...NON_OFFICIAL_SPECIAL_DISTRICT_HOSTS].some((bad) => cleanHost.endsWith(`.${bad}`))
+  ) {
+    return null;
+  }
+  if (isConditionedVoteDistrict(name, url)) return null;
+  if (bucket === 'ny_fire_district' || RESIDENT_FIRE_DISTRICT_RE.test(name)) {
+    return { officeTypeIds: ['fire-district-board'], fallbackSuffix: 'Fire District Board' };
+  }
+  if (RESIDENT_HOSPITAL_DISTRICT_RE.test(name)) {
+    return {
+      officeTypeIds: ['hospital-district-board'],
+      fallbackSuffix: 'Hospital District Board',
+    };
+  }
+  if (RESIDENT_CIVIC_DISTRICT_RE.test(name)) {
+    return { officeTypeIds: ['special-district-other'], fallbackSuffix: 'District Board' };
+  }
+  return null;
+}
+
 const NON_ROSTER_PATH_RE =
   /\/(?:story|stories|news|article|articles|blog|press-releases?|events?|calendar|agendas?|minutes|jobs?|careers?|bids?|rfps?|archive|documentcenter|wp-content\/uploads|forms?)\//iu;
 
 const ROSTER_URL_HINT_RE =
-  /(?:council|board|alderm|trustee|select|commission|supervisor|official|elected|mayor|member|director|govern|directory|district|school|about|leadership|town|city|village|borough|township|civicweb|diligent|municode|revize|granicus|legistar|finalsite|apptegy|simbli|boardbook)/iu;
+  /(?:council|board|alderm|trustee|select|commission|supervisor|official|officer|elected|mayor|member|director|govern|directory|district|school|about|leadership|town|city|village|borough|township|civicweb|diligent|municode|revize|granicus|legistar|finalsite|apptegy|simbli|boardbook)/iu;
 
 function safeHttps(raw: string): string | null {
   try {
@@ -252,18 +337,36 @@ export function discoveredBodiesForState(
 
   for (const entry of loadDiscoveredSchoolAndSpecialDistrictsSync()) {
     if (entry.state !== upper || entry.isPdf) continue;
-    if (!SCHOOL_BUCKETS.has(entry.bucket)) continue;
     if (!isOfficialDiscoveredEntry(entry)) continue;
     const unitKey = canonicalDiscoveredUnitKey(entry);
     if (unitKey === null) continue;
-    record({
-      unitKey,
-      officeTypeIds: ['school-board'],
-      name: validBodyName(entry.name ?? '', 'School Board'),
-      url: entry.url,
-      host: entry.host,
-      foundVia: 'exa_search',
-    });
+    if (SCHOOL_BUCKETS.has(entry.bucket)) {
+      record({
+        unitKey,
+        officeTypeIds: ['school-board'],
+        name: validBodyName(entry.name ?? '', 'School Board'),
+        url: entry.url,
+        host: entry.host,
+        foundVia: 'exa_search',
+      });
+      continue;
+    }
+    const special = classifyResidentSpecialDistrict(
+      entry.bucket,
+      entry.name ?? '',
+      entry.url,
+      entry.host,
+    );
+    if (special !== null) {
+      record({
+        unitKey,
+        officeTypeIds: special.officeTypeIds,
+        name: validBodyName(entry.name ?? '', special.fallbackSuffix),
+        url: entry.url,
+        host: entry.host,
+        foundVia: 'exa_search',
+      });
+    }
   }
 
   const newEngland = loadNewEnglandBoardPagesSync();

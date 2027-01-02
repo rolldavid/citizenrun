@@ -162,6 +162,7 @@ import {
 } from '../../../sources/state-local-rosters/il-county-boards.ts';
 import {
   IL_WATER_REGISTER,
+  loadWaterRegisterTargets,
   readWaterRegisterState,
 } from '../../../sources/state-local-rosters/water-register.ts';
 import {
@@ -178,12 +179,25 @@ import {
 } from '../../../sources/state-local-rosters/il-ptax1175-assessors.ts';
 import {
   LIBRARY_DISTRICT_BOARDS,
+  loadLibraryDistrictTargets,
   readLibraryDistrictBoards,
 } from '../../../sources/state-local-rosters/library-districts.ts';
 import {
   IL_MUNICIPAL_TOWNSHIP_LIBRARIES,
+  IL_MUNICIPAL_TOWNSHIP_LIBRARY_TARGETS,
   readIlMunicipalTownshipLibraries,
 } from '../../../sources/imls-library-districts.ts';
+import {
+  IL_LRSEIS_NORTH_SOURCE,
+  IL_LRSEIS_SOUTH_SOURCE,
+  readIlLrseisFilers,
+} from '../../../sources/state-local-rosters/il-lrseis-filers.ts';
+import {
+  SOURCE_IDS as IL_COUNTY_PARTY_LOOKUP_SOURCE_IDS,
+  readIlCountyBookPartyLookup,
+  type IlCountyPartyLoadResult,
+} from '../../../sources/state-local-rosters/il-county-party-lookup.ts';
+import type { RunContext } from '../../../lib/runner.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   ...illinoisTownships.map((s): DirectoryReader => [s.key, (ctx) => readIllinoisTownships(ctx, s)]),
@@ -267,7 +281,10 @@ export const READERS: readonly DirectoryReader[] = [
     (ctx) => readIlMontgomeryRepublicanCommitteepersons(ctx),
   ],
   [IL_SBE_OFFICIALS.key, (ctx) => readIlSbeOfficials(ctx)],
-  [IL_WATER_REGISTER.key, (ctx) => readWaterRegisterState(ctx, 'IL')],
+  [
+    IL_WATER_REGISTER.key,
+    (ctx) => readWaterRegisterState(ctx, 'IL', { targets: loadWaterRegisterTargets('IL') }),
+  ],
   [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'IL')],
   ...IL_BATCH23_READERS,
   ...IL_CLERK_FEED_READERS,
@@ -277,8 +294,16 @@ export const READERS: readonly DirectoryReader[] = [
   [IL_IACCR_CLERKS.key, (ctx) => readIlIaccrClerks(ctx)],
   [IL_CORONERS_ROSTER.key, (ctx) => readIlCoronersRoster(ctx)],
   ...countyLocalDirectoryReaders('IL'),
-  [LIBRARY_DISTRICT_BOARDS.key, (ctx) => readLibraryDistrictBoards(ctx, 'IL')],
-  [IL_MUNICIPAL_TOWNSHIP_LIBRARIES.key, (ctx) => readIlMunicipalTownshipLibraries(ctx)],
+  [
+    LIBRARY_DISTRICT_BOARDS.key,
+    (ctx) => readLibraryDistrictBoards(ctx, 'IL', loadLibraryDistrictTargets('IL')),
+  ],
+  [
+    IL_MUNICIPAL_TOWNSHIP_LIBRARIES.key,
+    (ctx) => readIlMunicipalTownshipLibraries(ctx, IL_MUNICIPAL_TOWNSHIP_LIBRARY_TARGETS),
+  ],
+  [IL_LRSEIS_NORTH_SOURCE.key, (ctx) => readIlLrseisFilers(ctx, 'north')],
+  [IL_LRSEIS_SOUTH_SOURCE.key, (ctx) => readIlLrseisFilers(ctx, 'south')],
 ];
 
 export const GATED_READERS: readonly string[] = [
@@ -312,3 +337,45 @@ export const GATED_READERS: readonly string[] = [
   IL_MONTGOMERY_DEMOCRATIC_COMMITTEEPERSONS.key,
   IL_MONTGOMERY_REPUBLICAN_COMMITTEEPERSONS.key,
 ];
+
+/**
+ * Non-seating Illinois county officers party-lookup feeder (ISBE `coofficers.pdf`).
+ * Strictly returns `OfficialPartyRow[]` facts via `readIlCountyBookPartyLookup` with zero PII and
+ * never emits officeholder seating rows (`DirectoryRow[]`).
+ */
+export async function loadIlCountyPartyLookup(
+  ctx: RunContext,
+  opts?: Parameters<typeof readIlCountyBookPartyLookup>[1],
+): Promise<IlCountyPartyLoadResult> {
+  try {
+    return await readIlCountyBookPartyLookup(ctx, opts);
+  } catch (error) {
+    const reason = error instanceof Error ? error.name : 'unexpected_error';
+    const previousRows = opts?.previousRows ?? [];
+    if (previousRows.length > 0) {
+      return {
+        kind: 'preserved_last_good',
+        partyRows: previousRows,
+        asOf: opts?.previousAsOf ?? null,
+        contentHash: opts?.previousHash ?? null,
+        changed: false,
+        preservedLastGood: true,
+        reason,
+      };
+    }
+    return {
+      kind: 'failed',
+      partyRows: [],
+      asOf: null,
+      contentHash: null,
+      changed: false,
+      preservedLastGood: false,
+      reason,
+    };
+  }
+}
+
+/** Non-seating official party-table feeders for Illinois (never registered in seating `READERS`). */
+export const NON_SEATING_PARTY_FEEDERS = [
+  [IL_COUNTY_PARTY_LOOKUP_SOURCE_IDS[0], loadIlCountyPartyLookup],
+] as const;

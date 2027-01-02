@@ -704,9 +704,17 @@ describe('mergeCycles', () => {
     expect(burlington5?.quote).toContain('2-year unexpired term');
   });
 
-  it('parses data/local-cycles/sd.yaml cleanly without emitting unconfirmed 2027 municipal votes', async () => {
+  it('parses data/local-cycles/sd.yaml with statutory March 2, 2027 township meetings and zero unconfirmed 2027 municipal votes', async () => {
     const sdRows = await readLocalCycles('SD');
-    expect(sdRows).toEqual([]);
+    expect(
+      sdRows.filter((r) => r.office_type_id === 'city-council' || r.office_type_id === 'mayor'),
+    ).toEqual([]);
+    expect(sdRows).toHaveLength(3);
+    for (const row of sdRows) {
+      expect(row.office_type_id).toBe('township-board');
+      expect(row.election_date).toBe('2027-03-02');
+      expect(row.citation).toBe('SDCL 8-3-1');
+    }
   });
 
   it('parses data/local-cycles/wv.yaml with New Cumberland council on 11 May 2027 and Morgantown on 27 April 2027', async () => {
@@ -1174,7 +1182,7 @@ describe('mergeCycles', () => {
         ).toBe(false);
       }
     }
-    expect(total).toBe(4323);
+    expect(total).toBe(4350);
 
     // Spot-check all 20 newly covered jurisdictions (51/51 nationwide local-cycles coverage).
     const newStates = [
@@ -1547,5 +1555,36 @@ describe('mergeCycles', () => {
       const paraphrases = rows.filter((row) => /^law:/iu.test(row.quote.trim()));
       expect(paraphrases, state).toHaveLength(0);
     }
+  });
+
+  it('grounds CSV and JSON election exports in checkLocalCycles', async () => {
+    const csvUrl = 'https://example.test/zz/exports/AllCounties.csv';
+    const jsonUrl = 'https://example.test/zz/exports/nov2025.json';
+    const { ctx } = setup({
+      [csvUrl]: {
+        body: '"County","Race"\n"Fixture","Fixture County Commissioner District 1"\n',
+        contentType: 'application/octet-stream',
+      },
+      [jsonUrl]: {
+        body: JSON.stringify({ ballotItems: [{ name: 'Fixture City Mayor' }] }),
+        contentType: 'application/json',
+      },
+    });
+    const result = await checkLocalCycles(ctx, 'WA', [
+      row({
+        state: 'WA',
+        seat_label: 'District 1',
+        source_url: csvUrl,
+        quote: 'Fixture County Commissioner District 1',
+      }),
+      row({
+        state: 'WA',
+        office_type_id: 'mayor',
+        seat_label: null,
+        source_url: jsonUrl,
+        quote: 'Fixture City Mayor',
+      }),
+    ]);
+    expect(result).toMatchObject({ rows: 2, grounded: 2, failed: [], unchecked: [] });
   });
 });

@@ -6,17 +6,23 @@ import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fak
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
   KY_2026_JEFFERSON_CENTS,
+  KY_DLG_ARTICLES_INDEX_URL,
   KY_DLG_ARTICLE_URL,
   KY_DLG_REGISTER,
   SOURCE_IDS,
+  defaultKyDlgScanReader,
+  discoverKyDlgArticleUrl,
   findKyDlgPdfUrls,
   ky2026ScaleCents,
+  kyDlgPeriodForYear,
   kyDlgPeriodInForce,
   kyDlgRegister,
   kyDlgRowsToRegisterRecords,
   kyNewOfficerStartStep,
+  kyScaleCentsForYear,
   parseKyDlgSheetText,
 } from './ky-dlg.ts';
+import { PAY_REGISTER_ENTRIES } from './index.ts';
 
 const ARTICLE_HTML = `
 <html><body>
@@ -217,5 +223,81 @@ describe('Kentucky DLG 2026 county salary scale reader', () => {
       /Sample|Example|Fixture|Fiction|Placeholder|Mock|Demo/,
     );
     expect(kyDlgRowsToRegisterRecords([]).length).toBe(0);
+    expect(PAY_REGISTER_ENTRIES.some((e) => e.register.id === KY_DLG_REGISTER)).toBe(true);
+    // defaultKyDlgScanReader gracefully returns empty string on invalid bytes without crashing.
+    expect(
+      await defaultKyDlgScanReader(new Uint8Array(), 'sheriff', {
+        pdftoppmBin: 'nonexistent-pdftoppm-bin',
+      }),
+    ).toBe('');
+  });
+
+  it('discovers 2027 KACo salary calculation articles and validates 2027 calendar-year periods', async () => {
+    const indexHtml = `
+      <html><body>
+        <a href="/articles/2027-county-official-salary-calculations-released/">2027 County Official Salary Calculations Released</a>
+      </body></html>
+    `;
+    const article2027 =
+      'https://kaco.org/articles/2027-county-official-salary-calculations-released/';
+    expect(discoverKyDlgArticleUrl(indexHtml, 2027)).toBe(article2027);
+    expect(kyDlgPeriodForYear(2027)).toEqual({ from: '2027-01-01', through: '2027-12-31' });
+    expect(kyDlgPeriodInForce('2027-01-15', 2027)).toBe(true);
+    expect(kyDlgPeriodInForce('2027-01-15', 2026)).toBe(false);
+
+    // Sample 2027 CPI factor = 14.0 -> Group 2 Step 4 (7800 * 14 = $109,200.00), Group 1 Step 1 (6600 * 14 = $92,400.00).
+    expect(kyScaleCentsForYear(2027, 2, 4, 14)).toBe(10_920_000);
+    expect(kyScaleCentsForYear(2027, 1, 1, 14)).toBe(9_240_000);
+
+    const row2027: PayRegisterRow = {
+      register: KY_DLG_REGISTER,
+      year: 2027,
+      jurisdiction_key: 'census:104001',
+      office_type_id: 'county-executive',
+      title_contains: 'Judge/Executive',
+      position: 'County Judge/Executive',
+      rows_reported: 1,
+      pay: { kind: 'salary', amount_cents: 10_920_000, period: 'year' },
+      benefits: null,
+      source_url: article2027,
+      quote: 'County Judge/Executive 2027 maximum salary',
+      checked_at: '2027-01-15T00:00:00.000Z',
+    };
+    expect(registerPayInForce(row2027, '2027-01-15')).toBe(true);
+    expect(registerPayInForce(row2027, '2028-01-01')).toBe(false);
+
+    const bucket = createMemoryBucket();
+    const articleHtml2027 = `<html><body><a href="/media/7001/2027-judge-executive-salaries.pdf">2027 Judge/Executive</a></body></html>`;
+    const judge2027Text = [
+      '2027 County Judge/Executive Salary Calculations',
+      'Adair Sample 2 4 $109,200.00',
+      'Ballard Fixture 1 1 $92,400.00',
+    ].join('\n');
+    const fetcher = fakeFetcher(bucket, {
+      [KY_DLG_ARTICLES_INDEX_URL]: { body: indexHtml, contentType: 'text/html' },
+      [article2027]: { body: articleHtml2027, contentType: 'text/html' },
+      'https://kaco.org/media/7001/2027-judge-executive-salaries.pdf': {
+        body: 'PDF-2027',
+        contentType: 'application/pdf',
+      },
+    });
+    const ctx = fixtureContext({ bucket, fetcher, now: new Date('2027-02-01T00:00:00.000Z') });
+    const reg = kyDlgRegister({ extractText: () => Promise.resolve(judge2027Text) });
+    const ed = await reg.fetch(ctx);
+    expect(ed).toEqual({
+      edition: '2027',
+      downloaded_on: '2027-02-01',
+      source_url: article2027,
+    });
+    const rows = [];
+    for await (const rec of reg.rows(ctx, 'KY', EMPTY_UNITS)) {
+      rows.push(rec);
+    }
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toMatchObject({
+      year: 2027,
+      rate: { kind: 'salary', amount_cents: 10_920_000, period: 'year' },
+      source_url: article2027,
+    });
   });
 });

@@ -122,6 +122,15 @@
   itemisation_rule_url: https://ocf.dc.gov/service/campaign-finance-disclosure
   local:
     jurisdictions: [census:124214]
+- scope: FL
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [dos.elections.myflorida.com, dos.fl.gov]
+  totals_as_filed: false
+  state_site_url: https://dos.fl.gov/elections/candidates-committees/campaign-finance/
+  itemisation_threshold_cents: 0
+  itemisation_rule_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0106/Sections/0106.07.html
 - scope: GA
   topic_lines_live: false
   window_rule: two_year_dated
@@ -156,6 +165,8 @@
   itemisation_threshold_cents: 2500
   itemisation_rule_url: https://ethics.iowa.gov/campaigns
   statewide: true
+  local:
+    jurisdictions: all
 - scope: ID
   topic_lines_live: false
   window_rule: two_year_dated
@@ -166,6 +177,16 @@
   itemisation_threshold_cents: 5000
   itemisation_rule_url: https://sunshine.voteidaho.gov/
   statewide: true
+  auto_link: true
+- scope: IL
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [www.elections.il.gov, elections.il.gov]
+  totals_as_filed: false
+  state_site_url: https://www.elections.il.gov/
+  itemisation_threshold_cents: 15000
+  itemisation_rule_url: https://www.elections.il.gov/CampaignDisclosure/
   auto_link: true
 - scope: KS
   topic_lines_live: false
@@ -188,6 +209,8 @@
   itemisation_rule_url: https://kref.ky.gov/Pages/Candidates.aspx
   statewide: true
   auto_link: true
+  local:
+    jurisdictions: all
 - scope: MA
   topic_lines_live: false
   window_rule: two_year_dated
@@ -199,6 +222,8 @@
   itemisation_rule_url: https://www.ocpf.us/Home/Index
   statewide: true
   auto_link: true
+  local:
+    jurisdictions: all
 - scope: MD
   topic_lines_live: false
   window_rule: two_year_dated
@@ -210,6 +235,17 @@
   itemisation_rule_url: https://elections.maryland.gov/campaign_finance/index.html
   statewide: true
   auto_link: true
+  local:
+    jurisdictions: all
+- scope: ME
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [maplight.atlassian.net, maine.gov]
+  totals_as_filed: false
+  state_site_url: https://maine.gov/ethics/
+  itemisation_threshold_cents: 5000
+  itemisation_rule_url: https://maine.gov/ethics/
 - scope: MI
   topic_lines_live: false
   window_rule: two_year_dated
@@ -232,6 +268,15 @@
   itemisation_rule_url: https://cfb.mn.gov/citizen-resources/board-programs/overview/campaign-finance/
   statewide: true
   auto_link: true
+- scope: MT
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [cers-ext.mt.gov, politicalpractices.mt.gov]
+  totals_as_filed: false
+  state_site_url: https://politicalpractices.mt.gov/
+  itemisation_threshold_cents: 5000
+  itemisation_rule_url: https://mca.legmt.gov/bills/mca/title_0130/chapter_0370/part_0020/section_0060/0130-0370-0020-0060.html
 - scope: ND
   topic_lines_live: false
   window_rule: two_year_dated
@@ -243,6 +288,15 @@
   itemisation_rule_url: https://sos.nd.gov/elections/campaign-finance-disclosure
   statewide: true
   auto_link: true
+- scope: NE
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [nadc-e.nebraska.gov, nadc.nebraska.gov]
+  totals_as_filed: false
+  state_site_url: https://nadc.nebraska.gov/
+  itemisation_threshold_cents: 25000
+  itemisation_rule_url: https://nadc.nebraska.gov/
 - scope: NJ
   topic_lines_live: false
   window_rule: latest_campaign
@@ -253,6 +307,8 @@
   itemisation_threshold_cents: 20000
   itemisation_rule_url: https://www.elec.nj.gov/forcandidates/
   statewide: true
+  local:
+    jurisdictions: all
 - scope: NY
   topic_lines_live: false
   window_rule: two_year_dated
@@ -275,6 +331,15 @@
   itemisation_rule_url: https://www.pa.gov/agencies/dos/programs/voting-and-elections/campaign-finance
   statewide: true
   auto_link: true
+- scope: PR
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [serviciosenlinea.oce.pr.gov, oce.pr.gov]
+  totals_as_filed: false
+  state_site_url: https://serviciosenlinea.oce.pr.gov/PublishedDonor/Search
+  itemisation_threshold_cents: null
+  itemisation_rule_url: null
 - scope: SC
   topic_lines_live: false
   window_rule: two_year_dated
@@ -287,6 +352,25 @@
   statewide: true
   local:
     jurisdictions: all
+- scope: SD
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [sdcfr.sdsos.gov, api.sdcfr.sdsos.gov]
+  totals_as_filed: false
+  state_site_url: https://sdcfr.sdsos.gov/
+  itemisation_threshold_cents: 10000
+  itemisation_rule_url: https://sdlegislature.gov/api/Statutes/12-27-39.html?all=true
+- scope: TN
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [apps.tn.gov, www.tn.gov]
+  totals_as_filed: false
+  state_site_url: https://www.tn.gov/tref
+  itemisation_threshold_cents: 10000
+  itemisation_rule_url: https://www.tn.gov/tref/tref-candidates/tref-candidate-faqs.html
+  auto_link: true
 - scope: UT
   topic_lines_live: false
   window_rule: two_year_dated
@@ -350,6 +434,17 @@
   itemisation_rule_url: https://ethics.lacity.gov/campaigns/
   local:
     jurisdictions: [census:161174, census:101250]
+- scope: CA-OAK
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [data.oaklandca.gov, www.oaklandca.gov]
+  totals_as_filed: false
+  state_site_url: https://www.oaklandca.gov/Government/Boards-Commissions/Public-Ethics-Commission/Disclosure-Information-and-Data
+  itemisation_threshold_cents: 10000
+  itemisation_rule_url: https://www.fppc.ca.gov/learn/campaign-rules.html
+  local:
+    jurisdictions: [census:123093]
 - scope: CA-SF
   topic_lines_live: false
   window_rule: two_year_dated
@@ -361,11 +456,44 @@
   itemisation_rule_url: https://sfethics.org/disclosures/campaign-finance-disclosure
   local:
     jurisdictions: [census:161258]
+- scope: CO-AUR
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [campaignfinance.auroragov.org, www.auroragov.org]
+  totals_as_filed: false
+  state_site_url: https://campaignfinance.auroragov.org/
+  itemisation_threshold_cents: 2000
+  itemisation_rule_url: https://www.sos.state.co.us/pubs/elections/CampaignFinance/home.html
+  local:
+    jurisdictions: [census:194644]
+- scope: MN-MSP
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [api.minneapolis.maplight.com, minneapolis.maplight.com, vote.minneapolismn.gov]
+  totals_as_filed: false
+  state_site_url: https://minneapolis.maplight.com/
+  itemisation_threshold_cents: 10000
+  itemisation_rule_url: https://vote.minneapolismn.gov/candidates/campaign-finance/
+  local:
+    jurisdictions: [census:193551, census:188327]
+- scope: NM-ABQ
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [campaignfinance.cabq.gov, www.cabq.gov]
+  totals_as_filed: false
+  state_site_url: https://campaignfinance.cabq.gov/
+  itemisation_threshold_cents: 0
+  itemisation_rule_url: https://campaignfinance.cabq.gov/
+  local:
+    jurisdictions: [census:170378]
 - scope: NY-NYC
   topic_lines_live: false
   window_rule: latest_campaign
   topics_matched_on: null
-  official_hosts: [www.nyccfb.info]
+  official_hosts: [www.nyccfb.info, data.cityofnewyork.us]
   totals_as_filed: false
   state_site_url: https://www.nyccfb.info/FTMSearch/Home/FTMSearch
   itemisation_threshold_cents: 0
@@ -373,6 +501,18 @@
   auto_link: true
   local:
     jurisdictions: [census:194805]
+- scope: OK-LOCAL
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [localcampaignfilings.ok.gov, oklahoma.gov]
+  totals_as_filed: false
+  state_site_url: https://localcampaignfilings.ok.gov/search
+  itemisation_threshold_cents: 5000
+  itemisation_rule_url: https://oklahoma.gov/ethics/resources/citizens.html
+  local:
+    jurisdictions:
+      [census:209170, census:212090, census:193931, census:205181, census:173525, census:184222]
 - scope: TX-AUS
   topic_lines_live: false
   window_rule: two_year_dated

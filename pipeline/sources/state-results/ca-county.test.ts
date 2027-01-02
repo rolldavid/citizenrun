@@ -544,4 +544,80 @@ describe('California county title rules and bare Treasurer guard', () => {
       expect(row.candidates?.find((c) => c.winner)?.name).toBe('Jordan Alvarez');
     }
   });
+
+  it('resolves multi-county joint California school districts across counties instead of rejecting Joint titles', () => {
+    const jointSchoolUnit: UnitIndexEntry = {
+      key: 'census:069901',
+      name: 'CENTER JOINT UNIFIED SCHOOL DISTRICT',
+      kind: 'school_district',
+      folded: foldUnitName('CENTER JOINT UNIFIED SCHOOL DISTRICT', []),
+      active: true,
+      countyGeoids: ['06067', '06061'],
+    };
+    const jointOffice: ContestOffice = {
+      slug: 'ca-center-joint-usd-board',
+      title: 'Center Joint Unified School District Board of Trustees',
+      officeTypeId: 'school-board',
+      jurisdictionKey: jointSchoolUnit.key,
+      districtKey: jointSchoolUnit.key,
+      placeholder: false,
+      seats: 3,
+    };
+    const jointParse: ParseContext = {
+      ...PARSE,
+      offices: [...PARSE.offices, jointOffice],
+    };
+    const jointInventory: InventoryResolveContext = {
+      rules: [],
+      units: [
+        ...INVENTORY.units,
+        {
+          key: 'census:060610',
+          name: 'Placer County',
+          kind: 'county',
+          folded: foldUnitName('Placer County', []),
+          active: true,
+          countyGeoids: ['06061'],
+        },
+        jointSchoolUnit,
+      ],
+      offices: [],
+    };
+    const caSource: StateResultsSource = {
+      id: 'ca-county-files',
+      state: 'CA',
+      status: 'export',
+      parserVersion: 1,
+      severalPerDate: true,
+      listDates: () => Promise.resolve([]),
+      fetchDate: () => Promise.resolve(null),
+      parse: () => Promise.resolve([]),
+    };
+
+    const sacResolved = resolveResultContests(
+      'CA',
+      makeTally('Center Jt Unif Sch Dist Gov Bd Mbr (3)', 'Sacramento County', 'General Election'),
+      '2026-11-03',
+      'https://results.saccounty.gov/results.csv',
+      jointParse,
+      caSource,
+      jointInventory,
+    );
+    const placerResolved = resolveResultContests(
+      'CA',
+      makeTally(
+        'Center Joint Unified School District Governing Board Member',
+        'Placer County',
+        'General Election',
+      ),
+      '2026-11-03',
+      'https://www.placercountyelections.gov/results.csv',
+      jointParse,
+      caSource,
+      jointInventory,
+    );
+
+    expect(sacResolved.map((r) => r.officeSlug)).toEqual(['ca-center-joint-usd-board']);
+    expect(placerResolved.map((r) => r.officeSlug)).toEqual(['ca-center-joint-usd-board']);
+  });
 });

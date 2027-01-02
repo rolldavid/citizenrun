@@ -2441,3 +2441,447 @@
   fips_county: '209'
   county_area_name: Wyandotte
   reason: Delaware Township (Wyandotte County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+
+# Greenville County, South Carolina elected fire and sewer special purpose districts (S.C. Code § 6-11-70).
+- pid6: '994530'
+  add: true
+  tab: Special District
+  name: Berea Public Service District
+  fips_state: '45'
+  fips_county: '045'
+  county_area_name: Greenville
+  function_name: 99 - OTHER MULTI-FUNCTION DISTRICTS
+  source_url: https://www.scstatehouse.gov/code/t06c011.php
+  reason: Elected Greenville County fire and sewer public service district under S.C. Code § 6-11-70.
+- pid6: '994531'
+  add: true
+  tab: Special District
+  name: Dunklin Fire District
+  fips_state: '45'
+  fips_county: '045'
+  county_area_name: Greenville
+  function_name: 24 - LOCAL FIRE PROTECTION
+  source_url: https://www.scstatehouse.gov/code/t06c011.php
+  reason: Elected Greenville County fire district under S.C. Code § 6-11-70.
+- pid6: '994532'
+  add: true
+  tab: Special District
+  name: Foothills Fire Service Area
+  fips_state: '45'
+  fips_county: '045'
+  county_area_name: Greenville
+  function_name: 24 - LOCAL FIRE PROTECTION
+  source_url: https://www.scstatehouse.gov/code/t06c011.php
+  reason: Elected Greenville County fire district under S.C. Code § 6-11-70.
+- pid6: '994533'
+  add: true
+  tab: Special District
+  name: Gantt Fire, Sewer and Police District
+  fips_state: '45'
+  fips_county: '045'
+  county_area_name: Greenville
+  function_name: 99 - OTHER MULTI-FUNCTION DISTRICTS
+  source_url: https://www.scstatehouse.gov/code/t06c011.php
+  reason: Elected Greenville County fire, sewer, and police special purpose district under S.C. Code § 6-11-70.
+- pid6: '994534'
+  add: true
+  tab: Special District
+  name: Glassy Mountain Fire Service Area
+  fips_state: '45'
+  fips_county: '045'
+  county_area_name: Greenville
+  function_name: 24 - LOCAL FIRE PROTECTION
+  source_url: https://www.scstatehouse.gov/code/t06c011.php
+  reason: Elected Greenville County fire district under S.C. Code § 6-11-70.
+- pid6: '994535'
+  add: true
+  tab: Special District
+  name: Gowensville Fire District
+  fips_state: '45'
+  fips_county: '045'
+  county_area_name: Greenville
+  function_name: 24 - LOCAL FIRE PROTECTION
+  source_url: https://www.scstatehouse.gov/code/t06c011.php
+  reason: Elected Greenville County fire district under S.C. Code § 6-11-70.
+- pid6: '994536'
+  add: true
+  tab: Special District
+  name: Marietta Water, Fire, Sanitation and Sewer District
+  fips_state: '45'
+  fips_county: '045'
+  county_area_name: Greenville
+  function_name: 99 - OTHER MULTI-FUNCTION DISTRICTS
+  source_url: https://www.scstatehouse.gov/code/t06c011.php
+  reason: Elected Greenville County water, fire, sanitation, and sewer special purpose district under S.C. Code § 6-11-70.
+- pid6: '994537'
+  add: true
+  tab: Special District
+  name: North Greenville Fire District
+  fips_state: '45'
+  fips_county: '045'
+  county_area_name: Greenville
+  function_name: 24 - LOCAL FIRE PROTECTION
+  source_url: https://www.scstatehouse.gov/code/t06c011.php
+  reason: Elected Greenville County fire district under S.C. Code § 6-11-70.
+- pid6: '994538'
+  add: true
+  tab: Special District
+  name: Parker Sewer and Fire Subdistrict
+  fips_state: '45'
+  fips_county: '045'
+  county_area_name: Greenville
+  function_name: 99 - OTHER MULTI-FUNCTION DISTRICTS
+  source_url: https://www.scstatehouse.gov/code/t06c011.php
+  reason: Elected Greenville County sewer and fire subdistrict under S.C. Code § 6-11-70.
+- pid6: '994539'
+  add: true
+  tab: Special District
+  name: Slater-Marietta Fire District
+  fips_state: '45'
+  fips_county: '045'
+  county_area_name: Greenville
+  function_name: 24 - LOCAL FIRE PROTECTION
+  source_url: https://www.scstatehouse.gov/code/t06c011.php
+  reason: Elected Greenville County fire district under S.C. Code § 6-11-70.
+- pid6: '994540'
+  add: true
+  tab: Special District
+  name: Taylors Fire and Sewer District
+  fips_state: '45'
+  fips_county: '045'
+  county_area_name: Greenville
+  function_name: 99 - OTHER MULTI-FUNCTION DISTRICTS
+  source_url: https://www.scstatehouse.gov/code/t06c011.php
+  reason: Elected Greenville County fire and sewer district under S.C. Code § 6-11-70.
+- pid6: '994541'
+  add: true
+  tab: Special District
+  name: Wade Hampton Fire and Sewer District
+  fips_state: '45'
+  fips_county: '045'
+  county_area_name: Greenville
+  function_name: 99 - OTHER MULTI-FUNCTION DISTRICTS
+  source_url: https://www.scstatehouse.gov/code/t06c011.php
+  reason: Elected Greenville County fire and sewer district under S.C. Code § 6-11-70.
+
+# Texas elected special-law hospital, groundwater, navigation, and utility districts (Tex. Spec. Dist. Local Laws Code).
+- pid6: '994801'
+  add: true
+  tab: Special District
+  name: Booker Hospital District
+  fips_state: '48'
+  fips_county: '295'
+  county_area_name: Lipscomb
+  function_name: 40 - HOSPITALS
+  source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+  reason: Elected Texas special-law district under Tex. Spec. Dist. Local Laws Code ch. 1003 (1003.051;1003.052).
+- pid6: '994802'
+  add: true
+  tab: Special District
+  name: Gonzales Healthcare Systems
+  fips_state: '48'
+  fips_county: '177'
+  county_area_name: Gonzales
+  function_name: 40 - HOSPITALS
+  source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+  reason: Elected Texas special-law district under Tex. Spec. Dist. Local Laws Code ch. 1032 (1032.051).
+- pid6: '994803'
+  add: true
+  tab: Special District
+  name: Jasper Hospital District
+  fips_state: '48'
+  fips_county: '241'
+  county_area_name: Jasper
+  function_name: 40 - HOSPITALS
+  source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+  reason: Elected Texas special-law district under Tex. Spec. Dist. Local Laws Code ch. 1047 (1047.051).
+- pid6: '994804'
+  add: true
+  tab: Special District
+  name: North Runnels County Hospital District
+  fips_state: '48'
+  fips_county: '399'
+  county_area_name: Runnels
+  function_name: 40 - HOSPITALS
+  source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+  reason: Elected Texas special-law district under Tex. Spec. Dist. Local Laws Code ch. 1073 (1073.051).
+- pid6: '994805'
+  add: true
+  tab: Special District
+  name: Jack County Hospital District
+  fips_state: '48'
+  fips_county: '237'
+  county_area_name: Jack
+  function_name: 40 - HOSPITALS
+  source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+  reason: Elected Texas special-law district under Tex. Spec. Dist. Local Laws Code ch. 1079 (1079.051).
+- pid6: '994806'
+  add: true
+  tab: Special District
+  name: Nixon Hospital District of Gonzales and Wilson Counties
+  fips_state: '48'
+  fips_county: '177'
+  county_area_name: Gonzales
+  function_name: 40 - HOSPITALS
+  source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+  reason: Elected Texas special-law district under Tex. Spec. Dist. Local Laws Code ch. 1080 (1080.051).
+- pid6: '994807'
+  add: true
+  tab: Special District
+  name: Crosby County Hospital District
+  fips_state: '48'
+  fips_county: '107'
+  county_area_name: Crosby
+  function_name: 40 - HOSPITALS
+  source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+  reason: Elected Texas special-law district under Tex. Spec. Dist. Local Laws Code ch. 1086 (1086.051).
+- pid6: '994808'
+  add: true
+  tab: Special District
+  name: Texhoma Memorial Hospital District
+  fips_state: '48'
+  fips_county: '421'
+  county_area_name: Sherman
+  function_name: 40 - HOSPITALS
+  source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+  reason: Elected Texas special-law district under Tex. Spec. Dist. Local Laws Code ch. 1106 (1106.051).
+- pid6: '994809'
+  add: true
+  tab: Special District
+  name: Titus County Hospital District
+  fips_state: '48'
+  fips_county: '449'
+  county_area_name: Titus
+  function_name: 40 - HOSPITALS
+  source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+  reason: Elected Texas special-law district under Tex. Spec. Dist. Local Laws Code ch. 1107 (1107.051).
+- pid6: '994810'
+  add: true
+  tab: Special District
+  name: Mineola Area Medical District
+  fips_state: '48'
+  fips_county: '499'
+  county_area_name: Wood
+  function_name: 40 - HOSPITALS
+  source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+  reason: Elected Texas special-law district under Tex. Spec. Dist. Local Laws Code ch. 1120 (1120.051).
+- pid6: '994811'
+  add: true
+  tab: Special District
+  name: Somervell County Hospital District
+  fips_state: '48'
+  fips_county: '425'
+  county_area_name: Somervell
+  function_name: 40 - HOSPITALS
+  source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+  reason: Elected Texas special-law district under Tex. Spec. Dist. Local Laws Code ch. 1123 (1123.051;1123.052).
+- pid6: '994812'
+  add: true
+  tab: Special District
+  name: Aransas County Navigation District
+  fips_state: '48'
+  fips_county: '007'
+  county_area_name: Aransas
+  function_name: 87 - SEA AND INLAND PORT FACILITIES
+  source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+  reason: Elected Texas special-law district under Tex. Spec. Dist. Local Laws Code ch. 5001 (5001.021;5001.022).
+- pid6: '994813'
+  add: true
+  tab: Special District
+  name: Port of Beaumont Navigation District of Jefferson County
+  fips_state: '48'
+  fips_county: '245'
+  county_area_name: Jefferson
+  function_name: 87 - SEA AND INLAND PORT FACILITIES
+  source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+  reason: Elected Texas special-law district under Tex. Spec. Dist. Local Laws Code ch. 5010 (5010.0201).
+- pid6: '994814'
+  add: true
+  tab: Special District
+  name: Lipan-Kickapoo Water Conservation District
+  fips_state: '48'
+  fips_county: '451'
+  county_area_name: Tom Green
+  function_name: 59 - OTHER NATURAL RESOURCES
+  source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+  reason: Elected Texas special-law district under Tex. Spec. Dist. Local Laws Code ch. 8805 (8805.051;8805.052).
+- pid6: '994815'
+  add: true
+  tab: Special District
+  name: Central Texas Groundwater Conservation District
+  fips_state: '48'
+  fips_county: '053'
+  county_area_name: Burnet
+  function_name: 59 - OTHER NATURAL RESOURCES
+  source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+  reason: Elected Texas special-law district under Tex. Spec. Dist. Local Laws Code ch. 8810 (8810.051;8810.052;8810.053).
+- pid6: '994816'
+  add: true
+  tab: Special District
+  name: San Patricio County Groundwater Conservation District
+  fips_state: '48'
+  fips_county: '409'
+  county_area_name: San Patricio
+  function_name: 59 - OTHER NATURAL RESOURCES
+  source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+  reason: Elected Texas special-law district under Tex. Spec. Dist. Local Laws Code ch. 8817 (8817.051;8817.052;8817.053).
+- pid6: '994817'
+  add: true
+  tab: Special District
+  name: Panola County Groundwater Conservation District
+  fips_state: '48'
+  fips_county: '365'
+  county_area_name: Panola
+  function_name: 59 - OTHER NATURAL RESOURCES
+  source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+  reason: Elected Texas special-law district under Tex. Spec. Dist. Local Laws Code ch. 8819 (8819.051;8819.052;8819.053).
+- pid6: '994818'
+  add: true
+  tab: Special District
+  name: Aransas County Groundwater Conservation District
+  fips_state: '48'
+  fips_county: '007'
+  county_area_name: Aransas
+  function_name: 59 - OTHER NATURAL RESOURCES
+  source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+  reason: Elected Texas special-law district under Tex. Spec. Dist. Local Laws Code ch. 8823 (8823.051;8823.052;8823.053).
+- pid6: '994819'
+  add: true
+  tab: Special District
+  name: Colorado County Groundwater Conservation District
+  fips_state: '48'
+  fips_county: '089'
+  county_area_name: Colorado
+  function_name: 59 - OTHER NATURAL RESOURCES
+  source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+  reason: Elected Texas special-law district under Tex. Spec. Dist. Local Laws Code ch. 8824 (8824.051;8824.052;8824.053).
+- pid6: '994820'
+  add: true
+  tab: Special District
+  name: Clear Fork Groundwater Conservation District
+  fips_state: '48'
+  fips_county: '151'
+  county_area_name: Fisher
+  function_name: 59 - OTHER NATURAL RESOURCES
+  source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+  reason: Elected Texas special-law district under Tex. Spec. Dist. Local Laws Code ch. 8828 (8828.051;8828.052;8828.053).
+- pid6: '994821'
+  add: true
+  tab: Special District
+  name: Goliad County Groundwater Conservation District
+  fips_state: '48'
+  fips_county: '175'
+  county_area_name: Goliad
+  function_name: 59 - OTHER NATURAL RESOURCES
+  source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+  reason: Elected Texas special-law district under Tex. Spec. Dist. Local Laws Code ch. 8841 (8841.051;8841.052).
+- pid6: '994822'
+  add: true
+  tab: Special District
+  name: Irion County Water Conservation District
+  fips_state: '48'
+  fips_county: '235'
+  county_area_name: Irion
+  function_name: 59 - OTHER NATURAL RESOURCES
+  source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+  reason: Elected Texas special-law district under Tex. Spec. Dist. Local Laws Code ch. 8845 (8845.051;8845.052;8845.053).
+- pid6: '994823'
+  add: true
+  tab: Special District
+  name: Kinney County Groundwater Conservation District
+  fips_state: '48'
+  fips_county: '271'
+  county_area_name: Kinney
+  function_name: 59 - OTHER NATURAL RESOURCES
+  source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+  reason: Elected Texas special-law district under Tex. Spec. Dist. Local Laws Code ch. 8846 (8846.051;8846.052;8846.053).
+- pid6: '994824'
+  add: true
+  tab: Special District
+  name: Lone Wolf Groundwater Conservation District
+  fips_state: '48'
+  fips_county: '335'
+  county_area_name: Mitchell
+  function_name: 59 - OTHER NATURAL RESOURCES
+  source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+  reason: Elected Texas special-law district under Tex. Spec. Dist. Local Laws Code ch. 8848 (8848.051;8848.052;8848.053).
+- pid6: '994825'
+  add: true
+  tab: Special District
+  name: Kenedy County Groundwater Conservation District
+  fips_state: '48'
+  fips_county: '261'
+  county_area_name: Kenedy
+  function_name: 59 - OTHER NATURAL RESOURCES
+  source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+  reason: Elected Texas special-law district under Tex. Spec. Dist. Local Laws Code ch. 8853 (8853.051;8853.052;8853.053).
+- pid6: '994826'
+  add: true
+  tab: Special District
+  name: Kimble County Groundwater Conservation District
+  fips_state: '48'
+  fips_county: '267'
+  county_area_name: Kimble
+  function_name: 59 - OTHER NATURAL RESOURCES
+  source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+  reason: Elected Texas special-law district under Tex. Spec. Dist. Local Laws Code ch. 8858 (8858.051;8858.052;8858.053).
+- pid6: '994827'
+  add: true
+  tab: Special District
+  name: Pecan Valley Groundwater Conservation District
+  fips_state: '48'
+  fips_county: '123'
+  county_area_name: DeWitt
+  function_name: 59 - OTHER NATURAL RESOURCES
+  source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+  reason: Elected Texas special-law district under Tex. Spec. Dist. Local Laws Code ch. 8864 (8864.051;8864.052;8864.053).
+- pid6: '994828'
+  add: true
+  tab: Special District
+  name: Trinity Glen Rose Groundwater Conservation District
+  fips_state: '48'
+  fips_county: '367'
+  county_area_name: Parker
+  function_name: 59 - OTHER NATURAL RESOURCES
+  source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+  reason: Elected Texas special-law district under Tex. Spec. Dist. Local Laws Code ch. 8870 (8870.051;8870.052;8870.053).
+- pid6: '994829'
+  add: true
+  tab: Special District
+  name: Southwestern Travis County Groundwater Conservation District
+  fips_state: '48'
+  fips_county: '453'
+  county_area_name: Travis
+  function_name: 59 - OTHER NATURAL RESOURCES
+  source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+  reason: Elected Texas special-law district under Tex. Spec. Dist. Local Laws Code ch. 8871 (8871.051).
+- pid6: '994830'
+  add: true
+  tab: Special District
+  name: McMullen Groundwater Conservation District
+  fips_state: '48'
+  fips_county: '311'
+  county_area_name: McMullen
+  function_name: 59 - OTHER NATURAL RESOURCES
+  source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+  reason: Elected Texas special-law district under Tex. Spec. Dist. Local Laws Code ch. 8874 (8874.051;8874.052;8874.053).
+- pid6: '994831'
+  add: true
+  tab: Special District
+  name: Goodwater Municipal Utility District No. 1
+  fips_state: '48'
+  fips_county: '491'
+  county_area_name: Williamson
+  function_name: 98 - SEWERAGE AND WATER SUPPLY
+  source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+  reason: Elected Texas special-law district under Tex. Spec. Dist. Local Laws Code ch. 11004 (11004.051).
+- pid6: '994832'
+  add: true
+  tab: Special District
+  name: West Jefferson County Municipal Water District
+  fips_state: '48'
+  fips_county: '245'
+  county_area_name: Jefferson
+  function_name: 91 - WATER SUPPLY UTILITY
+  source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+  reason: Elected Texas special-law district under Tex. Spec. Dist. Local Laws Code ch. 11007 (11007.051).

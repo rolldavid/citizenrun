@@ -31,7 +31,10 @@ import {
   normalizePrintedBodyName,
   nthWeekdayOfMonth,
   overlayCertifiedWinners,
+  MT_PRAIRIE_MIN_EXPECTED_ROWS,
   parseBeaverheadAcclamationMinutes,
+  parseMtDanielsCountyBoardsHtml,
+  parseMtPrairieElectedOfficialsHtml,
   parseCaOimr011Lines,
   parseCaOimr011Pages,
   parseCountyBoardDistricts,
@@ -145,7 +148,7 @@ describe('county-local-directories register and reader wiring', () => {
     const ohEntries = countyLocalDirectories('OH');
     const moEntries = countyLocalDirectories('MO');
     expect(CountyLocalDirectoriesFileSchema.safeParse(allEntries).success).toBe(true);
-    expect(allEntries).toHaveLength(589);
+    expect(allEntries).toHaveLength(592);
     expect(caEntries).toHaveLength(18);
     expect(wiEntries).toHaveLength(62);
     expect(nyEntries).toHaveLength(33);
@@ -158,12 +161,12 @@ describe('county-local-directories register and reader wiring', () => {
     expect(paEntries).toHaveLength(25);
     expect(njEntries).toHaveLength(9);
     expect(ohEntries).toHaveLength(35);
-    expect(moEntries).toHaveLength(20);
+    expect(moEntries).toHaveLength(21);
     expect(waEntries).toHaveLength(6);
     expect(txEntries).toHaveLength(11);
     expect(orEntries).toHaveLength(4);
     expect(countyLocalDirectories('GA')).toHaveLength(17);
-    expect(countyLocalDirectories('MT')).toHaveLength(6);
+    expect(countyLocalDirectories('MT')).toHaveLength(8);
     expect(countyLocalDirectories('SC')).toHaveLength(5);
     expect(countyLocalDirectories('VA')).toHaveLength(4);
     expect(countyLocalDirectories('WY')).toHaveLength(13);
@@ -214,8 +217,8 @@ describe('county-local-directories register and reader wiring', () => {
     expect(ohEntries.map((e) => e.directory)).toEqual(
       SOURCE_IDS.filter((id) => id.startsWith('oh-')),
     );
-    expect(new Set(allEntries.map((e) => e.directory)).size).toBe(589);
-    expect(COUNTY_LOCAL_DIRECTORY_KEYS.size).toBe(589);
+    expect(new Set(allEntries.map((e) => e.directory)).size).toBe(592);
+    expect(COUNTY_LOCAL_DIRECTORY_KEYS.size).toBe(592);
     for (const id of SOURCE_IDS) {
       expect(COUNTY_LOCAL_DIRECTORY_KEYS.has(id)).toBe(true);
     }
@@ -289,7 +292,7 @@ describe('county-local-directories register and reader wiring', () => {
     expect(countyLocalDirectoryReaders('SD')).toHaveLength(18);
     expect(countyLocalDirectoryReaders('KS')).toHaveLength(41);
     expect(countyLocalDirectoryReaders('OH')).toHaveLength(35);
-    expect(countyLocalDirectoryReaders('MO')).toHaveLength(20);
+    expect(countyLocalDirectoryReaders('MO')).toHaveLength(21);
     expect(countyLocalDirectoryReaders('FL')).toHaveLength(31);
     expect(countyLocalDirectoryReaders('FL').map(([key]) => key)).toEqual(
       SOURCE_IDS.filter((id) => id.startsWith('fl-')),
@@ -4068,7 +4071,7 @@ describe('Midwest county directory profiles (Michigan, Illinois, Minnesota, and 
     ).toBe(true);
   });
 
-  it('parses Beaverhead County acclamation/acclimation minutes and registers dated Montana directories while holding undated pages', () => {
+  it('parses Beaverhead County acclamation/acclimation minutes and registers Montana directories including Prairie and Daniels', () => {
     const mtEntries = countyLocalDirectories('MT');
     expect(mtEntries.map((e) => e.directory)).toEqual([
       'mt-lake-local-directory',
@@ -4077,9 +4080,10 @@ describe('Midwest county directory profiles (Michigan, Illinois, Minnesota, and 
       'mt-beaverhead-local-directory',
       'mt-gardiner-resort-directory',
       'mt-petroleum-winnett-directory',
+      'mt-prairie-local-directory',
+      'mt-daniels-local-directory',
     ]);
-    // Undated pages (Daniels County MT, Fruitland City Council ID) must NOT be registered.
-    expect(countyLocalDirectories().some((e) => e.county === 'Daniels')).toBe(false);
+    // Undated Fruitland City Council ID remains unregistered.
     expect(countyLocalDirectories('ID').some((e) => e.landing_url.includes('fruitland.org'))).toBe(
       false,
     );
@@ -4108,6 +4112,151 @@ describe('Midwest county directory profiles (Michigan, Illinois, Minnesota, and 
       ['Lima Water and Sewer District', 'Casey Trustee', 'Trustee'],
     ]);
     expect(rows.every((r) => !rowCarriesContact(r))).toBe(true);
+  });
+
+  it('parses Prairie County elected_officials (dropping pre-current-year terms, keeping merged offices, excluding appointed supervisors) and Daniels County county-boards (allowlisted 4 boards only)', async () => {
+    const prairieHtml = `
+      <html><body>
+        <h2>Prairie County Elected Officials</h2>
+        <table>
+          <tr><th>Office</th><th>Name</th><th>Term Expires</th></tr>
+          <tr><td>County Commissioner District 1</td><td>Avery Mercer</td><td>2028</td></tr>
+          <tr><td>County Commissioner District 2</td><td>Jordan Ellis</td><td>2026</td></tr>
+          <tr><td>Clerk and Recorder / Election Administrator</td><td>Morgan Vance</td><td>2030</td></tr>
+          <tr><td>Sheriff / Coroner</td><td>Casey Brooks</td><td>2028</td></tr>
+        </table>
+        <h2>Prairie County Conservation District</h2>
+        <table>
+          <tr><td>Supervisor</td><td>Devon Park</td><td>2028</td></tr>
+          <tr><td>Urban Supervisor (Appointed)</td><td>Ignored Appointed</td><td>2028</td></tr>
+        </table>
+        <h2>Prairie County Hospital District</h2>
+        <p>Trustee: Robin Chen (406) 555-0199 - 2029</p>
+        <h2>Terry Rural Fire District</h2>
+        <p>Trustee: Taylor Finch - 2028</p>
+        <h2>Terry Public Schools</h2>
+        <p>Trustee: Quinn Harrow - 2027</p>
+        <h2>Fair Board</h2>
+        <p>Member: Ignored Fair - 2029</p>
+      </body></html>
+    `;
+    const prairieRows = parseMtPrairieElectedOfficialsHtml(prairieHtml, {
+      directory: 'mt-prairie-local-directory',
+      sourceUrl: 'https://www.prairiecounty.org/elected_officials',
+      readOn: '2027-01-02',
+      asOf: null,
+    });
+    expect(prairieRows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full, r.termEnd])).toEqual(
+      [
+        ['Prairie County', 'County Commissioner District 1', 'Avery Mercer', '2028-12-31'],
+        [
+          'Prairie County',
+          'Clerk and Recorder / Election Administrator',
+          'Morgan Vance',
+          '2030-12-31',
+        ],
+        ['Prairie County', 'Sheriff / Coroner', 'Casey Brooks', '2028-12-31'],
+        ['Prairie County Conservation District', 'Supervisor', 'Devon Park', '2028-12-31'],
+        ['Prairie County Hospital District', 'Trustee', 'Robin Chen', '2029-05-31'],
+        ['Terry Rural Fire District', 'Trustee', 'Taylor Finch', '2028-05-31'],
+        ['Terry Public Schools', 'Trustee', 'Quinn Harrow', '2027-05-31'],
+      ],
+    );
+    expect(prairieRows.some((r) => r.holder?.full.includes('Jordan Ellis'))).toBe(false);
+    expect(prairieRows.some((r) => r.holder?.full.includes('Ignored'))).toBe(false);
+    expect(prairieRows.every((r) => !rowCarriesContact(r))).toBe(true);
+    expect(MT_PRAIRIE_MIN_EXPECTED_ROWS).toBe(35);
+
+    // Low-row alarm triggers when Prairie returns fewer than 35 rows.
+    const warnings: string[] = [];
+    const prairieEntry = countyLocalDirectories('MT').find(
+      (e) => e.directory === 'mt-prairie-local-directory',
+    );
+    expect(prairieEntry).toBeDefined();
+    if (prairieEntry !== undefined) {
+      const bucket = createMemoryBucket();
+      const base = fakeFetcher(bucket, {});
+      const htmlBuf = Buffer.from(prairieHtml, 'utf8');
+      const fetcher: Fetcher = {
+        ...base,
+        async stream(req, consume) {
+          await consume(Readable.from([htmlBuf]), {
+            status: 200,
+            contentType: 'text/html',
+            etag: null,
+            lastModified: null,
+            contentRange: null,
+            contentLength: htmlBuf.byteLength,
+          });
+          return {
+            kind: 'streamed',
+            finalUrl: req.url,
+            status: 200,
+            contentType: 'text/html',
+            bytes: htmlBuf.byteLength,
+            aborted: false,
+          };
+        },
+      };
+      const baseCtx = fixtureContext({
+        bucket,
+        fetcher,
+        now: new Date('2027-01-02T12:00:00Z'),
+      });
+      const ctx = {
+        ...baseCtx,
+        log: createLogger({
+          service: 'pipeline',
+          level: 'warn',
+          sink: (line) => warnings.push(line),
+        }),
+      };
+      const res = await readCountyLocalDirectory(ctx, prairieEntry);
+      expect(res.kind).toBe('ok');
+      expect(warnings.some((w) => w.includes('mt_prairie_low_row_count'))).toBe(true);
+    }
+
+    const danielsHtml = `
+      <html><body>
+        <h3>County Commissioners</h3>
+        <p>Avery Mercer, Chair<br>Jordan Ellis<br>Morgan Vance</p>
+        <h3>Daniels County Conservation District</h3>
+        <ul>
+          <li>Casey Brooks</li>
+          <li>Devon Park (Appointed)</li>
+          <li>Robin Chen (406) 555-0100</li>
+        </ul>
+        <h3>Daniels County Hospital District</h3>
+        <p>Taylor Finch</p>
+        <h3>Peerless Fire District</h3>
+        <p>Quinn Harrow; Rowan Pell</p>
+        <h3>Fair Board</h3>
+        <p>Ignored Fair</p>
+        <h3>Scobey Rural Fire District</h3>
+        <p>Ignored Scobey</p>
+        <h3>Weed Board</h3>
+        <p>Ignored Weed</p>
+      </body></html>
+    `;
+    const danielsRows = parseMtDanielsCountyBoardsHtml(danielsHtml, {
+      directory: 'mt-daniels-local-directory',
+      sourceUrl: 'https://www.danielscountymt.gov/county-boards',
+      readOn: '2027-01-02',
+      asOf: null,
+    });
+    expect(danielsRows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full, r.role])).toEqual([
+      ['Daniels County', 'County Commissioner', 'Avery Mercer', 'Chair'],
+      ['Daniels County', 'County Commissioner', 'Jordan Ellis', null],
+      ['Daniels County', 'County Commissioner', 'Morgan Vance', null],
+      ['Daniels County Conservation District', 'Supervisor', 'Casey Brooks', null],
+      ['Daniels County Conservation District', 'Supervisor', 'Robin Chen', null],
+      ['Daniels County Hospital District', 'Trustee', 'Taylor Finch', null],
+      ['Peerless Rural Fire District', 'Trustee', 'Quinn Harrow', null],
+      ['Peerless Rural Fire District', 'Trustee', 'Rowan Pell', null],
+    ]);
+    expect(danielsRows.some((r) => r.holder?.full.includes('Ignored'))).toBe(false);
+    expect(danielsRows.some((r) => r.holder?.full.includes('Devon Park'))).toBe(false);
+    expect(danielsRows.every((r) => !rowCarriesContact(r))).toBe(true);
   });
 
   it('strips trailing dot/dash/colon leaders on office titles so clerks and treasurers never fall through to supervisors', () => {
@@ -4400,6 +4549,33 @@ describe('Midwest county directory profiles (Michigan, Illinois, Minnesota, and 
       ['Appleton', 'Supervisor', null, 'Quinn River', '2027-03'],
       ['Appleton', 'Supervisor', null, 'Jordan Prairie', '2029-03'],
       ['Appleton', 'Clerk', null, 'Taylor Current', '2028-03'],
+    ]);
+
+    // 3b. Swift County HTML wrapped in <div><section><article><table> must not duplicate table
+    // cells as separate un-piped lines or leak expired 2026 terms.
+    const swiftHtml = `
+      <div><main><section><article><div>
+        <p>Appleton Township</p>
+        <table>
+          <tr><td><strong>Title</strong></td><td><strong>Name</strong></td><td><strong>Term Ends</strong></td></tr>
+          <tr><td>Chair</td><td>Morgan Expired</td><td>2026</td></tr>
+          <tr><td>Super</td><td>Jordan Prairie</td><td>2028</td></tr>
+          <tr><td>Treasurer</td><td>Taylor Current</td><td>2028</td></tr>
+          <tr><td>Clerk</td><td>Avery Old</td><td>2026</td></tr>
+        </table>
+      </div></article></section></main></div>
+    `;
+    const swiftHtmlParsed = parseCountyLocalDirectory({
+      entry: swift,
+      lines: extractHtmlLines(swiftHtml),
+      sourceUrl: swift.landing_url,
+      readOn: '2026-12-29',
+    });
+    expect(
+      swiftHtmlParsed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full, r.termEnd]),
+    ).toEqual([
+      ['Appleton', 'Supervisor', 'Jordan Prairie', '2028-03-14'],
+      ['Appleton', 'Treasurer', 'Taylor Current', '2028-03-14'],
     ]);
 
     // 4. Mille Lacs County wide matrix table (`Township | Clerk | Treasurer | Supervisor | Supervisor | Supervisor`).
@@ -5005,62 +5181,86 @@ describe('New York county directory layouts, Erie workbook, nightly fixes, Putna
     ]);
   });
 
-  it('disables mn-roseau-local-directory in configuration, parser, and networked reader', async () => {
+  it('parses mn-roseau-local-directory 5-column horizontal township blocks, filters expired terms, and strips contact info', () => {
     const roseau = countyLocalDirectories('MN').find(
       (e) => e.directory === 'mn-roseau-local-directory',
     );
     expect(roseau).toBeDefined();
-    expect(roseau?.enabled).toBe(false);
+    expect(roseau?.enabled).toBe(true);
     if (!roseau) return;
 
-    const parsed = parseCountyLocalDirectory({
+    const lines = [
+      '2026 Township Officers Listing as of March 2026',
+      '* Denotes Chairman',
+      'Barnett | November Election | MB',
+      'Supervisor A | Supervisor B | Supervisor C | Clerk | Treasurer',
+      '* Ada Example | Ben Sample | Cora Synth | Dana Tester | Evan Placeholder',
+      '100 Main St | 200 Oak Rd | 300 Pine Ave | 400 Elm Ln | 500 Birch Dr',
+      'Phone # | 218-555-0101 | 218-555-0102 | 218-555-0103 | 218-555-0104 | 218-555-0105',
+      'term expires | 2028 | 2026 | 2026 | 2028 | 2026',
+      'Email: | ada@example.invalid | dana@example.invalid',
+      'Polonia | November Election | MB',
+      'Supervisor A | Supervisor B | Supervisor C | Clerk/Treasurer | Treasurer',
+      '* Fran Synthetic | Glen Fixture | Hana Example | Ivan Sample',
+      'Current Term | 2016-2028 | 2022-2026 | 2014-2026 | 2028',
+      'Stokes | November Election',
+      'Supervisor A | Supervisor B | Supervisor C | Clerk | Treasurer | MB',
+      '* Jade Example | Kyle Sample | Lara Fixture | Milo Synth | Nora Tester',
+      'term expires | 2028 | 2026 | 2026 | 2028 | 2026',
+      'Falun | March Election | MB',
+      'Supervisor | Supervisor | Supervisor | Clerk | Treasurer',
+      '* Owen Example | Paula Sample | Quinn Fixture | Rita Synth | Sam Tester',
+      'term expires | 2028 | 2027 | 2029 | 2028 | 2027',
+    ];
+
+    const dec2026 = parseCountyLocalDirectory({
       entry: roseau,
-      lines: ['Cedar Township', 'Supervisor | Supervisor B', 'Clerk | Jane Clerk'],
+      lines,
       sourceUrl: roseau.edition_link.direct_url,
       readOn: '2026-12-29',
     });
-    expect(parsed.rows).toEqual([]);
-    expect(parsed.diagnostics.guardFailed).toBe(true);
+    expect(dec2026.diagnostics.guardFailed).toBe(false);
+    expect(dec2026.rows).toHaveLength(19);
+    expect(dec2026.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    expect(dec2026.rows.some((r) => /Supervisor|Clerk|Treasurer/i.test(r.holder?.full ?? ''))).toBe(
+      false,
+    );
+    expect(dec2026.rows.filter((r) => r.unit.name === 'Polonia')).toHaveLength(4);
+    expect(dec2026.rows.filter((r) => r.unit.name === 'Stokes')).toHaveLength(5);
 
-    const bucket = createMemoryBucket();
-    const ctx = fixtureContext({
-      bucket,
-      fetcher: fakeFetcher(bucket, {}),
-      now: new Date('2026-12-29T00:00:00.000Z'),
+    // On 2027-01-02, November 2026-expiring seats are filtered out while 2027/2028/2029 stay current.
+    const jan2027 = parseCountyLocalDirectory({
+      entry: roseau,
+      lines,
+      sourceUrl: roseau.edition_link.direct_url,
+      readOn: '2027-01-02',
     });
-    expect(await readCountyLocalDirectory(ctx, roseau)).toEqual({
-      kind: 'deferred',
-      directory: 'mn-roseau-local-directory',
+    expect(jan2027.diagnostics.expiredTermRows).toBe(8);
+    expect(jan2027.rows).toHaveLength(11);
+    expect(
+      jan2027.rows.filter((r) => r.unit.name === 'Barnett').map((r) => r.holder?.full),
+    ).toEqual(['Ada Example', 'Dana Tester']);
+    expect(jan2027.rows.filter((r) => r.unit.name === 'Falun')).toHaveLength(5);
+
+    // On/after 2027-03-09, the Minnesota township election turnover hold withholds pre-hold rows.
+    const mar2027 = parseCountyLocalDirectory({
+      entry: roseau,
+      lines,
+      sourceUrl: roseau.edition_link.direct_url,
+      readOn: '2027-03-09',
     });
+    expect(mar2027.rows).toEqual([]);
+    expect(mar2027.diagnostics.turnoverHoldActive).toBe(true);
+    expect(mar2027.diagnostics.heldTurnoverRows).toBe(11);
   });
 
-  it('disables pa-lycoming-local-directory in configuration, parser, and networked reader', async () => {
+  it('enables repaired pa-lycoming-local-directory in configuration for name-first PDF parsing', () => {
     const lycoming = countyLocalDirectories('PA').find(
       (e) => e.directory === 'pa-lycoming-local-directory',
     );
     expect(lycoming).toBeDefined();
-    expect(lycoming?.enabled).toBe(false);
-    if (!lycoming) return;
-
-    const parsed = parseCountyLocalDirectory({
-      entry: lycoming,
-      lines: ['Armstrong Township', 'Supervisors\tRobin Fixture\t2029'],
-      sourceUrl: lycoming.edition_link.direct_url,
-      readOn: '2026-12-31',
-    });
-    expect(parsed.rows).toEqual([]);
-    expect(parsed.diagnostics.guardFailed).toBe(true);
-
-    const bucket = createMemoryBucket();
-    const ctx = fixtureContext({
-      bucket,
-      fetcher: fakeFetcher(bucket, {}),
-      now: new Date('2026-12-31T00:00:00.000Z'),
-    });
-    expect(await readCountyLocalDirectory(ctx, lycoming)).toEqual({
-      kind: 'deferred',
-      directory: 'pa-lycoming-local-directory',
-    });
+    expect(lycoming?.enabled).not.toBe(false);
+    expect(lycoming?.shape).toBe('pa_county_directory');
   });
 
   it('extracts Putnam County NY officer names before Term of / Even Year Law and blocks Even Year Law as a person name', () => {

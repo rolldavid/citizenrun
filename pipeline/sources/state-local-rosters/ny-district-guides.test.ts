@@ -1,9 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import type { RunContext } from '../../lib/runner.ts';
 import {
   NY_SCHOOL_DISTRICT_GUIDES,
   SOURCE_IDS,
+  loadNySchoolDistrictGuideTargets,
   parseNyDistrictGuideBoard,
   parseNyDistrictGuideCalendar,
+  readNySchoolDistrictGuides,
   resolveNyExplicitBoardSize,
   verifyNyGuideDocumentMeta,
 } from './ny-district-guides.ts';
@@ -273,6 +276,24 @@ describe('ny-district-guides (CR-26)', () => {
       budgetHearingDate: '2027-05-05',
       budgetVoteDate: '2027-05-18',
       petitionThresholdRule: 'linked_to_last_annual_vote',
+    });
+  });
+
+  it('loads verified NY school district guide targets and fails instead of returning ok on empty targets', async () => {
+    const targets = loadNySchoolDistrictGuideTargets();
+    expect(targets.length).toBeGreaterThanOrEqual(14);
+    expect(targets.every((t) => t.url.startsWith('https://resources.finalsite.net/'))).toBe(true);
+
+    const warn = vi.fn();
+    const ctx = {
+      today: '2026-12-30',
+      log: { info: vi.fn(), warn, error: vi.fn() },
+    } as unknown as RunContext;
+    const res = await readNySchoolDistrictGuides(ctx);
+    expect(res).toEqual({ kind: 'failed', directory: NY_SCHOOL_DISTRICT_GUIDES.key });
+    expect(warn).toHaveBeenCalledWith('roster.empty_targets', {
+      directory: NY_SCHOOL_DISTRICT_GUIDES.key,
+      state: 'NY',
     });
   });
 });

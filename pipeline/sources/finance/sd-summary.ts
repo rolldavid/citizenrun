@@ -1,23 +1,35 @@
 // South Dakota Secretary of State campaign-finance summary and cash-on-hand reader.
-// Navigates Search.aspx (committee IDs) -> SearchResults.aspx?cid=<id> (filed statements) ->
-// root Document.aspx?DocumentID=<id>&type=doc (NOT under /Search/).
+// Queries the official public JSON API behind https://sdcfr.sdsos.gov:
+// - Committees: GET https://api.sdcfr.sdsos.gov/v1/public/south_dakota/committees?page=<n>
+// - Filings:    GET https://api.sdcfr.sdsos.gov/v1/public/south_dakota/filings?committee=<slug>&page=1
+// - Record:     GET https://api.sdcfr.sdsos.gov/v1/public/south_dakota/filings/<id>/record
 //
 // Critical rules enforced here:
-// - Scanned image PDFs (`type=img` or PDFs lacking a readable text layer) are skipped and counted.
-// - Every parsed PDF summary MUST pass the arithmetic balance check (`opening + raised - spent ==
-//   closing` within $1) and carry a valid report period end date (`<= today`).
-// - Negative balances are withheld (never clamped to 0), transfers are dropped, and candidate or
-//   treasurer email/phone/home addresses in PDF text are never stored, logged, or returned.
-import { load } from 'cheerio';
-import { PdfUnreadable, extractPdfText } from '../../crawlers/text-pdf.ts';
+// - Only `Legislative Committee` and `Statewide Candidate Committee` types are read.
+// - Only `disclosure` filings with a non-empty `periodEnd` are considered; supplemental
+//   statements (no period) are excluded. Newest `periodEnd`, then newest `filed` wins.
+// - Empty figures in `/filings/<id>/record` indicate a paper scan and are left empty (never 0).
+// - Every numeric record MUST pass the arithmetic balance check (`opening + receipts -
+//   disbursements == closing` within $1) and carry a valid `periodEnd <= today`.
+// - Negative balances are withheld (never clamped to 0), personal contact data is never stored,
+//   logged, or returned, and because the API names no district or separate candidate field,
+//   auto-matching requires full name + chamber/office while family-name-only matches are held for
+//   manual review.
+import { nameKey, nameKeyReadings, normaliseOfficeText } from '@citizenrun/shared';
 import type { ContestJurisdiction, ContestOffice } from '../../filings/types.ts';
 import type { RunContext } from '../../lib/runner.ts';
-import type { FinanceAdapter, FinanceBalance, FinanceEdition } from '../finance.ts';
+import { validateFiledReports } from '../../money/state/filed-reports.ts';
+import type { HeldFiledReport, StateFiledReport } from '../../money/state/types.ts';
+import type {
+  FinanceAdapter,
+  FinanceBalance,
+  FinanceEdition,
+  OfficeholderRef,
+} from '../finance.ts';
 import {
   byteOrder,
   datedCashBalance,
   ensureSummaryEdition,
-  isTransferText,
   normaliseDistrictToken,
   oneSpace,
   parseIsoDate,
@@ -26,6 +38,7 @@ import {
   resolveSummaryOffice,
   sanitizeFilerName,
   streamRequestBuffer,
+  stringField,
   validElectionCycleYear,
   withholdNegative,
 } from './common.ts';
@@ -36,20 +49,36 @@ import { sortSummaryRows } from './vendor-portal.ts';
 export const SOURCE_IDS = ['sd-sos-cf'] as const;
 export const SD_SUMMARY_SOURCE_ID = 'sd-sos-cf';
 export const SD_SUMMARY_DATASET = 'sd-sos-cf-summary';
-export const SD_SEARCH_URL = 'https://sdcfr.sdsos.gov/Search/Search.aspx';
 export const SD_ROOT_URL = 'https://sdcfr.sdsos.gov';
+export const SD_API_BASE = 'https://api.sdcfr.sdsos.gov/v1/public/south_dakota';
+/** Official South Dakota committees endpoint (replaces the retired Search.aspx shell). */
+export const SD_SEARCH_URL = `${SD_API_BASE}/committees`;
+export const SD_MAX_COMMITTEE_PAGES = 50;
+export const SD_MAX_FILING_PAGES = 10;
 
-/** Builds the committee filing list URL. */
-export function sdCommitteeResultsUrl(cid: string): string {
-  return `${SD_ROOT_URL}/Search/SearchResults.aspx?cid=${encodeURIComponent(cid)}`;
+export const SD_CANDIDATE_COMMITTEE_TYPES: ReadonlySet<string> = new Set([
+  'legislative committee',
+  'statewide candidate committee',
+]);
+
+/** Builds the paginated committees list API URL. */
+export function sdCommitteesPageUrl(page: number): string {
+  return `${SD_SEARCH_URL}?page=${String(page)}`;
 }
 
-/**
- * Builds the PDF document URL at the site root (`/Document.aspx?DocumentID=...&type=doc`),
- * NEVER under `/Search/`.
- */
-export function sdDocumentUrl(documentId: string): string {
-  return `${SD_ROOT_URL}/Document.aspx?DocumentID=${encodeURIComponent(documentId)}&type=doc`;
+/** Builds the committee filings list API URL. */
+export function sdCommitteeFilingsUrl(slug: string, page = 1): string {
+  return `${SD_API_BASE}/filings?committee=${encodeURIComponent(slug)}&page=${String(page)}`;
+}
+
+/** Builds the filing record API URL returning opening, receipts, disbursements, and closing. */
+export function sdFilingRecordUrl(filingId: string): string {
+  return `${SD_API_BASE}/filings/${encodeURIComponent(filingId)}/record`;
+}
+
+/** Public web page for a South Dakota committee. */
+export function sdCommitteePageUrl(slug: string): string {
+  return `${SD_ROOT_URL}/committees/${encodeURIComponent(slug)}`;
 }
 
 export const SD_STATEWIDE_MAP: Readonly<Record<string, string>> = Object.freeze({
@@ -63,213 +92,272 @@ export const SD_STATEWIDE_MAP: Readonly<Record<string, string>> = Object.freeze(
   'Public Utilities Commissioner': 'utility-commission',
 });
 
-export type SdCommitteeRef = {
-  readonly cid: string;
+export type SdApiCommittee = {
+  readonly slug: string;
+  readonly committeeType: string;
   readonly name: string;
-  readonly officeText: string;
+  readonly office: string;
   readonly district: string | null;
 };
 
-export type SdFilingLink = {
-  readonly documentId: string;
-  readonly reportName: string;
+export type SdApiFiling = {
+  readonly id: string;
+  readonly type: string;
+  readonly periodStart: string | null;
+  readonly periodEnd: string;
   readonly filedDate: string | null;
-  readonly isScan: boolean;
-  readonly url: string;
+  readonly electionYear: number | null;
 };
 
-export type SdPdfSummary = {
-  readonly openingCents: number | null;
-  readonly raisedCents: number;
-  readonly spentCents: number;
+export type SdApiRecord = {
+  readonly openingCents: number;
+  readonly receiptsCents: number;
+  readonly disbursementsCents: number;
   readonly closingCents: number;
-  readonly reportDate: string;
-  readonly electionYear: number | null;
   readonly balancesWithinTolerance: boolean;
 };
 
-const CID_QUERY = /[?&]cid=(\d+)/iu;
-const DOC_ID_QUERY = /[?&]DocumentID=(\d+)/iu;
-const SCAN_TYPE = /[?&]type=img\b/iu;
+export type SdRecordParseResult =
+  | { readonly kind: 'record'; readonly record: SdApiRecord }
+  | { readonly kind: 'scan' }
+  | { readonly kind: 'invalid' };
 
-/** Extracts candidate committee IDs and names from `Search.aspx` HTML. */
-export function parseSdCommitteeListHtml(html: string): SdCommitteeRef[] {
-  const $ = load(html);
-  const seen = new Map<string, SdCommitteeRef>();
-  $('a[href]').each((_i, el) => {
-    const href = $(el).attr('href') ?? '';
-    const match = CID_QUERY.exec(href);
-    if (match === null) {
-      return;
-    }
-    const cid = match[1] ?? '';
-    const name = sanitizeFilerName($(el).text());
-    if (cid === '' || name === null) {
-      return;
-    }
-    const row = $(el).closest('tr');
-    const cells = row
-      .find('td')
-      .toArray()
-      .map((td) => oneSpace($(td).text()));
-    const officeCell = cells[1] ?? '';
-    const district = normaliseDistrictToken(cells[2] ?? officeCell);
-    if (!seen.has(cid)) {
-      seen.set(cid, { cid, name, officeText: officeCell, district });
-    }
-  });
-  return [...seen.values()].sort((a, b) => byteOrder(a.cid, b.cid));
+function asObject(value: unknown): Record<string, unknown> | null {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
+function extractListAndHasMore(
+  json: unknown,
+  currentPage: number,
+): { readonly items: readonly Record<string, unknown>[]; readonly hasMore: boolean } | null {
+  if (Array.isArray(json)) {
+    const items = json.map(asObject).filter((v): v is Record<string, unknown> => v !== null);
+    return { items, hasMore: false };
+  }
+  const obj = asObject(json);
+  if (obj === null) {
+    return null;
+  }
+  const rawList = Array.isArray(obj['data'])
+    ? obj['data']
+    : Array.isArray(obj['items'])
+      ? obj['items']
+      : Array.isArray(obj['results'])
+        ? obj['results']
+        : Array.isArray(obj['committees'])
+          ? obj['committees']
+          : Array.isArray(obj['filings'])
+            ? obj['filings']
+            : null;
+  if (rawList === null) {
+    return null;
+  }
+  const items = rawList.map(asObject).filter((v): v is Record<string, unknown> => v !== null);
+  const meta = asObject(obj['meta']) ?? asObject(obj['pagination']) ?? obj;
+  const lastPageRaw = meta['lastPage'] ?? meta['totalPages'] ?? meta['pages'] ?? meta['pageCount'];
+  const nextRaw = meta['next'] ?? meta['nextPage'] ?? meta['hasNext'] ?? meta['hasMore'];
+  let hasMore = false;
+  if (typeof lastPageRaw === 'number' && Number.isInteger(lastPageRaw)) {
+    hasMore = currentPage < lastPageRaw;
+  } else if (typeof nextRaw === 'boolean') {
+    hasMore = nextRaw;
+  } else if (typeof nextRaw === 'string' && nextRaw.trim() !== '') {
+    hasMore = true;
+  } else if (typeof nextRaw === 'number' && Number.isInteger(nextRaw) && nextRaw > currentPage) {
+    hasMore = true;
+  }
+  return { items, hasMore };
 }
 
 /**
- * Extracts filed document links from `SearchResults.aspx?cid=<id>`, tagging `type=img` scans so
- * they are skipped and counted, and normalizing document URLs to root `/Document.aspx`.
+ * Parses one page of `/v1/public/south_dakota/committees?page=<n>`, keeping only
+ * `Legislative Committee` and `Statewide Candidate Committee` rows and stripping personal data.
  */
-export function parseSdCommitteeFilingsHtml(html: string, today: string): SdFilingLink[] {
-  const $ = load(html);
-  const links: SdFilingLink[] = [];
-  const seen = new Set<string>();
-  $('a[href]').each((_i, el) => {
-    const href = $(el).attr('href') ?? '';
-    const docMatch = DOC_ID_QUERY.exec(href);
-    if (docMatch === null) {
-      return;
-    }
-    const documentId = docMatch[1] ?? '';
-    if (documentId === '' || seen.has(documentId)) {
-      return;
-    }
-    seen.add(documentId);
-    const isScan = SCAN_TYPE.test(href);
-    const reportName = oneSpace($(el).text());
-    const rowText = oneSpace($(el).closest('tr').text());
-    const dateMatch = /\b(\d{1,2}\/\d{1,2}\/\d{4}|\d{4}-\d{2}-\d{2})\b/u.exec(rowText);
-    const filedDate = dateMatch === null ? null : parseIsoDate(dateMatch[1], today);
-    links.push({
-      documentId,
-      reportName,
-      filedDate,
-      isScan,
-      url: sdDocumentUrl(documentId),
-    });
-  });
-  return links.sort(
-    (a, b) =>
-      byteOrder(b.filedDate ?? '', a.filedDate ?? '') || byteOrder(b.documentId, a.documentId),
-  );
-}
-
-const AMOUNT_CAPTURE = /(\(?-?\s*\$?\s*-?\d{1,3}(?:,\d{3})*(?:\.\d{2})?\)?)/u;
-
-function extractLabeledAmount(text: string, patterns: readonly RegExp[]): number | null {
-  for (const pattern of patterns) {
-    const match = pattern.exec(text);
-    if (match !== null) {
-      const amount = AMOUNT_CAPTURE.exec(match[1] ?? '');
-      if (amount !== null) {
-        const parsed = parseMoneyCents(amount[1]);
-        if (parsed !== null) {
-          return parsed;
-        }
-      }
-    }
-  }
-  return null;
-}
-
-const SD_DATE_PATTERNS: readonly RegExp[] = [
-  /(?:reporting\s+period(?:\s+ending|\s+end)?|period\s+ending|through|ending\s+date)\s*[:-]?\s*(\d{1,2}\/\d{1,2}\/\d{4}|\d{4}-\d{2}-\d{2}|[A-Za-z]+\s+\d{1,2},?\s+\d{4})/iu,
-  /(?:from\s+\d{1,2}\/\d{1,2}\/\d{4}\s+(?:to|through|-)\s+)(\d{1,2}\/\d{1,2}\/\d{4})/iu,
-];
-
-/**
- * Parses a machine-readable South Dakota campaign finance disclosure PDF text into opening,
- * raised (including in-kind), spent, closing cash, and report period end date, running an
- * arithmetic balance check (`opening + raised - spent == closing` within $1). Never retains any
- * email, phone, or home address lines from the PDF.
- */
-export function parseSdPdfSummaryText(text: string, today: string): SdPdfSummary | null {
-  if (text.trim() === '' || isTransferText(text.slice(0, 120))) {
+export function parseSdCommitteesPage(
+  json: unknown,
+  currentPage = 1,
+  counts: FinanceSummaryCounts = emptySummaryCounts(),
+): { readonly committees: SdApiCommittee[]; readonly hasMore: boolean } | null {
+  const page = extractListAndHasMore(json, currentPage);
+  if (page === null) {
     return null;
   }
-  let reportDate: string | null = null;
-  for (const pattern of SD_DATE_PATTERNS) {
-    const match = pattern.exec(text);
-    if (match !== null) {
-      reportDate = parseIsoDate(match[1], today);
-      if (reportDate !== null) {
-        break;
-      }
+  const seen = new Map<string, SdApiCommittee>();
+  for (const item of page.items) {
+    counts.rowsRead += 1;
+    const committeeType =
+      stringField(item, 'committeeType') ||
+      stringField(item, 'committee_type') ||
+      stringField(item, 'type');
+    if (!SD_CANDIDATE_COMMITTEE_TYPES.has(committeeType.toLowerCase())) {
+      continue;
+    }
+    const slug = stringField(item, 'slug') || stringField(item, 'committeeSlug');
+    const name = sanitizeFilerName(item['name'] ?? item['committeeName']);
+    const office = stringField(item, 'office') || stringField(item, 'officeSought');
+    if (slug === '' || office === '') {
+      counts.incompleteSkipped += 1;
+      continue;
+    }
+    if (name === null) {
+      counts.personalDataRejected += 1;
+      continue;
+    }
+    const district = normaliseDistrictToken(
+      typeof item['district'] === 'string' ? item['district'] : office,
+    );
+    if (!seen.has(slug)) {
+      seen.set(slug, { slug, committeeType, name, office, district });
     }
   }
-  if (reportDate === null) {
-    return null;
-  }
-
-  const openingCents = extractLabeledAmount(text, [
-    /(?:beginning\s+balance|opening\s+cash\s+balance|cash\s+on\s+hand\s+at\s+beginning\s+of\s+period)\s*[:-]?\s*([^\n]{1,40})/iu,
-  ]);
-  const baseRaised = extractLabeledAmount(text, [
-    /(?:total\s+(?:monetary\s+)?contributions(?:\s+and\s+other\s+receipts)?|total\s+receipts|total\s+direct\s+contributions)\s*[:-]?\s*([^\n]{1,40})/iu,
-  ]);
-  const inKind = extractLabeledAmount(text, [
-    /(?:total\s+in[- ]kind\s+contributions)\s*[:-]?\s*([^\n]{1,40})/iu,
-  ]);
-  const spentCents = extractLabeledAmount(text, [
-    /(?:total\s+expenditures(?:\s+and\s+disbursements)?|total\s+disbursements|total\s+spending)\s*[:-]?\s*([^\n]{1,40})/iu,
-  ]);
-  const closingCents = extractLabeledAmount(text, [
-    /(?:ending\s+cash\s+(?:balance|on\s+hand)|closing\s+cash\s+(?:balance|on\s+hand)|cash\s+on\s+hand\s+at\s+close\s+of\s+period|ending\s+balance)\s*[:-]?\s*([^\n]{1,40})/iu,
-  ]);
-
-  if (baseRaised === null || spentCents === null || closingCents === null) {
-    return null;
-  }
-  const hasCombinedTotal = /total\s+contributions\s+and\s+other\s+receipts|total\s+receipts/iu.test(
-    text,
-  );
-  const raisedCents = !hasCombinedTotal && inKind !== null ? baseRaised + inKind : baseRaised;
-
-  const balancesWithinTolerance =
-    openingCents === null || Math.abs(openingCents + baseRaised - spentCents - closingCents) <= 100;
-
-  const cycleMatch =
-    /\b(20\d{2})\s+(?:general|primary|election|pre-general|post-general|year[- ]end)/iu.exec(text);
-  const electionYear = cycleMatch !== null ? validElectionCycleYear(cycleMatch[1], today) : null;
-
   return {
-    openingCents,
-    raisedCents,
-    spentCents,
-    closingCents,
-    reportDate,
-    electionYear,
-    balancesWithinTolerance,
+    committees: [...seen.values()].sort((a, b) => byteOrder(a.slug, b.slug)),
+    hasMore: page.hasMore,
   };
 }
 
-/** Builds a `FinanceSummaryRow` from a verified South Dakota committee + PDF summary. */
+/**
+ * Parses `/v1/public/south_dakota/filings?committee=<slug>` and selects the newest `disclosure`
+ * filing carrying a valid `periodEnd <= today`. Supplemental statements (without a period) and
+ * non-disclosure rows are ignored. Tie-breaks by newest `filed`, then highest id.
+ */
+export function selectSdNewestDisclosure(json: unknown, today: string): SdApiFiling | null {
+  const page = extractListAndHasMore(json, 1);
+  if (page === null) {
+    return null;
+  }
+  let best: SdApiFiling | null = null;
+  for (const item of page.items) {
+    const type = (stringField(item, 'type') || stringField(item, 'filingType')).toLowerCase();
+    if (type !== 'disclosure') {
+      continue;
+    }
+    const id = stringField(item, 'id') || stringField(item, 'filingId');
+    const periodEnd = parseIsoDate(item['periodEnd'] ?? item['period_end'], today);
+    if (id === '' || periodEnd === null) {
+      continue;
+    }
+    const periodStart = parseIsoDate(item['periodStart'] ?? item['period_start'], today);
+    const filedDate = parseIsoDate(
+      item['filed'] ?? item['filedDate'] ?? item['filedAt'] ?? item['submittedAt'],
+      today,
+    );
+    const electionYear =
+      validElectionCycleYear(item['electionYear'] ?? item['electionCycle'], today) ??
+      Number.parseInt(periodEnd.slice(0, 4), 10);
+    const candidate: SdApiFiling = {
+      id,
+      type,
+      periodStart,
+      periodEnd,
+      filedDate,
+      electionYear: Number.isInteger(electionYear) ? electionYear : null,
+    };
+    if (best === null) {
+      best = candidate;
+      continue;
+    }
+    const cmp =
+      byteOrder(candidate.periodEnd, best.periodEnd) ||
+      byteOrder(candidate.filedDate ?? '', best.filedDate ?? '') ||
+      byteOrder(candidate.id, best.id);
+    if (cmp > 0) {
+      best = candidate;
+    }
+  }
+  return best;
+}
+
+function isBlankAmount(value: unknown): boolean {
+  if (value === null || value === undefined) {
+    return true;
+  }
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    return trimmed === '' || trimmed === '-' || trimmed === '--' || /^n\/?a$/iu.test(trimmed);
+  }
+  return false;
+}
+
+/**
+ * Parses `/v1/public/south_dakota/filings/<id>/record` into `balanceOpening`, `receipts`,
+ * `disbursements`, and `balanceClosing`. Empty figures indicate a paper scan (`kind: 'scan'`)
+ * and are NEVER turned into zeros. Non-empty records must pass the four-figure balance check.
+ */
+export function parseSdFilingRecord(json: unknown): SdRecordParseResult {
+  const root = asObject(json);
+  if (root === null) {
+    return { kind: 'invalid' };
+  }
+  const obj = asObject(root['record']) ?? asObject(root['data']) ?? root;
+  const rawOpening = obj['balanceOpening'] ?? obj['openingBalance'];
+  const rawReceipts = obj['receipts'] ?? obj['totalReceipts'];
+  const rawDisbursements = obj['disbursements'] ?? obj['totalDisbursements'];
+  const rawClosing = obj['balanceClosing'] ?? obj['closingBalance'];
+
+  if (
+    isBlankAmount(rawOpening) &&
+    isBlankAmount(rawReceipts) &&
+    isBlankAmount(rawDisbursements) &&
+    isBlankAmount(rawClosing)
+  ) {
+    return { kind: 'scan' };
+  }
+  if (isBlankAmount(rawReceipts) && isBlankAmount(rawDisbursements) && isBlankAmount(rawClosing)) {
+    return { kind: 'scan' };
+  }
+
+  const openingCents = parseMoneyCents(rawOpening);
+  const receiptsCents = parseMoneyCents(rawReceipts);
+  const disbursementsCents = parseMoneyCents(rawDisbursements);
+  const closingCents = parseMoneyCents(rawClosing);
+
+  if (
+    openingCents === null ||
+    receiptsCents === null ||
+    disbursementsCents === null ||
+    closingCents === null
+  ) {
+    return { kind: 'invalid' };
+  }
+  const balancesWithinTolerance =
+    Math.abs(openingCents + receiptsCents - disbursementsCents - closingCents) <= 100;
+  return {
+    kind: 'record',
+    record: {
+      openingCents,
+      receiptsCents,
+      disbursementsCents,
+      closingCents,
+      balancesWithinTolerance,
+    },
+  };
+}
+
+/** Builds a `FinanceSummaryRow` from a verified South Dakota committee + disclosure record. */
 export function buildSdSummaryRow(input: {
-  readonly committee: SdCommitteeRef;
-  readonly filing: SdFilingLink;
-  readonly pdf: SdPdfSummary;
+  readonly committee: SdApiCommittee;
+  readonly filing: SdApiFiling;
+  readonly record: SdApiRecord;
   readonly counts?: FinanceSummaryCounts;
 }): FinanceSummaryRow | null {
   const counts = input.counts ?? emptySummaryCounts();
-  if (!input.pdf.balancesWithinTolerance) {
+  if (!input.record.balancesWithinTolerance) {
     counts.unbalancedSkipped += 1;
     return null;
   }
-  const raisedCents = withholdNegative(input.pdf.raisedCents, () => {
+  const raisedCents = withholdNegative(input.record.receiptsCents, () => {
     counts.negativeWithheld += 1;
   });
-  const spentCents = withholdNegative(input.pdf.spentCents, () => {
+  const spentCents = withholdNegative(input.record.disbursementsCents, () => {
     counts.negativeWithheld += 1;
   });
-  const cashOnHandCents = withholdNegative(input.pdf.closingCents, () => {
+  const cashOnHandCents = withholdNegative(input.record.closingCents, () => {
     counts.negativeWithheld += 1;
   });
-  if (input.committee.officeText === '') {
+  if (input.committee.office === '') {
     counts.incompleteSkipped += 1;
     return null;
   }
@@ -278,18 +366,175 @@ export function buildSdSummaryRow(input: {
     state: 'SD',
     sourceId: SD_SUMMARY_SOURCE_ID,
     scope: 'state',
-    filerId: input.committee.cid,
+    filerId: input.committee.slug,
     filerName: input.committee.name,
-    officeText: `${input.committee.officeText}|${input.committee.district ?? ''}|`,
+    officeText: `${input.committee.office}|${input.committee.district ?? ''}|`,
     district: input.committee.district,
     jurisdictionText: null,
-    electionYear: input.pdf.electionYear,
+    electionYear: input.filing.electionYear,
     raisedCents,
     spentCents,
     cashOnHandCents,
-    reportDate: cashOnHandCents === null ? null : input.pdf.reportDate,
-    sourceUrl: input.filing.url,
+    reportDate: cashOnHandCents === null ? null : input.filing.periodEnd,
+    sourceUrl: sdCommitteePageUrl(input.committee.slug),
   };
+}
+
+/** Classifies a South Dakota office label into legislative chamber or statewide office type. */
+export function sdOfficeCategory(
+  officeText: string,
+):
+  | { readonly kind: 'house' }
+  | { readonly kind: 'senate' }
+  | { readonly kind: 'statewide'; readonly officeTypeId: string }
+  | null {
+  const norm = normaliseOfficeText(officeText);
+  if (norm === '') {
+    return null;
+  }
+  if (
+    norm.includes('house') ||
+    norm.includes('representative') ||
+    norm === 'rep' ||
+    norm.startsWith('rep ')
+  ) {
+    return { kind: 'house' };
+  }
+  if (norm.includes('senate') || norm.includes('senator') || norm === 'sen') {
+    return { kind: 'senate' };
+  }
+  for (const [label, officeTypeId] of Object.entries(SD_STATEWIDE_MAP)) {
+    if (norm === normaliseOfficeText(label) || norm.includes(normaliseOfficeText(label))) {
+      return { kind: 'statewide', officeTypeId };
+    }
+  }
+  return null;
+}
+
+const SD_COMMITTEE_NOISE =
+  /\b(?:friends\s+of|committee\s+to\s+(?:re-?elect|elect)|re-?elect|elect|citizens\s+for|supporters\s+of|campaign|committee|for\s+south\s+dakota|for\s+sd|for\s+state\s+senate|for\s+state\s+house|for\s+senate|for\s+house|for\s+governor|for\s+attorney\s+general|for\s+secretary\s+of\s+state|for\s+treasurer|for\s+auditor|for\s+puc|for\s+district\s+\d+|district\s+\d+|20\d{2})\b/giu;
+
+function sdCandidateCandidateTokens(committeeName: string): {
+  readonly fullKeys: readonly string[];
+  readonly words: readonly string[];
+} {
+  const stripped = oneSpace(
+    committeeName.replace(SD_COMMITTEE_NOISE, ' ').replace(/[^A-Za-zÀ-ÿ\s,'-]/gu, ' '),
+  );
+  const words = stripped
+    .split(/\s+/u)
+    .map((w) => w.replace(/^[,.'-]+|[,.'-]+$/gu, ''))
+    .filter((w) => w.length >= 2);
+  const keys = new Set<string>();
+  if (words.length >= 2) {
+    const first = words[0] ?? '';
+    const last = words[words.length - 1] ?? '';
+    for (const k of nameKeyReadings({ first, middle: null, last })) {
+      keys.add(k);
+    }
+  }
+  return {
+    fullKeys: [...keys],
+    words: words.map((w) => w.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()),
+  };
+}
+
+export type SdOfficeholderCandidate = OfficeholderRef & {
+  readonly officeTypeId: string;
+};
+
+export type SdCommitteeMatchResult = {
+  /** Unambiguous full-name + chamber/statewide office matches. */
+  readonly matched: readonly {
+    readonly committee: SdApiCommittee;
+    readonly holder: SdOfficeholderCandidate;
+  }[];
+  /** Family-name-only or multi-candidate matches held for manual review (never auto-linked). */
+  readonly forManualReview: readonly {
+    readonly committee: SdApiCommittee;
+    readonly candidates: readonly SdOfficeholderCandidate[];
+    readonly reason: 'family_name_only' | 'ambiguous_full_name';
+  }[];
+  readonly unmatched: readonly SdApiCommittee[];
+};
+
+/**
+ * Joins South Dakota candidate committees to sitting legislators / statewide officials. Because
+ * the South Dakota API names no district and no separate candidate field, only a unique full-name
+ * + chamber (or statewide office) match is auto-linked; family-name-only matches and collisions
+ * are held in `forManualReview` for human verification.
+ */
+export function matchSdCommitteesToOfficeholders(
+  committees: readonly SdApiCommittee[],
+  officeholders: readonly SdOfficeholderCandidate[],
+): SdCommitteeMatchResult {
+  const matched: { committee: SdApiCommittee; holder: SdOfficeholderCandidate }[] = [];
+  const forManualReview: {
+    committee: SdApiCommittee;
+    candidates: SdOfficeholderCandidate[];
+    reason: 'family_name_only' | 'ambiguous_full_name';
+  }[] = [];
+  const unmatched: SdApiCommittee[] = [];
+
+  for (const committee of committees) {
+    const category = sdOfficeCategory(committee.office);
+    if (category === null) {
+      unmatched.push(committee);
+      continue;
+    }
+    const eligible = officeholders.filter((holder) => {
+      if (!holder.current) return false;
+      if (category.kind === 'house') return holder.officeTypeId === 'state-house';
+      if (category.kind === 'senate') return holder.officeTypeId === 'state-senate';
+      return holder.officeTypeId === category.officeTypeId;
+    });
+    const parsed = sdCandidateCandidateTokens(committee.name);
+    const keySet = new Set(parsed.fullKeys);
+    const fullMatches =
+      keySet.size === 0
+        ? []
+        : eligible.filter((holder) => {
+            const plain = nameKey(holder.firstName, holder.lastName);
+            const readings =
+              holder.firstName !== null && holder.lastName !== null
+                ? nameKeyReadings({ first: holder.firstName, middle: null, last: holder.lastName })
+                : plain === null
+                  ? []
+                  : [plain];
+            return readings.some((k) => keySet.has(k));
+          });
+    if (fullMatches.length === 1 && fullMatches[0] !== undefined) {
+      matched.push({ committee, holder: fullMatches[0] });
+      continue;
+    }
+    if (fullMatches.length > 1) {
+      forManualReview.push({
+        committee,
+        candidates: fullMatches,
+        reason: 'ambiguous_full_name',
+      });
+      continue;
+    }
+
+    // Family-name-only check: NEVER auto-linked, always routed to manual review.
+    const wordSet = new Set(parsed.words);
+    const familyMatches = eligible.filter((holder) => {
+      if (holder.lastName === null) return false;
+      const surname = holder.lastName.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().trim();
+      return surname.length >= 2 && wordSet.has(surname);
+    });
+    if (familyMatches.length > 0) {
+      forManualReview.push({
+        committee,
+        candidates: familyMatches,
+        reason: 'family_name_only',
+      });
+      continue;
+    }
+    unmatched.push(committee);
+  }
+
+  return { matched, forManualReview, unmatched };
 }
 
 export function resolveSdFinanceOffice(
@@ -303,86 +548,172 @@ export function resolveSdFinanceOffice(
     offices,
     ...(jurisdictions === undefined ? {} : { jurisdictions }),
     statewideMap: SD_STATEWIDE_MAP,
-    houseLabels: ['State Representative', 'House'],
-    senateLabels: ['State Senator', 'Senate'],
+    houseLabels: ['State Representative', 'House', 'Representative'],
+    senateLabels: ['State Senator', 'Senate', 'Senator'],
   });
 }
 
-async function fetchBytes(ctx: RunContext, url: string): Promise<Uint8Array | null> {
-  return streamRequestBuffer(ctx.fetcher, { url, class: 'dataset', method: 'GET', state: 'SD' });
-}
-
-async function fetchSdSummaryPayload(ctx: RunContext): Promise<StoredSummaryPayload | null> {
-  const counts = emptySummaryCounts();
-  const listBytes = await fetchBytes(ctx, SD_SEARCH_URL);
-  if (listBytes === null) {
+async function fetchJson(ctx: RunContext, url: string): Promise<unknown> {
+  const bytes = await streamRequestBuffer(ctx.fetcher, {
+    url,
+    class: 'api',
+    method: 'GET',
+    state: 'SD',
+    headers: { accept: 'application/json' },
+  });
+  if (bytes === null) {
     return null;
   }
-  const committees = parseSdCommitteeListHtml(Buffer.from(listBytes).toString('utf8'));
-  const summaries: FinanceSummaryRow[] = [];
+  try {
+    return JSON.parse(bytes.toString('utf8')) as unknown;
+  } catch {
+    return null;
+  }
+}
 
-  for (const committee of committees) {
-    counts.rowsRead += 1;
-    const filingsBytes = await fetchBytes(ctx, sdCommitteeResultsUrl(committee.cid));
-    if (filingsBytes === null) {
-      continue;
-    }
-    const filings = parseSdCommitteeFilingsHtml(
-      Buffer.from(filingsBytes).toString('utf8'),
-      ctx.today,
-    );
-    const newestDoc = filings.find((filing) => !filing.isScan);
-    if (newestDoc === undefined) {
-      if (filings.some((filing) => filing.isScan)) {
-        counts.scansSkipped += 1;
+async function fetchSdSummaryAndFiledReports(ctx: RunContext): Promise<{
+  readonly summaries: readonly FinanceSummaryRow[];
+  readonly reports: readonly StateFiledReport[];
+  readonly held: readonly HeldFiledReport[];
+  readonly counts: FinanceSummaryCounts;
+} | null> {
+  const counts = emptySummaryCounts();
+  const committeesBySlug = new Map<string, SdApiCommittee>();
+
+  for (let page = 1; page <= SD_MAX_COMMITTEE_PAGES; page += 1) {
+    const json = await fetchJson(ctx, sdCommitteesPageUrl(page));
+    if (json === null) {
+      if (page === 1) {
+        return null;
       }
-      continue;
+      break;
     }
-    const pdfBytes = await fetchBytes(ctx, newestDoc.url);
-    if (pdfBytes === null) {
-      continue;
-    }
-    let pdfText: string;
-    try {
-      const extracted = await extractPdfText(pdfBytes, newestDoc.url);
-      if (!extracted.hasTextLayer) {
-        counts.scansSkipped += 1;
-        continue;
-      }
-      pdfText = extracted.text;
-    } catch (error) {
-      if (error instanceof PdfUnreadable) {
-        counts.scansSkipped += 1;
-        continue;
-      }
-      throw error;
-    }
-    const parsed = parseSdPdfSummaryText(pdfText, ctx.today);
+    const parsed = parseSdCommitteesPage(json, page, counts);
     if (parsed === null) {
+      if (page === 1) {
+        return null;
+      }
+      break;
+    }
+    for (const committee of parsed.committees) {
+      if (!committeesBySlug.has(committee.slug)) {
+        committeesBySlug.set(committee.slug, committee);
+      }
+    }
+    if (!parsed.hasMore || parsed.committees.length === 0) {
+      break;
+    }
+  }
+
+  const summaries: FinanceSummaryRow[] = [];
+  const rawReports: StateFiledReport[] = [];
+  for (const committee of [...committeesBySlug.values()].sort((a, b) =>
+    byteOrder(a.slug, b.slug),
+  )) {
+    const filingsJson = await fetchJson(ctx, sdCommitteeFilingsUrl(committee.slug, 1));
+    if (filingsJson === null) {
+      continue;
+    }
+    const newest = selectSdNewestDisclosure(filingsJson, ctx.today);
+    if (newest === null) {
+      continue;
+    }
+    const recordJson = await fetchJson(ctx, sdFilingRecordUrl(newest.id));
+    if (recordJson === null) {
+      continue;
+    }
+    const parsedRecord = parseSdFilingRecord(recordJson);
+    if (parsedRecord.kind === 'scan') {
+      counts.scansSkipped += 1;
+      continue;
+    }
+    if (parsedRecord.kind === 'invalid') {
       counts.incompleteSkipped += 1;
       continue;
     }
-    const row = buildSdSummaryRow({ committee, filing: newestDoc, pdf: parsed, counts });
+    const row = buildSdSummaryRow({
+      committee,
+      filing: newest,
+      record: parsedRecord.record,
+      counts,
+    });
     if (row !== null) {
       summaries.push(row);
+      const periodFrom =
+        newest.periodStart !== null && newest.periodStart <= newest.periodEnd
+          ? newest.periodStart
+          : newest.periodEnd;
+      rawReports.push({
+        filerId: committee.slug,
+        reportId: newest.id,
+        periodFrom,
+        periodTo: newest.periodEnd,
+        reportDate: newest.filedDate ?? newest.periodEnd,
+        openingCashCents: parsedRecord.record.openingCents,
+        raisedCents: parsedRecord.record.receiptsCents,
+        spentCents: parsedRecord.record.disbursementsCents,
+        closingCashCents: parsedRecord.record.closingCents,
+        loansIncludedInRaised: null,
+        carryForwardIncludedInRaised: null,
+        sourceUrl: sdCommitteePageUrl(committee.slug),
+      });
     }
   }
 
   const sorted = sortSummaryRows(summaries);
+  const { valid, held } = validateFiledReports(rawReports, { toleranceCents: 100 });
+  return { summaries: sorted, reports: valid, held, counts };
+}
+
+/**
+ * Reads South Dakota Secretary of State candidate committees and their newest balanced disclosure
+ * records from the official public JSON API (`api.sdcfr.sdsos.gov`).
+ */
+export async function readSdFiledReports(
+  ctx: RunContext,
+  opts: { readonly cycle?: number } = {},
+): Promise<{
+  readonly summaries: readonly FinanceSummaryRow[];
+  readonly reports: readonly StateFiledReport[];
+  readonly held: readonly HeldFiledReport[];
+}> {
+  const fetched = await fetchSdSummaryAndFiledReports(ctx);
+  if (fetched === null) {
+    return { summaries: [], reports: [], held: [] };
+  }
+  const { cycle } = opts;
+  if (cycle === undefined) {
+    return { summaries: fetched.summaries, reports: fetched.reports, held: fetched.held };
+  }
+  const cycleEnd = `${String(cycle)}-12-31`;
+  const cycleStart = `${String(cycle - 1)}-01-01`;
+  const summaries = fetched.summaries.filter(
+    (s) => s.electionYear === null || s.electionYear === cycle || s.electionYear === cycle - 1,
+  );
+  const reports = fetched.reports.filter((r) => r.periodTo >= cycleStart && r.periodTo <= cycleEnd);
+  return { summaries, reports, held: fetched.held };
+}
+
+async function fetchSdSummaryPayload(ctx: RunContext): Promise<StoredSummaryPayload | null> {
+  const fetched = await fetchSdSummaryAndFiledReports(ctx);
+  if (fetched === null) {
+    return null;
+  }
   const balances: FinanceBalance[] = [];
-  for (const row of sorted) {
+  for (const row of fetched.summaries) {
     const balance = datedCashBalance(row, ctx.today);
     if (balance !== null) {
       balances.push(balance);
     }
   }
-  ctx.log.info('sd_finance.summary', { ...counts, balances: balances.length });
+  ctx.log.info('sd_finance.summary', { ...fetched.counts, balances: balances.length });
   return {
     sourceId: SD_SUMMARY_SOURCE_ID,
     state: 'SD',
     fetchedOn: ctx.today,
     balances,
-    summaries: sorted,
+    summaries: fetched.summaries,
+    counts: fetched.counts,
   };
 }
 

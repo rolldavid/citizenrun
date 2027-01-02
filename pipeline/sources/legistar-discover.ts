@@ -10,10 +10,12 @@ import {
   LEGISTAR_CLIENT_NAME,
   LegistarDiscoveryClientSchema,
   legistarDiscoveryPath,
+  loadDiscoveredLegistarClients,
   loadLegistarDiscovery,
   renderLegistarDiscovery,
 } from '../lib/data-files-local.ts';
 import type {
+  DiscoveredLegistarClient,
   LegistarDiscovery,
   LegistarDiscoveryClient,
   LegistarDiscoveryProgress,
@@ -687,10 +689,19 @@ export async function runLegistarDiscoverWithResult(
   const byPid6 = new Map(universe.map((unit) => [unit.pid6, unit]));
   const listed = new Set((await loadLegistarDiscovery(dir)).clients.map((entry) => entry.client));
   if (progress === null) {
+    const discoveredClients = await loadDiscoveredLegistarClients({ dir }).catch(
+      () => [] as readonly DiscoveredLegistarClient[],
+    );
+    const discoveredSlugs = new Set(discoveredClients.map((entry) => entry.client.toLowerCase()));
+    const basePassA = discoveryNames(universe, 'A', listed);
+    const prioritized = [
+      ...basePassA.filter((item) => discoveredSlugs.has(item.name)),
+      ...basePassA.filter((item) => !discoveredSlugs.has(item.name)),
+    ];
     progress = {
       started_at: ctx.now.toISOString(),
       pass: 'A',
-      names: discoveryNames(universe, 'A', listed),
+      names: prioritized,
       next: 0,
       done: false,
     };
