@@ -177,7 +177,7 @@ const HOURS_PATTERN = new RegExp(
     `\\b(${DAY_TOKEN}(?:\\s*(?:-|–|—|to|through|thru|&|and|,)\\s*${DAY_TOKEN})*` +
     `[,:\\s]+${TIME_TOKEN}\\s*(?:-|–|—|to|through|thru)\\s*${TIME_TOKEN}` +
     `(?:[;,\\s]+(?:closed(?:\\s+on)?\\s+(?:(?:legal|federal|state|county|city|town|observed|major)\\s+)?holidays|by\\s+appointment(?:\\s+only)?))?)`,
-  'gi',
+  'i',
 );
 
 export type SocialPlatform = 'facebook' | 'x' | 'instagram' | 'youtube' | 'linkedin';
@@ -416,20 +416,18 @@ function contentBlockText(
 }
 
 function countNonFaxPhones(segment: string, wantedDigits: string): number {
-  PHONE_CANDIDATE.lastIndex = 0;
   let otherCount = 0;
-  let match: RegExpExecArray | null = PHONE_CANDIDATE.exec(segment);
-  while (match !== null) {
+  for (const match of segment.matchAll(PHONE_CANDIDATE)) {
     const raw = match[0];
     const norm = normaliseUsPhone(raw);
     if (norm !== null && norm !== wantedDigits) {
-      const before = segment.slice(Math.max(0, match.index - 20), match.index);
-      const after = segment.slice(match.index + raw.length, match.index + raw.length + 15);
+      const idx = match.index;
+      const before = segment.slice(Math.max(0, idx - 20), idx);
+      const after = segment.slice(idx + raw.length, idx + raw.length + 15);
       const isFax =
         /\b(?:fax|facsimile|f)\W*$/i.test(before) || /^\s*\(?\s*(?:fax|facsimile)\b/i.test(after);
       if (!isFax) otherCount += 1;
     }
-    match = PHONE_CANDIDATE.exec(segment);
   }
   return otherCount;
 }
@@ -530,9 +528,7 @@ function extractPhoneFromScope(
   for (const rawLine of scopeText.split('\n')) {
     const line = rawLine.trim();
     if (line === '') continue;
-    PHONE_CANDIDATE.lastIndex = 0;
-    let match: RegExpExecArray | null = PHONE_CANDIDATE.exec(line);
-    while (match !== null) {
+    for (const match of line.matchAll(PHONE_CANDIDATE)) {
       const raw = match[0];
       const normalized = normaliseUsPhone(raw);
       if (normalized !== null) {
@@ -541,7 +537,6 @@ function extractPhoneFromScope(
           return { phone: formatUsPhone(normalized), quote: clause.slice(0, 2000) };
         }
       }
-      match = PHONE_CANDIDATE.exec(line);
     }
   }
   return null;
@@ -564,7 +559,6 @@ function extractHoursFromScope(
     ) {
       continue;
     }
-    HOURS_PATTERN.lastIndex = 0;
     const match = HOURS_PATTERN.exec(line);
     if (match !== null) {
       const extracted = collapseSpaces(match[1] ?? match[0]);
@@ -779,9 +773,7 @@ export function extractUnitHomePageContacts(input: UnitHomePageInput): UnitHomeP
       for (const rawLine of scopeText.split('\n')) {
         const line = rawLine.trim();
         if (line === '') continue;
-        EMAIL_CANDIDATE.lastIndex = 0;
-        let m: RegExpExecArray | null = EMAIL_CANDIDATE.exec(line);
-        while (m !== null) {
+        for (const m of line.matchAll(EMAIL_CANDIDATE)) {
           const email = m[0].toLowerCase();
           if (
             !seenMailboxes.has(email) &&
@@ -791,7 +783,6 @@ export function extractUnitHomePageContacts(input: UnitHomePageInput): UnitHomeP
             mailboxCandidates.push({ email, quote: line.slice(0, 2000) });
             foundInScope = true;
           }
-          m = EMAIL_CANDIDATE.exec(line);
         }
       }
       if (foundInScope) break;
