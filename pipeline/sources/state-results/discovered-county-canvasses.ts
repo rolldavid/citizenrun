@@ -53,7 +53,8 @@ import {
   type CanvassVendor,
 } from './county-canvass-pdf.ts';
 import { sortTallies } from './read.ts';
-import type { ArchivedContest, ContestTally, ResultsState } from './types.ts';
+import type { ArchivedContest } from './index.ts';
+import type { ContestTally, ResultsState } from './types.ts';
 import { suspiciousWinnerReason } from './winner-guard.ts';
 
 export const DEFAULT_MAX_DISCOVERED_CANVASS_PDFS_PER_STATE = 20;
@@ -756,6 +757,7 @@ export function resolveDiscoveredCanvassTalliesToResults(input: {
         const office = officeBySlug.get(contest.officeSlug);
         const magnitude = resolveContestMagnitude({
           tally,
+          seatsUpNext: null,
           officeSeats: office?.seats,
           seatKey: contest.seatKey,
         });

@@ -374,7 +374,6 @@ describe('discovered county canvass PDFs and unverified election review leads', 
       officeholders: [],
     };
     const inventory: InventoryResolveContext = {
-      state: 'IL',
       rules: [
         {
           state: 'IL',
