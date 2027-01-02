@@ -7,6 +7,7 @@ export type KeyedInput =
   | { kind: 'handle'; handle: string } // input: the lower-case handle
   | { kind: 'subject'; provider: 'email' | 'apple' | 'google'; subject: string } // input: provider + ':' + subject
   | { kind: 'email'; email: string } // input: the lower-case email
+  | { kind: 'device_mark'; email: string } // input: the lower-case email, under a key of its own
   | { kind: 'addr'; addr: string; now: Date } // input: 'addr:' + UTC YYYY-MM-DD + ':' + normalised address
   | { kind: 'network'; network: string; now: Date } // input: 'network:' + UTC YYYY-MM-DD + ':' + the /48
   | { kind: 'user'; userId: string } // input: 'user:' + the uuid
@@ -41,6 +42,7 @@ function keyedInputText(input: KeyedInput): string {
     case 'subject':
       return `${input.provider}:${input.subject}`;
     case 'email':
+    case 'device_mark':
       return input.email.toLowerCase();
     case 'addr':
       // The UTC date is the daily salt: one address hashes differently each UTC day (CTL-07).
@@ -58,24 +60,27 @@ function keyedInputText(input: KeyedInput): string {
   }
 }
 
-const IDENTITY_HASH: KeyLabel = 'identity-hash';
+function keyLabelOf(input: KeyedInput): KeyLabel {
+  return input.kind === 'device_mark' ? 'device-mark' : 'identity-hash';
+}
 
 function hmacHex(key: DerivedKey, text: string): string {
   return createHmac('sha256', key.bytes).update(text, 'utf8').digest('hex');
 }
 
-/** Lower-case hex HMAC-SHA256 of the input's text under the current `identity-hash` key. */
+/** Lower-case hex HMAC-SHA256 of the input's text under the current key of its kind. */
 export function keyedHash(ring: KeyRing, input: KeyedInput): string {
-  return hmacHex(ring.current[IDENTITY_HASH], keyedInputText(input));
+  return hmacHex(ring.current[keyLabelOf(input)], keyedInputText(input));
 }
 
 /** The current key's hash, then the previous key's when a previous key exists and it differs. */
 export function keyedHashCandidates(ring: KeyRing, input: KeyedInput): string[] {
   const text = keyedInputText(input);
-  const current = hmacHex(ring.current[IDENTITY_HASH], text);
+  const label = keyLabelOf(input);
+  const current = hmacHex(ring.current[label], text);
   if (ring.previous === null) {
     return [current];
   }
-  const previous = hmacHex(ring.previous[IDENTITY_HASH], text);
+  const previous = hmacHex(ring.previous[label], text);
   return previous === current ? [current] : [current, previous];
 }

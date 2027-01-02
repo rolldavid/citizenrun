@@ -172,7 +172,7 @@ describe('POST /v1/auth/apple', () => {
   it('ok', async () => {
     const { body } = await newSubjectBody();
     const info = await expectSignedIn(await postApple(body));
-    expect(Object.keys(info).sort()).toEqual(['created', 'expiresAt', 'me', 'token']);
+    expect(Object.keys(info).sort()).toEqual(['created', 'expiresAt', 'mark', 'me', 'token']);
     expect(info.created).toBe(true);
     expect(info.token).toMatch(TOKEN_PATTERN);
   });

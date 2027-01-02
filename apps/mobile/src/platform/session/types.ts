@@ -59,7 +59,13 @@ export interface Session {
    *  'add_email') changes nothing. Web: the response set the cookie; the other tabs hear of it unless `person`
    *  is who is here already. A new session moves the session generation on first, and ends the tries
    *  for an earlier one that this browser holds. Rejects with 'session.store_failed'. */
-  adopt(info: { token: string | null; expiresAt: string; person?: SessionPerson }): Promise<void>;
+  adopt(info: {
+    token: string | null;
+    /** Kept for 180 days, after the session too (D-1242). */
+    mark?: string | null;
+    expiresAt: string;
+    person?: SessionPerson;
+  }): Promise<void>;
   /** Moves the session generation on, then forgets the session on this device and clears what CTL-11 lists,
    *  in order. After 'logout' the session stands in unconfirmedEnds() until it is settled, and is not taken
    *  up again meanwhile, after a restart or a reload either. Never rejects. */

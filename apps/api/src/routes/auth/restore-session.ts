@@ -78,6 +78,7 @@ export function restoreSessionHandler(deps: Deps): Handler<RouterEnv, string, Re
         session,
         keptSession: null,
         created: false,
+        provedEmail: null,
         platform,
         now,
         adminEmails: parseAdminEmails(deps.env.ADMIN_EMAILS),

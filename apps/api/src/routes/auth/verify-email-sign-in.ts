@@ -110,6 +110,7 @@ export function verifyEmailSignInHandler(
       session: result.session,
       keptSession: result.keptSession,
       created: result.created,
+      provedEmail: result.email,
       platform: client.value.platform,
       now,
       adminEmails: parseAdminEmails(deps.env.ADMIN_EMAILS),
