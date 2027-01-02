@@ -86,6 +86,8 @@ describe('a session that is told it was closed', () => {
       // `deleteOtherSessions` hands on what its caller says.
       'apps/api/src/services/auth/sessions.ts': 1,
       'apps/api/src/services/protected/host.ts': 1,
+      // A login that asked for the chats, logged out by hand on a device that has them.
+      'apps/api/src/services/protected/stores.ts': 1,
       'packages/db/src/accounts/mark-deleting.ts': 1,
     });
     expect(those(BY_OWNER)).toEqual(['apps/api/src/services/me/delete-account.ts']);
