@@ -148,9 +148,8 @@ function giveOutput(output: readonly number[]): void {
   const { prototype } = PublicKeyCredential;
   const read = Reflect.get(prototype, 'getClientExtensionResults');
   prototype.getClientExtensionResults = function give(this: PublicKeyCredential) {
-    const results = read.call(this);
-    if (results.prf?.results === undefined) return results;
-    return { ...results, prf: { results: { first: new Uint8Array(output).buffer } } };
+    // The copy in the second browser has no secret of its own.
+    return { ...read.call(this), prf: { results: { first: new Uint8Array(output).buffer } } };
   };
 }
 
