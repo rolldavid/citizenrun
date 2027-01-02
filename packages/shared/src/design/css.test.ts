@@ -74,6 +74,7 @@ const DOCUMENT_PAGE_RULE_LINES = [
   'header a:hover,header a:focus-visible{text-decoration-line:underline}',
   'main{padding-top:32px;padding-bottom:48px}',
   'main>div{margin-top:24px}',
+  'article>div+div{margin-top:24px}',
   ':target{scroll-margin-top:24px}',
   'h1{font:700 28px/32px var(--font-sans);letter-spacing:-0.025em;margin:0 0 24px}',
   'h2{font:700 20px/26px var(--font-sans);letter-spacing:-0.02em;margin:32px 0 12px}',
@@ -419,7 +420,7 @@ describe('server CSS from tokens', () => {
   });
 
   it('document page rules equal the contract text', () => {
-    expect(DOCUMENT_PAGE_RULE_LINES.length).toBe(56);
+    expect(DOCUMENT_PAGE_RULE_LINES.length).toBe(57);
     expect(DOCUMENT_PAGE_CSS.startsWith(DOCUMENT_PAGE_HEAD)).toBe(true);
     expect(documentPageRules().split('\n')).toEqual(DOCUMENT_PAGE_RULE_LINES);
     expect(documentPageRules()).toBe(DOCUMENT_PAGE_RULE_LINES.join('\n'));
