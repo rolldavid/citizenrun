@@ -10,6 +10,7 @@ import type {
   DraftText,
   EndingSession,
   GoogleRedirectRecord,
+  LogoutAllAgain,
   PendingAction,
   PendingActionRecord,
   OwnListNote,
@@ -108,6 +109,21 @@ export const APP_BAR_RETURN_DAYS = 14; // PM-storage
 /** An ISO 8601 UTC instant as Date.prototype.toISOString() writes it, naming a real time. */
 function isIsoInstant(value: unknown): value is string {
   return typeof value === 'string' && ISO_INSTANT.test(value) && Number.isFinite(Date.parse(value));
+}
+
+function isLogoutAllAgain(value: unknown): value is LogoutAllAgain {
+  if (typeof value !== 'object' || value === null) return false;
+  if (!('others' in value) || !('at' in value)) return false;
+  return typeof value.others === 'boolean' && isIsoInstant(value.at);
+}
+
+/** A press goes on right after the page loaded anew, and never later. */
+const LOGOUT_ALL_AGAIN_MS = 60_000;
+
+function againExpired(value: unknown, now: Date): boolean {
+  if (!isLogoutAllAgain(value)) return true;
+  const age = now.getTime() - Date.parse(value.at);
+  return age < 0 || age > LOGOUT_ALL_AGAIN_MS;
 }
 
 /** An instant that expires more than `days` days after it: a value exactly `days` old is still in force. */
@@ -416,6 +432,13 @@ export const STORAGE_KEY_RULES = {
     isValid: (value) => pendingRecordOf(value) !== null,
     isExpired: pendingExpired,
     normalize: (value) => pendingRecordOf(value) ?? value,
+  },
+  'logoutAll.again': {
+    scope: 'visit',
+    userData: true,
+    isValid: isLogoutAllAgain,
+    isExpired: againExpired,
+    normalize: asIs,
   },
   'wayIn.told': {
     scope: 'persistent',

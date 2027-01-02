@@ -3,8 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
+import { storage } from '@/platform/storage';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubReply } from '@/test/api-stub';
+import { linksFake } from '@/test/platform/links';
 import { queryClientFake } from '@/test/platform/query-client';
 import { sessionFake } from '@/test/platform/session';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
@@ -165,6 +167,54 @@ describe('useLogoutEverywhere', () => {
     await waitFor(() => {
       expect(hook.result.current).toMatchObject({ othersOut: true, keptUntil: null });
     });
+    expect(endLocalCalls()).toEqual([]);
+  });
+
+  it('loads the page anew once where the browser does not say, and goes on in the new page', async () => {
+    const reloads = () => linksFake.calls.filter(({ op }) => op === 'reloadOnce');
+    answer({ kind: 'empty', status: 204 });
+    sessionFake.setOwnStore(new Error('the code is gone'));
+    const old = renderHook(() => useLogoutEverywhere());
+    act(() => {
+      old.result.current.runOthers();
+    });
+    await waitFor(() => {
+      expect(reloads()).toHaveLength(1);
+    });
+    // Nothing was ended, and no error shows while the new page comes.
+    expect(old.result.current).toMatchObject({ status: 'sending', errorCode: null });
+    expect(stub.requests).toEqual([]);
+    old.unmount();
+
+    sessionFake.setOwnStore(null);
+    const page = renderHook(() => useLogoutEverywhere());
+    await waitFor(() => {
+      expect(page.result.current).toMatchObject({ status: 'idle', othersOut: true });
+    });
+    expect(stub.requests.map(({ body }) => body)).toEqual([{ keepThis: true, store: null }]);
+    page.unmount();
+    // It goes on once.
+    renderHook(() => useLogoutEverywhere());
+    expect(stub.requests).toHaveLength(1);
+  });
+
+  it('says so where the new page does not say either', async () => {
+    sessionFake.setOwnStore(new Error('unreadable'));
+    linksFake.scriptReloadOnce('chunk_error', [true, false]);
+    const old = renderHook(() => useLogoutEverywhere());
+    act(() => {
+      old.result.current.run();
+    });
+    await waitFor(() => {
+      expect(linksFake.calls).toContainEqual({ op: 'reloadOnce', reason: 'chunk_error' });
+    });
+    old.unmount();
+    const page = renderHook(() => useLogoutEverywhere());
+    await waitFor(() => {
+      expect(page.result.current).toMatchObject({ status: 'idle', errorCode: 'internal' });
+    });
+    expect(stub.requests).toEqual([]);
+    expect(storage.get('logoutAll.again')).toBeNull();
     expect(endLocalCalls()).toEqual([]);
   });
 

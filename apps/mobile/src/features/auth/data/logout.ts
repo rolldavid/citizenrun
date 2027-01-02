@@ -8,7 +8,9 @@ import { noteEndAsked, noteEndRefused, noteOpen } from '@/lib/private-chats-note
 import { namedPerson, noteEndedHere, sessionOwner } from '@/lib/session-generation';
 import { setSessionPresence } from '@/lib/session-state';
 import { attempt, failureCode, useIsOnline } from '@/lib/view-models/query';
+import { links } from '@/platform/links';
 import { session } from '@/platform/session';
+import { storage } from '@/platform/storage';
 
 import { confirmNewLogout, LOGOUT_TIMEOUT_MS } from './confirm-logouts';
 
@@ -59,6 +61,17 @@ const ownStoreNow = (): Promise<{ store: string | null } | null> =>
   );
 /** What is answered where the browser does not say. */
 const UNSAID = { ok: false, code: 'internal' } as const;
+
+/**
+ * Loads the page anew, once in a visit, where the browser did not say: after a release the code that asks it is
+ * no longer there for an open page. The ending that was pressed goes on in the new page. False where it cannot.
+ */
+function endInNewPage(others: boolean): boolean {
+  storage.set('logoutAll.again', { others, at: new Date().toISOString() });
+  if (links.reloadOnce('chunk_error')) return true;
+  storage.remove('logoutAll.again');
+  return false;
+}
 
 /**
  * E-AUTH-10; only its 204 ends this device's session (CTL-11). A refusal, a network failure or no answer
@@ -152,7 +165,7 @@ export function useLogoutEverywhere(onSignInFirst?: (again: () => void) => void)
   }, []);
 
   const send = useCallback(
-    (ending: () => Promise<LogoutEverywhereResult | OthersResult>) => {
+    (ending: () => Promise<LogoutEverywhereResult | OthersResult>, others: boolean) => {
       if (sending.current || !online) return;
       sending.current = true;
       setStatus('sending');
@@ -160,6 +173,8 @@ export function useLogoutEverywhere(onSignInFirst?: (again: () => void) => void)
       setOthersOut(false);
       void (async () => {
         const result = await ending();
+        // It is still being sent, until the new page is here.
+        if (result === UNSAID && endInNewPage(others)) return;
         sending.current = false;
         if (!mounted.current) return;
         setStatus('idle');
@@ -182,14 +197,22 @@ export function useLogoutEverywhere(onSignInFirst?: (again: () => void) => void)
     [online],
   );
   const run = useCallback(() => {
-    send(logoutEverywhere);
+    send(logoutEverywhere, false);
   }, [send]);
   const runOthers = useCallback(
     (before?: Before) => {
-      send(() => logoutOthers(before));
+      send(() => logoutOthers(before), true);
     },
     [send],
   );
+  // What was pressed before the page loaded anew.
+  useEffect(() => {
+    const again = storage.get('logoutAll.again');
+    if (again === null) return;
+    storage.remove('logoutAll.again');
+    if (again.others) runOthers();
+    else run();
+  }, [run, runOthers]);
   useEffect(() => {
     signInFirst.current = onSignInFirst;
     again.current = run;
