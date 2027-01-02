@@ -242,10 +242,14 @@ export function foldUnitName(name: string, stripWords: readonly string[]): strin
   return stripTokens(foldTokens(name), foldedWords(stripWords)).join(' ');
 }
 
+const TIGER_COUSUB_COUNTY_RE = /^tiger:cousub:(\d{5})\d{5}$/u;
+
 /**
  * The state's county, city, township, school and special district units, sorted by key. `listing`
  * (the parsed Census listing by PID6, as stage 4 reads it) gives each unit its primary county;
- * optional `multiCountyByUnit` adds every county GEOID a cross-county unit spans.
+ * when a township/cousub unit is absent from the Census listing, its 5-digit county FIPS is
+ * derived from its `tiger:cousub:<5-digit county><5-digit cousub>` key. Optional
+ * `multiCountyByUnit` adds every county GEOID a cross-county unit spans.
  */
 export function unitIndex(
   jurisdictions: readonly BJurisdiction[],
@@ -255,11 +259,19 @@ export function unitIndex(
   const units: UnitIndexEntry[] = [];
   for (const row of jurisdictions) {
     if (!INVENTORY_KINDS.has(row.kind)) continue;
-    const listed = listing.get(row.census_id ?? row.source_key.slice('census:'.length));
-    const county =
+    const listed =
+      row.census_id !== null
+        ? listing.get(row.census_id)
+        : row.source_key.startsWith('census:')
+          ? listing.get(row.source_key.slice('census:'.length))
+          : undefined;
+    const listedCounty =
       listed === undefined || listed.fips_county === null
         ? null
         : `${listed.fips_state}${listed.fips_county}`;
+    const cousubCounty =
+      listedCounty === null ? (TIGER_COUSUB_COUNTY_RE.exec(row.source_key)?.[1] ?? null) : null;
+    const county = listedCounty ?? cousubCounty;
     const extras = multiCountyByUnit.get(row.source_key) ?? [];
     const geoids = new Set<string>();
     if (county !== null) geoids.add(county);

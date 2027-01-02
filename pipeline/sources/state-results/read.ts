@@ -115,9 +115,15 @@ export async function fetchPage(
   ctx: RunContext,
   source: { readonly id: ResultsSourceId; readonly state: ResultsState },
   url: string,
+  options?: { readonly headers?: Readonly<Record<string, string>> | undefined },
 ): Promise<{ readonly bytes: Uint8Array; readonly finalUrl: string } | null> {
   const host = hostOfUrl(url);
-  const result = await ctx.fetcher.fetch({ url, class: 'adapter', state: source.state });
+  const result = await ctx.fetcher.fetch({
+    url,
+    class: 'adapter',
+    state: source.state,
+    ...(options?.headers === undefined ? {} : { headers: options.headers }),
+  });
   switch (result.kind) {
     case 'ok': {
       const bytes = await ctx.bucket.getBytes(result.cacheKey);

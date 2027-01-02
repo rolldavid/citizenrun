@@ -951,7 +951,7 @@ describe('the ny-boe join and links', () => {
           entry.kind === 'state_given_name_disagrees' && entry.personKey === someone.personKey,
       ),
     ).toBe(true);
-    // With the candidate's own record listed too, the two filers of one person are ambiguous.
+    // With the candidate's own record listed too, chamber_district_family decides on the seat.
     const both = proposeLinks({
       persons: [someone],
       filers,
@@ -960,7 +960,11 @@ describe('the ny-boe join and links', () => {
       pairs: NO_PAIRS,
       today: TODAY,
     });
-    expect(both.proposals.some((p) => p.outcome === 'proposed')).toBe(false);
+    expect(new Set(both.proposals.map((p) => p.tier))).toEqual(
+      new Set(['chamber_district_family']),
+    );
+    expect(new Set(both.proposals.map((p) => p.filerId))).toEqual(new Set([candidate.filerId]));
+    expect(new Set(both.proposals.map((p) => p.outcome))).toEqual(new Set(['proposed']));
   });
 
   it('an unreviewed spelling is never named', () => {
@@ -1206,7 +1210,7 @@ describe('the ny-boe registry entry', () => {
     }).not.toThrow();
     expect(nyBoeEntry.profile).toBe(nyBoeProfile);
     expect(nyBoeProfile.datasets).toEqual(['ny-boe-cf', 'ny-boe-cf-filers']);
-    expect(nyBoeProfile.tiers).toEqual(['full_name']);
+    expect(nyBoeProfile.tiers).toEqual(['chamber_district_family', 'full_name']);
     expect(nyBoeProfile.duplicateRule).toBe('superseded_original');
     expect(nyBoeEntry.create(unclassifiedStateClassifier())).not.toBe(
       nyBoeEntry.create(unclassifiedStateClassifier()),
@@ -1426,5 +1430,101 @@ describe('the ny-boe expenditures', () => {
       [str(base, 'sched_date').slice(0, 10), true],
     ]);
     expect(lines(parsed.rows).report.rows.unreadable).toBe(2);
+  });
+
+  it('propagates office and district from zero-gift candidate records onto unique full-name active committees while rejecting surname-only and duplicate names', async () => {
+    const syntheticFilers = [
+      {
+        filer_id: '90001',
+        filer_name: 'Elena M. Alvarez',
+        compliance_type_desc: 'CANDIDATE',
+        filer_type_desc: 'State',
+        filer_status: 'ACTIVE',
+        office_desc: 'State Senator',
+        district: '18',
+      },
+      {
+        filer_id: '90002',
+        filer_name: 'Friends of Elena Alvarez',
+        compliance_type_desc: 'COMMITTEE',
+        filer_type_desc: 'State',
+        committee_type_desc: 'Authorized Single Candidate Committee',
+        filer_status: 'ACTIVE',
+      },
+      {
+        filer_id: '90003',
+        filer_name: 'Friends of Alvarez',
+        compliance_type_desc: 'COMMITTEE',
+        filer_type_desc: 'State',
+        committee_type_desc: 'Authorized Single Candidate Committee',
+        filer_status: 'ACTIVE',
+      },
+      {
+        filer_id: '90004',
+        filer_name: 'Marcus Bennett',
+        compliance_type_desc: 'CANDIDATE',
+        filer_type_desc: 'State',
+        filer_status: 'ACTIVE',
+        office_desc: 'Member of Assembly',
+        district: '52',
+      },
+      {
+        filer_id: '90005',
+        filer_name: 'Marcus Bennett Jr.',
+        compliance_type_desc: 'CANDIDATE',
+        filer_type_desc: 'State',
+        filer_status: 'ACTIVE',
+        office_desc: 'State Senator',
+        district: '33',
+      },
+      {
+        filer_id: '90006',
+        filer_name: 'Friends of Marcus Bennett',
+        compliance_type_desc: 'COMMITTEE',
+        filer_type_desc: 'State',
+        committee_type_desc: 'Authorized Single Candidate Committee',
+        filer_status: 'ACTIVE',
+      },
+    ];
+    const syntheticActivity = [
+      { filer_id: '90002', row_count: '25' },
+      { filer_id: '90003', row_count: '10' },
+      { filer_id: '90006', row_count: '40' },
+    ];
+    const fetcher = fakeFetcher([
+      metadataRoute(),
+      dataRoute({
+        filers: JSON.stringify(syntheticFilers),
+        activity: JSON.stringify(syntheticActivity),
+      }),
+    ]);
+    const adapter = createNyBoeAdapter({ recordedFields: RECORDED });
+    const filers = await collect(adapter.filers(context(fetcher)));
+    const byId = new Map(filers.map((f) => [f.filerId, f]));
+
+    // Unique full-name committee inherits Senate district 18 from 0-gift candidate 90001.
+    expect(byId.get('90002')).toMatchObject({
+      filerId: '90002',
+      officeText: 'State Senator',
+      district: '18',
+      candidateName: 'Friends of Elena Alvarez',
+      linkedCandidateName: 'Elena M. Alvarez',
+    });
+    // Surname-only committee never inherits an office or district.
+    expect(byId.get('90003')).toMatchObject({
+      filerId: '90003',
+      officeText: null,
+      district: null,
+    });
+    // Duplicate full-name candidates (Marcus Bennett / Marcus Bennett Jr.) never enrich committee.
+    expect(byId.get('90006')).toMatchObject({
+      filerId: '90006',
+      officeText: null,
+      district: null,
+    });
+    // Zero-gift candidate records stay excluded from active filers.
+    expect(byId.has('90001')).toBe(false);
+    expect(byId.has('90004')).toBe(false);
+    expect(byId.has('90005')).toBe(false);
   });
 });

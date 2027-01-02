@@ -241,14 +241,22 @@ export function njCountyPdfEntryFromStored(
   );
 }
 
-const VOTE_FOR_LINE_RE = /^Vote\s+For\s+(\d{1,2})\b/iu;
+const VOTE_FOR_LINE_RE = /^\(?\s*Vote\s+For(?:\s+(?:Not\s+More\s+Than|Up\s+To))?\s+(\d{1,2})\b/iu;
+
+/** Leading report/page headers glued to the front of an NJ county PDF contest title. */
+const NJ_PAGE_HEADER_LEAD_RE =
+  /^(?:(?:Official\s+(?:Results|Election\s+Summary(?:\s+Report)?|Summary\s+Report)|Election\s+Summary(?:\s+Report)?|Summary\s+Results?\s+Report|Statement\s+of\s+Votes(?:\s+Cast)?|General\s+Election(?:\s+Summary)?(?:\s+November\s+\d{1,2},\s*\d{4})?|Page\s+\d+(?:\s+of\s+\d+)?)(?:\s*[-–—|:]\s*|\s+))+/iu;
+
+/** Sticky two-line column/page heading tails glued to NJ county PDF contest titles (e.g. Hunterdon `Day Voting Ballots`, Sussex `Day Voting y`). */
+const NJ_STICKY_PAGE_HEADING_TAIL_RE =
+  /(?:\s*[-–—|:]?\s*\b(?:(?:Election\s+)?Day\s+Voting(?:\s+Ballots|\s+[a-z]{1,2})?|(?:Early\s+Voting|Mail[- ]?In|Vote\s+by\s+Mail|VBM|Provisional|Absentee|Election\s+Day)\s+Ballots|Voting\s+Ballots|Ballots|Official\s+(?:Results|Election\s+Summary(?:\s+Report)?|Summary\s+Report)|Election\s+Summary(?:\s+Report)?|Summary\s+Results?\s+Report|Page\s+\d+(?:\s+of\s+\d+)?)\b)+$/giu;
 
 /** Table column-header tokens that must be stripped from NJ county PDF contest titles. */
 const NJ_COLUMN_HEADER_TAIL_RE =
   /(?:\s*[-–—|:]?\s*\b(?:Party|Candidate|Choice|Election\s+Day|Early(?:\s+Voting)?|Mail[- ]?In|Vote\s+by\s+Mail|VBM|Provisional|Absentee|Machine|Total\s+Votes|Total|Votes|Percent|%|Times\s+Cast|Times\s+Counted|Registered\s+Voters|Precincts?(?:\s+Reported)?|Districts?)\b)+$/giu;
 
 const NJ_COLUMN_HEADER_ONLY_RE =
-  /^(?:(?:Party|Candidate|Choice|Election\s+Day|Early(?:\s+Voting)?|Mail[- ]?In|Vote\s+by\s+Mail|VBM|Provisional|Absentee|Machine|Total\s+Votes|Total|Votes|Percent|%|Times\s+Cast|Times\s+Counted|Registered\s+Voters|Precincts?(?:\s+Reported)?|Districts?|Cast\s+Votes|Ballots\s+Cast|Undervotes?|Overvotes?|Contest\s+Totals?)(?:\s+|[-–—|/:,]+)?)+$/iu;
+  /^(?:(?:Party|Candidate|Choice|Election\s+Day|Day\s+Voting(?:\s+Ballots|\s+[a-z]{1,2})?|Early(?:\s+Voting)?|Mail[- ]?In|Vote\s+by\s+Mail|VBM|Provisional|Absentee|Machine|Total\s+Votes|Total|Votes|Percent|%|Times\s+Cast|Times\s+Counted|Registered\s+Voters|Precincts?(?:\s+Reported)?|Districts?|Cast\s+Votes|Ballots(?:\s+Cast)?|Undervotes?|Overvotes?|Contest\s+Totals?)(?:\s+|[-–—|/:,]+)?)+$/iu;
 
 /** Summary/turnout/metadata labels that must NEVER be accepted as a candidate choice. */
 const NJ_NON_CANDIDATE_CHOICE_RE =
@@ -284,7 +292,7 @@ const NJ_PARTY_CODE_MAP: Readonly<Record<string, string | null>> = Object.freeze
 /** True when a line starts with a vote count + percentage (e.g. Salem write-in tail `"1 0.02% CHARGE OF PV"`). */
 const NJ_VOTE_PCT_PREFIX_RE = /^\d{1,3}(?:,\d{3})*\s+\d{1,3}(?:\.\d+)?%(?:\s|$)/u;
 
-/** Strips trailing PDF table column headers (Election Day, Early Voting, Mail-In, Total, etc.) from an NJ contest title. */
+/** Strips sticky page headings and trailing PDF table column headers (Day Voting Ballots, Day Voting y, Election Day, Early Voting, Mail-In, Total, etc.) from an NJ contest title while preserving regional vs town board distinctions. */
 export function cleanNjPdfContestTitle(raw: string): string {
   let title = cleanCell(raw);
   if (title === '' || NJ_COLUMN_HEADER_ONLY_RE.test(title) || NJ_VOTE_PCT_PREFIX_RE.test(title)) {
@@ -294,8 +302,10 @@ export function cleanNjPdfContestTitle(raw: string): string {
   while (title !== prev) {
     prev = title;
     title = title
+      .replace(NJ_PAGE_HEADER_LEAD_RE, '')
+      .replace(NJ_STICKY_PAGE_HEADING_TAIL_RE, '')
       .replace(NJ_COLUMN_HEADER_TAIL_RE, '')
-      .replace(/[\s|:–—-]+$/u, '')
+      .replace(/^[\s|:–—-]+|[\s|:–—-]+$/gu, '')
       .trim();
   }
   return NJ_COLUMN_HEADER_ONLY_RE.test(title) || NJ_VOTE_PCT_PREFIX_RE.test(title) ? '' : title;
@@ -465,11 +475,19 @@ export function parseColumnSummedNjSummaryLines(
   return sortTallies(tallies);
 }
 
+const BARE_NJ_OFFICE_HEADING_RE =
+  /^(?:(?:MEMBER(?:S)?\s+OF\s+(?:THE\s+)?)?(?:BOARD\s+OF\s+EDUCATION|TOWNSHIP\s+COMMITTEE|TOWNSHIP\s+COUNCIL|BOROUGH\s+COUNCIL|CITY\s+COUNCIL|COMMON\s+COUNCIL|COUNCIL|MAYOR|COMMISSIONER(?:S)?|SCHOOL\s+BOARD)(?:\s*[-–—(].*)?)$/iu;
+
+const HAS_NJ_OFFICE_WORD_RE =
+  /\b(?:mayor|council|committee|commissioner|board\s+of\s+education|school|clerk|sheriff|surrogate|judge|senator|assembly|congress|president|governor|freeholder)\b/iu;
+
 /**
  * Parses Camden County Board of Canvassers (2023–2026) and general NJ county summary PDF lines:
- * strips column headers from contest titles, refuses `Times Cast` and turnout rows as candidates,
- * preserves full given+family names without cutting to surname+party-letter, and resolves the
- * verified vote total column rather than concatenating multi-column counts.
+ * recognizes the line immediately preceding `Vote For N` as the contest title (even when the title
+ * ends in a ward/district number), strips sticky headings/column headers from titles, refuses
+ * `Times Cast` and turnout rows as candidates, preserves full given+family names without cutting to
+ * surname+party-letter, and resolves the verified vote total column rather than concatenating
+ * multi-column counts.
  */
 export function parseCamdenCanvasserLines(
   lines: readonly string[],
@@ -480,6 +498,7 @@ export function parseCamdenCanvasserLines(
   },
 ): readonly ContestTally[] {
   const sourceId = options.sourceId ?? SOURCE_ID;
+  const cleanedLines = lines.map((rawLine) => cleanCell(rawLine)).filter((line) => line !== '');
   const tallies: ContestTally[] = [];
   let currentContest: string | null = null;
   let currentVoteFor: number | null = null;
@@ -495,8 +514,8 @@ export function parseCamdenCanvasserLines(
     }
   };
 
-  for (const rawLine of lines) {
-    const line = cleanCell(rawLine);
+  for (let i = 0; i < cleanedLines.length; i += 1) {
+    const line = cleanedLines[i] ?? '';
     if (line === '' || SKIP_HEADER_LINE_RE.test(line) || NJ_COLUMN_HEADER_ONLY_RE.test(line)) {
       continue;
     }
@@ -505,6 +524,26 @@ export function parseCamdenCanvasserLines(
     if (vfMatch?.[1] !== undefined) {
       currentVoteFor = Number(vfMatch[1]);
       continue;
+    }
+
+    const nextLine = cleanedLines[i + 1] ?? '';
+    const followedByVoteFor = VOTE_FOR_LINE_RE.test(nextLine);
+    if (followedByVoteFor && /[A-Za-z]{3,}/u.test(line) && !/^\d[\d,.\s%]*$/u.test(line)) {
+      const cleanedTitle = cleanNjPdfContestTitle(line);
+      if (cleanedTitle !== '' && !isNjNonCandidateChoice(cleanedTitle)) {
+        const precedingPlace: string | null =
+          accumulator === null &&
+          currentContest !== null &&
+          !HAS_NJ_OFFICE_WORD_RE.test(currentContest) &&
+          BARE_NJ_OFFICE_HEADING_RE.test(cleanedTitle)
+            ? currentContest
+            : null;
+        flush();
+        currentContest =
+          precedingPlace !== null ? `${precedingPlace} ${cleanedTitle}` : cleanedTitle;
+        currentVoteFor = parseSeatCountFromTitle(currentContest);
+        continue;
+      }
     }
 
     const rowMatch = CAMDEN_CANDIDATE_ROW_RE.exec(line);
@@ -721,7 +760,7 @@ export const njCountyPdfResults: StateResultsSource = {
   severalPerDate: true,
   countyScoped: true,
   backfillListedDates: true,
-  parserVersion: 2,
+  parserVersion: 3,
 
   listDates(): Promise<readonly string[] | null> {
     return Promise.resolve(ALL_DATES);
@@ -769,7 +808,7 @@ export const njCountyPdfResults: StateResultsSource = {
       requireExplicitCertification: false,
       skipBallotQuestions: true,
     });
-    return parsed.tallies;
+    return sanitizeNjPdfTallies(parsed.tallies);
   },
 
   async parseStored(stored: StoredExport, raw: Uint8Array): Promise<readonly ContestTally[]> {

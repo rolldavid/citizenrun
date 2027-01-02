@@ -96,7 +96,7 @@ describe('verified special elections and dated city votes', () => {
     expect(laBuilt.matched).toBe(1);
     expect(laBuilt.unmatched).toBe(6);
     expect(laBuilt.skippedDuplicate).toBe(0);
-    expect(laBuilt.elections).toHaveLength(1);
+    expect(laBuilt.elections).toHaveLength(2);
     expect(laBuilt.elections[0]).toMatchObject({
       source_key: 'la-state-senate-district-22|2027-03-13|special|',
       office_key: 'la-state-senate-district-22',
@@ -106,8 +106,17 @@ describe('verified special elections and dated city votes', () => {
       turnout_class: 'standalone_local',
       elects_outright: true,
     });
+    expect(laBuilt.elections[1]).toMatchObject({
+      source_key: 'la-state-senate-district-22|2027-02-06|primary|',
+      office_key: 'la-state-senate-district-22',
+      election_date: '2027-02-06',
+      kind: 'primary',
+      party: null,
+      turnout_class: 'odd_year_general',
+      elects_outright: true,
+    });
 
-    // Running again with the special election already present skips duplicates cleanly.
+    // Running again with the special and primary elections already present skips duplicates cleanly.
     const laSecond = buildSpecialElections({
       state: 'LA',
       entries,
@@ -117,7 +126,7 @@ describe('verified special elections and dated city votes', () => {
       existingElections: [laExistingRegular, ...laBuilt.elections],
     });
     expect(laSecond.elections).toHaveLength(0);
-    expect(laSecond.skippedDuplicate).toBe(1);
+    expect(laSecond.skippedDuplicate).toBe(2);
   });
 
   it('matches San Diego District 5 by template_key, jurisdiction_name, and seat_label and fails closed on ambiguity', async () => {
@@ -338,11 +347,19 @@ describe('verified special elections and dated city votes', () => {
     });
     expect(wiBuilt.matched).toBe(3);
     expect(wiBuilt.unmatched).toBe(0);
-    expect(wiBuilt.elections.map((e) => [e.office_key, e.election_date])).toEqual([
-      ['wi-wauwatosa-common-council-district-6', '2027-04-06'],
-      ['wi-waukesha-municipal-judge', '2027-04-06'],
-      ['wi-wausau-common-council-district-9', '2027-04-06'],
+    expect(wiBuilt.elections.map((e) => [e.office_key, e.election_date, e.kind])).toEqual([
+      ['wi-wauwatosa-common-council-district-6', '2027-04-06', 'special'],
+      ['wi-waukesha-municipal-judge', '2027-04-06', 'special'],
+      ['wi-wausau-common-council-district-9', '2027-04-06', 'special'],
+      ['wi-wauwatosa-common-council-district-6', '2027-02-16', 'primary'],
+      ['wi-waukesha-municipal-judge', '2027-02-16', 'primary'],
+      ['wi-wausau-common-council-district-9', '2027-02-16', 'primary'],
     ]);
+    for (const primaryRow of wiBuilt.elections.filter((e) => e.kind === 'primary')) {
+      expect(primaryRow.elects_outright).toBe(false);
+      expect(primaryRow.field_meta['election_date']?.confidence).toBe('low');
+      expect(primaryRow.field_meta['election_date']?.quote).toMatch(/if needed/iu);
+    }
 
     const wiTracks = buildSpecialFilingTracks({
       state: 'WI',
@@ -355,6 +372,9 @@ describe('verified special elections and dated city votes', () => {
       ['wi-wauwatosa-common-council-district-6|2027-04-06|special|', '2027-01-05', '17:00'],
       ['wi-waukesha-municipal-judge|2027-04-06|special|', '2027-01-05', '17:00'],
       ['wi-wausau-common-council-district-9|2027-04-06|special|', '2027-01-05', null],
+      ['wi-wauwatosa-common-council-district-6|2027-02-16|primary|', '2027-01-05', '17:00'],
+      ['wi-waukesha-municipal-judge|2027-02-16|primary|', '2027-01-05', '17:00'],
+      ['wi-wausau-common-council-district-9|2027-02-16|primary|', '2027-01-05', null],
     ]);
 
     const howeySeat4 = officeRef('fl-howey-in-the-hills-town-council-seat-4', {
@@ -571,11 +591,12 @@ describe('verified special elections and dated city votes', () => {
     expect(scBuilt.matched).toBe(4);
     expect(scBuilt.unmatched).toBe(0);
     expect(scBuilt.unmatchedIds).toEqual([]);
-    expect(scBuilt.elections.map((e) => e.office_key)).toEqual([
-      'sc-hilltop-area-fire-district-board',
-      'sc-bamberg-county-school-district',
-      'sc-pageland-town-municipal-council',
-      'sc-saluda-county-council',
+    expect(scBuilt.elections.map((e) => [e.office_key, e.election_date, e.kind])).toEqual([
+      ['sc-hilltop-area-fire-district-board', '2027-01-26', 'special'],
+      ['sc-bamberg-county-school-district', '2027-01-26', 'special'],
+      ['sc-pageland-town-municipal-council', '2027-04-06', 'special'],
+      ['sc-saluda-county-council', '2027-04-06', 'special'],
+      ['sc-saluda-county-council', '2027-01-26', 'primary'],
     ]);
 
     // Verify Pageland SC Dec 28 filing track is emitted cleanly.
@@ -1549,6 +1570,116 @@ describe('verified special elections and dated city votes', () => {
       ['fl-orlando-city-city-commissioner-district-1', '2027-11-02', 'general'],
       ['fl-tampa-city-mayor', '2027-03-02', 'general'],
       ['fl-tampa-city-city-council-at-large', '2027-03-02', 'general'],
+    ]);
+  });
+
+  it('emits primary rows from primary_date for LA (7 seats), FL (3 seats), and WI (3 conditional seats) without duplicating explicit primary entries', async () => {
+    const entries = await loadSpecialElections();
+
+    // All 7 Louisiana legislative special elections emit Feb 6 primary + Mar 13 special.
+    const laRefs = [
+      officeRef('la-state-senate-district-22', {
+        origin: 's02-known',
+        office_type_id: 'state-senate',
+        jurisdiction_key: 'state:LA',
+        jurisdiction_kind: 'state',
+        district_key: 'tiger:sldu:22022',
+      }),
+      ...[22, 61, 77, 94, 99, 103].map((d) =>
+        officeRef(`la-state-house-district-${String(d)}`, {
+          origin: 's02-known',
+          office_type_id: 'state-house',
+          jurisdiction_key: 'state:LA',
+          jurisdiction_kind: 'state',
+          district_key: `tiger:sldl:22${String(d).padStart(3, '0')}`,
+        }),
+      ),
+    ];
+    const laBuilt = buildSpecialElections({
+      state: 'LA',
+      entries,
+      refs: laRefs,
+      offices: laRefs.map((r) => ({ slug: r.slug, title: r.slug })),
+      units: [{ key: 'state:LA', name: 'Louisiana', kind: 'state' }],
+      existingElections: [],
+    });
+    expect(laBuilt.matched).toBe(7);
+    expect(laBuilt.elections.filter((e) => e.kind === 'primary')).toHaveLength(7);
+    expect(
+      laBuilt.elections
+        .filter((e) => e.kind === 'primary')
+        .every((e) => e.election_date === '2027-02-06' && e.elects_outright === true),
+    ).toBe(true);
+    const laTracks = buildSpecialFilingTracks({
+      state: 'LA',
+      entries,
+      elections: laBuilt.elections,
+      existingTrackKeys: new Set(),
+      refs: laRefs,
+    });
+    expect(laTracks.implausible).toEqual([]);
+    expect(
+      laTracks.tracks.filter((t) => t.election_key.includes('|2027-02-06|primary|')),
+    ).toHaveLength(7);
+
+    // All 3 Florida legislative special elections emit Jan 26 primary + Apr 6 special.
+    const flRefs = [
+      officeRef('fl-state-senate-district-39', {
+        origin: 's02-known',
+        office_type_id: 'state-senate',
+        jurisdiction_key: 'state:FL',
+        jurisdiction_kind: 'state',
+        district_key: 'tiger:sldu:12039',
+      }),
+      officeRef('fl-state-house-district-111', {
+        origin: 's02-known',
+        office_type_id: 'state-house',
+        jurisdiction_key: 'state:FL',
+        jurisdiction_kind: 'state',
+        district_key: 'tiger:sldl:12111',
+      }),
+      officeRef('fl-state-house-district-112', {
+        origin: 's02-known',
+        office_type_id: 'state-house',
+        jurisdiction_key: 'state:FL',
+        jurisdiction_kind: 'state',
+        district_key: 'tiger:sldl:12112',
+      }),
+    ];
+    const flBuilt = buildSpecialElections({
+      state: 'FL',
+      entries,
+      refs: flRefs,
+      offices: flRefs.map((r) => ({ slug: r.slug, title: r.slug })),
+      units: [{ key: 'state:FL', name: 'Florida', kind: 'state' }],
+      existingElections: [],
+    });
+    expect(flBuilt.elections.filter((e) => e.kind === 'primary')).toHaveLength(3);
+    expect(
+      flBuilt.elections
+        .filter((e) => e.kind === 'primary')
+        .every((e) => e.election_date === '2027-01-26' && e.elects_outright === false),
+    ).toBe(true);
+
+    // Entries with their own explicit primary entry (SC State Senate 31) never emit duplicates.
+    const scSenate31 = officeRef('sc-state-senate-district-31', {
+      origin: 's02-known',
+      office_type_id: 'state-senate',
+      jurisdiction_key: 'state:SC',
+      jurisdiction_kind: 'state',
+      district_key: 'tiger:sldu:45031',
+    });
+    const scBuilt = buildSpecialElections({
+      state: 'SC',
+      entries,
+      refs: [scSenate31],
+      offices: [{ slug: scSenate31.slug, title: 'South Carolina State Senate, District 31' }],
+      units: [{ key: 'state:SC', name: 'South Carolina', kind: 'state' }],
+      existingElections: [],
+    });
+    expect(scBuilt.elections.map((e) => [e.election_date, e.kind])).toEqual([
+      ['2027-01-26', 'primary'],
+      ['2027-04-06', 'special'],
     ]);
   });
 });

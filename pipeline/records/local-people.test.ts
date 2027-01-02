@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { localFiles, votesFixture } from './__fixtures__/local/zz-local.ts';
-import { linkLocalVotes, proposeLocalMatches } from './local-people.ts';
+import { linkLocalVotes, proposeLocalMatches, stripNicknames } from './local-people.ts';
 import { PersonMatchProposalRowSchema } from './rows.ts';
 
 const BODY = 'legistar:fixture-city';
@@ -306,6 +306,118 @@ describe('linkLocalVotes', () => {
       alias_not_in_body: 1,
       names_linked: 0,
       names_unlinked: 2,
+    });
+  });
+
+  it('strips quoted, bracketed, and parenthesised nicknames before comparing names while keeping apostrophes in surnames', () => {
+    expect(stripNicknames('Jane "Janie" Doe')).toBe('Jane   Doe');
+    expect(stripNicknames('John [Jack] Smith')).toBe('John   Smith');
+    expect(stripNicknames("Mary 'Mae' O'Brien")).toBe("Mary   O'Brien");
+
+    const holders = [
+      { person: P(1), name: 'Jane Doe', lastName: 'Doe', since: '2024-01-02' },
+      { person: P(2), name: 'John Smith', lastName: 'Smith', since: '2024-01-02' },
+      { person: P(3), name: 'Mateo Cruz', lastName: 'Cruz', since: '2024-01-02' },
+      { person: P(4), name: "Mary O'Brien", lastName: "O'Brien", since: '2024-01-02' },
+      { person: P(5), name: 'Robert "Bob" Rivera', lastName: 'Rivera', since: '2024-01-02' },
+    ];
+    const votes = [
+      {
+        client: 'fixture-city',
+        item_id: '940',
+        person_id: null,
+        person_name: 'Jane "Janie" Doe',
+        value: 'Yes',
+      },
+      {
+        client: 'fixture-city',
+        item_id: '940',
+        person_id: null,
+        person_name: 'John [Jack] Smith',
+        value: 'No',
+      },
+      {
+        client: 'fixture-city',
+        item_id: '940',
+        person_id: null,
+        person_name: 'Matéo “Tito” Cruz',
+        value: 'Yes',
+      },
+      {
+        client: 'fixture-city',
+        item_id: '940',
+        person_id: null,
+        person_name: "Mary 'Mae' O'Brien",
+        value: 'Yes',
+      },
+      {
+        client: 'fixture-city',
+        item_id: '940',
+        person_id: null,
+        person_name: 'Robert Rivera',
+        value: 'No',
+      },
+      {
+        client: 'fixture-city',
+        item_id: '941',
+        person_id: null,
+        person_name: 'Doe, Jane (Janie)',
+        value: 'Yes',
+      },
+    ];
+    const result = linkLocalVotes({
+      bodyKey: BODY,
+      votes,
+      rollCallKeyOf,
+      aliases: null,
+      allowed: new Set([P(1), P(2), P(3), P(4), P(5)]),
+      holders,
+      voteDateOf: () => '2026-06-10',
+      today: '2026-12-24',
+    });
+    expect(result.memberVotes).toEqual([
+      {
+        source_key: `legistar:fixture-city:940|${P(1)}`,
+        roll_call_key: 'legistar:fixture-city:940',
+        person_key: P(1),
+        option: 'yes',
+      },
+      {
+        source_key: `legistar:fixture-city:940|${P(2)}`,
+        roll_call_key: 'legistar:fixture-city:940',
+        person_key: P(2),
+        option: 'no',
+      },
+      {
+        source_key: `legistar:fixture-city:940|${P(3)}`,
+        roll_call_key: 'legistar:fixture-city:940',
+        person_key: P(3),
+        option: 'yes',
+      },
+      {
+        source_key: `legistar:fixture-city:940|${P(4)}`,
+        roll_call_key: 'legistar:fixture-city:940',
+        person_key: P(4),
+        option: 'yes',
+      },
+      {
+        source_key: `legistar:fixture-city:940|${P(5)}`,
+        roll_call_key: 'legistar:fixture-city:940',
+        person_key: P(5),
+        option: 'no',
+      },
+      {
+        source_key: `legistar:fixture-city:941|${P(1)}`,
+        roll_call_key: 'legistar:fixture-city:941',
+        person_key: P(1),
+        option: 'yes',
+      },
+    ]);
+    expect(result.counts).toMatchObject({
+      names_linked: 6,
+      names_linked_unique_surname: 6,
+      names_unlinked: 0,
+      member_votes: 6,
     });
   });
 });

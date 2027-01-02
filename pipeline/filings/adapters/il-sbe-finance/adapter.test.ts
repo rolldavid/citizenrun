@@ -373,4 +373,51 @@ describe('Illinois SBE campaign-disclosure candidate registration adapter', () =
     expectNoPersonalData(parsed.rows);
     expect(parsed.rows).toHaveLength(14);
   });
+
+  it('streams Candidates.txt before CanElections.txt, aborts immediately on challenge/403, and drops rows with embedded personal contact in mapped fields', async () => {
+    const requestedUrls: string[] = [];
+    const challengeFetcher: Fetcher = {
+      fetch: () => Promise.reject(new Error('unused')),
+      download: () => Promise.reject(new Error('unused')),
+      stream(req) {
+        requestedUrls.push(req.url);
+        return Promise.resolve({ kind: 'challenge', status: 403 });
+      },
+    };
+    const run = fixtureContext({
+      fetcher: challengeFetcher,
+      bucket: createMemoryBucket(),
+      now: new Date('2026-12-31T12:00:00Z'),
+    });
+    const adapter = createIlSbeFinance({ fetcher: challengeFetcher });
+    await expect(
+      adapter.fetch({ run, parse: buildParseContext(), previous: null }),
+    ).rejects.toThrow('challenge');
+    // Must stop after the first file and never attempt CanElections.txt on a challenge.
+    expect(requestedUrls).toEqual([IL_SBE_CANDIDATES_URL]);
+
+    // Defense-in-depth: even if a home address or email leaked into a non-address column, drop it.
+    const dirtyCandidates = [
+      'ID\tLastName\tFirstName\tAddress1\tAddress2\tCity\tState\tZip\tOffice\tDistrictType\tDistrict\tResidenceCounty\tPartyAffiliation\tRedactionRequested',
+      '201\tClean\tAlex\t742 Evergreen Ter\t\tChicago\tIL\t60601\tMayor\tCity\tChicago\tCook\tNon Partisan\tFalse',
+      '202\tLeaky\tSam\t100 Elm St\t\tChicago\tIL\t60601\tMayor (312) 555-0199\tCity\tChicago\tCook\tNon Partisan\tFalse',
+      '203\tMail\tPat\t200 Oak Ave\t\tChicago\tIL\t60601\tMayor\tCity\tpat@example.test\tCook\tNon Partisan\tFalse',
+    ].join('\n');
+    const dirtyElections = [
+      'ID\tCandidateID\tElectionType\tElectionYear\tIncChallOpen\tWonLost\tFairCampaign\tLimitsOff\tLimitsOffReason',
+      '1\t201\tCP\t2027\tO\t\t\t\t',
+      '2\t202\tCP\t2027\tO\t\t\t\t',
+      '3\t203\tCP\t2027\tO\t\t\t\t',
+    ].join('\n');
+    const joined = joinIlSbeTables(
+      Buffer.from(dirtyCandidates, 'latin1'),
+      Buffer.from(dirtyElections, 'latin1'),
+      2027,
+    );
+    expect(joined.map((r) => r.candidateId)).toEqual(['201']);
+    expect(JSON.stringify(joined)).not.toMatch(/742 Evergreen|555-0199|pat@example\.test|60601/i);
+    const parsed = parseIlSbeJoinedRecords(joined, buildParseContext());
+    expect(parsed.rows).toHaveLength(1);
+    expect(parsed.rows[0]?.row.status).toBe('committee_registered');
+  });
 });
