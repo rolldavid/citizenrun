@@ -90409,3 +90409,98 @@
   notes: 'Provides GeoJSON city council district boundaries for the City of Sioux Falls, South Dakota.'
   cadence: yearly
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: ct-new-haven-gis
+  kind: crawl_host
+  name: 'City of New Haven GIS Server'
+  publisher: 'City of New Haven'
+  url: https://gis.newhavenct.gov/server/rest/services/Hosted/Wards_2022/FeatureServer/0
+  terms_url: https://www.newhavenct.gov/
+  terms_read_on: 2027-01-02
+  basis: 'Public ArcGIS FeatureServer published by the City of New Haven providing official Board of Alders ward boundaries.'
+  licence_spdx: null
+  attribution: 'City of New Haven GIS'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: CT
+  hosts: [gis.newhavenct.gov]
+  fetch_class: api
+  notes: 'Provides GeoJSON ward boundaries for the City of New Haven, Connecticut.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: me-portland-gis
+  kind: crawl_host
+  name: 'City of Portland Maine GIS Server'
+  publisher: 'City of Portland'
+  url: https://gis.portlandmaine.gov/maps/rest/services/Political/Council_Districts/FeatureServer/112
+  terms_url: https://www.portlandmaine.gov/
+  terms_read_on: 2027-01-02
+  basis: 'Public ArcGIS FeatureServer published by the City of Portland, Maine providing official City Council district boundaries.'
+  licence_spdx: null
+  attribution: 'City of Portland GIS'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: ME
+  hosts: [gis.portlandmaine.gov]
+  fetch_class: api
+  notes: 'Provides GeoJSON city council district boundaries for the City of Portland, Maine.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: mo-kansas-city-gis
+  kind: crawl_host
+  name: 'City of Kansas City Missouri GIS Server'
+  publisher: 'City of Kansas City'
+  url: https://maps2.kcmo.org/kcgis/rest/services/Data_Layers/Council_Districts/FeatureServer/0
+  terms_url: https://www.kcmo.gov/
+  terms_read_on: 2027-01-02
+  basis: 'Public ArcGIS FeatureServer published by the City of Kansas City, Missouri providing official City Council district boundaries.'
+  licence_spdx: null
+  attribution: 'City of Kansas City GIS'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: MO
+  hosts: [maps2.kcmo.org]
+  fetch_class: api
+  notes: 'Provides GeoJSON city council district boundaries for the City of Kansas City, Missouri.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: co-aurora-gis
+  kind: crawl_host
+  name: 'City of Aurora Colorado GIS Server'
+  publisher: 'City of Aurora'
+  url: https://ags.auroragov.org/aurora/rest/services/OpenData/MapServer/22
+  terms_url: https://www.auroragov.org/
+  terms_read_on: 2027-01-02
+  basis: 'Public ArcGIS MapServer published by the City of Aurora, Colorado providing official City Council ward boundaries.'
+  licence_spdx: null
+  attribution: 'City of Aurora GIS'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: CO
+  hosts: [ags.auroragov.org]
+  fetch_class: api
+  notes: 'Provides GeoJSON city council ward boundaries for the City of Aurora, Colorado.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: nc-winston-salem-gis
+  kind: crawl_host
+  name: 'City of Winston-Salem GIS Server'
+  publisher: 'City of Winston-Salem'
+  url: https://arcgis2.cityofws.org/arcgissmwa02/rest/services/OICv2/Boundaries2/MapServer/0
+  terms_url: https://www.cityofws.org/
+  terms_read_on: 2027-01-02
+  basis: 'Public ArcGIS MapServer published by the City of Winston-Salem providing official City Council ward boundaries.'
+  licence_spdx: null
+  attribution: 'City of Winston-Salem GIS'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: NC
+  hosts: [arcgis2.cityofws.org]
+  fetch_class: api
+  notes: 'Provides GeoJSON city council ward boundaries for the City of Winston-Salem, North Carolina.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }

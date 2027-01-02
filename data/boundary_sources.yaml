@@ -458,6 +458,18 @@
   label_extract: last_integer
   label_prefix: 'District '
   format: geojson
+- key: co-aurora-wards
+  place_geoid: '0804000'
+  voters: district
+  office_types:
+    - city-council
+  url: https://ags.auroragov.org/aurora/rest/services/OpenData/MapServer/22/query?where=1%3D1&outFields=WARD&returnGeometry=true&outSR=4326&f=geojson
+  publisher: City of Aurora GIS
+  licence_text: Published by the City of Aurora - GIS Editing Group on its public ArcGIS open data server (ags.auroragov.org, OpenData layer 22, City Council Wards).
+  retrieved_on: 2027-01-02
+  label_field: WARD
+  label_prefix: 'Ward '
+  format: geojson
 - key: co-denver-council-districts
   place_geoid: '0820000'
   url: https://services1.arcgis.com/zdB7qR0BtYrg0Xpl/arcgis/rest/services/ODC_ADMN_COUNCILDIST_A/FeatureServer/3/query?where=DIST_NUM%20IS%20NOT%20NULL&outFields=DIST_NUM&f=geojson
@@ -466,6 +478,30 @@
   retrieved_on: 2026-12-08
   label_field: DIST_NUM
   label_prefix: 'District '
+  format: geojson
+- key: ct-danbury-wards
+  place_geoid: '0918430'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services1.arcgis.com/wQnFk5ouCfPzTlPw/arcgis/rest/services/Danbury_Wards/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: City of Danbury GIS
+  licence_text: Published by the City of Danbury as public open data (Danbury_Wards, seven municipal voting wards).
+  retrieved_on: 2027-01-02
+  label_field: DISTRICT
+  label_prefix: 'Ward '
+  format: geojson
+- key: ct-new-haven-wards
+  place_geoid: '0952000'
+  voters: district
+  office_types:
+    - city-council
+  url: https://gis.newhavenct.gov/server/rest/services/Hosted/Wards_2022/FeatureServer/0/query?where=1%3D1&outFields=ward&returnGeometry=true&outSR=4326&f=geojson
+  publisher: City of New Haven GIS
+  licence_text: Published by the City of New Haven on its public ArcGIS server (gis.newhavenct.gov, Hosted/Wards_2022, 30 aldermanic wards).
+  retrieved_on: 2027-01-02
+  label_field: ward
+  label_prefix: 'Ward '
   format: geojson
 - key: dc-washington-anc-smds
   place_geoid: '1150000'
@@ -867,6 +903,17 @@
     '8': VIII
     '9': IX
   label_prefix: 'District '
+  format: geojson
+- key: hi-maui-county-council-districts
+  county_geoid: '15009'
+  voters: whole_unit
+  office_types:
+    - county-commission
+  url: https://services8.arcgis.com/3DacdLFEdeHUlt7K/arcgis/rest/services/Maui_County_Council_Districts/FeatureServer/0/query?where=1%3D1&outFields=district&returnGeometry=true&outSR=4326&f=geojson
+  publisher: County of Maui GIS
+  licence_text: Published by the County of Maui as public open data (Maui_County_Council_Districts, nine council residency areas elected at-large countywide under Maui County Charter § 3-1).
+  retrieved_on: 2027-01-02
+  label_field: district
   format: geojson
 - key: ia-des-moines-council-wards
   place_geoid: '1921000'
@@ -1503,6 +1550,62 @@
   label_field: DISTRICT
   label_prefix: 'District '
   format: geojson
+- key: me-county-commissioner-districts
+  state_fips: '23'
+  unit_field: countyfp20
+  unit_map:
+    '001': '23001'
+    '003': '23003'
+    '005': '23005'
+    '007': '23007'
+    '009': '23009'
+    '011': '23011'
+    '013': '23013'
+    '015': '23015'
+    '017': '23017'
+    '019': '23019'
+    '021': '23021'
+    '023': '23023'
+    '025': '23025'
+    '027': '23027'
+    '029': '23029'
+    '031': '23031'
+  voters: district
+  office_types:
+    - county-commission
+  exclude_geoids:
+    - '23007'
+  url: https://services1.arcgis.com/RbMX0mRVOFNTdLzd/arcgis/rest/services/MaineVotingDistricts2021CountyCommissioners/FeatureServer/0/query?where=1%3D1&outFields=district%2Ccountyfp20&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Maine Office of GIS / Maine Secretary of State
+  licence_text: Published by the Maine Legislature, Maine Secretary of State, and Maine Office of GIS as public open data (MaineVotingDistricts2021CountyCommissioners; Franklin County superseded by 2024 5-district update).
+  retrieved_on: 2027-01-02
+  label_field: district
+  label_prefix: 'District '
+  format: geojson
+- key: me-franklin-county-commissioner-districts
+  county_geoid: '23007'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services1.arcgis.com/RbMX0mRVOFNTdLzd/arcgis/rest/services/Maine_Voting_Districts_2024_County_Commissioners_Update/FeatureServer/19/query?where=1%3D1&outFields=district&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Maine Office of GIS / Maine Secretary of State
+  licence_text: Published by the Maine Secretary of State and Maine Office of GIS as public open data (Maine_Voting_Districts_2024_County_Commissioners_Update layer 19, Franklin County 5-district map effective November 5, 2024 under 30-A M.R.S. § 67(4)).
+  retrieved_on: 2027-01-02
+  label_field: district
+  label_prefix: 'District '
+  format: geojson
+- key: me-portland-council-districts
+  place_geoid: '2360545'
+  voters: district
+  office_types:
+    - city-council
+  url: https://gis.portlandmaine.gov/maps/rest/services/Political/Council_Districts/FeatureServer/112/query?where=1%3D1&outFields=NAME&returnGeometry=true&outSR=4326&f=geojson
+  publisher: City of Portland GIS
+  licence_text: Published by the City of Portland, Maine on its public ArcGIS server (gis.portlandmaine.gov, Political/Council_Districts layer 112).
+  retrieved_on: 2027-01-02
+  label_field: NAME
+  label_prefix: 'District '
+  format: geojson
 - key: mi-detroit-council-districts
   place_geoid: '2622000'
   url: https://services2.arcgis.com/qvkbeam7Wirps6zC/arcgis/rest/services/city_council_districts_2026/FeatureServer/0/query?where=1%3D1&outFields=district_number&f=geojson
@@ -1660,6 +1763,43 @@
   retrieved_on: 2026-12-06
   label_field: BDNUM
   label_prefix: 'Ward '
+  format: geojson
+- key: mn-saint-paul-wards
+  place_geoid: '2758000'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services3.arcgis.com/kilJVM5Lr8EYyG62/arcgis/rest/services/Saint_Paul_Council_Wards/FeatureServer/4/query?where=1%3D1&outFields=district&returnGeometry=true&outSR=4326&f=geojson
+  publisher: City of Saint Paul GIS
+  licence_text: Published by the City of Saint Paul as public open data (Saint_Paul_Council_Wards layer 4).
+  retrieved_on: 2027-01-02
+  label_field: district
+  label_prefix: 'Ward '
+  format: geojson
+- key: mo-kansas-city-council-districts
+  place_geoid: '2938000'
+  voters: district
+  office_types:
+    - city-council
+  url: https://maps2.kcmo.org/kcgis/rest/services/Data_Layers/Council_Districts/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: City of Kansas City GIS
+  licence_text: Published by the City of Kansas City, Missouri on its public ArcGIS server (maps2.kcmo.org, Data_Layers/Council_Districts).
+  retrieved_on: 2027-01-02
+  label_field: DISTRICT
+  label_prefix: 'District '
+  format: geojson
+- key: mo-st-louis-county-council-districts
+  county_geoid: '29189'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services2.arcgis.com/w657bnjzrjguNyOy/arcgis/rest/services/County_Council_Districts_2019_1/FeatureServer/0/query?where=1%3D1&outFields=COUNTY_COU&returnGeometry=true&outSR=4326&f=geojson
+  publisher: St. Louis County GIS
+  licence_text: Published by St. Louis County GIS as public open data (County_Council_Districts_2019_1).
+  retrieved_on: 2027-01-02
+  label_field: COUNTY_COU
+  label_extract: last_integer
+  label_prefix: 'District '
   format: geojson
 - key: mo-st-louis-wards
   place_geoid: '2965000'
@@ -2047,6 +2187,26 @@
   label_field: COUNCIL_DIST
   label_prefix: 'District '
   format: geojson
+- key: nc-winston-salem-wards
+  place_geoid: '3775000'
+  voters: district
+  office_types:
+    - city-council
+  url: https://arcgis2.cityofws.org/arcgissmwa02/rest/services/OICv2/Boundaries2/MapServer/0/query?where=1%3D1&outFields=WARD&returnGeometry=true&outSR=4326&f=geojson
+  publisher: City of Winston-Salem GIS
+  licence_text: Published by the City of Winston-Salem on its public ArcGIS map server (arcgis2.cityofws.org, OICv2/Boundaries2 layer 0, Wards).
+  retrieved_on: 2027-01-02
+  label_field: WARD
+  label_map:
+    East: East Ward
+    North: North Ward
+    Northeast: Northeast Ward
+    Northwest: Northwest Ward
+    South: South Ward
+    Southeast: Southeast Ward
+    Southwest: Southwest Ward
+    West: West Ward
+  format: geojson
 - key: nd-county-commission-districts
   state_fips: '38'
   unit_field: CountyName
@@ -2388,6 +2548,27 @@
   label_field: WARD
   label_prefix: 'Ward '
   format: geojson
+- key: ny-buffalo-council-districts
+  place_geoid: '3611000'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services8.arcgis.com/BMPgiPHUrkqJdtki/arcgis/rest/services/Council_Districts/FeatureServer/0/query?where=1%3D1&outFields=DistrictName&returnGeometry=true&outSR=4326&f=geojson
+  publisher: City of Buffalo GIS
+  licence_text: Published by the City of Buffalo as public open data (Council_Districts, nine Common Council districts).
+  retrieved_on: 2027-01-02
+  label_field: DistrictName
+  label_map:
+    DELAWARE: Delaware District
+    ELLICOTT: Ellicott District
+    FILLMORE: Fillmore District
+    LOVEJOY: Lovejoy District
+    MASTEN: Masten District
+    NIAGARA: Niagara District
+    NORTH: North District
+    SOUTH: South District
+    UNIVERSITY: University District
+  format: geojson
 - key: ny-nyc-council-districts
   place_geoid: '3651000'
   url: https://services5.arcgis.com/GfwWNkhOj9bNBqoJ/arcgis/rest/services/NYC_City_Council_Districts/FeatureServer/0/query?where=1%3D1&outFields=CounDist&f=geojson
@@ -2396,6 +2577,22 @@
   retrieved_on: 2026-12-09
   label_field: CounDist
   label_prefix: 'District '
+  format: geojson
+- key: ny-rochester-council-districts
+  place_geoid: '3663000'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services2.arcgis.com/yoz1ZtATTCokO9nU/arcgis/rest/services/COR_2023_CC_Districts/FeatureServer/0/query?where=1%3D1&outFields=District&returnGeometry=true&outSR=4326&f=geojson
+  publisher: City of Rochester GIS
+  licence_text: Published by the City of Rochester, New York as public open data (COR_2023_CC_Districts, four City Council districts).
+  retrieved_on: 2027-01-02
+  label_field: District
+  label_map:
+    E: East District
+    NE: Northeast District
+    NW: Northwest District
+    S: South District
   format: geojson
 - key: ny-yonkers-council-districts
   place_geoid: '3684000'
@@ -2612,6 +2809,18 @@
   retrieved_on: 2026-12-15
   label_field: NAME
   format: geojson
+- key: or-metro-council-districts
+  state_geoid: '41'
+  voters: district
+  office_types:
+    - special-district-other
+  url: https://services2.arcgis.com/McQ0OlIABe29rJJy/arcgis/rest/services/Metro_Council_Districts/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Oregon Metro Regional Land Information System (RLIS)
+  licence_text: Published by Oregon Metro as public open data (Metro_Council_Districts, six Metro Council districts spanning the Portland metropolitan service district).
+  retrieved_on: 2027-01-02
+  label_field: DISTRICT
+  label_prefix: 'District '
+  format: geojson
 - key: or-portland-council-districts
   place_geoid: '4159000'
   url: https://www.portlandmaps.com/od/rest/services/COP_OpenData_Boundary/MapServer/1413/query?where=1%3D1&outFields=DISTRICT&f=geojson
@@ -2621,6 +2830,18 @@
   label_field: DISTRICT
   label_prefix: 'District '
   format: geojson
+- key: pa-allegheny-county-council-districts
+  county_geoid: '42003'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services1.arcgis.com/vdNDkVykv9vEWFX4/arcgis/rest/services/Council_Districts/FeatureServer/0/query?where=1%3D1&outFields=District&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Allegheny County GIS
+  licence_text: Published by Allegheny County GIS as public open data (Council_Districts, thirteen County Council districts).
+  retrieved_on: 2027-01-02
+  label_field: District
+  label_prefix: 'District '
+  format: geojson
 - key: pa-philadelphia-council-districts
   place_geoid: '4260000'
   url: https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/Council_Districts_2024/FeatureServer/0/query?where=1%3D1&outFields=*&f=geojson
@@ -2628,6 +2849,18 @@
   licence_text: The City of Philadelphia makes no representation about the accuracy of any specific information in this GIS data and is provided “as is” and without Warranty of any kind. Boundaries are self-reported. The user of this data will assume complete responsibility for any and all occurrences resulting from its use or display and will hold the City of Philadelphia harmless from any and all claims, demands, liabilities, obligations, damages, suits, judgments or settlements, including reasonable costs and attorneys’ fees that arise from use of this data.
   retrieved_on: 2026-12-08
   label_field: district
+  label_prefix: 'District '
+  format: geojson
+- key: pa-pittsburgh-council-districts
+  place_geoid: '4261000'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services1.arcgis.com/YZCmUqbcsUpOKfj7/arcgis/rest/services/PGHWebCouncilDistricts/FeatureServer/0/query?where=1%3D1&outFields=council&returnGeometry=true&outSR=4326&f=geojson
+  publisher: City of Pittsburgh GIS
+  licence_text: Published by the City of Pittsburgh Department of Innovation & Performance as public open data (PGHWebCouncilDistricts, nine City Council districts).
+  retrieved_on: 2027-01-02
+  label_field: council
   label_prefix: 'District '
   format: geojson
 - key: ri-district-municipalities-council-districts
@@ -3426,6 +3659,27 @@
   label_extract: last_integer
   label_prefix: 'District '
   format: geojson
+- key: va-fairfax-county-supervisor-districts
+  county_geoid: '51059'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services1.arcgis.com/ioennV6PpG5Xodq0/arcgis/rest/services/OpenData_S1/FeatureServer/17/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Fairfax County GIS
+  licence_text: Published by Fairfax County GIS as public open data (OpenData_S1 layer 17, Supervisor Districts).
+  retrieved_on: 2027-01-02
+  label_field: DISTRICT
+  label_map:
+    BRADDOCK: Braddock District
+    DRANESVILLE: Dranesville District
+    FRANCONIA: Franconia District
+    HUNTER MILL: Hunter Mill District
+    MASON: Mason District
+    MOUNT VERNON: Mount Vernon District
+    PROVIDENCE: Providence District
+    SPRINGFIELD: Springfield District
+    SULLY: Sully District
+  format: geojson
 - key: va-richmond-council-districts
   place_geoid: '5167000'
   url: https://services1.arcgis.com/k3vhq11XkBNeeOfM/arcgis/rest/services/CouncilDistricts/FeatureServer/0/query?where=1%3D1&outFields=*&f=geojson
@@ -3478,6 +3732,30 @@
   licence_text: Published by the Vermont Center for Geographic Information (VCGI) as public open data (FS_VCGI_VT_Municipal_Voting_Districts_SP_v1, municipal voting wards).
   retrieved_on: 2027-01-02
   label_field: WARD
+  format: geojson
+- key: wa-king-county-council-districts
+  county_geoid: '53033'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services.arcgis.com/Ej0PsM5Aw677QF1W/arcgis/rest/services/kccdst_wtrbdy/FeatureServer/135/query?where=1%3D1&outFields=kccdst&returnGeometry=true&outSR=4326&f=geojson
+  publisher: King County GIS
+  licence_text: Published by King County GIS as public open data (kccdst_wtrbdy layer 135, Metropolitan King County Council districts).
+  retrieved_on: 2027-01-02
+  label_field: kccdst
+  label_prefix: 'District '
+  format: geojson
+- key: wa-seattle-council-districts
+  place_geoid: '5363000'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services.arcgis.com/ZOyb2t4B0UYuYNYH/arcgis/rest/services/Seattle_City_Council_Districts/FeatureServer/0/query?where=1%3D1&outFields=C_DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: City of Seattle GIS
+  licence_text: Published by the City of Seattle as public open data (Seattle_City_Council_Districts, seven City Council districts).
+  retrieved_on: 2027-01-02
+  label_field: C_DISTRICT
+  label_prefix: 'District '
   format: geojson
 - key: wa-spokane-council-districts
   place_geoid: '5367000'
