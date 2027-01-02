@@ -1,6 +1,5 @@
 import { vi } from 'vitest';
 
-import type { GroupView, ProtectedGroups } from '@/lib/private-groups';
 import type {
   ChatOnScreen,
   ChatView,
@@ -11,20 +10,19 @@ import type {
 } from '@/lib/protected-chats';
 
 /** A chat and a line as a test writes them down: how a screen names them is added with each answer. */
-type PlainChat = Omit<ChatView, 'onScreen' | 'group'> & { group?: GroupView | null };
+type PlainChat = Omit<ChatView, 'onScreen'>;
 type Plain<Line> = Line extends { type: 'text' }
   ? Omit<Line, 'stands' | 'isSeen'> & { isSeen?: boolean }
   : Omit<Line, 'stands'>;
 type PlainLine = Plain<LineView>;
 
-const viewOf = (chat: PlainChat): ChatView => {
-  const onScreen: ChatOnScreen =
+const viewOf = (chat: PlainChat): ChatView => ({
+  ...chat,
+  onScreen:
     chat.kind === 'dm'
       ? { kind: 'dm', chat: chat.chat, person: chat.other }
-      : { kind: 'group', chat: chat.chat };
-  const view = { ...chat, group: chat.group ?? null, onScreen };
-  return view;
-};
+      : { kind: 'group', chat: chat.chat },
+});
 /** How a line of that chat is named to the client. */
 export function standOf(chat: string, { order }: PlainLine): LineView['stands'] {
   return { chat, order };
@@ -52,7 +50,6 @@ export type PrivateChatsStub = OpenChats & {
 };
 
 const done = () => Promise.resolve(null);
-/** Groups are asked about in `private-groups.ts`. */
 const noGroups = () => Promise.reject(new Error('fixture: no private groups here'));
 const noPasskey = () =>
   Promise.reject(Object.assign(new Error('passkey_needed'), { code: 'passkey_needed' }));
@@ -96,6 +93,8 @@ export function privateChats(account: string, start: Partial<PrivateChatsStub['n
       wantsSignIn: false,
       hasCodeFailed: false,
       returned: null,
+      ownInLog: null,
+      hadListAt: null,
       round: 'ready',
     },
     chats: [],
@@ -220,12 +219,12 @@ export function privateChats(account: string, start: Partial<PrivateChatsStub['n
     seeCopy: vi.fn<OpenChats['chats']['seeCopy']>(done),
     beginGroup: vi.fn<OpenChats['chats']['beginGroup']>(noGroups),
     act: vi.fn<OpenChats['chats']['act']>(noGroups),
-    acted: vi.fn<ProtectedGroups['acted']>(noGroups),
-    leaveGroup: vi.fn<ProtectedGroups['leaveGroup']>(noGroups),
-    answerGroup: vi.fn<ProtectedGroups['answerGroup']>(noGroups),
-    peopleOfGroup: vi.fn<ProtectedGroups['peopleOfGroup']>(() => Promise.resolve(null)),
-    sawGroup: vi.fn<ProtectedGroups['sawGroup']>(done),
-    groupOf: vi.fn<ProtectedGroups['groupOf']>(noGroups),
+    acted: vi.fn<OpenChats['chats']['acted']>(noGroups),
+    leaveGroup: vi.fn<OpenChats['chats']['leaveGroup']>(noGroups),
+    answerGroup: vi.fn<OpenChats['chats']['answerGroup']>(noGroups),
+    peopleOfGroup: vi.fn<OpenChats['chats']['peopleOfGroup']>(() => Promise.resolve(null)),
+    sawGroup: vi.fn<OpenChats['chats']['sawGroup']>(done),
+    groupOf: vi.fn<OpenChats['chats']['groupOf']>(noGroups),
   };
   return {
     chats,
@@ -246,7 +245,8 @@ export function privateChats(account: string, start: Partial<PrivateChatsStub['n
 
 /** What the device knows of somebody. */
 export function privatePerson(account: string, fields: Partial<PersonView> = {}): PersonView {
-  return { account, changedAt: null, compared: null, alsoNamed: false, named: null, ...fields };
+  const known = { compared: null, alsoNamed: false, named: null, isUnproved: false };
+  return { account, changedAt: null, ...known, ...fields };
 }
 
 /** A chat of two people, as the device answers for it. */
@@ -267,6 +267,7 @@ export function privateChat(
     isTooOld: false,
     isRequest: false,
     name: null,
+    group: null,
     last: null,
     unread: 0,
     readPlace: 0,

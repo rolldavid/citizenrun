@@ -238,6 +238,20 @@ describe('a chat of two people', () => {
     expect(await queuedJobs(testApp.deps.db, 'notify.event')).toEqual([]);
   });
 
+  it('wakes nobody for a quiet text, which open apps hear of as of any other', async () => {
+    const { ann, ben, chat } = await chatting(testApp);
+    await capture.flush();
+    capture.clear();
+    const before = (await queuedJobs(testApp.deps.db, 'notify.push')).length;
+    const quiet = { ...ann.text().body, isQuiet: true };
+    await ann.took(await ann.post(`/chat-queues/${chat}/texts`, quiet));
+    await capture.flush();
+    expect(capture.events).toEqual([
+      { u: [ann.account, ben.account].sort(), t: 'chat_queue', q: chat, h: 3, o: ann.account },
+    ]);
+    expect((await queuedJobs(testApp.deps.db, 'notify.push')).slice(before)).toEqual([]);
+  });
+
   it('writes nothing of a text, a chat beside a person, or a signature into the logs', async () => {
     const { ann, chat, text } = await chatting(testApp);
     const sent = ann.text().body;

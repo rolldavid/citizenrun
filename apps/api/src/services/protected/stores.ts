@@ -1,15 +1,28 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { chatStoreKeys, holdLiveSession, sessions, users } from '@citizenrun/db';
-import { givePart, openStore, readStoresAside } from '@citizenrun/messaging/server/protected';
+import { chatStoreKeys, chatStores, holdLiveSession, sessions, users } from '@citizenrun/db';
+import type { Tx } from '@citizenrun/db';
+import {
+  givePart,
+  mayEndAsker,
+  openStore,
+  readStoresAside,
+  sessionsForYes,
+} from '@citizenrun/messaging/server/protected';
 import type { GivenPart, PartKeys, StoreAside } from '@citizenrun/messaging/server/protected';
 import { ApiError } from '@citizenrun/shared';
-import { desc, eq, inArray } from 'drizzle-orm';
+import { and, desc, eq, gt, inArray } from 'drizzle-orm';
 import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { BrowserName } from '../../lib/browser-name.ts';
 import type { Viewer } from '../../middleware/session.ts';
+import { deleteSession } from '../auth/sessions.ts';
+import { writeProtected } from './refusals.ts';
 import { noteStoreDevices } from './store-devices.ts';
-import type { ProtectedStoreOpenBody, ProtectedStorePartBody } from './wire.ts';
+import type {
+  ProtectedStoreEndBody,
+  ProtectedStoreOpenBody,
+  ProtectedStorePartBody,
+} from './wire.ts';
 
 // The server's part of the key with which a browser keeps private chats. It opens nothing by itself, it is
 // stored nowhere, and it is in no log. Where no key of the server is set nobody gets a part, and a browser
@@ -82,7 +95,7 @@ export async function partOfStore(
   { userId, sessionId }: Viewer,
   { store, version, isFirst }: ProtectedStorePartBody,
   browser: BrowserName | null,
-): Promise<GivenPart> {
+): Promise<GivenPart | { state: 'aside'; canBeLetIn: true }> {
   const keys = partKeysOf(deps);
   const asked = version ?? keys?.newest ?? null;
   const key = asked === null ? null : (keys?.keyOf(asked) ?? null);
@@ -101,8 +114,34 @@ export async function partOfStore(
     const of = { accountId: userId, sessionId, store };
     const given = await givePart(tx, keys, { ...of, version, isFirst, browser, now });
     await noteStoreDevices(tx, userId);
-    return given;
+    return given.state === 'aside' && (await canBeLetIn(tx, { ...of, now }))
+      ? { state: 'aside', canBeLetIn: true }
+      : given;
   });
+}
+
+/** Whether another device of this person is signed in now that can say yes to a browser that is set aside. */
+async function canBeLetIn(
+  tx: Tx,
+  input: { accountId: string; sessionId: string; store: string; now: Date },
+): Promise<boolean> {
+  const { accountId, store, now } = input;
+  // index: chat_stores_pkey
+  const [own] = await tx
+    .select({ device: chatStores.deviceId })
+    .from(chatStores)
+    .where(and(eq(chatStores.accountId, accountId), eq(chatStores.id, store)));
+  const all = await sessionsForYes(tx, { ...input, device: own?.device ?? null });
+  if (all.length === 0) {
+    return false;
+  }
+  // A session that has run out stays in the table for a while. index: sessions_pkey
+  const [one] = await tx
+    .select({ id: sessions.id })
+    .from(sessions)
+    .where(and(inArray(sessions.id, all), gt(sessions.expiresAt, now)))
+    .limit(1);
+  return one !== undefined;
 }
 
 /** Who waits for a yes, for a device on the list: a row for each session that lives, and when it signed in. */
@@ -151,3 +190,33 @@ export async function giveStoreBack(
     throw new ApiError(done.code);
   }
 }
+
+/**
+ * A device of the list says no to a browser that asks: the session it asks in is logged out, as one is from
+ * another device, and its private chats stay closed. The row of that session is held first, as with a yes, so
+ * of the two one alone counts.
+ */
+export const endStoreAsker = (
+  deps: Deps,
+  { userId, sessionId }: Viewer,
+  store: string,
+  { session }: ProtectedStoreEndBody,
+): Promise<void> =>
+  writeProtected(deps, async (tx, now) => {
+    // index: sessions_pkey
+    const [held] = await tx
+      .select({ id: sessions.id })
+      .from(sessions)
+      .where(and(eq(sessions.id, session), eq(sessions.userId, userId)))
+      .for('update');
+    if (held === undefined) {
+      throw new ApiError('not_found');
+    }
+    const may = await mayEndAsker(tx, {
+      ...{ accountId: userId, sessionId, store, ofSession: session, now },
+    });
+    if (!may.ok) {
+      throw new ApiError(may.code);
+    }
+    await deleteSession(tx, session, { isClosed: true, tells: true, enqueue: enqueueOf(deps) });
+  });

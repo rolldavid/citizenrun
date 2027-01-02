@@ -344,6 +344,8 @@ function chatsElsewhere(
         wantsSignIn: false,
         hasCodeFailed: false,
         returned: null,
+        ownInLog: null,
+        hadListAt: null,
         round: 'ready' as const,
       }),
     list: () => Promise.resolve([]),
