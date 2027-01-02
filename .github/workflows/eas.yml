@@ -70,7 +70,7 @@ jobs:
           ref: ${{ needs.plan.outputs.commit }}
           fetch-depth: 0
       - uses: ./.github/actions/setup
-      - uses: expo/expo-github-action@5273c2136bd09c2a341fe3340d3e767ce5a13015 # v9.0.2
+      - uses: expo/expo-github-action@fff17c9d151baaa36bea7a3c408ba2345fd38b7e # v9.0.3
         with:
           eas-version: 27.11.0
       # Once more, right before the service is called: a job that is run again keeps the plan of its
@@ -108,7 +108,7 @@ jobs:
         with:
           ref: ${{ needs.plan.outputs.commit }}
       - uses: ./.github/actions/setup
-      - uses: expo/expo-github-action@5273c2136bd09c2a341fe3340d3e767ce5a13015 # v9.0.2
+      - uses: expo/expo-github-action@fff17c9d151baaa36bea7a3c408ba2345fd38b7e # v9.0.3
         with:
           eas-version: 27.11.0
       - name: Wait for the builds to end
