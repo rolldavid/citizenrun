@@ -319,6 +319,8 @@ export async function expandState(input: ExpandInput): Promise<ExpandOutput> {
     geometry: geometryByKey,
     countyZone: input.countyZone,
     fallbackRow: input.geometryFns.fallbackRow,
+    unionRow: input.geometryFns.unionRow,
+    stateFips: input.stateFips,
     vtd: input.vtd,
     rollout: input.rollout,
     units: input.units,

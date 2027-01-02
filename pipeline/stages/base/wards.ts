@@ -227,6 +227,21 @@ async function toWardDistricts(
   return { districts };
 }
 
+function dropBlankLabelFeatures(json: object, labelField: string): object {
+  const raw = (json as { features?: unknown }).features;
+  if (!Array.isArray(raw)) return json;
+  const filtered = raw.filter((item) => {
+    if (typeof item !== 'object' || item === null) return false;
+    const props = (item as { properties?: unknown }).properties;
+    if (typeof props !== 'object' || props === null) return false;
+    const value = (props as Record<string, unknown>)[labelField];
+    if (typeof value === 'number') return Number.isFinite(value);
+    if (typeof value === 'string') return value.trim() !== '';
+    return false;
+  });
+  return { ...json, features: filtered };
+}
+
 /**
  * One single-unit layer's districts from its GeoJSON: every feature needs a label in `label_field`,
  * and no two labels may share a kebab form (after any optional `dissolve_field` merge).
@@ -246,9 +261,11 @@ export async function wardLayerDistricts(
   if (unitGeoid === null) {
     return { layer: entry.key, reason: 'multi-unit layer requires unitOwners' };
   }
+  const sourceJson =
+    entry.skip_invalid_features === true ? dropBlankLabelFeatures(json, entry.label_field) : json;
   let read: { features: LayerFeature[]; invalid: string[] };
   try {
-    read = await readGeoJsonLayer(json, {
+    read = await readGeoJsonLayer(sourceJson, {
       layer: entry.key,
       fields: { id: entry.label_field, name: entry.label_field },
       ...(entry.dissolve_field === undefined ? {} : { dissolveFields: [entry.dissolve_field] }),
@@ -312,9 +329,11 @@ export async function multiUnitWardLayerDistricts(
   }
   const dissolveFields =
     entry.dissolve_field === undefined ? undefined : [entry.unit_field, entry.dissolve_field];
+  const sourceJson =
+    entry.skip_invalid_features === true ? dropBlankLabelFeatures(json, entry.label_field) : json;
   let read: { features: LayerFeature[]; invalid: string[] };
   try {
-    read = await readGeoJsonLayer(json, {
+    read = await readGeoJsonLayer(sourceJson, {
       layer: entry.key,
       fields: { id: entry.unit_field, name: entry.label_field },
       ...(dissolveFields === undefined ? {} : { dissolveFields }),
@@ -1006,6 +1025,10 @@ export async function buildWardDistricts(
     countyOwners?: ReadonlyMap<string, string>;
     /** The jurisdiction key of the unit joined to each 7-digit school district GEOID. */
     schoolOwners?: ReadonlyMap<string, string>;
+    /** The jurisdiction key of the unit joined to each 10-digit county subdivision GEOID. */
+    cousubOwners?: ReadonlyMap<string, string>;
+    /** The jurisdiction key of the state joined to each 2-digit state GEOID. */
+    stateOwners?: ReadonlyMap<string, string>;
     /** The state's already-loaded Census TIGER `cousub` features. */
     cousubFeatures?: readonly LayerFeature[];
     /** Previously stored ward districts by unit GEOID, for last-good-shape preservation. */
@@ -1022,10 +1045,14 @@ export async function buildWardDistricts(
   const preserved: WardPreserved[] = [];
   const countyOwners = input.countyOwners ?? new Map<string, string>();
   const schoolOwners = input.schoolOwners ?? new Map<string, string>();
+  const cousubOwners = input.cousubOwners ?? new Map<string, string>();
+  const stateOwners = input.stateOwners ?? new Map<string, string>();
   const allUnitOwners = new Map<string, string>([
     ...input.placeOwners,
     ...countyOwners,
     ...schoolOwners,
+    ...cousubOwners,
+    ...stateOwners,
   ]);
 
   const keepPreviousForUnits = (
@@ -1143,7 +1170,11 @@ export async function buildWardDistricts(
           ? countyOwners
           : entry.school_geoid !== undefined
             ? schoolOwners
-            : input.placeOwners;
+            : entry.cousub_geoid !== undefined
+              ? cousubOwners
+              : entry.state_geoid !== undefined
+                ? stateOwners
+                : input.placeOwners;
       jurisdictionKey = owners.get(singleGeoid);
       if (jurisdictionKey === undefined) {
         fail('no loaded unit is joined to the place');
