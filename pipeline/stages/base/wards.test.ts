@@ -1430,4 +1430,86 @@ describe('wards', () => {
       expect(formatWardLabel('3', tnComm)).toBe('District 3');
     }
   });
+
+  it('registers WV, VT, ND, AL, AK, and SD GIS boundary layers cleanly', async () => {
+    const entries = await loadBoundarySources();
+    const byKey = new Map(entries.map((e) => [e.key, e]));
+
+    // WV statewide magisterial districts (Census TIGERweb LSADC 27 & 28, 55 counties).
+    const wv = byKey.get('wv-county-magisterial-districts');
+    expect(wv).toBeDefined();
+    if (wv !== undefined) {
+      expect(wv.state_fips).toBe('54');
+      expect(wv.unit_prefix_length).toBe(5);
+      expect(wv.voters).toBe('whole_unit');
+      expect(formatWardLabel('Capon district', wv)).toBe('Capon district');
+      expect(formatWardLabel('District A', wv)).toBe('District A');
+    }
+
+    // VT statewide VCGI municipal wards + Burlington city council districts.
+    const vtWards = byKey.get('vt-municipal-wards');
+    expect(vtWards).toBeDefined();
+    if (vtWards !== undefined) {
+      expect(vtWards.state_fips).toBe('50');
+      expect(Object.keys(vtWards.unit_map ?? {})).toHaveLength(5);
+      expect(formatWardLabel('Ward 3', vtWards)).toBe('Ward 3');
+    }
+    const vtBurl = byKey.get('vt-burlington-council-districts');
+    expect(vtBurl).toBeDefined();
+    if (vtBurl !== undefined) {
+      expect(vtBurl.place_geoid).toBe('5010675');
+      expect(vtBurl.dissolve_field).toBe('LCLDIST');
+      expect(formatWardLabel('North', vtBurl)).toBe('North District');
+    }
+
+    // ND statewide voter precincts dissolved to 15 districted counties and 10 warded cities.
+    const ndComm = byKey.get('nd-county-commission-districts');
+    expect(ndComm).toBeDefined();
+    if (ndComm !== undefined) {
+      expect(ndComm.state_fips).toBe('38');
+      expect(Object.keys(ndComm.unit_map ?? {})).toHaveLength(15);
+      expect(ndComm.dissolve_field).toBe('Commissioner1');
+      expect(formatWardLabel('District 4', ndComm)).toBe('District 4');
+    }
+    const ndWards = byKey.get('nd-municipal-wards');
+    expect(ndWards).toBeDefined();
+    if (ndWards !== undefined) {
+      expect(ndWards.state_fips).toBe('38');
+      expect(Object.keys(ndWards.unit_map ?? {})).toHaveLength(10);
+      expect(ndWards.dissolve_field).toBe('Ward');
+      expect(formatWardLabel('Grand Forks Ward 7', ndWards)).toBe('Ward 7');
+    }
+
+    // AL Mobile County, Birmingham, Spanish Fort, and State BOE layers.
+    for (const key of [
+      'al-birmingham-council-districts',
+      'al-citronelle-council-districts',
+      'al-mobile-council-districts',
+      'al-mobile-county-commission-districts',
+      'al-mobile-county-school-board-districts',
+      'al-prichard-council-districts',
+      'al-spanish-fort-council-districts',
+      'al-state-board-of-education-mobile-districts',
+    ]) {
+      expect(byKey.get(key), key).toBeDefined();
+    }
+    const alSboe = byKey.get('al-state-board-of-education-mobile-districts');
+    if (alSboe !== undefined) {
+      expect(formatWardLabel('DISTRICT 5', alSboe)).toBe('District 5');
+    }
+
+    // AK Matanuska-Susitna Borough Assembly & School Board + SD Sioux Falls Council.
+    const akAsm = byKey.get('ak-matanuska-susitna-borough-assembly-districts');
+    const akSch = byKey.get('ak-matanuska-susitna-borough-school-board-districts');
+    expect(akAsm?.county_geoid).toBe('02170');
+    expect(akSch?.school_geoid).toBe('0200510');
+    if (akAsm !== undefined) {
+      expect(formatWardLabel('7', akAsm)).toBe('District 7');
+    }
+    const sdSf = byKey.get('sd-sioux-falls-council-districts');
+    expect(sdSf?.place_geoid).toBe('4659020');
+    if (sdSf !== undefined) {
+      expect(formatWardLabel('Central District', sdSf)).toBe('Central District');
+    }
+  });
 });

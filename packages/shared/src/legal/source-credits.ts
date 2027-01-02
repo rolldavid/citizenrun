@@ -227,4 +227,7 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'City of Minneapolis', url: 'https://minneapolis.maplight.com/' },
   { name: 'Illinois State Board of Elections', url: 'https://www.elections.il.gov/' },
   { name: 'Oakland Public Ethics Commission', url: 'https://data.oaklandca.gov/' },
+  { name: 'State of Vermont', url: 'https://data.vermont.gov/' },
+  { name: 'State of Oregon', url: 'https://data.oregon.gov/' },
+  { name: 'Office of the Comptroller of the Commonwealth of Massachusetts', url: 'https://cthru.data.socrata.com/' },
 ] as const;

@@ -598,4 +598,62 @@ describe('a dataset in the pay stage', () => {
     const norfolk = await realDataset('socrata-pay-datanorfolkgov-4fsk-z8s8');
     expect(norfolk.round_to_dollar).toBe(true);
   });
+
+  it('registers VT, OR, MA, and NYC Socrata payrolls with strictly zero-PII SoQL columns and state-unit parsing', async () => {
+    const piiColumns = /(?:^|,)(?:name|first_name|last_name|name_first|name_last|mid_init)(?:,|$)/i;
+    for (const [id, expectedJurisdiction, expectedSelect] of [
+      ['socrata-pay-datavermontgov-jgqy-2smf', 'state:VT', 'job_title,salary,data_as_of'],
+      [
+        'socrata-pay-dataoregongov-4cmg-5yp4',
+        'state:OR',
+        'classification,annual_salary,fiscal_year',
+      ],
+      ['socrata-pay-cthrudatasocratacom-9ttk-7vz6', 'state:MA', 'position_title,annual_rate,year'],
+      [
+        'socrata-pay-datacityofnewyorkus-k397-673e',
+        'census:194805',
+        'title_description,base_salary,fiscal_year',
+      ],
+    ] as const) {
+      const dataset = await realDataset(id);
+      expect(dataset.jurisdiction_key).toBe(expectedJurisdiction);
+      const url = new URL(payrollUrl(dataset));
+      const select = url.searchParams.get('$select') ?? '';
+      expect(select).toBe(expectedSelect);
+      expect(piiColumns.test(select)).toBe(false);
+    }
+
+    // Synthetic state-level Socrata dataset emits { state: 'ZZ' } unit records and refuses PII columns.
+    const stateDataset: SocrataPayrollDataset = {
+      ...FIXTURE_DATASET,
+      id: 'socrata-pay-stateexampletest-zzzz-0002',
+      jurisdiction_key: 'state:ZZ',
+      positions: [{ position: 'Governor', office_type_id: 'governor', title_contains: null }],
+    };
+    const parsed = parsePayrollAnswer(
+      stateDataset,
+      [{ job_title: 'Governor', annual_rate: '185000.00', year: '2026' }],
+      2026,
+    );
+    expect(parsed).toEqual([
+      {
+        year: 2026,
+        unit: { state: 'ZZ' },
+        position: 'Governor',
+        annual_observed: true,
+        rate: { kind: 'salary', amount_cents: 18_500_000, period: 'year' },
+        paid_cents: null,
+        health_cents: null,
+        retirement_cents: null,
+        source_url: 'https://data.example.test/resource/zzzz-0001.json',
+      },
+    ]);
+    expect(() =>
+      parsePayrollAnswer(
+        stateDataset,
+        [{ job_title: 'Governor', annual_rate: '185000.00', year: '2026', name: 'Synthetic Doe' }],
+        2026,
+      ),
+    ).toThrow(SocrataPayrollError);
+  });
 });
