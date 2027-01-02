@@ -1,0 +1,1484 @@
+{
+  "schema_version": 1,
+  "table_id": "ga-school-boards-2025",
+  "basis": "paid_wages",
+  "year": 2025,
+  "source": "Open Georgia (Georgia Department of Audits and Accounts)",
+  "source_url": "https://open.ga.gov/",
+  "covers": "FY2025 compensation paid to one school board member (July to June), excluding travel.",
+  "rows": [
+    {
+      "slug": "ga-appling-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 450000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 1400000
+    },
+    {
+      "slug": "ga-atkinson-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-bacon-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 355000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 375000
+    },
+    {
+      "slug": "ga-baker-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 295000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-baldwin-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 300000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 790000
+    },
+    {
+      "slug": "ga-banks-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 25000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 185000
+    },
+    {
+      "slug": "ga-barrow-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 270000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 742500
+    },
+    {
+      "slug": "ga-bartow-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 125000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 210000
+    },
+    {
+      "slug": "ga-ben-hill-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 390000
+    },
+    {
+      "slug": "ga-berrien-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 300000
+    },
+    {
+      "slug": "ga-bibb-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 720000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-bleckley-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 80000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 370000
+    },
+    {
+      "slug": "ga-brantley-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 856500,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 969000
+    },
+    {
+      "slug": "ga-brooks-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-bryan-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 900000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-bulloch-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 150000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 340000
+    },
+    {
+      "slug": "ga-burke-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 762500
+    },
+    {
+      "slug": "ga-butts-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 480000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-calhoun-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 140000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 420000
+    },
+    {
+      "slug": "ga-camden-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 740000
+    },
+    {
+      "slug": "ga-candler-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-carroll-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 1320000
+    },
+    {
+      "slug": "ga-carrollton-city-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 510414,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 600414
+    },
+    {
+      "slug": "ga-cartersville-city-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 170000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 285000
+    },
+    {
+      "slug": "ga-catoosa-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 300000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-charlton-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 172000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 356000
+    },
+    {
+      "slug": "ga-chattahoochee-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 140000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 320000
+    },
+    {
+      "slug": "ga-chattooga-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 70000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 70000
+    },
+    {
+      "slug": "ga-cherokee-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-clarke-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-clay-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 360000
+    },
+    {
+      "slug": "ga-clayton-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 2600000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-clinch-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 430000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 660000
+    },
+    {
+      "slug": "ga-coffee-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 1010628,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-colquitt-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 390000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-columbia-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 425004,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-commerce-city-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 190000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 250000
+    },
+    {
+      "slug": "ga-cook-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-coweta-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 1140000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-crisp-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 450000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 975000
+    },
+    {
+      "slug": "ga-dade-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 60000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 130000
+    },
+    {
+      "slug": "ga-dawson-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 720000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-decatur-city-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 1080000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 1125000
+    },
+    {
+      "slug": "ga-decatur-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 175000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 270000
+    },
+    {
+      "slug": "ga-dekalb-county-school-district-dekalb-county-board-of-education-member-district-1",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 1520004,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 3069175
+    },
+    {
+      "slug": "ga-dekalb-county-school-district-dekalb-county-board-of-education-member-district-2",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 1520004,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 3069175
+    },
+    {
+      "slug": "ga-dekalb-county-school-district-dekalb-county-board-of-education-member-district-3",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 1520004,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 3069175
+    },
+    {
+      "slug": "ga-dekalb-county-school-district-dekalb-county-board-of-education-member-district-4",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 1520004,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 3069175
+    },
+    {
+      "slug": "ga-dekalb-county-school-district-dekalb-county-board-of-education-member-district-5",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 1520004,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 3069175
+    },
+    {
+      "slug": "ga-dekalb-county-school-district-dekalb-county-board-of-education-member-district-6",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 1520004,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 3069175
+    },
+    {
+      "slug": "ga-dekalb-county-school-district-dekalb-county-board-of-education-member-district-7",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 1520004,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 3069175
+    },
+    {
+      "slug": "ga-dodge-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 50000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 517500
+    },
+    {
+      "slug": "ga-dooly-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 10000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 690000
+    },
+    {
+      "slug": "ga-dougherty-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 1380000
+    },
+    {
+      "slug": "ga-douglas-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 1258115,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 3157776
+    },
+    {
+      "slug": "ga-dublin-city-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 552071,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 642071
+    },
+    {
+      "slug": "ga-early-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 25000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 100000
+    },
+    {
+      "slug": "ga-echols-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 145000
+    },
+    {
+      "slug": "ga-effingham-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 400000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 1875000
+    },
+    {
+      "slug": "ga-emanuel-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 480000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-evans-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 440000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-fannin-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-fayette-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 1020000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-floyd-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-franklin-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 186852,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 467100
+    },
+    {
+      "slug": "ga-gainesville-city-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-gilmer-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 480000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-glascock-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 30000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 90000
+    },
+    {
+      "slug": "ga-glynn-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 662500,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 1635000
+    },
+    {
+      "slug": "ga-gordon-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 75000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 210000
+    },
+    {
+      "slug": "ga-grady-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 420000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-greene-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 279000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 558000
+    },
+    {
+      "slug": "ga-gwinnett-county-school-district-gwinnett-county-board-of-education-member-district-1",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 1117086,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-gwinnett-county-school-district-gwinnett-county-board-of-education-member-district-2",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 1117086,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-gwinnett-county-school-district-gwinnett-county-board-of-education-member-district-3",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 1117086,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-gwinnett-county-school-district-gwinnett-county-board-of-education-member-district-4",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 1117086,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-gwinnett-county-school-district-gwinnett-county-board-of-education-member-district-5",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 1117086,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-habersham-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 615000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-hall-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-hancock-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 815000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 925000
+    },
+    {
+      "slug": "ga-haralson-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 300000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-harris-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 180000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 520000
+    },
+    {
+      "slug": "ga-hart-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 330000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 450000
+    },
+    {
+      "slug": "ga-heard-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-henry-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 2179596,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-houston-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 760000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-irwin-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 40000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 150000
+    },
+    {
+      "slug": "ga-jackson-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 145000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 155000
+    },
+    {
+      "slug": "ga-jasper-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 300000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-jeff-davis-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 420000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-jefferson-city-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 270000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 1125000
+    },
+    {
+      "slug": "ga-jefferson-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-jenkins-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 99999,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 459996
+    },
+    {
+      "slug": "ga-johnson-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 240000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 650000
+    },
+    {
+      "slug": "ga-jones-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 180000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 600000
+    },
+    {
+      "slug": "ga-lamar-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 660000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 660000
+    },
+    {
+      "slug": "ga-lanier-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 50000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 135000
+    },
+    {
+      "slug": "ga-laurens-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 510000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 600000
+    },
+    {
+      "slug": "ga-lee-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 70000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 105000
+    },
+    {
+      "slug": "ga-liberty-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-lincoln-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 380000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-long-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-lowndes-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 65000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 229425
+    },
+    {
+      "slug": "ga-lumpkin-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 60000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 150000
+    },
+    {
+      "slug": "ga-macon-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 930000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 1050000
+    },
+    {
+      "slug": "ga-madison-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 375420,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-marietta-city-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 1500000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 1770000
+    },
+    {
+      "slug": "ga-marion-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 260000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 840000
+    },
+    {
+      "slug": "ga-mcduffie-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 65000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 170000
+    },
+    {
+      "slug": "ga-mcintosh-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 436800,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 1233500
+    },
+    {
+      "slug": "ga-meriwether-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 420000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 1830000
+    },
+    {
+      "slug": "ga-miller-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 270000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 600000
+    },
+    {
+      "slug": "ga-mitchell-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 550000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 550000
+    },
+    {
+      "slug": "ga-monroe-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 97500,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 202500
+    },
+    {
+      "slug": "ga-montgomery-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 160000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 320000
+    },
+    {
+      "slug": "ga-morgan-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 354000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 549000
+    },
+    {
+      "slug": "ga-murray-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 100000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 2271040
+    },
+    {
+      "slug": "ga-muscogee-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-newton-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 1440000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-oglethorpe-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 252000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-paulding-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 363300,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 484400
+    },
+    {
+      "slug": "ga-peach-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-pelham-city-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 210000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 260000
+    },
+    {
+      "slug": "ga-pickens-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 320000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 340000
+    },
+    {
+      "slug": "ga-pierce-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 140000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 600000
+    },
+    {
+      "slug": "ga-pike-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 280000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 300000
+    },
+    {
+      "slug": "ga-pulaski-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 180000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 210000
+    },
+    {
+      "slug": "ga-putnam-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 840000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-quitman-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-rabun-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 140000
+    },
+    {
+      "slug": "ga-randolph-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-richmond-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-rockdale-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 1517088,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-rome-city-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-schley-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 260000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 310000
+    },
+    {
+      "slug": "ga-screven-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 69000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 184000
+    },
+    {
+      "slug": "ga-seminole-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 450000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-social-circle-city-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 170000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 230000
+    },
+    {
+      "slug": "ga-stephens-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 60000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 130000
+    },
+    {
+      "slug": "ga-stewart-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 180000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-sumter-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 240000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-talbot-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 800000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 960000
+    },
+    {
+      "slug": "ga-taliaferro-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 180000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-tattnall-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 150000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 360000
+    },
+    {
+      "slug": "ga-taylor-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 160000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 740000
+    },
+    {
+      "slug": "ga-telfair-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-terrell-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 660000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 945000
+    },
+    {
+      "slug": "ga-thomas-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 110000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 240000
+    },
+    {
+      "slug": "ga-tift-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 190000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 250000
+    },
+    {
+      "slug": "ga-toombs-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 240000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-towns-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 180000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 450000
+    },
+    {
+      "slug": "ga-treutlen-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 60000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 460000
+    },
+    {
+      "slug": "ga-trion-city-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 431213,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-troup-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 390000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 990000
+    },
+    {
+      "slug": "ga-turner-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 562500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-twiggs-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 900000
+    },
+    {
+      "slug": "ga-union-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 510000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-valdosta-city-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 125000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 195000
+    },
+    {
+      "slug": "ga-walker-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 5000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 160000
+    },
+    {
+      "slug": "ga-walton-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 446424,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-ware-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 720000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-warren-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 100000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 1075000
+    },
+    {
+      "slug": "ga-washington-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 180000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 1384166
+    },
+    {
+      "slug": "ga-wayne-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 390000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 410000
+    },
+    {
+      "slug": "ga-webster-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 20000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 660000
+    },
+    {
+      "slug": "ga-wheeler-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 220000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 260000
+    },
+    {
+      "slug": "ga-white-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 375000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 450000
+    },
+    {
+      "slug": "ga-whitfield-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 180000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-wilcox-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 760000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 820000
+    },
+    {
+      "slug": "ga-wilkes-county-school-district",
+      "state": "GA",
+      "form": "exact",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ga-wilkinson-county-school-district",
+      "state": "GA",
+      "form": "range",
+      "amount_cents": 200000,
+      "period": "year",
+      "year": 2025,
+      "max_amount_cents": 480000
+    }
+  ]
+}

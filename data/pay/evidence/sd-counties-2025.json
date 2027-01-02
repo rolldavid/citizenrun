@@ -1,0 +1,2147 @@
+{
+  "schema_version": 1,
+  "table_id": "sd-counties-2025",
+  "basis": "reported_salary",
+  "year": 2025,
+  "source": "South Dakota Association of County Commissioners 2025 Wage Survey",
+  "source_url": "https://sdcountycommissioners.org/wp-content/uploads/2026/06/2025-SD-County-Wage-Benefit-Survey-Report-Complete.pdf",
+  "covers": "Reported county officer annual salary (2025 survey, data as of March 31, 2025).",
+  "rows": [
+    {
+      "slug": "sd-aurora-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5194526,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-aurora-county-board-of-commissioners",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 1053171,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-aurora-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 4936116,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-aurora-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6185575,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-aurora-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 4592138,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-brookings-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 8969700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-brookings-county-board-of-commissioners",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 2317950,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-brookings-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 9136600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-brookings-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 12088600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-brookings-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 15994300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-brown-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 8487200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-brown-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 8487200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-brown-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 10300000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-brown-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 14000000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-brown-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 8487200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-brule-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5619116,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-brule-county-board-of-commissioners",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 890336,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-brule-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5619116,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-brule-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6489830,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-brule-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 8450600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-brule-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5619116,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-buffalo-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 4410000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-buffalo-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5775000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-buffalo-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 4325300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-buffalo-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 4630500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-butte-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6495284,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-butte-county-board-of-commissioners",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 1910636,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-butte-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6794804,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-butte-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 8345542,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-butte-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 11245560,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-butte-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6719924,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-campbell-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5656984,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-campbell-county-board-of-commissioners",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 756408,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-campbell-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5656984,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-campbell-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6317179,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-campbell-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5725780,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-charles-mix-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 8737144,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-charles-mix-county-board-of-commissioners",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 1736826,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-charles-mix-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 8470358,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-charles-mix-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 10970752,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-charles-mix-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 11941280,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-charles-mix-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 8603504,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-clark-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5446900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-clark-county-board-of-commissioners",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 812700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-clark-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5183200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-clark-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6615700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-clark-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 4839500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-clark-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5026500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-clay-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 8326131,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-clay-county-board-of-commissioners",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 2340624,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-clay-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 8326131,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-clay-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 11500000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-clay-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 11897344,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-clay-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 8326131,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-corson-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5868000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-corson-county-board-of-commissioners",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-corson-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5456000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-corson-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6112000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-corson-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6084000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-corson-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5868000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-custer-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 9294720,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-custer-county-board-of-commissioners",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 1636378,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-custer-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5811796,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-custer-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 9001763,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-custer-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 12899712,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-davison-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 7200000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-davison-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6600002,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-davison-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 9233172,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-davison-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 11722808,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-davison-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6886828,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-day-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6352320,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-day-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6352320,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-day-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6760000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-day-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 7677280,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-day-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6352320,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-deuel-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5647200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-deuel-county-board-of-commissioners",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 2357400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-deuel-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6077760,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-deuel-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 7704320,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-deuel-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6539600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-deuel-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5896800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-dewey-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5739900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-dewey-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5739900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-dewey-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6913600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-dewey-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6020700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-dewey-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5739900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-douglas-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6090000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-douglas-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5670000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-douglas-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6500000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-douglas-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5670000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-douglas-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5670000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-edmunds-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5896000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-edmunds-county-board-of-commissioners",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 1386000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-edmunds-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5781000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-edmunds-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6807000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-edmunds-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5711200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-edmunds-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5781000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-faulk-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 548600,
+      "period": "month",
+      "year": 2025
+    },
+    {
+      "slug": "sd-faulk-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 471900,
+      "period": "month",
+      "year": 2025
+    },
+    {
+      "slug": "sd-faulk-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 586900,
+      "period": "month",
+      "year": 2025
+    },
+    {
+      "slug": "sd-faulk-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 404700,
+      "period": "month",
+      "year": 2025
+    },
+    {
+      "slug": "sd-faulk-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 471900,
+      "period": "month",
+      "year": 2025
+    },
+    {
+      "slug": "sd-grant-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6660180,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-grant-county-board-of-commissioners",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 2120940,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-grant-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6308200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-grant-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 8490900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-grant-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 9046800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-grant-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5753500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-gregory-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5227500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-gregory-county-board-of-commissioners",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 835540,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-gregory-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5227500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-gregory-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6033300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-gregory-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 4572000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-gregory-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5652600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-hand-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5451800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-hand-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5451800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-hand-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6297200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-hand-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6403382,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-hand-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5451800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-hanson-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6248000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-hanson-county-board-of-commissioners",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 1079200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-hanson-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5321000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-hanson-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5840300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-hanson-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5085100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-hanson-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 4713300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-harding-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 4865000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-harding-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 4865000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-harding-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6040000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-harding-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 4599400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-harding-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 4865000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-hughes-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 8240000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-hughes-county-board-of-commissioners",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 1742451,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-hughes-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 8193715,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-hughes-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 11536000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-hutchinson-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5821920,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-hutchinson-county-board-of-commissioners",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 1100008,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-hutchinson-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5724160,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-hutchinson-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5703360,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-hutchinson-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5907200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-hutchinson-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 4846400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-hyde-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6075800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-hyde-county-board-of-commissioners",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 1056700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-hyde-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6075800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-hyde-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6509700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-hyde-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5203600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-hyde-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6075800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-jerauld-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5166700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-jerauld-county-board-of-commissioners",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 801500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-jerauld-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 4848500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-jerauld-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6223400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-jerauld-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5803200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-jerauld-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 4166400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-kingsbury-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6459800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-kingsbury-county-board-of-commissioners",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 1695695,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-kingsbury-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6459800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-kingsbury-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 7395556,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-kingsbury-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6115200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-kingsbury-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6459800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-lincoln-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 11568596,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-lincoln-county-board-of-commissioners",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 2951338,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-lincoln-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 10004826,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-lincoln-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 15130518,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-lincoln-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 17305236,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-lincoln-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 10254608,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-lyman-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5595200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-lyman-county-board-of-commissioners",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 850000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-lyman-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5595200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-lyman-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 7212400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-lyman-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5792800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-lyman-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5595200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-marshall-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5840692,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-marshall-county-board-of-commissioners",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 938704,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-marshall-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5840692,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-marshall-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 7528560,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-marshall-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5355012,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-marshall-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5249998,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-mccook-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6920900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-mccook-county-board-of-commissioners",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 1135576,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-mccook-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6055795,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-mccook-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 7266960,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-mccook-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6392841,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-mccook-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5656505,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-mcpherson-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 526740,
+      "period": "month",
+      "year": 2025
+    },
+    {
+      "slug": "sd-mcpherson-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 591171,
+      "period": "month",
+      "year": 2025
+    },
+    {
+      "slug": "sd-mcpherson-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 543648,
+      "period": "month",
+      "year": 2025
+    },
+    {
+      "slug": "sd-mcpherson-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 517573,
+      "period": "month",
+      "year": 2025
+    },
+    {
+      "slug": "sd-meade-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 8216000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-meade-county-board-of-commissioners",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 2068800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-meade-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 8216000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-meade-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 10619200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-meade-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 10619200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-meade-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 8216000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-miner-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5583600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-miner-county-board-of-commissioners",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 1115100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-miner-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5851500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-miner-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6093000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-miner-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5256600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-miner-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5583600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-moody-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6777100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-moody-county-board-of-commissioners",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 1581300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-moody-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6777100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-moody-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 7687600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-moody-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 12400000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-moody-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6777100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-oglala-lakota-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5772000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-pennington-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 13200000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-pennington-county-board-of-commissioners",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 3026400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-pennington-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 11163400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-pennington-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 15833000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-pennington-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 14250000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-pennington-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 13193400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-roberts-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5714400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-roberts-county-board-of-commissioners",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 1296000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-roberts-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5445600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-roberts-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6876600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-roberts-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 10180000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-roberts-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5294400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-sanborn-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6150500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-sanborn-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6150500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-sanborn-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6922500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-sanborn-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5576500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-sanborn-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6150500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-spink-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 7992300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-spink-county-board-of-commissioners",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 1400000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-spink-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6721500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-spink-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 7992300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-spink-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6376700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-spink-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6721500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-stanley-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6132400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-stanley-county-board-of-commissioners",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 1058000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-stanley-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6028000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-stanley-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 8232900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-stanley-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6165800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-stanley-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6015500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-sully-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 4886000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-sully-county-board-of-commissioners",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 774000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-sully-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 4981900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-sully-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 7074300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-sully-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5453200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-sully-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 4982800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-tripp-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 7513090,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-tripp-county-board-of-commissioners",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 949988,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-tripp-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5356000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-tripp-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5459012,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-tripp-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 7176000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-tripp-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6545656,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-union-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 8080548,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-union-county-board-of-commissioners",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 1860000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-union-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6999996,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-union-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 9208200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-union-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 10291200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-union-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 7903104,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-walworth-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5496376,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-walworth-county-board-of-commissioners",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 1195113,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-walworth-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5485976,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-walworth-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 6683976,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-walworth-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 9180000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-walworth-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5485976,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-yankton-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 7895388,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-yankton-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 8371392,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-yankton-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 9808416,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-yankton-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 7895388,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-ziebach-county-auditor",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 4896500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-ziebach-county-register-of-deeds",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 4896500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-ziebach-county-sheriff",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 5457500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-ziebach-county-state-s-attorney",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 4951500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "sd-ziebach-county-treasurer",
+      "state": "SD",
+      "form": "exact",
+      "amount_cents": 4896500,
+      "period": "year",
+      "year": 2025
+    }
+  ]
+}

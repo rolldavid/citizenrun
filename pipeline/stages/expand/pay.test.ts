@@ -16,6 +16,7 @@ import { loadPilotUnits, runPilotExpansion } from '../pilots/harness.ts';
 import { repoRoot } from '../shared/repo.ts';
 import {
   NO_PAY_INPUTS,
+  attachGraduatedPay,
   employmentPartTimeMark,
   officePay,
   officePayYearRows,
@@ -247,7 +248,7 @@ describe('officePay', () => {
     expect(out.counts['pay_conflict']).toBe(1);
   });
 
-  it('a statutory floor (pay_min) is never pay, and pay below the floor is dropped with a conflict', () => {
+  it('a statutory floor (pay_min) is never pay, and real pay below the floor is preserved with a conflict', () => {
     const floorRow = statuteRow({
       key: 'zz-council-floor',
       pay_min: {
@@ -276,19 +277,21 @@ describe('officePay', () => {
     });
     expect(floorOnly.counts['pay_min_known']).toBe(1);
 
-    // Register pay ($7,200/yr) below the $10,000/yr statutory floor is dropped with a conflict row.
+    // Real register pay ($7,200/yr) below the $10,000/yr statutory floor is NEVER dropped;
+    // the discrepancy is recorded as a conflict row and counter alongside the observed pay.
     const belowFloor = run({ register: [registerRow()], statute: [floorRow] });
     expect(belowFloor.columns).toMatchObject({
-      pay_kind: null,
-      pay_amount_cents: null,
-      pay_annual_cents: null,
+      pay_kind: 'salary',
+      pay_amount_cents: 60_000,
+      pay_annual_cents: 720_000,
       pay_min_cents: 1_000_000,
     });
+    expect(belowFloor.counts['pay_from_register']).toBe(1);
     expect(belowFloor.counts['pay_below_min']).toBe(1);
     expect(belowFloor.conflicts).toHaveLength(1);
     expect(belowFloor.conflicts[0]?.field).toBe('pay_min_cents');
 
-    // Register pay ($12,000/yr) at or above the floor is kept alongside pay_min.
+    // Register pay ($12,000/yr) at or above the floor is kept alongside pay_min with no conflict.
     const aboveFloor = run({
       register: [registerRow({ pay: { kind: 'salary', amount_cents: 100_000, period: 'month' } })],
       statute: [floorRow],
@@ -299,6 +302,70 @@ describe('officePay', () => {
       pay_min_cents: 1_000_000,
     });
     expect(aboveFloor.conflicts).toEqual([]);
+  });
+
+  it('unnamed boards retain register pay and graduated boards recover pay via attachGraduatedPay', () => {
+    const councilRow = registerRow({
+      office_type_id: 'city-council',
+      title_contains: 'Council',
+      position: 'Council Member',
+    });
+    // Unnamed board whose title equals its unit_name (no "Council" suffix) still matches generic board fragment.
+    const unnamed = run(
+      { register: [councilRow], statute: [] },
+      {
+        office: {
+          office_type_id: 'city-council',
+          unit_name: 'Fixture City',
+          title: 'Fixture City',
+        },
+      },
+    );
+    expect(unnamed.columns.pay_amount_cents).toBe(60_000);
+    expect(unnamed.columns.pay_annual_cents).toBe(720_000);
+
+    // Non-board multi-office buckets still require strict title_contains matching.
+    const clerkRow = registerRow({
+      office_type_id: 'city-officer',
+      title_contains: 'clerk',
+      position: 'City Clerk',
+    });
+    expect(
+      run(
+        { register: [clerkRow], statute: [] },
+        {
+          office: {
+            office_type_id: 'city-officer',
+            unit_name: 'Fixture City',
+            title: 'Fixture City',
+          },
+        },
+      ).columns.pay_amount_cents,
+    ).toBeNull();
+
+    // A board that graduated out of placeholder status recovers its register pay and pay years.
+    const graduated = attachGraduatedPay({
+      state: 'ZZ',
+      offices: [
+        officeFixture('zz-fixture-city-council', {
+          jurisdiction_key: OFFICE.jurisdiction_key,
+          office_type_id: 'city-council',
+          title: 'Fixture City',
+          placeholder: false,
+        }),
+      ],
+      units: new Map([
+        [
+          OFFICE.jurisdiction_key,
+          { kind: 'city', name: 'Fixture City', population: 2000, functionName: null },
+        ],
+      ]),
+      pay: { register: [councilRow], statute: [], authorityRules: [], lawRules: [] },
+      now: NOW,
+    });
+    expect(graduated.graduatedWithPay).toBe(1);
+    expect(graduated.offices[0]?.pay_annual_cents).toBe(720_000);
+    expect(graduated.payYears).toHaveLength(1);
   });
 
   it('omits an ungrounded pay_min so the expanded office row satisfies BOfficeSchema', () => {

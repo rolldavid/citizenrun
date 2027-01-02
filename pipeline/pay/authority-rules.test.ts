@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   classifyPayDecisionStage,
   findPayAuthorityFallback,
+  findPayAuthorityStructuredPay,
   isDisplayablePayStage,
   loadPayAuthorityRules,
   summarizePayAuthorityCoverage,
@@ -57,12 +58,19 @@ describe('data/pay/authority-rules.yaml', () => {
           : rule.population_max !== null
             ? rule.population_max
             : 10_000;
+      const unitName =
+        rule.name_pattern === 'public water district'
+          ? 'Oakwood Public Water District'
+          : rule.name_pattern === 'watershed'
+            ? 'Prairie Watershed District'
+            : 'Fixture Unit';
       const match = findPayAuthorityFallback(
         {
           state: rule.state,
           jurisdiction_kind: sample.jurisdiction_kind,
           office_type_id: sample.office_type_id,
           special_district_function: rule.district_function,
+          unit_name: unitName,
           population,
           placeholder: false,
         },
@@ -236,6 +244,94 @@ describe('data/pay/authority-rules.yaml', () => {
         NOW,
       ),
     ).toBeNull();
+  });
+
+  it('removes false Maine school rule, narrows Illinois public water districts to 25, and structures verified figures', () => {
+    const rules = loadPayAuthorityRules();
+    expect(rules.some((r) => r.key === 'me-school-district')).toBe(false);
+
+    const ilWater = rules.find((r) => r.key === 'il-special-district-water-supply');
+    expect(ilWater).toBeDefined();
+    expect(ilWater?.open_offices_answered).toBe(25);
+    expect(ilWater?.name_pattern).toBe('public water district');
+    expect(ilWater?.amount_cents).toBe(120_000);
+    expect(ilWater?.period).toBe('year');
+
+    // Matches a named Illinois Public Water District, refuses other water supply units.
+    const matchedIl = findPayAuthorityStructuredPay(
+      {
+        state: 'IL',
+        jurisdiction_kind: 'special_district',
+        office_type_id: 'water-district-board',
+        special_district_function: '91 - WATER SUPPLY',
+        unit_name: 'Oakwood Public Water District',
+        population: null,
+        placeholder: false,
+      },
+      rules,
+      NOW,
+    );
+    expect(matchedIl).toMatchObject({
+      kind: 'max',
+      amount_cents: 120_000,
+      period: 'year',
+      annual_cap_cents: 120_000,
+    });
+    const rejectedIl = findPayAuthorityStructuredPay(
+      {
+        state: 'IL',
+        jurisdiction_kind: 'special_district',
+        office_type_id: 'water-district-board',
+        special_district_function: '91 - WATER SUPPLY',
+        unit_name: 'Oakwood Water Commission',
+        population: null,
+        placeholder: false,
+      },
+      rules,
+      NOW,
+    );
+    expect(rejectedIl).toBeNull();
+
+    // Verified official-text MO fire district cap and AZ fire unpaid rule emit structured pay.
+    const moFire = findPayAuthorityStructuredPay(
+      {
+        state: 'MO',
+        jurisdiction_kind: 'special_district',
+        office_type_id: 'fire-district-board',
+        special_district_function: '24 - LOCAL FIRE PROTECTION',
+        unit_name: 'Fixture Fire Protection District',
+        population: null,
+        placeholder: false,
+      },
+      rules,
+      NOW,
+    );
+    expect(moFire).toMatchObject({
+      kind: 'max',
+      amount_cents: 10_000,
+      period: 'meeting',
+      annual_cap_cents: 240_000,
+    });
+
+    const azFire = findPayAuthorityStructuredPay(
+      {
+        state: 'AZ',
+        jurisdiction_kind: 'special_district',
+        office_type_id: 'fire-district-board',
+        special_district_function: '24 - LOCAL FIRE PROTECTION',
+        unit_name: 'Fixture Fire District',
+        population: null,
+        placeholder: false,
+      },
+      rules,
+      NOW,
+    );
+    expect(azFire?.kind).toBe('unpaid');
+
+    const withStructuredNumbers = rules.filter(
+      (r) => r.amount_cents != null || r.amount_min_cents != null,
+    );
+    expect(withStructuredNumbers.length).toBeGreaterThanOrEqual(54);
   });
 });
 
