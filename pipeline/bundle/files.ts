@@ -157,18 +157,24 @@ export function encodeFile<T>(
  * Streaming variant of `encodeFile`: sorts row references by `source_key`, validates each row
  * lazily as it streams batches into `createGzip({ level: 9 })` so large tables never duplicate
  * their full parsed object graph in memory, and produces byte-identical output.
+ * When `opts.onInvalidRow` is supplied, schema-invalid rows are reported and skipped inline rather
+ * than throwing `BundleRowInvalid`, eliminating the need for a separate full-table Zod clone pass.
  */
 export async function encodeFileAsync<T>(
   rows: readonly T[],
   schema: z.ZodType<T>,
   file = 'bundle',
+  opts?: { readonly onInvalidRow?: (row: unknown, error: z.ZodError) => void },
 ): Promise<{ bytes: Uint8Array; sha256: string; rows: number }> {
-  for (const row of rows) {
-    const key = (row as { source_key?: unknown } | null | undefined)?.source_key;
-    if (typeof key !== 'string') {
-      const result = schema.safeParse(row);
-      if (!result.success) {
-        throw new BundleRowInvalid(file, '(no key)');
+  const onInvalidRow = opts?.onInvalidRow;
+  if (onInvalidRow === undefined) {
+    for (const row of rows) {
+      const key = (row as { source_key?: unknown } | null | undefined)?.source_key;
+      if (typeof key !== 'string') {
+        const result = schema.safeParse(row);
+        if (!result.success) {
+          throw new BundleRowInvalid(file, '(no key)');
+        }
       }
     }
   }
@@ -192,17 +198,23 @@ export async function encodeFileAsync<T>(
   });
 
   let batch = '';
+  let written = 0;
   const total = sorted.length;
   for (let i = 0; i < total; i += 1) {
     const raw = sorted[i];
     sorted[i] = undefined as never;
     const result = schema.safeParse(raw);
     if (!result.success) {
+      if (onInvalidRow !== undefined) {
+        onInvalidRow(raw, result.error);
+        continue;
+      }
       const key = (raw as { source_key?: unknown } | null | undefined)?.source_key;
       gzip.removeAllListeners();
       gzip.destroy();
       throw new BundleRowInvalid(file, typeof key === 'string' ? key : '(no key)');
     }
+    written += 1;
     batch += `${JSON.stringify(ordered(schema, result.data))}\n`;
     if (batch.length >= BATCH_CHARS) {
       const ok = gzip.write(Buffer.from(batch, 'utf8'));
@@ -218,5 +230,5 @@ export async function encodeFileAsync<T>(
   gzip.end();
 
   const bytes = normaliseGzipHeader(await collected);
-  return { bytes, sha256: sha256Hex(bytes), rows: total };
+  return { bytes, sha256: sha256Hex(bytes), rows: written };
 }

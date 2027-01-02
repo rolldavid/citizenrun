@@ -650,6 +650,16 @@ function withoutDependents(
   };
 }
 
+/** Tables whose dropped keys can cascade to dependent rows in `withoutDependents`. */
+const CASCADING_TABLES: ReadonlySet<StateTable> = new Set<StateTable>([
+  'jurisdictions',
+  'districts',
+  'offices',
+  'elections',
+  'people',
+  'legislative_committees',
+]);
+
 /**
  * The scopes of an edition (its states and the nation) without what any of them still says about a row
  * another one left out: a holder of a national office whose person was a state's row, say. A key that
@@ -662,16 +672,26 @@ export function settleDropped(
   const gone = new Map<StateTable, Set<string>>();
   const add = (dropped: DroppedKeys) => {
     for (const [table, keys] of dropped) {
-      gone.set(table, new Set([...(gone.get(table) ?? []), ...keys]));
+      if (!CASCADING_TABLES.has(table) || keys.size === 0) continue;
+      let existing = gone.get(table);
+      if (existing === undefined) {
+        existing = new Set(keys);
+        gone.set(table, existing);
+      } else {
+        for (const key of keys) existing.add(key);
+      }
     }
   };
-  const count = () => [...gone.values()].reduce((sum, keys) => sum + keys.size, 0);
+  const count = () => {
+    let total = 0;
+    for (const keys of gone.values()) total += keys.size;
+    return total;
+  };
   left.forEach(add);
-  if (count() > 0) {
-    for (const [table, keys] of gone) {
-      for (const rows of scopes) {
-        for (const row of (rows[table] ?? []) as readonly KeyedRow[]) keys.delete(row.source_key);
-      }
+  if (count() === 0) return [...scopes];
+  for (const [table, keys] of gone) {
+    for (const rows of scopes) {
+      for (const row of (rows[table] ?? []) as readonly KeyedRow[]) keys.delete(row.source_key);
     }
   }
   let settled = [...scopes];

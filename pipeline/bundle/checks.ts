@@ -432,71 +432,75 @@ export async function updateSlugRegistries(
       held.set(slug, identity);
       next.set(identity, slug);
     }
+    held.clear();
     return next;
   };
-  const officeRegistry = await loadSlugRegistry(ctx.bucket, 'offices');
-  const refList = [...refs.values()];
-  const replayedRegistry = applyOfficeSlugTransfers(
-    officeRegistry,
-    recordedOfficeSlugTransfers(officeRegistry, refList),
-  );
-  // Stage 4 gives a held slug to a new office only by a transfer, so a claim without a record names
-  // the one successor, however many other new offices the land has. Only load the previous full
-  // bundle's offices and build slug-base requests when an unregistered office actually claims a
-  // held slug, avoiding multi-gigabyte heap spikes during nationwide bundle assembly.
-  const held = new Set(replayedRegistry.values());
-  const claimRefs = refList.filter(
-    (ref) =>
-      ref.slug_from === undefined && !replayedRegistry.has(ref.identity) && held.has(ref.slug),
-  );
-  let effectiveOfficeRegistry = replayedRegistry;
-  if (claimRefs.length > 0) {
-    const claimSlugs = new Set(claimRefs.map((ref) => ref.slug));
-    const claimUnitKeys = new Set(claimRefs.map((ref) => ref.jurisdiction_key));
-    const priorOffices =
-      options.priorOffices !== undefined
-        ? options.priorOffices
-        : await loadPublishedOffices(ctx.bucket, undefined, claimUnitKeys);
-    const officeBySlug = new Map<string, Pick<BOffice, 'slug' | 'title'>>();
-    for (const office of options.offices ?? []) {
-      if (claimSlugs.has(office.slug)) officeBySlug.set(office.slug, office);
+  let offices: Map<string, string>;
+  {
+    const officeRegistry = await loadSlugRegistry(ctx.bucket, 'offices');
+    const refList = [...refs.values()];
+    const replayedRegistry = applyOfficeSlugTransfers(
+      officeRegistry,
+      recordedOfficeSlugTransfers(officeRegistry, refList),
+    );
+    // Stage 4 gives a held slug to a new office only by a transfer, so a claim without a record names
+    // the one successor, however many other new offices the land has. Only load the previous full
+    // bundle's offices and build slug-base requests when an unregistered office actually claims a
+    // held slug, avoiding multi-gigabyte heap spikes during nationwide bundle assembly.
+    const held = new Set(replayedRegistry.values());
+    const claimRefs = refList.filter(
+      (ref) =>
+        ref.slug_from === undefined && !replayedRegistry.has(ref.identity) && held.has(ref.slug),
+    );
+    let effectiveOfficeRegistry = replayedRegistry;
+    if (claimRefs.length > 0) {
+      const claimSlugs = new Set(claimRefs.map((ref) => ref.slug));
+      const claimUnitKeys = new Set(claimRefs.map((ref) => ref.jurisdiction_key));
+      const priorOffices =
+        options.priorOffices !== undefined
+          ? options.priorOffices
+          : await loadPublishedOffices(ctx.bucket, undefined, claimUnitKeys);
+      const officeBySlug = new Map<string, Pick<BOffice, 'slug' | 'title'>>();
+      for (const office of options.offices ?? []) {
+        if (claimSlugs.has(office.slug)) officeBySlug.set(office.slug, office);
+      }
+      const jurisdictionByKey = new Map<
+        string,
+        Pick<BJurisdiction, 'source_key' | 'state' | 'name'>
+      >();
+      for (const unit of options.jurisdictions ?? []) {
+        if (claimUnitKeys.has(unit.source_key)) jurisdictionByKey.set(unit.source_key, unit);
+      }
+      const refByIdentity = new Map(claimRefs.map((ref) => [ref.identity, ref]));
+      const claims: OfficeSlugRequest[] = claimRefs.map((ref) => {
+        const office = officeBySlug.get(ref.slug);
+        const unit = jurisdictionByKey.get(ref.jurisdiction_key);
+        const base =
+          office !== undefined && unit !== undefined
+            ? officeSlugBase(unit.state, unit.name, office.title)
+            : '';
+        return {
+          identity: ref.identity,
+          base,
+          officeTypeId: ref.office_type_id,
+          jurisdictionKey: ref.jurisdiction_key,
+          jurisdictionKind: ref.jurisdiction_kind,
+          districtKey: ref.district_key,
+        };
+      });
+      const acceptedTransfers = planOfficeSlugTransfers(replayedRegistry, claims, {
+        activeIdentities: new Set(refList.map((ref) => ref.identity)),
+        priorOffices,
+      }).filter((transfer) => refByIdentity.get(transfer.toIdentity)?.slug === transfer.slug);
+      effectiveOfficeRegistry = applyOfficeSlugTransfers(replayedRegistry, acceptedTransfers);
     }
-    const jurisdictionByKey = new Map<
-      string,
-      Pick<BJurisdiction, 'source_key' | 'state' | 'name'>
-    >();
-    for (const unit of options.jurisdictions ?? []) {
-      if (claimUnitKeys.has(unit.source_key)) jurisdictionByKey.set(unit.source_key, unit);
-    }
-    const refByIdentity = new Map(claimRefs.map((ref) => [ref.identity, ref]));
-    const claims: OfficeSlugRequest[] = claimRefs.map((ref) => {
-      const office = officeBySlug.get(ref.slug);
-      const unit = jurisdictionByKey.get(ref.jurisdiction_key);
-      const base =
-        office !== undefined && unit !== undefined
-          ? officeSlugBase(unit.state, unit.name, office.title)
-          : '';
-      return {
-        identity: ref.identity,
-        base,
-        officeTypeId: ref.office_type_id,
-        jurisdictionKey: ref.jurisdiction_key,
-        jurisdictionKind: ref.jurisdiction_kind,
-        districtKey: ref.district_key,
-      };
-    });
-    const acceptedTransfers = planOfficeSlugTransfers(replayedRegistry, claims, {
-      activeIdentities: new Set(refList.map((ref) => ref.identity)),
-      priorOffices,
-    }).filter((transfer) => refByIdentity.get(transfer.toIdentity)?.slug === transfer.slug);
-    effectiveOfficeRegistry = applyOfficeSlugTransfers(replayedRegistry, acceptedTransfers);
+    held.clear();
+    offices = check(
+      'offices',
+      effectiveOfficeRegistry,
+      refList.map((ref) => ({ identity: ref.identity, slug: ref.slug })),
+    );
   }
-  held.clear();
-  const offices = check(
-    'offices',
-    effectiveOfficeRegistry,
-    refList.map((ref) => ({ identity: ref.identity, slug: ref.slug })),
-  );
   const persons = check(
     'people',
     await loadSlugRegistry(ctx.bucket, 'people'),
