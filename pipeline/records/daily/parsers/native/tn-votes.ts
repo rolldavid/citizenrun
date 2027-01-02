@@ -5,6 +5,7 @@
 // `FLOOR VOTE:` blocks while excluding committee/subcommittee votes, and verifying Ayes/Noes/PNV
 // stated tallies against parsed member lists.
 import { load } from 'cheerio';
+import { appendAll } from '../../../../lib/arrays.ts';
 import { bump } from '../../../openstates-build.ts';
 import type { Counts } from '../../../openstates-build.ts';
 import { OwnSiteFormatError, assembleRows } from '../common.ts';
@@ -255,17 +256,17 @@ function parseTnPanel(
       }
       const ayeList = AYE_LIST_RE.exec(line);
       if (ayeList?.[1] !== undefined) {
-        yesNames.push(...parseTnNameList(ayeList[1]));
+        appendAll(yesNames, parseTnNameList(ayeList[1]));
         continue;
       }
       const noList = NO_LIST_RE.exec(line);
       if (noList?.[1] !== undefined) {
-        noNames.push(...parseTnNameList(noList[1]));
+        appendAll(noNames, parseTnNameList(noList[1]));
         continue;
       }
       const pnvList = PNV_LIST_RE.exec(line);
       if (pnvList?.[1] !== undefined) {
-        pnvNames.push(...parseTnNameList(pnvList[1]));
+        appendAll(pnvNames, parseTnNameList(pnvList[1]));
       }
     }
 
