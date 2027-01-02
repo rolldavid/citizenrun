@@ -3,6 +3,7 @@ import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fak
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { rowCarriesContact } from './types.ts';
 import {
+  DEFAULT_MAX_MUNIHUB_ISSUERS,
   MUNIHUB_PACE_MS,
   NJ_MUNIHUB_BONDS,
   NJ_MUNIHUB_SITEMAP_URL,
@@ -18,6 +19,7 @@ import {
   SOURCE_IDS,
   extractMuniHubOfficialStatementUrls,
   isAllowedMuniHubUrl,
+  mergeNjMuniHubBondRows,
   parseMuniHubSitemapXml,
   parseNjMuniHubOfficialStatementText,
   parseNvMcgillRuthWaterHtml,
@@ -206,6 +208,164 @@ Riley Park              Bond Counsel        N/A
     expect(res.kind).toBe('ok');
     expect(sleepCalls).toEqual([10_000]);
     expect(NJ_MUNIHUB_BONDS.key).toBe('nj-munihub-bonds');
+    expect(DEFAULT_MAX_MUNIHUB_ISSUERS).toBe(40);
+  });
+
+  it('nj-munihub-bonds: rotates deterministically across UTC days and merges slices without dropping prior issuers', async () => {
+    const slugs = ['alpha-nj', 'bravo-nj', 'charlie-nj', 'delta-nj', 'echo-nj', 'foxtrot-nj'];
+    const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
+      <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+        ${slugs.map((slug) => `<url><loc>https://munihub.com/municard/${slug}/</loc></url>`).join('\n')}
+      </urlset>`;
+
+    const fetchedPagesByDay: string[][] = [];
+    for (const day of ['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02']) {
+      const bucket = createMemoryBucket();
+      const visited: string[] = [];
+      const fixtures: Record<string, { body: string; contentType: string }> = {
+        [NJ_MUNIHUB_SITEMAP_URL]: { body: sitemapXml, contentType: 'application/xml' },
+      };
+      for (const slug of slugs) {
+        fixtures[`https://munihub.com/municard/${slug}/`] = {
+          body: `<html><body><h1>Borough of ${slug}</h1></body></html>`,
+          contentType: 'text/html',
+        };
+      }
+      const baseFetcher = fakeFetcher(bucket, fixtures);
+      const spyFetcher: typeof baseFetcher = {
+        ...baseFetcher,
+        fetch: async (req) => {
+          if (req.url.includes('/municard/')) visited.push(req.url);
+          return baseFetcher.fetch(req);
+        },
+      };
+      const res = await readNjMuniHubBonds(
+        fixtureContext({ bucket, fetcher: spyFetcher, now: new Date(`${day}T00:00:00Z`) }),
+        {
+          maxIssuers: 2,
+          sleep: () => Promise.resolve(),
+        },
+      );
+      expect(res.kind).toBe('ok');
+      expect(visited).toHaveLength(2);
+      fetchedPagesByDay.push(visited);
+    }
+
+    // Days 1..3 cover all 6 issuers with zero overlap, and Day 4 wraps back to Day 1's slice.
+    const firstThreeDays = fetchedPagesByDay.slice(0, 3).flat();
+    expect(new Set(firstThreeDays).size).toBe(6);
+    expect(fetchedPagesByDay[3]).toEqual(fetchedPagesByDay[0]);
+
+    // `mergeNjMuniHubBondRows` preserves unvisited issuers and same-name towns in other counties
+    // or with different unit kinds, while replacing updated issuers even across newer PDF URLs.
+    const priorStored = [
+      {
+        source_url: 'https://munihub.com/wp-content/uploads/2025/09/freehold-borough-os.pdf',
+        unit_name: 'Freehold',
+        unit_kind: 'borough' as const,
+        unit_county: 'Monmouth',
+        name: 'Prior Freehold Borough Mayor',
+      },
+      {
+        source_url: 'https://munihub.com/wp-content/uploads/2025/09/freehold-township-os.pdf',
+        unit_name: 'Freehold',
+        unit_kind: 'township' as const,
+        unit_county: 'Monmouth',
+        name: 'Keep Freehold Township Mayor',
+      },
+      {
+        source_url: 'https://munihub.com/wp-content/uploads/2025/09/washington-bergen-os.pdf',
+        unit_name: 'Washington',
+        unit_kind: 'township' as const,
+        unit_county: 'Bergen',
+        name: 'Keep Bergen Washington Mayor',
+      },
+      {
+        source_url: 'https://munihub.com/wp-content/uploads/2025/09/washington-morris-os.pdf',
+        unit_name: 'Washington',
+        unit_kind: 'township' as const,
+        unit_county: 'Morris',
+        name: 'Prior Morris Washington Mayor',
+      },
+    ];
+    const freshSlice = [
+      {
+        source_url: 'https://munihub.com/wp-content/uploads/2026/09/freehold-borough-os-v2.pdf',
+        unit_name: 'Freehold',
+        unit_kind: 'borough' as const,
+        unit_county: 'Monmouth',
+        name: 'Updated Freehold Borough Mayor',
+      },
+      {
+        source_url: 'https://munihub.com/wp-content/uploads/2026/09/washington-morris-os-v2.pdf',
+        unit_name: 'Washington',
+        unit_kind: 'township' as const,
+        unit_county: 'Morris',
+        name: 'Updated Morris Washington Mayor',
+      },
+      {
+        source_url: 'https://munihub.com/wp-content/uploads/2026/09/sampleton-os.pdf',
+        unit_name: 'Sampleton',
+        unit_kind: 'borough' as const,
+        unit_county: 'Bergen',
+        name: 'New Sampleton Mayor',
+      },
+    ];
+    const merged = mergeNjMuniHubBondRows(priorStored, freshSlice);
+    expect(merged.map((r) => r.name)).toEqual([
+      'Keep Freehold Township Mayor',
+      'Keep Bergen Washington Mayor',
+      'Updated Freehold Borough Mayor',
+      'Updated Morris Washington Mayor',
+      'New Sampleton Mayor',
+    ]);
+
+    // When `readNjMuniHubBonds` is called with `priorRows` and tonight's slice yields no PDFs,
+    // all previously stored rows are preserved intact.
+    const priorOs = parseNjMuniHubOfficialStatementText(
+      `OFFICIAL STATEMENT DATED SEPTEMBER 10, 2026
+BOROUGH OF SAMPLETON, COUNTY OF BERGEN, NEW JERSEY
+
+MAYOR AND COUNCIL
+Name                    Title               Term Expires
+Avery Brook             Mayor               December 31, 2027
+`,
+      {
+        issuerName: 'Borough of Sampleton, County of Bergen, New Jersey',
+        sourceUrl: 'https://munihub.com/wp-content/uploads/2026/09/sampleton-os.pdf',
+        readOn: '2026-12-30',
+        lastElectionDate: '2025-11-04',
+      },
+    );
+    expect(priorOs.rows).toHaveLength(1);
+    const preserveBucket = createMemoryBucket();
+    const preserveRes = await readNjMuniHubBonds(
+      fixtureContext({
+        bucket: preserveBucket,
+        fetcher: fakeFetcher(preserveBucket, {
+          [NJ_MUNIHUB_SITEMAP_URL]: { body: sitemapXml, contentType: 'application/xml' },
+          ...Object.fromEntries(
+            slugs.map((slug) => [
+              `https://munihub.com/municard/${slug}/`,
+              {
+                body: `<html><body><h1>Borough of ${slug}</h1></body></html>`,
+                contentType: 'text/html',
+              },
+            ]),
+          ),
+        }),
+        now: new Date('2026-12-31T00:00:00Z'),
+      }),
+      {
+        maxIssuers: 2,
+        priorRows: priorOs.rows,
+        sleep: () => Promise.resolve(),
+      },
+    );
+    expect(preserveRes.kind).toBe('ok');
+    if (preserveRes.kind === 'ok') {
+      expect(preserveRes.rows.map((r) => r.holder?.full)).toEqual(['Avery Brook']);
+    }
   });
 
   it('ny-lwv-east-nassau: parses Nassau County village mayors with secondary-proof tagging, asOf 2026-03-18, and zero PII', async () => {

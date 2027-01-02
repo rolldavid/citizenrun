@@ -818,4 +818,156 @@ describe('namesake safety cases (16 synthetic scenarios)', () => {
     expect(rejectedLocal.rows).toHaveLength(2);
     expect(rejectedLocal.kept).toEqual([{ office: key, reason: 'other_name' }]);
   });
+
+  it('preserves a previously accepted local mayor key over higher-ranked newly arrived local keys', () => {
+    const rosterPerson = person(`roster:${key}:fixture person`, { name: 'Fixture Person' });
+    const resultPerson = person(`result:${key}:fixture person`, { name: 'Fixture Person' });
+    const wikidataPerson = person('wikidata:Q1', {
+      name: 'Fixture Person',
+      photo,
+      website: 'https://example.test/mayor',
+    });
+    const winnerProof = proof({
+      ...localProof,
+      derived: { rule: 'result_winner', inputs: [`${key}|2026-11-03|general|`] },
+    });
+    const rosterRow = holder(key, rosterPerson.source_key, {
+      since: '2026-12-01',
+      term_end: '2030-12-01',
+      source_key: `${key}|${rosterPerson.source_key}|2026-12-01`,
+      field_meta: {
+        person: localProof,
+        since: proof({ ...localProof, quote: 'Started 2026-12-01' }),
+        term_end: proof({ ...localProof, quote: 'Ends 2030-12-01' }),
+      },
+    });
+    const resultRow = holder(key, resultPerson.source_key, {
+      since: '2026-12-01',
+      term_end: '2030-12-01',
+      source_key: `${key}|${resultPerson.source_key}|2026-12-01`,
+      field_meta: { person: winnerProof, since: winnerProof, term_end: winnerProof },
+    });
+    const wikidataRow = holder(key, wikidataPerson.source_key, {
+      since: '2026-12-01',
+      source_key: `${key}|${wikidataPerson.source_key}|2026-12-01`,
+      field_meta: {
+        person: localProof,
+        since: proof({ ...localProof, quote: 'Started 2026-12-01' }),
+      },
+    });
+
+    // 1. Previously active `result:` key survives when a new `roster:` row arrives.
+    const keepResult = mayorAssignments({
+      ...config,
+      today: '2027-01-02',
+      people: [rosterPerson, resultPerson],
+      officeholders: [rosterRow, resultRow],
+      previousMayorKeys: new Set([`${key}|${resultPerson.source_key}`]),
+    });
+    expect(keepResult.rows).toHaveLength(1);
+    expect(keepResult.rows[0]?.person_key).toBe(resultPerson.source_key);
+    expect(keepResult.people.map((p) => p.source_key)).toEqual([resultPerson.source_key]);
+    expect([...keepResult.joined]).toEqual([[rosterPerson.source_key, resultPerson.source_key]]);
+
+    // 2. Previously active `roster:` key survives when a new `wikidata:` row arrives
+    //    (preserving its permanent person ID while still absorbing Wikidata photo/website).
+    const keepRosterOverWikidata = mayorAssignments({
+      ...config,
+      today: '2027-01-02',
+      people: [wikidataPerson, rosterPerson],
+      officeholders: [wikidataRow, rosterRow],
+      previousMayorKeys: new Set([`${key}|${rosterPerson.source_key}`]),
+    });
+    expect(keepRosterOverWikidata.rows).toHaveLength(1);
+    expect(keepRosterOverWikidata.rows[0]?.person_key).toBe(rosterPerson.source_key);
+    expect(keepRosterOverWikidata.people).toEqual([
+      { ...rosterPerson, photo, website: 'https://example.test/mayor' },
+    ]);
+    expect([...keepRosterOverWikidata.joined]).toEqual([
+      [wikidataPerson.source_key, rosterPerson.source_key],
+    ]);
+
+    // 3. Previously active `roster:` key also survives when a new `result:` row arrives.
+    const keepRosterOverResult = mayorAssignments({
+      ...config,
+      today: '2027-01-02',
+      people: [rosterPerson, resultPerson],
+      officeholders: [rosterRow, resultRow],
+      previousMayorKeys: new Set([`${key}|${rosterPerson.source_key}`]),
+    });
+    expect(keepRosterOverResult.rows).toHaveLength(1);
+    expect(keepRosterOverResult.rows[0]?.person_key).toBe(rosterPerson.source_key);
+    expect([...keepRosterOverResult.joined]).toEqual([
+      [resultPerson.source_key, rosterPerson.source_key],
+    ]);
+
+    // 4. When neither key (or both keys, or only another office's key) was previously active,
+    //    the deterministic rank (`wikidata > legistar > roster > result`) applies cleanly.
+    for (const previousMayorKeys of [
+      undefined,
+      new Set<string>(),
+      new Set([`zz-other-office|${resultPerson.source_key}`]),
+      new Set([`${key}|${rosterPerson.source_key}`, `${key}|${resultPerson.source_key}`]),
+    ]) {
+      const rankedRosterOverResult = mayorAssignments({
+        ...config,
+        today: '2027-01-02',
+        people: [resultPerson, rosterPerson],
+        officeholders: [resultRow, rosterRow],
+        ...(previousMayorKeys !== undefined ? { previousMayorKeys } : {}),
+      });
+      expect(rankedRosterOverResult.rows).toHaveLength(1);
+      expect(rankedRosterOverResult.rows[0]?.person_key).toBe(rosterPerson.source_key);
+    }
+
+    for (const previousMayorKeys of [
+      undefined,
+      new Set<string>(),
+      new Set([`zz-other-office|${rosterPerson.source_key}`]),
+      new Set([`${key}|${wikidataPerson.source_key}`, `${key}|${rosterPerson.source_key}`]),
+    ]) {
+      const rankedWikidataOverRoster = mayorAssignments({
+        ...config,
+        today: '2027-01-02',
+        people: [rosterPerson, wikidataPerson],
+        officeholders: [rosterRow, wikidataRow],
+        ...(previousMayorKeys !== undefined ? { previousMayorKeys } : {}),
+      });
+      expect(rankedWikidataOverRoster.rows).toHaveLength(1);
+      expect(rankedWikidataOverRoster.rows[0]?.person_key).toBe(wikidataPerson.source_key);
+    }
+
+    // 5. Wiring through `assemble(..., { previousMayorKeys })` preserves the live `result:` key.
+    const assembled = assemble(
+      {
+        states: [
+          {
+            ...stateInputs({
+              expand: { offices: [single] },
+              people: { people: [resultPerson], officeholders: [resultRow] },
+            }),
+            local: {
+              meta: stageMeta('s09-local'),
+              people: [rosterPerson],
+              officeholders: [rosterRow],
+              person_aliases: [],
+              facts: [],
+              assets: [],
+            },
+          },
+        ],
+        missing: [],
+        zipCentroids: [],
+        zipMeta: null,
+        givenNameAliases: [],
+        givenNameMeta: null,
+        listingWebsites: new Map<string, number>(),
+        boundarySources: [],
+      },
+      '2027-01-02',
+      { previousMayorKeys: new Set([`${key}|${resultPerson.source_key}`]) },
+    );
+    expect(assembled.states[0]?.rows.officeholders).toHaveLength(1);
+    expect(assembled.states[0]?.rows.officeholders[0]?.person_key).toBe(resultPerson.source_key);
+  });
 });

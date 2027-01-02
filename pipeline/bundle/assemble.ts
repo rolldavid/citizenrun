@@ -620,6 +620,7 @@ function assembleState(
   input: StateInputs,
   activity: RecordActivityContext = null,
   today?: string,
+  previousMayorKeys?: ReadonlySet<string>,
 ): {
   state: AssembledState;
   geometry: BGeometry[];
@@ -1466,6 +1467,7 @@ function assembleState(
       people: rows.people,
       aliases: rows.person_aliases,
       referenced,
+      ...(previousMayorKeys !== undefined ? { previousMayorKeys } : {}),
     });
     rows.officeholders = mayor.rows;
     rows.people = mayor.people;
@@ -1580,10 +1582,15 @@ export type BundleAssembler = {
  */
 export function createBundleAssembler(
   today?: string,
-  opts?: { readonly retainStates?: boolean; readonly retainGeometry?: boolean },
+  opts?: {
+    readonly retainStates?: boolean;
+    readonly retainGeometry?: boolean;
+    readonly previousMayorKeys?: ReadonlySet<string>;
+  },
 ): BundleAssembler {
   const retainStates = opts?.retainStates ?? true;
   const retainGeometry = opts?.retainGeometry ?? true;
+  const previousMayorKeys = opts?.previousMayorKeys;
   const states: AssembledState[] = [];
   const geometry = new Map<string, readonly BGeometry[]>();
   const officeRefs = new Map<string, OfficeRefRow>();
@@ -1595,7 +1602,7 @@ export function createBundleAssembler(
 
   return {
     addState(input, activity = null) {
-      const built = assembleState(input, activity, today);
+      const built = assembleState(input, activity, today, previousMayorKeys);
       for (const person of built.state.rows.people) {
         statePeople.add(person.source_key);
       }
@@ -1681,9 +1688,16 @@ export function assemble(
     readonly onStateAssembled?: (index: number) => void;
     /** Called immediately after `inputs.nation` has been assembled so callers can release its raw inputs. */
     readonly onNationAssembled?: () => void;
+    /** Active `office_key|person_key` local mayor pairs from the previous accepted edition. */
+    readonly previousMayorKeys?: ReadonlySet<string>;
   },
 ): Assembled {
-  const assembler = createBundleAssembler(today);
+  const assembler = createBundleAssembler(
+    today,
+    opts?.previousMayorKeys !== undefined
+      ? { previousMayorKeys: opts.previousMayorKeys }
+      : undefined,
+  );
   const records = inputs.records ?? null;
   const activity: RecordActivityContext =
     RECORD_ACTIVITY_ON && records !== null ? { records, powers: inputs.powers ?? [] } : null;

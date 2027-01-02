@@ -1256,6 +1256,10 @@ import {
   mergeCoOsaFilingsRows,
 } from '../sources/state-local-rosters/co-osa-filings.ts';
 import {
+  NJ_MUNIHUB_BONDS,
+  mergeNjMuniHubBondRows,
+} from '../sources/state-local-rosters/small-public-rosters.ts';
+import {
   BOARDBOOK_KEY,
   DEFAULT_BOARDBOOK_MAX_BOARDS,
   KEYSTONE_AGENDA_KEY,
@@ -12245,6 +12249,8 @@ async function runRosters(
     rotatingDirectoryDailyDue(stored, FL_AUDITOR_MUNICIPAL.key, state === 'FL');
   const coOsaFilingsDailyDue = (stored: RosterRead<StoredDirectories> | null): boolean =>
     rotatingDirectoryDailyDue(stored, CO_OSA_FILINGS.key, state === 'CO');
+  const njMuniHubDailyDue = (stored: RosterRead<StoredDirectories> | null): boolean =>
+    rotatingDirectoryDailyDue(stored, NJ_MUNIHUB_BONDS.key, state === 'NJ');
   const directories = await refreshed(
     ctx,
     state,
@@ -12744,6 +12750,7 @@ async function runRosters(
         msMmlRotatingDailyDue(stored) ||
         flAuditorMunicipalDailyDue(stored) ||
         coOsaFilingsDailyDue(stored) ||
+        njMuniHubDailyDue(stored) ||
         (() => {
           const registered = DIRECTORY_READERS[state] ?? [];
           const tracksRegistered =
@@ -12782,6 +12789,7 @@ async function runRosters(
       if (msMmlRotatingDailyDue(stored)) skip.delete(MS_MML_TOWN_PAGES.key);
       if (flAuditorMunicipalDailyDue(stored)) skip.delete(FL_AUDITOR_MUNICIPAL.key);
       if (coOsaFilingsDailyDue(stored)) skip.delete(CO_OSA_FILINGS.key);
+      if (njMuniHubDailyDue(stored)) skip.delete(NJ_MUNIHUB_BONDS.key);
       for (const key of [...idleWa, ...idleTx]) {
         skip.add(key);
         retry.delete(key);
@@ -13161,6 +13169,8 @@ async function runRosters(
           appendAll(rows, mergeFlAuditorMunicipalRows(previous, freshHolders));
         } else if (key === CO_OSA_FILINGS.key) {
           appendAll(rows, mergeCoOsaFilingsRows(previous, freshHolders));
+        } else if (key === NJ_MUNIHUB_BONDS.key) {
+          appendAll(rows, mergeNjMuniHubBondRows(previous, freshHolders));
         } else if (key === PA_LIQUID_FUELS_AUDITS.key) {
           appendAll(rows, mergePaLiquidFuelsRows(previous, freshHolders));
         } else if (key === NE_BUDGET_MINUTES.key) {

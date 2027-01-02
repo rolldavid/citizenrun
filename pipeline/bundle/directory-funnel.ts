@@ -187,6 +187,7 @@ export type PreviousStateHolderCountsResult =
       readonly counts: ReadonlyMap<string, number>;
       readonly termEndedByState?: ReadonlyMap<string, number>;
       readonly termEndedKeysByState?: ReadonlyMap<string, ReadonlySet<string>>;
+      readonly activeLocalMayorKeys?: ReadonlySet<string>;
     }
   | {
       readonly status: 'unavailable';
@@ -1085,6 +1086,9 @@ const PublishedJurisdictionSchema = z.looseObject({
 const PublishedOfficeStateSchema = z.looseObject({
   source_key: z.string(),
   jurisdiction_key: z.string(),
+  office_type_id: z.string().optional(),
+  seats: z.number().optional(),
+  placeholder: z.boolean().optional(),
 });
 
 const PublishedHolderStateSchema = z.looseObject({
@@ -1108,6 +1112,7 @@ export async function previousStateHolderCounts(
     readonly loads?: LoadStatusResult | null;
     readonly clock?: () => Date;
     readonly today?: string;
+    readonly includeLocalMayorKeys?: boolean;
   } = {},
 ): Promise<PreviousStateHolderCountsResult> {
   let activeVersion: string | undefined;
@@ -1166,6 +1171,7 @@ export async function previousStateHolderCounts(
     }
 
     const officeState = new Map<string, string>();
+    const mayorOffices = opts.includeLocalMayorKeys ? new Set<string>() : null;
     for (const entry of officeFiles) {
       const bytes = await readVerified(entry);
       if (bytes === null) {
@@ -1177,12 +1183,21 @@ export async function previousStateHolderCounts(
       )) {
         const state = jurisdictionState.get(row.jurisdiction_key);
         if (state !== undefined) officeState.set(row.source_key, state);
+        if (
+          mayorOffices !== null &&
+          row.office_type_id === 'mayor' &&
+          (row.seats === undefined || row.seats === 1) &&
+          row.placeholder !== true
+        ) {
+          mayorOffices.add(row.source_key);
+        }
       }
     }
     jurisdictionState.clear();
 
     const distinctByState = new Map<string, Set<string>>();
     const termEndedKeysByState = new Map<string, Set<string>>();
+    const activeLocalMayorKeys = opts.includeLocalMayorKeys ? new Set<string>() : null;
     const today = opts.today;
     for (const entry of holderFiles) {
       const bytes = await readVerified(entry);
@@ -1200,6 +1215,17 @@ export async function previousStateHolderCounts(
         const set = distinctByState.get(state) ?? new Set<string>();
         set.add(holderKey);
         distinctByState.set(state, set);
+        if (
+          activeLocalMayorKeys !== null &&
+          mayorOffices !== null &&
+          mayorOffices.has(row.office_key) &&
+          (row.person_key.startsWith('wikidata:') ||
+            row.person_key.startsWith('legistar:') ||
+            row.person_key.startsWith('roster:') ||
+            row.person_key.startsWith('result:'))
+        ) {
+          activeLocalMayorKeys.add(holderKey);
+        }
         if (today !== undefined) {
           const termEnd = row.term_end ?? null;
           const endedOn = row.term_ended_on ?? null;
@@ -1212,6 +1238,7 @@ export async function previousStateHolderCounts(
       }
     }
     officeState.clear();
+    mayorOffices?.clear();
 
     const counts = new Map<string, number>();
     for (const [state, set] of distinctByState) {
@@ -1227,6 +1254,7 @@ export async function previousStateHolderCounts(
       version: manifest.version,
       counts,
       ...(today !== undefined ? { termEndedByState, termEndedKeysByState } : {}),
+      ...(activeLocalMayorKeys !== null ? { activeLocalMayorKeys } : {}),
     };
   } catch {
     return {
