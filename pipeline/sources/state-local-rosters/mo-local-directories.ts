@@ -21,7 +21,7 @@ import { z } from 'zod';
 import type { CountyLocalDirectoryEntry } from '../../lib/data-files.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import {
-  cleanHolder,
+  cleanHolderWithNameFallback,
   finalizeDirectoryRead,
   isPdfBytes,
   normalizeCase,
@@ -32,7 +32,6 @@ import {
 } from './batch23-shared.ts';
 import {
   directoryRow,
-  holderName,
   officialUrl,
   readFailure,
   rowCarriesContact,
@@ -100,7 +99,7 @@ function cleanMoPerson(raw: string): HolderName | null {
   if (text === text.toUpperCase() && /[A-Z]{2}/u.test(text)) {
     text = normalizeCase(text);
   }
-  const holder = cleanHolder(text) ?? holderName(text);
+  const holder = cleanHolderWithNameFallback(text);
   if (holder === null || holder.first === null || holder.last === null) return null;
   return holder;
 }

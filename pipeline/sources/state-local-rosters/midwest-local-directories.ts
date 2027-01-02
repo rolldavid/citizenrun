@@ -7,10 +7,13 @@
 import { load } from 'cheerio';
 import type { CountyLocalDirectoryEntry } from '../../lib/data-files.ts';
 import type { RunContext } from '../../lib/runner.ts';
-import { cleanHolder, finalizeDirectoryRead, streamTransient } from './batch23-shared.ts';
+import {
+  cleanHolderWithNameFallback,
+  finalizeDirectoryRead,
+  streamTransient,
+} from './batch23-shared.ts';
 import {
   directoryRow,
-  holderName,
   readFailure,
   rowCarriesContact,
   withoutContact,
@@ -85,7 +88,7 @@ export function parseMnOlmstedMarch2024Html(
         : null;
     const rawPerson = words(supMatch[3].replace(/[’]/gu, "'"));
     const fixedPerson = OLMSTED_NAME_TYPOS[rawPerson.toLowerCase()] ?? rawPerson;
-    const holder = cleanHolder(fixedPerson) ?? holderName(fixedPerson);
+    const holder = cleanHolderWithNameFallback(fixedPerson);
     if (holder === null || holder.first === null || holder.last === null) continue;
 
     const dedupKey = `${currentTown.toLowerCase()}|${holder.full.toLowerCase()}`;
@@ -160,7 +163,7 @@ export function parseMoKnoxMunicipalHtml(
     readonly rawName: string;
   }): void => {
     if (unitName === '') return;
-    const holder = cleanHolder(opts.rawName) ?? holderName(opts.rawName);
+    const holder = cleanHolderWithNameFallback(opts.rawName);
     if (holder === null || holder.first === null || holder.last === null) return;
     const key = `${unitKind}|${unitName.toLowerCase()}|${opts.officeTitle.toLowerCase()}|${holder.full.toLowerCase()}`;
     if (seen.has(key)) return;

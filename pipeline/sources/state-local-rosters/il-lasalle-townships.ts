@@ -9,7 +9,7 @@
 import { load } from 'cheerio';
 import type { RunContext } from '../../lib/runner.ts';
 import {
-  cleanHolder,
+  cleanHolderWithNameFallback,
   finalizeDirectoryRead,
   normalizeCase,
   streamTransient,
@@ -17,7 +17,6 @@ import {
 import { IL_TOWNSHIP_MAX_HOLDERS, IL_TOWNSHIP_MAX_TRUSTEES } from './il-county-books.ts';
 import {
   directoryRow,
-  holderName,
   readFailure,
   rowCarriesContact,
   withoutContact,
@@ -146,7 +145,7 @@ export function flipLaSalleLastFirstName(raw: string): HolderName | null {
   if (flipped === flipped.toUpperCase() && /[A-Z]{2}/u.test(flipped)) {
     flipped = normalizeCase(flipped);
   }
-  const holder = cleanHolder(flipped) ?? holderName(flipped);
+  const holder = cleanHolderWithNameFallback(flipped);
   if (holder === null || holder.first === null || holder.last === null) return null;
   if (VACANT_RE.test(holder.full)) return null;
   return holder;
@@ -348,7 +347,7 @@ export function parseIlLaSalleHighwayMapHtml(
     );
     const holder = nameOnly.includes(',')
       ? flipLaSalleLastFirstName(nameOnly)
-      : (cleanHolder(nameOnly) ?? holderName(nameOnly));
+      : cleanHolderWithNameFallback(nameOnly);
     if (holder === null || holder.first === null || holder.last === null) return;
     if (VACANT_RE.test(holder.full)) return;
 

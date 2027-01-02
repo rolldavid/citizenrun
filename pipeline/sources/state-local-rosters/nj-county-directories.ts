@@ -22,7 +22,7 @@ import { looksPersonal, nameKey } from '@citizenrun/shared';
 import type { CountyLocalDirectoryEntry } from '../../lib/data-files.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import {
-  cleanHolder,
+  cleanHolderWithNameFallback,
   finalizeDirectoryRead,
   isPdfBytes,
   normalizeCase,
@@ -33,7 +33,6 @@ import {
 } from './batch23-shared.ts';
 import {
   directoryRow,
-  holderName,
   isTermEndBeyondReaderFloor,
   readFailure,
   rowCarriesContact,
@@ -497,7 +496,7 @@ export function parseNjPersonName(raw: string): HolderName | null {
   if (text === text.toUpperCase() && /[A-Z]{2}/u.test(text)) {
     text = normalizeCase(text);
   }
-  const parsed = cleanHolder(text) ?? holderName(text);
+  const parsed = cleanHolderWithNameFallback(text);
   if (parsed === null || parsed.first === null || parsed.last === null) return null;
   if (VACANT_RE.test(parsed.full) || looksPersonal(parsed.full)) return null;
   return parsed;

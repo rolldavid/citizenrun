@@ -13,8 +13,12 @@
 //    Rush-Henrietta 7, Middle Country 9), exact printed date precision, explicit unpaid
 //    compensation extraction, and district-scoped election calendars.
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { looksPersonal, nameKey } from '@citizenrun/shared';
+import { z } from 'zod';
 import { extractPdfText } from '../../crawlers/text-pdf.ts';
+import { dataDir } from '../../lib/paths.ts';
 import type { PositionedPdfItem } from '../../lib/pdf-columns.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import {
@@ -740,9 +744,52 @@ export type NyDistrictGuideTarget = {
   readonly corroboratedSurnames?: Readonly<Record<string, string>>;
 };
 
+const NyDistrictGuideTargetSchema = z.strictObject({
+  districtName: z.string().min(1),
+  county: z.string().nullable(),
+  url: z.url(),
+  expectedSchoolYear: z.string().min(1),
+  layout: z.enum(['row_table', 'card_under_name', 'caption_parenthetical', 'portrait_grid']),
+  holdUnconfirmedSecretary: z.boolean().optional(),
+  corroboratedSurnames: z.record(z.string(), z.string()).optional(),
+});
+
+const NyDistrictGuideTargetsFileSchema = z.strictObject({
+  targets: z.array(NyDistrictGuideTargetSchema),
+});
+
+const nyGuideTargetsCache = new Map<string, readonly NyDistrictGuideTarget[]>();
+
+/** Loads verified NY school district calendar/handbook targets from `data/ny-school-district-guide-targets.json`. */
+export function loadNySchoolDistrictGuideTargets(
+  dir: string = dataDir(),
+): readonly NyDistrictGuideTarget[] {
+  const existing = nyGuideTargetsCache.get(dir);
+  if (existing !== undefined) return existing;
+  const raw = readFileSync(join(dir, 'ny-school-district-guide-targets.json'), 'utf8');
+  const parsed = NyDistrictGuideTargetsFileSchema.parse(JSON.parse(raw)).targets.map(
+    (item): NyDistrictGuideTarget => ({
+      districtName: item.districtName,
+      county: item.county,
+      url: item.url,
+      expectedSchoolYear: item.expectedSchoolYear,
+      layout: item.layout,
+      ...(item.holdUnconfirmedSecretary !== undefined
+        ? { holdUnconfirmedSecretary: item.holdUnconfirmedSecretary }
+        : {}),
+      ...(item.corroboratedSurnames !== undefined
+        ? { corroboratedSurnames: item.corroboratedSurnames }
+        : {}),
+    }),
+  );
+  nyGuideTargetsCache.set(dir, parsed);
+  return parsed;
+}
+
 /**
  * Live networked reader for verified NY school district printed calendars and handbooks.
  * Verifies issuer, district, title, school year, and SHA-256 digest before parsing any board.
+ * Calling with no targets fails instead of returning `ok` with 0 rows.
  */
 export async function readNySchoolDistrictGuides(
   ctx: RunContext,
@@ -754,6 +801,10 @@ export async function readNySchoolDistrictGuides(
   },
 ): Promise<DirectoryRead> {
   const directory = NY_SCHOOL_DISTRICT_GUIDES.key;
+  if (targets.length === 0) {
+    ctx.log.warn('roster.empty_targets', { directory, state: 'NY' });
+    return { kind: 'failed', directory };
+  }
   const rows: DirectoryRow[] = [];
   const unread: string[] = [];
   const refused: string[] = [];

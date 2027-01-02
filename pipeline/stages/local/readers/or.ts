@@ -81,6 +81,7 @@ import {
 } from '../../../sources/state-local-rosters/or-library-websites.ts';
 import {
   LIBRARY_DISTRICT_BOARDS,
+  loadLibraryDistrictTargets,
   readLibraryDistrictBoards,
 } from '../../../sources/state-local-rosters/library-districts.ts';
 
@@ -118,7 +119,10 @@ export const READERS: readonly DirectoryReader[] = [
   [OR_OGEC_OFFICIALS.key, (ctx) => readOrOgecOfficials(ctx)],
   ...countyLocalDirectoryReaders('OR'),
   civicPatchVerifiedReader('OR'),
-  [LIBRARY_DISTRICT_BOARDS.key, (ctx) => readLibraryDistrictBoards(ctx, 'OR')],
+  [
+    LIBRARY_DISTRICT_BOARDS.key,
+    (ctx) => readLibraryDistrictBoards(ctx, 'OR', loadLibraryDistrictTargets('OR')),
+  ],
 ];
 
 export const GATED_READERS: readonly string[] = [

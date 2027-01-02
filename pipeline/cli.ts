@@ -2482,13 +2482,14 @@ const wavesCommand: Command = {
 };
 
 const FILINGS_USAGE =
-  'filings [--source <id[,id]>] [--state <ST,ST|all>] [--from-archive] [--no-publish | --artifact-dir <dir>] [--dry-run] | filings [--state <ST,ST|all>] [--due] --plan-out <path> [--dry-run]';
+  'filings [--source <id[,id]>] [--state <ST,ST|all>] [--from-archive] [--open-window-alarm] [--no-publish | --artifact-dir <dir>] [--dry-run] | filings [--state <ST,ST|all>] [--due] [--open-window-alarm] --plan-out <path> [--dry-run]';
 const FILINGS_PUBLISH_USAGE = 'filings publish --run <run id> [--artifact-dir <dir>] [--dry-run]';
 const FILINGS_SPECIAL_WATCH_USAGE =
   'filings special-watch [--state <ST,ST|all>] [--out <path>] [--dry-run]';
 const FILINGS_OFFICE_WATCH_USAGE =
   'filings office-watch [--state <ST,ST|all>] [--max-requests <N>] [--dry-run]';
 const NO_PUBLISH = 'no-publish';
+const OPEN_WINDOW_ALARM = 'open-window-alarm';
 const HOURLY = 'hourly';
 /** `records-documents --if-changed`: a scope runs only when one of its sources changed (D-945). */
 const IF_CHANGED = 'if-changed';
@@ -2743,7 +2744,15 @@ function filingsStates(args: ParsedArgs): readonly string[] | null {
  * adapter registered it prints so and exits 0 without reading the environment.
  */
 function filingsCommand(deps: CliDeps): Command {
-  const allowed = new Set(['source', FROM_ARCHIVE, NO_PUBLISH, DUE, PLAN_OUT, ARTIFACT_DIR]);
+  const allowed = new Set([
+    'source',
+    FROM_ARCHIVE,
+    NO_PUBLISH,
+    OPEN_WINDOW_ALARM,
+    DUE,
+    PLAN_OUT,
+    ARTIFACT_DIR,
+  ]);
   return {
     name: 'filings',
     usage: FILINGS_USAGE,
@@ -2751,7 +2760,9 @@ function filingsCommand(deps: CliDeps): Command {
       !args.flags.has(FROM_ARCHIVE) && !args.flags.has(PLAN_OUT) && deps.filingAdapters.length > 0,
     async beforeEnv(args) {
       const sources = sourceList(args);
-      const switches = [FROM_ARCHIVE, NO_PUBLISH, DUE].map((name) => args.flags.get(name));
+      const switches = [FROM_ARCHIVE, NO_PUBLISH, OPEN_WINDOW_ALARM, DUE].map((name) =>
+        args.flags.get(name),
+      );
       const planning = args.flags.has(PLAN_OUT);
       if (
         [...args.flags.keys()].some((flag) => !allowed.has(flag)) ||
@@ -2802,6 +2813,7 @@ function filingsCommand(deps: CliDeps): Command {
           localOnly,
           states: filingsStates(args),
           due: args.flags.has(DUE),
+          ...(args.flags.has(OPEN_WINDOW_ALARM) ? { closedWindowDailyOnly: true } : {}),
         });
         const uncovered = await evaluateUncoveredOpenFilingIssuers({
           windows: windows.openWindowList,
@@ -2830,6 +2842,7 @@ function filingsCommand(deps: CliDeps): Command {
         return 0;
       }
       const noPublish = args.flags.has(NO_PUBLISH);
+      const openWindowAlarm = args.flags.has(OPEN_WINDOW_ALARM);
       const result = await runFilings(ctx, {
         sources: sourceList(args) ?? null,
         states: filingsStates(args),
@@ -2845,6 +2858,7 @@ function filingsCommand(deps: CliDeps): Command {
           await loadSources(),
           await readRecordedHostModes(ctx.bucket),
         ),
+        ...(openWindowAlarm ? { openWindowAlarm: true } : {}),
       });
       if (args.dryRun) {
         for (const o of result.outcomes) {
@@ -9692,7 +9706,10 @@ export async function main(
   const merge = resume === null ? null : takeSwitch(resume.argv, MERGE);
   const fetchSwitch = merge === null ? null : takeSwitch(merge.argv, FETCH_SWITCH);
   const noPublish = fetchSwitch === null ? null : takeSwitch(fetchSwitch.argv, NO_PUBLISH);
-  const hourlySwitch = noPublish === null ? null : takeSwitch(noPublish.argv, HOURLY);
+  const openWindowAlarmSwitch =
+    noPublish === null ? null : takeSwitch(noPublish.argv, OPEN_WINDOW_ALARM);
+  const hourlySwitch =
+    openWindowAlarmSwitch === null ? null : takeSwitch(openWindowAlarmSwitch.argv, HOURLY);
   const ifChangedSwitch = hourlySwitch === null ? null : takeSwitch(hourlySwitch.argv, IF_CHANGED);
   const fromRegister =
     ifChangedSwitch === null ? null : takeSwitch(ifChangedSwitch.argv, FROM_REGISTER);
@@ -9756,6 +9773,7 @@ export async function main(
     merge === null ||
     fetchSwitch === null ||
     noPublish === null ||
+    openWindowAlarmSwitch === null ||
     hourlySwitch === null ||
     ifChangedSwitch === null ||
     fromRegister === null ||
@@ -9835,6 +9853,7 @@ export async function main(
       [merge.on, MERGE],
       [fetchSwitch.on, FETCH_SWITCH],
       [noPublish.on, NO_PUBLISH],
+      [openWindowAlarmSwitch.on, OPEN_WINDOW_ALARM],
       [hourlySwitch.on, HOURLY],
       [ifChangedSwitch.on, IF_CHANGED],
       [fromRegister.on, FROM_REGISTER],

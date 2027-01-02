@@ -11,7 +11,7 @@ import type { CountyLocalDirectoryEntry } from '../../lib/data-files.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { isTermCurrentForElection } from '../../stages/local/roster-retention.ts';
 import {
-  cleanHolder,
+  cleanHolderWithNameFallback,
   finalizeDirectoryRead,
   isPdfBytes,
   normalizeCase,
@@ -27,7 +27,6 @@ import {
 } from './pa-county-directories.ts';
 import {
   directoryRow,
-  holderName,
   officialUrl,
   readFailure,
   words,
@@ -101,7 +100,7 @@ function cleanPersonName(raw: string, lastFirst = false): HolderName | null {
   cleaned = words(cleaned.replace(/[“”"][^“”"]+[“”"]/gu, ' '));
   if (cleaned === '' || HIRED_FIRM_RE.test(cleaned) || NON_PERSON_RE.test(cleaned)) return null;
 
-  const holder = cleanHolder(cleaned) ?? holderName(normalizeCase(cleaned));
+  const holder = cleanHolderWithNameFallback(cleaned);
   if (holder === null) return null;
   if (INELIGIBLE_HOLDER_RE.test(holder.full) || HIRED_FIRM_RE.test(holder.full)) return null;
   return holder;
