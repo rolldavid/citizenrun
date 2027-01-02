@@ -109,14 +109,22 @@ describe('pr-oce', () => {
       download: () => Promise.reject(new Error('unexpected download')),
       async stream(req, consume) {
         requests.push(req);
-        await consume(Readable.from([Buffer.from(payload, 'utf8')]), {
-          finalUrl: req.url,
+        const bytes = Buffer.from(payload, 'utf8');
+        const outcome = await consume(Readable.from([bytes]), {
           status: 200,
           contentType: 'application/json',
           etag: null,
           lastModified: null,
+          contentRange: null,
+          contentLength: bytes.byteLength,
         });
-        return { kind: 'streamed', finalUrl: req.url, bytes: payload.length };
+        return {
+          kind: 'streamed',
+          finalUrl: req.url,
+          status: 200,
+          bytes: bytes.byteLength,
+          aborted: outcome === 'abort',
+        };
       },
     };
     const ctx = createRunContext({

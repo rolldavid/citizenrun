@@ -112,7 +112,7 @@ function mockStreamContext(handler: (req: FetchRequest) => Buffer | string | Uin
       requests.push(req);
       const raw = handler(req);
       if (raw === null) {
-        return { kind: 'http_error', finalUrl: req.url, status: 404 };
+        return { kind: 'error', status: 404, reason: 'http_status' };
       }
       const bytes =
         typeof raw === 'string'
@@ -120,14 +120,21 @@ function mockStreamContext(handler: (req: FetchRequest) => Buffer | string | Uin
           : Buffer.isBuffer(raw)
             ? raw
             : Buffer.from(raw);
-      await consume(Readable.from([bytes]), {
-        finalUrl: req.url,
+      const outcome = await consume(Readable.from([bytes]), {
         status: 200,
         contentType: 'application/octet-stream',
         etag: null,
         lastModified: null,
+        contentRange: null,
+        contentLength: bytes.byteLength,
       });
-      return { kind: 'streamed', finalUrl: req.url, bytes: bytes.byteLength };
+      return {
+        kind: 'streamed',
+        finalUrl: req.url,
+        status: 200,
+        bytes: bytes.byteLength,
+        aborted: outcome === 'abort',
+      };
     },
   };
   const ctx = createRunContext({
