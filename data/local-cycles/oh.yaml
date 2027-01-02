@@ -810,7 +810,7 @@
   first: 2029
   every: 4
   source_url: https://app.enhancedvoting.com/results/public/api/elections/cuyahoga-county-oh/_20251125090257/data
-  quote: county board of elections list or ballot
+  quote: Bay Village Mayor
   read_on: '2026-12-26'
 - state: OH
   unit_key: census:172387

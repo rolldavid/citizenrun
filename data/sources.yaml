@@ -17170,7 +17170,7 @@
   hosts: [www.senate.gov]
   cadence: yearly
   fetch_class: dataset
-  schedule: { none: 'Read by the Senate salaries reader, which no scheduled stage calls yet.' }
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
   fields: [Years, Salary]
   credit: false
 

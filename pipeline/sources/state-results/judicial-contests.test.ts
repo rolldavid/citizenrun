@@ -163,14 +163,14 @@ describe('Jan-1 judges, Arizona county courts, and silent county list diagnostic
     );
   });
 
-  it('enriches units with county parent_key, diagnoses empty directory lines, and disables Roseau & Kittson', () => {
+  it('enriches units with county parent_key, diagnoses empty directory lines, enables Roseau, and keeps Kittson disabled', () => {
     const roseau = countyLocalDirectories('MN').find(
       (e) => e.directory === 'mn-roseau-local-directory',
     );
     const kittson = countyLocalDirectories('MN').find(
       (e) => e.directory === 'mn-kittson-local-directory',
     );
-    expect(roseau?.enabled).toBe(false);
+    expect(roseau?.enabled).toBe(true);
     expect(kittson?.enabled).toBe(false);
 
     const units = [

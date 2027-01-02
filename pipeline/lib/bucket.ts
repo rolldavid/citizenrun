@@ -388,6 +388,27 @@ export const bucketKeys = Object.freeze({
     `reports/coverage/${check(version, VERSION, 'bundle version')}.json`,
   /** One freshness report per day (PIPE-freshness). */
   freshnessReport: (d: string) => `reports/freshness/${date(d)}.json`,
+  /** Dated weekly-sweep report for one shard (`discovered` or `county-docs`). */
+  weeklySweepReport: (mode: 'discovered' | 'county-docs', d: string, shard: number) => {
+    const modes: ReadonlySet<string> = new Set(['discovered', 'county-docs']);
+    if (!modes.has(mode)) {
+      throw new BucketKeyError('not a valid weekly-sweep mode');
+    }
+    if (!Number.isSafeInteger(shard) || shard < 0 || shard >= 7) {
+      throw new BucketKeyError('not a valid weekly-sweep shard');
+    }
+    return `reports/weekly-sweep/${mode}/${date(d)}-shard-${String(shard)}.json`;
+  },
+  /** Latest weekly-sweep summary for one mode (`discovered` or `county-docs`). */
+  weeklySweepLatest: (mode: 'discovered' | 'county-docs') => {
+    const modes: ReadonlySet<string> = new Set(['discovered', 'county-docs']);
+    if (!modes.has(mode)) {
+      throw new BucketKeyError('not a valid weekly-sweep mode');
+    }
+    return `reports/weekly-sweep/${mode}/latest.json`;
+  },
+  /** Persisted county document-center walk snapshots for diffing and schedule tracking. */
+  weeklySweepCountySnapshots: () => 'pipeline-state/weekly-sweep/county-doc-snapshots.json',
   /** The disagreements of a stage's last run for one state (ConflictRowSchema). */
   conflictsReport: (s: StageId, st: string) =>
     `reports/conflicts/${stage(s)}/${state(st)}.ndjson.gz`,

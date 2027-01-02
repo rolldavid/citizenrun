@@ -50,14 +50,30 @@ export function loadStoreCopy(locale: 'en'): StoreCopy {
 }
 
 /**
- * The address of each credit whose host ends `.gov`, once each, in the credits' order: the
- * government sources the credits page lists.
+ * Normalizes a `.gov` URL to its registrable `.gov` apex origin (for example
+ * `https://www.fec.gov/` and `https://api.open.fec.gov/` both become `https://fec.gov/`), or
+ * returns `null` when the host is not under `.gov`.
+ */
+export function govSourceDomain(url: string): string | null {
+  const { hostname } = new URL(url);
+  const lower = hostname.toLowerCase();
+  if (!lower.endsWith('.gov')) return null;
+  const labels = lower.split('.');
+  if (labels.length < 2) return null;
+  return `https://${labels.slice(-2).join('.')}/`;
+}
+
+/**
+ * The registrable `.gov` domain of each government credit, once each, in the credits' order: the
+ * government sources the store listing names within Google Play's 4,000-character limit.
  */
 export function govSourceUrls(credits: readonly { url: string | null }[]): string[] {
   const urls: string[] = [];
   for (const { url } of credits) {
-    if (url !== null && new URL(url).hostname.endsWith('.gov') && !urls.includes(url)) {
-      urls.push(url);
+    if (url === null) continue;
+    const domain = govSourceDomain(url);
+    if (domain !== null && !urls.includes(domain)) {
+      urls.push(domain);
     }
   }
   return urls;

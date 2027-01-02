@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { RunContext } from '../lib/runner.ts';
 import { district } from '../bundle/testing/rows.ts';
+import { datasetEntry } from './dataset.ts';
 import {
   ME_HOUSE_URL,
   ME_SENATE_URL,
@@ -224,6 +225,11 @@ describe('Maine legislative chamber daily member lists', () => {
     expect(roster?.house).toHaveLength(151);
     expect(roster?.senate).toHaveLength(35);
     expect(roster?.alarm).toBeNull();
+    expect(datasetEntry(ctx, 'me-legislature-members', ctx.today)).toEqual({
+      edition: ctx.today,
+      downloaded_on: ctx.today,
+      source_url: ME_HOUSE_URL,
+    });
 
     const failedCtx = mockStreamContext({});
     const failed = await readMeLegislature(failedCtx);

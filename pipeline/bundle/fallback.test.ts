@@ -1,20 +1,26 @@
+import { createHash } from 'node:crypto';
 import {
   BCampaignLinkSchema,
   BContactPointSchema,
   BDistrictSchema,
   BElectionSchema,
   BFinanceReportDeadlineSchema,
+  BGeometrySchema,
   BJurisdictionSchema,
   BOfficeSchema,
   BOfficeholderSchema,
   BPersonAliasSchema,
   BPersonSchema,
   BResultSchema,
+  BundleManifestSchema,
   campaignLinkSourceKey,
   contactPointKey,
 } from '@citizenrun/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { bucketKeys } from '../lib/bucket.ts';
+import { encodeNdjsonGz } from '../lib/ndjson.ts';
 import type { StageId } from '../lib/runner.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { emptyRows } from './assemble.ts';
 import type { AssembledRows } from './assemble.ts';
 import {
@@ -26,6 +32,7 @@ import {
   applyStateFallbacks,
   evaluateFallbackPolicy,
   noteUnseated,
+  readAcceptedEdition,
   settledHistory,
   soundAcceptedRows,
   unseatedOfState,
@@ -691,5 +698,108 @@ describe('per-state bundle fallback', () => {
     ).toBe(500_000);
     expect(rows.districts.find((d) => d.source_key === 'tiger:state:TX')?.lean).toBe(4.5);
     expect(rows.districts.find((d) => d.source_key === 'tiger:state:OH')?.lean).toBeNull();
+  });
+});
+
+describe('readAcceptedEdition carried-forward geometry paths', () => {
+  const FULL_VERSION = '20270102T010000Z-full';
+  const OLD_GEOM_VERSION = '20270101T010000Z-geometry';
+  const NEW_GEOM_VERSION = '20270102T010000Z-geometry';
+
+  async function seedAcceptedEditionWithGeometryPath(geomPath: string) {
+    const bucket = createMemoryBucket();
+    const wyGeomRow = BGeometrySchema.parse({
+      source_key: 'tiger:state:WY',
+      lookup_wkb: null,
+      display_wkb: null,
+      label_point: null,
+      outline_svg: null,
+      outline_bbox: null,
+      geom_hash: '1'.repeat(64),
+    });
+    const geomBytes = encodeNdjsonGz([wyGeomRow]);
+    const geomSha = createHash('sha256').update(geomBytes).digest('hex');
+
+    await bucket.putBytes(
+      bucketKeys.bundleFile(OLD_GEOM_VERSION, 'geometry/WY.ndjson.gz'),
+      geomBytes,
+      'application/gzip',
+    );
+    await bucket.putJson(
+      bucketKeys.bundleFile(NEW_GEOM_VERSION, 'manifest.json'),
+      BundleManifestSchema.parse({
+        format: 'citizenrun-bundle',
+        kind: 'geometry',
+        version: NEW_GEOM_VERSION,
+        schema_version: 1,
+        schema_revision: 1,
+        created_at: '2027-01-02T01:00:00.000Z',
+        git_sha: '0'.repeat(40),
+        geometry_version: null,
+        tiger_vintage: '2024',
+        states: ['WY'],
+        files: [
+          {
+            name: 'geometry',
+            state: 'WY',
+            path: geomPath,
+            sha256: geomSha,
+            bytes: geomBytes.byteLength,
+            rows: 1,
+          },
+        ],
+        assets: [],
+        datasets: {},
+        checks: [],
+        filing_sources: [],
+        two_source_fields: 0,
+        coverage_path: null,
+        attribution_path: 'ATTRIBUTION.md',
+      }),
+      BundleManifestSchema,
+    );
+    await bucket.putJson(
+      bucketKeys.bundleFile(FULL_VERSION, 'manifest.json'),
+      BundleManifestSchema.parse({
+        format: 'citizenrun-bundle',
+        kind: 'full',
+        version: FULL_VERSION,
+        schema_version: 1,
+        schema_revision: 1,
+        created_at: '2027-01-02T01:00:00.000Z',
+        git_sha: '0'.repeat(40),
+        geometry_version: NEW_GEOM_VERSION,
+        tiger_vintage: '2024',
+        states: ['WY'],
+        files: [],
+        assets: [],
+        datasets: {},
+        checks: [],
+        filing_sources: [],
+        two_source_fields: 0,
+        coverage_path: null,
+        attribution_path: 'ATTRIBUTION.md',
+      }),
+      BundleManifestSchema,
+    );
+    return { bucket, wyGeomRow };
+  }
+
+  it('resolves carried-forward ../<older-geometry>/geometry/<ST>.ndjson.gz paths cleanly', async () => {
+    const { bucket, wyGeomRow } = await seedAcceptedEditionWithGeometryPath(
+      `../${OLD_GEOM_VERSION}/geometry/WY.ndjson.gz`,
+    );
+    const loaded = await readAcceptedEdition({ bucket }, FULL_VERSION, new Set(['WY']));
+    expect(loaded.ok).toBe(true);
+    if (!loaded.ok) return;
+    expect(loaded.edition.geometry.get('WY')).toEqual([wyGeomRow]);
+  });
+
+  it('rejects geometry paths that escape bundles/ without throwing', async () => {
+    const { bucket } = await seedAcceptedEditionWithGeometryPath(
+      '../../raw/not-a-bundle/WY.ndjson.gz',
+    );
+    const loaded = await readAcceptedEdition({ bucket }, FULL_VERSION, new Set(['WY']));
+    expect(loaded).toEqual({ ok: false, reason: 'accepted_geometry_unverified:WY' });
   });
 });

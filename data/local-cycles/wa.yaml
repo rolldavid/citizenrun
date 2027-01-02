@@ -95,7 +95,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: 'Columbia COLUMBIA COUNTY COMMISSIONER #1'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:114606
@@ -104,7 +104,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: 'Columbia COLUMBIA COUNTY COMMISSIONER #2'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:114606
@@ -113,7 +113,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: on the ballot in 2022, not in 2024
+  quote: 'Columbia County Commissioner #3'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:114607
@@ -122,7 +122,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Jefferson Commissioner, District 1
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:114607
@@ -131,7 +131,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Jefferson Commissioner, District 2
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:114607
@@ -140,7 +140,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: on the ballot in 2022, not in 2024
+  quote: Jefferson Commissioner, District 3
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:114608
@@ -149,7 +149,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Mason County Commissioner District No. 1
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:114608
@@ -158,7 +158,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Mason County Commissioner District No. 2
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:114608
@@ -167,7 +167,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: on the ballot in 2022, not in 2024
+  quote: Mason County Commissioner District No. 3
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:114610
@@ -176,7 +176,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Walla Walla County Commissioner District 1
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:114610
@@ -185,7 +185,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Walla Walla County Commissioner District 2
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:114610
@@ -194,7 +194,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: on the ballot in 2022, not in 2024
+  quote: Walla Walla County Commissioner District 3
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:136094
@@ -203,7 +203,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: 'Ferry COUNTY COMMISSIONER #1'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:136094
@@ -212,7 +212,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: on the ballot in 2022, not in 2024
+  quote: 'Ferry COUNTY COMMISSIONER #2'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:136094
@@ -221,7 +221,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: 'Ferry COUNTY COMMISSIONER #3'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:136095
@@ -230,7 +230,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: 'Grant Commissioner District #1'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:136095
@@ -239,7 +239,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: 'Grant Commissioner District #2'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:136095
@@ -248,7 +248,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: on the ballot in 2022, not in 2024
+  quote: 'Grant Commissioner District #3'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:136096
@@ -257,7 +257,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Lincoln County Commissioner District No. 1
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:136096
@@ -266,7 +266,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Lincoln County Commissioner District No. 2
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:136096
@@ -275,7 +275,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: on the ballot in 2022, not in 2024
+  quote: Lincoln COMMISSIONER DISTRICT NO. 3
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:136097
@@ -284,7 +284,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Skamania Commissioner No. 1
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:136097
@@ -293,7 +293,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: 'Skamania Commissioner #2'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:136097
@@ -302,7 +302,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: on the ballot in 2022, not in 2024
+  quote: 'Skamania Commissioner #3'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:136098
@@ -311,7 +311,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: 'Stevens Commissioner #1'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:136098
@@ -320,7 +320,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: on the ballot in 2022, not in 2024
+  quote: 'Stevens Commissioner #2'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:136098
@@ -329,7 +329,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: 'Stevens Commissioner #3'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:140688
@@ -338,7 +338,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: 'Wahkiakum Commissioner #1'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:140688
@@ -347,7 +347,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: 'Wahkiakum Commissioner #2'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:140688
@@ -356,7 +356,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: on the ballot in 2022, not in 2024
+  quote: 'Wahkiakum Commissioner #3'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176792
@@ -365,7 +365,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Asotin COUNTY COMMISSIONER 1
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176792
@@ -374,7 +374,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Asotin COUNTY COMMISSIONER 2
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176792
@@ -383,7 +383,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: on the ballot in 2022, not in 2024
+  quote: Asotin COUNTY COMMISSIONER 3
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176794
@@ -392,7 +392,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Cowlitz Commissioner District 1
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176794
@@ -401,7 +401,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Cowlitz Commissioner District 2
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176794
@@ -410,7 +410,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: on the ballot in 2022, not in 2024
+  quote: Cowlitz Commissioner District 3
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176795
@@ -419,7 +419,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Garfield COUNTY COMMISSIONER 1
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176795
@@ -428,7 +428,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Garfield COUNTY COMMISSIONER 2
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176795
@@ -437,7 +437,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: on the ballot in 2022, not in 2024
+  quote: Garfield COUNTY COMMISSIONER 3
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176796
@@ -446,7 +446,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: 'Grays Harbor Commissioner #1'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176796
@@ -455,7 +455,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: 'Grays Harbor Commissioner #2'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176796
@@ -464,7 +464,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: on the ballot in 2022, not in 2024
+  quote: 'Grays Harbor Commissioner #3'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176797
@@ -473,7 +473,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Island County Commissioner, District 1
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176797
@@ -482,7 +482,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Island County Commissioner, District 2
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176797
@@ -491,7 +491,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: on the ballot in 2022, not in 2024
+  quote: Island County Commissioner, District 3
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176798
@@ -500,7 +500,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Kitsap Commissioner District 1
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176798
@@ -509,7 +509,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Kitsap Commissioner District 2
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176798
@@ -518,7 +518,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: on the ballot in 2022, not in 2024
+  quote: Kitsap Commissioner District 3
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176799
@@ -527,7 +527,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Lewis County Commissioner, District 1
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176799
@@ -536,7 +536,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Lewis County Commissioner, District 2
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176799
@@ -545,7 +545,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: on the ballot in 2022, not in 2024
+  quote: Lewis County Commissioner, District 3
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176800
@@ -554,7 +554,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Okanogan Commissioner District 1
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176800
@@ -563,7 +563,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Okanogan Commissioner District 2
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176800
@@ -572,7 +572,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: on the ballot in 2022, not in 2024
+  quote: Okanogan Commissioner District 3
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176801
@@ -581,7 +581,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: 'Pacific COUNTY COMMISSIONER #01'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176801
@@ -590,7 +590,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: 'Pacific COUNTY COMMISSIONER #02'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176801
@@ -599,7 +599,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: on the ballot in 2022, not in 2024
+  quote: 'Pacific COUNTY COMMISSIONER #03'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176807
@@ -608,7 +608,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Whitman Commissioner 1
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176807
@@ -617,7 +617,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Whitman Commissioner 2
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176807
@@ -626,7 +626,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: on the ballot in 2022, not in 2024
+  quote: Whitman Commissioner 3
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176808
@@ -635,7 +635,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: on the ballot in 2022, not in 2024
+  quote: 'COMMISSIONER DISTRICT #1 County Commissioner; District 1'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176808
@@ -644,7 +644,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: 'COMMISSIONER DISTRICT #2 County Commissioner; District 2'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176808
@@ -653,7 +653,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: 'COMMISSIONER DISTRICT #3 County Commissioner; District 3'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:183782
@@ -662,7 +662,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: 'Benton Commissioner District #1'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:183782
@@ -671,7 +671,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: on the ballot in 2022, not in 2024
+  quote: 'Benton Commissioner District #2'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:183782
@@ -680,7 +680,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: 'Benton Commissioner District #3'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:183785
@@ -689,7 +689,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: COUNTY COMMISSION DISTRICT 1 Commissioner District 1
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:183785
@@ -698,7 +698,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: COUNTY COMMISSION DISTRICT 2 Commissioner District 2
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:183785
@@ -707,7 +707,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: on the ballot in 2022, not in 2024
+  quote: Franklin Commissioner District 3
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:183786
@@ -716,7 +716,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Kittitas Commissioner 1
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:183786
@@ -725,7 +725,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Kittitas Commissioner 2
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:183786
@@ -734,7 +734,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: on the ballot in 2022, not in 2024
+  quote: Kittitas Commissioner 3
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:187880
@@ -743,7 +743,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Skagit Commissioner District 1
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:187880
@@ -752,7 +752,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Skagit Commissioner District 2
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:187880
@@ -761,7 +761,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: on the ballot in 2022, not in 2024
+  quote: Skagit Commissioner District 3
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:191760
@@ -770,7 +770,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Pend Oreille COUNTY COMMISSIONER 1
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:191760
@@ -779,7 +779,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: on the ballot in 2022, not in 2024
+  quote: Pend Oreille COUNTY COMMISSIONER 2
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:191760
@@ -788,7 +788,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Pend Oreille COUNTY COMMISSIONER 3
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:194179
@@ -797,7 +797,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Adams County Commissioner District 1
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:194179
@@ -806,7 +806,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Adams County Commissioner District 2
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:194179
@@ -815,7 +815,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: on the ballot in 2022, not in 2024
+  quote: Adams County Commissioner District 3
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:194180
@@ -824,7 +824,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Klickitat Klickitat County Commissioner 1
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:194180
@@ -833,7 +833,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: on the ballot in 2022, not in 2024
+  quote: Klickitat County Commissioner 2
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:194180
@@ -842,7 +842,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Klickitat Klickitat County Commissioner 3
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:209714
@@ -851,7 +851,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Chelan COMMISSIONER DISTRICT NO. 1
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:209714
@@ -860,7 +860,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: on the ballot in 2022, not in 2024
+  quote: CHELAN COUNTY COMMISSIONER DISTRICT NO.  2
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:209714
@@ -869,7 +869,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Chelan COMMISSIONER DISTRICT NO. 3
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:209715
@@ -878,7 +878,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Douglas County Commissioner 1
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:209715
@@ -887,7 +887,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: on the ballot in 2024
+  quote: Douglas County Commissioner 2
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:209715
@@ -896,5 +896,5 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: on the ballot in 2022, not in 2024
+  quote: Douglas County Commissioner 3
   read_on: '2026-12-26'
