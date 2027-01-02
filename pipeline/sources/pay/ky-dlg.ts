@@ -12,11 +12,18 @@
 // - Stores the 2026 period (`2026-01-01` through `2026-12-31`) so the 2026 figure stops showing as
 //   current pay before new officers assume office at a lower step on January 4, 2027, while
 //   remaining in `office_pay_years` as last known until the 2027 schedule is published.
+import { execFile } from 'node:child_process';
+import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { promisify } from 'node:util';
 import { load } from 'cheerio';
 import { extractPdfText } from '../../crawlers/text-pdf.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import type { TitleMapRow } from '../../pay/group.ts';
 import type { PayRegister, RegisterEdition, RegisterRecord } from '../../pay/register.ts';
+
+const execFileAsync = promisify(execFile);
 
 export const SOURCE_IDS = ['ky-dlg-county-salaries'] as const;
 export const KY_DLG_REGISTER = SOURCE_IDS[0];
@@ -369,6 +376,68 @@ const KY_DLG_TITLE_MAP: readonly TitleMapRow[] = Object.freeze(
 
 export type KyDlgScanReader = (bytes: Uint8Array, office: KyDlgOfficeKind) => Promise<string>;
 
+const KY_OCR_DPI = 300;
+const KY_OCR_TIMEOUT_MS = 60_000;
+
+/**
+ * Default OCR scan reader for scanned Kentucky DLG/KACo county salary PDFs (County Clerk,
+ * Sheriff, and Jailer). Renders each PDF page to a 300 DPI PNG via `pdftoppm` and extracts text
+ * via `tesseract --psm 6`, falling back to `extractPdfText` if OCR binaries are unavailable or
+ * the PDF already carries an embedded text layer.
+ */
+export async function defaultKyDlgScanReader(
+  bytes: Uint8Array,
+  _office: KyDlgOfficeKind,
+  opts: {
+    readonly pdftoppmBin?: string;
+    readonly tesseractBin?: string;
+    readonly timeoutMs?: number;
+  } = {},
+): Promise<string> {
+  try {
+    const embedded = await extractPdfText(bytes);
+    if (embedded.hasTextLayer && embedded.text.trim().length > 0) {
+      return embedded.text;
+    }
+  } catch {
+    // Scanned PDFs may fail text extraction; proceed directly to pdftoppm + tesseract OCR.
+  }
+  const pdftoppmBin = opts.pdftoppmBin ?? 'pdftoppm';
+  const tesseractBin = opts.tesseractBin ?? 'tesseract';
+  const timeoutMs = opts.timeoutMs ?? KY_OCR_TIMEOUT_MS;
+  const dir = await mkdtemp(join(tmpdir(), 'ky-dlg-ocr-'));
+  try {
+    const pdfPath = join(dir, 'sheet.pdf');
+    const prefix = join(dir, 'page');
+    await writeFile(pdfPath, bytes);
+    await execFileAsync(pdftoppmBin, ['-png', '-r', String(KY_OCR_DPI), pdfPath, prefix], {
+      timeout: timeoutMs,
+      maxBuffer: 16 * 1024 * 1024,
+    });
+    const pageFiles = (await readdir(dir))
+      .filter((name) => /^page-\d+\.png$/u.test(name))
+      .sort((a, b) => {
+        const na = Number(/^page-(\d+)\.png$/u.exec(a)?.[1] ?? 0);
+        const nb = Number(/^page-(\d+)\.png$/u.exec(b)?.[1] ?? 0);
+        return na - nb;
+      });
+    const chunks: string[] = [];
+    for (const pageFile of pageFiles) {
+      const { stdout } = await execFileAsync(
+        tesseractBin,
+        [join(dir, pageFile), 'stdout', '--psm', '6'],
+        { timeout: timeoutMs, maxBuffer: 16 * 1024 * 1024 },
+      );
+      if (stdout.trim() !== '') chunks.push(stdout);
+    }
+    return chunks.join('\n');
+  } catch {
+    return '';
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
 const EDITION_KEY = (office: KyDlgOfficeKind) =>
   `s03-pay/registers/${KY_DLG_REGISTER}/${String(KY_DLG_YEAR)}/${office}.txt`;
 
@@ -380,6 +449,7 @@ export function kyDlgRegister(deps?: {
     const extracted = await extractPdfText(bytes);
     return extracted.text;
   };
+  const scanReader: KyDlgScanReader = deps?.readScan ?? defaultKyDlgScanReader;
   return {
     id: KY_DLG_REGISTER,
     states: ['KY'],
@@ -390,7 +460,15 @@ export function kyDlgRegister(deps?: {
         state: 'KY',
         maxBytes: MAX_HTML_BYTES,
       });
-      if (article.kind !== 'ok' || article.status !== 200) return null;
+      if (article.kind !== 'ok' || article.status !== 200) {
+        ctx.log.warn('pay_register.zero_rows', {
+          register: KY_DLG_REGISTER,
+          state: 'KY',
+          edition: String(KY_DLG_YEAR),
+          reason: 'article_fetch_failed',
+        });
+        return null;
+      }
       const articleBytes = await ctx.bucket.getBytes(article.cacheKey);
       if (articleBytes === null) return null;
       const html = new TextDecoder('utf-8').decode(articleBytes);
@@ -410,15 +488,10 @@ export function kyDlgRegister(deps?: {
         if (pdfBytes === null) continue;
         let text = '';
         if (spec.isScan) {
-          if (deps?.readScan !== undefined) {
-            text = await deps.readScan(pdfBytes, spec.kind);
-          } else {
-            // Fall back to embedded PDF text layer if present on a re-exported PDF.
-            try {
-              text = await (deps?.extractText ?? defaultExtractText)(pdfBytes);
-            } catch {
-              continue;
-            }
+          try {
+            text = await scanReader(pdfBytes, spec.kind);
+          } catch {
+            continue;
           }
         } else {
           try {
@@ -444,7 +517,15 @@ export function kyDlgRegister(deps?: {
         );
         storedAny = true;
       }
-      if (!storedAny) return null;
+      if (!storedAny) {
+        ctx.log.warn('pay_register.zero_rows', {
+          register: KY_DLG_REGISTER,
+          state: 'KY',
+          edition: String(KY_DLG_YEAR),
+          reason: 'zero_verified_sheets',
+        });
+        return null;
+      }
       return {
         edition: String(KY_DLG_YEAR),
         downloaded_on: ctx.today,

@@ -9,6 +9,7 @@ import { dataDir } from '../lib/paths.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import { DataFileError } from '../lib/yaml.ts';
 import { loadPayAuthorityRules } from './authority-rules.ts';
+import { loadPayEvidenceTables } from './evidence-tables.ts';
 import {
   SocrataPayrollFileSchema,
   StatutePayEntrySchema,
@@ -86,11 +87,14 @@ describe('the files under data/pay/', () => {
     expect(authorityRules.length).toBeGreaterThanOrEqual(200);
     const lawRules = await loadPayLawRules();
     expect(lawRules.entries.length).toBeGreaterThanOrEqual(200);
-    // Every file present is one of the five families the loaders read.
+    const evidenceTables = loadPayEvidenceTables();
+    expect(evidenceTables.tables.length).toBeGreaterThanOrEqual(10);
+    // Every file present is one of the six families the loaders read.
     const top = (await readdir(payDir())).sort();
     for (const name of top) {
       expect([
         'authority-rules.yaml',
+        'evidence',
         'law-rules.yaml',
         'socrata-payroll.yaml',
         'statutes',

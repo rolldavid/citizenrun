@@ -23,7 +23,6 @@ import { isIowaAppointedTownship } from '../../lib/ia-appointed-townships.ts';
 import type { MunicipalPartisanEntry } from '../../lib/municipal-partisan.ts';
 import { texasBoards } from '../../sources/tx-school-boards.ts';
 import { officeIdentity } from '../../lib/slug.ts';
-import { findPayAuthorityFallback } from '../../pay/authority-rules.ts';
 import { countyPayOn } from '../../pay/county-period.ts';
 import {
   HI_EXECUTIVES,
@@ -42,7 +41,7 @@ import type { RelevanceDefaults } from '../shared/reference.ts';
 import { entryEligibility } from './eligibility.ts';
 import { matchUnit, patternMatches, texasWaterBlock } from './match.ts';
 import { ohioCouncilChoices, ohioCouncilIdentityKey } from './ohio-councils.ts';
-import { NO_PAY_INPUTS, officePay } from './pay.ts';
+import { NO_PAY_INPUTS, officePay, resolvePaySetByFallback } from './pay.ts';
 import type { OfficePayYear, PayInputs, StatedPay } from './pay.ts';
 import {
   ELECTION_BOARD_OFFICE_TYPE,
@@ -769,20 +768,21 @@ export function entryOffices(
     });
     // Overwriting a key keeps its place, so the template's benefits proof keeps its position.
     const fieldMeta: Record<string, FieldMetaRow> = { ...facts, ...joined.meta };
-    // Apply statutory pay-authority fallback only when no template pay_set_by and no concrete
-    // dollar/unpaid pay was resolved from templates, statutes, or pay registers.
+    // Apply statutory pay-authority fallback (authority-rules.yaml, then live law-rules.yaml)
+    // only when no template pay_set_by and no concrete dollar/unpaid pay was resolved.
     const payAuthorityFallback =
       !placeholder && paySetBy === null && joined.columns.pay_kind === null
-        ? findPayAuthorityFallback(
+        ? resolvePaySetByFallback(
             {
               state: ctx.state,
               jurisdiction_kind: target.jurisdictionKind,
               office_type_id: entry.office_type,
               special_district_function: target.specialDistrictFunction ?? null,
+              unit_name: target.jurisdictionName,
               population,
               placeholder,
             },
-            ctx.pay?.authorityRules ?? [],
+            ctx.pay ?? NO_PAY_INPUTS,
             ctx.now,
           )
         : null;

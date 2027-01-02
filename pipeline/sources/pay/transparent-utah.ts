@@ -4,14 +4,21 @@
 // Sheriff, Clerk, Auditor, Treasurer, Assessor, Recorder, Attorney, Surveyor, School Board),
 // rejects appointed staff and deputies, and strips all personal name, employee ID, and contact
 // columns so zero PII persists in output records.
+import { createHash } from 'node:crypto';
+import { load } from 'cheerio';
 import { parse as parseCsvSync } from 'csv-parse/sync';
 import { looksPersonal } from '@citizenrun/shared';
 import { bucketKeyParts, bucketKeys } from '../../lib/bucket.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import type { TitleMapRow } from '../../pay/group.ts';
-import type { PayRegister, RegisterRecord } from '../../pay/register.ts';
+import type { PayRegister, RegisterEdition, RegisterRecord } from '../../pay/register.ts';
 import type { UnitKind } from '../../pay/units.ts';
-import { DatasetFileMissingError, EDITION_RECORD_FILE, readEditionRecord } from '../dataset.ts';
+import {
+  DatasetFileMissingError,
+  EDITION_RECORD_FILE,
+  EditionRecordSchema,
+  readEditionRecord,
+} from '../dataset.ts';
 
 export const SOURCE_IDS = ['transparent-utah'] as const;
 export const TRANSPARENT_UTAH_DATASET = 'transparent-utah';
@@ -71,6 +78,7 @@ export type TransparentUtahParseResult = {
   readonly records: readonly TransparentUtahRecord[];
   readonly skippedAppointedOrStaff: number;
   readonly skippedZeroOrInvalid: number;
+  readonly skippedPartialYear: number;
   readonly droppedContact: number;
 };
 
@@ -257,6 +265,9 @@ const COLUMN_ALIASES = {
   total: ['totalcompensation', 'total', 'totalpay'],
   category: ['category', 'compensationcategory', 'type1', 'paytype'],
   amount: ['amount', 'paid', 'amountpaid'],
+  monthsWorked: ['monthsworked', 'months', 'payperiods', 'serviceperiods'],
+  fullYear: ['fullyear', 'isfullyear', 'fullterm'],
+  employmentStatus: ['employmentstatus', 'status', 'servicebasis', 'tenurestatus'],
 } as const;
 
 type UtahColumns = {
@@ -270,7 +281,16 @@ type UtahColumns = {
   readonly total: number | null;
   readonly category: number | null;
   readonly amount: number | null;
+  readonly monthsWorked: number | null;
+  readonly fullYear: number | null;
+  readonly employmentStatus: number | null;
 };
+
+const PARTIAL_YEAR_STATUS_RE =
+  /\b(?:partial|part[- ]?year|half[- ]?year|terminated|separated|resigned|retired|interim|mid[- ]?year|incomplete)\b/iu;
+
+/** Minimum fraction of the group's full-year maximum wages required to treat a holder as full-year. */
+const FULL_YEAR_GROUP_RATIO = 0.65;
 
 function resolveUtahColumns(header: readonly string[]): UtahColumns {
   const keys = header.map(headerKey);
@@ -297,7 +317,59 @@ function resolveUtahColumns(header: readonly string[]): UtahColumns {
     total,
     category: find(COLUMN_ALIASES.category),
     amount,
+    monthsWorked: find(COLUMN_ALIASES.monthsWorked),
+    fullYear: find(COLUMN_ALIASES.fullYear),
+    employmentStatus: find(COLUMN_ALIASES.employmentStatus),
   };
+}
+
+function isExplicitPartialYearRow(row: readonly string[], cols: UtahColumns): boolean {
+  if (cols.fullYear !== null) {
+    const raw = collapseSpaces(row[cols.fullYear] ?? '').toLowerCase();
+    if (raw === '0' || raw === 'false' || raw === 'no' || raw === 'n') return true;
+  }
+  if (cols.monthsWorked !== null) {
+    const raw = collapseSpaces(row[cols.monthsWorked] ?? '');
+    if (raw !== '') {
+      const n = Number.parseFloat(raw);
+      if (Number.isFinite(n) && n > 0 && n < 12) return true;
+    }
+  }
+  if (cols.employmentStatus !== null) {
+    const raw = collapseSpaces(row[cols.employmentStatus] ?? '');
+    if (raw !== '' && PARTIAL_YEAR_STATUS_RE.test(raw)) return true;
+  }
+  return false;
+}
+
+/**
+ * Filters Transparent Utah records to full-year holders only. Because Utah fiscal years run July
+ * to June while local terms turn over in January, a departing or incoming half-year holder shows
+ * roughly half the annual wages. Within any multi-holder `(fiscalYear, entityName, office)` group,
+ * drops rows strictly below 65% of the group's full-year maximum wages.
+ */
+export function filterFullYearUtahRecords(records: readonly TransparentUtahRecord[]): {
+  readonly records: readonly TransparentUtahRecord[];
+  readonly skippedPartialYear: number;
+} {
+  const maxByGroup = new Map<string, number>();
+  for (const rec of records) {
+    const key = `${String(rec.fiscalYear)}|${rec.entityName.toLowerCase()}|${rec.office}`;
+    const prev = maxByGroup.get(key) ?? 0;
+    if (rec.wagesCents > prev) maxByGroup.set(key, rec.wagesCents);
+  }
+  const kept: TransparentUtahRecord[] = [];
+  let skippedPartialYear = 0;
+  for (const rec of records) {
+    const key = `${String(rec.fiscalYear)}|${rec.entityName.toLowerCase()}|${rec.office}`;
+    const groupMax = maxByGroup.get(key) ?? rec.wagesCents;
+    if (groupMax > 0 && rec.wagesCents < Math.round(groupMax * FULL_YEAR_GROUP_RATIO)) {
+      skippedPartialYear += 1;
+      continue;
+    }
+    kept.push(rec);
+  }
+  return { records: kept, skippedPartialYear };
 }
 
 /**
@@ -319,11 +391,17 @@ export function parseTransparentUtahRows(
   const records: TransparentUtahRecord[] = [];
   let skippedAppointedOrStaff = 0;
   let skippedZeroOrInvalid = 0;
+  let skippedPartialYear = 0;
   let droppedContact = 0;
 
   for (let i = 1; i < rows.length; i += 1) {
     const row = rows[i];
     if (row === undefined || row.every((cell) => collapseSpaces(cell) === '')) continue;
+
+    if (isExplicitPartialYearRow(row, cols)) {
+      skippedPartialYear += 1;
+      continue;
+    }
 
     const rawTitle = collapseSpaces(row[cols.title] ?? '');
     const entityName = collapseSpaces(
@@ -430,10 +508,13 @@ export function parseTransparentUtahRows(
     });
   }
 
+  const filtered = filterFullYearUtahRecords(records);
+
   return {
-    records,
+    records: filtered.records,
     skippedAppointedOrStaff,
     skippedZeroOrInvalid,
+    skippedPartialYear: skippedPartialYear + filtered.skippedPartialYear,
     droppedContact,
   };
 }
@@ -464,6 +545,7 @@ export function parseTransparentUtahJson(
       records: [],
       skippedAppointedOrStaff: 0,
       skippedZeroOrInvalid: 0,
+      skippedPartialYear: 0,
       droppedContact: 0,
     };
   }
@@ -479,6 +561,9 @@ export function parseTransparentUtahJson(
     ...COLUMN_ALIASES.total,
     ...COLUMN_ALIASES.category,
     ...COLUMN_ALIASES.amount,
+    ...COLUMN_ALIASES.monthsWorked,
+    ...COLUMN_ALIASES.fullYear,
+    ...COLUMN_ALIASES.employmentStatus,
   ]);
 
   const headerSet = new Set<string>();
@@ -587,10 +672,191 @@ async function* transparentUtahRows(ctx: RunContext, state: string): AsyncIterab
   }
 }
 
+const UTAH_ALLOWED_HOSTS: ReadonlySet<string> = new Set([
+  'transparent.utah.gov',
+  'www.transparent.utah.gov',
+  'old.transparent.utah.gov',
+]);
+
+/** Discovers CSV or JSON compensation export links on Transparent Utah HTML index pages. */
+export function findTransparentUtahDownloadUrls(
+  html: string,
+  baseUrl: string = TRANSPARENT_UTAH_URL,
+): readonly string[] {
+  const $ = load(html);
+  const urls: string[] = [];
+  const seen = new Set<string>();
+  $('a[href]').each((_, el) => {
+    const href = ($(el).attr('href') ?? '').trim();
+    if (href === '' || href.startsWith('#') || href.startsWith('javascript:')) return;
+    let resolved: URL;
+    try {
+      resolved = new URL(href, baseUrl);
+    } catch {
+      return;
+    }
+    if (resolved.protocol !== 'https:' && resolved.protocol !== 'http:') return;
+    if (!UTAH_ALLOWED_HOSTS.has(resolved.hostname.toLowerCase())) return;
+    const normalized = resolved.toString().replace(/^http:/u, 'https:');
+    if (
+      /\.(?:csv|json)(?:$|[?#])|format=(?:csv|json)/iu.test(normalized) &&
+      !seen.has(normalized)
+    ) {
+      seen.add(normalized);
+      urls.push(normalized);
+    }
+  });
+  return urls;
+}
+
+function serializeSanitizedUtahJson(records: readonly TransparentUtahRecord[]): string {
+  return JSON.stringify(
+    records.map((r) => ({
+      fiscal_year: r.fiscalYear,
+      entity_name: r.entityName,
+      entity_type: r.entityKind,
+      county: r.county ?? '',
+      position_title: r.rawTitle,
+      wages: (r.wagesCents / 100).toFixed(2),
+      ...(r.benefitsCents !== null ? { benefits: (r.benefitsCents / 100).toFixed(2) } : {}),
+    })),
+  );
+}
+
+/**
+ * Fetches Transparent Utah local-government compensation exports, filters strictly to elected
+ * full-year holders, discards all employee names/IDs/contact data before storage, persists a
+ * zero-PII JSON edition, and emits a structured 0-row alarm if zero rows are extracted.
+ */
+export async function fetchTransparentUtahEdition(
+  ctx: RunContext,
+): Promise<RegisterEdition | null> {
+  const fallbackYear = Number.parseInt(ctx.today.slice(0, 4), 10);
+  const res = await ctx.fetcher.fetch({
+    url: TRANSPARENT_UTAH_URL,
+    class: 'adapter',
+    state: 'UT',
+    maxBytes: 15_000_000,
+  });
+  if (res.kind !== 'ok' || res.status !== 200) {
+    ctx.log.warn('pay_register.zero_rows', {
+      register: TRANSPARENT_UTAH_DATASET,
+      state: 'UT',
+      reason: 'index_fetch_failed',
+    });
+    return null;
+  }
+  const bytes = await ctx.bucket.getBytes(res.cacheKey);
+  if (bytes === null) {
+    ctx.log.warn('pay_register.zero_rows', {
+      register: TRANSPARENT_UTAH_DATASET,
+      state: 'UT',
+      reason: 'index_cache_missing',
+    });
+    return null;
+  }
+  const media = (res.contentType ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
+  const body = new TextDecoder('utf-8').decode(bytes);
+  const collected: TransparentUtahRecord[] = [];
+  let sourceUrl = res.finalUrl;
+
+  const parseBody = (text: string, contentType: string, url: string): void => {
+    try {
+      const trimmed = text.trimStart();
+      if (contentType === 'application/json' || trimmed.startsWith('[')) {
+        const json = JSON.parse(text) as unknown;
+        if (Array.isArray(json)) {
+          collected.push(
+            ...parseTransparentUtahJson(json as readonly Readonly<Record<string, unknown>>[], {
+              fiscalYear: fallbackYear,
+              sourceUrl: url,
+            }).records,
+          );
+        }
+      } else {
+        collected.push(
+          ...parseTransparentUtahCsv(text, { fiscalYear: fallbackYear, sourceUrl: url }).records,
+        );
+      }
+    } catch {
+      // Unparseable or missing headers on one export; keep checking remaining links.
+    }
+  };
+
+  if (media === 'application/json' || media === 'text/csv' || media === 'text/plain') {
+    parseBody(body, media, sourceUrl);
+  } else {
+    const links = findTransparentUtahDownloadUrls(body, sourceUrl).slice(0, 10);
+    for (const link of links) {
+      const dl = await ctx.fetcher.fetch({
+        url: link,
+        class: 'adapter',
+        state: 'UT',
+        maxBytes: 15_000_000,
+      });
+      if (dl.kind !== 'ok' || dl.status !== 200) continue;
+      const dlBytes = await ctx.bucket.getBytes(dl.cacheKey);
+      if (dlBytes === null) continue;
+      const dlMedia = (dl.contentType ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
+      parseBody(new TextDecoder('utf-8').decode(dlBytes), dlMedia, dl.finalUrl);
+      sourceUrl = dl.finalUrl;
+    }
+  }
+
+  const fullYearOnly = filterFullYearUtahRecords(collected).records;
+  if (fullYearOnly.length === 0) {
+    ctx.log.warn('pay_register.zero_rows', {
+      register: TRANSPARENT_UTAH_DATASET,
+      state: 'UT',
+      edition: String(fallbackYear),
+      reason: 'zero_full_year_elected_rows',
+    });
+    return null;
+  }
+
+  const editionYear = Math.max(...fullYearOnly.map((r) => r.fiscalYear));
+  const edition = String(editionYear);
+  const sanitized = new TextEncoder().encode(serializeSanitizedUtahJson(fullYearOnly));
+  const fileName = 'utah-elected-full-year.json';
+  await ctx.bucket.putBytes(
+    bucketKeys.dataset(TRANSPARENT_UTAH_DATASET, edition, fileName),
+    sanitized,
+    'application/json',
+  );
+  const sha256 = createHash('sha256').update(sanitized).digest('hex');
+  const editionRecord = EditionRecordSchema.parse({
+    dataset: TRANSPARENT_UTAH_DATASET,
+    edition,
+    downloaded_on: ctx.today,
+    source_url: sourceUrl,
+    seeded: false,
+    files: [
+      {
+        name: fileName,
+        url: sourceUrl,
+        sha256,
+        bytes: sanitized.byteLength,
+        etag: res.etag,
+        last_modified: res.lastModified,
+      },
+    ],
+  });
+  await ctx.bucket.putBytes(
+    bucketKeys.dataset(TRANSPARENT_UTAH_DATASET, edition, EDITION_RECORD_FILE),
+    new TextEncoder().encode(JSON.stringify(editionRecord)),
+    'application/json',
+  );
+  return {
+    edition,
+    downloaded_on: ctx.today,
+    source_url: sourceUrl,
+  };
+}
+
 export const transparentUtahRegister: PayRegister = {
   id: TRANSPARENT_UTAH_DATASET,
   states: ['UT'],
-  fetch: () => Promise.resolve(null),
+  fetch: (ctx) => fetchTransparentUtahEdition(ctx),
   rows: (ctx, state) => transparentUtahRows(ctx, state),
   titleMap: () => Promise.resolve(TRANSPARENT_UTAH_TITLE_MAP),
 };
