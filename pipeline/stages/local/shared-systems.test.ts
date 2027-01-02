@@ -40,6 +40,7 @@ describe('shared-systems OnBoardGOV rotation and incremental merge', () => {
         kind: 'city',
         name: 'Cedarville town',
         website: 'https://www.cedarville-ma.gov',
+        census_active: true,
       },
       {
         source_key: 'census:250002',
@@ -47,6 +48,7 @@ describe('shared-systems OnBoardGOV rotation and incremental merge', () => {
         kind: 'city',
         name: 'Oakham town',
         website: 'https://oakham.example.gov',
+        census_active: true,
       },
       {
         source_key: 'census:250003',
@@ -54,6 +56,7 @@ describe('shared-systems OnBoardGOV rotation and incremental merge', () => {
         kind: 'city',
         name: 'Pinehurst town',
         website: 'https://pinehurst.example.gov',
+        census_active: true,
       },
     ];
     const tenants = [

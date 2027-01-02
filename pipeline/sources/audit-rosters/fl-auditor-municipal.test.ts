@@ -369,7 +369,10 @@ describe('Florida Auditor General municipal audit roster adapter', () => {
     ]);
 
     // Rotating slice + incremental merge across two nights preserves unvisited cities.
-    const runNight = async (isoNow: string, priorRows = passedPostVote.rows.slice(0, 0)) => {
+    const runNight = async (
+      isoNow: string,
+      priorRows: readonly (typeof passedPostVote.rows)[number][] = [],
+    ) => {
       const { ctx } = scriptedRun((url) => {
         if (url === FL_AUDITOR_MUNICIPAL_INDEX_URL) {
           return { kind: 'body', contentType: 'text/html', body: indexHtml };

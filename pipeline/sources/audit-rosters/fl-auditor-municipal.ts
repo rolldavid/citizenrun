@@ -542,8 +542,8 @@ export type FlAuditorMunicipalMergeRow =
   | {
       readonly source_url: string;
       readonly unit_name: string;
-      readonly unit_kind?: DirectoryUnitKind | null;
-      readonly unit_county?: string | null;
+      readonly unit_kind?: DirectoryUnitKind | null | undefined;
+      readonly unit_county?: string | null | undefined;
     };
 
 function flAuditorRowKey(row: FlAuditorMunicipalMergeRow): string {

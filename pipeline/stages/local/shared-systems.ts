@@ -234,7 +234,7 @@ export function matchOnBoardGovTenantsToUnits<
   T extends {
     readonly host: string;
     readonly electedSeatsCurrent: number;
-    readonly unitKey?: string;
+    readonly unitKey?: string | undefined;
   },
 >(
   tenants: readonly T[],

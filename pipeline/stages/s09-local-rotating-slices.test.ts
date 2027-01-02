@@ -1000,10 +1000,11 @@ describe('s09-local rotating nightly slices, incremental merge, and per-reader c
       offices: [
         {
           slug: 'ne-cedar-bend-board-of-trustees',
-          unit_key: neVillageUnit.source_key,
-          kind: 'council',
-          name: 'Board of Trustees',
+          jurisdictionKey: neVillageUnit.source_key,
+          officeTypeId: 'city-council',
           seats: 5,
+          label: null,
+          title: 'Board of Trustees',
         },
       ],
       checkedAt: '2026-12-30T03:17:00.000Z',
