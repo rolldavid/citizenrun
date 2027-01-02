@@ -447,7 +447,7 @@
   first: 2029
   every: 4
   source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
-  quote: "St. Maries Joint School District Trustee Zone 1 "
+  quote: 'St. Maries Joint School District Trustee Zone 1 '
   read_on: '2026-12-26'
 - state: ID
   unit_key: census:102529
@@ -510,7 +510,7 @@
   first: 2029
   every: 4
   source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
-  quote: "Highland School District Trustee Zone 5 "
+  quote: 'Highland School District Trustee Zone 5 '
   read_on: '2026-12-26'
 - state: ID
   unit_key: census:116135
@@ -573,7 +573,7 @@
   first: 2029
   every: 4
   source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
-  quote: "St. Maries Mayor "
+  quote: 'St. Maries Mayor '
   read_on: '2026-12-26'
 - state: ID
   unit_key: census:124646
@@ -591,7 +591,7 @@
   first: 2029
   every: 4
   source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
-  quote: "Bancroft City Mayor "
+  quote: 'Bancroft City Mayor '
   read_on: '2026-12-26'
 - state: ID
   unit_key: census:124654
@@ -744,7 +744,7 @@
   first: 2029
   every: 4
   source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
-  quote: "Soda Springs Mayor "
+  quote: 'Soda Springs Mayor '
   read_on: '2026-12-26'
 - state: ID
   unit_key: census:162068
@@ -753,7 +753,7 @@
   first: 2029
   every: 4
   source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
-  quote: "Spencer City Mayor "
+  quote: 'Spencer City Mayor '
   read_on: '2026-12-26'
 - state: ID
   unit_key: census:162069
@@ -951,7 +951,7 @@
   first: 2029
   every: 4
   source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
-  quote: "Tensed Mayor "
+  quote: 'Tensed Mayor '
   read_on: '2026-12-26'
 - state: ID
   unit_key: census:184892
@@ -1140,7 +1140,7 @@
   first: 2029
   every: 4
   source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
-  quote: "Wallace Mayor "
+  quote: 'Wallace Mayor '
   read_on: '2026-12-26'
 - state: ID
   unit_key: census:207747

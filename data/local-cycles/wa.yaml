@@ -95,7 +95,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: "Columbia COLUMBIA COUNTY COMMISSIONER #1"
+  quote: 'Columbia COLUMBIA COUNTY COMMISSIONER #1'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:114606
@@ -104,7 +104,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: "Columbia COLUMBIA COUNTY COMMISSIONER #2"
+  quote: 'Columbia COLUMBIA COUNTY COMMISSIONER #2'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:114606
@@ -113,7 +113,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: "Columbia County Commissioner #3"
+  quote: 'Columbia County Commissioner #3'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:114607
@@ -203,7 +203,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: "Ferry COUNTY COMMISSIONER #1"
+  quote: 'Ferry COUNTY COMMISSIONER #1'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:136094
@@ -212,7 +212,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: "Ferry COUNTY COMMISSIONER #2"
+  quote: 'Ferry COUNTY COMMISSIONER #2'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:136094
@@ -221,7 +221,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: "Ferry COUNTY COMMISSIONER #3"
+  quote: 'Ferry COUNTY COMMISSIONER #3'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:136095
@@ -230,7 +230,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: "Grant Commissioner District #1"
+  quote: 'Grant Commissioner District #1'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:136095
@@ -239,7 +239,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: "Grant Commissioner District #2"
+  quote: 'Grant Commissioner District #2'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:136095
@@ -248,7 +248,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: "Grant Commissioner District #3"
+  quote: 'Grant Commissioner District #3'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:136096
@@ -293,7 +293,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: "Skamania Commissioner #2"
+  quote: 'Skamania Commissioner #2'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:136097
@@ -302,7 +302,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: "Skamania Commissioner #3"
+  quote: 'Skamania Commissioner #3'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:136098
@@ -311,7 +311,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: "Stevens Commissioner #1"
+  quote: 'Stevens Commissioner #1'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:136098
@@ -320,7 +320,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: "Stevens Commissioner #2"
+  quote: 'Stevens Commissioner #2'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:136098
@@ -329,7 +329,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: "Stevens Commissioner #3"
+  quote: 'Stevens Commissioner #3'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:140688
@@ -338,7 +338,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: "Wahkiakum Commissioner #1"
+  quote: 'Wahkiakum Commissioner #1'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:140688
@@ -347,7 +347,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: "Wahkiakum Commissioner #2"
+  quote: 'Wahkiakum Commissioner #2'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:140688
@@ -356,7 +356,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: "Wahkiakum Commissioner #3"
+  quote: 'Wahkiakum Commissioner #3'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176792
@@ -446,7 +446,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: "Grays Harbor Commissioner #1"
+  quote: 'Grays Harbor Commissioner #1'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176796
@@ -455,7 +455,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: "Grays Harbor Commissioner #2"
+  quote: 'Grays Harbor Commissioner #2'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176796
@@ -464,7 +464,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: "Grays Harbor Commissioner #3"
+  quote: 'Grays Harbor Commissioner #3'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176797
@@ -581,7 +581,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: "Pacific COUNTY COMMISSIONER #01"
+  quote: 'Pacific COUNTY COMMISSIONER #01'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176801
@@ -590,7 +590,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: "Pacific COUNTY COMMISSIONER #02"
+  quote: 'Pacific COUNTY COMMISSIONER #02'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176801
@@ -599,7 +599,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: "Pacific COUNTY COMMISSIONER #03"
+  quote: 'Pacific COUNTY COMMISSIONER #03'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176807
@@ -635,7 +635,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: "COMMISSIONER DISTRICT #1 County Commissioner; District 1"
+  quote: 'COMMISSIONER DISTRICT #1 County Commissioner; District 1'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176808
@@ -644,7 +644,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: "COMMISSIONER DISTRICT #2 County Commissioner; District 2"
+  quote: 'COMMISSIONER DISTRICT #2 County Commissioner; District 2'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:176808
@@ -653,7 +653,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: "COMMISSIONER DISTRICT #3 County Commissioner; District 3"
+  quote: 'COMMISSIONER DISTRICT #3 County Commissioner; District 3'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:183782
@@ -662,7 +662,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: "Benton Commissioner District #1"
+  quote: 'Benton Commissioner District #1'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:183782
@@ -671,7 +671,7 @@
   first: 2030
   every: 4
   source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
-  quote: "Benton Commissioner District #2"
+  quote: 'Benton Commissioner District #2'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:183782
@@ -680,7 +680,7 @@
   first: 2028
   every: 4
   source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
-  quote: "Benton Commissioner District #3"
+  quote: 'Benton Commissioner District #3'
   read_on: '2026-12-26'
 - state: WA
   unit_key: census:183785
