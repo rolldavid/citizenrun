@@ -57,6 +57,7 @@ describe('the inbox fixtures', () => {
         'inboxSealAddedRemoved',
         'inboxSealAddedLeaving',
         'inboxSealAddedLeavingHour',
+        'inboxSealAddedLeavingNow',
         'inboxSealReplaced',
         'inboxSealStartsOver',
         'inboxSealTwoLists',
