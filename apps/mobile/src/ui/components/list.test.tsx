@@ -1220,6 +1220,31 @@ describe('List', () => {
     expect(handed<Row>().maintainVisibleContentPosition?.animateAutoScrollToBottom).toBe(false);
   });
 
+  it('asks for what came in above once a list goes on whose top was reached at its end', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    cleanup();
+    const onEndReached = vi.fn();
+    const listAt = (status: 'end' | 'ready', items = STATES.anchoredBottom.items) => (
+      <List<Row> {...STATES.anchoredBottom} {...{ status, items, onEndReached }} />
+    );
+    const { rerender } = renderWithProviders(listAt('end'));
+    // Nobody has been at the top: what goes on there waits for a reader.
+    rerender(listAt('ready'));
+    expect(onEndReached).not.toHaveBeenCalled();
+    rerender(listAt('end'));
+    act(() => {
+      handed<Row>().onStartReached?.();
+    });
+    expect(onEndReached).not.toHaveBeenCalled();
+    rerender(listAt('ready'));
+    expect(onEndReached).toHaveBeenCalledTimes(1);
+    // Once: the next page is asked for by a scroll again.
+    rerender(listAt('end'));
+    rerender(listAt('ready'));
+    expect(onEndReached).toHaveBeenCalledTimes(1);
+  });
+
   it('a list anchored to its bottom stays where it is when its tab is chosen again', () => {
     setViewport(...COMPACT);
     flash.standIn = true;

@@ -88,7 +88,7 @@ export function standingOf(
     copy: {
       isBehind: copy.isBehind,
       isDamaged: copy.isDamaged,
-      isWaiting: copy.isFull || copy.waitsSince !== null,
+      isWaiting: copy.isFull || (copy.waitsSince ?? null) !== null,
     },
   };
 }
