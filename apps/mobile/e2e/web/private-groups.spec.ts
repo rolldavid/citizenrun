@@ -120,14 +120,6 @@ async function picture(page: Page, name: string): Promise<void> {
   await page.screenshot({ path: test.info().outputPath(`${name}.png`) });
 }
 
-/**
- * TO COME OUT once the server tells whoever leads of a yes at once: until then their device looks at the
- * people of the group only as its page is opened.
- */
-async function looksAgain(page: Page): Promise<void> {
-  await page.reload();
-}
-
 /** From New chat to the page of the new group, with these people invited. */
 async function makes(page: Page, invited: readonly Person[], name: string): Promise<void> {
   await seen(page, messages.newMessage).first().click();
@@ -212,7 +204,6 @@ async function questions(browser: Browser): Promise<void> {
     of.page.getByTestId(messages.member).filter({ hasText: who.handle });
   await expect(seen(a.page, messages.composer)).toBeVisible({ timeout: OPENED_MS });
   await joins(b, path);
-  await looksAgain(a.page);
   await expect(seen(b.page, messages.composer)).toBeVisible({ timeout: OPENED_MS });
 
   await test.step('somebody whom no device has chosen is asked about, and a no keeps them outside', async () => {
@@ -223,7 +214,6 @@ async function questions(browser: Browser): Promise<void> {
     });
     expect(answer.ok()).toBe(true);
     await joins(c, path);
-    await looksAgain(a.page);
     const question = seen(a.page, messages.question);
     await expect(question).toContainText(c.handle, { timeout: OPENED_MS });
     await expectNoA11yViolations(a.page);
@@ -332,7 +322,6 @@ async function journey(browser: Browser): Promise<void> {
     await seen(b.page, messages.invitedJoin).click();
     await expect(page).toHaveCount(0);
     await picture(b.page, '05-joining');
-    await looksAgain(a.page);
     await expect(seen(b.page, messages.composer)).toBeVisible({ timeout: OPENED_MS });
     await picture(b.page, '06-in');
   });
@@ -345,7 +334,6 @@ async function journey(browser: Browser): Promise<void> {
     await expectNoA11yViolations(c.page);
     await seen(c.page, messages.invitationAccept).click();
     await expect.poll(() => pathOf(c.page)).toBe(path);
-    await looksAgain(a.page);
     await expect(seen(c.page, messages.composer)).toBeVisible({ timeout: OPENED_MS });
   });
 
