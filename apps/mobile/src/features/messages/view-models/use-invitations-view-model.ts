@@ -57,7 +57,9 @@ export function useInvitationsViewModel(): InvitationsViewModel {
       const accept = (): ReturnType<typeof actions.accept> =>
         room === null || held === undefined
           ? actions.accept(id)
-          : press({ do: 'join', room, inviter: held.inviter.id }, () => actions.accept(id));
+          : press({ do: 'join', room, inviter: held.inviter.id, letInBy: null }, () =>
+              actions.accept(id),
+            );
       const decline = (): Promise<void> =>
         room === null
           ? actions.decline(id)

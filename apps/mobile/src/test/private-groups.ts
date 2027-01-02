@@ -131,7 +131,8 @@ export function privateGroups(
     }),
     groupOf: vi.fn<ProtectedGroups['groupOf']>(({ room, isOwner }) =>
       Promise.resolve({
-        stand: outside.get(room) ?? (isOwner ? { is: 'notBegun' } : { is: 'invited' }),
+        stand:
+          outside.get(room) ?? (isOwner ? { is: 'notBegun' } : { is: 'invited', letInBy: null }),
         role: null,
         leads: null,
         count: null,
@@ -161,7 +162,7 @@ function saidOf(ask: GroupAct): string {
     case 'handOver':
       return `handOver ${ask.person}`;
     case 'join':
-      return `join ${ask.inviter}${ask.letInBy === undefined ? '' : ` in by ${String(ask.letInBy)}`}`;
+      return `join ${ask.inviter}${ask.letInBy === null ? '' : ` in by ${ask.letInBy}`}`;
     case 'decline':
       return 'decline';
   }

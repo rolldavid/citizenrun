@@ -16,9 +16,9 @@ export type GroupAct =
   | { do: 'handOver'; chat: ChatOnScreen; person: Uuid }
   /**
    * "Join". `inviter`: whose name stood there. The yes counts for a group they are in, and for no other.
-   * `letInBy`: as the stand had it that was on the screen; left out where it had none.
+   * `letInBy`: as the stand had it that was on the screen; null where there was no stand yet.
    */
-  | { do: 'join'; room: Uuid; inviter: Uuid; letInBy?: Uuid | null }
+  | { do: 'join'; room: Uuid; inviter: Uuid; letInBy: Uuid | null }
   /** "Not now", and with it the keys of a group that somebody put this person into go from this device. */
   | { do: 'decline'; room: Uuid };
 
@@ -78,7 +78,10 @@ export type GroupRenamed = Pick<LineView, 'key' | 'order' | 'stands'> & {
 
 export type GroupView = {
   stand: GroupStand;
-  /** Of this person, by the keys. Null before this device is in the group. */
+  /**
+   * Of this person, by the keys. Null before this device is in the group, and while the group waits for the yes:
+   * what it says of itself is no word of the inviter. So are the next two.
+   */
   role: 'owner' | 'admin' | 'member' | null;
   /** Who leads by the keys. */
   leads: Uuid | null;
@@ -93,8 +96,8 @@ export type GroupStand =
   /** The page of the invitation, also for whoever was out and is put in again. Nothing of the group is given out. */
   | {
       is: 'invited';
-      /** Whose device has let this one in, before anybody did null. Not every version says it. */
-      letInBy?: Uuid | null;
+      /** Whose device has let this one in, by its signature. Null: nobody yet, or nobody can say who did. */
+      letInBy: Uuid | null;
     }
   /** This person was taken out, or has left and it is done. */
   | { is: 'out'; how: 'left' | 'removed' }

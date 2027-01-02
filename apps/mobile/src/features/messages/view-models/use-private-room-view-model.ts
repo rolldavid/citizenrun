@@ -268,7 +268,7 @@ function usePrivateRoom(
   }, [isReading, readInvitations, seeksFurther]);
 
   // Another device than the inviter's was faster: the person says once more whether they join.
-  const letIn = stand?.is === 'invited' ? (stand.letInBy ?? null) : null;
+  const letIn = stand?.is === 'invited' ? stand.letInBy : null;
   const isLetIn = letIn !== null && letIn !== invitation?.inviter.id;
   // The yes was said on another device of this person: it comes here by itself.
   const isJoining =
@@ -744,7 +744,6 @@ function usePrivateRoom(
   const named = invitation === null ? null : privateInvitation(invitation);
   // Never who the group itself says leads it: a stranger may have written that.
   const inviter = invitation?.inviter.id ?? letIn;
-  const seenLetIn = stand?.is === 'invited' ? stand.letInBy : undefined;
   const invitationId = invitation?.id ?? null;
   const decide = useCallback(
     (way: 'join' | 'notNow', ask: () => Promise<unknown>, then: () => void) => {
@@ -762,16 +761,15 @@ function usePrivateRoom(
   );
   const onJoin = useCallback(() => {
     if (inviter === null) return;
-    const seen = seenLetIn === undefined ? {} : { letInBy: seenLetIn };
     decide(
       'join',
       () =>
-        press({ do: 'join', room: roomId, inviter, ...seen }, async () => {
+        press({ do: 'join', room: roomId, inviter, letInBy: letIn }, async () => {
           if (invitationId !== null) await groups.accept(invitationId);
         }),
       nothing,
     );
-  }, [decide, groups, invitationId, inviter, press, roomId, seenLetIn]);
+  }, [decide, groups, invitationId, inviter, letIn, press, roomId]);
   const onNotNow = useCallback(() => {
     decide(
       'notNow',

@@ -101,7 +101,7 @@ describe('how a group stands, and what its page shows', () => {
     asked: GroupQuestion | null = null,
   ): GroupPlace => ({ page: 'chat', shut, question: asked });
   it.each<[GroupStand | GroupWaits, GroupPlace]>([
-    [{ is: 'invited' }, { page: 'invited' }],
+    [{ is: 'invited', letInBy: null }, { page: 'invited' }],
     [{ is: 'out', how: 'left' }, chat('left')],
     [{ is: 'out', how: 'removed' }, chat('removed')],
     [{ is: 'leaving' }, chat('leaving')],
