@@ -4,6 +4,7 @@ import { logoutAll } from '@citizenrun/shared/api';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { clearRememberedNext, leaveForStart } from '@/lib/navigation';
+import { onPrivateChats, privateChatsNow } from '@/lib/protected-chats';
 import { noteEndAsked, noteEndRefused, noteOpen } from '@/lib/private-chats-note';
 import { namedPerson, noteEndedHere, sessionOwner } from '@/lib/session-generation';
 import { setSessionPresence } from '@/lib/session-state';
@@ -55,6 +56,26 @@ export function useLogout(): { status: 'idle' | 'sending'; run: () => void } {
 
 export type LogoutEverywhereResult = { ok: true } | { ok: false; code: ErrorCode };
 
+/** Waits while they are opening: chats that are new here get their number with that. */
+function chatsSettled(): Promise<void> {
+  if (privateChatsNow().status !== 'opening') return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const stop = onPrivateChats(() => {
+      if (privateChatsNow().status === 'opening') return;
+      end();
+      resolve();
+    });
+    const timer = setTimeout(() => {
+      end();
+      reject(new Error('opening'));
+    }, LOGOUT_TIMEOUT_MS);
+    const end = (): void => {
+      clearTimeout(timer);
+      stop();
+    };
+  });
+}
+
 /**
  * The private chats of this browser by their number, which the server leaves open; null where there are none
  * that it knows. They are always named, for the server closes every other one (D-1271). Where the browser does
@@ -62,6 +83,7 @@ export type LogoutEverywhereResult = { ok: true } | { ok: false; code: ErrorCode
  */
 async function ownStoreNow(): Promise<{ store: string | null } | 'unknown'> {
   try {
+    await chatsSettled();
     return { store: await session.ownStore(namedPerson() ?? sessionOwner()) };
   } catch {
     return 'unknown';
