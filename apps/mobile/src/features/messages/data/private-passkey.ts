@@ -146,6 +146,7 @@ export function createPrivatePasskey({
   const wantTouch = new Set<string>();
   let standing = UNKNOWN;
   let reads = 0;
+  let latest: Promise<void> = Promise.resolve();
   let needsTouch = false;
 
   const become = (next: PasskeyStanding): void => {
@@ -157,15 +158,20 @@ export function createPrivatePasskey({
   const entryOf = (id: string): ListedKey | null =>
     standing.keys?.list.find(({ device }) => device === id) ?? null;
 
-  async function read(): Promise<void> {
+  /** It has come back once the newest answer is there, also where another asked meanwhile. */
+  function read(): Promise<void> {
     reads += 1;
-    const own = reads;
+    latest = readAs(reads);
+    return latest;
+  }
+
+  async function readAs(own: number): Promise<void> {
     const device = await chats.device(null);
     // A device without the chats knows no more than what the server says, and answers nothing else.
     const list =
       device.state === 'new' ? null : await Promise.all([chats.devices(null), chats.copy(null)]);
     // A later question may have been answered before.
-    if (own !== reads) return;
+    if (own !== reads) return latest;
     needsTouch = list?.[1].needsTouch === true;
     const next =
       list === null
@@ -246,7 +252,11 @@ export function createPrivatePasskey({
       // With a touch it goes at once. Without one it waits until the hour is over.
       const before =
         standing.keys !== null && isInHour(standing.keys, entry)
-          ? await touchOne().catch(() => 'closed' as const)
+          ? await touchOne().catch((error: unknown) => {
+              // Nothing else would say that this press came to nothing.
+              if (isHurried) throw error;
+              return 'closed' as const;
+            })
           : 'done';
       if (isHurried && before !== 'done') return before;
       try {
