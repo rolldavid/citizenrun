@@ -131,7 +131,7 @@ export function LockedChatsPart({ vm }: { vm: LockedChats }): JSX.Element {
       {isFirst ? null : (
         <View style={TITLE}>
           <Text role="title" heading={2} align="center">
-            {keepTogether(t(closed?.isOver === true ? 'unlock:over' : 'unlock:locked'))}
+            {keepTogether(closed?.isOver === true ? t('unlock:over') : t('unlock:locked'))}
           </Text>
         </View>
       )}
