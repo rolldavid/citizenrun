@@ -36,8 +36,8 @@ describe('data/records/bodies.yaml', () => {
       ['va-house', 510],
       ['va-senate', 520],
     ]);
-    // 2 Congress chambers + 49 bicameral states (98) + 2 unicameral (DC, NE) + 2 local Socrata councils = 104 bodies.
-    expect(entries).toHaveLength(104);
+    // 2 Congress chambers + 49 bicameral states (98) + 2 unicameral (DC, NE) + 6 local councils = 108 bodies.
+    expect(entries).toHaveLength(108);
     expect(entries.map((entry) => entry.key)).toContain('ne-legislature');
     expect(entries.map((entry) => entry.key)).toContain('dc-legislature');
     const sorts = entries.map((entry) => entry.sort);

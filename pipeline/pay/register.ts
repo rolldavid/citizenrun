@@ -11,9 +11,10 @@ export type RegisterRate = {
   readonly period: 'year' | 'month' | 'meeting' | 'day';
 };
 
-/** The unit a record belongs to: its Census PID6, or its name, county and kind (ruling R1). */
+/** The unit a record belongs to: its Census PID6, its two-letter state code, or its name, county and kind (ruling R1). */
 export type RegisterUnit =
   | { readonly pid6: string }
+  | { readonly state: string }
   | { readonly name: string; readonly county: string; readonly kind: UnitKind };
 
 /** One row of a register: one position of one unit in one year. */

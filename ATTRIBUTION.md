@@ -223,5 +223,13 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Tennessee Registry of Election Finance: https://apps.tn.gov/
 - Montana Commissioner of Political Practices: https://cers-ext.mt.gov/
 - Florida Department of State, Division of Elections: https://dos.elections.myflorida.com/
+- University of Tennessee County Technical Assistance Service (CTAS): https://county.ctas.tennessee.edu/
+- New Jersey Department of Community Affairs, Division of Local Government Services: https://www.nj.gov/
+- Iowa Department of Administrative Services: https://idh-be.iowa.gov/
+- Minnesota Management and Budget: https://mn.gov/
+- Oklahoma Ethics Commission: https://localcampaignfilings.ok.gov/
+- City of Albuquerque Office of the City Clerk: https://campaignfinance.cabq.gov/
+- City of Aurora: https://campaignfinance.auroragov.org/
+- City of Minneapolis: https://minneapolis.maplight.com/
 - Illinois State Board of Elections: https://www.elections.il.gov/
 - Oakland Public Ethics Commission: https://data.oaklandca.gov/

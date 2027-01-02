@@ -25,6 +25,6 @@ own_source:
   host: legis.la.gov
   listing_url: 'https://legis.la.gov/legis/BillSearch.aspx?sid=current'
   format: pdf
-  parser: null
-  reason: 'needs a search: a roll call is reached through the bill search, one PDF per vote'
+  parser: la-votes
+  reason: null
 chambers: [la-house, la-senate]

@@ -1,0 +1,27 @@
+[
+  {
+    "EventId": 7101,
+    "EventGuid": "00000000-0000-4000-8000-000000007101",
+    "EventLastModifiedUtc": "2026-11-10T22:00:00",
+    "EventRowVersion": "AAAAAAFAAAA=",
+    "EventBodyId": 138,
+    "EventBodyName": "City Council",
+    "EventDate": "2026-11-10T00:00:00",
+    "EventTime": "2:00 PM",
+    "EventVideoStatus": "Public",
+    "EventAgendaStatusId": 10,
+    "EventAgendaStatusName": "Final",
+    "EventMinutesStatusId": 10,
+    "EventMinutesStatusName": "Final",
+    "EventLocation": null,
+    "EventAgendaFile": null,
+    "EventMinutesFile": null,
+    "EventAgendaLastPublishedUTC": "2026-11-05T18:00:00",
+    "EventMinutesLastPublishedUTC": "2026-11-10T22:00:00",
+    "EventComment": null,
+    "EventVideoPath": null,
+    "EventMedia": null,
+    "EventInSiteURL": "https://seattle.legistar.com/MeetingDetail.aspx?LEGID=7101",
+    "EventItems": []
+  }
+]

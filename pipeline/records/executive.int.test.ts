@@ -145,6 +145,7 @@ async function fixtureReaders(over: Partial<ExecutiveReaders> = {}) {
       calls.ice.push(conditional);
       return Promise.resolve(iceOk([DURHAM]));
     },
+    governorOrders: () => Promise.resolve([]),
     legistarClients: () => [],
     ...over,
   };
