@@ -6,6 +6,7 @@ import {
 } from '@citizenrun/shared';
 import type { StartEmailSignInBody } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
+import { readMarks } from '../../middleware/device-marks.ts';
 import { respond } from '../../respond.ts';
 import { defineRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv } from '../../router.ts';
@@ -59,7 +60,7 @@ type StartEmailSignInInput = {
   out: { json: StartEmailSignInBody };
 };
 
-/** The handler of E-AUTH-01. The body is never logged. */
+/** The handler of E-AUTH-01. Neither the body nor a mark is ever logged. */
 export function startEmailSignInHandler(
   deps: Deps,
 ): Handler<RouterEnv, string, StartEmailSignInInput> {
@@ -70,6 +71,7 @@ export function startEmailSignInHandler(
       pendingToken: body.pendingToken ?? null,
       viewer: c.get('viewer'),
       pressed: readPressedLink(c, deps.env.PUBLIC_URL),
+      marks: readMarks(c, deps.env.PUBLIC_URL),
       now: deps.clock.now(),
     });
     return respond(c, EmailStartResultSchema, result);

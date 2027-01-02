@@ -314,9 +314,15 @@ describe('SessionInfo', () => {
       dmPolicy: 'everyone',
       acceptsHelp: true,
     };
-    const info = { token: null, expiresAt: '2027-04-15T10:00:00.000Z', created: false, me };
+    const info = {
+      token: null,
+      mark: null,
+      expiresAt: '2027-04-15T10:00:00.000Z',
+      created: false,
+      me,
+    };
     expect(SessionInfoSchema.parse(info)).toEqual(info);
-    const withoutToken = { expiresAt: info.expiresAt, created: false, me };
+    const withoutToken = { mark: null, expiresAt: info.expiresAt, created: false, me };
     expect(SessionInfoSchema.safeParse(withoutToken).success).toBe(false);
   });
 });

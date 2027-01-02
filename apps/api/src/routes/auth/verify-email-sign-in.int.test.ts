@@ -159,7 +159,7 @@ describe('POST /v1/auth/email/verify', () => {
     const { pendingToken, code } = await challenge('ok@example.test');
     const response = await verify({ pendingToken, code, signup: signup() });
     const info = await expectSignedIn(response);
-    expect(Object.keys(info).sort()).toEqual(['created', 'expiresAt', 'me', 'token']);
+    expect(Object.keys(info).sort()).toEqual(['created', 'expiresAt', 'mark', 'me', 'token']);
     expect(info.created).toBe(true);
     expect(response.headers.get('set-cookie')).toBeNull();
   });
@@ -391,7 +391,13 @@ describe('POST /v1/auth/email/verify', () => {
     );
     const info = await expectSignedIn(response);
     expect(info.token).toBeNull();
-    const cookie = response.headers.get('set-cookie') ?? '';
+    const cookies = response.headers.getSetCookie();
+    // The other one is the mark of the address (D-1242).
+    expect(cookies.map((line) => line.split('=')[0]?.slice(0, 15)).sort()).toEqual([
+      '__Host-os_mark_',
+      '__Host-os_sessi',
+    ]);
+    const cookie = cookies.find((line) => line.startsWith('__Host-os_session=')) ?? '';
     const [pair, ...attributes] = cookie.split(';').map((part) => part.trim());
     expect(pair).toMatch(/^__Host-os_session=[A-Za-z0-9_-]{43}$/);
     expect(attributes.sort()).toEqual(

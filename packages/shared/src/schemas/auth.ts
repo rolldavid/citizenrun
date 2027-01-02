@@ -6,10 +6,15 @@ import { MeSchema } from './me.ts';
 // A pending token, nonce or hand-off code: 32 random bytes in unpadded base64url (L-keys).
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 
-/** The answer of every successful sign-in; `token` is null on the web, where the cookie carries the session. */
+/**
+ * The answer of every successful sign-in; `token` is null on the web, where the cookie carries the
+ * session. `mark`: what a phone keeps to show that the account's email address was proved on it, null on
+ * the web and where nothing new is to be kept.
+ */
 export const SessionInfoSchema = z
   .object({
     token: z.string().nullable(),
+    mark: z.string().nullable(),
     expiresAt: InstantSchema,
     created: z.boolean(),
     me: MeSchema,

@@ -5,6 +5,7 @@ import {
   acrossSessionsInit,
   readingBodyWith,
   ApiResponseBodyError,
+  MARKS_HEADER,
   apiFetch,
   apiResponseStatus,
   asSession,
@@ -187,6 +188,17 @@ describe('apiFetch', () => {
     const withoutToken = fakeFetch({ status: 200, body: '{}' });
     await apiFetch('/v1/openapi.json', { method: 'GET' });
     expect(headersOf(withoutToken[0]).has('Authorization')).toBe(false);
+  });
+
+  it('shows the marks of a phone where somebody signs in, and nowhere else', async () => {
+    const answer = { status: 200, body: '{}' };
+    const calls = fakeFetch(answer, answer, answer);
+    configureApiClient(config({ getMarks: () => 'one,two' }));
+    await apiFetch('/v1/auth/email/start', { method: 'POST' });
+    await apiFetch('/v1/me', { method: 'GET' });
+    configureApiClient(config({ getMarks: () => null }));
+    await apiFetch('/v1/auth/email/start', { method: 'POST' });
+    expect(calls.map((call) => headersOf(call).get(MARKS_HEADER))).toEqual(['one,two', null, null]);
   });
 
   it('turns an envelope into ApiError', async () => {

@@ -27240,6 +27240,12 @@
               "null"
             ]
           },
+          "mark": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "expiresAt": {
             "type": "string",
             "format": "date-time"
@@ -27253,6 +27259,7 @@
         },
         "required": [
           "token",
+          "mark",
           "expiresAt",
           "created",
           "me"
