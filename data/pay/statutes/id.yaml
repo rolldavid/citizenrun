@@ -131,3 +131,150 @@ entries:
     full_time: null
     hours_per_week: null
     note: 'Idaho cemetery maintenance district commissioners may receive up to $25/day and no more than $1,000 per fiscal year.'
+  - key: id-governor
+    office_types: ['governor']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^governor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 15140000
+      period: year
+      source_url: https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-501/
+      quote: '(a) Commencing on the first Monday in January 2023, until the first Monday in January 2027, the governor shall receive compensation of one hundred fifty-one thousand four hundred dollars ($151,400) per annum;'
+      citation: 'Idaho Code § 59-501(1)(a)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory annual salary for the 2023–2027 term (first Monday in January 2023 through January 3, 2027).'
+  - key: id-lieutenant-governor
+    office_types: ['statewide-executive-other']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^lieutenant-governor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 5299000
+      period: year
+      source_url: https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-501/
+      quote: '(a) Commencing on the first Monday in January 2023, until the first Monday in January 2027, the governor shall receive compensation of one hundred fifty-one thousand four hundred dollars ($151,400) per annum; (b) The lieutenant governor shall receive thirty-five percent (35%) of the governor’s compensation per annum;'
+      citation: 'Idaho Code § 59-501(1)(a)–(b) (35% of the $151,400 governor salary)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory annual salary equal to 35% of the Governor’s $151,400 salary for the 2023–2027 term.'
+  - key: id-secretary-of-state
+    office_types: ['secretary-of-state']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^secretary-of-state$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 12869000
+      period: year
+      source_url: https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-501/
+      quote: '(c) The secretary of state, state treasurer, and state superintendent of public instruction shall each receive eighty-five percent (85%) of the governor’s compensation per annum;'
+      citation: 'Idaho Code § 59-501(1)(a), (c) (85% of the $151,400 governor salary)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory annual salary equal to 85% of the Governor’s $151,400 salary for the 2023–2027 term.'
+  - key: id-state-controller
+    office_types: ['state-treasurer']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^state-controller$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 12869000
+      period: year
+      source_url: https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-501/
+      quote: '(e) The state controller shall receive eighty-five percent (85%) of the governor’s compensation per annum; said compensation to be audited by the legislative council.'
+      citation: 'Idaho Code § 59-501(1)(a), (e) (85% of the $151,400 governor salary)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory annual salary equal to 85% of the Governor’s $151,400 salary for the 2023–2027 term.'
+  - key: id-state-treasurer
+    office_types: ['state-treasurer']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^state-treasurer$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 12869000
+      period: year
+      source_url: https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-501/
+      quote: '(c) The secretary of state, state treasurer, and state superintendent of public instruction shall each receive eighty-five percent (85%) of the governor’s compensation per annum;'
+      citation: 'Idaho Code § 59-501(1)(a), (c) (85% of the $151,400 governor salary)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory annual salary equal to 85% of the Governor’s $151,400 salary for the 2023–2027 term.'
+  - key: id-attorney-general
+    office_types: ['attorney-general']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^attorney-general$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 14673000
+      period: year
+      source_url: https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-501/
+      quote: '(d) Commencing on the first Monday in January 2023, until the first Monday in January 2027, the attorney general shall receive compensation of one hundred forty-six thousand seven hundred thirty dollars ($146,730) per annum; and'
+      citation: 'Idaho Code § 59-501(1)(d)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory annual salary for the 2023–2027 term (first Monday in January 2023 through January 3, 2027).'
+  - key: id-superintendent-of-public-instruction
+    office_types: ['state-education-board']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^superintendent-of-public-instruction$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 12869000
+      period: year
+      source_url: https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-501/
+      quote: '(c) The secretary of state, state treasurer, and state superintendent of public instruction shall each receive eighty-five percent (85%) of the governor’s compensation per annum;'
+      citation: 'Idaho Code § 59-501(1)(a), (c) (85% of the $151,400 governor salary)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory annual salary equal to 85% of the Governor’s $151,400 salary for the 2023–2027 term.'

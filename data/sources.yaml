@@ -89628,3 +89628,86 @@
   notes: 'Verified 2027-01-02: lawrencecountypa.gov/robots.txt allows /getmedia/. Holds expired January 1, 2026 tax collector terms until Lawrence County publishes the renewed edition.'
   cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: socrata-pay-sharefultonfultoncountygagov-y3b5-dyn6
+  kind: dataset
+  name: 'Fulton County Payroll Public Dataset (Elected Officials)'
+  publisher: 'Fulton County Government, Georgia'
+  url: https://sharefulton.fultoncountyga.gov/resource/y3b5-dyn6.json
+  terms_url: https://sharefulton.fultoncountyga.gov/
+  terms_read_on: 2027-01-02
+  basis: 'Official Fulton County, Georgia open data payroll dataset on sharefulton.fultoncountyga.gov; SoQL requests select strictly title, base_pay, and calendar_year filtered to elected county offices so employee_id and all other fields are never requested.'
+  licence_spdx: null
+  attribution: 'Fulton County Government (GA)'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: GA
+  county_geoid: '13121'
+  hosts: [sharefulton.fultoncountyga.gov]
+  fetch_class: api
+  fields: [title, base_pay, calendar_year]
+  notes: 'Queries strictly title, base_pay, and calendar_year (2022-2026) for Sheriff, Tax Commissioner, Clerk Superior Court, and Commissioner (census:124409); excludes District Attorney and judge county-only supplements; never selects employee_id or personal identifiers.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-datamarincountygov-w7uw-fvda
+  kind: dataset
+  name: 'Marin County Job Classifications and Pay Rates (Elected Officials)'
+  publisher: 'County of Marin, California'
+  url: https://data.marincounty.gov/resource/w7uw-fvda.json
+  terms_url: https://data.marincounty.gov/
+  terms_read_on: 2027-01-02
+  basis: 'Official County of Marin public job classification pay schedule on data.marincounty.gov; SoQL requests select strictly title and max_yearly for elected county officer classifications containing zero employee PII.'
+  licence_spdx: null
+  attribution: 'County of Marin, CA'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: CA
+  county_geoid: '06041'
+  hosts: [data.marincounty.gov]
+  fetch_class: api
+  fields: [title, max_yearly]
+  notes: 'Queries strictly title and max_yearly for SHERIFF-CORONER, DISTRICT ATTORNEY, and ASSESSOR-RECORDER-COUNTY CLERK (census:100630); classification schedule contains no individual employee records.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-datacityofchicagoorg-v2t2-vajc
+  kind: dataset
+  name: 'City of Chicago 2026 Budget Ordinance — Positions and Salaries'
+  publisher: 'City of Chicago, Illinois'
+  url: https://data.cityofchicago.org/resource/v2t2-vajc.json
+  terms_url: https://www.chicago.gov/city/en/narr/foia/data_disclaimer.html
+  terms_read_on: 2027-01-02
+  basis: 'Official City of Chicago 2026 Annual Appropriation Ordinance position schedule on data.cityofchicago.org; SoQL requests select strictly title_description and budgeted_pay_rate for Mayor, City Clerk, City Treasurer, and all 50 Ward Aldermen with zero employee PII.'
+  licence_spdx: null
+  attribution: 'City of Chicago'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: IL
+  hosts: [data.cityofchicago.org]
+  fetch_class: api
+  credit: false
+  fields: [title_description, budgeted_pay_rate]
+  notes: 'Queries strictly title_description and budgeted_pay_rate for Mayor, City Clerk, City Treasurer, and Alderman - 1st Ward through Alderman - 50th Ward (census:162236); budgeted position ordinance contains no employee names or identifiers.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: dc-arcgis-public-employee-salary
+  kind: dataset
+  name: 'District of Columbia Public Employee Salary (Elected Officials)'
+  publisher: 'District of Columbia Office of the Chief Technology Officer (DC GIS)'
+  url: https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Government_Operations/MapServer/35/query
+  terms_url: https://opendata.dc.gov/pages/terms-of-use
+  terms_read_on: 2027-01-02
+  basis: 'Official District of Columbia DC GIS ArcGIS REST public employee salary layer; queries strictly outFields=JOBTITLE,COMPRATE,DESCRSHORT filtered to elected titles with returnGeometry=false so FIRST_NAME, LAST_NAME, and all other fields are never requested.'
+  licence_spdx: null
+  attribution: 'District of Columbia Office of the Chief Technology Officer'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: DC
+  hosts: [maps2.dcgis.dc.gov]
+  fetch_class: api
+  fields: [JOBTITLE, COMPRATE, DESCRSHORT]
+  notes: 'Verified 2027-01-02: maps2.dcgis.dc.gov/robots.txt returns 404 (no crawl restriction). Requests strictly JOBTITLE, COMPRATE, and DESCRSHORT for MAYOR, COUNCILMEMBER, CHAIRMAN, and ATTORNEY GENERAL (state:DC) and refuses any unexpected attribute field.'
+  cadence: weekly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }

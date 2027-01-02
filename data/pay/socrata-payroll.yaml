@@ -360,3 +360,275 @@ datasets:
           office_type_id: statewide-executive-other,
           title_contains: 'lieutenant governor',
         }
+
+  - id: socrata-pay-sharefultonfultoncountygagov-y3b5-dyn6
+    domain: sharefulton.fultoncountyga.gov
+    dataset_id: y3b5-dyn6
+    jurisdiction_key: 'census:124409'
+    title_column: title
+    amount_column: base_pay
+    rate_kind: rate
+    period: year
+    year_column: calendar_year
+    year_values: [2022, 2023, 2024, 2025, 2026]
+    positions:
+      - { position: 'Sheriff', office_type_id: sheriff, title_contains: null }
+      - {
+          position: 'Tax Commissioner',
+          office_type_id: county-treasurer,
+          title_contains: 'Tax Commissioner',
+        }
+      - {
+          position: 'Clerk Superior Court',
+          office_type_id: county-row-other,
+          title_contains: 'Clerk of Superior Court',
+        }
+      - { position: 'Commissioner', office_type_id: county-commission, title_contains: null }
+
+  - id: socrata-pay-datamarincountygov-w7uw-fvda
+    domain: data.marincounty.gov
+    dataset_id: w7uw-fvda
+    jurisdiction_key: 'census:100630'
+    title_column: title
+    amount_column: max_yearly
+    rate_kind: rate
+    period: year
+    year_column: null
+    year_values: null
+    positions:
+      - { position: 'SHERIFF-CORONER', office_type_id: sheriff, title_contains: null }
+      - { position: 'DISTRICT ATTORNEY', office_type_id: district-attorney, title_contains: null }
+      - {
+          position: 'ASSESSOR-RECORDER-COUNTY CLERK',
+          office_type_id: county-assessor,
+          title_contains: null,
+        }
+
+  - id: socrata-pay-datacityofchicagoorg-v2t2-vajc
+    domain: data.cityofchicago.org
+    dataset_id: v2t2-vajc
+    jurisdiction_key: 'census:162236'
+    title_column: title_description
+    amount_column: budgeted_pay_rate
+    rate_kind: rate
+    period: year
+    year_column: null
+    year_values: null
+    positions:
+      - { position: 'Mayor', office_type_id: mayor, title_contains: null }
+      - { position: 'City Clerk', office_type_id: city-officer, title_contains: 'clerk' }
+      - { position: 'City Treasurer', office_type_id: city-officer, title_contains: 'treasurer' }
+      - { position: 'Alderman - 1st Ward', office_type_id: city-council, title_contains: 'Ward 1' }
+      - { position: 'Alderman - 2nd Ward', office_type_id: city-council, title_contains: 'Ward 2' }
+      - { position: 'Alderman - 3rd Ward', office_type_id: city-council, title_contains: 'Ward 3' }
+      - { position: 'Alderman - 4th Ward', office_type_id: city-council, title_contains: 'Ward 4' }
+      - { position: 'Alderman - 5th Ward', office_type_id: city-council, title_contains: 'Ward 5' }
+      - { position: 'Alderman - 6th Ward', office_type_id: city-council, title_contains: 'Ward 6' }
+      - { position: 'Alderman - 7th Ward', office_type_id: city-council, title_contains: 'Ward 7' }
+      - { position: 'Alderman - 8th Ward', office_type_id: city-council, title_contains: 'Ward 8' }
+      - { position: 'Alderman - 9th Ward', office_type_id: city-council, title_contains: 'Ward 9' }
+      - {
+          position: 'Alderman - 10th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 10',
+        }
+      - {
+          position: 'Alderman - 11th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 11',
+        }
+      - {
+          position: 'Alderman - 12th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 12',
+        }
+      - {
+          position: 'Alderman - 13th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 13',
+        }
+      - {
+          position: 'Alderman - 14th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 14',
+        }
+      - {
+          position: 'Alderman - 15th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 15',
+        }
+      - {
+          position: 'Alderman - 16th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 16',
+        }
+      - {
+          position: 'Alderman - 17th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 17',
+        }
+      - {
+          position: 'Alderman - 18th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 18',
+        }
+      - {
+          position: 'Alderman - 19th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 19',
+        }
+      - {
+          position: 'Alderman - 20th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 20',
+        }
+      - {
+          position: 'Alderman - 21st Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 21',
+        }
+      - {
+          position: 'Alderman - 22nd Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 22',
+        }
+      - {
+          position: 'Alderman - 23rd Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 23',
+        }
+      - {
+          position: 'Alderman - 24th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 24',
+        }
+      - {
+          position: 'Alderman - 25th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 25',
+        }
+      - {
+          position: 'Alderman - 26th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 26',
+        }
+      - {
+          position: 'Alderman - 27th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 27',
+        }
+      - {
+          position: 'Alderman - 28th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 28',
+        }
+      - {
+          position: 'Alderman - 29th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 29',
+        }
+      - {
+          position: 'Alderman - 30th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 30',
+        }
+      - {
+          position: 'Alderman - 31st Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 31',
+        }
+      - {
+          position: 'Alderman - 32nd Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 32',
+        }
+      - {
+          position: 'Alderman - 33rd Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 33',
+        }
+      - {
+          position: 'Alderman - 34th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 34',
+        }
+      - {
+          position: 'Alderman - 35th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 35',
+        }
+      - {
+          position: 'Alderman - 36th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 36',
+        }
+      - {
+          position: 'Alderman - 37th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 37',
+        }
+      - {
+          position: 'Alderman - 38th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 38',
+        }
+      - {
+          position: 'Alderman - 39th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 39',
+        }
+      - {
+          position: 'Alderman - 40th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 40',
+        }
+      - {
+          position: 'Alderman - 41st Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 41',
+        }
+      - {
+          position: 'Alderman - 42nd Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 42',
+        }
+      - {
+          position: 'Alderman - 43rd Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 43',
+        }
+      - {
+          position: 'Alderman - 44th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 44',
+        }
+      - {
+          position: 'Alderman - 45th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 45',
+        }
+      - {
+          position: 'Alderman - 46th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 46',
+        }
+      - {
+          position: 'Alderman - 47th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 47',
+        }
+      - {
+          position: 'Alderman - 48th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 48',
+        }
+      - {
+          position: 'Alderman - 49th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 49',
+        }
+      - {
+          position: 'Alderman - 50th Ward',
+          office_type_id: city-council,
+          title_contains: 'Ward 50',
+        }

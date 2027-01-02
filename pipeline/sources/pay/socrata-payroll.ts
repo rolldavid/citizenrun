@@ -29,9 +29,11 @@ export const SOURCE_IDS = [
   'socrata-pay-databrlagov-g9vh-zeiw',
   'socrata-pay-datacambridgemagov-ixg8-tyau',
   'socrata-pay-datacincinnati-ohgov-wmj4-ygbf',
+  'socrata-pay-datacityofchicagoorg-v2t2-vajc',
   'socrata-pay-datacityofchicagoorg-xzkq-xp2w',
   'socrata-pay-datacityofnewyorkus-k397-673e',
   'socrata-pay-datamacoupincountyilgov-mvgg-3mfu',
+  'socrata-pay-datamarincountygov-w7uw-fvda',
   'socrata-pay-datanjgov-iqwc-r2w7',
   'socrata-pay-datanorfolkgov-4fsk-z8s8',
   'socrata-pay-datanygov-jie5-3b37',
@@ -40,6 +42,7 @@ export const SOURCE_IDS = [
   'socrata-pay-datasfgovorg-88g8-5mnd',
   'socrata-pay-datavermontgov-jgqy-2smf',
   'socrata-pay-illinois-edpdatasocratacom-iu6r-a89d',
+  'socrata-pay-sharefultonfultoncountygagov-y3b5-dyn6',
 ] as const;
 
 /** The row limit of one request: far above the rows of the mapped titles of one year. */

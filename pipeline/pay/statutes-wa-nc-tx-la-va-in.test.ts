@@ -147,6 +147,25 @@ const EXPECTED: Readonly<Record<(typeof STATES)[number], Readonly<Record<string,
       pay_max: { amount_cents: 1500, period: 'day', annual_cap_cents: null },
       citation: 'G.S. 139-7; G.S. 138-5(a)(1)',
     },
+    'nc-governor-statutory-floor': {
+      office_types: ['governor'],
+      pay: null,
+      pay_max: null,
+      pay_min: { amount_cents: 20307300, period: 'year', annual_floor_cents: 20307300 },
+      citation: 'N.C.G.S. § 147-11(a)',
+    },
+    'nc-state-senate': {
+      office_types: ['state-senate'],
+      pay: { kind: 'salary', amount_cents: 1395100, period: 'year' },
+      pay_max: null,
+      citation: 'N.C.G.S. § 120-3(b)',
+    },
+    'nc-state-house': {
+      office_types: ['state-house'],
+      pay: { kind: 'salary', amount_cents: 1395100, period: 'year' },
+      pay_max: null,
+      citation: 'N.C.G.S. § 120-3(b)',
+    },
   },
   TX: {
     'district-attorney-1-97': {
@@ -528,6 +547,21 @@ describe('the statute pay files of WA, NC, TX, LA, VA and IN', () => {
     const governor = template.statewide.find((e) => e.key === 'governor')?.pay;
     if (!governor || !('amount_cents' in governor)) throw new Error('missing NC governor salary');
     expect(payForRules(governor.amount_cents, governor.source_url)).toBe(governor.amount_cents);
+
+    // G.S. 147-11(a) governor codified floor and G.S. 120-3(b) General Assembly member salary.
+    const govFloor = rate({ ...office, template_key: 'governor', office_type_id: 'governor' });
+    expect(govFloor.columns.pay_annual_cents).toBeNull();
+    expect(govFloor.columns.pay_min_annual_cents).toBe(20_307_300);
+    expect(govFloor.meta['pay_min_cents']?.source_url).toBe(
+      'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_147/GS_147-11.html',
+    );
+    for (const chamber of ['state-senate', 'state-house'] as const) {
+      const member = rate({ ...office, template_key: chamber, office_type_id: chamber });
+      expect(member.columns.pay_annual_cents, chamber).toBe(1_395_100);
+      expect(member.meta['pay_annual_cents']?.source_url).toBe(
+        'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_120/GS_120-3.html',
+      );
+    }
   });
 
   it('limits the Texas state prosecutor base to § 46.002(1) during the 2026–27 biennium', async () => {
@@ -710,6 +744,7 @@ function groundedRows(file: StatutePayFile, checkedAt: string): StatutePayRow[] 
     const parts: Partial<Record<StatutePart, unknown>> = {
       pay: entry.pay,
       pay_max: entry.pay_max,
+      pay_min: entry.pay_min ?? null,
       service_basis: entry.service_basis ?? null,
       'benefits.health': entry.benefits?.health ?? null,
       'benefits.retirement': entry.benefits?.retirement ?? null,

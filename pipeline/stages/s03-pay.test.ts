@@ -731,6 +731,7 @@ describe('the payroll datasets of data/pay/socrata-payroll.yaml', () => {
       'phl-carto-earnings',
       'pa-wprdc-allegheny-salaries',
       'ma-boston-earnings',
+      'dc-arcgis-public-employee-salary',
       'ga-dca-county-salaries-2022',
       'ga-dca-municipal-salaries-2022',
     ];

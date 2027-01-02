@@ -237,3 +237,6 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - City of Seattle: https://data.seattle.gov/
 - State of New Jersey: https://data.nj.gov/
 - Illinois Office of the Comptroller: https://illinois-edp.data.socrata.com/
+- Fulton County Government (GA): https://sharefulton.fultoncountyga.gov/
+- County of Marin, CA: https://data.marincounty.gov/
+- District of Columbia Office of the Chief Technology Officer: https://maps2.dcgis.dc.gov/

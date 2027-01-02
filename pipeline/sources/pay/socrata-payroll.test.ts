@@ -17,8 +17,10 @@ import { runStage } from '../../lib/runner.ts';
 import type { RunContext, StageModule, StageResult } from '../../lib/runner.ts';
 import { loadSocrataPayroll } from '../../pay/data-files.ts';
 import type { SocrataPayrollDataset } from '../../pay/data-files.ts';
+import { groupRegister } from '../../pay/group.ts';
 import { PAY_FILES, PayRegisterRowSchema } from '../../pay/schema.ts';
 import { buildUnitIndex } from '../../pay/units.ts';
+import { officePay } from '../../stages/expand/pay.ts';
 import { makeS03Pay } from '../../stages/s03-pay.ts';
 import { repoRoot } from '../../stages/shared/repo.ts';
 import { loadStageRows } from '../../stages/shared/stage-io.ts';
@@ -770,5 +772,96 @@ describe('a dataset in the pay stage', () => {
       ['COMPTROLLER', { state: 'IL' }, 19_200_000],
       ['LT GOVERNOR', { state: 'IL' }, 19_200_000],
     ]);
+  });
+
+  it('registers Fulton GA, Marin CA, and Chicago 2026 Budget Ordinance payrolls with zero-PII columns and exact ward isolation', async () => {
+    const piiColumns =
+      /(?:^|,)(?:name|first_name|last_name|full_name|employee_id|employee_name|postal)(?:,|$)/i;
+
+    const fulton = await realDataset('socrata-pay-sharefultonfultoncountygagov-y3b5-dyn6');
+    expect(fulton.jurisdiction_key).toBe('census:124409');
+    expect(fulton.year_values).toEqual([2022, 2023, 2024, 2025, 2026]);
+    const fultonUrl = new URL(payrollUrl(fulton, 2026));
+    expect(fultonUrl.searchParams.get('$select')).toBe('title,base_pay,calendar_year');
+    expect(piiColumns.test(fultonUrl.searchParams.get('$select') ?? '')).toBe(false);
+    expect(fulton.positions.map((p) => p.position)).toEqual([
+      'Sheriff',
+      'Tax Commissioner',
+      'Clerk Superior Court',
+      'Commissioner',
+    ]);
+
+    const marin = await realDataset('socrata-pay-datamarincountygov-w7uw-fvda');
+    expect(marin.jurisdiction_key).toBe('census:100630');
+    expect(marin.year_column).toBeNull();
+    const marinUrl = new URL(payrollUrl(marin));
+    expect(marinUrl.searchParams.get('$select')).toBe('title,max_yearly');
+    expect(piiColumns.test(marinUrl.searchParams.get('$select') ?? '')).toBe(false);
+    expect(marin.positions.map((p) => p.position)).toEqual([
+      'SHERIFF-CORONER',
+      'DISTRICT ATTORNEY',
+      'ASSESSOR-RECORDER-COUNTY CLERK',
+    ]);
+
+    const chicagoBudget = await realDataset('socrata-pay-datacityofchicagoorg-v2t2-vajc');
+    expect(chicagoBudget.jurisdiction_key).toBe('census:162236');
+    expect(chicagoBudget.year_column).toBeNull();
+    const chicagoUrl = new URL(payrollUrl(chicagoBudget));
+    expect(chicagoUrl.searchParams.get('$select')).toBe('title_description,budgeted_pay_rate');
+    expect(piiColumns.test(chicagoUrl.searchParams.get('$select') ?? '')).toBe(false);
+    expect(chicagoBudget.positions).toHaveLength(53);
+
+    // Verify Ward 1 ($142,020) and Ward 10 ($155,688) never collide on title_contains matching.
+    const parsed = parsePayrollAnswer(
+      chicagoBudget,
+      [
+        { title_description: 'Mayor', budgeted_pay_rate: '221052.00' },
+        { title_description: 'Alderman - 1st Ward', budgeted_pay_rate: '142020.00' },
+        { title_description: 'Alderman - 10th Ward', budgeted_pay_rate: '155688.00' },
+        { title_description: 'Alderman - 50th Ward', budgeted_pay_rate: '155688.00' },
+      ],
+      2026,
+    );
+    const grouped = groupRegister(
+      parsed.map((row) => ({
+        year: row.year,
+        jurisdiction_key: 'census:162236',
+        position: row.position,
+        rate: row.rate,
+        paid_cents: row.paid_cents,
+        health_cents: row.health_cents,
+        retirement_cents: row.retirement_cents,
+        source_url: row.source_url,
+      })),
+      titleMapOf(chicagoBudget),
+      new Map(),
+      { register: chicagoBudget.id, checkedAt: NOW.toISOString() },
+    );
+    for (const [officeType, title, expectedAnnual] of [
+      ['mayor', 'Chicago city Mayor', 22_105_200],
+      ['city-council', 'Chicago city Alderperson, Ward 1', 14_202_000],
+      ['city-council', 'Chicago city Alderperson, Ward 10', 15_568_800],
+      ['city-council', 'Chicago city Alderperson, Ward 50', 15_568_800],
+    ] as const) {
+      const joined = officePay({
+        office: {
+          source_key: `chicago-fixture-${title}`,
+          jurisdiction_key: 'census:162236',
+          jurisdiction_kind: 'city',
+          special_district_function: null,
+          unit_name: 'Chicago city',
+          population: 2_700_000,
+          office_type_id: officeType,
+          title,
+          placeholder: false,
+        },
+        template: [],
+        county: null,
+        inputs: { register: grouped.rows, statute: [] },
+        now: NOW,
+      });
+      expect(joined.conflicts, title).toEqual([]);
+      expect(joined.columns.pay_annual_cents, title).toBe(expectedAnnual);
+    }
   });
 });

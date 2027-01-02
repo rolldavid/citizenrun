@@ -231,4 +231,7 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'City of Seattle', url: 'https://data.seattle.gov/' },
   { name: 'State of New Jersey', url: 'https://data.nj.gov/' },
   { name: 'Illinois Office of the Comptroller', url: 'https://illinois-edp.data.socrata.com/' },
+  { name: 'Fulton County Government (GA)', url: 'https://sharefulton.fultoncountyga.gov/' },
+  { name: 'County of Marin, CA', url: 'https://data.marincounty.gov/' },
+  { name: 'District of Columbia Office of the Chief Technology Officer', url: 'https://maps2.dcgis.dc.gov/' },
 ] as const;

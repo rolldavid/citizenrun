@@ -182,3 +182,31 @@ describe('Idaho water and sewer district director ceiling', () => {
       expect(meeting(extra).columns.pay_max_cents).toBeNull();
   });
 });
+
+describe('Idaho statewide constitutional executive salaries (Idaho Code § 59-501)', () => {
+  it('applies the 2023-2027 statutory salaries to all seven constitutional executives and expires on January 4, 2027', () => {
+    const executives = [
+      ['governor', 'governor', 15_140_000],
+      ['lieutenant-governor', 'statewide-executive-other', 5_299_000],
+      ['secretary-of-state', 'secretary-of-state', 12_869_000],
+      ['state-controller', 'state-treasurer', 12_869_000],
+      ['state-treasurer', 'state-treasurer', 12_869_000],
+      ['attorney-general', 'attorney-general', 14_673_000],
+      ['superintendent-of-public-instruction', 'state-education-board', 12_869_000],
+    ] as const;
+    for (const [templateKey, officeType, expectedCents] of executives) {
+      const active = rate(templateKey, officeType, '2027-01-02T12:00:00.000Z');
+      expect(active.conflicts, templateKey).toEqual([]);
+      expect(active.columns, templateKey).toMatchObject({
+        pay_kind: 'salary',
+        pay_amount_cents: expectedCents,
+        pay_annual_cents: expectedCents,
+        pay_period: 'year',
+      });
+      expect(active.meta['pay_annual_cents']?.source_url).toBe(
+        'https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-501/',
+      );
+      expect(rate(templateKey, officeType, '2027-01-04T12:00:00.000Z').columns.pay_kind).toBeNull();
+    }
+  });
+});

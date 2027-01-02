@@ -198,7 +198,7 @@ export const SocrataPayrollFileSchema = z.strictObject({
         filter_column: z.string().optional(),
         /** Value matched against `filter_column` in SoQL $where. */
         filter_value: z.string().optional(),
-        positions: z.array(PositionMapRowSchema).min(1).max(40),
+        positions: z.array(PositionMapRowSchema).min(1).max(100),
       }),
     )
     .max(400),
