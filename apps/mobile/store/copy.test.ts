@@ -5,7 +5,13 @@ import { BRAND, SOURCE_CREDITS, brandVariant } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 
 import { STORE_SHOTS } from './shots.ts';
-import { STORE_LIMITS, govSourceUrls, loadStoreCopy, renderStoreCopy } from './src/copy.ts';
+import {
+  STORE_LIMITS,
+  govSourceDomain,
+  govSourceUrls,
+  loadStoreCopy,
+  renderStoreCopy,
+} from './src/copy.ts';
 import type { StoreCopy } from './src/copy.ts';
 
 const APP_NAME = brandVariant('production').displayName;
@@ -111,10 +117,11 @@ describe('the store listing copy', () => {
     expect(lines.slice(heading + 1, heading + 1 + GOV_SOURCES.length)).toEqual(
       GOV_SOURCES.map((url) => `- ${url}`),
     );
-    // Every credit with a .gov address is among them, however often the credits repeat it.
+    // Every credit with a .gov address has its registrable .gov domain among them.
     for (const { url } of SOURCE_CREDITS) {
-      if (url !== null && new URL(url).hostname.endsWith('.gov')) {
-        expect(lines, url).toContain(`- ${url}`);
+      const domain = url === null ? null : govSourceDomain(url);
+      if (domain !== null) {
+        expect(lines, url ?? '').toContain(`- ${domain}`);
       }
     }
     const after = lines.slice(heading + 1 + GOV_SOURCES.length).filter((line) => line !== '');
@@ -199,15 +206,15 @@ describe('the store listing copy', () => {
     }
   });
 
-  it('a government source is listed once, in the order of the credits', () => {
+  it('a government source is listed once per .gov domain, in the order of the credits', () => {
     const urls = govSourceUrls([
-      { url: 'https://first.example.gov/' },
+      { url: 'https://first.alpha.gov/' },
       { url: 'https://not-government.example/' },
       { url: null },
-      { url: 'https://second.example.gov/' },
-      { url: 'https://first.example.gov/' },
+      { url: 'https://second.beta.gov/' },
+      { url: 'https://api.alpha.gov/' },
     ]);
-    expect(urls).toEqual(['https://first.example.gov/', 'https://second.example.gov/']);
+    expect(urls).toEqual(['https://alpha.gov/', 'https://beta.gov/']);
   });
 
   it('the file holds exactly the listing fields', () => {
