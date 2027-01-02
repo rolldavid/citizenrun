@@ -20,17 +20,30 @@ import {
   SF_F460_SUMMARY_URL,
 } from '../../sources/states/ca-f460-summary.ts';
 import {
+  civixCandidateSummaryUrl,
+  civixSiteReportsUrl,
+} from '../../sources/states/civix-cfis-local.ts';
+import {
   IL_SBE_CANDIDATES_TXT,
   IL_SBE_CAN_ELECTIONS_TXT,
   IL_SBE_CMTE_CANDIDATE_LINKS_TXT,
   IL_SBE_D2_TOTALS_TXT,
   IL_SBE_FILED_DOCS_TXT,
 } from '../../sources/states/il-sbe-cf.ts';
+import { ME_ATTACHMENTS_URL, ME_BASE_URL } from '../../sources/finance/me-summary.ts';
+import {
+  MN_MSP_ELECTION_CYCLES_URL,
+  mnMspCandidatesUrl,
+  mnMspCashOnHandUrl,
+  mnMspContributionsTotalUrl,
+  mnMspExpendituresTotalUrl,
+} from '../../sources/states/mn-msp-cf.ts';
 import { ND_CANDIDATES_URL } from '../../sources/states/nd-sos.ts';
 import {
   ND_FILED_REPORTS_URL,
   ndDocumentMetadataUrl,
 } from '../../sources/states/nd-sos-statements.ts';
+import { NE_RACE_SEARCH_URL } from '../../sources/finance/ne-summary.ts';
 import {
   NJ_FILING_CSV_URL,
   NJ_FILING_FILE_HOST,
@@ -40,8 +53,14 @@ import {
   NYC_OPEN_SPECIAL_SUMMARY_URL,
   NYC_OPEN_SUMMARY_URL,
 } from '../../sources/states/ny-nyccfb-summary.ts';
+import { OK_LOCAL_PUBLIC_FILINGS_URL } from '../../sources/states/ok-local-cf.ts';
 import { paZipUrl } from '../../sources/states/pa-dos.ts';
 import { PR_OCE_SEARCH_URL } from '../../sources/states/pr-oce.ts';
+import {
+  sdCommitteeFilingsUrl,
+  sdCommitteesPageUrl,
+  sdFilingRecordUrl,
+} from '../../sources/finance/sd-summary.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { writeStageOutput } from '../../testing/filings.ts';
@@ -797,4 +816,287 @@ describe('state finance filed-report, no-report-mark, and published-gifts dispat
     expect(oakReport?.adapter).toBe('ca-oakland');
     expect(oakRun.requests.some((r) => r.url.startsWith(OAKLAND_F460_SUMMARY_URL))).toBe(true);
   }, 60_000);
+
+  it('dispatches ME, SD, NE, OK-LOCAL, NM-ABQ, CO-AUR, and MN-MSP filed-report readers with zero donor PII', async () => {
+    // 1. Maine: publisher-computed cash MUST stay null
+    const meCsvUrl = `${ME_BASE_URL}/download/attachments/2763390977/all-filers.csv`;
+    const meRun = mockStreamContext((req) => {
+      if (req.url === ME_ATTACHMENTS_URL) {
+        return JSON.stringify({
+          results: [
+            {
+              id: 'att-me-1',
+              title: '2026 All Filers 12212026 1130AM.csv',
+              extensions: { fileSize: 1024 },
+              version: { when: '2026-12-21T16:30:00.000Z' },
+              _links: { download: '/download/attachments/2763390977/all-filers.csv' },
+            },
+          ],
+        });
+      }
+      if (req.url === meCsvUrl) {
+        return [
+          'filer_id,candidate_name,office,district,election_year,total_raised,total_spent,cash_on_hand,email,phone',
+          'ME-101,Pinecone Synthetic,State Representative,12,2026,18000.00,9500.00,8500.00,hidden@example.test,207-555-0100',
+        ].join('\n');
+      }
+      return null;
+    });
+    const meRead = await readRegisteredFiledReports(meRun.ctx, 'ME', [2026]);
+    expect(meRead.reports).toHaveLength(1);
+    expect(meRead.reports[0]).toMatchObject({
+      filerId: 'ME-101',
+      raisedCents: 1_800_000,
+      spentCents: 950_000,
+      openingCashCents: null,
+      closingCashCents: null,
+    });
+    expect(looksPersonal(JSON.stringify(meRead.reports))).toBe(false);
+
+    // 2. South Dakota: balanced four-figure disclosure record
+    const sdRun = mockStreamContext((req) => {
+      if (req.url === sdCommitteesPageUrl(1)) {
+        return JSON.stringify({
+          data: [
+            {
+              committeeType: 'Legislative Committee',
+              name: 'Friends of Badlands Synthetic',
+              office: 'State Senator',
+              slug: 'friends-of-badlands-synthetic',
+            },
+          ],
+          meta: { lastPage: 1 },
+        });
+      }
+      if (req.url === sdCommitteeFilingsUrl('friends-of-badlands-synthetic', 1)) {
+        return JSON.stringify({
+          data: [
+            {
+              id: 'sd-disc-1',
+              type: 'disclosure',
+              periodStart: '2026-01-01',
+              periodEnd: '2026-10-19',
+              filed: '2026-10-20',
+            },
+          ],
+        });
+      }
+      if (req.url === sdFilingRecordUrl('sd-disc-1')) {
+        return JSON.stringify({
+          record: {
+            balanceOpening: '1000.00',
+            receipts: '4000.00',
+            disbursements: '1500.00',
+            balanceClosing: '3500.00',
+          },
+        });
+      }
+      return null;
+    });
+    const sdRead = await readRegisteredFiledReports(sdRun.ctx, 'SD', [2026]);
+    expect(sdRead.reports).toHaveLength(1);
+    expect(sdRead.reports[0]).toMatchObject({
+      filerId: 'friends-of-badlands-synthetic',
+      openingCashCents: 100_000,
+      raisedCents: 400_000,
+      spentCents: 150_000,
+      closingCashCents: 350_000,
+    });
+
+    // 3. Nebraska: two-step WebForms postback with ddlYearToShow=-2
+    let neStep = 0;
+    const neRun = mockStreamContext((req) => {
+      if (req.url !== NE_RACE_SEARCH_URL) return null;
+      neStep += 1;
+      if (neStep === 1) {
+        return (
+          `<form action="${NE_RACE_SEARCH_URL}">` +
+          '<input type="hidden" name="__VIEWSTATE" value="VS1" />' +
+          '<input type="hidden" name="__EVENTVALIDATION" value="EV1" />' +
+          '<select name="ddlElectionYear"><option value="2026">2026</option></select>' +
+          '<select name="ddlOffice"><option value="-2">All</option></select>' +
+          '<select name="ddlYearToShow"><option value="-2">All</option></select>' +
+          '<input type="submit" name="btnSearch" value="Search" /></form>'
+        );
+      }
+      if (neStep === 2) {
+        return (
+          `<form action="${NE_RACE_SEARCH_URL}">` +
+          '<input type="hidden" name="__VIEWSTATE" value="VS2" />' +
+          '<input type="hidden" name="__EVENTVALIDATION" value="EV2" />' +
+          '<input type="image" name="ucExport$ibtnCSV" /></form>'
+        );
+      }
+      return [
+        'CommitteeID,CandidateName,Office,District,ElectionYear,TotalReceipts,TotalExpenditures,CashOnHand,LastFiledDate,Amended',
+        'NE-22,"Prairie, Synthetic",State Senator,22,2026,12000.00,7000.00,5000.00,10/26/2026,N',
+      ].join('\n');
+    });
+    const neRead = await readRegisteredFiledReports(neRun.ctx, 'NE', [2026]);
+    expect(neRead.reports).toHaveLength(1);
+    expect(neRead.reports[0]).toMatchObject({
+      filerId: 'NE-22',
+      openingCashCents: null,
+      raisedCents: 1_200_000,
+      spentCents: 700_000,
+      closingCashCents: 500_000,
+    });
+
+    // 4. OK-LOCAL, NM-ABQ, CO-AUR, MN-MSP
+    const okRun = mockStreamContext((req) =>
+      req.url === OK_LOCAL_PUBLIC_FILINGS_URL
+        ? JSON.stringify({
+            sessions: [
+              {
+                id: 'ok-s1',
+                filerName: 'Sooner Synthetic',
+                committeeName: 'Sooner for OKC Council 2026',
+                officeSought: 'Oklahoma City Council, Ward 1',
+                county: 'Oklahoma City',
+                reviewedAt: '2026-11-10T10:00:00.000Z',
+                totalContributions: 9000,
+                totalExpenditures: 4000,
+                endingBalance: 5000,
+              },
+            ],
+          })
+        : null,
+    );
+    const okRead = await readRegisteredFiledReports(okRun.ctx, 'OK-LOCAL', [2026]);
+    expect(okRead.reports).toHaveLength(1);
+    expect(okRead.reports[0]).toMatchObject({
+      raisedCents: 900_000,
+      spentCents: 400_000,
+      closingCashCents: 500_000,
+    });
+
+    const abqRun = mockStreamContext((req) => {
+      if (req.url === civixSiteReportsUrl('NM-ABQ')) {
+        return JSON.stringify([
+          {
+            ReportId: 77,
+            MemberId: 'ABQ-77',
+            FilerName: 'Mesa, Synthetic',
+            FilerType: 'Candidate',
+            Office: 'CITY COUNCIL',
+            Jurisdiction: 'City of Albuquerque',
+            District: 'DISTRICT 2',
+            StartofPeriod: '2026-01-01T00:00:00',
+            EndOfPeriod: '2026-06-30T00:00:00',
+            FiledDate: '2026-07-05T00:00:00',
+            Amended: 'Original',
+            ElectionYear: 2026,
+            TotalRows: 1,
+          },
+        ]);
+      }
+      if (req.url === civixCandidateSummaryUrl('NM-ABQ', 'ABQ-77', 0)) {
+        return JSON.stringify([
+          {
+            TotalContributions: 15000,
+            TotalInkindContributions: 0,
+            TotalExpenditures: 6000,
+            TotalInkindExpenditures: 0,
+            TotalCashonHand: 9000,
+            TotalDebtBalance: 0,
+          },
+        ]);
+      }
+      return null;
+    });
+    const abqRead = await readRegisteredFiledReports(abqRun.ctx, 'NM-ABQ', [2026]);
+    expect(abqRead.reports).toHaveLength(1);
+    expect(abqRead.reports[0]).toMatchObject({
+      filerId: 'ABQ-77',
+      raisedCents: 1_500_000,
+      spentCents: 600_000,
+      closingCashCents: 900_000,
+    });
+
+    const aurRun = mockStreamContext((req) => {
+      if (req.url === civixSiteReportsUrl('CO-AUR')) {
+        return JSON.stringify([
+          {
+            ReportId: 88,
+            MemberId: 'AUR-88',
+            FilerName: 'Colfax, Synthetic',
+            FilerType: 'Candidate',
+            Office: 'City Council',
+            Jurisdiction: 'Aurora',
+            District: '5',
+            StartofPeriod: '2026-01-01T00:00:00',
+            EndOfPeriod: '2026-09-30T00:00:00',
+            FiledDate: '2026-10-10T00:00:00',
+            Amended: 'Original',
+            ElectionYear: 2026,
+            TotalRows: 1,
+          },
+        ]);
+      }
+      if (req.url === civixCandidateSummaryUrl('CO-AUR', 'AUR-88', 0)) {
+        return JSON.stringify([
+          {
+            TotalContributions: 7500,
+            TotalInkindContributions: 0,
+            TotalExpenditures: 2500,
+            TotalInkindExpenditures: 0,
+            TotalCashonHand: 5000,
+            TotalDebtBalance: 0,
+          },
+        ]);
+      }
+      return null;
+    });
+    const aurRead = await readRegisteredFiledReports(aurRun.ctx, 'CO-AUR', [2026]);
+    expect(aurRead.reports).toHaveLength(1);
+    expect(aurRead.reports[0]).toMatchObject({
+      filerId: 'AUR-88',
+      raisedCents: 750_000,
+      spentCents: 250_000,
+      closingCashCents: 500_000,
+    });
+
+    const mspRun = mockStreamContext((req) => {
+      if (req.url === MN_MSP_ELECTION_CYCLES_URL) {
+        return JSON.stringify([
+          {
+            electionCycleId: 6,
+            name: '2025 Election',
+            startDate: '2025-01-01T06:00:00',
+            endDate: '2025-12-31T06:00:00',
+            electionDate: '2025-11-04T06:00:00',
+          },
+        ]);
+      }
+      if (req.url === mnMspCandidatesUrl(6)) {
+        return JSON.stringify([
+          {
+            fullName: 'Lakeside Synthetic',
+            committeeId: 199,
+            filerId: 99,
+            officeSought: 'City Council',
+            district: '3',
+          },
+        ]);
+      }
+      if (req.url === mnMspContributionsTotalUrl(99, 6)) return JSON.stringify({ total: 22000 });
+      if (req.url === mnMspExpendituresTotalUrl(99, 6)) return JSON.stringify({ total: 11000 });
+      if (req.url === mnMspCashOnHandUrl(99)) {
+        return JSON.stringify({ effectiveDate: '12/31/2025 6:00:00\u202FAM', cashOnHand: 11000 });
+      }
+      return null;
+    });
+    const mspRead = await readRegisteredFiledReports(mspRun.ctx, 'MN-MSP', [2026]);
+    expect(mspRead.reports).toHaveLength(1);
+    expect(mspRead.reports[0]).toMatchObject({
+      filerId: 'mn-msp:99',
+      raisedCents: 2_200_000,
+      spentCents: 1_100_000,
+      closingCashCents: 1_100_000,
+    });
+
+    const allJson = JSON.stringify([meRead, sdRead, neRead, okRead, abqRead, aurRead, mspRead]);
+    expect(looksPersonal(allJson)).toBe(false);
+    expect(Object.hasOwn(STATE_FILED_REPORT_READERS, 'WI')).toBe(false);
+  });
 });

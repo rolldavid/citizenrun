@@ -216,4 +216,8 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'Tennessee Registry of Election Finance', url: 'https://apps.tn.gov/' },
   { name: 'Montana Commissioner of Political Practices', url: 'https://cers-ext.mt.gov/' },
   { name: 'Florida Department of State, Division of Elections', url: 'https://dos.elections.myflorida.com/' },
+  { name: 'Oklahoma Ethics Commission', url: 'https://localcampaignfilings.ok.gov/' },
+  { name: 'City of Albuquerque Office of the City Clerk', url: 'https://campaignfinance.cabq.gov/' },
+  { name: 'City of Aurora', url: 'https://campaignfinance.auroragov.org/' },
+  { name: 'City of Minneapolis', url: 'https://minneapolis.maplight.com/' },
 ] as const;

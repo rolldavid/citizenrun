@@ -14,6 +14,8 @@
 import { parse } from 'csv-parse/sync';
 import type { ContestJurisdiction, ContestOffice } from '../../filings/types.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { validateFiledReports } from '../../money/state/filed-reports.ts';
+import type { StateFiledReport } from '../../money/state/types.ts';
 import type { FinanceAdapter, FinanceEdition } from '../finance.ts';
 import {
   byteOrder,
@@ -40,6 +42,8 @@ export const ME_SUMMARY_DATASET = 'me-ethics-cf-summary';
 export const ME_ATTACHMENTS_URL =
   'https://maplight.atlassian.net/wiki/rest/api/content/2763390977/child/attachment?limit=100&expand=version';
 export const ME_BASE_URL = 'https://maplight.atlassian.net/wiki';
+export const ME_PUBLIC_PORTAL_URL =
+  'https://www.maine.gov/ethics/political-activity/campaign-finance';
 
 /** Reject 1-byte or truncated placeholder files so the caller keeps the last good edition. */
 export const ME_MIN_ATTACHMENT_BYTES = 64;
@@ -510,6 +514,56 @@ export async function fetchMeSummaries(ctx: RunContext): Promise<FinanceSummaryR
     }
   }
   return null;
+}
+
+/**
+ * Converts Maine summary rows into `StateFiledReport` records for `money-state`.
+ * Enforces Maine's publisher-cash rule: `openingCashCents` and `closingCashCents` are ALWAYS null.
+ */
+export function buildMeFiledReports(
+  rows: readonly FinanceSummaryRow[],
+  today: string,
+  cycle?: number,
+): StateFiledReport[] {
+  const defaultYear = Number(today.slice(0, 4));
+  const raw: StateFiledReport[] = [];
+  for (const row of rows) {
+    if (row.raisedCents === null && row.spentCents === null) continue;
+    const year = row.electionYear ?? cycle ?? defaultYear;
+    if (cycle !== undefined && row.electionYear !== null && row.electionYear !== cycle) continue;
+    const periodFrom = `${String(year - 1)}-01-01`;
+    const yearEnd = `${String(year)}-12-31`;
+    const periodTo = yearEnd > today ? today : yearEnd;
+    if (periodFrom > periodTo) continue;
+    raw.push({
+      filerId: row.filerId,
+      reportId: `me-summary:${row.filerId}:${String(year)}`,
+      periodFrom,
+      periodTo,
+      reportDate: today,
+      openingCashCents: null,
+      raisedCents: row.raisedCents ?? 0,
+      spentCents: row.spentCents ?? 0,
+      closingCashCents: null,
+      loansIncludedInRaised: null,
+      carryForwardIncludedInRaised: null,
+      sourceUrl: ME_PUBLIC_PORTAL_URL,
+    });
+  }
+  return validateFiledReports(raw).valid;
+}
+
+/** Reads Maine weekly Confluence summaries as filed-report records (cash always withheld as null). */
+export async function readMeFiledReports(
+  ctx: RunContext,
+  opts: { readonly cycle?: number } = {},
+): Promise<{
+  readonly summaries: readonly FinanceSummaryRow[];
+  readonly reports: readonly StateFiledReport[];
+}> {
+  const summaries = (await fetchMeSummaries(ctx)) ?? [];
+  const reports = buildMeFiledReports(summaries, ctx.today, opts.cycle);
+  return { summaries, reports };
 }
 
 async function fetchMeSummaryPayload(ctx: RunContext): Promise<StoredSummaryPayload | null> {

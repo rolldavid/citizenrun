@@ -229,6 +229,10 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Tennessee Registry of Election Finance: https://apps.tn.gov/
 - Montana Commissioner of Political Practices: https://cers-ext.mt.gov/
 - Florida Department of State, Division of Elections: https://dos.elections.myflorida.com/
+- Oklahoma Ethics Commission: https://localcampaignfilings.ok.gov/
+- City of Albuquerque Office of the City Clerk: https://campaignfinance.cabq.gov/
+- City of Aurora: https://campaignfinance.auroragov.org/
+- City of Minneapolis: https://minneapolis.maplight.com/
 
 ## Sources
 
@@ -394,6 +398,10 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Tennessee Registry of Election Finance](https://apps.tn.gov/)
 - [Montana Commissioner of Political Practices](https://cers-ext.mt.gov/)
 - [Florida Department of State, Division of Elections](https://dos.elections.myflorida.com/)
+- [Oklahoma Ethics Commission](https://localcampaignfilings.ok.gov/)
+- [City of Albuquerque Office of the City Clerk](https://campaignfinance.cabq.gov/)
+- [City of Aurora](https://campaignfinance.auroragov.org/)
+- [City of Minneapolis](https://minneapolis.maplight.com/)
 
 ## Government websites
 
@@ -495,6 +503,8 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Oregon Secretary of State](https://data.oregon.gov/)
 - [Tennessee Registry of Election Finance](https://apps.tn.gov/)
 - [Montana Commissioner of Political Practices](https://cers-ext.mt.gov/)
+- [Oklahoma Ethics Commission](https://localcampaignfilings.ok.gov/)
+- [City of Albuquerque Office of the City Clerk](https://campaignfinance.cabq.gov/)
 
 ## Maps
 

@@ -18,6 +18,8 @@
 import { nameKey, nameKeyReadings, normaliseOfficeText } from '@citizenrun/shared';
 import type { ContestJurisdiction, ContestOffice } from '../../filings/types.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { validateFiledReports } from '../../money/state/filed-reports.ts';
+import type { HeldFiledReport, StateFiledReport } from '../../money/state/types.ts';
 import type {
   FinanceAdapter,
   FinanceBalance,
@@ -569,7 +571,12 @@ async function fetchJson(ctx: RunContext, url: string): Promise<unknown> {
   }
 }
 
-async function fetchSdSummaryPayload(ctx: RunContext): Promise<StoredSummaryPayload | null> {
+async function fetchSdSummaryAndFiledReports(ctx: RunContext): Promise<{
+  readonly summaries: readonly FinanceSummaryRow[];
+  readonly reports: readonly StateFiledReport[];
+  readonly held: readonly HeldFiledReport[];
+  readonly counts: FinanceSummaryCounts;
+} | null> {
   const counts = emptySummaryCounts();
   const committeesBySlug = new Map<string, SdApiCommittee>();
 
@@ -599,6 +606,7 @@ async function fetchSdSummaryPayload(ctx: RunContext): Promise<StoredSummaryPayl
   }
 
   const summaries: FinanceSummaryRow[] = [];
+  const rawReports: StateFiledReport[] = [];
   for (const committee of [...committeesBySlug.values()].sort((a, b) =>
     byteOrder(a.slug, b.slug),
   )) {
@@ -631,25 +639,81 @@ async function fetchSdSummaryPayload(ctx: RunContext): Promise<StoredSummaryPayl
     });
     if (row !== null) {
       summaries.push(row);
+      const periodFrom =
+        newest.periodStart !== null && newest.periodStart <= newest.periodEnd
+          ? newest.periodStart
+          : newest.periodEnd;
+      rawReports.push({
+        filerId: committee.slug,
+        reportId: newest.id,
+        periodFrom,
+        periodTo: newest.periodEnd,
+        reportDate: newest.filedDate ?? newest.periodEnd,
+        openingCashCents: parsedRecord.record.openingCents,
+        raisedCents: parsedRecord.record.receiptsCents,
+        spentCents: parsedRecord.record.disbursementsCents,
+        closingCashCents: parsedRecord.record.closingCents,
+        loansIncludedInRaised: null,
+        carryForwardIncludedInRaised: null,
+        sourceUrl: sdCommitteePageUrl(committee.slug),
+      });
     }
   }
 
   const sorted = sortSummaryRows(summaries);
+  const { valid, held } = validateFiledReports(rawReports, { toleranceCents: 100 });
+  return { summaries: sorted, reports: valid, held, counts };
+}
+
+/**
+ * Reads South Dakota Secretary of State candidate committees and their newest balanced disclosure
+ * records from the official public JSON API (`api.sdcfr.sdsos.gov`).
+ */
+export async function readSdFiledReports(
+  ctx: RunContext,
+  opts: { readonly cycle?: number } = {},
+): Promise<{
+  readonly summaries: readonly FinanceSummaryRow[];
+  readonly reports: readonly StateFiledReport[];
+  readonly held: readonly HeldFiledReport[];
+}> {
+  const fetched = await fetchSdSummaryAndFiledReports(ctx);
+  if (fetched === null) {
+    return { summaries: [], reports: [], held: [] };
+  }
+  if (opts.cycle === undefined) {
+    return { summaries: fetched.summaries, reports: fetched.reports, held: fetched.held };
+  }
+  const cycleEnd = `${String(opts.cycle)}-12-31`;
+  const cycleStart = `${String(opts.cycle - 1)}-01-01`;
+  const summaries = fetched.summaries.filter(
+    (s) =>
+      s.electionYear === null || s.electionYear === opts.cycle || s.electionYear === opts.cycle - 1,
+  );
+  const reports = fetched.reports.filter((r) => r.periodTo >= cycleStart && r.periodTo <= cycleEnd);
+  return { summaries, reports, held: fetched.held };
+}
+
+async function fetchSdSummaryPayload(ctx: RunContext): Promise<StoredSummaryPayload | null> {
+  const fetched = await fetchSdSummaryAndFiledReports(ctx);
+  if (fetched === null) {
+    return null;
+  }
   const balances: FinanceBalance[] = [];
-  for (const row of sorted) {
+  for (const row of fetched.summaries) {
     const balance = datedCashBalance(row, ctx.today);
     if (balance !== null) {
       balances.push(balance);
     }
   }
-  ctx.log.info('sd_finance.summary', { ...counts, balances: balances.length });
+  ctx.log.info('sd_finance.summary', { ...fetched.counts, balances: balances.length });
   return {
     sourceId: SD_SUMMARY_SOURCE_ID,
     state: 'SD',
     fetchedOn: ctx.today,
     balances,
-    summaries: sorted,
-    counts,
+    summaries: fetched.summaries,
+    counts: fetched.counts,
   };
 }
 

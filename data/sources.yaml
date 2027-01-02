@@ -89103,3 +89103,79 @@
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     { name: 'Tennessee County Election Commission certified canvass reports', every_days: 730 }
+
+- id: ok-local-cf
+  kind: dataset
+  name: 'Oklahoma Ethics Commission local campaign filings summaries'
+  publisher: 'Oklahoma Ethics Commission'
+  url: https://localcampaignfilings.ok.gov/api/public-filings
+  terms_url: https://oklahoma.gov/ethics/resources/citizens.html
+  terms_read_on: '2027-01-02'
+  basis: 'Public local campaign finance report summaries published by the Oklahoma Ethics Commission for municipal, county, and school board candidates; only aggregate contribution, expenditure, and ending balance totals are read with zero individual donor PII.'
+  licence_spdx: null
+  attribution: 'Oklahoma Ethics Commission'
+  robots_checked_on: '2027-01-02'
+  ci_status: unknown
+  state: OK
+  hosts: [localcampaignfilings.ok.gov]
+  fetch_class: api
+  cadence: daily
+  schedule: { workflow: pipeline-results.yml, job: money, cron: '37 * * * *' }
+  notes: 'Public JSON list endpoint (/api/public-filings) returning reviewed local campaign filing summaries across Oklahoma counties, municipalities (including Oklahoma City and Tulsa), and school districts. robots.txt answered 404 (no restrictions). Reads strictly aggregate summary fields; no individual contributor names or contact fields.'
+
+- id: nm-abq-cf
+  kind: dataset
+  name: 'City of Albuquerque campaign finance disclosure summaries'
+  publisher: 'City of Albuquerque Office of the City Clerk'
+  url: https://campaignfinance.cabq.gov/
+  terms_url: https://www.cabq.gov/abq-data/abq-data-disclaimer-1
+  terms_read_on: '2027-01-02'
+  basis: 'Public municipal campaign finance disclosure summaries published by the City of Albuquerque Office of the City Clerk via its official CFIS portal; only candidate filing metadata and aggregate summary totals are read with zero individual donor or candidate contact PII.'
+  licence_spdx: null
+  attribution: 'City of Albuquerque Office of the City Clerk'
+  robots_checked_on: '2027-01-02'
+  ci_status: unknown
+  state: NM
+  hosts: [campaignfinance.cabq.gov]
+  fetch_class: api
+  cadence: daily
+  schedule: { workflow: pipeline-results.yml, job: money, cron: '37 * * * *' }
+  notes: 'Public JSON endpoints (/api/Search/SiteReportInformation and /api/Organization/GetCandidateSummaryInformation) serving Albuquerque mayoral and city council campaign finance summaries. robots.txt answered 404 (no restrictions). Never reads candidate contact endpoints or individual contributor rows.'
+
+- id: co-aur-cf
+  kind: dataset
+  name: 'City of Aurora campaign finance disclosure summaries'
+  publisher: 'City of Aurora'
+  url: https://campaignfinance.auroragov.org/
+  terms_url: https://www.auroragov.org/city_hall/contact_us/privacy
+  terms_read_on: '2027-01-02'
+  basis: 'Public municipal campaign finance disclosure summaries published by the City of Aurora via its official CFIS portal; only candidate filing metadata and aggregate summary totals are read with zero individual donor or candidate contact PII.'
+  licence_spdx: null
+  attribution: 'City of Aurora'
+  robots_checked_on: '2027-01-02'
+  ci_status: unknown
+  state: CO
+  hosts: [campaignfinance.auroragov.org]
+  fetch_class: api
+  cadence: daily
+  schedule: { workflow: pipeline-results.yml, job: money, cron: '37 * * * *' }
+  notes: 'Public JSON endpoints (/api/Search/SiteReportInformation and /api/Organization/GetCandidateSummaryInformation) serving Aurora mayoral and city council campaign finance summaries. robots.txt answered 404 (no restrictions). Never reads candidate contact endpoints or individual contributor rows.'
+
+- id: mn-msp-cf
+  kind: dataset
+  name: 'City of Minneapolis campaign finance disclosure summaries'
+  publisher: 'City of Minneapolis'
+  url: https://minneapolis.maplight.com/
+  terms_url: https://vote.minneapolismn.gov/candidates/campaign-finance/
+  terms_read_on: '2027-01-02'
+  basis: 'Official municipal campaign finance portal designated by the City of Minneapolis Elections and Voter Services for local candidate reports; reads strictly aggregate cycle contribution totals, expenditure totals, and dated cash-on-hand balances with zero individual donor PII.'
+  licence_spdx: null
+  attribution: 'City of Minneapolis'
+  robots_checked_on: '2027-01-02'
+  ci_status: unknown
+  state: MN
+  hosts: [api.minneapolis.maplight.com, minneapolis.maplight.com]
+  fetch_class: api
+  cadence: daily
+  schedule: { workflow: pipeline-results.yml, job: money, cron: '37 * * * *' }
+  notes: 'Public JSON endpoints on api.minneapolis.maplight.com (/api/LookUp/getElectionCycleList, /api/contact/GetCandidatesByElectionCycle, /api/Committee/getContributionsTotalByCommittee, /api/Committee/getExpendituresTotalByCommittee, /api/committee/GetCashOnHand). robots.txt answered 404 on api.minneapolis.maplight.com. Summary-only: never fetches transaction or donor endpoints.'

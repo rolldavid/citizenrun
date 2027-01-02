@@ -19,6 +19,8 @@ import {
 } from '../../lib/fetch/recipes/aspnet-export.ts';
 import type { Fetcher } from '../../lib/fetch/types.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { validateFiledReports } from '../../money/state/filed-reports.ts';
+import type { StateFiledReport } from '../../money/state/types.ts';
 import type { FinanceAdapter, FinanceBalance, FinanceEdition } from '../finance.ts';
 import {
   datedCashBalance,
@@ -570,6 +572,73 @@ export async function fetchNeRaceCsvForElection(
     ),
   });
   return csvBuf === null ? null : csvBuf.toString('utf8');
+}
+
+/**
+ * Converts Nebraska NADC summary rows into `StateFiledReport` records.
+ * Never computes cash from raised minus spent (Nebraska reports expenditures + unpaid bills),
+ * and leaves `closingCashCents` null whenever the source provides no explicit filing date.
+ */
+export function buildNeFiledReports(
+  rows: readonly FinanceSummaryRow[],
+  today: string,
+): StateFiledReport[] {
+  const defaultYear = Number(today.slice(0, 4));
+  const raw: StateFiledReport[] = [];
+  for (const row of rows) {
+    if (row.raisedCents === null && row.spentCents === null && row.cashOnHandCents === null) {
+      continue;
+    }
+    const year = row.electionYear ?? defaultYear;
+    const periodFrom = `${String(year - 1)}-01-01`;
+    const yearEnd = `${String(year)}-12-31`;
+    const periodTo = row.reportDate ?? (yearEnd > today ? today : yearEnd);
+    if (periodFrom > periodTo) continue;
+    raw.push({
+      filerId: row.filerId,
+      reportId: `ne-nadc:${row.filerId}:${String(year)}:${periodTo}`,
+      periodFrom,
+      periodTo,
+      reportDate: row.reportDate ?? today,
+      openingCashCents: null,
+      raisedCents: row.raisedCents ?? 0,
+      spentCents: row.spentCents ?? 0,
+      closingCashCents: row.reportDate === null ? null : row.cashOnHandCents,
+      loansIncludedInRaised: null,
+      carryForwardIncludedInRaised: null,
+      sourceUrl: row.sourceUrl,
+    });
+  }
+  return validateFiledReports(raw).valid;
+}
+
+/**
+ * Reads Nebraska NADC race summaries across the requested election years and returns validated
+ * `StateFiledReport` records with zero contact PII.
+ */
+export async function readNeFiledReports(
+  ctx: RunContext,
+  opts: { readonly electionYears?: readonly number[] } = {},
+): Promise<{
+  readonly summaries: readonly FinanceSummaryRow[];
+  readonly reports: readonly StateFiledReport[];
+}> {
+  const currentYear = Number(ctx.today.slice(0, 4));
+  const years =
+    opts.electionYears !== undefined && opts.electionYears.length > 0
+      ? opts.electionYears.map((y) => String(y))
+      : Object.keys(NE_ELECTION_IDS).filter((y) => Number(y) <= currentYear);
+  const queryValues = years.length > 0 ? years : [String(currentYear)];
+  const counts = emptySummaryCounts();
+  const summaries: FinanceSummaryRow[] = [];
+  for (const yearVal of queryValues) {
+    const csvText = await fetchNeRaceCsvForElection(ctx.fetcher, yearVal);
+    if (csvText === null) continue;
+    summaries.push(...parseNeRaceCsv({ csvText, today: ctx.today, counts }));
+  }
+  const sorted = sortSummaryRows(summaries);
+  const reports = buildNeFiledReports(sorted, ctx.today);
+  return { summaries: sorted, reports };
 }
 
 async function fetchNeSummaryPayload(
