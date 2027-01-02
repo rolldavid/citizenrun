@@ -6410,7 +6410,8 @@ export function extractHtmlLines(html: string): string[] {
     }
   };
 
-  const BLOCK_CHILD_SELECTOR = 'h1, h2, h3, h4, h5, h6, p, li, ul, ol, dl, dt, dd, tr, table, div';
+  const BLOCK_CHILD_SELECTOR =
+    'h1, h2, h3, h4, h5, h6, p, li, ul, ol, dl, dt, dd, tr, table, div, section, article, main, aside';
 
   const extractOwnInlineText = (el: Parameters<typeof $>[0]): string => {
     const clone = $(el).clone();
@@ -6452,10 +6453,7 @@ export function extractHtmlLines(html: string): string[] {
       }
       return;
     }
-    if (
-      tag === 'div' &&
-      $(el).children('h1, h2, h3, h4, h5, h6, p, li, tr, table, div, ul, ol').length > 0
-    ) {
+    if (tag === 'div' && $(el).children(BLOCK_CHILD_SELECTOR).length > 0) {
       pushText(extractOwnInlineText(el));
       return;
     }

@@ -741,4 +741,81 @@ describe('namesake safety cases (16 synthetic scenarios)', () => {
     expect(localReelected.rows).toHaveLength(1);
     expect(localReelected.rows[0]?.term_ended_on ?? null).toBeNull();
   });
+
+  it('merges local-only pairs when term_ended_on uses result_cycle or a result: row uses result_winner', () => {
+    // Jan 1/2 rollover: `recordExpiredUnknownHolders` stamps `term_ended_on` with `result_cycle`.
+    const rosterPerson = person(`roster:${key}:fixture person`, { name: 'Fixture Person' });
+    const cycleEndedRoster = holder(key, rosterPerson.source_key, {
+      since: '2024-04-10',
+      term_end: null,
+      term_ended_on: '2026-12-31',
+      source_key: `${key}|${rosterPerson.source_key}|2024-04-10`,
+      field_meta: {
+        person: localProof,
+        since: sinceProof,
+        term_ended_on: proof({
+          ...localProof,
+          quote: 'Term ended 2026-12-31; new holder not yet confirmed from certified results',
+          derived: { rule: 'result_cycle', inputs: [`${key}|2026-11-03|general|`] },
+        }),
+      },
+    });
+    const mergedCycle = mayorAssignments({
+      ...config,
+      today: '2027-01-02',
+      people: [local, rosterPerson],
+      officeholders: [source, cycleEndedRoster],
+    });
+    expect(mergedCycle.rows).toHaveLength(1);
+    expect(mergedCycle.rows[0]?.person_key).toBe(local.source_key);
+    expect(mergedCycle.rows[0]?.term_ended_on).toBe('2026-12-31');
+    expect(mergedCycle.kept).toEqual([]);
+
+    // `s10-derive` `result:` winner paired with a local `roster:` row for the same mayor:
+    // merges into the sourced `roster:` identity and inherits `since` from the derived winner.
+    const resultPerson = person(`result:${key}:fixture person`, { name: 'Fixture Person' });
+    const winnerProof = proof({
+      ...localProof,
+      derived: { rule: 'result_winner', inputs: [`${key}|2026-11-03|general|`] },
+    });
+    const rosterRow = holder(key, rosterPerson.source_key, {
+      since: null,
+      term_end: null,
+      source_key: `${key}|${rosterPerson.source_key}|`,
+      field_meta: { person: localProof },
+    });
+    const derivedWinnerRow = holder(key, resultPerson.source_key, {
+      since: '2026-12-01',
+      term_end: '2030-12-01',
+      source_key: `${key}|${resultPerson.source_key}|2026-12-01`,
+      field_meta: { person: winnerProof, since: winnerProof, term_end: winnerProof },
+    });
+    const mergedWinner = mayorAssignments({
+      ...config,
+      today: '2027-01-02',
+      people: [rosterPerson, resultPerson],
+      officeholders: [rosterRow, derivedWinnerRow],
+    });
+    expect(mergedWinner.rows).toHaveLength(1);
+    expect(mergedWinner.rows[0]?.person_key).toBe(rosterPerson.source_key);
+    expect(mergedWinner.rows[0]?.since).toBe('2026-12-01');
+    expect(mergedWinner.rows[0]?.term_end).toBe('2030-12-01');
+    expect(mergedWinner.kept).toEqual([]);
+
+    // Local-only rejections are recorded in `kept` for diagnostics.
+    const otherPerson = person(`roster:${key}:other person`, { name: 'Other Person' });
+    const otherRow = holder(key, otherPerson.source_key, {
+      since: '2024-04-10',
+      source_key: `${key}|${otherPerson.source_key}|2024-04-10`,
+      field_meta: { person: localProof, since: sinceProof },
+    });
+    const rejectedLocal = mayorAssignments({
+      ...config,
+      today: '2027-01-02',
+      people: [local, otherPerson],
+      officeholders: [source, otherRow],
+    });
+    expect(rejectedLocal.rows).toHaveLength(2);
+    expect(rejectedLocal.kept).toEqual([{ office: key, reason: 'other_name' }]);
+  });
 });

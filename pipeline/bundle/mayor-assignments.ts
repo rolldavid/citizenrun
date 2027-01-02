@@ -47,11 +47,30 @@ function supports(proof: FieldMetaRow | undefined, today: string) {
   );
 }
 
-/** A first or last day is proven by its source, or by the certified vote whose winner a list names. */
+/** A first or last day is proven by its source, or by the certified vote/cycle rule whose input a list names. */
 function supportsTermDate(proof: FieldMetaRow | undefined, today: string) {
-  if (proof?.derived?.rule !== 'result_winner') return supports(proof, today);
+  if (proof?.derived?.rule !== 'result_winner' && proof?.derived?.rule !== 'result_cycle') {
+    return supports(proof, today);
+  }
   const { derived, ...result } = proof;
   return derived.inputs.length === 1 && supports(result, today);
+}
+
+function isDerivedResultPerson(h: BOfficeholder): boolean {
+  const proof = h.field_meta['person'];
+  return (
+    h.person_key.startsWith('result:' + h.office_key + ':') &&
+    proof?.derived?.rule === 'result_winner' &&
+    proof.derived.inputs.length === 1
+  );
+}
+
+function supportsLocalPerson(h: BOfficeholder, today: string): boolean {
+  const proof = h.field_meta['person'];
+  if (!isDerivedResultPerson(h) || proof === undefined) return supports(proof, today);
+  const rest: FieldMetaRow = { ...proof };
+  delete rest.derived;
+  return supports(rest, today);
 }
 
 function near(a: string | null, b: string | null, days: number) {
@@ -129,6 +148,10 @@ function isLocal(h: BOfficeholder) {
     h.person_key.startsWith('roster:' + h.office_key + ':') ||
     (h.person_key.startsWith('result:' + h.office_key + ':') && !h.field_meta['person']?.derived)
   );
+}
+
+function isLocalPairMember(h: BOfficeholder) {
+  return isLocal(h) || isDerivedResultPerson(h);
 }
 
 function isDerivedFlag(h: BOfficeholder, field: 'not_running' | 'term_limited'): boolean {
@@ -280,8 +303,8 @@ function combineLocalPair(
   if (keptEnded !== null && goneEnded !== null && !near(keptEnded, goneEnded, DAYS_APART))
     return 'days_apart';
   if (
-    !supports(kept.field_meta['person'], today) ||
-    !supports(gone.field_meta['person'], today) ||
+    !supportsLocalPerson(kept, today) ||
+    !supportsLocalPerson(gone, today) ||
     (gone.since === null && gone.field_meta['since']) ||
     (gone.term_end === null && gone.field_meta['term_end']) ||
     (goneEnded === null && gone.field_meta['term_ended_on']) ||
@@ -338,13 +361,7 @@ function combineLocalPair(
     }
     if (key !== 'person' && key !== 'since' && key !== 'term_end' && key !== 'term_ended_on')
       return 'other_facts';
-    if (
-      !(
-        key === 'since' || key === 'term_end' || key === 'term_ended_on'
-          ? supportsTermDate
-          : supports
-      )(proof, today)
-    )
+    if (key === 'person' ? !supportsLocalPerson(gone, today) : !supportsTermDate(proof, today))
       return 'proof';
     if (key === 'term_ended_on') {
       if (mergedTermEndedOn !== null && !meta[key]) meta[key] = proof;
@@ -487,8 +504,8 @@ export function mayorAssignments(input: {
           a !== undefined &&
           b !== undefined &&
           a.person_key !== b.person_key &&
-          isLocal(a) &&
-          isLocal(b) &&
+          isLocalPairMember(a) &&
+          isLocalPairMember(b) &&
           !joined.has(a.person_key) &&
           !joined.has(b.person_key)
         ) {
@@ -497,27 +514,31 @@ export function mayorAssignments(input: {
               ? 3
               : h.person_key.startsWith('legistar:')
                 ? 2
-                : h.person_key.startsWith('result:')
+                : h.person_key.startsWith('roster:')
                   ? 1
                   : 0;
           const [primary, secondary] = rank(a) >= rank(b) ? [a, b] : [b, a];
           const primaryPerson = people.get(primary.person_key);
           const secondaryPerson = people.get(secondary.person_key);
-          if (
-            primaryPerson !== undefined &&
-            secondaryPerson !== undefined &&
-            differentPeople(primaryPerson, secondaryPerson) === null
-          ) {
-            const combined = combineLocalPair(primary, secondary, input.referenced, input.today);
-            if (
-              typeof combined !== 'string' &&
-              !(ofPerson.get(secondary.person_key) ?? []).some((h) =>
-                input.referenced.has(h.source_key),
-              )
-            ) {
-              move(secondary.person_key, primary.person_key, secondary);
-              replacements.set(primary, combined);
-              omitted.add(secondary);
+          if (primaryPerson !== undefined && secondaryPerson !== undefined) {
+            const diff = differentPeople(primaryPerson, secondaryPerson);
+            if (diff !== null) {
+              kept.push({ office, reason: diff });
+            } else {
+              const combined = combineLocalPair(primary, secondary, input.referenced, input.today);
+              if (typeof combined === 'string') {
+                kept.push({ office, reason: combined });
+              } else if (
+                (ofPerson.get(secondary.person_key) ?? []).some((h) =>
+                  input.referenced.has(h.source_key),
+                )
+              ) {
+                kept.push({ office, reason: 'other_facts' });
+              } else {
+                move(secondary.person_key, primary.person_key, secondary);
+                replacements.set(primary, combined);
+                omitted.add(secondary);
+              }
             }
           }
         }

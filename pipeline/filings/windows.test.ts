@@ -11,8 +11,11 @@ import { filingsRunContext, memoryBucket, writeStageOutput } from '../testing/fi
 import {
   EXCLUDED_FILING_OFFICES,
   FilingOfficeEntrySchema,
+  SPRING_CALENDAR_STATES,
   STATUTORY_SPRING_CALENDARS,
+  buildUncoveredOpenIssuersTelemetry,
   countMissingVoteDayBodiesByState,
+  countUndatedSpringBodies,
   detectParallelTrackOverlaps,
   dueThisRun,
   evaluateFilingOfficeAlarms,
@@ -1359,7 +1362,8 @@ describe('missing-vote-day body counter and statutory spring calendars', () => {
     ]);
   });
 
-  it('publishes statutory spring calendar metadata for NY villages, MA/ME towns, and SD townships', () => {
+  it('publishes statutory spring calendar metadata for all seven spring-body states (NY, MA, ME, SD, MD, WV, SC)', () => {
+    expect([...SPRING_CALENDAR_STATES]).toEqual(['NY', 'MA', 'ME', 'SD', 'MD', 'WV', 'SC']);
     expect(
       STATUTORY_SPRING_CALENDARS.map((c) => [c.state, c.bodyKind, c.statutorySpringDate2027]),
     ).toEqual([
@@ -1367,6 +1371,81 @@ describe('missing-vote-day body counter and statutory spring calendars', () => {
       ['MA', 'town', null],
       ['ME', 'town', null],
       ['SD', 'township', '2027-03-02'],
+      ['MD', 'municipality', null],
+      ['WV', 'municipality', null],
+      ['SC', 'municipality', null],
     ]);
+  });
+
+  it('emits structured undated_spring_bodies counter across NY, MA, ME, SD, MD, WV, SC when next_election_date is null', () => {
+    const counter = countUndatedSpringBodies([
+      { state: 'NY', jurisdictionKey: 'census:109513', next_election_date: null, seats: 5 },
+      { state: 'NY', jurisdictionKey: 'census:109513', next_election_date: null, seats: 5 },
+      { state: 'NY', jurisdictionKey: 'census:109520', next_election_date: '2027-03-16', seats: 5 },
+      { state: 'MA', jurisdictionKey: 'census:166526', next_election_date: null, seats: 7 },
+      { state: 'ME', jurisdictionKey: 'census:166223', next_election_date: null, seats: 3 },
+      { state: 'SD', jurisdictionKey: 'census:175521', next_election_date: null, seats: 3 },
+      { state: 'MD', jurisdictionKey: 'census:150001', next_election_date: null, seats: 5 },
+      { state: 'WV', jurisdictionKey: 'census:180001', next_election_date: null, seats: 6 },
+      { state: 'SC', jurisdictionKey: 'census:190001', next_election_date: null, seats: 5 },
+      // Non-spring state is excluded from the spring counter.
+      { state: 'TX', jurisdictionKey: 'census:200001', next_election_date: null, seats: 5 },
+    ]);
+
+    expect(counter.total).toBe(7);
+    expect(counter.totalSeats).toBe(34);
+    expect(counter.countsByState).toEqual({
+      MA: 1,
+      MD: 1,
+      ME: 1,
+      NY: 1,
+      SC: 1,
+      SD: 1,
+      WV: 1,
+    });
+
+    const telemetry = buildUncoveredOpenIssuersTelemetry({
+      summary: [
+        {
+          state: 'NY',
+          count: 1,
+          earliestClose: '2027-02-09',
+          latestClose: '2027-02-09',
+          issuers: ['census:131239'],
+          missingVoteDayBodies: 1,
+          missingVoteDaySeats: 5,
+        },
+      ],
+      undatedSpringBodies: counter,
+    });
+
+    expect(telemetry).toEqual({
+      event: 'filings.uncovered_open_issuers',
+      uncovered_windows: 1,
+      uncovered_states: [
+        {
+          state: 'NY',
+          count: 1,
+          earliestClose: '2027-02-09',
+          latestClose: '2027-02-09',
+          issuers: ['census:131239'],
+          missingVoteDayBodies: 1,
+          missingVoteDaySeats: 5,
+        },
+      ],
+      undated_spring_bodies: {
+        total: 7,
+        total_seats: 34,
+        by_state: {
+          MA: 1,
+          MD: 1,
+          ME: 1,
+          NY: 1,
+          SC: 1,
+          SD: 1,
+          WV: 1,
+        },
+      },
+    });
   });
 });

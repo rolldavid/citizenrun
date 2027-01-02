@@ -227,6 +227,10 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - New Jersey Department of Community Affairs, Division of Local Government Services: https://www.nj.gov/
 - Iowa Department of Administrative Services: https://idh-be.iowa.gov/
 - Minnesota Management and Budget: https://mn.gov/
+- Oklahoma Ethics Commission: https://localcampaignfilings.ok.gov/
+- City of Albuquerque Office of the City Clerk: https://campaignfinance.cabq.gov/
+- City of Aurora: https://campaignfinance.auroragov.org/
+- City of Minneapolis: https://minneapolis.maplight.com/
 - Illinois State Board of Elections: https://www.elections.il.gov/
 - Oakland Public Ethics Commission: https://data.oaklandca.gov/
 - State of Vermont: https://data.vermont.gov/

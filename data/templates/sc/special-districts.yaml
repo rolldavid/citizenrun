@@ -19,7 +19,7 @@ special_districts:
       name_patterns:
         - '^beech island rural community water'
         - '^southside rural community water'
-        - '^bethlehem-roanoke rural community water'
+        - '^bethlehem\s*-\s*roanoke rural community water'
         - '^six mile rural community water'
         - '^riverview rural community water'
         - '^belvedere rural community water'

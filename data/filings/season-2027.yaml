@@ -21,7 +21,8 @@
   follow_up_dates:
     - '2027-01-05'
   list_url: https://penobscotmaine.org/news/town-of-penobscot-nomination-papers-available
-  readers: []
+  readers:
+    - me-penobscot-2027
   watch_signal: 'Nomination papers notice updates, office closure amendments, or published 2027 candidate list on the town news page'
   verified_on: '2026-12-30'
   notes: 'Notice states papers are available December 10, 2026 at the Town Office and must be returned by Saturday, January 2, 2027 with no closing time specified. Keep the printed Saturday deadline verbatim; do not automatically shift a printed weekend date to Monday. Annual town meeting day is not yet printed on the notice.'
@@ -43,7 +44,8 @@
   follow_up_dates:
     - '2027-01-06'
   list_url: https://limingtonmaine.gov/news/info-for-limington-residents
-  readers: []
+  readers:
+    - me-limington-2027
   watch_signal: 'Town resident notice updates, published 2027 candidate list, or annual town meeting warrant'
   verified_on: '2026-12-30'
   notes: 'Nomination papers observed available by December 24, 2026 and due Monday, January 4, 2027 with no closing time stated. Treat the combined Selectperson/Assessor/Board of Overseers role as one contest; annual town meeting day is not yet printed on the notice.'
@@ -307,7 +309,8 @@
   follow_up_dates:
     - '2027-03-08'
   list_url: https://www.honolulu.gov/nco/neighborhood-board-elections/run/
-  readers: []
+  readers:
+    - hi-honolulu-2027
   watch_signal: 'Daily check for a new official candidate list file on the Honolulu Neighborhood Commission Office run page'
   verified_on: '2026-12-30'
   notes: 'Candidate filing opened December 18, 2026 and closes February 19, 2027 for 33 Honolulu Neighborhood Boards (438 seats); withdrawal deadline is March 1, 2027, official candidate list publishes March 8, 2027, and voting runs April 23 to May 21, 2027. Never touch the candidate sign-up form and never automate web5.hnl.info/nbe (requires scripts and loads a robot check; human review only).'
