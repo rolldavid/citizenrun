@@ -63,13 +63,14 @@ const LABEL_ABBREV: Readonly<Record<string, string>> = {
   DIV: 'DIVISION',
   PCT: 'PRECINCT',
   SUBDIST: 'SUBDISTRICT',
+  SUBDIV: 'SUBDIVISION',
 };
 const LABEL_WORD =
-  /^(WARD|DISTRICT|DIST\.?|POSITION|POS\.?|SEAT|ZONE|AREA|POST|PLACE|PL\.?|DIVISION|DIV\.?|REGION|SUBDISTRICT|SUBDIST\.?|GROUP|PRECINCT|PCT\.?|TRUSTEE AREA)\s+(?:(?:NO\.?|#)\s*)?([0-9A-Z]{1,4})$/;
+  /^(WARD|DISTRICT|DIST\.?|POSITION|POS\.?|SEAT|ZONE|AREA|POST|PLACE|PL\.?|DIVISION|DIV\.?|REGION|SUBDISTRICT|SUBDIST\.?|SUBDIVISION|SUBDIV\.?|GROUP|PRECINCT|PCT\.?|TRUSTEE AREA)\s+(?:(?:NO\.?|#)\s*)?([0-9A-Z]{1,4})$/;
 const LABEL_COMPOUND_POSITION =
-  /^(WARD|DISTRICT|DIST\.?|SUBDISTRICT|SUBDIST\.?|PRECINCT|PCT\.?)\s+(?:(?:NO\.?|#)\s*)?([0-9A-Z]{1,4})(?:,)?\s+(POSITION|POS\.?|SEAT|PLACE|PL\.?)\s+(?:(?:NO\.?|#)\s*)?([0-9A-Z]{1,4})$/;
+  /^(WARD|DISTRICT|DIST\.?|SUBDISTRICT|SUBDIST\.?|SUBDIVISION|SUBDIV\.?|PRECINCT|PCT\.?)\s+(?:(?:NO\.?|#)\s*)?([0-9A-Z]{1,4})(?:,)?\s+(POSITION|POS\.?|SEAT|PLACE|PL\.?)\s+(?:(?:NO\.?|#)\s*)?([0-9A-Z]{1,4})$/;
 const LABEL_ORDINAL_NUM =
-  /^(\d{1,3})(?:ST|ND|RD|TH)\s+(WARD|DISTRICT|DIST\.?|POSITION|POS\.?|SEAT|ZONE|AREA|POST|PLACE|DIVISION|DIV\.?|REGION|SUBDISTRICT|SUBDIST\.?|GROUP|PRECINCT|PCT\.?)$/;
+  /^(\d{1,3})(?:ST|ND|RD|TH)\s+(WARD|DISTRICT|DIST\.?|POSITION|POS\.?|SEAT|ZONE|AREA|POST|PLACE|DIVISION|DIV\.?|REGION|SUBDISTRICT|SUBDIST\.?|SUBDIVISION|SUBDIV\.?|GROUP|PRECINCT|PCT\.?)$/;
 const ORDINAL_WORDS: Readonly<Record<string, string>> = {
   FIRST: '1',
   SECOND: '2',
@@ -85,7 +86,7 @@ const ORDINAL_WORDS: Readonly<Record<string, string>> = {
   TWELFTH: '12',
 };
 const LABEL_ORDINAL_WORD =
-  /^(FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH|SEVENTH|EIGHTH|NINTH|TENTH|ELEVENTH|TWELFTH)\s+(WARD|DISTRICT|DIST\.?|POSITION|POS\.?|SEAT|ZONE|AREA|POST|PLACE|DIVISION|DIV\.?|REGION|SUBDISTRICT|SUBDIST\.?|GROUP|PRECINCT|PCT\.?)$/;
+  /^(FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH|SEVENTH|EIGHTH|NINTH|TENTH|ELEVENTH|TWELFTH)\s+(WARD|DISTRICT|DIST\.?|POSITION|POS\.?|SEAT|ZONE|AREA|POST|PLACE|DIVISION|DIV\.?|REGION|SUBDISTRICT|SUBDIST\.?|SUBDIVISION|SUBDIV\.?|GROUP|PRECINCT|PCT\.?)$/;
 const CARDINAL_WORDS: Readonly<Record<string, string>> = {
   ONE: '1',
   TWO: '2',
@@ -101,7 +102,7 @@ const CARDINAL_WORDS: Readonly<Record<string, string>> = {
   TWELVE: '12',
 };
 const LABEL_CARDINAL_WORD =
-  /^(WARD|DISTRICT|DIST\.?|POSITION|POS\.?|SEAT|ZONE|AREA|POST|PLACE|DIVISION|DIV\.?|REGION|SUBDISTRICT|SUBDIST\.?|GROUP|PRECINCT|PCT\.?|TRUSTEE AREA)\s+(ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE|TEN|ELEVEN|TWELVE)$/;
+  /^(WARD|DISTRICT|DIST\.?|POSITION|POS\.?|SEAT|ZONE|AREA|POST|PLACE|DIVISION|DIV\.?|REGION|SUBDISTRICT|SUBDIST\.?|SUBDIVISION|SUBDIV\.?|GROUP|PRECINCT|PCT\.?|TRUSTEE AREA)\s+(ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE|TEN|ELEVEN|TWELVE)$/;
 const COMPASS_DIRECTIONS: Readonly<Record<string, string>> = {
   NORTH: 'NORTH',
   SOUTH: 'SOUTH',
@@ -122,9 +123,9 @@ const COMPASS_DIRECTIONS: Readonly<Record<string, string>> = {
   CENTRAL: 'CENTRAL',
 };
 const LABEL_DIRECTIONAL =
-  /^(NORTH[- ]?EAST|NORTH[- ]?WEST|SOUTH[- ]?EAST|SOUTH[- ]?WEST|NORTH|SOUTH|EAST|WEST|CENTRAL)\s+(WARD|DISTRICT|DIST\.?|PRECINCT|PCT\.?|ZONE|AREA|DIVISION|DIV\.?|REGION|SUBDISTRICT|SUBDIST\.?|END)$/;
+  /^(NORTH[- ]?EAST|NORTH[- ]?WEST|SOUTH[- ]?EAST|SOUTH[- ]?WEST|NORTH|SOUTH|EAST|WEST|CENTRAL)\s+(WARD|DISTRICT|DIST\.?|PRECINCT|PCT\.?|ZONE|AREA|DIVISION|DIV\.?|REGION|SUBDISTRICT|SUBDIST\.?|SUBDIVISION|SUBDIV\.?|END)$/;
 const LABEL_DIRECTIONAL_AFTER =
-  /^(WARD|DISTRICT|DIST\.?|PRECINCT|PCT\.?|ZONE|AREA|DIVISION|DIV\.?|REGION|SUBDISTRICT|SUBDIST\.?)\s+(NORTH[- ]?EAST|NORTH[- ]?WEST|SOUTH[- ]?EAST|SOUTH[- ]?WEST|NORTH|SOUTH|EAST|WEST|CENTRAL)$/;
+  /^(WARD|DISTRICT|DIST\.?|PRECINCT|PCT\.?|ZONE|AREA|DIVISION|DIV\.?|REGION|SUBDISTRICT|SUBDIST\.?|SUBDIVISION|SUBDIV\.?)\s+(NORTH[- ]?EAST|NORTH[- ]?WEST|SOUTH[- ]?EAST|SOUTH[- ]?WEST|NORTH|SOUTH|EAST|WEST|CENTRAL)$/;
 const LABEL_AT_LARGE_PREFIX = /^AT[- ]LARGE\s+(.+)$/;
 function expandLabelKind(raw: string): string {
   const clean = raw.replace(/\.$/u, '');
@@ -174,6 +175,8 @@ const SEAT_WORDS: ReadonlySet<string> = new Set([
   'region',
   'subdistrict',
   'subdist',
+  'subdivision',
+  'subdiv',
   'group',
   'precinct',
   'pct',
@@ -1264,7 +1267,7 @@ export function seatKindPrefix(key: string): string | null {
 
 /** A title's label part: its text after the last comma, when that is a seat label. */
 const TITLE_LABEL =
-  /,\s*((?:at[- ]large\s+)?(?:ward|district|dist\.?|position|pos\.?|seat|zone|area|post|place|division|div\.?|region|subdistrict|group|precinct|trustee area)\s+[0-9a-z]{1,4}|(?:at[- ]large\s+)?(?:north[- ]?east|north[- ]?west|south[- ]?east|south[- ]?west|north|south|east|west|central)\s+(?:ward|district|dist\.?|precinct|pct\.?|zone|area|division|div\.?|region|subdistrict|end)|\d{1,3})$/iu;
+  /,\s*((?:at[- ]large\s+)?(?:ward|district|dist\.?|position|pos\.?|seat|zone|area|post|place|division|div\.?|region|subdistrict|subdivision|group|precinct|trustee area)\s+[0-9a-z]{1,4}|(?:at[- ]large\s+)?(?:north[- ]?east|north[- ]?west|south[- ]?east|south[- ]?west|north|south|east|west|central)\s+(?:ward|district|dist\.?|precinct|pct\.?|zone|area|division|div\.?|region|subdistrict|subdivision|end)|\d{1,3})$/iu;
 
 /**
  * The seat label key of an office: the label of a by-district seat's district, else its title's
