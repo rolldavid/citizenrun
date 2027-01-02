@@ -66,7 +66,8 @@
     - '2027-01-19'
     - '2027-01-21'
   list_url: https://natickma.gov/2413/Annual-Town-Election-3302027
-  readers: []
+  readers:
+    - ma-natick-2027
   watch_signal: 'Candidate table updates on the 2027 Annual Town Election register and certified paper filings'
   verified_on: '2026-12-30'
   notes: 'Townwide nomination papers opened November 30, 2026 and are due Tuesday, January 5, 2027 at 5:00 p.m. (35 days earlier than standard 49-day town estimates); registrars file certified papers January 19 at 5:00 p.m., withdrawals and objections close January 21 at 5:00 p.m., conditional preliminary February 23, annual town election March 30, 2027. Separate from Town Meeting incumbent notice (January 26) and new Town Meeting papers (February 9).'
@@ -89,7 +90,8 @@
     - '2027-01-20'
     - '2027-01-26'
   list_url: https://cityofwildwood.com/2245/Municipal-Elections-and-Voting
-  readers: []
+  readers:
+    - mo-wildwood-2027
   watch_signal: 'Ward headings (WARD ONE through WARD EIGHT), candidate names with incumbent asterisk markers, and printed as-of date line on the municipal elections page'
   verified_on: '2026-12-31'
   notes: 'Statutory Missouri municipal filing closes Tuesday, January 5, 2027 at 5:00 p.m. CT (RSMo 115.127.5); page lists candidates under WARD ONE through WARD EIGHT headings with an asterisk for incumbents and an explicit as-of date line. Recheck January 5, January 6, and after certification.'
@@ -160,10 +162,59 @@
     - '2027-01-20'
     - '2027-01-26'
   list_url: https://www.springfieldmo.gov
-  readers: []
+  readers:
+    - mo-springfield-2027
   watch_signal: 'City news item on the Springfield home page reporting filed candidate count and candidate names for the April 6, 2027 City Council election'
   verified_on: '2026-12-31'
   notes: 'Charter city with its own closing day on Tuesday, January 19, 2027 at 5:00 p.m. CT (not the January 5 statutory deadline). Candidate updates publish in home-page news items with the count in the headline and names in the body text; read on January 5, January 6, and January 20.'
+
+- id: vt-2027-03-02-town-meeting-day
+  state: VT
+  place: 'Vermont Town Meeting Day municipalities (Hardwick, Fair Haven, Moretown, Brattleboro)'
+  jurisdiction_key: null
+  election_date: '2027-03-02'
+  general_date: null
+  election_kind: general
+  offices_summary: 'Town Selectboards, School Boards, Moderators, Town Clerks, Treasurers, Listers, and related municipal offices'
+  office_count: 20
+  opens_on: null
+  closes_on: '2027-01-25'
+  closes_time: '17:00'
+  hourly_watch_from: '2027-01-25'
+  hourly_watch_to: '2027-02-12'
+  follow_up_dates:
+    - '2027-02-01'
+    - '2027-02-12'
+  list_url: https://hardwickvt.gov/government/town-clerk/elections/
+  readers:
+    - vt-town-filings-2027
+  watch_signal: 'Published candidate lists and Town Meeting Day sample ballots on verified Vermont town clerk pages'
+  verified_on: '2026-12-30'
+  notes: 'Town Meeting Day nominating petitions close Monday, January 25, 2027 at 5:00 p.m. Eastern (17 V.S.A. 2681); watch daily through February 12 for sample ballots, keeping distinct term lengths separate and skipping floor-vote offices.'
+
+- id: nh-2027-03-09-town-school-elections
+  state: NH
+  place: 'New Hampshire March town and school districts (Derry, Windham, Strafford, Rollinsford, Newmarket, Hampstead, Bradford, Greenfield, Middleton)'
+  jurisdiction_key: null
+  election_date: '2027-03-09'
+  general_date: null
+  election_kind: general
+  offices_summary: 'Town Selectboards, Town Councils, School Boards, Budget Committees, Library Trustees, Moderators, Clerks, and related town offices'
+  office_count: 40
+  opens_on: '2027-01-20'
+  closes_on: '2027-01-29'
+  closes_time: '17:00'
+  hourly_watch_from: '2027-01-20'
+  hourly_watch_to: '2027-02-09'
+  follow_up_dates:
+    - '2027-02-02'
+    - '2027-02-09'
+  list_url: https://derrynh.gov/858/Candidates-for-the-2027-Town-Election
+  readers:
+    - nh-town-filings-2027
+  watch_signal: 'Updated declaration-of-candidacy tables and candidate lists on verified New Hampshire town clerk pages'
+  verified_on: '2026-12-30'
+  notes: 'Statutory New Hampshire March town and school filing period runs January 20 through January 29, 2027 (RSA 669:19); watch daily through February 9, keeping 1-, 2-, and 3-year terms as distinct contests.'
 
 - id: ma-2027-04-13-lynnfield-town
   state: MA
@@ -185,6 +236,7 @@
   list_url: https://www.lynnfieldma.gov/280/Running-for-Office-in-Lynnfield
   readers:
     - ma-early-clerk-windows
+    - ma-lynnfield-2027
   watch_signal: 'Nomination paper issuances and submissions beginning January 7 at 8:30 a.m. Eastern (50 valid signatures required; objections and withdrawals due March 11 at 5:00 p.m.)'
   verified_on: '2026-12-30'
   notes: 'Town clerk page lists nine current officeholders whose seats are up on April 13, 2027; current holder names never enter the candidate list without an explicit nomination filing.'
@@ -208,6 +260,7 @@
   list_url: https://townofchester.net/2026/12/2027-elections/
   readers:
     - ma-early-clerk-windows
+    - ma-chester-2027
   watch_signal: 'Nomination papers returned by March 12, 2027 and certified town election slate for May 1, 2027'
   verified_on: '2026-12-30'
   notes: 'Preserves two-year and three-year Water Commissioner openings separately and records asterisk-marked offices as paid without inventing a dollar rate.'
@@ -232,6 +285,7 @@
   list_url: https://lycomingcountypa.gov/government/departments/voter_services/index.php
   readers:
     - pa-notices
+    - pa-lycoming-2027-primary
   watch_signal: 'Updated UOCAVA/UMOVA primary notice PDF or county candidate list posted on each county voter-services page'
   verified_on: '2026-12-30'
   notes: 'Statutory PA municipal primary petition circulation runs February 16 to March 9, 2027. Offices notices are due February 17 (alarm February 18 for missing county notices); candidate names are posted after March 9 filing close and ballot-position drawing (alarm March 25 for missing county candidate lists). Lycoming County published its first full-book notice on December 21, 2026.'

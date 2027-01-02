@@ -3067,6 +3067,7 @@ describe('the state, local and lobbying reference files', () => {
       'HI',
       'IA',
       'ID',
+      'IL',
       'KS',
       'KY',
       'MA',
@@ -3079,6 +3080,7 @@ describe('the state, local and lobbying reference files', () => {
       'NJ',
       'NY',
       'PA',
+      'PR',
       'SC',
       'TN',
       'UT',
@@ -3087,6 +3089,7 @@ describe('the state, local and lobbying reference files', () => {
       'WV',
       'WY',
       'CA-LAC',
+      'CA-OAK',
       'CA-SF',
       'NY-NYC',
       'TX-AUS',
@@ -4903,7 +4906,7 @@ describe('data/vote-desk.yaml', () => {
 describe('data/filings/season-2027.yaml', () => {
   it('validates the committed 2027 season table, early-January ME/MA/MO watches, repaired DC watch address, KY party filing window, PA municipal primary, and Honolulu neighborhood boards', async () => {
     const entries = await loadSeasonFilings();
-    expect(entries).toHaveLength(11);
+    expect(entries).toHaveLength(13);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
     expect(DATA_FILE_LOADERS['seasonFilings']).toBe(loadSeasonFilings);

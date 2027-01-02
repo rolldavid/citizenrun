@@ -1,0 +1,25 @@
+# Town of Lynnfield, Massachusetts: Annual Town Election (April 13, 2027) candidate filing watch.
+# Nomination papers open January 7, 2027 and close February 23, 2027 at 5:00 p.m. Eastern.
+source: ma-lynnfield-2027
+state: MA
+jurisdiction_key: 'census:166509'
+url: https://www.lynnfieldma.gov/280/Running-for-Office-in-Lynnfield
+format: free_list
+conditional: false
+name_format: first_last
+presence_status: filed
+contest_rules:
+  - id: select-board
+    office_text: '^select\s+board\b'
+    office_key: township-board
+    case: { office_text: 'Select Board', office_key: township-board }
+  - id: school-committee
+    office_text: '^school\s+committee\b'
+    office_key: school-board
+    case: { office_text: 'School Committee', office_key: school-board }
+  - id: town-officers
+    office_text: '^(?:board\s+of\s+assessors|planning\s+board|library\s+trustees?|town\s+moderator|housing\s+authority)\b'
+    office_key: township-officer
+    case: { office_text: 'Planning Board', office_key: township-officer }
+election: { from: fixed, date: '2027-04-13', kind: general }
+opens_on: '2027-01-07'
