@@ -1,5 +1,6 @@
-import { passkeys, pushTokens } from '@citizenrun/db';
+import { chatStores, passkeys, pushTokens } from '@citizenrun/db';
 import type { Db, Enqueue, Tx } from '@citizenrun/db';
+import { ApiError } from '@citizenrun/shared';
 import { and, eq } from 'drizzle-orm';
 import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
@@ -48,6 +49,9 @@ export async function logout(
  * `keptStore`: the store of private chats of the browser that asks, which stays as it is, or else the one of
  * its session; those of the other browsers are set aside either way (D-1265).
  *
+ * A page that does not say which store is its own, or that it has none, is an old one. The server does not guess:
+ * where the account has several it ends nothing, and the page is loaded anew (D-1271).
+ *
  * With `keepThis` the place that came back into the private chats with a passkey less than an hour ago stays too:
  * the answer is until when, else null. Whoever has a stolen device could log it out again and again. A passkey
  * that was touched here just now logs it out with the others (D-1262).
@@ -58,13 +62,14 @@ export function logoutAll(
     userId: string;
     sessionId: string;
     keepThis: boolean;
-    keptStore: string | null;
+    keptStore: string | null | undefined;
     now: Date;
   },
 ): Promise<{ keptUntil: Date } | null> {
-  const { userId, sessionId, keepThis, keptStore, now } = input;
+  const { userId, sessionId, keepThis, now } = input;
   return deps.db.transaction(async (tx) => {
     const { email } = await lockAccount(tx, userId);
+    const keptStore = input.keptStore ?? (await onlyStoreOf(tx, userId, input.keptStore));
     if (keepThis) {
       const returned = await returnedPlace(tx, { accountId: userId, now });
       const isOther = returned !== null && returned.sessionId !== sessionId;
@@ -87,6 +92,27 @@ export function logoutAll(
     });
     return null;
   });
+}
+
+/** Null where the page has none. Where it did not say, the only one there is, and a refusal where there are more. */
+async function onlyStoreOf(
+  tx: Tx,
+  userId: string,
+  named: null | undefined,
+): Promise<string | null> {
+  if (named === null) {
+    return null;
+  }
+  // index: chat_stores_pkey
+  const [only, more] = await tx
+    .select({ id: chatStores.id })
+    .from(chatStores)
+    .where(eq(chatStores.accountId, userId))
+    .limit(2);
+  if (more !== undefined) {
+    throw new ApiError('upgrade_required');
+  }
+  return only?.id ?? null;
 }
 
 // One that was taken off the account logs nobody out.

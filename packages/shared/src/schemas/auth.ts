@@ -267,10 +267,11 @@ export type LogoutResult = z.infer<typeof LogoutResultSchema>;
 
 /**
  * The body of `POST /v1/auth/logout-all` (E-AUTH-10). `keepThis`: the session at hand goes on (D-1251).
- * `store`: the store of private chats of the browser that asks, which is the only one that is not set aside.
+ * `store`: the store of private chats of the browser that asks, which is the only one that is not set aside, or
+ * null where it has none. A page that says neither is an old one (D-1271).
  */
 export const LogoutAllBodySchema = z
-  .object({ keepThis: z.boolean().default(false), store: z.uuid().optional() })
+  .object({ keepThis: z.boolean().default(false), store: z.uuid().nullable().optional() })
   .meta({ id: 'LogoutAllBody' });
 
 export type LogoutAllBody = z.infer<typeof LogoutAllBodySchema>;

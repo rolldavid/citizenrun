@@ -49,6 +49,10 @@ export const logoutAllRoute = defineRoute({
         'The request-forgery check failed, or the sign-in was not made for it where a passkey is the only way in.',
       content: ERROR_RESPONSE,
     },
+    426: {
+      description: 'The page does not say which store of private chats is its own, of several.',
+      content: ERROR_RESPONSE,
+    },
     429: { description: 'Too many requests.', content: ERROR_RESPONSE },
   },
   meta: { auth: 'user', rateLimit: 'auth.logout', allowWhenSuspended: true },
@@ -58,6 +62,7 @@ export const logoutAllRoute = defineRoute({
     'origin_rejected',
     'recent_sign_in_required',
     'way_in_too_new',
+    'upgrade_required',
     'rate_limited',
   ],
 });
@@ -73,7 +78,7 @@ export function logoutAllHandler(deps: Deps): Handler<RouterEnv, string, LogoutA
     const { userId, sessionId, platform } = signedInOf(c);
     const { keepThis, store } = c.req.valid('json');
     const now = deps.clock.now();
-    const input = { userId, sessionId, keepThis, keptStore: store ?? null, now };
+    const input = { userId, sessionId, keepThis, keptStore: store, now };
     const kept = await logoutAll(deps, input);
     if (platform === 'web' && !keepThis) {
       clearSessionCookie(c, publicSessionOptions(deps.env.PUBLIC_URL));

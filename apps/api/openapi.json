@@ -8291,7 +8291,10 @@
             "default": false
           },
           "store": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "uuid"
           }
         }
@@ -33172,6 +33175,7 @@
           "origin_rejected",
           "recent_sign_in_required",
           "way_in_too_new",
+          "upgrade_required",
           "rate_limited"
         ],
         "security": [
@@ -33228,6 +33232,16 @@
           },
           "403": {
             "description": "The request-forgery check failed, or the sign-in was not made for it where a passkey is the only way in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The page does not say which store of private chats is its own, of several.",
             "content": {
               "application/json": {
                 "schema": {

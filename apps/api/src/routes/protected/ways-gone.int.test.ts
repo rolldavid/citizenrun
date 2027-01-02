@@ -253,7 +253,7 @@ describe('a stranger who added a way and began private chats anew', () => {
   it('gives nothing back that its person has closed since', async () => {
     const { ann, stores, press } = await intruded();
     const own = await ann.another();
-    await expectStatus(await own.post('/auth/logout-all', { keepThis: true }), 204);
+    await expectStatus(await own.post('/auth/logout-all', { keepThis: true, store: null }), 204);
     expect(await causeOf(stores.mine)).toBe('person');
     expect(await press()).toMatchObject({ state: 'done' });
     expect(await causeOf(stores.mine)).toBe('person');
@@ -276,9 +276,9 @@ describe('a log-out of every other device', () => {
     expect(logged.toSorted()).toEqual([stores.tablets, stores.lefts].toSorted());
   });
 
-  it('closes them where no store is named too, and never that of its own session', async () => {
+  it('closes them for a page that has none too, and never that of its own session', async () => {
     const { ann, stores } = await person();
-    await others(ann, {});
+    await others(ann, { store: null });
     expect(await asks(ann, stores.mine)).toBe('open');
     expect(await isAside(stores.tablets)).toBe(true);
     expect(await isAside(stores.lefts)).toBe(true);
@@ -302,7 +302,7 @@ describe('a log-out of every other device', () => {
     const until = new Date(testApp.deps.clock.now().getTime() + HOUR_MS).toISOString();
     return { ...all, phone, store, until };
   }
-  const press = (by: TestPhone) => by.post('/auth/logout-all', { keepThis: true });
+  const press = (by: TestPhone) => by.post('/auth/logout-all', { keepThis: true, store: null });
 
   it('leaves the place that came back less than an hour ago, and says until when', async () => {
     const { ann, tablet, phone, store, stores, until } = await cameBack();
@@ -348,7 +348,7 @@ describe('a log-out of every other device', () => {
     expect(await closedFor(first.ann.auth)).toEqual({ reason: null });
     expect(await closedFor(first.phone.auth)).toBeUndefined();
     const second = await cameBack();
-    await expectStatus(await second.ann.post('/auth/logout-all', {}), 204);
+    await expectStatus(await second.ann.post('/auth/logout-all', { store: null }), 204);
     expect(await closedFor(second.phone.auth)).toEqual({ reason: null });
   });
 
