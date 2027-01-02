@@ -35,7 +35,6 @@ const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
   'sources/municode-peak.ts': 'Municode/Granicus Peak meeting platform reader',
   'sources/openelections.ts': 'OpenElections archive reader helper',
   'sources/openstates-dump/testing-dump.ts': 'test fixture builder for OpenStates dumps',
-    'Oregon voting districts register loader awaiting base-stage hook',
   'sources/registration/nc-vip.ts':
     'NC VIP county registration helper awaiting registration stage hook',
   // State local roster helpers and non-seating lookup tables
@@ -43,14 +42,12 @@ const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
     'non-seating IL county party lookup feeder',
   'sources/state-local-rosters/in-party-lookup.ts':
     'non-seating IN party lookup feeder (in.gov terms restrict live fetch)',
-    'NY Election Law 6-160(2) parser awaiting county board lists',
   'sources/state-local-rosters/pa-council-review.ts': 'offline PA council review helper',
   'sources/state-local-rosters/tx-askted.ts':
     'TX AskTED reader used by ops/collection/tx-boards.ts',
   'sources/state-local-rosters/tx-sos-unlisted.ts':
     'TX SOS unlisted precinct-chair derivation guard',
   // State results parsers awaiting StateResultsSource registration
-    'OH no-candidate vacancy helper awaiting StateResultsSource integration',
   // Standalone state finance capture scripts
   'sources/states/ar-sos-capture.ts': 'standalone state capture CLI script',
   'sources/states/az-sos-capture.ts': 'standalone state capture CLI script',
