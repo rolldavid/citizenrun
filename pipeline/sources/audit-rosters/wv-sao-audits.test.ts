@@ -7,6 +7,8 @@ import {
   SOURCE_IDS,
   WV_SAO_AUDITS,
   WV_SAO_AUDITS_KEY,
+  WV_SAO_DEFAULT_URL,
+  WV_SAO_RESULTS_URL,
   isWvAceePaper,
   parseWvAuditElectivePage,
   parseWvSaoAuditSearchHtml,
@@ -188,6 +190,179 @@ describe('wv-sao-audits West Virginia State Auditor Chief Inspector audit reader
       // Elena Brooks ended 2026-06-30 -> dropped before 2026-12-30; 4 active members remain.
       expect(read.rows).toHaveLength(4);
       expect(read.rows.every((r) => r.unit.kind === 'school_district')).toBe(true);
+    }
+  });
+
+  it('parses section cards with WebForms postbacks, slash/single-day terms, carried-down offices, and executes the live search flow', async () => {
+    const searchFormHtml = `
+      <form method="post" action="/ChiefInspector/Default">
+        <input type="hidden" name="__VIEWSTATE" value="VS_START" />
+        <input type="hidden" name="__VIEWSTATEGENERATOR" value="GEN_START" />
+        <input type="hidden" name="__EVENTVALIDATION" value="EV_START" />
+        <select name="ctl00$MainContent$ddlEntityType">
+          <option value="1">Board of Education</option>
+          <option value="2">County Commission</option>
+          <option value="4">Municipality</option>
+        </select>
+        <select name="ctl00$MainContent$ddlFiscalYear">
+          <option value="2026">2026</option>
+          <option value="2025">2025</option>
+        </select>
+        <input type="submit" name="ctl00$MainContent$btnSearch" value="Search" />
+      </form>
+    `;
+
+    const resultsHtml = `
+      <form method="post" action="/ChiefInspector/pdfauditResults">
+        <input type="hidden" name="__VIEWSTATE" value="VS_RES" />
+        <input type="hidden" name="__VIEWSTATEGENERATOR" value="GEN_RES" />
+        <input type="hidden" name="__EVENTVALIDATION" value="EV_RES" />
+        <section class="audit-card">
+          <h3>CLAY COUNTY COMMISSION</h3>
+          <p>County: Clay</p>
+          <p>Fiscal Year End: 06/30/2025</p>
+          <p>Released: 08/15/2026</p>
+          <a href="javascript:__doPostBack('ctl00$MainContent$rptResults$ctl00$lnkPdf','')">View PDF</a>
+        </section>
+        <section class="audit-card">
+          <h3>CLAY COUNTY COMMISSION ACEE</h3>
+          <p>County: Clay</p>
+          <p>Fiscal Year End: 06/30/2025</p>
+          <a href="javascript:__doPostBack('ctl00$MainContent$rptResults$ctl01$lnkPdf','')">View PDF</a>
+        </section>
+      </form>
+    `;
+
+    const parsedCards = parseWvSaoAuditSearchHtml(resultsHtml, 'county_commission');
+    expect(parsedCards).toHaveLength(1);
+    expect(parsedCards[0]).toMatchObject({
+      entityType: 'county_commission',
+      entityName: 'CLAY COUNTY COMMISSION',
+      county: 'Clay',
+      fiscalYearEnd: '2025-06-30',
+      releasedOn: '2026-08-15',
+      postback: {
+        actionUrl: WV_SAO_RESULTS_URL,
+        fields: {
+          __VIEWSTATE: 'VS_RES',
+          __VIEWSTATEGENERATOR: 'GEN_RES',
+          __EVENTVALIDATION: 'EV_RES',
+          __EVENTTARGET: 'ctl00$MainContent$rptResults$ctl00$lnkPdf',
+          __EVENTARGUMENT: '',
+        },
+      },
+    });
+
+    // Slash-delimited short dates (01-01-25 / 12-31-30), single term-end dates (June 30, 2027),
+    // and carried-down office labels for additional members / successors.
+    const slashAndCarryPage = [
+      'CLAY COUNTY COMMISSION — SCHEDULE OF OFFICIALS',
+      'Elective',
+      'County Commissioner: Avery Vance 01-01-21 / 12-31-26',
+      'Jordan Mercer 01-01-23 / 12-31-28',
+      'Elena Brooks 01-01-25 / 12-31-30',
+      'Sheriff: Liam Hargrove 01-01-25 / 08-15-25',
+      'Samira Patel 08-16-25 / 12-31-28',
+      'Assessor: Caleb Morales June 30, 2027',
+    ].join('\n');
+
+    const parsedPage = parseWvAuditElectivePage([slashAndCarryPage], {
+      entityType: 'county_commission',
+      county: 'Clay',
+      entityName: 'CLAY COUNTY COMMISSION',
+      fiscalYearEnd: '2025-06-30',
+      sourceUrl: WV_SAO_RESULTS_URL,
+      today: '2027-01-01',
+    });
+    // Avery Vance (ended 2026-12-31) is dropped on 2027-01-01; Liam Hargrove is superseded by Samira Patel.
+    expect(parsedPage.droppedEndedCount).toBe(1);
+    expect(
+      parsedPage.rows.map((r) => [r.officeTitle, r.holder?.full, r.termStart, r.termEnd]),
+    ).toEqual([
+      ['Sheriff', 'Samira Patel', '2025-08-16', '2028-12-31'],
+      ['Assessor', 'Caleb Morales', null, '2027-06-30'],
+      ['County Commissioner', 'Jordan Mercer', '2023-01-01', '2028-12-31'],
+      ['County Commissioner', 'Elena Brooks', '2025-01-01', '2030-12-31'],
+    ]);
+
+    // Full search -> cookie -> pdfauditResults -> postback PDF fetch flow.
+    const bucket = createMemoryBucket();
+    const seenRequests: {
+      url: string;
+      method: string;
+      cookie: string | undefined;
+      body: string;
+    }[] = [];
+    const base = fakeFetcher(bucket, {});
+    const searchFetcher: Fetcher = {
+      ...base,
+      async stream(req, consume) {
+        const bodyStr = req.body ? Buffer.from(req.body).toString('utf8') : '';
+        seenRequests.push({
+          url: req.url,
+          method: req.method ?? 'GET',
+          cookie: req.sessionCookie,
+          body: bodyStr,
+        });
+        let payload = '';
+        let setCookies: string[] | undefined;
+        if (req.url === WV_SAO_DEFAULT_URL && (req.method ?? 'GET') === 'GET') {
+          payload = searchFormHtml;
+          setCookies = ['ASP.NET_SessionId=synthetic-session-123; path=/; HttpOnly'];
+        } else if (req.url === WV_SAO_DEFAULT_URL && req.method === 'POST') {
+          payload = '<html><body>Search accepted</body></html>';
+        } else if (req.url === WV_SAO_RESULTS_URL && (req.method ?? 'GET') === 'GET') {
+          payload = resultsHtml;
+        } else if (req.url === WV_SAO_RESULTS_URL && req.method === 'POST') {
+          payload = '%PDF-1.4 synthetic';
+        }
+        const bytes = Buffer.from(payload, 'utf8');
+        await consume(Readable.from([bytes]), {
+          status: 200,
+          contentType:
+            req.method === 'POST' && req.url === WV_SAO_RESULTS_URL
+              ? 'application/pdf'
+              : 'text/html',
+          etag: null,
+          lastModified: null,
+          contentRange: null,
+          contentLength: bytes.byteLength,
+          ...(setCookies !== undefined ? { setCookies } : {}),
+        });
+        return {
+          kind: 'streamed',
+          finalUrl: req.url,
+          status: 200,
+          bytes: bytes.byteLength,
+          aborted: false,
+        };
+      },
+    };
+
+    const ctx = fixtureContext({
+      bucket,
+      fetcher: searchFetcher,
+      now: new Date('2027-01-01T12:00:00Z'),
+    });
+    const read = await readWvSaoAudits(ctx, {
+      queries: [{ entityType: 'county_commission', fiscalYear: 2025 }],
+      extractPages: () => Promise.resolve([slashAndCarryPage]),
+    });
+    expect(read.kind).toBe('ok');
+    if (read.kind === 'ok') {
+      expect(read.rows).toHaveLength(4);
+      expect(seenRequests.map((r) => `${r.method} ${r.url}`)).toEqual([
+        `GET ${WV_SAO_DEFAULT_URL}`,
+        `POST ${WV_SAO_DEFAULT_URL}`,
+        `GET ${WV_SAO_RESULTS_URL}`,
+        `POST ${WV_SAO_RESULTS_URL}`,
+      ]);
+      // Session cookie persisted in memory from GET Default through POST/GET/postback.
+      expect(seenRequests[1]?.cookie).toBe('ASP.NET_SessionId=synthetic-session-123');
+      expect(seenRequests[2]?.cookie).toBe('ASP.NET_SessionId=synthetic-session-123');
+      expect(seenRequests[3]?.cookie).toBe('ASP.NET_SessionId=synthetic-session-123');
+      expect(seenRequests[1]?.body).toContain('ddlEntityType=2');
+      expect(seenRequests[3]?.body).toContain('lnkPdf');
     }
   });
 });

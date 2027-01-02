@@ -94,7 +94,8 @@ export const MT_LGS_REPORTS: DirectorySource = {
 };
 
 const ALLOWED_MT_LGS_HOSTS: ReadonlySet<string> = new Set(['mtlgsb.my.site.com']);
-const MAX_PORTAL_BYTES = 10_000_000;
+export const MT_LGS_MAX_PORTAL_BYTES = 30_000_000;
+const MAX_PORTAL_BYTES = MT_LGS_MAX_PORTAL_BYTES;
 const MAX_FILE_BYTES = 35_000_000;
 const MAX_ATTACHMENT_BATCH = 11;
 const MAX_SCAN_PAGES = 30;

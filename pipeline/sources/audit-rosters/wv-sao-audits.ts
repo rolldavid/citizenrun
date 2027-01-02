@@ -46,10 +46,21 @@ export const SOURCE_IDS = ['wv-sao-chief-inspector-audits'] as const;
 
 export const WV_SAO_AUDITS_KEY = 'wv-sao-chief-inspector-audits';
 export const WV_SAO_DEFAULT_URL = 'https://www.wvsao.gov/ChiefInspector/Default';
+export const WV_SAO_RESULTS_URL = 'https://www.wvsao.gov/ChiefInspector/pdfauditResults';
 
 export type WvSaoEntityType = 'county_commission' | 'board_of_education' | 'municipality';
 
+/** Entity-type form option values used by `wvsao.gov/ChiefInspector/Default`. */
+export const WV_SAO_ENTITY_TYPE_CODES: Readonly<Record<WvSaoEntityType, string>> = {
+  board_of_education: '1',
+  county_commission: '2',
+  municipality: '4',
+};
+
 export const WV_SAO_AUDIT_YEARS = [2026, 2025] as const;
+
+/** Default nightly paper cap for live WV SAO Chief Inspector searches (counties prioritized first). */
+export const DEFAULT_WV_SAO_MAX_REPORTS = 80;
 
 export const WV_SAO_AUDITS: DirectorySource = {
   key: WV_SAO_AUDITS_KEY,
@@ -94,6 +105,11 @@ function isAllowedWvUrl(rawUrl: string): boolean {
   }
 }
 
+export type WvSaoPostback = {
+  readonly actionUrl: string;
+  readonly fields: Readonly<Record<string, string>>;
+};
+
 export type WvSaoAuditPaper = {
   readonly entityType: WvSaoEntityType;
   readonly entityName: string;
@@ -102,6 +118,8 @@ export type WvSaoAuditPaper = {
   readonly releasedOn: string | null;
   readonly title: string;
   readonly pdfUrl: string;
+  /** Present when the Chief Inspector results card downloads the PDF via an ASP.NET WebForms postback. */
+  readonly postback?: WvSaoPostback;
 };
 
 const ACEE_RE = /\bACEE\b/iu;
@@ -111,15 +129,34 @@ export function isWvAceePaper(titleOrUrl: string): boolean {
   return ACEE_RE.test(titleOrUrl);
 }
 
-function parseUsDate(raw: string): string | null {
-  const s = words(raw);
-  const iso = /\b(20\d{2})-(\d{2})-(\d{2})\b/u.exec(s);
-  if (iso?.[1] && iso[2] && iso[3]) return `${iso[1]}-${iso[2]}-${iso[3]}`;
-  const us = /\b(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})\b/u.exec(s);
-  if (!us?.[1] || !us[2] || !us[3]) return null;
-  const month = Number(us[1]);
-  const day = Number(us[2]);
-  const year = us[3].length === 2 ? 2000 + Number(us[3]) : Number(us[3]);
+const MONTH_NAME_MAP: Readonly<Record<string, number>> = {
+  jan: 1,
+  january: 1,
+  feb: 2,
+  february: 2,
+  mar: 3,
+  march: 3,
+  apr: 4,
+  april: 4,
+  may: 5,
+  jun: 6,
+  june: 6,
+  jul: 7,
+  july: 7,
+  aug: 8,
+  august: 8,
+  sep: 9,
+  sept: 9,
+  september: 9,
+  oct: 10,
+  october: 10,
+  nov: 11,
+  november: 11,
+  dec: 12,
+  december: 12,
+};
+
+function makeIsoDate(year: number, month: number, day: number): string | null {
   if (month < 1 || month > 12 || day < 1 || day > 31 || year < 2000 || year > 2050) return null;
   const isoOut = `${String(year)}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
   const parsed = new Date(`${isoOut}T00:00:00.000Z`);
@@ -128,70 +165,366 @@ function parseUsDate(raw: string): string | null {
     : null;
 }
 
+function parseUsDate(raw: string): string | null {
+  const s = words(raw);
+  const iso = /\b(20\d{2})-(\d{2})-(\d{2})\b/u.exec(s);
+  if (iso?.[1] && iso[2] && iso[3]) {
+    return makeIsoDate(Number(iso[1]), Number(iso[2]), Number(iso[3]));
+  }
+  const named =
+    /\b(January|Jan\.?|February|Feb\.?|March|Mar\.?|April|Apr\.?|May|June|Jun\.?|July|Jul\.?|August|Aug\.?|September|Sept?\.?|October|Oct\.?|November|Nov\.?|December|Dec\.?)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d{2})\b/iu.exec(
+      s,
+    );
+  if (named?.[1] && named[2] && named[3]) {
+    const month = MONTH_NAME_MAP[named[1].replace(/\.$/u, '').toLowerCase()];
+    if (month !== undefined) {
+      return makeIsoDate(Number(named[3]), month, Number(named[2]));
+    }
+  }
+  const us = /\b(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})\b/u.exec(s);
+  if (!us?.[1] || !us[2] || !us[3]) return null;
+  const month = Number(us[1]);
+  const day = Number(us[2]);
+  const year = us[3].length === 2 ? 2000 + Number(us[3]) : Number(us[3]);
+  return makeIsoDate(year, month, day);
+}
+
+/** Extracts ASP.NET WebForms hidden form fields and action URL from a Chief Inspector HTML page. */
+export function extractWvSaoFormState(
+  html: string,
+  pageUrl: string,
+): {
+  readonly actionUrl: string;
+  readonly hiddenFields: Readonly<Record<string, string>>;
+  readonly entitySelectName: string;
+  readonly yearSelectName: string;
+  readonly submitName: string | null;
+  readonly submitValue: string | null;
+} {
+  const $ = load(html);
+  const form = $('form').first();
+  const rawAction = form.attr('action')?.trim() ?? '';
+  let actionUrl = pageUrl;
+  if (rawAction !== '') {
+    try {
+      const resolved = new URL(rawAction, pageUrl);
+      if (isAllowedWvUrl(resolved.href)) actionUrl = resolved.href;
+    } catch {
+      // Keep pageUrl fallback.
+    }
+  }
+
+  const hiddenFields: Record<string, string> = {};
+  $('input[type="hidden"][name]').each((_idx, el) => {
+    const name = $(el).attr('name')?.trim() ?? '';
+    if (name !== '') hiddenFields[name] = $(el).attr('value') ?? '';
+  });
+
+  let entitySelectName = 'ctl00$MainContent$ddlEntityType';
+  let yearSelectName = 'ctl00$MainContent$ddlFiscalYear';
+  $('select[name]').each((_idx, el) => {
+    const name = $(el).attr('name')?.trim() ?? '';
+    const id = $(el).attr('id')?.trim() ?? '';
+    const combined = `${name} ${id}`.toLowerCase();
+    const optionValues = new Set(
+      $(el)
+        .find('option')
+        .toArray()
+        .map((opt) => ($(opt).attr('value') ?? '').trim()),
+    );
+    if (
+      /entity.*type|gov.*type|subdivision/u.test(combined) ||
+      (optionValues.has('1') && optionValues.has('2') && optionValues.has('4'))
+    ) {
+      entitySelectName = name;
+    } else if (
+      /fiscal|year|fy/u.test(combined) ||
+      optionValues.has('2025') ||
+      optionValues.has('2026')
+    ) {
+      yearSelectName = name;
+    }
+  });
+
+  let submitName: string | null = null;
+  let submitValue: string | null = null;
+  $('input[type="submit"][name], button[type="submit"][name]').each((_idx, el) => {
+    if (submitName !== null) return;
+    const name = $(el).attr('name')?.trim() ?? '';
+    const val = ($(el).attr('value') ?? words($(el).text())).trim();
+    if (/search|submit|find|view/iu.test(`${name} ${val}`)) {
+      submitName = name;
+      submitValue = val || 'Search';
+    }
+  });
+
+  return {
+    actionUrl,
+    hiddenFields,
+    entitySelectName,
+    yearSelectName,
+    submitName,
+    submitValue,
+  };
+}
+
+/** Builds the URL-encoded ASP.NET WebForms search POST body for `wvsao.gov/ChiefInspector/Default`. */
+export function buildWvSaoSearchBody(
+  formState: ReturnType<typeof extractWvSaoFormState>,
+  opts: { readonly entityType: WvSaoEntityType; readonly fiscalYear: number },
+): Uint8Array {
+  const params = new URLSearchParams();
+  for (const [k, v] of Object.entries(formState.hiddenFields)) {
+    params.set(k, v);
+  }
+  params.set(formState.entitySelectName, WV_SAO_ENTITY_TYPE_CODES[opts.entityType]);
+  params.set(formState.yearSelectName, String(opts.fiscalYear));
+  if (formState.submitName !== null) {
+    params.set(formState.submitName, formState.submitValue ?? 'Search');
+  }
+  return new TextEncoder().encode(params.toString());
+}
+
+function parseDoPostBackCall(
+  raw: string,
+): { readonly target: string; readonly arg: string } | null {
+  const match = /__doPostBack\(\s*['"]([^'"]+)['"]\s*,\s*['"]([^'"]*)['"]\s*\)/iu.exec(raw);
+  if (match?.[1] === undefined) return null;
+  return { target: match[1], arg: match[2] ?? '' };
+}
+
+function extractDatesFromText(text: string): readonly string[] {
+  const dates: string[] = [];
+  const re =
+    /\b(?:20\d{2}-\d{2}-\d{2}|\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|(?:January|Jan\.?|February|Feb\.?|March|Mar\.?|April|Apr\.?|May|June|Jun\.?|July|Jul\.?|August|Aug\.?|September|Sept?\.?|October|Oct\.?|November|Nov\.?|December|Dec\.?)\s+\d{1,2},?\s+20\d{2})\b/giu;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text)) !== null) {
+    const parsed = parseUsDate(m[0]);
+    if (parsed !== null) dates.push(parsed);
+  }
+  return dates;
+}
+
 /**
- * Parses search-result HTML from `https://www.wvsao.gov/ChiefInspector/Default` into audit paper
- * descriptors, skipping all `ACEE` filings and selecting the newest released report per entity.
+ * Parses search-result HTML from `https://www.wvsao.gov/ChiefInspector/pdfauditResults` (or
+ * `Default`) into audit paper descriptors, handling both live section cards with ASP.NET
+ * WebForms postbacks and direct PDF link tables, skipping all `ACEE` filings and selecting the
+ * newest released report per entity.
  */
 export function parseWvSaoAuditSearchHtml(
   html: string,
   entityType: WvSaoEntityType,
-  baseUrl = WV_SAO_DEFAULT_URL,
+  baseUrl = WV_SAO_RESULTS_URL,
 ): readonly WvSaoAuditPaper[] {
   const $ = load(html);
+  const formState = extractWvSaoFormState(html, baseUrl);
   const papers: WvSaoAuditPaper[] = [];
   const seen = new Set<string>();
 
+  const cleanEntityAndCounty = (
+    rawEntity: string,
+    rawCounty: string | null,
+  ): { readonly entityName: string; readonly county: string } | null => {
+    const entityName = words(
+      rawEntity
+        .replace(/^\d+_?/u, '')
+        .replace(/\s+\d{2}\s+\d{2}\s+20\d{2}.*$/u, '')
+        .replace(/\.pdf$/iu, ''),
+    );
+    if (entityName === '' || containsPii(entityName)) return null;
+    const countyRaw =
+      rawCounty && rawCounty.trim() !== ''
+        ? rawCounty
+        : entityName.replace(/\s+County\s+(?:Commission|Board\s+of\s+Education).*$/iu, '');
+    const county = words(countyRaw).replace(/\s+County$/iu, '');
+    return { entityName, county };
+  };
+
+  // 1. Live section cards / result panels carrying ASP.NET postbacks (or direct PDF links).
+  const cardSelector =
+    'section, article, .card, .audit-card, .result-card, .panel, .list-group-item';
+  $(cardSelector).each((_idx, cardEl) => {
+    const card = $(cardEl);
+    // Avoid double-matching an outer container wrapping inner cards.
+    if (card.find(cardSelector).length > 0) return;
+
+    const trigger = card
+      .find('a[href], input[type="submit"][name], button[name], button[onclick]')
+      .toArray()
+      .find((el) => {
+        const href = $(el).attr('href')?.trim() ?? '';
+        const onclick = $(el).attr('onclick')?.trim() ?? '';
+        const name = $(el).attr('name')?.trim() ?? '';
+        const label = words($(el).text() || $(el).attr('value') || '');
+        if (/__doPostBack\(/iu.test(href) || /__doPostBack\(/iu.test(onclick)) return true;
+        if (/\.pdf(?:$|\?)|Download|Report|GetFile/iu.test(href)) return true;
+        if (
+          name !== '' &&
+          /view|download|pdf|report|audit|open/iu.test(`${name} ${label}`) &&
+          !/search|reset|back|new/iu.test(`${name} ${label}`)
+        ) {
+          return true;
+        }
+        return false;
+      });
+    if (!trigger) return;
+
+    const cardText = words(card.text());
+    const headingText = words(
+      card.find('h1, h2, h3, h4, h5, .card-title, .entity-name, strong').first().text(),
+    );
+    const triggerLabel = words($(trigger).text() || $(trigger).attr('value') || '');
+    const title = headingText || triggerLabel || cardText;
+    if (isWvAceePaper(`${title} ${cardText}`)) return;
+
+    const href = $(trigger).attr('href')?.trim() ?? '';
+    const onclick = $(trigger).attr('onclick')?.trim() ?? '';
+    const pb = parseDoPostBackCall(href) ?? parseDoPostBackCall(onclick);
+
+    let pdfUrl: string;
+    let postback: WvSaoPostback | undefined;
+    if (pb !== null) {
+      const fields: Record<string, string> = {
+        ...formState.hiddenFields,
+        __EVENTTARGET: pb.target,
+        __EVENTARGUMENT: pb.arg,
+      };
+      postback = { actionUrl: formState.actionUrl, fields };
+      pdfUrl = `${formState.actionUrl}#postback=${encodeURIComponent(`${pb.target}:${pb.arg}`)}`;
+    } else if (href !== '' && !href.startsWith('javascript:')) {
+      try {
+        const resolved = new URL(href, baseUrl);
+        if (!ALLOWED_WV_HOSTS.has(resolved.hostname.toLowerCase())) return;
+        if (isWvAceePaper(resolved.pathname)) return;
+        pdfUrl = resolved.href;
+      } catch {
+        return;
+      }
+    } else {
+      const submitName = $(trigger).attr('name')?.trim() ?? '';
+      if (submitName === '') return;
+      const submitVal = ($(trigger).attr('value') ?? triggerLabel) || 'View';
+      const fields: Record<string, string> = {
+        ...formState.hiddenFields,
+        [submitName]: submitVal,
+      };
+      postback = { actionUrl: formState.actionUrl, fields };
+      pdfUrl = `${formState.actionUrl}#submit=${encodeURIComponent(submitName)}`;
+    }
+
+    if (seen.has(pdfUrl)) return;
+
+    const countyMatch =
+      /\bCounty\s*:\s*([A-Za-z][A-Za-z .'-]{1,30}?)(?=\s+(?:Fiscal|FY|Period|Release|Report|Audit|View|Download|\d)|$)/iu.exec(
+        cardText,
+      );
+    const entityMatch =
+      /\bEntity(?:\s+Name)?\s*:\s*([^|]+?)(?=\s+(?:County|Fiscal|FY|Period|Release|Report|Audit)\s*:|$)/iu.exec(
+        cardText,
+      );
+    const cleaned = cleanEntityAndCounty(
+      entityMatch?.[1] || headingText || triggerLabel,
+      countyMatch?.[1] ?? null,
+    );
+    if (cleaned === null) return;
+
+    const fyMatch =
+      /\b(?:Fiscal\s+Year\s*(?:End(?:ed|ing)?)?|FYE?|Period\s+End(?:ed|ing)?)\s*[:#]?\s*([A-Za-z0-9,./ -]{6,24})/iu.exec(
+        cardText,
+      );
+    const relMatch =
+      /\b(?:Released?|Issued|Filed|Posted|Date\s+Released)\s*[:#]?\s*([A-Za-z0-9,./ -]{6,24})/iu.exec(
+        cardText,
+      );
+    const allDates = extractDatesFromText(cardText);
+    const fiscalYearEnd = (fyMatch?.[1] ? parseUsDate(fyMatch[1]) : null) ?? allDates[0] ?? null;
+    const releasedOn =
+      (relMatch?.[1] ? parseUsDate(relMatch[1]) : null) ?? allDates[1] ?? allDates[0] ?? null;
+
+    seen.add(pdfUrl);
+    papers.push({
+      entityType,
+      entityName: cleaned.entityName,
+      county: cleaned.county,
+      fiscalYearEnd,
+      releasedOn,
+      title,
+      pdfUrl,
+      ...(postback !== undefined ? { postback } : {}),
+    });
+  });
+
+  // 2. Table rows carrying direct PDF links or ASP.NET postback links/buttons.
   $('table tr').each((_idx, tr) => {
     const link = $(tr)
-      .find('a[href]')
+      .find('a[href], input[type="submit"][name], button[name]')
       .toArray()
-      .find((a) => /\.pdf(?:$|\?)|Download|Report|GetFile/iu.test($(a).attr('href')?.trim() ?? ''));
+      .find((el) => {
+        const href = $(el).attr('href')?.trim() ?? '';
+        const onclick = $(el).attr('onclick')?.trim() ?? '';
+        return (
+          /\.pdf(?:$|\?)|Download|Report|GetFile/iu.test(href) ||
+          /__doPostBack\(/iu.test(href) ||
+          /__doPostBack\(/iu.test(onclick)
+        );
+      });
     if (!link) return;
 
     const href = $(link).attr('href')?.trim() ?? '';
-    let resolved: URL;
-    try {
-      resolved = new URL(href, baseUrl);
-    } catch {
-      return;
-    }
-    if (!ALLOWED_WV_HOSTS.has(resolved.hostname.toLowerCase())) return;
+    const onclick = $(link).attr('onclick')?.trim() ?? '';
+    const pb = parseDoPostBackCall(href) ?? parseDoPostBackCall(onclick);
 
     const cells = $(tr)
       .children('td')
       .toArray()
       .map((td) => words($(td).text()));
     const title = words($(link).text()) || cells.join(' ');
-    if (isWvAceePaper(`${title} ${resolved.pathname}`)) return;
-    if (seen.has(resolved.href)) return;
 
-    const entityName = words(
-      cells[0] ||
-        title
-          .replace(/^\d+_?/u, '')
-          .replace(/\s+\d{2}\s+\d{2}\s+20\d{2}.*$/u, '')
-          .replace(/\.pdf$/iu, ''),
-    );
-    if (entityName === '' || containsPii(entityName)) return;
+    let pdfUrl: string;
+    let postback: WvSaoPostback | undefined;
+    if (pb !== null) {
+      if (isWvAceePaper(`${title} ${cells.join(' ')}`)) return;
+      const fields: Record<string, string> = {
+        ...formState.hiddenFields,
+        __EVENTTARGET: pb.target,
+        __EVENTARGUMENT: pb.arg,
+      };
+      postback = { actionUrl: formState.actionUrl, fields };
+      pdfUrl = `${formState.actionUrl}#postback=${encodeURIComponent(`${pb.target}:${pb.arg}`)}`;
+    } else {
+      let resolved: URL;
+      try {
+        resolved = new URL(href, baseUrl);
+      } catch {
+        return;
+      }
+      if (!ALLOWED_WV_HOSTS.has(resolved.hostname.toLowerCase())) return;
+      if (isWvAceePaper(`${title} ${resolved.pathname}`)) return;
+      pdfUrl = resolved.href;
+    }
+
+    if (seen.has(pdfUrl)) return;
 
     const countyCell =
       cells.find((c, i) => i > 0 && /^[A-Za-z][A-Za-z .'-]{2,30}$/u.test(c) && !/\d/u.test(c)) ??
-      entityName.replace(/\s+County\s+(?:Commission|Board\s+of\s+Education).*$/iu, '');
-    const county = words(countyCell).replace(/\s+County$/iu, '');
+      null;
+    const cleaned = cleanEntityAndCounty(cells[0] || title, countyCell);
+    if (cleaned === null) return;
 
     const dates = cells.map(parseUsDate).filter((d): d is string => d !== null);
     const fiscalYearEnd = dates[0] ?? null;
     const releasedOn = dates[1] ?? dates[0] ?? null;
 
-    seen.add(resolved.href);
+    seen.add(pdfUrl);
     papers.push({
       entityType,
-      entityName,
-      county,
+      entityName: cleaned.entityName,
+      county: cleaned.county,
       fiscalYearEnd,
       releasedOn,
       title,
-      pdfUrl: resolved.href,
+      pdfUrl,
+      ...(postback !== undefined ? { postback } : {}),
     });
   });
 
@@ -359,11 +692,28 @@ function canonicalizeWvOffice(
   return null;
 }
 
-const TERM_SPAN_RE =
-  /(\d{1,2}[/-]\d{1,2}[/-]\d{2,4})\s*(?:[-–—]|to|through|thru)\s*(\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|present|current|ongoing)/iu;
+const WV_DATE_TOKEN =
+  '(?:\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4}|(?:January|Jan\\.?|February|Feb\\.?|March|Mar\\.?|April|Apr\\.?|May|June|Jun\\.?|July|Jul\\.?|August|Aug\\.?|September|Sept?\\.?|October|Oct\\.?|November|Nov\\.?|December|Dec\\.?)\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s+20\\d{2})';
+
+const TERM_SPAN_RE = new RegExp(
+  `(${WV_DATE_TOKEN})\\s*(?:[-–—/]|\\bto\\b|\\bthrough\\b|\\bthru\\b)\\s*(${WV_DATE_TOKEN}|present|current|ongoing)`,
+  'iu',
+);
+
+const SINGLE_TERM_END_RE = new RegExp(
+  `(?:(?:term\\s+)?(?:expires?|ending|ends?)\\s*[:#-]?\\s*)?(${WV_DATE_TOKEN})\\s*$`,
+  'iu',
+);
+
+const ELECTIVE_PAGE_HEADING_RE =
+  /\b(?:elective(?:\s+officials?)?|elected\s+officials?|schedule\s+of\s+(?:county\s+|municipal\s+|city\s+|town\s+)?officials)\b/iu;
 
 /**
  * Parses the `Elective` officials section of a West Virginia State Auditor PDF report:
+ * - Supports both date ranges (`01/01/2025 - 12/31/2028`, `01-01-25 / 12-31-30`) and single term
+ *   expiration dates (`June 30, 2027`).
+ * - Carries the active office title down to subsequent continuation lines (successors or further
+ *   commission/council/board members printed without repeating the office column).
  * - Resolves mid-term single-seat transitions (such as a sheriff changing mid-year) by picking the
  *   line with the later `termStart` / `termEnd`.
  * - Flags and neutralizes inverted date typos (`termEnd < termStart`, e.g. Pocahontas County).
@@ -385,7 +735,7 @@ export function parseWvAuditElectivePage(
   readonly droppedEndedCount: number;
   readonly invertedTypoCount: number;
 } {
-  const electivePages = pages.filter((p) => /\bElective\b/iu.test(p));
+  const electivePages = pages.filter((p) => ELECTIVE_PAGE_HEADING_RE.test(p));
   if (electivePages.length === 0) {
     return { rows: [], entries: [], droppedEndedCount: 0, invertedTypoCount: 0 };
   }
@@ -403,33 +753,56 @@ export function parseWvAuditElectivePage(
     let currentOfficeHeader: string | null = null;
 
     for (const line of lines) {
-      if (/\bElective\b/iu.test(line)) {
+      if (/\b(?:elective(?:\s+officials?)?|elected\s+officials?)\b/iu.test(line)) {
+        inElective = true;
+        continue;
+      }
+      if (
+        !inElective &&
+        /\bschedule\s+of\s+(?:county\s+|municipal\s+|city\s+|town\s+)?officials\b/iu.test(line)
+      ) {
         inElective = true;
         continue;
       }
       if (
         inElective &&
-        /\b(?:Appointive|Appointed\s+Officials?|Administrative\s+Staff)\b/iu.test(line)
+        /\b(?:appointive|appointed\s+officials?|administrative\s+staff)\b/iu.test(line)
       ) {
         inElective = false;
+        currentOfficeHeader = null;
         continue;
       }
       if (!inElective) continue;
 
       const spanMatch = TERM_SPAN_RE.exec(line);
-      if (spanMatch === null) {
+      const singleEndMatch = spanMatch === null ? SINGLE_TERM_END_RE.exec(line) : null;
+      if (spanMatch === null && singleEndMatch === null) {
         // Possible office subheading such as "County Commission:" or "Board of Education:"
-        if (canonicalizeWvOffice(line.replace(/:$/u, ''), meta.entityType) !== null) {
-          currentOfficeHeader = line.replace(/:$/u, '').trim();
+        const strippedHeader = line.replace(/:$/u, '').trim();
+        if (canonicalizeWvOffice(strippedHeader, meta.entityType) !== null) {
+          currentOfficeHeader = strippedHeader;
         }
         continue;
       }
 
-      const termStart = parseUsDate(spanMatch[1] ?? '');
-      const rawEndToken = (spanMatch[2] ?? '').trim();
-      let termEnd = /^(?:present|current|ongoing)$/iu.test(rawEndToken)
-        ? null
-        : parseUsDate(rawEndToken);
+      let termStart: string | null = null;
+      let termEnd: string | null = null;
+      let dateMatchIndex = 0;
+
+      if (spanMatch !== null) {
+        termStart = parseUsDate(spanMatch[1] ?? '');
+        const rawEndToken = (spanMatch[2] ?? '').trim();
+        termEnd = /^(?:present|current|ongoing)$/iu.test(rawEndToken)
+          ? null
+          : parseUsDate(rawEndToken);
+        dateMatchIndex = spanMatch.index;
+      } else if (singleEndMatch !== null) {
+        termStart = null;
+        termEnd = parseUsDate(singleEndMatch[1] ?? '');
+        dateMatchIndex = singleEndMatch.index;
+        if (termEnd === null) continue;
+      }
+
       let invertedTermTypo = false;
 
       if (termStart !== null && termEnd !== null && termEnd < termStart) {
@@ -439,20 +812,22 @@ export function parseWvAuditElectivePage(
         termEnd = null;
       }
 
-      const prefix = words(line.slice(0, spanMatch.index));
+      const prefix = words(line.slice(0, dateMatchIndex))
+        .replace(/[,;:\-–—]+$/u, '')
+        .trim();
       if (prefix === '' || containsPii(prefix)) continue;
 
-      // Split prefix into office + person name (either `Office: Name`, `Office - Name`, `Name, Office`, or under subheading).
+      // Split prefix into office + person name (either `Office: Name`, `Office - Name`, `Name, Office`, or carried-down office).
       let rawOffice = '';
       let rawName = '';
 
       const colonSplit = /^([^:–—|]+?)\s*[:–—|]\s*(.+)$/u.exec(prefix);
       const knownPrefixOffice =
-        /^(County\s+Commissioner|County\s+Commission\s+President|County\s+Clerk|Circuit\s+Clerk|Sheriff|Prosecuting\s+Attorney|Assessor|Board\s+President|Vice\s*[- ]?President|President|Board\s+Member|Member|Mayor|Recorder|Treasurer|Council\s*Member)\s+(.+)$/iu.exec(
+        /^(County\s+Commission(?:er|\s+President)?|County\s+Clerk|Circuit\s+Clerk|Sheriff|Prosecuting\s+Attorney|Prosecutor|Assessor|Board\s+President|Vice\s*[- ]?President|President|Board\s+Member|Member|Mayor|Recorder|Treasurer|Council\s*Member|Councilman|Councilwoman|Council|Alderman)\s+(.+)$/iu.exec(
           prefix,
         );
       const trailingOffice =
-        /^(.+?),\s*(County\s+Commissioner|County\s+Clerk|Circuit\s+Clerk|Sheriff|Prosecuting\s+Attorney|Assessor|President|Vice\s*[- ]?President|Board\s+Member|Member|Mayor|Recorder|Treasurer|Council\s*Member)$/iu.exec(
+        /^(.+?),\s*(County\s+Commissioner|County\s+Clerk|Circuit\s+Clerk|Sheriff|Prosecuting\s+Attorney|Assessor|President|Vice\s*[- ]?President|Board\s+Member|Member|Mayor|Recorder|Treasurer|Council\s*Member|Council)$/iu.exec(
           prefix,
         );
 
@@ -480,6 +855,9 @@ export function parseWvAuditElectivePage(
       if (rawOffice === '' || rawName === '') continue;
       const office = canonicalizeWvOffice(rawOffice, meta.entityType);
       if (office === null) continue;
+      // Carry office down so a successor or further member printed on the next line without an
+      // office label inherits the active office.
+      currentOfficeHeader = rawOffice;
 
       const cleanName = words(
         rawName.replace(/,\s*(?:President|Vice\s*[- ]?President|Member|Commissioner)$/iu, ''),
@@ -584,10 +962,31 @@ export function parseWvAuditElectivePage(
   };
 }
 
+function mergeSessionCookies(
+  jar: Map<string, string>,
+  setCookies: readonly string[] | undefined,
+): string | undefined {
+  for (const header of setCookies ?? []) {
+    const pair = header.split(';')[0]?.trim() ?? '';
+    const eq = pair.indexOf('=');
+    if (eq > 0) {
+      jar.set(pair.slice(0, eq).trim(), pair.slice(eq + 1).trim());
+    }
+  }
+  if (jar.size === 0) return undefined;
+  return [...jar.entries()].map(([k, v]) => `${k}=${v}`).join('; ');
+}
+
 async function streamWvBytes(
   ctx: RunContext,
   url: string,
   maxBytes: number,
+  opts: {
+    readonly method?: 'GET' | 'POST';
+    readonly headers?: Readonly<Record<string, string>>;
+    readonly body?: Uint8Array;
+    readonly cookieJar?: Map<string, string>;
+  } = {},
 ): Promise<
   | { readonly kind: 'ok'; readonly url: string; readonly bytes: Uint8Array }
   | { readonly kind: 'refused'; readonly url: string; readonly status: number | null }
@@ -596,6 +995,10 @@ async function streamWvBytes(
 > {
   if (!isAllowedWvUrl(url)) return { kind: 'fetch_error', url };
   const chunks: Uint8Array[] = [];
+  const sessionCookie =
+    opts.cookieJar && opts.cookieJar.size > 0
+      ? [...opts.cookieJar.entries()].map(([k, v]) => `${k}=${v}`).join('; ')
+      : undefined;
   const res = await ctx.fetcher.stream(
     {
       url,
@@ -603,9 +1006,17 @@ async function streamWvBytes(
       state: 'WV',
       maxBytes,
       transientStream: true,
+      anonymousSession: true,
       followRedirect: isAllowedWvUrl,
+      ...(opts.method !== undefined ? { method: opts.method } : {}),
+      ...(opts.headers !== undefined ? { headers: opts.headers } : {}),
+      ...(opts.body !== undefined ? { body: opts.body } : {}),
+      ...(sessionCookie !== undefined ? { sessionCookie } : {}),
     },
-    async (body) => {
+    async (body, meta) => {
+      if (opts.cookieJar !== undefined) {
+        mergeSessionCookies(opts.cookieJar, meta.setCookies);
+      }
       for await (const chunk of body) {
         if (!(chunk instanceof Uint8Array)) return 'abort';
         chunks.push(chunk);
@@ -631,24 +1042,40 @@ async function extractWvAuditPages(
       pages = [];
     }
   }
-  if (pages.slice(0, 12).some((p) => /\bElective\b/iu.test(p))) {
+  if (pages.slice(0, 12).some((p) => ELECTIVE_PAGE_HEADING_RE.test(p))) {
     return pages;
   }
   const ocr = await (ocrFallback ?? ocrPdfPages)(bytes).catch(() => []);
   return ocr.length > 0 ? ocr : pages;
 }
 
+export type WvSaoSearchQuery = {
+  readonly entityType: WvSaoEntityType;
+  readonly fiscalYear: number;
+};
+
+/** Default search plan: county commissions first, then school boards, then FY 2026 cities. */
+export const DEFAULT_WV_SAO_SEARCH_QUERIES: readonly WvSaoSearchQuery[] = [
+  { entityType: 'county_commission', fiscalYear: 2026 },
+  { entityType: 'county_commission', fiscalYear: 2025 },
+  { entityType: 'board_of_education', fiscalYear: 2026 },
+  { entityType: 'board_of_education', fiscalYear: 2025 },
+  { entityType: 'municipality', fiscalYear: 2026 },
+];
+
 export type ReadWvSaoAuditsOptions = {
   readonly papers?: readonly WvSaoAuditPaper[];
+  readonly queries?: readonly WvSaoSearchQuery[];
   readonly maxReports?: number;
   readonly extractPages?: (bytes: Uint8Array) => Promise<readonly string[]>;
 };
 
 /**
  * Reads West Virginia State Auditor Chief Inspector Division audit PDFs (County Commissions,
- * Boards of Education, and Municipalities), skipping ACEE papers, extracting the `Elective`
- * officials page with exact term dates, resolving mid-term officer transitions, and returning
- * contact-free `DirectoryRow` records.
+ * Boards of Education, and Municipalities): submits the search form on `ChiefInspector/Default`
+ * with an anonymous in-memory session cookie, opens `pdfauditResults`, triggers each report card's
+ * WebForms postback (or direct PDF link), skips ACEE papers, extracts active `Elective` officials
+ * with carried-down office headings and exact term dates, and returns contact-free `DirectoryRow`s.
  */
 export async function readWvSaoAudits(
   ctx: RunContext,
@@ -661,28 +1088,103 @@ export async function readWvSaoAudits(
   const refused: string[] = [];
   const failed: string[] = [];
   const unreadLines: string[] = [];
+  const cookieJar = new Map<string, string>();
 
   if (options.papers !== undefined) {
     targetPapers.push(...options.papers.filter((p) => !isWvAceePaper(`${p.title} ${p.pdfUrl}`)));
   } else {
-    const indexRes = await streamWvBytes(ctx, WV_SAO_DEFAULT_URL, MAX_HTML_BYTES);
-    if (indexRes.kind === 'refused') {
-      return { kind: 'refused', directory, url: indexRes.url, status: indexRes.status };
+    const startRes = await streamWvBytes(ctx, WV_SAO_DEFAULT_URL, MAX_HTML_BYTES, { cookieJar });
+    if (startRes.kind === 'refused') {
+      return { kind: 'refused', directory, url: startRes.url, status: startRes.status };
     }
-    if (indexRes.kind !== 'ok') {
+    if (startRes.kind !== 'ok') {
       return { kind: 'fetch_error', directory, url: WV_SAO_DEFAULT_URL };
     }
-    const html = Buffer.from(indexRes.bytes).toString('utf8');
-    targetPapers.push(...parseWvSaoAuditSearchHtml(html, 'county_commission', indexRes.url));
+    let searchHtml = Buffer.from(startRes.bytes).toString('utf8');
+    let searchUrl = startRes.url;
+
+    // If the landing page already carries direct audit listings (e.g. static fixture), capture them.
+    const directPapers = parseWvSaoAuditSearchHtml(searchHtml, 'county_commission', searchUrl);
+    if (directPapers.length > 0 && !/<form\b/iu.test(searchHtml)) {
+      targetPapers.push(...directPapers);
+    } else {
+      const queries = options.queries ?? DEFAULT_WV_SAO_SEARCH_QUERIES;
+      const seenEntity = new Set<string>();
+      for (const query of queries) {
+        const formState = extractWvSaoFormState(searchHtml, searchUrl);
+        const searchBody = buildWvSaoSearchBody(formState, query);
+        const postRes = await streamWvBytes(ctx, formState.actionUrl, MAX_HTML_BYTES, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+            Accept: 'text/html',
+          },
+          body: searchBody,
+          cookieJar,
+        });
+        if (postRes.kind === 'refused') {
+          refused.push(postRes.url);
+          break;
+        }
+        if (postRes.kind !== 'ok') {
+          failed.push(formState.actionUrl);
+          continue;
+        }
+
+        let resultsHtml = Buffer.from(postRes.bytes).toString('utf8');
+        let resultsUrl = postRes.url;
+        let parsedPapers = parseWvSaoAuditSearchHtml(resultsHtml, query.entityType, resultsUrl);
+
+        if (parsedPapers.length === 0 && !/pdfauditResults/iu.test(resultsUrl)) {
+          const resultsRes = await streamWvBytes(ctx, WV_SAO_RESULTS_URL, MAX_HTML_BYTES, {
+            cookieJar,
+          });
+          if (resultsRes.kind === 'ok') {
+            resultsHtml = Buffer.from(resultsRes.bytes).toString('utf8');
+            resultsUrl = resultsRes.url;
+            parsedPapers = parseWvSaoAuditSearchHtml(resultsHtml, query.entityType, resultsUrl);
+          }
+        }
+
+        for (const paper of parsedPapers) {
+          const entityKey = `${paper.entityType}|${paper.county.toLowerCase()}|${paper.entityName.toLowerCase()}`;
+          if (seenEntity.has(entityKey)) continue;
+          seenEntity.add(entityKey);
+          targetPapers.push(paper);
+        }
+
+        // Refresh form state from Default before the next entity-type/year query if more remain.
+        if (query !== queries[queries.length - 1]) {
+          const nextStart = await streamWvBytes(ctx, WV_SAO_DEFAULT_URL, MAX_HTML_BYTES, {
+            cookieJar,
+          });
+          if (nextStart.kind === 'ok') {
+            searchHtml = Buffer.from(nextStart.bytes).toString('utf8');
+            searchUrl = nextStart.url;
+          }
+        }
+      }
+    }
   }
 
-  const limit = options.maxReports ?? targetPapers.length;
+  const limit = options.maxReports ?? DEFAULT_WV_SAO_MAX_REPORTS;
   const allRows: DirectoryRow[] = [];
   let documents = 0;
 
   for (const paper of targetPapers.slice(0, Math.max(0, limit))) {
     if (isWvAceePaper(`${paper.title} ${paper.pdfUrl}`)) continue;
-    const pdfRes = await streamWvBytes(ctx, paper.pdfUrl, MAX_PDF_BYTES);
+    const pdfRes =
+      paper.postback !== undefined
+        ? await streamWvBytes(ctx, paper.postback.actionUrl, MAX_PDF_BYTES, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+              Accept: 'application/pdf,application/octet-stream,*/*',
+            },
+            body: new TextEncoder().encode(new URLSearchParams(paper.postback.fields).toString()),
+            cookieJar,
+          })
+        : await streamWvBytes(ctx, paper.pdfUrl, MAX_PDF_BYTES, { cookieJar });
     if (pdfRes.kind === 'deferred') break;
     if (pdfRes.kind === 'refused') {
       refused.push(pdfRes.url);
@@ -700,7 +1202,7 @@ export async function readWvSaoAudits(
       county: paper.county,
       entityName: paper.entityName,
       fiscalYearEnd: paper.fiscalYearEnd,
-      sourceUrl: pdfRes.url,
+      sourceUrl: paper.postback !== undefined ? WV_SAO_RESULTS_URL : pdfRes.url,
       today: ctx.today,
     });
     if (parsed.rows.length > 0) {

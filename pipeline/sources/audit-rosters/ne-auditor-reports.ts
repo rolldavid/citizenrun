@@ -168,7 +168,11 @@ function makeIndexEntry(
   const reportUrl = neAuditorReportUrl(raw.href, baseUrl);
   if (reportUrl === null) return null;
 
-  const fiscalYear = Number.parseInt(raw.fiscalYearText.replace(/[^0-9]/gu, ''), 10);
+  const yearMatch = /\b((?:19|20)\d{2})\b/u.exec(raw.fiscalYearText);
+  const fiscalYear =
+    yearMatch?.[1] !== undefined
+      ? Number.parseInt(yearMatch[1], 10)
+      : Number.parseInt(raw.fiscalYearText.replace(/[^0-9]/gu, ''), 10);
   if (!Number.isInteger(fiscalYear) || fiscalYear < 2000 || fiscalYear > 2100) return null;
 
   const subdivisionType = words(raw.subdivisionType);
@@ -217,7 +221,7 @@ export function parseNeAuditorIndexHtml(
         if (label !== '') {
           rowMap.set(label, tds);
           if (
-            /\b(?:name\s+of\s+subdivision|link\s+to\s+report|filing\s+type|data\s+for\s+fiscal\s+year)\b/u.test(
+            /\b(?:county\s+name|name\s+of\s+subdivision|type\s+of\s+subdivision|link\s+to\s+(?:report|budget)|filing\s+type|data\s+for\s+fiscal\s+year|budget\s+year)\b/u.test(
               label,
             )
           ) {
@@ -234,11 +238,11 @@ export function parseNeAuditorIndexHtml(
         }
         return null;
       };
-      const countyCells = findRow(/^county$/u);
-      const typeCells = findRow(/type\s+of\s+subdivision/u);
-      const nameCells = findRow(/name\s+of\s+subdivision/u);
-      const yearCells = findRow(/fiscal\s+year/u);
-      const linkCells = findRow(/link\s+to\s+report/u);
+      const countyCells = findRow(/^county(?:\s+name)?$/u);
+      const typeCells = findRow(/type\s+of\s+subdivision|subdivision\s+type/u);
+      const nameCells = findRow(/name\s+of\s+subdivision|subdivision\s+name/u);
+      const yearCells = findRow(/fiscal\s+year|budget\s+year|^year$/u);
+      const linkCells = findRow(/link\s+to\s+(?:report|budget)|^report$|^pdf$/u);
       const filingCells = findRow(/filing\s+type/u);
 
       if (nameCells === null || linkCells === null) return;
@@ -278,9 +282,13 @@ export function parseNeAuditorIndexHtml(
     const typeCol = headers.findIndex((h) =>
       /\b(?:type\s+of\s+subdivision|subdivision\s+type)\b/u.test(h),
     );
-    const nameCol = headers.findIndex((h) =>
-      /\b(?:name\s+of\s+subdivision|subdivision|entity|name)\b/u.test(h),
-    );
+    const exactNameCol = headers.findIndex((h) => /\bname\s+of\s+subdivision\b/u.test(h));
+    const nameCol =
+      exactNameCol >= 0
+        ? exactNameCol
+        : headers.findIndex(
+            (h, idx) => idx !== typeCol && /\b(?:subdivision|entity|name)\b/u.test(h),
+          );
     const yearCol = headers.findIndex((h) => /\b(?:fiscal\s+year|year)\b/u.test(h));
     const filingCol = headers.findIndex((h) => /\bfiling\s+type\b/u.test(h));
     const linkCol = headers.findIndex((h) => /\b(?:link|report|pdf|file)\b/u.test(h));
