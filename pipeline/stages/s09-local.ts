@@ -1234,6 +1234,12 @@ import {
   readOkSchoolAudits,
 } from '../sources/audit-rosters/ok-school-audits.ts';
 import {
+  DEFAULT_MAX_DISCOVERED_PARTY_URLS_PER_STATE,
+  DISCOVERED_PARTY_PRECINCTS_KEY,
+  mergeDiscoveredPartyPrecinctRows,
+  readDiscoveredPartyPrecincts,
+} from '../sources/state-local-rosters/discovered-party-precincts.ts';
+import {
   DEFAULT_OK_SAI_TOWN_BUDGETS_MAX_REPORTS,
   OK_SAI_TOWN_BUDGETS,
   mergeOkSaiTownBudgetRows,
@@ -12116,6 +12122,16 @@ async function runRosters(
     const checked = stored?.payload.attempted_at?.[PA_LIQUID_FUELS_AUDITS.key] ?? stored?.read_at;
     return checked === undefined || rosterDue(checked.slice(0, 10), ctx.today, 1);
   };
+  const discoveredPartyPrecinctsDailyDue = (
+    stored: RosterRead<StoredDirectories> | null,
+  ): boolean => {
+    const status = stored?.payload.outcomes[DISCOVERED_PARTY_PRECINCTS_KEY];
+    if (status === undefined) return false;
+    if (status === 'refused' || status === 'terms_refused') return false;
+    const checked =
+      stored?.payload.attempted_at?.[DISCOVERED_PARTY_PRECINCTS_KEY] ?? stored?.read_at;
+    return checked === undefined || rosterDue(checked.slice(0, 10), ctx.today, 1);
+  };
   const directories = await refreshed(
     ctx,
     state,
@@ -12608,6 +12624,7 @@ async function runRosters(
         paLiquidFuelsDailyDue(stored) ||
         okSaiDailyDue(stored, OK_SAI_TOWN_BUDGETS.key) ||
         okSaiDailyDue(stored, OK_SCHOOL_AUDITS.key) ||
+        discoveredPartyPrecinctsDailyDue(stored) ||
         (() => {
           const registered = DIRECTORY_READERS[state] ?? [];
           const tracksRegistered =
@@ -12639,6 +12656,7 @@ async function runRosters(
       if (paLiquidFuelsDailyDue(stored)) skip.delete(PA_LIQUID_FUELS_AUDITS.key);
       if (okSaiDailyDue(stored, OK_SAI_TOWN_BUDGETS.key)) skip.delete(OK_SAI_TOWN_BUDGETS.key);
       if (okSaiDailyDue(stored, OK_SCHOOL_AUDITS.key)) skip.delete(OK_SCHOOL_AUDITS.key);
+      if (discoveredPartyPrecinctsDailyDue(stored)) skip.delete(DISCOVERED_PARTY_PRECINCTS_KEY);
       for (const key of [...idleWa, ...idleTx]) {
         skip.add(key);
         retry.delete(key);
@@ -13012,6 +13030,8 @@ async function runRosters(
           appendAll(rows, mergeOkSchoolAuditRows(previous, freshHolders));
         } else if (key === OK_SAI_TOWN_BUDGETS.key) {
           appendAll(rows, mergeOkSaiTownBudgetRows(previous, freshHolders));
+        } else if (key === DISCOVERED_PARTY_PRECINCTS_KEY) {
+          appendAll(rows, mergeDiscoveredPartyPrecinctRows(previous, freshHolders));
         } else if (isMta(key)) {
           const read = new Set(freshHolders.map((row) => row.source_url));
           const kept = previous.filter((row) => !read.has(row.source_url));
@@ -16015,6 +16035,24 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
         ctx.log.warn('local.directory_failed', {
           state,
           directory: MINUTES_ATTENDANCE_SOURCE_ID,
+          errorClass: errorClassOf(error),
+        });
+      }
+    }
+    if (!skip.has(DISCOVERED_PARTY_PRECINCTS_KEY)) {
+      try {
+        const partyRead = await attachMeasuredDirectoryBytes(ctx, (trackedCtx) =>
+          readDiscoveredPartyPrecincts(trackedCtx, state, {
+            maxUrls: DEFAULT_MAX_DISCOVERED_PARTY_URLS_PER_STATE,
+          }),
+        );
+        if (partyRead.kind === 'ok' && partyRead.rows.length > 0) {
+          reads.push(partyRead);
+        }
+      } catch (error) {
+        ctx.log.warn('local.directory_failed', {
+          state,
+          directory: DISCOVERED_PARTY_PRECINCTS_KEY,
           errorClass: errorClassOf(error),
         });
       }

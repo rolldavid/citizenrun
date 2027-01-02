@@ -32,6 +32,12 @@ import {
 } from './adapters/table/parse.ts';
 import { foldHeading } from './adapters/table/config.ts';
 import { loadParseContext } from './context.ts';
+import {
+  DEFAULT_MAX_DISCOVERED_MEASURE_URLS_PER_STATE,
+  fetchDiscoveredBallotMeasuresForState,
+  selectDiscoveredBallotMeasureTargets,
+  type DiscoveredBallotMeasureSource,
+} from '../sources/measures/discovered-ballot-measures.ts';
 import { discoveredFilingWatchUrls } from '../sources/other-lane-registry.ts';
 import type { OtherLaneUrlEntry } from '../lib/held-discoveries.ts';
 import type { ParseContext } from './types.ts';
@@ -1450,6 +1456,34 @@ export function reconcileCandidateListAgainstResult(input: {
  */
 export function watchedDiscoveredFilingUrls(state?: string): readonly OtherLaneUrlEntry[] {
   return discoveredFilingWatchUrls(state !== undefined ? { state } : {});
+}
+
+/**
+ * Returns tonight's rotating slice of verified official `county_ballot_measures` watch URLs for
+ * `state` (default `DEFAULT_MAX_DISCOVERED_MEASURE_URLS_PER_STATE = 20`).
+ */
+export function watchedDiscoveredBallotMeasureUrls(
+  state: string,
+  today: string,
+  maxUrls: number = DEFAULT_MAX_DISCOVERED_MEASURE_URLS_PER_STATE,
+): readonly DiscoveredBallotMeasureSource[] {
+  return selectDiscoveredBallotMeasureTargets(state, { today, maxUrls });
+}
+
+/**
+ * Collects tonight's rotating slice of verified official county ballot measures for `state`
+ * through the polite fetcher and persists zero-PII measure index records into `ctx.bucket`.
+ */
+export function collectDiscoveredBallotMeasuresForState(
+  ctx: RunContext,
+  state: string,
+  opts: {
+    readonly maxUrls?: number;
+    readonly excludedHosts?: ReadonlySet<string>;
+    readonly sources?: readonly DiscoveredBallotMeasureSource[];
+  } = {},
+) {
+  return fetchDiscoveredBallotMeasuresForState(ctx, state, opts);
 }
 
 // ---------------------------------------------------------------------------------------------

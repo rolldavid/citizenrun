@@ -71,8 +71,6 @@ const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
   // State results parsers awaiting StateResultsSource registration
   'sources/state-results/oh-no-candidates.ts':
     'OH no-candidate vacancy helper awaiting StateResultsSource integration',
-  'sources/state-results/party-precinct-shared.ts':
-    'Shared party precinct canvass parser awaiting state-results runner hook',
   'sources/state-results/tn-county-canvass.ts':
     'TN county canvass PDF parser awaiting live runner hook',
   'sources/state-results/tx-az-2024-county-canvass.ts':
