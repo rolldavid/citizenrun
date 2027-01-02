@@ -7955,6 +7955,11 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/messages/inboxSealMissing',
     auth: 'none',
   },
+  {
+    id: 'messages-inbox-seal-not-backed-up',
+    path: '/dev/screens/messages/inboxSealNotBackedUp',
+    auth: 'none',
+  },
   { id: 'messages-inbox-fresh', path: '/dev/screens/messages/inboxFresh', auth: 'none' },
   { id: 'messages-inbox-fresh-busy', path: '/dev/screens/messages/inboxFreshBusy', auth: 'none' },
   {
