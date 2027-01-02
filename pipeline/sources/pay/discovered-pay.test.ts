@@ -15,13 +15,18 @@ import { officePay } from '../../stages/expand/pay.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
+  DISCOVERED_AFR_PAY_REGISTER_ID,
   DISCOVERED_PAY_REGISTER_ID,
+  discoveredAfrPayRegister,
   discoveredPayRegister,
   discoveredPayToRegisterRecords,
+  fetchDiscoveredAfrPayForState,
   fetchDiscoveredPayForState,
   parseDiscoveredPayHtml,
   parseDiscoveredPayText,
+  rotateSliceWindow,
   selectDiscoveredAfrPayrollPortals,
+  selectDiscoveredAfrPayrollTargets,
   selectDiscoveredPayTargets,
 } from './discovered-pay.ts';
 import { PAY_REGISTER_ENTRIES } from './index.ts';
@@ -246,5 +251,117 @@ describe('discovered official pay HTML + PDF unlock and bulk AFR payroll accesso
     expect(joined.columns.pay_annual_cents).toBe(11_200_000);
     expect(joined.meta['pay_annual_cents']?.source_url).toBe(allowedUrl);
     expect(joined.meta['pay_annual_cents']?.quote).toContain('$112,000');
+  });
+
+  it('rotates nightly slices across large states without re-reading the same 40 URLs and merges records across nights', async () => {
+    const items = Array.from({ length: 100 }, (_, i) => `item-${String(i).padStart(3, '0')}`);
+    const day1 = rotateSliceWindow(items, 40, '2026-12-28');
+    const day2 = rotateSliceWindow(items, 40, '2026-12-29');
+    const day3 = rotateSliceWindow(items, 40, '2026-12-30');
+    const allSeen = new Set([...day1, ...day2, ...day3]);
+    expect(allSeen.size).toBe(100);
+    // Consecutive nights visit disjoint slices.
+    expect(day1.some((x) => day2.includes(x))).toBe(false);
+    expect(day2.some((x) => day3.includes(x))).toBe(false);
+
+    // Consecutive nightly fetches merge zero-PII records into the stored state bucket.
+    const urlA = 'https://city-a.gov/pay-2026.html';
+    const urlB = 'https://city-b.gov/pay-2026.html';
+    const sources = [
+      {
+        state: 'AK',
+        lane: 'city_elected_pay' as const,
+        format: 'html' as const,
+        url: urlA,
+        host: 'city-a.gov',
+        isPdf: false,
+        unitKey: 'census:100216',
+        name: 'CITY OF ALPHA',
+      },
+      {
+        state: 'AK',
+        lane: 'city_elected_pay' as const,
+        format: 'html' as const,
+        url: urlB,
+        host: 'city-b.gov',
+        isPdf: false,
+        unitKey: 'census:100217',
+        name: 'CITY OF BETA',
+      },
+    ];
+    const bucket = createMemoryBucket();
+    const fetcher = fakeFetcher(bucket, {
+      [urlA]: {
+        body: '<html><body><p>Ordinance adopted 2026: Mayor $90,000 per year.</p></body></html>',
+        contentType: 'text/html',
+      },
+      [urlB]: {
+        body: '<html><body><p>Ordinance adopted 2026: Mayor $85,000 per year.</p></body></html>',
+        contentType: 'text/html',
+      },
+    });
+    const ctx1 = fixtureContext({ fetcher, bucket, now: new Date('2026-12-28T12:00:00.000Z') });
+    const ctx2 = fixtureContext({ fetcher, bucket, now: new Date('2026-12-29T12:00:00.000Z') });
+    await fetchDiscoveredPayForState(ctx1, 'AK', { sources, maxUrls: 1 });
+    await fetchDiscoveredPayForState(ctx2, 'AK', { sources, maxUrls: 1 });
+
+    const emitted = [];
+    for await (const rec of discoveredPayRegister.rows(ctx2, 'AK', {
+      state: 'AK',
+      byPid6: new Map(),
+      byName: new Map(),
+      counties: new Map(),
+    })) {
+      emitted.push(rec);
+    }
+    expect(emitted).toHaveLength(2);
+  });
+
+  it('wires discovered-afr-payroll-portals into PAY_REGISTER_ENTRIES and rotates bulk AFR portals', async () => {
+    const entry = PAY_REGISTER_ENTRIES.find(
+      (item) => item.register.id === DISCOVERED_AFR_PAY_REGISTER_ID,
+    );
+    expect(entry).toBeDefined();
+    expect(entry?.register).toBe(discoveredAfrPayRegister);
+
+    const afrUrl = 'https://comptroller.example.gov/afr-2026.html';
+    const afrSources = [
+      {
+        state: 'IL',
+        lane: 'bulk_afr_payroll' as const,
+        format: 'html' as const,
+        url: afrUrl,
+        host: 'comptroller.example.gov',
+        isPdf: false,
+        unitKey: 'census:170001',
+        name: 'CITY OF EXAMPLE',
+      },
+    ];
+    expect(
+      selectDiscoveredAfrPayrollTargets('IL', { sources: afrSources, maxUrls: 10 }),
+    ).toHaveLength(1);
+
+    const bucket = createMemoryBucket();
+    const fetcher = fakeFetcher(bucket, {
+      [afrUrl]: {
+        body: '<html><body><p>Published annual salaries for fiscal year 2026: Mayor $95,000 per year.</p></body></html>',
+        contentType: 'text/html',
+      },
+    });
+    const ctx = fixtureContext({ fetcher, bucket, now: NOW });
+    const res = await fetchDiscoveredAfrPayForState(ctx, 'IL', { sources: afrSources });
+    expect(res.records).toHaveLength(1);
+
+    const emitted = [];
+    for await (const rec of discoveredAfrPayRegister.rows(ctx, 'IL', {
+      state: 'IL',
+      byPid6: new Map(),
+      byName: new Map(),
+      counties: new Map(),
+    })) {
+      emitted.push(rec);
+    }
+    expect(emitted).toHaveLength(1);
+    expect(emitted[0]?.rate).toEqual({ kind: 'salary', amount_cents: 9_500_000, period: 'year' });
   });
 });

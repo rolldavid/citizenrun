@@ -58,7 +58,9 @@ entries:
     district_function: null
     form: rule
     set_by: council
-    summary: the council, by ordinance inside limits; tax collectors by a share of the tax; constables by a fee table
+    summary:
+      the council, by ordinance inside limits; tax collectors by a share of the tax; constables
+      by a fee table
     citation: 8 Pa.C.S. 1001(e), 10A04; 72 P.S. 5511.34 and 5511.35; 44 Pa.C.S. 7161
     source_url: null
     verification: plan_cited
@@ -430,7 +432,9 @@ entries:
     district_function: null
     form: cap
     set_by: council
-    summary: 'the governing body before the term: mayor at most $24,000 a year, council at most $150 a meeting'
+    summary:
+      'the governing body before the term: mayor at most $24,000 a year, council at most $150 a
+      meeting'
     citation: W.S. 15-2-103
     source_url: https://wyoleg.gov/statutes/compress/title15.pdf
     verification: official_text
@@ -454,7 +458,9 @@ entries:
     district_function: null
     form: rule
     set_by: township_board
-    summary: the township board, 180 days before the term; highway commissioner a day rate or at least $3,000 a year
+    summary:
+      the township board, 180 days before the term; highway commissioner a day rate or at least
+      $3,000 a year
     citation: 60 ILCS 1/65-20; 605 ILCS 5/6-207
     source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K65-20.htm
     verification: official_text
@@ -778,7 +784,9 @@ entries:
     district_function: null
     form: rule
     set_by: county_commission
-    summary: the commissioners after advice of the compensation board; one base for all row officers, sheriff $2,000 more
+    summary:
+      the commissioners after advice of the compensation board; one base for all row officers,
+      sheriff $2,000 more
     citation: MCA 7-4-2503
     source_url: https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0250/section_0030/0070-0040-0250-0030.html
     verification: official_text
@@ -862,7 +870,8 @@ entries:
     district_function: null
     form: range
     set_by: county_board
-    summary: 'the county board inside a range: $19,000 to $49,500 (sheriff $44,000 to $74,500) plus steps by valuation and population'
+    summary: 'the county board inside a range: $19,000 to $49,500 (sheriff $44,000 to $74,500) plus
+      steps by valuation and population'
     citation: 19 O.S. 180.62, 180.63
     source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf
     verification: official_text
@@ -1624,18 +1633,6 @@ entries:
     verification: plan_cited
     live: true
     offices_covered: 15
-  - key: me-school
-    state: ME
-    office_kind: school
-    district_function: null
-    form: range
-    set_by: school_board
-    summary: $10 to $25 a meeting
-    citation: 20-A 1471, 1251
-    source_url: null
-    verification: plan_cited
-    live: true
-    offices_covered: 174
   - key: md-school
     state: MD
     office_kind: school
@@ -1930,12 +1927,12 @@ entries:
     district_function: WATER SUPPLY
     form: cap
     set_by: district_board
-    summary: at most $600 to $2,000 a year (public water districts)
+    summary: at most $1,200 a year (public water districts, terms after 2009)
     citation: 70 ILCS 3705/4
     source_url: https://ilga.gov/Documents/legislation/ilcs/documents/007037050K4.htm
     verification: official_text
     live: true
-    offices_covered: 138
+    offices_covered: 25
   - key: il-special-district-parks
     state: IL
     office_kind: special_district
@@ -2254,7 +2251,9 @@ entries:
     district_function: LOCAL FIRE
     form: cap
     set_by: district_board
-    summary: $100 a day or meeting, usually 6 a month; the board can raise it 5 percent a year, so the page must say "from"
+    summary:
+      $100 a day or meeting, usually 6 a month; the board can raise it 5 percent a year, so the
+      page must say "from"
     citation: Health and Safety Code 13857
     source_url: null
     verification: plan_cited
@@ -2266,7 +2265,9 @@ entries:
     district_function: OTHER MULTI
     form: cap
     set_by: district_board
-    summary: $100 a day or meeting, usually 6 a month; the board can raise it 5 percent a year, so the page must say "from"
+    summary:
+      $100 a day or meeting, usually 6 a month; the board can raise it 5 percent a year, so the
+      page must say "from"
     citation: Gov. Code 61047
     source_url: null
     verification: plan_cited
@@ -2278,7 +2279,9 @@ entries:
     district_function: IRRIGATION
     form: cap
     set_by: district_board
-    summary: $100 a day or meeting, usually 6 a month; the board can raise it 5 percent a year, so the page must say "from"
+    summary:
+      $100 a day or meeting, usually 6 a month; the board can raise it 5 percent a year, so the
+      page must say "from"
     citation: Water Code 21166
     source_url: null
     verification: plan_cited
@@ -2290,7 +2293,9 @@ entries:
     district_function: WATER SUPPLY
     form: cap
     set_by: district_board
-    summary: $100 a day or meeting, usually 6 a month; the board can raise it 5 percent a year, so the page must say "from"
+    summary:
+      $100 a day or meeting, usually 6 a month; the board can raise it 5 percent a year, so the
+      page must say "from"
     citation: Water Code 71255, 30507, 34741
     source_url: null
     verification: plan_cited
@@ -2302,7 +2307,9 @@ entries:
     district_function: SEWERAGE
     form: cap
     set_by: district_board
-    summary: $100 a day or meeting, usually 6 a month; the board can raise it 5 percent a year, so the page must say "from"
+    summary:
+      $100 a day or meeting, usually 6 a month; the board can raise it 5 percent a year, so the
+      page must say "from"
     citation: Health and Safety Code 6489
     source_url: null
     verification: plan_cited
@@ -2314,7 +2321,9 @@ entries:
     district_function: HOSPITAL
     form: cap
     set_by: district_board
-    summary: $100 a day or meeting, usually 6 a month; the board can raise it 5 percent a year, so the page must say "from"
+    summary:
+      $100 a day or meeting, usually 6 a month; the board can raise it 5 percent a year, so the
+      page must say "from"
     citation: Health and Safety Code 32103
     source_url: null
     verification: plan_cited
@@ -2326,7 +2335,9 @@ entries:
     district_function: PARKS
     form: cap
     set_by: district_board
-    summary: $100 a day or meeting, usually 6 a month; the board can raise it 5 percent a year, so the page must say "from"
+    summary:
+      $100 a day or meeting, usually 6 a month; the board can raise it 5 percent a year, so the
+      page must say "from"
     citation: Public Resources Code 5784.15
     source_url: null
     verification: plan_cited

@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest';
+import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
   WA_FILING_FEE_STATUTE,
   WA_SCHEDULED_RACES_URL,
   WaFilingFeeHeaderError,
   classifyWaFilingFeeOffice,
+  extractWaPaginationUrls,
   parseFilingFeeCents,
   parseWaFilingFeeCsv,
   parseWaFilingFeeHtml,
   toWaRegisterRecords,
+  waFilingFeeRegister,
   waScheduledRacesUrl,
 } from './wa-filing-fee.ts';
 
@@ -212,5 +216,79 @@ describe('parseWaFilingFeeHtml', () => {
       office: 'Judge Position #03',
     });
     expect(judicial).toBeNull();
+
+    const townMayor = classifyWaFilingFeeOffice({
+      jurisdiction: 'Town of Lind',
+      jurisdictionKind: 'city',
+      county: 'Adams',
+      leadCounty: 'Adams',
+      office: 'Town Mayor',
+    });
+    expect(townMayor).toEqual({
+      canonicalPosition: 'Mayor',
+      unitName: 'Town of Lind',
+      unitKind: 'city',
+    });
+
+    const schoolDir = classifyWaFilingFeeOffice({
+      jurisdiction: 'Seattle School District No. 1',
+      jurisdictionKind: 'school_district',
+      county: 'King',
+      leadCounty: 'King',
+      office: 'Director District 2',
+    });
+    expect(schoolDir).toEqual({
+      canonicalPosition: 'School Director',
+      unitName: 'Seattle School District No. 1',
+      unitKind: 'school_district',
+    });
+  });
+
+  it('discovers paginated VoteWA pages and emits records across all stored pages', async () => {
+    const page1Url = waScheduledRacesUrl(2026);
+    const page2Url = 'https://voter.votewa.gov/ScheduledRaces.aspx?y=2026&page=2';
+    const page1Html = `<html><body>
+      <table>
+        <tr><th>District</th><th>Lead County</th><th>County</th><th>Office</th><th>Filing Fee</th></tr>
+        <tr><td>City of Othello</td><td>Adams</td><td>Adams</td><td>Mayor</td><td>$120.00</td></tr>
+      </table>
+      <a href="/ScheduledRaces.aspx?y=2026&page=2">Page 2</a>
+    </body></html>`;
+    const page2Html = `<html><body>
+      <table>
+        <tr><th>District</th><th>Lead County</th><th>County</th><th>Office</th><th>Filing Fee</th></tr>
+        <tr><td>City of Ritzville</td><td>Adams</td><td>Adams</td><td>Council Position 1</td><td>$71.39</td></tr>
+      </table>
+    </body></html>`;
+
+    expect(extractWaPaginationUrls(page1Html, page1Url)).toEqual([page2Url]);
+
+    const bucket = createMemoryBucket();
+    const fetcher = fakeFetcher(bucket, {
+      [page1Url]: { body: page1Html, contentType: 'text/html' },
+      [page2Url]: { body: page2Html, contentType: 'text/html' },
+    });
+    const ctx = fixtureContext({ bucket, fetcher, now: new Date('2026-12-30T12:00:00.000Z') });
+    const edition = await waFilingFeeRegister.fetch(ctx);
+    expect(edition?.edition).toBe('2026');
+
+    const rows = [];
+    for await (const rec of waFilingFeeRegister.rows(ctx, 'WA', {
+      state: 'WA',
+      byPid6: new Map(),
+      byName: new Map(),
+      counties: new Map(),
+    })) {
+      rows.push(rec);
+    }
+    expect(rows).toHaveLength(2);
+    expect(
+      rows
+        .map((r) => [r.position, r.rate?.amount_cents] as const)
+        .sort(([a], [b]) => a.localeCompare(b)),
+    ).toEqual([
+      ['Councilmember', 713_900],
+      ['Mayor', 1_200_000],
+    ]);
   });
 });

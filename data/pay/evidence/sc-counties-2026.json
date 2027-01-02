@@ -1,0 +1,2971 @@
+{
+  "schema_version": 1,
+  "table_id": "sc-counties-2026",
+  "basis": "filing_fee_schedule",
+  "year": 2026,
+  "source": "South Carolina State Election Commission 2026 filing fee schedule",
+  "source_url": "https://scvotes.gov/wp-content/uploads/2026/01/2026-Filing-Fee-Scheduled-update-1.15.2026.pdf",
+  "covers": "Annual salary published on the state filing fee schedule, including state supplement.",
+  "rows": [
+    {
+      "slug": "sc-abbeville-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 5322500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-abbeville-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 4600000,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-abbeville-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 3500000,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-abbeville-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 780000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-abbeville-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 5993500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-abbeville-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6200000,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-abbeville-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 5322500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-aiken-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 9236253,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-aiken-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 9809675,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-aiken-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8587821,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-aiken-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1344000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-aiken-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 11250907,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-aiken-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 13553966,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-aiken-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 9737170,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-allendale-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6060800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-allendale-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 4736100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-allendale-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 3800000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-allendale-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1120000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-allendale-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6401000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-allendale-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8500000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-allendale-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6057700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-anderson-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7380980,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-anderson-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 9389252,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-anderson-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8487200,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-anderson-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 893022,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-anderson-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 13863391,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-anderson-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 14872000,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-anderson-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8959700,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-bamberg-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6394500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-bamberg-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 5678700,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-bamberg-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 3605000,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-bamberg-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 978900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-bamberg-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 5597900,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-bamberg-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7153700,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-bamberg-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 9362700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-barnwell-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6892771,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-barnwell-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7008798,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-barnwell-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 3605000,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-barnwell-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1059870,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-barnwell-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8701164,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-barnwell-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8929715,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-barnwell-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7122975,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-beaufort-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 13163300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-beaufort-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 11696422,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-beaufort-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 10447290,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-beaufort-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 3006300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-beaufort-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 13766700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-beaufort-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 19146700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-beaufort-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 13770200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-berkeley-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 9776550,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-berkeley-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 15305524,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-berkeley-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 12212636,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-berkeley-county-council-district-1",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2380660,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-berkeley-county-council-district-2",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2380660,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-berkeley-county-council-district-3",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2380660,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-berkeley-county-council-district-4",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2380660,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-berkeley-county-council-district-5",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2380660,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-berkeley-county-council-district-6",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2380660,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-berkeley-county-council-district-7",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2380660,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-berkeley-county-council-district-8",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2380660,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-berkeley-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 19511249,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-berkeley-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 21561352,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-berkeley-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 9776550,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-calhoun-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 4093462,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-calhoun-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6411860,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-calhoun-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 3670362,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-calhoun-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-calhoun-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6529896,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-calhoun-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 10853300,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-calhoun-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 3790450,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-charleston-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 12577760,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-charleston-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 12577760,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-charleston-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 12577760,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-charleston-county-council-district-1",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2073700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-charleston-county-council-district-2",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2073700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-charleston-county-council-district-3",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2073700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-charleston-county-council-district-4",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2073700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-charleston-county-council-district-5",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2073700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-charleston-county-council-district-6",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2073700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-charleston-county-council-district-7",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2073700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-charleston-county-council-district-8",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2073700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-charleston-county-council-district-9",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2073700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-charleston-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 14845280,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-charleston-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 14840800,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-charleston-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 12577760,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-cherokee-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8130500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-cherokee-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 9000000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-cherokee-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6600000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-cherokee-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1380853,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-cherokee-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 10500000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-cherokee-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 10500000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-cherokee-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8130500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-chester-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6677600,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-chester-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6428400,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-chester-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7065000,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-chester-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1125332,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-chester-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 9188902,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-chester-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8648600,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-chester-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 10733600,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-chesterfield-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 4375421,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-chesterfield-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6311591,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-chesterfield-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1951222,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-chesterfield-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 920325,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-chesterfield-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7740633,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-chesterfield-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 10498835,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-chesterfield-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 4690553,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-clarendon-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 9496400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-clarendon-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8671200,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-clarendon-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 5069900,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-clarendon-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1500000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-clarendon-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7490500,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-clarendon-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 9104800,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-clarendon-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 11731200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-colleton-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 11340676,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-colleton-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8775676,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-colleton-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7072936,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-colleton-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1606176,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-colleton-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 13033964,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-colleton-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 11204128,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-colleton-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 11340676,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-darlington-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 5821400,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-darlington-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8645200,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-darlington-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 4785400,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-darlington-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1379200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-darlington-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 11458400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-darlington-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8568300,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-darlington-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6347600,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-dillon-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7234400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-dillon-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6253500,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-dillon-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 3650000,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-dillon-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1508400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-dillon-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6209662,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-dillon-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8800000,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-dillon-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7380500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-dorchester-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 9099146,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-dorchester-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 10009061,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-dorchester-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8175289,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-dorchester-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2000000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-dorchester-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 9041935,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-dorchester-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 16119691,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-dorchester-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7839264,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-edgefield-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7277200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-edgefield-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 5560600,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-edgefield-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 5879400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-edgefield-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1285200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-edgefield-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7543000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-edgefield-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8601900,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-edgefield-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7455200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-fairfield-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7191388,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-fairfield-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7005180,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-fairfield-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6559280,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-fairfield-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8019240,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-fairfield-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 9047220,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-fairfield-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7191388,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-florence-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 10976370,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-florence-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 10555800,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-florence-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8752400,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-florence-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1937600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-florence-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 13734049,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-florence-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 11673500,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-florence-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8750000,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-georgetown-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 4500000,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-georgetown-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7000000,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-georgetown-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 4500000,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-georgetown-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1930000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-georgetown-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6089500,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-georgetown-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8000000,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-georgetown-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 4500000,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-greenville-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 17952407,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-greenville-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 15397300,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-greenville-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 15444824,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-greenville-county-council-district-1",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 3578500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-greenville-county-council-district-10",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 3578500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-greenville-county-council-district-11",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 3578500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-greenville-county-council-district-12",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 3578500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-greenville-county-council-district-2",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 3578500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-greenville-county-council-district-3",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 3578500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-greenville-county-council-district-4",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 3578500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-greenville-county-council-district-5",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 3578500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-greenville-county-council-district-6",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 3578500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-greenville-county-council-district-7",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 3578500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-greenville-county-council-district-8",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 3578500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-greenville-county-council-district-9",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 3578500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-greenville-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 25520085,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-greenville-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 19877430,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-greenville-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 17952407,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-greenwood-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 5469750,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-greenwood-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 4496456,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-greenwood-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-greenwood-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 10764000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-greenwood-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7239375,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-hampton-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 4361526,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-hampton-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 5882110,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-hampton-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 5000000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-hampton-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7648900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-hampton-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 10353700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-hampton-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 4382950,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-horry-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 11683200,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-horry-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 13551700,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-horry-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 12848000,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-horry-county-council-district-1",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1795801,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-horry-county-council-district-10",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1795801,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-horry-county-council-district-11",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1795801,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-horry-county-council-district-2",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1795801,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-horry-county-council-district-3",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1795801,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-horry-county-council-district-4",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1795801,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-horry-county-council-district-5",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1795801,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-horry-county-council-district-6",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1795801,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-horry-county-council-district-7",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1795801,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-horry-county-council-district-8",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1795801,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-horry-county-council-district-9",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1795801,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-horry-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 18902872,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-horry-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 15838400,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-horry-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 10300000,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-jasper-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8640732,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-jasper-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6069700,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-jasper-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1530000,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-jasper-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1630000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-jasper-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 9713400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-jasper-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8082904,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-jasper-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 10980498,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-kershaw-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7180500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-kershaw-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 5943000,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-kershaw-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 5270306,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-kershaw-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1055700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-kershaw-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8037801,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-kershaw-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 9145100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-kershaw-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7193512,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-lancaster-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 5581500,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-lancaster-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 9876000,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-lancaster-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8387400,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-lancaster-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1365000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-lancaster-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 10995700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-lancaster-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 14197700,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-lancaster-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6179000,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-laurens-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 9371540,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-laurens-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8690400,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-laurens-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7208100,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-laurens-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1350024,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-laurens-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8391040,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-laurens-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 10898900,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-laurens-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 9371540,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-lee-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7391586,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-lee-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6402500,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-lee-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 3160196,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-lee-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1661153,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-lee-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6764134,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-lee-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8963708,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-lee-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7470108,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-lexington-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 9400000,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-lexington-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 9400000,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-lexington-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 10636509,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-lexington-county-council-district-1",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2535414,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-lexington-county-council-district-2",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2535414,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-lexington-county-council-district-3",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2535414,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-lexington-county-council-district-4",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2535414,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-lexington-county-council-district-5",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2535414,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-lexington-county-council-district-6",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2535414,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-lexington-county-council-district-7",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2535414,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-lexington-county-council-district-8",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2535414,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-lexington-county-council-district-9",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2535414,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-lexington-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 13188920,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-lexington-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 14562127,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-lexington-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 9400000,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-marion-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7030500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-marion-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6040000,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-marion-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 3917100,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-marion-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1274000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-marion-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6241800,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-marion-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7398800,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-marion-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8424750,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-marlboro-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7742000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-marlboro-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6130200,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-marlboro-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 3612000,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-marlboro-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1106500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-marlboro-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8239600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-marlboro-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8946500,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-marlboro-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6500000,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-mccormick-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 5858700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-mccormick-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 5391432,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-mccormick-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 3532200,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-mccormick-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1071300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-mccormick-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6025785,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-mccormick-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6490854,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-mccormick-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6196120,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-newberry-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7302932,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-newberry-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8879442,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-newberry-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 5079022,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-newberry-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1500000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-newberry-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 9332480,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-newberry-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 12411672,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-newberry-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7147518,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-oconee-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 9078420,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-oconee-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6789658,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-oconee-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7833324,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-oconee-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 800000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-oconee-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 9342641,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-oconee-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 10172280,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-oconee-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7172646,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-orangeburg-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 12057132,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-orangeburg-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 9697324,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-orangeburg-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 5833802,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-orangeburg-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2232995,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-orangeburg-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 13522192,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-orangeburg-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 10862124,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-orangeburg-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 12140696,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-pickens-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6884327,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-pickens-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 11151216,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-pickens-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7276946,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-pickens-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1169800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-pickens-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 10197041,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-pickens-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 12852899,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-pickens-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8276726,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-richland-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 16632863,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-richland-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 15077048,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-richland-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 14671468,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-richland-county-council-district-1",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2679924,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-richland-county-council-district-10",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2679924,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-richland-county-council-district-11",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2679924,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-richland-county-council-district-2",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2679924,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-richland-county-council-district-3",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2679924,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-richland-county-council-district-4",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2679924,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-richland-county-council-district-5",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2679924,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-richland-county-council-district-6",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2679924,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-richland-county-council-district-7",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2679924,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-richland-county-council-district-8",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2679924,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-richland-county-council-district-9",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2679924,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-richland-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 18100759,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-richland-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 21507881,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-richland-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 16952349,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-saluda-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8918500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-saluda-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6602800,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-saluda-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 4909500,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-saluda-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-saluda-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6602800,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-saluda-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8044900,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-saluda-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8918500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-spartanburg-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 14580700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-spartanburg-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 10274800,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-spartanburg-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 10099600,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-spartanburg-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2280900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-spartanburg-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 20648400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-spartanburg-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 19909900,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-spartanburg-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 13852200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-sumter-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 4800000,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-sumter-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7777600,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-sumter-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 4975000,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-sumter-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1851300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-sumter-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8533600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-sumter-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 11076100,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-sumter-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6059400,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-union-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7200005,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-union-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 5670256,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-union-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 5382133,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-union-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1152697,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-union-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7822402,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-union-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6845097,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-union-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 7200005,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-williamsburg-county-auditor",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8073620,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-williamsburg-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6133920,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-williamsburg-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 5389358,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-williamsburg-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 1479672,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-williamsburg-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 6127264,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-williamsburg-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 10045724,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-williamsburg-county-treasurer",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 8589460,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-york-county-clerk-of-court",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 12312790,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-york-county-coroner",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 10297919,
+      "period": "year",
+      "year": 2024
+    },
+    {
+      "slug": "sc-york-county-council",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 2197530,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-york-county-probate-judge",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 17297104,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "sc-york-county-sheriff",
+      "state": "SC",
+      "form": "exact",
+      "amount_cents": 19426083,
+      "period": "year",
+      "year": 2024
+    }
+  ]
+}

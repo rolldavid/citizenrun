@@ -1,0 +1,2211 @@
+{
+  "schema_version": 1,
+  "table_id": "id-counties-2026",
+  "basis": "reported_salary",
+  "year": 2026,
+  "source": "Idaho Association of Counties 2026 Salary Survey",
+  "source_url": "https://idcounties.org/wp-content/uploads/2026/05/2026-IAC-Salary-Survey-1.xlsx",
+  "covers": "Reported county officer annual salary.",
+  "rows": [
+    {
+      "slug": "id-ada-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 14171100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-ada-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 14756500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-ada-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 14756500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-ada-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 14171100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-ada-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 22014000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-ada-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 18814600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-ada-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 14171100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-adams-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 7290400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-adams-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 3777800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-adams-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 7636200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-adams-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 624000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-adams-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 12403118,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-adams-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8782800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-adams-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 7191600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-bannock-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 9000000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-bannock-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 9500000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-bannock-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 9500000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-bannock-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8600000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-bannock-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 13875000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-bannock-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 12064000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-bannock-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8600000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-bear-lake-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8174582,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-bear-lake-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 2389275,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-bear-lake-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8174582,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-bear-lake-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 1729319,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-bear-lake-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 11900000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-bear-lake-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8649964,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-bear-lake-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8174582,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-benewah-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 6153298,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-benewah-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 2199029,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-benewah-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 6033296,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-benewah-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 2199029,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-benewah-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 11423883,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-benewah-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 7732946,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-benewah-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 6273296,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-bingham-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 9090600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-bingham-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 9090600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-bingham-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 9090600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-bingham-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 4700000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-bingham-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 12838300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-bingham-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 12499600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-bingham-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 9090600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-blaine-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 11584040,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-blaine-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 10922640,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-blaine-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 12975847,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-blaine-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 5879869,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-blaine-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 18227918,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-blaine-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 17090285,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-blaine-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 11584031,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-boise-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8923543,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-boise-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 4044851,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-boise-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8985946,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-boise-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 1634360,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-boise-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 11471641,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-boise-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8802899,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-boise-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 7465407,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-bonneville-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 11119987,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-bonneville-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 11119987,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-bonneville-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 11119987,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-bonneville-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 10028824,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-bonneville-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 15947344,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-bonneville-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 13300080,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-bonneville-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 11119987,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-boundary-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8929500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-boundary-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 6404700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-boundary-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 9205500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-boundary-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 5643180,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-boundary-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 10157400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-boundary-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 9066900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-boundary-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8929500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-butte-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 6500000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-butte-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 2744650,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-butte-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 6500000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-butte-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 1663700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-butte-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 9373000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-butte-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 7635000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-butte-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 6500000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-camas-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 6653400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-camas-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 142583,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-camas-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 6874600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-camas-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 510600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-camas-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 5339500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-camas-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 7057000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-camas-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 6253000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-caribou-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 7352122,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-caribou-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 2756250,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-caribou-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 7733559,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-caribou-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 1310000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-caribou-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 12070946,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-caribou-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8583043,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-caribou-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 7352122,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-cassia-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 9167600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-cassia-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 3844520,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-cassia-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 9740576,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-cassia-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 2750000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-cassia-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 15224375,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-cassia-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 12082128,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-cassia-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 9167600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-clearwater-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8506214,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-clearwater-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 4091877,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-clearwater-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8506214,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-clearwater-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 1849674,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-clearwater-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 12203646,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-clearwater-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 9745055,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-clearwater-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8506214,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-custer-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 5548000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-custer-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 3262300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-custer-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 5697100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-custer-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 2050000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-custer-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8400000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-custer-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 6705300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-custer-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 5548000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-franklin-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 7805829,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-franklin-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 3467872,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-franklin-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8586541,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-franklin-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 739221,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-franklin-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8558280,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-franklin-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 7805852,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-fremont-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8811800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-fremont-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 5312500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-fremont-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8811800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-fremont-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 3180000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-fremont-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 14275400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-fremont-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 10278500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-fremont-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8811800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-gem-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8663000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-gem-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 5387600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-gem-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 9243200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-gem-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 2445500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-gem-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 12680900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-gem-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 9429300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-gem-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8663000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-gooding-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8898300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-gooding-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 4018900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-gooding-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8898300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-gooding-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 1605000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-gooding-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 13945700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-gooding-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 10206900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-gooding-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8898300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-idaho-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8024600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-idaho-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 4832100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-idaho-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8487100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-idaho-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 2305000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-idaho-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 12037300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-idaho-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 9547200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-idaho-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 7953700,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-jefferson-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8000000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-jefferson-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 3808600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-jefferson-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8000000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-jefferson-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 1231500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-jefferson-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 13500000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-jefferson-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 9900000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-jefferson-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8000000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-jerome-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 9116300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-jerome-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 6890000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-jerome-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 9797300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-jerome-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 2650000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-jerome-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 15454800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-jerome-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 10805500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-jerome-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 9148500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-kootenai-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 10888800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-kootenai-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 10899200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-kootenai-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 11487840,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-kootenai-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 9746880,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-kootenai-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 15918240,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-kootenai-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 14551680,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-kootenai-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 11013600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-latah-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8642400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-latah-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 6469200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-latah-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 9662400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-latah-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 4612500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-latah-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 13326000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-latah-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 10713300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-latah-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8330400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-lemhi-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8625735,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-lemhi-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 3756060,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-lemhi-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8835750,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-lemhi-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 2000000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-lemhi-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 13124994,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-lemhi-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8876522,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-lemhi-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8625735,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-lewis-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 3227,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-lewis-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 1992400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-lewis-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 3272,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-lewis-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 4836,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-lewis-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 3313,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-lewis-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 3227,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-lincoln-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 5500000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-lincoln-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 4000000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-lincoln-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 5500000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-lincoln-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 1000000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-lincoln-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 12000000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-lincoln-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 7500000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-lincoln-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 5500000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-madison-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 9151097,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-madison-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 5289454,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-madison-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 9406402,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-madison-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 3973900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-madison-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 15795937,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-madison-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 11367976,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-madison-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 9151097,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-minidoka-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8016450,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-minidoka-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 3492100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-minidoka-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 9016800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-minidoka-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 2899988,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-minidoka-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 15669050,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-nez-perce-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 9828000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-nez-perce-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8220200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-nez-perce-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 9828000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-nez-perce-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8293000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-nez-perce-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 14237600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-nez-perce-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 11348500,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-nez-perce-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 9561800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-oneida-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 6807840,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-oneida-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 2271360,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-oneida-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 6807840,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-oneida-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 717600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-oneida-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 7531621,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-oneida-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 6807840,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-owyhee-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8010000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-owyhee-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 3746300,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-owyhee-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 10548600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-owyhee-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 3972900,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-owyhee-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 14464000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-owyhee-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 10063100,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-owyhee-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 9532400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-payette-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8084964,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-payette-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 3864660,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-payette-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8084964,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-payette-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 3759288,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-payette-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 11278452,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-payette-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 9946020,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-payette-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8084964,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-power-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8000000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-power-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 3900000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-power-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8600000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-power-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 2000000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-power-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 11000000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-power-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8800000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-power-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8000000,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-shoshone-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 5889073,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-shoshone-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 5008426,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-shoshone-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 5889073,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-shoshone-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 1129492,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-shoshone-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8758750,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-shoshone-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8696241,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-shoshone-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 5889073,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-teton-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 7796172,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-teton-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 4311948,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-teton-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8032286,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-teton-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 4032693,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-teton-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 11245200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-teton-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8740627,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-teton-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 7796172,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-twin-falls-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 12084800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-twin-falls-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 12084800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-twin-falls-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 12084800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-twin-falls-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 10499840,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-twin-falls-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 17091360,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-twin-falls-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 13128960,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-twin-falls-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 12084800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-valley-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 10349881,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-valley-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 7242560,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-valley-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 10349881,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-valley-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 6967866,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-valley-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 14863257,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-valley-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 11841212,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-valley-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 10349881,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-washington-county-assessor",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8345600,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-washington-county-board-of-county-commissioners",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 1966,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-washington-county-clerk-of-the-district-court",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8342800,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-washington-county-coroner",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 1928200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-washington-county-prosecuting-attorney",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 10124400,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-washington-county-sheriff",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8195200,
+      "period": "year",
+      "year": 2026
+    },
+    {
+      "slug": "id-washington-county-treasurer",
+      "state": "ID",
+      "form": "exact",
+      "amount_cents": 8344960,
+      "period": "year",
+      "year": 2026
+    }
+  ]
+}
