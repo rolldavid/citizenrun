@@ -327,17 +327,17 @@ describe('New Jersey special districts', () => {
   });
 
   it('elections follow the schedules', () => {
-    // The commissioners are elected in three classes drawn by lot, so every annual election is
-    // theirs with its seats up not known (D-993 item 1): the third Saturday in February, 21 February
-    // 2026, 20 February 2027, 19 February 2028, 17 February 2029. A placeholder office has no
-    // schedule.
+    // Wall Township Fire District 1 (census:152402) moved its annual commissioner election to the
+    // November general election under N.J.S.A. 40A:14-72.1 (verified in Monmouth County's November
+    // 3, 2026 official Clarity ENR results). A placeholder office has no schedule.
     const wall = officeOf('152402', 'fire-district-board');
     expect(wall.seats_up_next).toBeNull();
     expect(electionsOf(run, wall.slug).map((e) => [e.election_date, e.kind])).toEqual([
-      ['2026-02-21', 'general'],
-      ['2027-02-20', 'general'],
-      ['2028-02-19', 'general'],
-      ['2029-02-17', 'general'],
+      ['2025-11-04', 'general'],
+      ['2026-11-03', 'general'],
+      ['2027-11-02', 'general'],
+      ['2028-11-07', 'general'],
+      ['2029-11-06', 'general'],
     ]);
     expect(electionsOf(run, officeOf('130972', 'special-district-other').slug)).toEqual([]);
   });
@@ -454,7 +454,9 @@ describe('New Jersey statute pass, special-district', () => {
       year_offset: 0,
     });
     expect(novEntry?.applies_to?.unit_keys).toContain('census:109243');
-    expect(fireEntry().applies_to?.exclude_unit_keys).toContain('census:109243');
+    expect(novEntry?.applies_to?.unit_keys).toContain('census:152402');
+    expect(novEntry?.applies_to?.unit_keys?.length).toBe(43);
+    expect(fireEntry().applies_to?.exclude_unit_keys).toEqual(novEntry?.applies_to?.unit_keys);
   });
 
   it('school and district pay and ceilings', () => {

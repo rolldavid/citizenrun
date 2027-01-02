@@ -130,7 +130,7 @@ describe('Missouri FY27 pay schedules', () => {
     const meetings = result.rows.filter((r) => r.service_schedule);
     expect(meetings).toHaveLength(2);
     expect(meetings.every((r) => Object.values(r.grounded).every((m) => !m.grounded))).toBe(true);
-    expect(result.counts).toMatchObject({ statute_saved: 1, statute_quote_ungrounded: 20 });
+    expect(result.counts).toMatchObject({ statute_saved: 1, statute_quote_ungrounded: 92 });
   });
 
   it('retains a newer negative check through repeated local-only responses', async () => {

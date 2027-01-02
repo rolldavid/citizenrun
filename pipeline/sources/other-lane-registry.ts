@@ -18,6 +18,10 @@ import {
   type HeldDiscoveriesIndex,
   type OtherLaneUrlEntry,
 } from '../lib/held-discoveries.ts';
+import {
+  loadDiscoveredBallotMeasureSourcesSync,
+  type DiscoveredBallotMeasureSource,
+} from './measures/discovered-ballot-measures.ts';
 
 export type OtherLaneDestination =
   'filings' | 'ballot_measures' | 'boundaries' | 'finance' | 'results' | 'pay' | 'cycles';
@@ -183,4 +187,14 @@ export function discoveredFilingWatchUrls(
   return routed.filings
     .filter((item) => item.entry.lane === 'candidates_and_notices')
     .map((item) => item.entry);
+}
+
+/**
+ * Returns verified official county ballot-measure sources (`county_ballot_measures`) from
+ * `data/discovered/exa-civic-lanes.json` for `state` (or nationwide when omitted).
+ */
+export function discoveredCountyBallotMeasureUrls(
+  opts: { readonly state?: string; readonly excludedHosts?: ReadonlySet<string> } = {},
+): readonly DiscoveredBallotMeasureSource[] {
+  return loadDiscoveredBallotMeasureSourcesSync(opts);
 }

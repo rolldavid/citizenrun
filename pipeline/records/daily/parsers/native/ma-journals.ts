@@ -4,6 +4,7 @@
 // Senate daily Journal PDFs (`/Journal/Senate/<gc>/<id>/sj<mmddyyyy>_*.pdf`), handed over as
 // `pdfItemLines` text, with stated vs listed tally verification.
 import { load } from 'cheerio';
+import { appendAll } from '../../../../lib/arrays.ts';
 import { bump } from '../../../openstates-build.ts';
 import type { Counts } from '../../../openstates-build.ts';
 import { OwnSiteFormatError, assembleRows } from '../common.ts';
@@ -453,9 +454,9 @@ export function parseRollCalls(
       /\/Journal\/House\//iu.test(doc.url) ||
       /MASSACHUSETTS\s+HOUSE\s+OF\s+REPRESENTATIVES/iu.test(doc.body.slice(0, 400));
     if (isHouse) {
-      parsedCalls.push(...parseMaHousePdf(doc, ctx, counts));
+      appendAll(parsedCalls, parseMaHousePdf(doc, ctx, counts));
     } else {
-      parsedCalls.push(...parseMaSenatePdf(doc, ctx, counts));
+      appendAll(parsedCalls, parseMaSenatePdf(doc, ctx, counts));
     }
   }
 

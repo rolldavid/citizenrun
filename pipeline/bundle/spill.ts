@@ -6,20 +6,48 @@ import { readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { once } from 'node:events';
+import { Readable } from 'node:stream';
 import { StringDecoder } from 'node:string_decoder';
 import { createGunzip, createGzip } from 'node:zlib';
 import { BGeometrySchema, BZipCentroidSchema } from '@citizenrun/shared';
 import type { BGeometry, BZipCentroid, BundleManifest } from '@citizenrun/shared';
 import type { Fact } from '../lib/facts.ts';
 import { readNdjsonGz } from '../lib/ndjson.ts';
-import { encodeFileAsync } from './files.ts';
+import { encodeFileAsync, sha256Hex } from './files.ts';
 import { geometryPath } from './geometry.ts';
 
 const ZIP_PATH = 'zip_centroids.ndjson.gz';
 const FACT_BATCH_CHARS = 256 * 1024;
+const CANONICAL_GZIP_OS_BYTE = 0x03;
+
+function hasHighCodeUnit(value: string): boolean {
+  for (let i = 0; i < value.length; i += 1) {
+    if (value.charCodeAt(i) >= 0xd800) return true;
+  }
+  return false;
+}
 
 function byteOrder(a: string, b: string): number {
+  if (a === b) return 0;
+  if (!hasHighCodeUnit(a) && !hasHighCodeUnit(b)) {
+    return a < b ? -1 : 1;
+  }
   return Buffer.compare(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
+}
+
+function hasCanonicalGzipHeader(bytes: Uint8Array): boolean {
+  return (
+    bytes.byteLength >= 10 &&
+    bytes[0] === 0x1f &&
+    bytes[1] === 0x8b &&
+    bytes[2] === 0x08 &&
+    bytes[3] === 0x00 &&
+    bytes[4] === 0 &&
+    bytes[5] === 0 &&
+    bytes[6] === 0 &&
+    bytes[7] === 0 &&
+    bytes[9] === CANONICAL_GZIP_OS_BYTE
+  );
 }
 
 function holderPath(current: BundleManifest, path: string): string {
@@ -163,6 +191,61 @@ export class BundleSpillStore {
       rows: encoded.rows,
     });
     return summary;
+  }
+
+  /**
+   * Verifies SHA-256 and streams every row of an already-gzipped geometry file through
+   * `BGeometrySchema`, keeping only lightweight `geometrySummaryRow` entries in the V8 heap.
+   * When `bytes` already has the canonical `encodeFileAsync` gzip header and sorted keys (all
+   * production bundles), writes `bytes` straight to disk with O(1) WKB heap and zero re-gzipping;
+   * otherwise falls back to canonical single-state re-encoding via `spillGeometry`.
+   * Returns `null` if the digest or any geometry row fails verification.
+   */
+  async spillVerifiedGeometryBytes(
+    state: string,
+    bytes: Uint8Array,
+    expectedSha256: string,
+  ): Promise<BGeometry[] | null> {
+    if (sha256Hex(bytes) !== expectedSha256) {
+      return null;
+    }
+    const buf = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const summary: BGeometry[] = [];
+    let prevKey: string | null = null;
+    let sorted = true;
+    try {
+      for await (const row of readNdjsonGz(Readable.from([buf]), BGeometrySchema)) {
+        if (prevKey !== null && byteOrder(prevKey, row.source_key) > 0) {
+          sorted = false;
+        }
+        prevKey = row.source_key;
+        summary.push(geometrySummaryRow(row));
+      }
+    } catch {
+      return null;
+    }
+    if (hasCanonicalGzipHeader(bytes) && sorted) {
+      const filePath = join(this.dir, `geom-${safeScopeFileName(state)}.ndjson.gz`);
+      await writeFile(filePath, bytes);
+      this.geometry.set(state, {
+        state,
+        path: geometryPath(state),
+        filePath,
+        sha256: expectedSha256,
+        bytes: bytes.byteLength,
+        rows: summary.length,
+      });
+      return summary;
+    }
+    const rows: BGeometry[] = [];
+    try {
+      for await (const row of readNdjsonGz(Readable.from([buf]), BGeometrySchema)) {
+        rows.push(row);
+      }
+    } catch {
+      return null;
+    }
+    return this.spillGeometry(state, rows);
   }
 
   /** Metadata for a spilled state geometry file, or undefined if none was stored. */

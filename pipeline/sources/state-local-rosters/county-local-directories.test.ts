@@ -4551,6 +4551,33 @@ describe('Midwest county directory profiles (Michigan, Illinois, Minnesota, and 
       ['Appleton', 'Clerk', null, 'Taylor Current', '2028-03'],
     ]);
 
+    // 3b. Swift County HTML wrapped in <div><section><article><table> must not duplicate table
+    // cells as separate un-piped lines or leak expired 2026 terms.
+    const swiftHtml = `
+      <div><main><section><article><div>
+        <p>Appleton Township</p>
+        <table>
+          <tr><td><strong>Title</strong></td><td><strong>Name</strong></td><td><strong>Term Ends</strong></td></tr>
+          <tr><td>Chair</td><td>Morgan Expired</td><td>2026</td></tr>
+          <tr><td>Super</td><td>Jordan Prairie</td><td>2028</td></tr>
+          <tr><td>Treasurer</td><td>Taylor Current</td><td>2028</td></tr>
+          <tr><td>Clerk</td><td>Avery Old</td><td>2026</td></tr>
+        </table>
+      </div></article></section></main></div>
+    `;
+    const swiftHtmlParsed = parseCountyLocalDirectory({
+      entry: swift,
+      lines: extractHtmlLines(swiftHtml),
+      sourceUrl: swift.landing_url,
+      readOn: '2026-12-29',
+    });
+    expect(
+      swiftHtmlParsed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full, r.termEnd]),
+    ).toEqual([
+      ['Appleton', 'Supervisor', 'Jordan Prairie', '2028-03-14'],
+      ['Appleton', 'Treasurer', 'Taylor Current', '2028-03-14'],
+    ]);
+
     // 4. Mille Lacs County wide matrix table (`Township | Clerk | Treasurer | Supervisor | Supervisor | Supervisor`).
     const milleParsed = parseCountyLocalDirectory({
       entry: milleLacs,
@@ -5154,62 +5181,86 @@ describe('New York county directory layouts, Erie workbook, nightly fixes, Putna
     ]);
   });
 
-  it('disables mn-roseau-local-directory in configuration, parser, and networked reader', async () => {
+  it('parses mn-roseau-local-directory 5-column horizontal township blocks, filters expired terms, and strips contact info', () => {
     const roseau = countyLocalDirectories('MN').find(
       (e) => e.directory === 'mn-roseau-local-directory',
     );
     expect(roseau).toBeDefined();
-    expect(roseau?.enabled).toBe(false);
+    expect(roseau?.enabled).toBe(true);
     if (!roseau) return;
 
-    const parsed = parseCountyLocalDirectory({
+    const lines = [
+      '2026 Township Officers Listing as of March 2026',
+      '* Denotes Chairman',
+      'Barnett | November Election | MB',
+      'Supervisor A | Supervisor B | Supervisor C | Clerk | Treasurer',
+      '* Ada Example | Ben Sample | Cora Synth | Dana Tester | Evan Placeholder',
+      '100 Main St | 200 Oak Rd | 300 Pine Ave | 400 Elm Ln | 500 Birch Dr',
+      'Phone # | 218-555-0101 | 218-555-0102 | 218-555-0103 | 218-555-0104 | 218-555-0105',
+      'term expires | 2028 | 2026 | 2026 | 2028 | 2026',
+      'Email: | ada@example.invalid | dana@example.invalid',
+      'Polonia | November Election | MB',
+      'Supervisor A | Supervisor B | Supervisor C | Clerk/Treasurer | Treasurer',
+      '* Fran Synthetic | Glen Fixture | Hana Example | Ivan Sample',
+      'Current Term | 2016-2028 | 2022-2026 | 2014-2026 | 2028',
+      'Stokes | November Election',
+      'Supervisor A | Supervisor B | Supervisor C | Clerk | Treasurer | MB',
+      '* Jade Example | Kyle Sample | Lara Fixture | Milo Synth | Nora Tester',
+      'term expires | 2028 | 2026 | 2026 | 2028 | 2026',
+      'Falun | March Election | MB',
+      'Supervisor | Supervisor | Supervisor | Clerk | Treasurer',
+      '* Owen Example | Paula Sample | Quinn Fixture | Rita Synth | Sam Tester',
+      'term expires | 2028 | 2027 | 2029 | 2028 | 2027',
+    ];
+
+    const dec2026 = parseCountyLocalDirectory({
       entry: roseau,
-      lines: ['Cedar Township', 'Supervisor | Supervisor B', 'Clerk | Jane Clerk'],
+      lines,
       sourceUrl: roseau.edition_link.direct_url,
       readOn: '2026-12-29',
     });
-    expect(parsed.rows).toEqual([]);
-    expect(parsed.diagnostics.guardFailed).toBe(true);
+    expect(dec2026.diagnostics.guardFailed).toBe(false);
+    expect(dec2026.rows).toHaveLength(19);
+    expect(dec2026.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    expect(dec2026.rows.some((r) => /Supervisor|Clerk|Treasurer/i.test(r.holder?.full ?? ''))).toBe(
+      false,
+    );
+    expect(dec2026.rows.filter((r) => r.unit.name === 'Polonia')).toHaveLength(4);
+    expect(dec2026.rows.filter((r) => r.unit.name === 'Stokes')).toHaveLength(5);
 
-    const bucket = createMemoryBucket();
-    const ctx = fixtureContext({
-      bucket,
-      fetcher: fakeFetcher(bucket, {}),
-      now: new Date('2026-12-29T00:00:00.000Z'),
+    // On 2027-01-02, November 2026-expiring seats are filtered out while 2027/2028/2029 stay current.
+    const jan2027 = parseCountyLocalDirectory({
+      entry: roseau,
+      lines,
+      sourceUrl: roseau.edition_link.direct_url,
+      readOn: '2027-01-02',
     });
-    expect(await readCountyLocalDirectory(ctx, roseau)).toEqual({
-      kind: 'deferred',
-      directory: 'mn-roseau-local-directory',
+    expect(jan2027.diagnostics.expiredTermRows).toBe(8);
+    expect(jan2027.rows).toHaveLength(11);
+    expect(
+      jan2027.rows.filter((r) => r.unit.name === 'Barnett').map((r) => r.holder?.full),
+    ).toEqual(['Ada Example', 'Dana Tester']);
+    expect(jan2027.rows.filter((r) => r.unit.name === 'Falun')).toHaveLength(5);
+
+    // On/after 2027-03-09, the Minnesota township election turnover hold withholds pre-hold rows.
+    const mar2027 = parseCountyLocalDirectory({
+      entry: roseau,
+      lines,
+      sourceUrl: roseau.edition_link.direct_url,
+      readOn: '2027-03-09',
     });
+    expect(mar2027.rows).toEqual([]);
+    expect(mar2027.diagnostics.turnoverHoldActive).toBe(true);
+    expect(mar2027.diagnostics.heldTurnoverRows).toBe(11);
   });
 
-  it('disables pa-lycoming-local-directory in configuration, parser, and networked reader', async () => {
+  it('enables repaired pa-lycoming-local-directory in configuration for name-first PDF parsing', () => {
     const lycoming = countyLocalDirectories('PA').find(
       (e) => e.directory === 'pa-lycoming-local-directory',
     );
     expect(lycoming).toBeDefined();
-    expect(lycoming?.enabled).toBe(false);
-    if (!lycoming) return;
-
-    const parsed = parseCountyLocalDirectory({
-      entry: lycoming,
-      lines: ['Armstrong Township', 'Supervisors\tRobin Fixture\t2029'],
-      sourceUrl: lycoming.edition_link.direct_url,
-      readOn: '2026-12-31',
-    });
-    expect(parsed.rows).toEqual([]);
-    expect(parsed.diagnostics.guardFailed).toBe(true);
-
-    const bucket = createMemoryBucket();
-    const ctx = fixtureContext({
-      bucket,
-      fetcher: fakeFetcher(bucket, {}),
-      now: new Date('2026-12-31T00:00:00.000Z'),
-    });
-    expect(await readCountyLocalDirectory(ctx, lycoming)).toEqual({
-      kind: 'deferred',
-      directory: 'pa-lycoming-local-directory',
-    });
+    expect(lycoming?.enabled).not.toBe(false);
+    expect(lycoming?.shape).toBe('pa_county_directory');
   });
 
   it('extracts Putnam County NY officer names before Term of / Even Year Law and blocks Even Year Law as a person name', () => {

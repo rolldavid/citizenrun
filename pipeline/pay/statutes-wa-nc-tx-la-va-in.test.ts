@@ -217,6 +217,12 @@ const EXPECTED: Readonly<Record<(typeof STATES)[number], Readonly<Record<string,
       pay_max: { amount_cents: 80000, period: 'month', annual_cap_cents: null },
       citation: 'La. R.S. 17:56(A)(1)',
     },
+    'police-jury-member-compensation-maximum': {
+      office_types: ['county-commission'],
+      pay: null,
+      pay_max: { amount_cents: 160000, period: 'month', annual_cap_cents: null },
+      citation: 'La. R.S. 33:1233(A)(2)(b)(ii)',
+    },
   },
   VA: {
     'soil-water-director-unpaid': {
@@ -248,6 +254,13 @@ const EXPECTED: Readonly<Record<(typeof STATES)[number], Readonly<Record<string,
       pay_min: { amount_cents: 11010800, period: 'year', annual_floor_cents: 11010800 },
       citation:
         'Chief Justice of Indiana letter to State Budget Agency (March 5, 2024), IC 33-39-6-5, prosecuting attorney statutory floor (60% part-time minimum)',
+    },
+    'in-trial-judge-statutory-base-floor': {
+      office_types: ['trial-judge'],
+      pay: null,
+      pay_max: null,
+      pay_min: { amount_cents: 11050000, period: 'year', annual_floor_cents: 11050000 },
+      citation: 'IC 33-38-5-6(a)',
     },
   },
 };

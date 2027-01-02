@@ -127,3 +127,111 @@ datasets:
           office_type_id: county-row-other,
           title_contains: 'clerk of the circuit court',
         }
+
+  - id: socrata-pay-datavermontgov-jgqy-2smf
+    domain: data.vermont.gov
+    dataset_id: jgqy-2smf
+    jurisdiction_key: 'state:VT'
+    title_column: job_title
+    amount_column: salary
+    rate_kind: rate
+    period: year
+    year_column: data_as_of
+    year_column_kind: date
+    year_values: [2026]
+    positions:
+      - { position: 'Governor', office_type_id: governor, title_contains: null }
+      - {
+          position: 'Lieutenant Governor',
+          office_type_id: statewide-executive-other,
+          title_contains: 'lieutenant governor',
+        }
+      - { position: 'Secretary of State', office_type_id: secretary-of-state, title_contains: null }
+      - { position: 'Treasurer', office_type_id: state-treasurer, title_contains: null }
+      - {
+          position: 'Auditor of Accounts',
+          office_type_id: statewide-executive-other,
+          title_contains: 'auditor of accounts',
+        }
+      - { position: 'Attorney General', office_type_id: attorney-general, title_contains: null }
+
+  - id: socrata-pay-dataoregongov-4cmg-5yp4
+    domain: data.oregon.gov
+    dataset_id: 4cmg-5yp4
+    jurisdiction_key: 'state:OR'
+    title_column: classification
+    amount_column: annual_salary
+    rate_kind: rate
+    period: year
+    year_column: fiscal_year
+    year_values: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+    positions:
+      - { position: 'GOVERNOR', office_type_id: governor, title_contains: null }
+      - { position: 'SECRETARY OF STATE', office_type_id: secretary-of-state, title_contains: null }
+      - { position: 'ATTORNEY GENERAL', office_type_id: attorney-general, title_contains: null }
+      - { position: 'LABOR COMMISSIONER', office_type_id: labor-commissioner, title_contains: null }
+      - { position: 'SENATOR', office_type_id: state-senate, title_contains: null }
+      - { position: 'REPRESENTATIVE', office_type_id: state-house, title_contains: null }
+      - {
+          position: 'JUDGE SUPREME COURT',
+          office_type_id: state-appellate-judge,
+          title_contains: 'supreme court',
+        }
+      - {
+          position: 'JUDGE COURT OF APPEALS',
+          office_type_id: state-appellate-judge,
+          title_contains: 'court of appeals',
+        }
+      - {
+          position: 'JUDGE CIRCUIT COURT',
+          office_type_id: trial-judge,
+          title_contains: 'circuit court',
+        }
+      - { position: 'JUDGE TAX COURT', office_type_id: trial-judge, title_contains: 'tax court' }
+
+  - id: socrata-pay-cthrudatasocratacom-9ttk-7vz6
+    domain: cthru.data.socrata.com
+    dataset_id: 9ttk-7vz6
+    jurisdiction_key: 'state:MA'
+    title_column: position_title
+    amount_column: annual_rate
+    rate_kind: rate
+    period: year
+    year_column: year
+    year_values: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+    positions:
+      - { position: 'Governor Of The Commonwealth', office_type_id: governor, title_contains: null }
+      - {
+          position: 'Lieutenant Governor',
+          office_type_id: statewide-executive-other,
+          title_contains: 'lieutenant governor',
+        }
+      - { position: 'Secretary Of State', office_type_id: secretary-of-state, title_contains: null }
+      - { position: 'Attorney General', office_type_id: attorney-general, title_contains: null }
+      - {
+          position: 'Treasurer and Receiver General',
+          office_type_id: state-treasurer,
+          title_contains: null,
+        }
+      - { position: 'Senator', office_type_id: state-senate, title_contains: null }
+      - { position: 'Representative', office_type_id: state-house, title_contains: null }
+
+  - id: socrata-pay-datacityofnewyorkus-k397-673e
+    domain: data.cityofnewyork.us
+    dataset_id: k397-673e
+    jurisdiction_key: 'census:194805'
+    title_column: title_description
+    amount_column: base_salary
+    rate_kind: rate
+    period: year
+    year_column: fiscal_year
+    year_values: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+    positions:
+      - { position: 'MAYOR', office_type_id: mayor, title_contains: null }
+      - { position: 'COMPTROLLER', office_type_id: city-officer, title_contains: 'comptroller' }
+      - {
+          position: 'PUBLIC ADVOCATE',
+          office_type_id: city-officer,
+          title_contains: 'public advocate',
+        }
+      - { position: 'COUNCIL MEMBER', office_type_id: city-council, title_contains: null }

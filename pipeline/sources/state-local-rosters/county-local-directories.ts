@@ -3609,6 +3609,137 @@ export function parseHubbardTownshipGrid(
  * statutory term-end expiration, place-name refusal, immediate board closing, hired-firm rejection,
  * missing-place alarm, over-seat board alarm, and county board >=80% district coverage guard).
  */
+const ROSEAU_COUNTY_TOWNSHIPS: readonly string[] = [
+  'Barnett',
+  'Barto',
+  'Beaver',
+  'Cedarbend',
+  'Deer',
+  'Dewey',
+  'Dieter',
+  'Enstrom',
+  'Falun',
+  'Golden Valley',
+  'Grimstad',
+  'Hereim',
+  'Huss',
+  'Jadis',
+  'Lake',
+  'Laona',
+  'Lind',
+  'Malung',
+  'Mickinock',
+  'Moose',
+  'Moranville',
+  'Nereson',
+  'Palmville',
+  'Pohlitz',
+  'Polonia',
+  'Poplar Grove',
+  'Reine',
+  'Ross',
+  'Skagen',
+  'Soler',
+  'Spruce',
+  'Stafford',
+  'Stokes',
+];
+
+/**
+ * Parses Roseau County's 5-column horizontal township officers PDF by routing directly through
+ * `parseCensusAnchoredBlockDirectory` with county-scoped township units and enforcing per-column
+ * term expiration and the March 2027 Minnesota township turnover hold.
+ */
+function parseRoseauTownshipDirectory(
+  options: ParseCountyDirectoryOptions,
+  editionDate: string | null,
+  isUndated: boolean,
+): CountyDirectoryParseResult {
+  const { entry, lines, sourceUrl, readOn, units } = options;
+  const turnoverHoldOn = entry.turnover_hold_on ?? null;
+  const turnoverHoldActive =
+    turnoverHoldOn !== null &&
+    readOn >= turnoverHoldOn &&
+    (editionDate === null || editionDate < turnoverHoldOn);
+
+  const countyUnits: BlockExpectedUnit[] =
+    units !== undefined && units.length > 0
+      ? units
+          .filter(
+            (u) =>
+              u.state === entry.state &&
+              u.census_active &&
+              unitBelongsToCounty(u, entry.county_geoid),
+          )
+          .map((u) => {
+            const mapped = mapJurisdictionKind(u.kind);
+            if (mapped === null) return null;
+            return { source_key: u.source_key, name: u.name, kind: mapped };
+          })
+          .filter((u): u is BlockExpectedUnit => u !== null)
+      : ROSEAU_COUNTY_TOWNSHIPS.map((name, idx) => ({
+          source_key: `township:MN:${entry.county_geoid}:${String(idx + 1)}`,
+          name: `${name} Township`,
+          kind: 'township' as const,
+        }));
+
+  const placeNames = new Set<string>([
+    entry.county.toLowerCase(),
+    ...countyUnits.map((u) => u.name.replace(/\s+township$/iu, '').toLowerCase()),
+  ]);
+
+  const blockParsed = parseCensusAnchoredBlockDirectory({
+    entry,
+    lines,
+    countyUnits,
+    placeNames,
+    sourceUrl,
+    readOn,
+    editionDate,
+    undated: isUndated,
+  });
+
+  if (turnoverHoldActive) {
+    return {
+      rows: [],
+      unreadLines: [],
+      diagnostics: {
+        editionDate,
+        refusedPreElectionEdition: false,
+        heldFutureEdition: false,
+        turnoverHoldActive: true,
+        heldTurnoverRows: blockParsed.rows.length,
+        expiredTermRows: blockParsed.expiredTermRows,
+        refusedPlaceNames: [],
+        rejectedFirms: [],
+        missingPlacesInText: [],
+        overSeatBodies: [],
+        countyBoard: null,
+        guardFailed: false,
+      },
+    };
+  }
+
+  return {
+    rows: blockParsed.rows,
+    unreadLines: [],
+    diagnostics: {
+      editionDate,
+      refusedPreElectionEdition: false,
+      heldFutureEdition: false,
+      turnoverHoldActive: false,
+      heldTurnoverRows: 0,
+      expiredTermRows: blockParsed.expiredTermRows,
+      refusedPlaceNames: [],
+      rejectedFirms: [],
+      missingPlacesInText: [],
+      overSeatBodies: [],
+      countyBoard: null,
+      guardFailed: false,
+    },
+  };
+}
+
 export function parseCountyLocalDirectory(
   options: ParseCountyDirectoryOptions,
 ): CountyDirectoryParseResult {
@@ -3659,6 +3790,10 @@ export function parseCountyLocalDirectory(
         guardFailed: true,
       },
     };
+  }
+
+  if (entry.directory === 'mn-roseau-local-directory') {
+    return parseRoseauTownshipDirectory(options, editionDate, isUndated);
   }
 
   // Hold future editions whose effective date has not arrived yet (e.g. Warren NY for 2027).
@@ -6275,7 +6410,8 @@ export function extractHtmlLines(html: string): string[] {
     }
   };
 
-  const BLOCK_CHILD_SELECTOR = 'h1, h2, h3, h4, h5, h6, p, li, ul, ol, dl, dt, dd, tr, table, div';
+  const BLOCK_CHILD_SELECTOR =
+    'h1, h2, h3, h4, h5, h6, p, li, ul, ol, dl, dt, dd, tr, table, div, section, article, main, aside';
 
   const extractOwnInlineText = (el: Parameters<typeof $>[0]): string => {
     const clone = $(el).clone();
@@ -6317,10 +6453,7 @@ export function extractHtmlLines(html: string): string[] {
       }
       return;
     }
-    if (
-      tag === 'div' &&
-      $(el).children('h1, h2, h3, h4, h5, h6, p, li, tr, table, div, ul, ol').length > 0
-    ) {
+    if (tag === 'div' && $(el).children(BLOCK_CHILD_SELECTOR).length > 0) {
       pushText(extractOwnInlineText(el));
       return;
     }

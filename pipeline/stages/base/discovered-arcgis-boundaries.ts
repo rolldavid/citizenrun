@@ -1026,7 +1026,11 @@ export function resolveDiscoveredArcGisBoundarySources(input: {
     readonly score: number;
   };
   const bestSingle = new Map<string, ChosenSingle>();
-  const multiUnitEntries: BoundarySource[] = [];
+  const pendingMultiCandidates: {
+    readonly candidate: DiscoveredArcGisCandidate;
+    readonly unitField: string;
+    readonly unitMap: Record<string, string> | undefined;
+  }[] = [];
   const usedMultiUrls = new Set<string>();
 
   for (const candidate of input.candidates) {
@@ -1037,7 +1041,8 @@ export function resolveDiscoveredArcGisBoundarySources(input: {
       continue;
     }
 
-    // 1. Multi-unit statewide or countywide electoral layer.
+    // 1. Multi-unit statewide or countywide electoral layer (deferred until single-unit winners
+    // are known so dedicated single-unit layers are excluded from multi-unit rollups).
     if (candidate.isMultiUnit && candidate.unitField !== null) {
       if (usedMultiUrls.has(normUrl)) {
         skip('duplicate_multi_unit_url');
@@ -1054,59 +1059,8 @@ export function resolveDiscoveredArcGisBoundarySources(input: {
         skip('empty_multi_unit_map');
         continue;
       }
-      const excludedGeoids = [
-        ...new Set(
-          input.units
-            .filter(
-              (unit) =>
-                unit.kind === candidate.unitKind &&
-                (existingUnitOffice.has(`${unit.geoid}|${candidate.officeType}`) ||
-                  wholeUnitBlocked.has(`${unit.geoid}|${candidate.officeType}`) ||
-                  wholeUnitBlocked.has(`${unit.jurisdictionKey}|${candidate.officeType}`)),
-            )
-            .map((unit) => unit.geoid),
-        ),
-      ].sort();
-      // BoundarySourceSchema caps exclude_geoids at 200 items.
-      const boundedExcludes = excludedGeoids.slice(0, 200);
-      let key = buildDiscoveredKey(
-        'disc-arcgis-multi',
-        state,
-        `${candidate.host}-${candidate.layerName}`,
-        candidate.officeType,
-      );
-      if (existingKeys.has(key)) {
-        key = `${key.slice(0, 92)}-${String(multiUnitEntries.length + 1)}`;
-      }
-      const parsed = BoundarySourceSchema.safeParse({
-        key,
-        state_fips: input.stateFips,
-        unit_field: candidate.unitField,
-        ...(unitMap !== undefined ? { unit_map: unitMap } : {}),
-        ...(SAFE_DISSOLVE_FIELD_RE.test(candidate.labelField)
-          ? { dissolve_field: candidate.labelField }
-          : {}),
-        voters: 'district',
-        office_types: [candidate.officeType],
-        ...(boundedExcludes.length > 0 ? { exclude_geoids: boundedExcludes } : {}),
-        url: candidate.queryUrl,
-        publisher: candidate.host,
-        licence_text: `Published on official public ArcGIS REST map server (${candidate.host}, layer "${candidate.layerName}").`,
-        retrieved_on: verifiedOn,
-        label_field: candidate.labelField,
-        ...(candidate.labelExtract !== undefined ? { label_extract: candidate.labelExtract } : {}),
-        ...(candidate.labelPrefix !== '' ? { label_prefix: candidate.labelPrefix } : {}),
-        skip_invalid_features: true,
-        paginate: true,
-        format: 'geojson',
-      });
-      if (!parsed.success) {
-        skip('schema_invalid');
-        continue;
-      }
-      existingKeys.add(parsed.data.key);
       usedMultiUrls.add(normUrl);
-      multiUnitEntries.push(parsed.data);
+      pendingMultiCandidates.push({ candidate, unitField: candidate.unitField, unitMap });
       continue;
     }
 
@@ -1237,6 +1191,7 @@ export function resolveDiscoveredArcGisBoundarySources(input: {
   }
 
   const singleEntries: BoundarySource[] = [];
+  const coveredUnitOffice = new Set<string>(existingUnitOffice);
   for (const [, chosen] of [...bestSingle.entries()].sort(([a], [b]) => a.localeCompare(b))) {
     const { candidate, unit, officeType } = chosen;
     const geoidField =
@@ -1273,7 +1228,64 @@ export function resolveDiscoveredArcGisBoundarySources(input: {
       continue;
     }
     existingKeys.add(parsed.data.key);
+    coveredUnitOffice.add(`${unit.geoid}|${officeType}`);
     singleEntries.push(parsed.data);
+  }
+
+  const multiUnitEntries: BoundarySource[] = [];
+  for (const { candidate, unitField, unitMap } of pendingMultiCandidates) {
+    const excludedGeoids = [
+      ...new Set(
+        input.units
+          .filter(
+            (unit) =>
+              unit.kind === candidate.unitKind &&
+              (coveredUnitOffice.has(`${unit.geoid}|${candidate.officeType}`) ||
+                wholeUnitBlocked.has(`${unit.geoid}|${candidate.officeType}`) ||
+                wholeUnitBlocked.has(`${unit.jurisdictionKey}|${candidate.officeType}`)),
+          )
+          .map((unit) => unit.geoid),
+      ),
+    ].sort();
+    // BoundarySourceSchema caps exclude_geoids at 200 items.
+    const boundedExcludes = excludedGeoids.slice(0, 200);
+    let key = buildDiscoveredKey(
+      'disc-arcgis-multi',
+      state,
+      `${candidate.host}-${candidate.layerName}`,
+      candidate.officeType,
+    );
+    if (existingKeys.has(key)) {
+      key = `${key.slice(0, 92)}-${String(multiUnitEntries.length + 1)}`;
+    }
+    const parsed = BoundarySourceSchema.safeParse({
+      key,
+      state_fips: input.stateFips,
+      unit_field: unitField,
+      ...(unitMap !== undefined ? { unit_map: unitMap } : {}),
+      ...(SAFE_DISSOLVE_FIELD_RE.test(candidate.labelField)
+        ? { dissolve_field: candidate.labelField }
+        : {}),
+      voters: 'district',
+      office_types: [candidate.officeType],
+      ...(boundedExcludes.length > 0 ? { exclude_geoids: boundedExcludes } : {}),
+      url: candidate.queryUrl,
+      publisher: candidate.host,
+      licence_text: `Published on official public ArcGIS REST map server (${candidate.host}, layer "${candidate.layerName}").`,
+      retrieved_on: verifiedOn,
+      label_field: candidate.labelField,
+      ...(candidate.labelExtract !== undefined ? { label_extract: candidate.labelExtract } : {}),
+      ...(candidate.labelPrefix !== '' ? { label_prefix: candidate.labelPrefix } : {}),
+      skip_invalid_features: true,
+      paginate: true,
+      format: 'geojson',
+    });
+    if (!parsed.success) {
+      skip('schema_invalid');
+      continue;
+    }
+    existingKeys.add(parsed.data.key);
+    multiUnitEntries.push(parsed.data);
   }
 
   const entries = [...singleEntries, ...multiUnitEntries].sort((a, b) =>

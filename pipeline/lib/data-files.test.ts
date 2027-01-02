@@ -2994,30 +2994,46 @@ describe('the state, local and lobbying reference files', () => {
       'AZ',
       'CA',
       'CA-LAC',
+      'CA-OAK',
       'CA-SF',
+      'CO',
+      'CO-AUR',
       'CT',
       'DC',
+      'FL',
       'GA',
       'HI',
       'IA',
       'ID',
+      'IL',
       'KS',
       'KY',
       'LA',
       'MA',
       'MD',
+      'ME',
       'MI',
       'MN',
+      'MN-MSP',
+      'MT',
       'NC',
       'ND',
+      'NE',
       'NJ',
+      'NM-ABQ',
       'NY',
       'NY-NYC',
+      'OK-LOCAL',
       'PA',
+      'PR',
+      'SC',
+      'SD',
+      'TN',
       'TX',
       'TX-AUS',
       'TX-DAL',
       'UT',
+      'VA',
       'VT',
       'WA',
       'WI',
@@ -3071,10 +3087,12 @@ describe('the state, local and lobbying reference files', () => {
       'HI',
       'IA',
       'ID',
+      'IL',
       'KS',
       'KY',
       'MA',
       'MD',
+      'ME',
       'MI',
       'MN',
       'MT',
@@ -3083,7 +3101,9 @@ describe('the state, local and lobbying reference files', () => {
       'NJ',
       'NY',
       'PA',
+      'PR',
       'SC',
+      'SD',
       'TN',
       'UT',
       'VT',
@@ -3091,8 +3111,13 @@ describe('the state, local and lobbying reference files', () => {
       'WV',
       'WY',
       'CA-LAC',
+      'CA-OAK',
       'CA-SF',
+      'CO-AUR',
+      'MN-MSP',
+      'NM-ABQ',
       'NY-NYC',
+      'OK-LOCAL',
       'TX-AUS',
       'TX-DAL',
     ]);
@@ -4907,7 +4932,7 @@ describe('data/vote-desk.yaml', () => {
 describe('data/filings/season-2027.yaml', () => {
   it('validates the committed 2027 season table, early-January ME/MA/MO watches, repaired DC watch address, KY party filing window, PA municipal primary, and Honolulu neighborhood boards', async () => {
     const entries = await loadSeasonFilings();
-    expect(entries).toHaveLength(11);
+    expect(entries).toHaveLength(13);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
     expect(DATA_FILE_LOADERS['seasonFilings']).toBe(loadSeasonFilings);
@@ -4921,6 +4946,7 @@ describe('data/filings/season-2027.yaml', () => {
       opens_on: '2026-12-10',
       closes_on: '2027-01-02',
       closes_time: null,
+      readers: ['me-penobscot-2027'],
     });
     expect(byId.get('me-2027-limington-town')).toMatchObject({
       state: 'ME',
@@ -4929,6 +4955,7 @@ describe('data/filings/season-2027.yaml', () => {
       opens_on: '2026-12-24',
       closes_on: '2027-01-04',
       closes_time: null,
+      readers: ['me-limington-2027'],
     });
     expect(byId.get('ma-2027-03-30-natick-townwide')).toMatchObject({
       state: 'MA',
@@ -4999,7 +5026,7 @@ describe('data/filings/season-2027.yaml', () => {
       closes_on: '2027-02-19',
       follow_up_dates: ['2027-03-08'],
       list_url: 'https://www.honolulu.gov/nco/neighborhood-board-elections/run/',
-      readers: [],
+      readers: ['hi-honolulu-2027'],
     });
     expect(hi?.notes).toContain('web5.hnl.info/nbe');
 
@@ -5478,7 +5505,7 @@ describe('data/non-census-units.yaml', () => {
     expect(byKey.get('ri-district-municipalities-council-districts')?.unit_map?.['Coventry']).toBe(
       '4400318640',
     );
-    expect(sources.filter((entry) => entry.state_geoid !== undefined)).toHaveLength(11);
+    expect(sources.filter((entry) => entry.state_geoid !== undefined)).toHaveLength(12);
 
     const wholeUnits = await loadWholeUnitDistricts();
     expect(wholeUnits.filter((row) => row.state === 'KY')).toHaveLength(13);

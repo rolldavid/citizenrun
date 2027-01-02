@@ -637,9 +637,9 @@ describe('New Jersey, the merged template', () => {
       ['2028-11-07', 'general', null, [['nonpartisan', null, '2028-07-31']]],
       ['2029-11-06', 'general', null, [['nonpartisan', null, '2029-07-30']]],
     ]);
-    // The fire district election, the third Saturday in February, petitions 29 days before: 21
-    // February 2026 (23 January), 20 February 2027 (22 January), 19 February 2028 (21 January) and
-    // 17 February 2029 (19 January).
+    // Wall Township Fire District 1 moved its annual commissioner election to the November general
+    // election under N.J.S.A. 40A:14-72.1 (verified in Monmouth County's November 3, 2026 official
+    // Clarity ENR results), with petitions due the last Monday in July (N.J.S.A. 40A:14-71(b)).
     expect(
       elections(
         capture('special-districts'),
@@ -647,10 +647,11 @@ describe('New Jersey, the merged template', () => {
         'Wall Township Fire District 1 Board of Fire Commissioners',
       ),
     ).toEqual([
-      ['2026-02-21', 'general', null, [['nonpartisan', null, '2026-01-23']]],
-      ['2027-02-20', 'general', null, [['nonpartisan', null, '2027-01-22']]],
-      ['2028-02-19', 'general', null, [['nonpartisan', null, '2028-01-21']]],
-      ['2029-02-17', 'general', null, [['nonpartisan', null, '2029-01-19']]],
+      ['2025-11-04', 'general', null, [['nonpartisan', null, '2025-07-28']]],
+      ['2026-11-03', 'general', null, [['nonpartisan', null, '2026-07-27']]],
+      ['2027-11-02', 'general', null, [['nonpartisan', null, '2027-07-26']]],
+      ['2028-11-07', 'general', null, [['nonpartisan', null, '2028-07-31']]],
+      ['2029-11-06', 'general', null, [['nonpartisan', null, '2029-07-30']]],
     ]);
     // Undated placeholder offices have no election (Hudson elects all nine commissioners together
     // every three years; Warren is one of the twelve annual counties with 8 June / 2 Nov 2027).

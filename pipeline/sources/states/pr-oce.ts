@@ -10,6 +10,8 @@
 // - Labels every aggregate as `published_gifts` (Circular 2019-04 filed reports only, never
 //   `total_raised`; zero rows does not imply zero funds raised).
 import { z } from 'zod';
+import type { RunContext } from '../../lib/runner.ts';
+import { streamRequestBuffer } from '../finance/common.ts';
 
 export const SOURCE_IDS = ['pr-oce'] as const;
 
@@ -198,4 +200,41 @@ export function parsePrOcePublishedGifts(
     duplicateRowsDropped,
     filteredOutByDate,
   };
+}
+
+/**
+ * Fetches PR OCE published donor rows in one in-memory POST (`pageSize=6000`), filters dates
+ * client-side, deduplicates exact repeat rows, drops all private donor names and cities
+ * immediately, and returns per-committee `published_gifts` aggregate totals only.
+ */
+export async function readPrOcePublishedGifts(
+  ctx: RunContext,
+  opts: {
+    readonly pageSize?: number;
+    readonly dateFrom?: string;
+    readonly dateTo?: string;
+  } = {},
+): Promise<PrOceParseResult | null> {
+  const body = JSON.stringify(buildPrOceSearchBody(1, opts.pageSize ?? PR_OCE_DEFAULT_PAGE_SIZE));
+  const bytes = await streamRequestBuffer(ctx.fetcher, {
+    url: PR_OCE_SEARCH_URL,
+    class: 'api',
+    method: 'POST',
+    state: 'PR',
+    headers: { 'content-type': 'application/json', accept: 'application/json' },
+    body: new TextEncoder().encode(body),
+  });
+  if (bytes === null) {
+    return null;
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(bytes.toString('utf8')) as unknown;
+  } catch {
+    return null;
+  }
+  return parsePrOcePublishedGifts(parsed, {
+    ...(opts.dateFrom === undefined ? {} : { dateFrom: opts.dateFrom }),
+    ...(opts.dateTo === undefined ? {} : { dateTo: opts.dateTo }),
+  });
 }

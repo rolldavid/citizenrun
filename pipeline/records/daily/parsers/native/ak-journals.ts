@@ -3,6 +3,7 @@
 // pages (`/basis/Journal/Pages/<leg>?Chamber=<H|S>&Bill=<bill>&Page=<page>`) and parses member
 // votes with stated vs listed tally verification.
 import { load } from 'cheerio';
+import { appendAll } from '../../../../lib/arrays.ts';
 import { bump } from '../../../openstates-build.ts';
 import type { Counts } from '../../../openstates-build.ts';
 import { OwnSiteFormatError, assembleRows } from '../common.ts';
@@ -362,7 +363,7 @@ export function parseRollCalls(
       bump(counts, 'unofficial_host_skipped');
       continue;
     }
-    parsedCalls.push(...parseAkJournalDoc(doc, ctx, counts));
+    appendAll(parsedCalls, parseAkJournalDoc(doc, ctx, counts));
   }
 
   return assembleRows(

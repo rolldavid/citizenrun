@@ -26,6 +26,17 @@ import {
 import type { EavsEditionRows, EavsRow, EavsUnavailable } from '../sources/eavs.ts';
 import { STATE_STATISTICS_READERS } from '../sources/registration/index.ts';
 import type { StateStatisticsReader, StateStatisticsRow } from '../sources/registration/index.ts';
+import {
+  isRefusedNcVoterFilePath,
+  joinNcVipElectorate,
+  parseNcVipFeed,
+  parseNcVipZip,
+  parseNcVoterStats,
+  type NcVipFeed,
+  type NcVipFeedTextFiles,
+  type NcVoterStatsTable,
+  type NcWholePrecinctElectorateRow,
+} from '../sources/registration/nc-vip.ts';
 import { REGISTRATION_LEVELS, loadStateStatistics } from '../sources/registration/schema.ts';
 import type { StateStatisticsFile } from '../sources/registration/schema.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
@@ -440,6 +451,97 @@ export function partyElectorateFacts(input: {
   return { facts, set: facts.length, unknown };
 }
 
+export type NcVipStageInput = {
+  readonly feed?: NcVipFeed;
+  readonly vipFiles?: NcVipFeedTextFiles;
+  readonly vipZip?: {
+    readonly bytes: Uint8Array;
+    readonly year: number;
+    readonly asOf: string;
+    readonly sourceUrl: string;
+  };
+  readonly voterStats?: NcVoterStatsTable;
+  readonly voterStatsRaw?: Uint8Array | string;
+  readonly voterStatsUrl?: string;
+  readonly checkedAt: string;
+  /** Maps an NC VIP whole-precinct district row to a stage 1 `districts` key, or null to skip. */
+  readonly resolveDistrictKey: (row: NcWholePrecinctElectorateRow) => string | null;
+};
+
+/**
+ * Joins a North Carolina VIP ballot feed with aggregate `voter_stats` precinct counts into
+ * stage 7 `BDistrictRegistration` rows. Refuses individual voter-file paths, skips all municipal
+ * and split-precinct districts, and emits only stage-1-matched whole-precinct counts.
+ */
+export async function ncVipWholePrecinctRegistrations(input: {
+  readonly ncVip: NcVipStageInput;
+  readonly districts: ReadonlySet<string>;
+}): Promise<{
+  readonly rows: readonly BDistrictRegistration[];
+  readonly skippedMunicipal: number;
+  readonly skippedSplitDistricts: number;
+  readonly unmapped: number;
+}> {
+  const { ncVip, districts } = input;
+  if (ncVip.voterStatsUrl !== undefined && isRefusedNcVoterFilePath(ncVip.voterStatsUrl)) {
+    throw new Error('nc-vip: individual voter files are forbidden');
+  }
+  const feed: NcVipFeed | null =
+    ncVip.feed ??
+    (ncVip.vipZip !== undefined
+      ? await parseNcVipZip(ncVip.vipZip.bytes, {
+          year: ncVip.vipZip.year,
+          asOf: ncVip.vipZip.asOf,
+          sourceUrl: ncVip.vipZip.sourceUrl,
+        })
+      : ncVip.vipFiles !== undefined
+        ? parseNcVipFeed(ncVip.vipFiles)
+        : null);
+  const voterStats: NcVoterStatsTable | null =
+    ncVip.voterStats ??
+    (ncVip.voterStatsRaw !== undefined ? parseNcVoterStats(ncVip.voterStatsRaw) : null);
+
+  if (feed === null || voterStats === null) {
+    return { rows: [], skippedMunicipal: 0, skippedSplitDistricts: 0, unmapped: 0 };
+  }
+
+  const joined = joinNcVipElectorate(feed, voterStats);
+  const rows: BDistrictRegistration[] = [];
+  const seen = new Set<string>();
+  let unmapped = 0;
+
+  for (const row of joined.districts) {
+    const districtKey = ncVip.resolveDistrictKey(row);
+    if (districtKey === null || !districts.has(districtKey)) {
+      unmapped += 1;
+      continue;
+    }
+    const sourceKey = `${districtKey}|${row.asOf}|state_statistics`;
+    if (seen.has(sourceKey)) continue;
+    seen.add(sourceKey);
+    rows.push(
+      BDistrictRegistrationSchema.parse({
+        source_key: sourceKey,
+        district_key: districtKey,
+        registered: row.registered,
+        active: null,
+        as_of: row.asOf,
+        basis: 'state_statistics',
+        source_url: row.sourceUrl,
+        quote: registrationQuote(row.districtName, String(row.registered), row.asOf),
+        checked_at: ncVip.checkedAt,
+      }),
+    );
+  }
+
+  return {
+    rows,
+    skippedMunicipal: joined.skippedMunicipal,
+    skippedSplitDistricts: joined.skippedSplitDistricts,
+    unmapped,
+  };
+}
+
 export type S07RegistrationDeps = {
   /** `--fetch`: conditional requests of every file the state's sources name (A2 step 1). */
   readonly fetch: boolean;
@@ -456,6 +558,8 @@ export type S07RegistrationDeps = {
   readonly readers?: Readonly<Record<string, StateStatisticsReader>>;
   /** The state's office refs of stage 4; absent: read from its `s04-expand` output. */
   readonly loadOfficeRefs?: (ctx: RunContext, state: string) => Promise<readonly OfficeRefRow[]>;
+  /** Optional NC VIP whole-precinct feed + aggregate voter_stats loader for NC. */
+  readonly loadNcVip?: (ctx: RunContext, fetch: boolean) => Promise<NcVipStageInput | null>;
 };
 
 /** The state's office refs of stage 4 (where party committee offices are made); none without. */
@@ -557,6 +661,14 @@ export function makeS07Registration(deps: S07RegistrationDeps): StageModule {
         Object.assign(datasets, read.datasets);
         appendAll(stateRows, read.rows);
         appendAll(rows, stateRegistrations(read.rows, counts));
+      }
+
+      if (state === 'NC' && deps.loadNcVip !== undefined) {
+        const ncVip = await deps.loadNcVip(ctx, deps.fetch);
+        if (ncVip !== null) {
+          const ncJoined = await ncVipWholePrecinctRegistrations({ ncVip, districts });
+          appendAll(rows, ncJoined.rows);
+        }
       }
 
       // Party committee offices' electorate from the registration by party.

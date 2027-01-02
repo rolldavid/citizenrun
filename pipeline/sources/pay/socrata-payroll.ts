@@ -23,13 +23,17 @@ import { appendAll } from '../../lib/arrays.ts';
 
 /** The data/sources.yaml ids of data/pay/socrata-payroll.yaml's datasets (a test holds them equal). */
 export const SOURCE_IDS = [
+  'socrata-pay-cthrudatasocratacom-9ttk-7vz6',
   'socrata-pay-databloomingtoningov-fcnf-g862',
   'socrata-pay-databrlagov-g9vh-zeiw',
   'socrata-pay-datacambridgemagov-ixg8-tyau',
   'socrata-pay-datacincinnati-ohgov-wmj4-ygbf',
   'socrata-pay-datacityofchicagoorg-xzkq-xp2w',
+  'socrata-pay-datacityofnewyorkus-k397-673e',
   'socrata-pay-datamacoupincountyilgov-mvgg-3mfu',
   'socrata-pay-datanorfolkgov-4fsk-z8s8',
+  'socrata-pay-dataoregongov-4cmg-5yp4',
+  'socrata-pay-datavermontgov-jgqy-2smf',
 ] as const;
 
 /** The row limit of one request: far above the rows of the mapped titles of one year. */
@@ -159,6 +163,15 @@ export function amountCents(value: unknown): number | null {
   return Number.isSafeInteger(cents) ? cents : null;
 }
 
+function datasetUnit(
+  dataset: SocrataPayrollDataset,
+): { readonly pid6: string } | { readonly state: string } {
+  if (dataset.jurisdiction_key.startsWith('state:')) {
+    return { state: dataset.jurisdiction_key.slice('state:'.length) };
+  }
+  return { pid6: dataset.jurisdiction_key.slice('census:'.length) };
+}
+
 function cellText(value: unknown): string | null {
   if (typeof value === 'string') return value;
   if (typeof value === 'number') return String(value);
@@ -233,7 +246,7 @@ export function parsePayrollAnswer(
     }
     records.push({
       year,
-      unit: { pid6: dataset.jurisdiction_key.slice('census:'.length) },
+      unit: datasetUnit(dataset),
       position,
       ...(dataset.year_column === 'year' &&
       dataset.period === 'year' &&
@@ -318,7 +331,11 @@ export async function datasetRecords(
   dataset: SocrataPayrollDataset,
   units: UnitIndex,
 ): Promise<RegisterRecord[]> {
-  if (unitByPid6(units, dataset.jurisdiction_key.slice('census:'.length)) === null) {
+  if (dataset.jurisdiction_key.startsWith('state:')) {
+    if (units.state !== dataset.jurisdiction_key.slice('state:'.length)) {
+      return [];
+    }
+  } else if (unitByPid6(units, dataset.jurisdiction_key.slice('census:'.length)) === null) {
     return [];
   }
   const records: RegisterRecord[] = [];

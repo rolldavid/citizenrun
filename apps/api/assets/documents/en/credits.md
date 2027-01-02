@@ -198,6 +198,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Georgia Department of Community Affairs: https://dca.georgia.gov/
 - U.S. Census Bureau: https://www2.census.gov/
 - Open Data Works (https://opendataworks.org/data), licensed under CC BY 4.0: https://opendataworks.org/
+- Office of the Election Comptroller of Puerto Rico: https://serviciosenlinea.oce.pr.gov/
 - U.S. Department of Housing and Urban Development: https://services.arcgis.com/
 - U.S. Geological Survey, The National Map: https://carto.nationalmap.gov/
 - Institute of Museum and Library Services: https://www.imls.gov/
@@ -229,6 +230,19 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Tennessee Registry of Election Finance: https://apps.tn.gov/
 - Montana Commissioner of Political Practices: https://cers-ext.mt.gov/
 - Florida Department of State, Division of Elections: https://dos.elections.myflorida.com/
+- University of Tennessee County Technical Assistance Service (CTAS): https://county.ctas.tennessee.edu/
+- New Jersey Department of Community Affairs, Division of Local Government Services: https://www.nj.gov/
+- Iowa Department of Administrative Services: https://idh-be.iowa.gov/
+- Minnesota Management and Budget: https://mn.gov/
+- Oklahoma Ethics Commission: https://localcampaignfilings.ok.gov/
+- City of Albuquerque Office of the City Clerk: https://campaignfinance.cabq.gov/
+- City of Aurora: https://campaignfinance.auroragov.org/
+- City of Minneapolis: https://minneapolis.maplight.com/
+- Illinois State Board of Elections: https://www.elections.il.gov/
+- Oakland Public Ethics Commission: https://data.oaklandca.gov/
+- State of Vermont: https://data.vermont.gov/
+- State of Oregon: https://data.oregon.gov/
+- Office of the Comptroller of the Commonwealth of Massachusetts: https://cthru.data.socrata.com/
 
 ## Sources
 
@@ -364,6 +378,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [City of Baton Rouge and Parish of East Baton Rouge](https://data.brla.gov/)
 - [Georgia Department of Community Affairs](https://dca.georgia.gov/)
 - [Open Data Works (https://opendataworks.org/data), licensed under CC BY 4.0](https://opendataworks.org/)
+- [Office of the Election Comptroller of Puerto Rico](https://serviciosenlinea.oce.pr.gov/)
 - [U.S. Department of Housing and Urban Development](https://services.arcgis.com/)
 - [U.S. Geological Survey, The National Map](https://carto.nationalmap.gov/)
 - [Institute of Museum and Library Services](https://www.imls.gov/)
@@ -394,6 +409,18 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Tennessee Registry of Election Finance](https://apps.tn.gov/)
 - [Montana Commissioner of Political Practices](https://cers-ext.mt.gov/)
 - [Florida Department of State, Division of Elections](https://dos.elections.myflorida.com/)
+- [University of Tennessee County Technical Assistance Service (CTAS)](https://county.ctas.tennessee.edu/)
+- [New Jersey Department of Community Affairs, Division of Local Government Services](https://www.nj.gov/)
+- [Iowa Department of Administrative Services](https://idh-be.iowa.gov/)
+- [Minnesota Management and Budget](https://mn.gov/)
+- [Oklahoma Ethics Commission](https://localcampaignfilings.ok.gov/)
+- [City of Albuquerque Office of the City Clerk](https://campaignfinance.cabq.gov/)
+- [City of Aurora](https://campaignfinance.auroragov.org/)
+- [City of Minneapolis](https://minneapolis.maplight.com/)
+- [Illinois State Board of Elections](https://www.elections.il.gov/)
+- [Oakland Public Ethics Commission](https://data.oaklandca.gov/)
+- [State of Oregon](https://data.oregon.gov/)
+- [Office of the Comptroller of the Commonwealth of Massachusetts](https://cthru.data.socrata.com/)
 
 ## Government websites
 
@@ -478,6 +505,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [City of Bloomington](https://data.bloomington.in.gov/)
 - [City of Baton Rouge and Parish of East Baton Rouge](https://data.brla.gov/)
 - [Georgia Department of Community Affairs](https://dca.georgia.gov/)
+- [Office of the Election Comptroller of Puerto Rico](https://serviciosenlinea.oce.pr.gov/)
 - [U.S. Geological Survey, The National Map](https://carto.nationalmap.gov/)
 - [Institute of Museum and Library Services](https://www.imls.gov/)
 - [Federal Voting Assistance Program, U.S. Department of Defense](https://www.fvap.gov/)
@@ -495,6 +523,14 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Oregon Secretary of State](https://data.oregon.gov/)
 - [Tennessee Registry of Election Finance](https://apps.tn.gov/)
 - [Montana Commissioner of Political Practices](https://cers-ext.mt.gov/)
+- [New Jersey Department of Community Affairs, Division of Local Government Services](https://www.nj.gov/)
+- [Iowa Department of Administrative Services](https://idh-be.iowa.gov/)
+- [Minnesota Management and Budget](https://mn.gov/)
+- [Oklahoma Ethics Commission](https://localcampaignfilings.ok.gov/)
+- [City of Albuquerque Office of the City Clerk](https://campaignfinance.cabq.gov/)
+- [Illinois State Board of Elections](https://www.elections.il.gov/)
+- [Oakland Public Ethics Commission](https://data.oaklandca.gov/)
+- [State of Oregon](https://data.oregon.gov/)
 
 ## Maps
 

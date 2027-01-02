@@ -1,0 +1,17 @@
+# Verified Knox County, Tennessee Board of Commissioners size and mixed district/at-large plan.
+schema_version: 1
+sources:
+  - url: https://services2.arcgis.com/63Ka7QbNqm4NLbeo/arcgis/rest/services/Redistricting_Address_Lookup/FeatureServer/2
+    quote: 'Knox County Commission consists of 11 commissioners: 9 elected from single-member districts (Districts 1-9 in Tennessee Comptroller Redistricting_Address_Lookup layer) and 2 elected countywide at large (Seats 10 and 11).'
+sizes:
+  - state: TN
+    unit_key: census:175683
+    office_type_id: county-commission
+    seats: 11
+    basis: charter_or_official_record
+    source: 0
+    derived_from: 'Knox County Charter: 11 county commissioners (9 single-member districts 1-9 plus 2 at-large seats 10-11).'
+    arrangement: mixed
+    grade: A
+    as_of: 2026
+removals: []

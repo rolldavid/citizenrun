@@ -1774,6 +1774,194 @@ describe('s10-derive', () => {
     expect(updatedEv?.baseline_text_hash).not.toBe(updatedEv?.current_text_hash);
   });
 
+  it('indexes a 5,000-row statewide multi-unit workbook in under 1s without leaking unrelated municipalities into baseline_holder_names', async () => {
+    const bucket = createMemoryBucket();
+    await seedDeriveInputs(bucket);
+    const sharedWorkbookUrl = 'https://example.gov/zz/statewide-municipal-report';
+    const muniCount = 1_000;
+    const rowsPerMuni = 5;
+
+    const mkWorkbookRow = (
+      unitName: string,
+      title: string,
+      fullName: string,
+      first: string,
+      last: string,
+      readOn: string,
+      firstSeenOn?: string,
+    ) => ({
+      directory: 'zz-statewide-munis',
+      unit_name: unitName,
+      unit_kind: 'municipality' as const,
+      office_title: title,
+      body_name: null,
+      seat: null,
+      name: fullName,
+      first,
+      middle: null,
+      last,
+      suffix: null,
+      role: null,
+      term_start: null,
+      term_end: null,
+      term_years: null,
+      body_size: null,
+      meeting_schedule: null,
+      unit_site: null,
+      body_page: null,
+      source_url: sharedWorkbookUrl,
+      quote: `${unitName} ${title} ${fullName}`,
+      read_on: readOn,
+      ...(firstSeenOn === undefined ? {} : { first_seen_on: firstSeenOn }),
+    });
+
+    const baselineRows = [];
+    const currentRows = [];
+    const offices = [];
+    const people = [];
+    const holders = [];
+
+    for (let m = 1; m <= muniCount; m += 1) {
+      const tag = String(m).padStart(4, '0');
+      const unitName = `Muni ${tag}`;
+      const slug = `zz-muni-${tag}-mayor`;
+      offices.push(office(slug, { office_type_id: 'mayor', term_years: 4 }));
+
+      for (let r = 1; r <= rowsPerMuni; r += 1) {
+        const title = r === 1 ? 'Mayor' : `Official ${String(r)}`;
+        const baseFirst = m === 1 && r === 1 ? 'Robert' : `First${tag}r${String(r)}`;
+        const baseLast = m === 1 && r === 1 ? 'Prior' : `Last${tag}r${String(r)}`;
+        const baseFull = `${baseFirst} ${baseLast}`;
+        baselineRows.push(
+          mkWorkbookRow(unitName, title, baseFull, baseFirst, baseLast, '2026-12-31'),
+        );
+
+        let curFirst = baseFirst;
+        let curLast = baseLast;
+        let firstSeenOn: string | undefined;
+        if (m === 1 && r === 1) {
+          // Nickname variant of Dec 31 baseline Robert Prior.
+          curFirst = 'Bob';
+          curLast = 'Prior';
+        } else if (m === 2 && r === 1) {
+          // Genuinely new post-turnover official replacing Muni 0002's Dec 31 mayor.
+          curFirst = 'Carol';
+          curLast = 'Appointee';
+          firstSeenOn = '2027-01-12';
+        }
+        const curFull = `${curFirst} ${curLast}`;
+        currentRows.push(
+          mkWorkbookRow(unitName, title, curFull, curFirst, curLast, '2027-01-18', firstSeenOn),
+        );
+
+        if (r === 1) {
+          const p = person(`roster:zz:muni-${tag}`, {
+            name: curFull,
+            first_name: curFirst,
+            last_name: curLast,
+          });
+          people.push(p);
+          holders.push(
+            holder(slug, p.source_key, {
+              since: '2023-01-02',
+              term_end: '2027-01-04',
+              field_meta: {
+                person: {
+                  source_url: sharedWorkbookUrl,
+                  quote: `${unitName} Mayor ${curFull}`,
+                  confidence: 'medium',
+                  checked_at: '2027-01-18T03:17:00.000Z',
+                },
+              },
+            }),
+          );
+        }
+      }
+    }
+
+    await writeOutput(bucket, 's04-expand', {
+      offices,
+      elections: [],
+    });
+    await writeOutput(bucket, 's09-local', {
+      people,
+      officeholders: holders,
+      vacancies: [],
+    });
+    await writeOutput(bucket, 's07-results', { results: [] });
+
+    await bucket.putBytes(
+      rosterSnapshotKey('2026-12-31', STATE, 'directories'),
+      new TextEncoder().encode(
+        JSON.stringify({
+          state: STATE,
+          source: 'directories',
+          read_on: '2026-12-31',
+          read_at: '2026-12-31T23:17:00.000Z',
+          payload: {
+            rows: baselineRows,
+            outcomes: { 'zz-statewide-munis': 'ok' },
+          },
+        }),
+      ),
+      'application/json',
+    );
+    await bucket.putBytes(
+      rosterStateKey(STATE, 'directories'),
+      new TextEncoder().encode(
+        JSON.stringify({
+          state: STATE,
+          source: 'directories',
+          read_on: '2027-01-18',
+          read_at: '2027-01-18T03:17:00.000Z',
+          payload: {
+            rows: currentRows,
+            outcomes: { 'zz-statewide-munis': 'ok' },
+          },
+        }),
+      ),
+      'application/json',
+    );
+
+    const ctx = filingsRunContext({ bucket, now: '2027-01-18T12:00:00.000Z' });
+    const startedMs = performance.now();
+    const res = await runStage(module, ctx, [STATE], { dryRun: false });
+    const elapsedMs = performance.now() - startedMs;
+
+    expect(res.exitCode).toBe(0);
+    expect(elapsedMs).toBeLessThan(1_000);
+
+    const evidenceRows = await rows(
+      bucket,
+      S10_DERIVE_FILES.turnoverEvidence,
+      TurnoverEvidenceRowSchema,
+    );
+    expect(evidenceRows).toHaveLength(muniCount);
+
+    const muni1Ev = evidenceRows.find((r) => r.office_key === 'zz-muni-0001-mayor');
+    const muni2Ev = evidenceRows.find((r) => r.office_key === 'zz-muni-0002-mayor');
+    const muni3Ev = evidenceRows.find((r) => r.office_key === 'zz-muni-0003-mayor');
+
+    // Nickname match (Bob Prior -> Robert Prior) is detected in baseline and scoped only to that row.
+    expect(muni1Ev).toMatchObject({
+      office_key: 'zz-muni-0001-mayor',
+      text_changed_on: null,
+      baseline_holder_names: ['robert prior'],
+    });
+    // New appointee does not inherit unrelated municipalities' baseline names.
+    expect(muni2Ev).toMatchObject({
+      office_key: 'zz-muni-0002-mayor',
+      text_changed_on: '2027-01-12',
+      baseline_holder_names: [],
+    });
+    // Unchanged exact-match official only carries its own baseline reading, never other municipalities.
+    expect(muni3Ev).toMatchObject({
+      office_key: 'zz-muni-0003-mayor',
+      text_changed_on: null,
+      baseline_holder_names: ['first0003r1 last0003r1'],
+    });
+  });
+
   it('lets a 2026 newly elected winner take office on term start when s02-known vacancy proof predates term start', async () => {
     const bucket = createMemoryBucket();
     await seedDeriveInputs(bucket);

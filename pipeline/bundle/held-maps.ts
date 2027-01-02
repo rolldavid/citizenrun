@@ -11,7 +11,7 @@ import { emptyRows } from './assemble.ts';
 import type { AssembledRows } from './assemble.ts';
 import { stillUnseated, withoutEndedTerms } from './fallback.ts';
 import type { AcceptedEdition } from './fallback.ts';
-import { holdInvalidStateRows, settleScopes } from './row-hold.ts';
+import { holdInvalidStateRows, rowCounts, settleScopes } from './row-hold.ts';
 import type { DroppedKeys, HeldRow } from './row-hold.ts';
 import { addCuts } from './row-repair.ts';
 import type { RowCuts } from './row-repair.ts';
@@ -165,8 +165,20 @@ function missingOf(
 
 type KeyedRow = { readonly source_key: string };
 
-const byKey = (a: KeyedRow, b: KeyedRow) =>
-  Buffer.compare(Buffer.from(a.source_key, 'utf8'), Buffer.from(b.source_key, 'utf8'));
+function hasHighCodeUnit(value: string): boolean {
+  for (let i = 0; i < value.length; i += 1) {
+    if (value.charCodeAt(i) >= 0xd800) return true;
+  }
+  return false;
+}
+
+const byKey = (a: KeyedRow, b: KeyedRow): number => {
+  if (a.source_key === b.source_key) return 0;
+  if (!hasHighCodeUnit(a.source_key) && !hasHighCodeUnit(b.source_key)) {
+    return a.source_key < b.source_key ? -1 : 1;
+  }
+  return Buffer.compare(Buffer.from(a.source_key, 'utf8'), Buffer.from(b.source_key, 'utf8'));
+};
 
 /** The rows and shapes of a state with its held maps in them, or why they cannot come back alone. */
 export type RestoredMaps =
@@ -223,7 +235,9 @@ export function restoreHeldMaps(
     lost.set(map.name, now);
     const scanned = holdInvalidStateRows(map.state, before, emptyRows());
     // As in a state that falls back, there is nothing older to take for a value taken out.
-    const settled = settleScopes([{ state: map.state, before, ...scanned, cleared: new Map() }]);
+    const settled = settleScopes([
+      { state: map.state, before: rowCounts(before), ...scanned, cleared: new Map() },
+    ]);
     const old = settled.rows[0] ?? scanned.rows;
     const drawn = new Set(old.districts.map((row) => row.source_key));
     const shapes = (accepted.geometry.get(map.state) ?? []).filter((row) =>
