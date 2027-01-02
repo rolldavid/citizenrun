@@ -4845,6 +4845,7 @@ export function placeDirectoryRows(input: {
     const migratedPinnedPrecinct =
       numbered !== undefined &&
       !texasPrecinct &&
+      (unit?.state === 'OH' || unit?.state === 'ID') &&
       legacyVtdKeyOnMigratedUnit &&
       unitHasPrecinctKeys &&
       !unitHasLegacy2020VtdKeys;
