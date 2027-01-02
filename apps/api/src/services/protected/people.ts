@@ -135,22 +135,54 @@ export async function readIdentities(
   return { lists: await sayable(deps, 'person', DeviceListSchema, lists) };
 }
 
-/** Of these people those whose devices the viewer may bring into the chat, or into a new one. */
+/** Of these people those who are in a group that the viewer owns and that has no chat yet. */
+async function whoWaitsInGroup(
+  tx: Tx,
+  viewerId: string,
+  people: readonly string[],
+): Promise<Set<string>> {
+  // index: room_members_user, rooms_pkey, chat_queues_room, room_members_pkey
+  const rows = await tx.execute<{ id: string }>(
+    sql`select distinct m.user_id as id
+        from room_members own
+        join rooms r on r.id = own.room_id and r.kind = 'group' and r.state = 'open'
+        join room_members m on m.room_id = r.id and m.status = 'active'
+        where own.user_id = ${viewerId}::uuid and own.status = 'active' and own.role = 'owner'
+          and m.user_id = any(${sql.param([...people])}::uuid[])
+          and not exists (select 1 from chat_queues q where q.room_id = r.id)`,
+    'objects',
+  );
+  return new Set(rows.map(({ id }) => id));
+}
+
+/**
+ * Of these people those whose devices the viewer may bring into the chat, or into a new one, and of them
+ * those who are in a group with the viewer. Whoever is only invited there has said nothing yet, and
+ * nobody takes their keys.
+ */
 async function whoMayBeAdded(
   tx: Tx,
   deps: Deps,
   asked: { viewerId: string; queueId: string | null; people: readonly string[]; now: Date },
-): Promise<Set<string>> {
+): Promise<{ may: Set<string>; together: Set<string> }> {
   const { viewerId, queueId, people, now } = asked;
   if (queueId === null) {
-    return whoMayBeWrittenTo(tx, viewerId, people);
+    const together = await whoWaitsInGroup(tx, viewerId, people);
+    const open = await whoMayBeWrittenTo(tx, viewerId, people);
+    return { may: new Set([...open, ...together]), together };
   }
   // Keys are for who may write there: neither for somebody blocked nor for who was not answered.
   const may = await protectedOf(deps).mayWriteInto(tx, { queueId, accountId: viewerId, now });
   if (!may.ok) {
-    throw refusedInChat(may.code, now);
+    throw refusedInChat(may, now);
   }
-  return new Set(await peopleAmong(tx, { queueId, people }));
+  const among = new Set(await peopleAmong(tx, { queueId, people }));
+  // index: chat_queues_pkey
+  const [chat] = await tx.execute<{ isGroup: boolean }>(
+    sql`select room_id is not null as "isGroup" from chat_queues where id = ${queueId}::uuid`,
+    'objects',
+  );
+  return { may: among, together: chat?.isGroup === true ? among : new Set() };
 }
 
 /** Of these people those the viewer is in an accepted chat with. */
@@ -183,13 +215,13 @@ export async function claim(
   const people = [...new Set(body.devices.map(({ account }) => account))];
   const packages = await writeProtected(deps, async (tx, now) => {
     const { id: deviceId } = await requireDevice(tx, viewer);
-    const allowed = await whoMayBeAdded(tx, deps, {
+    const { may, together } = await whoMayBeAdded(tx, deps, {
       viewerId: viewer.userId,
       queueId: body.chat,
       people,
       now,
     });
-    if (!people.every((person) => allowed.has(person))) {
+    if (!people.every((person) => may.has(person))) {
       throw new ApiError('not_found');
     }
     const from = viewer.userId;
@@ -197,7 +229,12 @@ export async function claim(
     const answer = async (): Promise<ProtectedClaimed['packages']> => {
       // In one order for all, so that two who ask for the same people never wait for each other.
       const talking = await whoTalksTo(tx, from, people);
-      const claims = others.map((to) => ({ from, to, isTalking: talking.has(to) }));
+      const claims = others.map((to) => ({
+        from,
+        to,
+        isTalking: talking.has(to),
+        isTogether: together.has(to),
+      }));
       for (const one of claims) {
         await requireClaim(tx, deps.keyRing, one, now);
       }

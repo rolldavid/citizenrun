@@ -22,4 +22,9 @@ export type ProtectedPeoplePeopleItem = {
   absent: string[];
   isClosed: boolean;
   isSuspended?: boolean;
+  /**
+   * @minimum 0
+   * @nullable
+   */
+  since?: number | null;
 };

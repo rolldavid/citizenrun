@@ -71,7 +71,6 @@ export const startConversationRoute = defineRoute({
     'account_suspended',
     'dms_paused',
     'chat_protected',
-    'protected_paused',
     'messages_not_allowed',
     'not_found',
     'id_conflict',

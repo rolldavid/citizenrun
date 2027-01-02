@@ -106,7 +106,11 @@ function secretOf(
     output.fill(0);
     return 'sent';
   }
-  const secret = new ChatsSecret({ type: 'prf', credential: credential.id, output });
+  const secret = new ChatsSecret(
+    { type: 'prf', credential: credential.id, output },
+    undefined,
+    credential.authenticatorAttachment !== 'platform',
+  );
   const drop = (): void => {
     secret.drop();
   };

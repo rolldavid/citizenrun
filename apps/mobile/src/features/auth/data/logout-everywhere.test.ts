@@ -86,13 +86,36 @@ describe('logoutEverywhere', () => {
     const result = await logoutEverywhere();
 
     expect(stub.requests.map((request) => [request.method, request.path, request.body])).toEqual([
-      ['POST', PATH, {}],
+      ['POST', PATH, { store: null }],
     ]);
     expect(endedBeforeAnswer).toEqual([0]);
     expect(endLocalCalls()).toEqual([{ op: 'endLocal', reason: 'logout_all' }]);
     expect(getSessionPresence()).toBe('absent');
     expect(peekRememberedNext()).toBeNull();
     expect(result).toEqual({ ok: true });
+  });
+
+  it('names the private chats of this browser, which stay open', async () => {
+    const store = '01890000-0000-7000-8000-0000000000c1';
+    sessionFake.setOwnStore(store);
+    answer({ kind: 'empty', status: 204 });
+    await expect(logoutEverywhere()).resolves.toEqual({ ok: true });
+    expect(stub.requests.map(({ body }) => body)).toEqual([{ store }]);
+  });
+
+  it('ends nothing where the browser does not say which ones are its own', async () => {
+    const person = '01890000-0000-7000-8000-000000004001';
+    nameSession(person);
+    sessionFake.setOwnStore(new Error('unreadable'));
+    await expect(logoutEverywhere()).resolves.toEqual({ ok: false, code: 'internal' });
+    expect(stub.requests).toEqual([]);
+    expect([isEndAsked(person), isEndedHere(person)]).toEqual([false, false]);
+    expect(endLocalCalls()).toEqual([]);
+    expect(getSessionPresence()).toBe('present');
+    // The next press reads it again.
+    sessionFake.setOwnStore(null);
+    answer({ kind: 'empty', status: 204 });
+    await expect(logoutEverywhere()).resolves.toEqual({ ok: true });
   });
 
   it('keeps the session when the server refuses', async () => {

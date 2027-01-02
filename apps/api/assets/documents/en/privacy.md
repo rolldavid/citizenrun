@@ -205,6 +205,8 @@ Our cleanup runs every hour for some kinds of data and every night for the rest,
 - Photos and videos removed by a moderator or by our cleanup are kept for 7 days in a holding area that nobody can view, then deleted. Photos and videos we remove after an intimate-image request or for a legal reason, and an upload we refuse because it matches an image removed after an intimate-image request, are deleted at once, with no copy in the holding area. A photo, video or file our checks block in a message is deleted after 24 hours, and one in a discussion or group goes when its message is cleared, both with no copy in the holding area.
 - Database backups last up to 27 days. We also make a copy of the database each day and keep the last 14.
 - A keyed hash of a deleted account's id stays in our restore log for 35 days.
+- When a session ends, a hash of it stays in our restore log for 28 days, so that restoring a backup cannot sign a device in again.
+- Each change to the list of devices for your private chats stays in our restore log, encrypted, for 28 days, so that restoring a backup cannot bring back a device you took off.
 - Training files: rewritten every week, with no user id.
 - Trained models: permanently. They hold no user data.
 - The register of models: permanently. A retired model's file is cleared from it after 90 days.
@@ -219,7 +221,7 @@ Our cleanup runs every hour for some kinds of data and every night for the rest,
 - The transactions behind a federal campaign finance figure we show: in private storage while that figure is in use. Saved committee pages: 400 days after we last relied on them. Working files made from state records, without individual donors' names, can stay permanently.
 - Samples we keep to check how donations were sorted by industry: 400 days, in private storage. They hold employer, occupation and organization names, never an individual donor's name, address or amount.
 - Public pay registers, which say what offices pay: the file for each year stays permanently, in private storage. A register with no yearly file is replaced by its newer copy. A pay survey we read as a single document stays for 400 days after we last used it. We take positions and amounts from them, never a person's name.
-- On your device: your sign-in session (a cookie on the web), your theme, notices you dismissed, the emojis you used last, text you have written and not yet posted or sent (up to 30 days), in a browser with private chats a code for your list of devices, so that we can tell you if your private chats were started fresh, on phones the form details you asked the app to remember, and on Android the sign-in key for a new phone. Logging out clears all of these but the theme and the dismissed notices.
+- On your device: your sign-in session (a cookie on the web), your theme, notices you dismissed, the emojis you used last, text you have written and not yet posted or sent (up to 30 days), in a browser with private chats a code for your list of devices, so that we can tell you if your private chats were started fresh, on phones the form details you asked the app to remember, on Android the sign-in key for a new phone, and, for 180 days, a mark that you have signed in there with your email address, so that nobody else can use up your sign-in codes. Logging out clears all of these but the theme, the dismissed notices and that mark.
 - Calendar events you add from the app on Android: the app keeps each event's id, date and title on your phone, so that it can update the event, until you withdraw from that run or remove the app. Logging out does not clear them.
 - The random identifiers that our update and notification services use, kept on your phone: until you remove the app. An iPhone can keep the notification identifier after that, and a phone's backup can keep the update identifier. Logging out does not clear them.
 
@@ -240,6 +242,7 @@ A few things are kept after deletion:
 - Database backups last up to 27 days, and a copy of your account stays in them until then.
 - A keyed hash of a deleted account's id stays in our restore log for 35 days, so that restoring a backup cannot bring the account back.
 - The codes in the key log of private chats, one made from your account and one from each handle you have had, with a mark for every change and when it was made. Without a key that we hold, nothing in them leads to you.
+- The hashes of your ended sessions and the encrypted changes to the list of devices for your private chats stay in our restore log for 28 days.
 - When you delete your account, your photos and videos are deleted at once, with no copy in the holding area. A copy already there, because a moderator or our cleanup removed the item earlier, is deleted within 7 days.
 
 ## Exporting your data

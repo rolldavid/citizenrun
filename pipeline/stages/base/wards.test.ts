@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { loadBoundarySources } from '../../lib/data-files.ts';
 import type { BoundarySource } from '../../lib/data-files.ts';
 import { scriptedRun } from '../../sources/dataset.fixtures.ts';
 import {
@@ -9,6 +10,7 @@ import {
   filterBalancedWardDistricts,
   formatWardLabel,
   kebab,
+  multiUnitWardLayerDistricts,
   populationDeviationPct,
   settleChangedWardBalance,
   settleInvalidWardShapes,
@@ -787,5 +789,169 @@ describe('wards', () => {
       ['ward:9900002:district-2', true, prevHash],
     ]);
     expect(keptC).toEqual([]);
+  });
+
+  it('keeps two distinct district layers under one unit balanced and settled independently', async () => {
+    const geojson = await readFile(FIXTURE, 'utf8');
+    const largeWards: BoundarySource = {
+      ...ENTRY,
+      key: 'zz-place-council',
+      place_geoid: '9900001',
+      office_types: ['city-council'],
+      url: 'https://gis.example.gov/place-council/query?f=geojson',
+    };
+    const smallZones: BoundarySource = {
+      ...ENTRY,
+      key: 'zz-place-neighborhood',
+      place_geoid: '9900001',
+      office_types: ['neighborhood-commission'],
+      url: 'https://gis.example.gov/place-neighborhood/query?f=geojson',
+    };
+    const { ctx } = scriptedRun((url) =>
+      url === largeWards.url || url === smallZones.url
+        ? { kind: 'body', contentType: 'application/geo+json', body: geojson }
+        : undefined,
+    );
+    const built = await buildWardDistricts(ctx, {
+      entries: [largeWards, smallZones],
+      stateFips: '99',
+      placeOwners: new Map([['9900001', 'census:990001']]),
+      mask: MASK,
+    });
+    expect(built.failures).toEqual([]);
+    expect(built.districts.map((d) => d.key)).toEqual([
+      'ward:9900001:city-council:district-1',
+      'ward:9900001:city-council:district-2',
+      'ward:9900001:neighborhood-commission:district-1',
+      'ward:9900001:neighborhood-commission:district-2',
+    ]);
+
+    // Large council wards (~100k each) and small neighborhood zones (~2k each) both pass their own
+    // 12% balance checks even though measuring them together would yield >190% deviation.
+    const sums = new Map([
+      ['ward:9900001:city-council:district-1', { p1: 102_000 }],
+      ['ward:9900001:city-council:district-2', { p1: 98_000 }],
+      ['ward:9900001:neighborhood-commission:district-1', { p1: 2_050 }],
+      ['ward:9900001:neighborhood-commission:district-2', { p1: 1_950 }],
+    ]);
+    const filtered = filterBalancedWardDistricts(built.districts, sums);
+    expect(filtered.held).toEqual([]);
+    expect(filtered.kept).toHaveLength(4);
+
+    // If only the neighborhood layer fails population balance, settling keeps the new council
+    // wards and restores only the previous neighborhood layer.
+    const prevHash = '2'.repeat(64);
+    const previousWards = new Map<string, readonly StoredWardDistrict[]>([
+      [
+        '9900001',
+        built.districts.map((d) => ({
+          key: d.key,
+          jurisdictionKey: d.jurisdictionKey,
+          name: d.name,
+          geometry: { ...d.geometry, geom_hash: prevHash },
+          ...(d.layerKey === undefined ? {} : { layerKey: d.layerKey }),
+        })),
+      ],
+    ]);
+    const mixedSums = new Map([
+      ['ward:9900001:city-council:district-1', { p1: 102_000 }],
+      ['ward:9900001:city-council:district-2', { p1: 98_000 }],
+      ['ward:9900001:neighborhood-commission:district-1', { p1: 3_000 }],
+      ['ward:9900001:neighborhood-commission:district-2', { p1: 1_000 }],
+    ]);
+    const settled = settleChangedWardBalance(built.districts, mixedSums, previousWards);
+    expect(settled.held).toHaveLength(1);
+    expect(settled.preserved).toEqual([
+      {
+        layer: 'zz-place-neighborhood',
+        unitGeoid: '9900001',
+        reason: 'population_unbalanced',
+        previousCount: 2,
+        fetchedCount: 2,
+      },
+    ]);
+    const councilKept = settled.kept.filter((d) => d.layerKey === 'zz-place-council');
+    const neighborhoodKept = settled.kept.filter((d) => d.layerKey === 'zz-place-neighborhood');
+    expect(councilKept).toHaveLength(2);
+    expect(councilKept.every((d) => d.preserved !== true)).toBe(true);
+    expect(neighborhoodKept).toHaveLength(2);
+    expect(
+      neighborhoodKept.every((d) => d.preserved === true && d.geometry.geom_hash === prevHash),
+    ).toBe(true);
+  });
+
+  it('matches Deep East Texas regional commissioner precincts with County-suffixed unit_map keys', async () => {
+    const sources = await loadBoundarySources();
+    const detcog = sources.find((s) => s.key === 'tx-detcog-regional-commissioner-precincts');
+    expect(detcog).toBeDefined();
+    expect(Object.keys(detcog?.unit_map ?? {})).toHaveLength(11);
+    for (const name of Object.keys(detcog?.unit_map ?? {})) {
+      expect(name.endsWith(' County')).toBe(true);
+    }
+
+    // Every registered entry with a unit_map must have at least one valid unit mapping.
+    for (const source of sources) {
+      if (source.unit_map === undefined) continue;
+      const entries = Object.entries(source.unit_map);
+      expect(entries.length, source.key).toBeGreaterThan(0);
+      for (const [label, geoid] of entries) {
+        expect(label.trim().length, `${source.key}:${label}`).toBeGreaterThan(0);
+        expect(geoid, `${source.key}:${label}`).toMatch(/^\d{5,7}$/u);
+        if (source.state_fips !== undefined) {
+          expect(geoid.startsWith(source.state_fips), `${source.key}:${label}`).toBe(true);
+        }
+      }
+    }
+
+    if (detcog === undefined) return;
+    const sampleFeature = {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: { County: 'Sabine County', PRECINCT: '1' },
+          geometry: {
+            type: 'Polygon',
+            coordinates: [
+              [
+                [-80.6, 34.4],
+                [-80.3, 34.4],
+                [-80.3, 34.7],
+                [-80.6, 34.7],
+                [-80.6, 34.4],
+              ],
+            ],
+          },
+        },
+        {
+          type: 'Feature',
+          properties: { County: 'Sabine County', PRECINCT: '2' },
+          geometry: {
+            type: 'Polygon',
+            coordinates: [
+              [
+                [-80.3, 34.4],
+                [-80.0, 34.4],
+                [-80.0, 34.7],
+                [-80.3, 34.7],
+                [-80.3, 34.4],
+              ],
+            ],
+          },
+        },
+      ],
+    };
+    const result = await multiUnitWardLayerDistricts(sampleFeature, detcog, {
+      unitOwners: new Map([['48403', 'census:48403']]),
+      stateFips: '48',
+      mask: MASK,
+    });
+    expect('districts' in result).toBe(true);
+    if ('districts' in result) {
+      expect(result.districts.map((d) => [d.key, d.name])).toEqual([
+        ['ward:48403:precinct-1', 'Precinct 1'],
+        ['ward:48403:precinct-2', 'Precinct 2'],
+      ]);
+    }
   });
 });

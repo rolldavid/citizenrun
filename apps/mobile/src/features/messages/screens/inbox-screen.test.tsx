@@ -262,7 +262,6 @@ describe('InboxScreenView', () => {
         'inboxLoading',
         'inboxReady',
         'inboxEmpty',
-        'inboxPaused',
         'inboxExpanded',
         'inboxLongNames',
         'inboxError',
@@ -427,36 +426,6 @@ describe('InboxScreenView', () => {
     expect(screen.getByTestId('messages.new')).toBeTruthy();
   });
 
-  it('paused', () => {
-    draw('inboxPaused');
-    const banner = screen.getByTestId('messages.paused');
-    expect(banner.textContent).toContain('Messages are paused for now. Try again later.');
-    // A group and a discussion can still be begun.
-    expect(screen.getByTestId('messages.new')).toBeTruthy();
-    // The conversations stay readable under it.
-    expect(rows()).toHaveLength(7);
-    // The message the switch was given takes the sentence's place.
-    drawView(
-      <InboxScreenView
-        vm={withData('inboxPaused', {
-          dmsOpen: { enabled: false, message: 'Fixture pause message.' },
-        })}
-      />,
-    );
-    expect(screen.getByTestId('messages.paused').textContent).toContain('Fixture pause message.');
-    // An empty inbox still says so while paused.
-    drawView(
-      <InboxScreenView
-        vm={withData('inboxEmpty', { dmsOpen: { enabled: false, message: null } })}
-      />,
-    );
-    expect(screen.getByTestId('messages.paused')).toBeTruthy();
-    expect(screen.getByText('No chats yet.')).toBeTruthy();
-    // Open, there is no banner.
-    draw('inboxReady');
-    expect(screen.queryByTestId('messages.paused')).toBeNull();
-  });
-
   it('empty states', () => {
     const onNewChat = vi.fn();
     drawView(<InboxScreenView vm={fixtures.inboxEmpty} onNewChat={onNewChat} />);
@@ -581,11 +550,11 @@ describe('InboxScreenView', () => {
     );
     expect(toasts.show).toHaveBeenCalledTimes(1);
     // A new one is.
-    view.rerender(wrap(withData('inboxReady', { toast: { seq: 2, code: 'dms_paused' } })));
+    view.rerender(wrap(withData('inboxReady', { toast: { seq: 2, code: 'not_found' } })));
     expect(toasts.show).toHaveBeenCalledTimes(2);
     expect(toasts.show).toHaveBeenLastCalledWith({
       kind: 'error',
-      text: 'Messages are paused for now. Try again later.',
+      text: "This isn't here. It may have been removed.",
     });
     // No refusal, no toast.
     toasts.show.mockClear();

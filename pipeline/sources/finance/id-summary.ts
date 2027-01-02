@@ -48,6 +48,8 @@ export const ID_SUMMARY_URL = `${ID_API}/PublicFilerDetails/GetFilerFinancialSum
 
 export const ID_SUMMARY_PAGE_SIZE = 5000;
 export const ID_SUMMARY_MAX_PAGES = 20;
+/** Maximum fraction of candidate rows allowed to be skipped before flagging/refusing the fetch. */
+export const ID_MAX_SKIPPED_RATIO = 0.05;
 
 export const ID_STATEWIDE_MAP: Readonly<Record<string, string>> = Object.freeze({
   Governor: 'governor',
@@ -73,12 +75,21 @@ export type IdCandidateListing = {
   readonly filerName: string;
   readonly office: string;
   readonly district: string | null;
+  readonly seatZone: string | null;
   readonly jurisdictionText: string | null;
   readonly electionYear: number | null;
   readonly listRaisedCents: number | null;
   readonly listSpentCents: number | null;
+  readonly listBalanceCents: number | null;
   readonly active: boolean;
 };
+
+/** Fraction of candidate list rows skipped due to missing required keys. */
+export function idSkippedRatio(
+  counts: Pick<FinanceSummaryCounts, 'rowsRead' | 'incompleteSkipped'>,
+): number {
+  return counts.rowsRead === 0 ? 0 : counts.incompleteSkipped / counts.rowsRead;
+}
 
 function classifyScope(office: string, jurisdiction: string | null): FinanceSummaryScope {
   if (ID_STATE_OFFICES.has(office)) {
@@ -110,7 +121,7 @@ export function selectIdNewestCandidates(
       continue;
     }
     const filerId = stringField(item, 'filerEntityID') || stringField(item, 'filerEntityId');
-    const guid = stringField(item, 'filerRegistrationGuid');
+    const guid = stringField(item, 'guid') || stringField(item, 'filerRegistrationGuid');
     const office = stringField(item, 'office');
     if (filerId === '' || guid === '' || office === '') {
       counts.incompleteSkipped += 1;
@@ -129,7 +140,11 @@ export function selectIdNewestCandidates(
     const electionYear = rawYear !== null && rawYear <= currentYear ? rawYear : null;
     const rawDistrict =
       typeof item['cityDistrict'] === 'string' ? oneSpace(item['cityDistrict']) : null;
-    const district = normaliseDistrictToken(rawDistrict);
+    const rawSeatZone = typeof item['seatZone'] === 'string' ? oneSpace(item['seatZone']) : '';
+    const seatZone = rawSeatZone === '' ? null : rawSeatZone;
+    const district = normaliseDistrictToken(
+      rawDistrict !== null && rawDistrict !== '' ? rawDistrict : seatZone,
+    );
     const rawJurisdiction =
       typeof item['jurisdiction'] === 'string' ? oneSpace(item['jurisdiction']) : '';
     const jurisdictionText = rawJurisdiction === '' ? null : rawJurisdiction;
@@ -149,6 +164,9 @@ export function selectIdNewestCandidates(
         counts.negativeWithheld += 1;
       },
     );
+    const listBalanceCents = withholdNegative(parseMoneyCents(item['balanceOfFunds']), () => {
+      counts.negativeWithheld += 1;
+    });
 
     const candidate: IdCandidateListing = {
       filerId,
@@ -157,10 +175,12 @@ export function selectIdNewestCandidates(
       filerName,
       office,
       district,
+      seatZone,
       jurisdictionText: scope === 'local' ? jurisdictionText : null,
       electionYear,
       listRaisedCents,
       listSpentCents,
+      listBalanceCents,
       active,
     };
 
@@ -201,22 +221,29 @@ export function buildIdSummaryRows(input: {
     const summary = input.summariesByGuid.get(candidate.filerRegistrationGuid);
     const reportDate = summary?.reportDate ?? null;
 
-    const raisedCents = withholdNegative(summary?.raisedCents ?? candidate.listRaisedCents, () => {
+    let raisedCents = withholdNegative(summary?.raisedCents ?? candidate.listRaisedCents, () => {
       counts.negativeWithheld += 1;
     });
-    const spentCents = withholdNegative(summary?.spentCents ?? candidate.listSpentCents, () => {
+    let spentCents = withholdNegative(summary?.spentCents ?? candidate.listSpentCents, () => {
       counts.negativeWithheld += 1;
     });
-    const rawCash = summary?.cashOnHandCents ?? null;
+    const rawCash =
+      summary?.cashOnHandCents ?? (reportDate !== null ? candidate.listBalanceCents : null);
     let cashOnHandCents = withholdNegative(rawCash, () => {
       counts.negativeWithheld += 1;
     });
-    if (cashOnHandCents !== null && reportDate === null) {
-      counts.undatedCashHeld += 1;
-      cashOnHandCents = null;
+    if (reportDate === null) {
+      // Zero without a reportEndDate indicates no report has been filed, not a filed $0.
+      if (raisedCents === 0) raisedCents = null;
+      if (spentCents === 0) spentCents = null;
+      if (cashOnHandCents !== null) {
+        counts.undatedCashHeld += 1;
+        cashOnHandCents = null;
+      }
     }
 
-    const officeText = `${candidate.office}|${candidate.district ?? ''}|${candidate.jurisdictionText ?? ''}`;
+    const districtToken = candidate.district ?? candidate.seatZone ?? '';
+    const officeText = `${candidate.office}|${districtToken}|${candidate.jurisdictionText ?? ''}`;
     counts.rowsEmitted += 1;
     rows.push({
       state: 'ID',
@@ -268,6 +295,15 @@ async function fetchIdSummaryPayload(ctx: RunContext): Promise<StoredSummaryPayl
     return null;
   }
   const candidates = selectIdNewestCandidates(candidateItems, ctx.today, counts);
+  const skippedRatio = idSkippedRatio(counts);
+  if (counts.rowsRead > 0 && skippedRatio > ID_MAX_SKIPPED_RATIO) {
+    ctx.log.warn('id_finance.high_skip_rate', {
+      rowsRead: counts.rowsRead,
+      incompleteSkipped: counts.incompleteSkipped,
+      skippedRatio: Number(skippedRatio.toFixed(4)),
+    });
+    return null;
+  }
   const summariesByGuid = new Map<string, VendorFinancialSummary>();
   for (const candidate of candidates) {
     const text = await postJsonText({

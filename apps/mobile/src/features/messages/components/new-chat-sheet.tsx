@@ -63,22 +63,14 @@ function WayMark({ icon, round }: { icon: IconName; round: boolean }): JSX.Eleme
 /** The kinds of chats, each with how it begins. */
 function Ways({ vm }: { vm: NewChatViewModel }): JSX.Element {
   const { t } = useInboxT();
-  const paused = !vm.dmsOpen.enabled;
   return (
     <ScrollView showsVerticalScrollIndicator={false}>
       <View style={WAYS}>
         <ListRow
           leading={<WayMark icon="profile" round={true} />}
           title={t('messages:newChat.direct')}
-          {...(paused
-            ? {
-                subtitle: (
-                  <Text role="caption" tone="secondary">
-                    {vm.dmsOpen.message ?? t('errors:dms_paused')}
-                  </Text>
-                ),
-              }
-            : { onPress: vm.onDirect, trailing: { kind: 'chevron' } as const })}
+          onPress={vm.onDirect}
+          trailing={{ kind: 'chevron' }}
           testID="messages.new-direct"
         />
         {vm.roomsOpen ? (

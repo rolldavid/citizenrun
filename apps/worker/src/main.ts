@@ -14,6 +14,7 @@ import type { WorkerRuntime } from './context.ts';
 import { loadEnv, logMissingOwnerInputs } from './env.ts';
 import type { WorkerEnv } from './env.ts';
 import { processStartedAt, writeHeartbeat } from './jobs/ops/heartbeat.ts';
+import { keepRestoreMark, watchDatabaseStart } from './jobs/ops/restore-mark.ts';
 import { errorClassOf } from './jobs/types.ts';
 import { createWorkerAi } from './lib/ai.ts';
 import { createWorkerDb, createWorkerPool } from './lib/db.ts';
@@ -84,7 +85,11 @@ async function start(env: WorkerEnv, logger: Logger): Promise<void> {
   const storage = createWorkerBuckets(env);
   const clock = { now: () => new Date() };
   // Every message handed to Resend or the capture mailer is counted (D-428).
-  const mailer = withEmailCounters(createMailer(env, logger), db, clock, logger);
+  const plainMailer = createMailer(env, logger);
+  const mailer = {
+    ...withEmailCounters(plainMailer, db, clock, logger),
+    unblock: (address: string) => plainMailer.unblock(address),
+  };
   const push = createPushClient(env, logger);
   const keys = loadKeyRing(env.APP_SECRET, env.APP_SECRET_PREVIOUS);
   const outbound = createOutboundFetch(env);
@@ -125,12 +130,21 @@ async function start(env: WorkerEnv, logger: Logger): Promise<void> {
     startedAt: processStartedAt(),
     version: env.RAILWAY_GIT_COMMIT_SHA,
   });
+  // And the mark at once, so private chats open with the worker and not a minute later.
+  const markDeps = { db, storage, enqueue: runtime.enqueue, log: logger };
+  await keepRestoreMark(markDeps);
+  const stopWatching = watchDatabaseStart(markDeps);
   await registerSchedules(boss, logger);
 
   installShutdown(
     createShutdown({
       boss,
-      pool: { end: () => Promise.all([pool.end(), keyLog?.end()]).then(() => undefined) },
+      pool: {
+        end: () => {
+          stopWatching();
+          return Promise.all([pool.end(), keyLog?.end()]).then(() => undefined);
+        },
+      },
       abort,
       logger,
       exit: (code) => process.exit(code),

@@ -6,6 +6,8 @@ import type { SentInvitationInvitee } from './sentInvitationInvitee.ts';
 export interface SentInvitation {
   id: string;
   invitee: SentInvitationInvitee;
+  /** @nullable */
+  account: string | null;
   createdAt: string;
   expiresAt: string;
 }

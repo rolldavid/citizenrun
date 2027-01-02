@@ -156,7 +156,12 @@ const PLACEHOLDER_TYPE: Readonly<Record<ExpandUnitKind, string>> = {
 
 const SCHOOL_DISTRICT_GEOID = /^tiger:(?:unsd|elsd|scsd):(\d{7})$/u;
 
-function targetWardUnitGeoid(target: EntryTarget): string | null {
+export function targetWardUnitGeoid(target: {
+  readonly jurisdictionKind: EntryTarget['jurisdictionKind'];
+  readonly countyGeoid: string | null;
+  readonly placeGeoid: string | null;
+  readonly ownDistrictKey: string;
+}): string | null {
   if (target.jurisdictionKind === 'county') {
     return target.countyGeoid;
   }
@@ -164,6 +169,24 @@ function targetWardUnitGeoid(target: EntryTarget): string | null {
     return SCHOOL_DISTRICT_GEOID.exec(target.ownDistrictKey)?.[1] ?? null;
   }
   return target.placeGeoid;
+}
+
+/**
+ * Resolves a ward district key for `(wardUnit, officeTypeId, labelKey)` against `districtKeys`,
+ * preferring an office-kind-qualified key `ward:<unit>:<officeType>:<label>` when present and
+ * falling back to `ward:<unit>:<label>`.
+ */
+export function resolveWardDistrictKey(
+  districtKeys: ReadonlySet<string>,
+  wardUnit: string | null,
+  officeTypeId: string,
+  labelKey: string,
+): string | null {
+  if (wardUnit === null) return null;
+  const typed = `ward:${wardUnit}:${officeTypeId}:${labelKey}`;
+  if (districtKeys.has(typed)) return typed;
+  const plain = `ward:${wardUnit}:${labelKey}`;
+  return districtKeys.has(plain) ? plain : null;
 }
 
 /** The office columns no source of this stage fills. */
@@ -913,15 +936,9 @@ export function entryOffices(
           ctx.wholeUnitVoters.has(`${target.jurisdictionKey}|${entry.office_type}`));
       const allowedTypes = wardUnit === null ? undefined : ctx.wardOfficeTypes?.get(wardUnit);
       const typeAllowed = allowedTypes === undefined || allowedTypes.has(entry.office_type);
-      const ward = wardUnit === null ? null : `ward:${wardUnit}:${labelKey}`;
+      const ward = resolveWardDistrictKey(ctx.districtKeys, wardUnit, entry.office_type, labelKey);
       let districtKey: string;
-      if (
-        !wholeUnit &&
-        ward !== null &&
-        union === null &&
-        typeAllowed &&
-        ctx.districtKeys.has(ward)
-      ) {
+      if (!wholeUnit && ward !== null && union === null && typeAllowed) {
         districtKey = ward;
       } else {
         districtKey = `parent_fallback:${target.jurisdictionKey}:${labelKey}`;

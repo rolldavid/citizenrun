@@ -4,6 +4,9 @@ export const KEY_LOG_DATABASE = 'keylog';
 /** A secret of the key log: 32 bytes in base64, written in the one way there is. */
 export const KEY_LOG_SECRET_PATTERN = /^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$/;
 
+/** A public key that signs the log's states: the 1,312 bytes of ML-DSA-44 in base64, in the one way there is. */
+export const KEY_LOG_SIGNER_PATTERN = /^[A-Za-z0-9+/]{1749}[AQgw]==$/;
+
 /** The login of whoever writes the log, which nobody else can become (packages/db/sql/key-log.sql). */
 export const KEY_LOG_WRITER = 'keylog_writer';
 

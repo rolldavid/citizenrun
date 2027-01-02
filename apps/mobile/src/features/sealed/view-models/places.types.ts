@@ -20,6 +20,8 @@ export type OwnPlace = {
   isThis: boolean;
   /** It was removed here, and that is not yet confirmed. */
   isLeaving: boolean;
+  /** It waits for the end of an hour, and a touch of a passkey takes it off at once. 'busy': it is asked for. */
+  now?: 'resting' | 'busy' | null;
 };
 
 export type OwnPasskey = {
@@ -29,6 +31,8 @@ export type OwnPasskey = {
   place: PlaceName | null;
   /** It was removed here, and that is not yet confirmed. */
   isLeaving: boolean;
+  /** It waits for the end of an hour, and a touch of a passkey takes it off at once. 'busy': it is asked for. */
+  now?: 'resting' | 'busy' | null;
 };
 
 /** How a press stands. After 'failed' it can be pressed again. */
@@ -48,14 +52,18 @@ export type RemovingPlace = {
 
 /** The question before the chats leave this place. */
 export type LeavingHere = {
-  /** 'keeping': the passkey is being made instead. */
-  state: PressState | 'keeping' | NoSecret;
-  /** The newest messages are kept nowhere else yet: known after the first answer, and asked about once more. */
+  /** 'keeping': the passkey is being made instead. 'refused': the server does not take it now. */
+  state: PressState | 'keeping' | 'refused' | NoSecret;
+  /** The newest messages are or may be kept nowhere else: known after an answer, and said before all that goes on. */
   isBehind: boolean;
+  /** A text still waits to be sent, and goes with the chats. Where a passkey keeps them, `isBehind` says it. */
+  hasUnsent: boolean;
   onCancel: () => void;
   /** Makes the passkey; the chats stay. Null where none can be made. Asked for only where there is none. */
   onKeep: (() => void) | null;
   onConfirm: () => void;
+  /** Takes the chats off this place alone. There only after it could not be taken off the list. */
+  onHere?: (() => void) | null;
 };
 
 export type PlacesReady = {
@@ -73,6 +81,8 @@ export type PlacesReady = {
   /** Null where no code can be scanned. */
   onScan: (() => void) | null;
   onAskRemove: (id: string) => void;
+  /** "Remove now", for what has `now`. */
+  onRemoveNow: (id: string) => void;
   onAskLeave: () => void;
 };
 
@@ -103,8 +113,12 @@ export type ScanViewModel = {
 /** The card that tells the other places of a new one. */
 export type NewPlace = {
   place: PlaceName;
-  /** 'removed' is said once, until it is closed. */
-  state: 'new' | 'removed';
+  /** 'leaving': the person took it off, and it is still on the list. 'removed' is said until it is closed. */
+  state: 'new' | 'leaving' | 'removed';
+  /** With 'leaving': until then the list changes only with a passkey, or not from here. */
+  waitsUntil?: string | null;
+  /** With 'leaving': a touch of a passkey takes it off at once. */
+  onNow?: { isBusy: boolean; onPress: () => void } | null;
   /** What "No" asks before anything happens. */
   removing: RemovingPlace | null;
   /** "Yes": it was this person. */

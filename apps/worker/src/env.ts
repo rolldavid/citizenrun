@@ -1,6 +1,7 @@
 import {
   KEY_LOG_PASSWORD_PATTERN,
   KEY_LOG_SECRET_PATTERN,
+  KEY_LOG_SIGNER_PATTERN,
   keyLogDatabaseUrl,
 } from '@citizenrun/db';
 import { EnvError, parseEnv } from '@citizenrun/shared';
@@ -63,9 +64,15 @@ export type WorkerEnv = Readonly<{
    * The key log of protected chats: the URL of its own database, beside the application's on the same
    * server, the secret that hides its names, and the key that signs its states. Null while neither of
    * the two is set (KEY_LOG_NAME_SECRET, KEY_LOG_SIGNING_KEY), and deployed also without the password
-   * of its own login (KEY_LOG_DB_PASSWORD).
+   * of its own login (KEY_LOG_DB_PASSWORD). `olderSigners`: the public keys that signed before the one in
+   * use, none until it was changed (KEY_LOG_OLDER_SIGNERS).
    */
-  keyLog: Readonly<{ databaseUrl: string; nameSecret: string; signingKey: string }> | null;
+  keyLog: Readonly<{
+    databaseUrl: string;
+    nameSecret: string;
+    signingKey: string;
+    olderSigners: readonly string[];
+  }> | null;
   /** 64 lower-case hex characters, the same value as the API's (D-244). */
   APP_SECRET: string;
   /** The secret in force before the last rotation, or null (no rotation). */
@@ -278,6 +285,8 @@ const KEY_LOG_SECRETS = ['KEY_LOG_NAME_SECRET', 'KEY_LOG_SIGNING_KEY'] as const;
 // The password of the log's own login. On a developer's machine there is none, and the log is opened with the
 // application's. Deployed, a log without it is a log without its secrets.
 const KEY_LOG_PASSWORD = 'KEY_LOG_DB_PASSWORD';
+// Public keys with commas between them. Without the one before, a log whose key was changed stands still.
+const KEY_LOG_OLDER_SIGNERS = 'KEY_LOG_OLDER_SIGNERS';
 
 // A half or a malformed value is refused everywhere: a log under a wrong key would be another log.
 function parseKeyLog(
@@ -289,6 +298,10 @@ function parseKeyLog(
   const password = source[KEY_LOG_PASSWORD];
   if (password !== undefined && !KEY_LOG_PASSWORD_PATTERN.test(password)) {
     problems.add(KEY_LOG_PASSWORD);
+  }
+  const olderSigners = source[KEY_LOG_OLDER_SIGNERS]?.split(',') ?? [];
+  if (!olderSigners.every((key) => KEY_LOG_SIGNER_PATTERN.test(key))) {
+    problems.add(KEY_LOG_OLDER_SIGNERS);
   }
   if (nameSecret === undefined && signingKey === undefined) {
     return null;
@@ -309,7 +322,9 @@ function parseKeyLog(
   }
   // One that is no URL is refused by the schema.
   const databaseUrl = keyLogDatabaseUrl(source.DATABASE_URL, password);
-  return databaseUrl === null ? null : Object.freeze({ databaseUrl, nameSecret, signingKey });
+  return databaseUrl === null
+    ? null
+    : Object.freeze({ databaseUrl, nameSecret, signingKey, olderSigners });
 }
 
 const WorkerEnvSchema = z.object({

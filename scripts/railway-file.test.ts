@@ -249,6 +249,7 @@ describe('.railway/railway.ts', () => {
       'EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID',
       'APP_SECRET_PREVIOUS',
       'KEY_LOG_NAME_SECRET',
+      'CHAT_STORE_KEYS',
       'REVIEW_SIGNIN_EMAILS',
       'REVIEW_SIGNIN_CODE',
       'GEO_API_KEY',
@@ -356,6 +357,7 @@ describe('.railway/railway.ts', () => {
         'KEY_LOG_NAME_SECRET',
         'KEY_LOG_SIGNING_KEY',
         'KEY_LOG_DB_PASSWORD',
+        'KEY_LOG_OLDER_SIGNERS',
         'EMAIL_MONTHLY_QUOTA',
         'EMAIL_DAILY_QUOTA',
         ...DATA,
@@ -891,7 +893,7 @@ describe('.railway/railway.ts', () => {
             ? {
                 MIN_CLIENT_VERSION_IOS: literal('1.0.0'),
                 MIN_CLIENT_VERSION_ANDROID: literal('1.0.0'),
-                MIN_CLIENT_VERSION_WEB: literal('1.2.0'),
+                MIN_CLIENT_VERSION_WEB: literal('1.3.0'),
               }
             : {},
         );
@@ -955,6 +957,7 @@ describe('.railway/railway.ts', () => {
       'EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID',
       'APP_SECRET_PREVIOUS',
       'KEY_LOG_NAME_SECRET',
+      'CHAT_STORE_KEYS',
       'REVIEW_SIGNIN_EMAILS',
       'REVIEW_SIGNIN_CODE',
       'GEO_API_KEY',
@@ -995,6 +998,7 @@ describe('.railway/railway.ts', () => {
       'KEY_LOG_NAME_SECRET',
       'KEY_LOG_SIGNING_KEY',
       'KEY_LOG_DB_PASSWORD',
+      'KEY_LOG_OLDER_SIGNERS',
       'EMAIL_MONTHLY_QUOTA',
       'EMAIL_DAILY_QUOTA',
       'DATA_BUCKET',

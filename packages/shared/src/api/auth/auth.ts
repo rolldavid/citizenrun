@@ -18,6 +18,7 @@ import type {
   EmailStartResult,
   ErrorEnvelope,
   LogoutAllBody,
+  LogoutAllResult,
   LogoutBody,
   LogoutResult,
   NonceResult,
@@ -733,8 +734,8 @@ export const getLogoutAllUrl = () => {
 export const logoutAll = async (
   logoutAllBody: LogoutAllBody,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<void> => {
-  return apiFetch<void>(getLogoutAllUrl(), {
+): Promise<LogoutAllResult | void> => {
+  return apiFetch<LogoutAllResult | void>(getLogoutAllUrl(), {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),

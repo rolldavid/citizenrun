@@ -29,7 +29,7 @@ import type { ReportResult, Reporter } from './report-row.ts';
 type Report = { reason: ReportReason; note: string | null; addrHash: string | null; now: Date };
 
 /** The row of a new report under the reporter's daily limit, or the one they made before. It is their turn. */
-async function storeReport(
+export async function storeRoomReport(
   tx: Tx,
   reporter: Reporter,
   target: { type: 'room_message' | 'room'; id: string },
@@ -116,7 +116,7 @@ export async function createRoomReport(
         ? await reportedMessage(tx, { messageId: targetId, roomId, reporterId, floor })
         : null;
       const target = { type: targetType, id: ofMessage ? targetId : roomId };
-      const stored = await storeReport(tx, reporter, target, report);
+      const stored = await storeRoomReport(tx, reporter, target, report);
       if (!stored.created) {
         return stored;
       }
@@ -161,7 +161,7 @@ export async function reportDiscussion(
   const report: Report = { reason, note: normalizeSocialText(body.note), addrHash, now };
   await deps.db.transaction(async (tx) => {
     await countInTurn(tx, reporter.userId);
-    const stored = await storeReport(tx, reporter, { type: 'room', id }, report);
+    const stored = await storeRoomReport(tx, reporter, { type: 'room', id }, report);
     if (stored.created) {
       await enqueueUrgentAlert(deps, tx, reason, stored.id);
     }

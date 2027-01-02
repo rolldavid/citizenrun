@@ -10,6 +10,7 @@ import {
 import {
   captureLogs,
   createTestBoss,
+  fakeSignatureChecks,
   getTestBucket,
   getTestDb,
   insertConversation,
@@ -83,6 +84,7 @@ async function reconcile(apply = true): Promise<ReconcileReport> {
         db: db(),
         boss: bossInstance,
         enqueue: createEnqueue(bossInstance),
+        checks: fakeSignatureChecks,
       }),
       objects: createReconcileObjects({
         backups: await getTestBucket('backups'),
@@ -90,6 +92,8 @@ async function reconcile(apply = true): Promise<ReconcileReport> {
       }),
       keys: RING,
       compareNames: () => Promise.resolve(null),
+      acceptDatabase: () => Promise.resolve(),
+      lastCounted: () => Promise.resolve(null),
       log: createLogger({ service: 'worker', level: 'debug', sink: captureLogs().sink }),
       now: () => new Date(),
     },

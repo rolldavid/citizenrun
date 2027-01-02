@@ -156,7 +156,7 @@ describe('POST /v1/auth/apple/handoff', () => {
     const info = await expectSignedIn(
       await handoff({ code, nonce: nonce.nonce, signup: signup() }),
     );
-    expect(Object.keys(info).sort()).toEqual(['created', 'expiresAt', 'me', 'token']);
+    expect(Object.keys(info).sort()).toEqual(['created', 'expiresAt', 'mark', 'me', 'token']);
   });
 
   it('the hand-off signs the new user in', async () => {

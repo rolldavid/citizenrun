@@ -64,6 +64,16 @@ export type PrivateChatsNote = {
   hasLooked?: true;
   /** A text of theirs has not left this device yet. */
   hasWaiting?: true;
+  /**
+   * They were taken off this device by their person, and the server has not taken that yet. They go with
+   * the session, whether it has or not.
+   */
+  isLeaving?: true;
+  /**
+   * With `until` of chats that go: the session was closed from elsewhere, so they stay where nobody can open
+   * them without the server.
+   */
+  isClosed?: true;
   /** In this session the end of every session was asked for in this browser. */
   isEndAsked?: true;
   /**
@@ -101,8 +111,8 @@ export type RemindersSeen = {
 /** The questions about the other places of the private chats of the person who was here last. */
 export type PlacesNote = {
   person: string;
-  /** A passkey opened the chats here, and they are to be asked which places are theirs. */
-  asks?: { passkey: string | null };
+  /** They have said which places are theirs, of the return to their chats that counts up to then. */
+  answeredFor?: string;
   /** They were told of every place that was added up to then. */
   toldUntil?: string;
   /** They know that some of the messages are missing. */
@@ -128,7 +138,7 @@ export type StorageEntries = {
   'privateChats.listSeen': string; // user data; when other devices were named for the account, as last told here, an ISO instant
   [key: `privateChats:of:${string}`]: PrivateChatsNote; // the suffix is a person's id
   'privateChats.ownList': OwnListNote; // which list of devices this browser knew; goes as its person logs out
-  'privateChats.places': PlacesNote; // whose other places are to be asked about, and what was told of them
+  'privateChats.places': PlacesNote; // what somebody has said and was told of their other places
   'reminders.seen': RemindersSeen; // whose reminders were closed, how often and when
   'passkey.used': true; // a passkey has signed somebody in here, so the button asks for one at once
   'wayIn.told': string; // user data; the new way in that this device has told of, by the instant it works from

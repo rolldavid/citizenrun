@@ -1,0 +1,78 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "129e50ff-6f39-4af8-9127-48513c70130f",
+  "prevIds": [
+    "fbd2885a-9e8c-425e-860e-a098167bf149",
+    "6c425e56-fd28-44b1-becd-ed20f2afc528"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chat_stores",
+        "aside_cause"
+      ],
+      "writes": [
+        "s|col|public.chat_stores.aside_cause",
+        "n|col|public.chat_stores.aside_cause",
+        "e|col|public.chat_stores.aside_cause"
+      ],
+      "reads": [
+        "n|tbl|public.chat_stores",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "chat_stores"
+      ],
+      "writes": [
+        "s|ck|public.chat_stores.chat_stores_aside_cause_check",
+        "n|ck|public.chat_stores.chat_stores_aside_cause_check",
+        "e|ck|public.chat_stores.chat_stores_aside_cause_check",
+        "n|con|public.chat_stores.chat_stores_aside_cause_check"
+      ],
+      "reads": [
+        "n|tbl|public.chat_stores",
+        "n|sch|public",
+        "n|col|public.chat_stores.aside_cause",
+        "n|col|public.chat_stores.aside_at"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_stores",
+        "name": "aside_cause",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_stores",
+        "name": "chat_stores_aside_cause_check",
+        "value": "\"aside_cause\" is null or (\"aside_cause\" = 'fresh_start' and \"aside_at\" is not null)",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

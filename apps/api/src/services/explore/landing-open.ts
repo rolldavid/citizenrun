@@ -2,6 +2,7 @@ import type { LandingOpen } from '@citizenrun/shared';
 import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { isDatabaseBusy } from '../../lib/sql-state.ts';
+import { messagesOpen } from '../protected/open.ts';
 
 const CLOSED: LandingOpen = { dms: false, rooms: false, activity: false };
 const lastKnown = new WeakMap<Deps, LandingOpen>();
@@ -14,7 +15,7 @@ export async function landingOpen(deps: Deps): Promise<LandingOpen> {
   const flags = flagsOf(deps);
   try {
     const [dms, rooms, activity] = await Promise.all([
-      flags.isOn('dms_open'),
+      messagesOpen(deps),
       flags.isOn('room_joins_open'),
       flags.isOn('activity_reader_on'),
     ]);

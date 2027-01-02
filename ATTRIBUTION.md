@@ -169,6 +169,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Wyoming Secretary of State: https://www.wycampaignfinance.gov/
 - Alabama Secretary of State: https://fcpa.alabamavotes.gov/
 - Maine Commission on Governmental Ethics and Election Practices: https://maplight.atlassian.net/
+- Nebraska Accountability and Disclosure Commission: https://nadc.nebraska.gov/
 - New Jersey Election Law Enforcement Commission: https://www.njelecefilesearch.com/
 - New Mexico Secretary of State: https://login.cfis.sos.state.nm.us/
 - Oklahoma Ethics Commission: https://guardian.ok.gov/
@@ -218,3 +219,6 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Oregon Secretary of State: https://data.oregon.gov/
 - U.S. Department of the Interior, Bureau of Indian Affairs: https://services1.arcgis.com/
 - North Carolina State Board of Elections: https://s3.amazonaws.com/
+- Tennessee Registry of Election Finance: https://apps.tn.gov/
+- Montana Commissioner of Political Practices: https://cers-ext.mt.gov/
+- Florida Department of State, Division of Elections: https://dos.elections.myflorida.com/

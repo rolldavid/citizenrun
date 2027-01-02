@@ -8,6 +8,7 @@ import {
   checkLookup,
   KeyLog,
   logAt,
+  LogError,
   migrateLog,
   NameSecret,
   newSecrets,
@@ -15,7 +16,7 @@ import {
   runLog,
   StateSigner,
 } from '@citizenrun/key-log';
-import type { LogName, LogState, LogValue, LogWriter } from '@citizenrun/key-log';
+import type { LogName, LogState, LogValue, LogWriter, Proof } from '@citizenrun/key-log';
 import { ERROR_CODES } from '@citizenrun/shared';
 import { and, eq, sql } from 'drizzle-orm';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
@@ -275,6 +276,49 @@ describe('the key log beside the lists of devices', () => {
     );
     expect(JSON.stringify(said)).not.toContain(ben.account);
   }, 30_000);
+
+  it('leaves out the proof of a name that is damaged and no other, and says so once', async () => {
+    const { ann, ben } = await two(at.testApp);
+    const handle = await handleOf(ben.account);
+    await at.put({ type: 'account', account: ben.account });
+    await at.put({ type: 'account', account: ann.account }, { type: 'handle', handle });
+    // What the log does when a row that this name needs cannot be read. Which rows those are is chance.
+    class DamagedAtBen extends KeyLog {
+      #refuses(name: LogName): boolean {
+        return name.type === 'account' && name.account === ben.account;
+      }
+      override lookup(name: LogName): Promise<Proof | null> {
+        return this.#refuses(name) ? Promise.reject(new LogError('damaged')) : super.lookup(name);
+      }
+      override history(name: LogName, known: number | null): Promise<Proof | null> {
+        return this.#refuses(name)
+          ? Promise.reject(new LogError('damaged'))
+          : super.history(name, known);
+      }
+    }
+    const { deps } = at.testApp;
+    Object.assign(deps, { keyLog: new DamagedAtBen(at.writer) });
+    const [viewer] = await db()
+      .select({ userId: sessions.userId, sessionId: sessions.id })
+      .from(sessions)
+      .where(eq(sessions.userId, ann.account));
+    const accounts = [ben.account, ann.account];
+    for (let time = 0; time < 2; time += 1) {
+      const said = await proofsOf(deps, viewer as Viewer, { accounts, handles: true });
+      expect(said.get(ben.account)).toMatchObject({ proof: null, provenHandle: handle });
+      expect(said.get(ann.account)?.proof).toMatchObject({ type: 'lookup' });
+    }
+    // The own line of whoever's it is.
+    await refused(await ben.get('/chat-log/own'), 'unavailable');
+    expect((await ann.get('/chat-log/own')).status).toBe(200);
+    expect((await queuedJobs(db(), 'ops.alert')).map(({ data }) => data)).toEqual([
+      { kind: 'key_log_damaged', values: {} },
+    ]);
+    const lines = JSON.stringify(at.testApp.logs.filter(({ parsed }) => parsed.why === 'damaged'));
+    expect(lines).toContain('keylog.unavailable');
+    expect(lines).not.toContain(ben.account);
+    expect(lines).not.toContain(handle);
+  });
 
   it('answers somebody who asks for very many without the proofs, and with the lists', async () => {
     const { ann, ben } = await two(at.testApp);

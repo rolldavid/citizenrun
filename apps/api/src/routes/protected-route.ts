@@ -33,9 +33,22 @@ const EVERY_WRITE = [
 
 /**
  * What a new chat, a new period and a change carry, for the devices of two people: some four times the
- * largest there is. A group will need more, by the number of its devices.
+ * largest there is.
  */
 export const CHANGE_BODY_BYTES = 640 * 1024;
+/**
+ * The same for the largest group. A thousand people with 3,000 devices begin with 5.1 MB, the first change
+ * after it that lets in a hundred devices has 6.5, and each may have a megabyte of a tree beside it.
+ */
+export const GROUP_BODY_BYTES = 8 * 1024 * 1024;
+/** Pieces of a tree that go ahead: a megabyte of them. */
+export const TREES_BODY_BYTES = 1_536 * 1024;
+
+/**
+ * What carries keys of the sealed copy, one of up to 16 KB for each device and each passkey of a person,
+ * with an entry of their list.
+ */
+export const COPY_KEYS_BODY_BYTES = 256 * 1024;
 
 type Shape = {
   method: 'get' | 'post';
@@ -45,6 +58,7 @@ type Shape = {
   says: string;
   rateLimit: RateLimitPolicyName;
   bodyLimitBytes?: number;
+  largeBodyLimitBytes?: number;
   params?: z.ZodObject;
   query?: z.ZodObject;
   body?: z.ZodType;
@@ -70,7 +84,7 @@ function errorResponses(codes: readonly ErrorCode[]): RouteConfig['responses'] {
 
 export function protectedRoute(shape: Shape): ApiRoute {
   const { method, path, operationId, says, rateLimit, params, query, body, answer } = shape;
-  const { bodyLimitBytes } = shape;
+  const { bodyLimitBytes, largeBodyLimitBytes } = shape;
   const errors = [...EVERY, ...(method === 'get' ? [] : EVERY_WRITE), ...shape.errors];
   return defineRoute({
     method,
@@ -94,6 +108,7 @@ export function protectedRoute(shape: Shape): ApiRoute {
       auth: 'onboarded',
       rateLimit,
       ...(bodyLimitBytes === undefined ? {} : { bodyLimitBytes }),
+      ...(largeBodyLimitBytes === undefined ? {} : { largeBodyLimitBytes }),
     },
     errors,
   });

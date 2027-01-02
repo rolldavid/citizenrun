@@ -18,6 +18,7 @@ import {
   normalizeBoardArrangement,
 } from './board-sizes.ts';
 import type { StateVerifiedBoardSizes } from './board-sizes.ts';
+import { resolveWardDistrictKey, targetWardUnitGeoid } from './offices.ts';
 import type { FallbackPlan } from './offices.ts';
 import type { ExpandUnit } from './units.ts';
 
@@ -68,7 +69,7 @@ export type InventoryOfficesInput = {
   readonly unitOffices: ReadonlyMap<string, readonly InventoryUnitOffice[]>;
   /** The inventory run's finish instant: the title proof's `checked_at`. */
   readonly checkedAt: string;
-  /** Stage 1's ward district keys (`ward:<place GEOID>:<label>`). */
+  /** Stage 1's ward district keys (`ward:<unit GEOID>:<label>` or `ward:<unit GEOID>:<office type>:<label>`). */
   readonly wards: ReadonlySet<string>;
   /** Verified per-unit board sizes and removals for the state (used to size mixed boards). */
   readonly verifiedBoardSizes?: StateVerifiedBoardSizes;
@@ -398,8 +399,14 @@ export function inventoryOffices(input: InventoryOfficesInput): InventoryOfficeP
     let fallback: FallbackPlan | null = null;
     if (row.label !== null) {
       const labelKey = kebab(row.label);
-      const ward = unit.placeGeoid === null ? null : `ward:${unit.placeGeoid}:${labelKey}`;
-      if (ward !== null && input.wards.has(ward)) {
+      const wardUnit = targetWardUnitGeoid({
+        jurisdictionKind: unit.kind,
+        countyGeoid: unit.countyGeoid,
+        placeGeoid: unit.placeGeoid,
+        ownDistrictKey: unit.ownDistrictKey,
+      });
+      const ward = resolveWardDistrictKey(input.wards, wardUnit, row.office_type_id, labelKey);
+      if (ward !== null) {
         districtKey = ward;
       } else {
         districtKey = `parent_fallback:${unit.key}:${labelKey}`;

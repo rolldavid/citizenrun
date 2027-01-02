@@ -1,0 +1,1 @@
+ALTER TABLE "chat_queues" ADD COLUMN "next_period" integer;

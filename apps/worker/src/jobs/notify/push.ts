@@ -31,7 +31,9 @@ import {
 import { loadPushRows } from './push-load.ts';
 import { pushGroupActive } from './push-group-active.ts';
 import { pushMessage } from './push-message.ts';
+import { pushSignedOut } from './push-signed-out.ts';
 import { pushWaiting } from './push-waiting.ts';
+import { pushWanted } from './push-wanted.ts';
 import type { StoredNotification } from './push-load.ts';
 import { splitByQuietHours } from './quiet-hours.ts';
 import type { QuietTokenRow } from './quiet-hours.ts';
@@ -363,7 +365,7 @@ async function pushNotification(
   if (!isPushType(type)) {
     return;
   }
-  if (!resolveNotificationSetting(recipient.notification_settings, type, 'push')) {
+  if (!pushWanted(recipient.notification_settings, type, row.target)) {
     return;
   }
   const tokens = await loadTokens(ctx, recipient.id, payload.sessionIds, type);
@@ -548,6 +550,8 @@ export const notifyPush: JobDefinition<'notify.push'> = {
         return pushGroupActive(payload, ctx);
       case 'waiting':
         return pushWaiting(payload, ctx);
+      case 'signed_out':
+        return pushSignedOut(ctx);
       default:
         return assertNever(payload);
     }

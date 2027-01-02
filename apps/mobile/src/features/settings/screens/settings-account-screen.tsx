@@ -15,7 +15,7 @@ import type { SettingsT } from '@/features/settings/components/settings-translat
 import { useToastOn } from '@/features/settings/components/use-toast-on';
 import type { SettingsAccountViewModel } from '@/features/settings/view-models/settings-account.types';
 import { useSettingsAccountViewModel } from '@/features/settings/view-models/use-settings-account-view-model';
-import { localDateOf } from '@/features/settings/components/instant-text';
+import { instantTime, localDateOf } from '@/features/settings/components/instant-text';
 import { CHATS_PASSKEY_OPEN } from '@/lib/chats-passkey-open';
 import { dayOf } from '@/lib/day-after';
 import { head } from '@/platform/head';
@@ -156,6 +156,8 @@ export function SettingsAccountScreenView({ vm }: { vm: SettingsAccountViewModel
         const { me, ways } = data;
         const { change, waiting } = ways;
         const isWaiting = stale || change !== null;
+        const { stays } = data.logoutAll;
+        const until = stays === null ? null : instantTime(stays.until, i18n.language);
         return (
           <>
             <SettingsGroup label={t('settings:account.email')} first={true}>
@@ -222,6 +224,28 @@ export function SettingsAccountScreenView({ vm }: { vm: SettingsAccountViewModel
                   />
                 );
               })}
+              {ways.notKept === null ? null : (
+                <View style={WARNING}>
+                  {ways.notKept.onAgain === null ? (
+                    <Notice
+                      kind="warning"
+                      text={t('settings:account.passkeyNoChats')}
+                      testID="settings.account-not-kept"
+                    />
+                  ) : (
+                    <Notice
+                      kind="warning"
+                      text={t('settings:account.passkeyNotKept')}
+                      action={{
+                        label: t('common:device.tryAgain'),
+                        onPress: ways.notKept.onAgain,
+                        testID: 'settings.account-keep-again',
+                      }}
+                      testID="settings.account-not-kept"
+                    />
+                  )}
+                </View>
+              )}
               {me.signInMethods.map((method, index) => {
                 const row = methodRow(method, t);
                 return (
@@ -295,6 +319,28 @@ export function SettingsAccountScreenView({ vm }: { vm: SettingsAccountViewModel
                   testID="settings.logout-all"
                 />
               </View>
+              {stays === null || until === null ? null : (
+                <View style={WARNING}>
+                  {stays.onTouch === null || stale ? (
+                    <Notice
+                      kind="info"
+                      text={t('settings:account.oneStays', { time: until })}
+                      testID="settings.account-stays"
+                    />
+                  ) : (
+                    <Notice
+                      kind="info"
+                      text={t('settings:account.oneStaysPasskey', { time: until })}
+                      action={{
+                        label: t('settings:account.usePasskey'),
+                        onPress: stays.onTouch,
+                        testID: 'settings.account-stays-passkey',
+                      }}
+                      testID="settings.account-stays"
+                    />
+                  )}
+                </View>
+              )}
             </View>
             <Dialog
               open={asking}

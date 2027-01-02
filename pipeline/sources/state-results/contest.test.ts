@@ -2645,4 +2645,707 @@ describe('resolveResultContest through the contest inventory', () => {
       ),
     ).toBeNull();
   });
+
+  it('places local county, municipal, and single-county school contests via county-scoped state contest-map fallback across IA clarity, PA clarity, and MI enhanced while blocking statewide, federal, multi-county, cross-county same-name, and party/precinct contests', () => {
+    const mkTally = (overrides: Partial<ContestTally>): ContestTally => ({
+      contestName: '',
+      jurisdictionText: null,
+      districtText: null,
+      partyText: null,
+      electionLabel: '2025 General Election',
+      magnitude: 1,
+      candidates: [
+        { name: 'Jordan Sample', partyText: null, votes: 1400, writeIn: false },
+        { name: 'Taylor Sample', partyText: null, votes: 950, writeIn: false },
+      ],
+      writeInTotal: 0,
+      ...overrides,
+    });
+
+    // 1. Iowa county Clarity (`clarity-enr`): Polk County vs Dallas County, same-name cities,
+    // multi-county school district, statewide/federal offices, and party/precinct committees.
+    const iaParse: ParseContext = {
+      state: 'IA',
+      today: '2026-12-31',
+      checkedAt: '2026-12-31T00:00:00.000Z',
+      jurisdictions: [
+        { key: 'state:IA', kind: 'state', name: 'Iowa', parentKey: null },
+        { key: 'census:190153', kind: 'county', name: 'Polk County', parentKey: 'state:IA' },
+        { key: 'census:190049', kind: 'county', name: 'Dallas County', parentKey: 'state:IA' },
+        { key: 'census:190169', kind: 'county', name: 'Story County', parentKey: 'state:IA' },
+        { key: 'census:191001', kind: 'city', name: 'Des Moines city', parentKey: 'census:190153' },
+        { key: 'census:191002', kind: 'city', name: 'Oakridge city', parentKey: 'census:190153' },
+        { key: 'census:191003', kind: 'city', name: 'Oakridge city', parentKey: 'census:190049' },
+        { key: 'census:191004', kind: 'city', name: 'Unknowncity city', parentKey: null },
+        {
+          key: 'census:192001',
+          kind: 'school_district',
+          name: 'Ankeny Community School District',
+          parentKey: 'census:190153',
+        },
+        {
+          key: 'census:192002',
+          kind: 'school_district',
+          name: 'Waukee Community School District',
+          parentKey: 'census:190049',
+        },
+      ],
+      districts: [
+        { key: 'tiger:county:19153', name: 'Polk County', jurisdictionKey: 'census:190153' },
+        { key: 'tiger:county:19049', name: 'Dallas County', jurisdictionKey: 'census:190049' },
+      ],
+      offices: [
+        {
+          slug: 'ia-governor',
+          title: 'Governor of Iowa',
+          jurisdictionKey: 'state:IA',
+          districtKey: 'tiger:state:19',
+          officeTypeId: 'governor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ia-us-house-3',
+          title: 'U.S. Representative, Congressional District 3',
+          jurisdictionKey: 'state:IA',
+          districtKey: 'tiger:cd:1903',
+          officeTypeId: 'us-house',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ia-state-senate-17',
+          title: 'State Senator, District 17',
+          jurisdictionKey: 'state:IA',
+          districtKey: 'tiger:sldu:19017',
+          officeTypeId: 'state-senate',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ia-polk-county-sheriff',
+          title: 'Polk County Sheriff',
+          jurisdictionKey: 'census:190153',
+          districtKey: 'tiger:county:19153',
+          officeTypeId: 'sheriff',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ia-des-moines-council',
+          title: 'Des Moines city Council',
+          jurisdictionKey: 'census:191001',
+          districtKey: 'tiger:place:1921000',
+          officeTypeId: 'city-council',
+          seats: 6,
+          placeholder: false,
+        },
+        {
+          slug: 'ia-polk-oakridge-mayor',
+          title: 'Oakridge city Mayor',
+          jurisdictionKey: 'census:191002',
+          districtKey: 'tiger:place:1999002',
+          officeTypeId: 'mayor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ia-dallas-oakridge-mayor',
+          title: 'Oakridge city Mayor',
+          jurisdictionKey: 'census:191003',
+          districtKey: 'tiger:place:1999003',
+          officeTypeId: 'mayor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ia-unknowncity-mayor',
+          title: 'Unknowncity city Mayor',
+          jurisdictionKey: 'census:191004',
+          districtKey: 'tiger:place:1999004',
+          officeTypeId: 'mayor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ia-ankeny-school-board',
+          title: 'Ankeny Community School District Board of Directors',
+          jurisdictionKey: 'census:192001',
+          districtKey: 'tiger:unsd:1903690',
+          officeTypeId: 'school-board',
+          seats: 7,
+          placeholder: false,
+        },
+        {
+          slug: 'ia-waukee-school-board',
+          title: 'Waukee Community School District Board of Directors',
+          jurisdictionKey: 'census:192002',
+          districtKey: 'tiger:unsd:1929970',
+          officeTypeId: 'school-board',
+          seats: 7,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const iaInventory: InventoryResolveContext = {
+      rules: [],
+      offices: [],
+      units: [
+        {
+          key: 'census:190153',
+          kind: 'county',
+          name: 'Polk County',
+          folded: 'polk county',
+          countyGeoids: ['19153'],
+          active: true,
+        },
+        {
+          key: 'census:190049',
+          kind: 'county',
+          name: 'Dallas County',
+          folded: 'dallas county',
+          countyGeoids: ['19049'],
+          active: true,
+        },
+        {
+          key: 'census:190169',
+          kind: 'county',
+          name: 'Story County',
+          folded: 'story county',
+          countyGeoids: ['19169'],
+          active: true,
+        },
+        {
+          key: 'census:191001',
+          kind: 'city',
+          name: 'Des Moines city',
+          folded: 'des moines city',
+          countyGeoids: ['19153'],
+          active: true,
+        },
+        {
+          key: 'census:191002',
+          kind: 'city',
+          name: 'Oakridge city',
+          folded: 'oakridge city',
+          countyGeoids: ['19153'],
+          active: true,
+        },
+        {
+          key: 'census:191003',
+          kind: 'city',
+          name: 'Oakridge city',
+          folded: 'oakridge city',
+          countyGeoids: ['19049'],
+          active: true,
+        },
+        {
+          key: 'census:191004',
+          kind: 'city',
+          name: 'Unknowncity city',
+          folded: 'unknowncity city',
+          countyGeoids: [],
+          active: true,
+        },
+        {
+          key: 'census:192001',
+          kind: 'school_district',
+          name: 'Ankeny Community School District',
+          folded: 'ankeny community school district',
+          countyGeoids: ['19153'],
+          active: true,
+        },
+        {
+          key: 'census:192002',
+          kind: 'school_district',
+          name: 'Waukee Community School District',
+          folded: 'waukee community school district',
+          countyGeoids: ['19049', '19153'],
+          active: true,
+        },
+      ],
+    };
+    const iaClaritySrc: ResultContestSource = {
+      id: 'clarity-enr',
+      resolver: 'inventory',
+      severalPerDate: true,
+      countyScoped: true,
+    };
+
+    // Single-county Polk County Sheriff, Des Moines City Council Ward 2, and Ankeny School Board place cleanly.
+    expect(
+      resolveResultContest(
+        'IA',
+        mkTally({
+          contestName: 'County Sheriff',
+          jurisdictionText: 'Polk County',
+          electionLabel: '2024 General Election',
+        }),
+        '2024-11-05',
+        URL_OF,
+        iaParse,
+        iaClaritySrc,
+        iaInventory,
+      )?.officeSlug,
+    ).toBe('ia-polk-county-sheriff');
+
+    expect(
+      resolveResultContest(
+        'IA',
+        mkTally({
+          contestName: 'Des Moines City Council Ward 2',
+          jurisdictionText: 'Polk County',
+          electionLabel: '2025 City-School Election',
+        }),
+        '2025-11-04',
+        URL_OF,
+        iaParse,
+        iaClaritySrc,
+        iaInventory,
+      ),
+    ).toMatchObject({
+      officeSlug: 'ia-des-moines-council',
+      seatKey: 'ward-2',
+      kind: 'general',
+    });
+
+    expect(
+      resolveResultContest(
+        'IA',
+        mkTally({
+          contestName: 'Ankeny Community School District Director',
+          jurisdictionText: 'Polk County',
+          electionLabel: '2025 City-School Election',
+        }),
+        '2025-11-04',
+        URL_OF,
+        iaParse,
+        iaClaritySrc,
+        iaInventory,
+      )?.officeSlug,
+    ).toBe('ia-ankeny-school-board');
+
+    // Duplicate municipality name across counties: matches ONLY inside reporting county, blocks in third county and when county is absent.
+    expect(
+      resolveResultContest(
+        'IA',
+        mkTally({
+          contestName: 'Oakridge Mayor',
+          jurisdictionText: 'Polk County',
+          electionLabel: '2025 City-School Election',
+        }),
+        '2025-11-04',
+        URL_OF,
+        iaParse,
+        iaClaritySrc,
+        iaInventory,
+      )?.officeSlug,
+    ).toBe('ia-polk-oakridge-mayor');
+
+    expect(
+      resolveResultContest(
+        'IA',
+        mkTally({
+          contestName: 'Oakridge Mayor',
+          jurisdictionText: 'Dallas County',
+          electionLabel: '2025 City-School Election',
+        }),
+        '2025-11-04',
+        URL_OF,
+        iaParse,
+        iaClaritySrc,
+        iaInventory,
+      )?.officeSlug,
+    ).toBe('ia-dallas-oakridge-mayor');
+
+    expect(
+      resolveResultContest(
+        'IA',
+        mkTally({
+          contestName: 'Oakridge Mayor',
+          jurisdictionText: 'Story County',
+          electionLabel: '2025 City-School Election',
+        }),
+        '2025-11-04',
+        URL_OF,
+        iaParse,
+        iaClaritySrc,
+        iaInventory,
+      ),
+    ).toBeNull();
+
+    expect(
+      resolveResultContest(
+        'IA',
+        mkTally({
+          contestName: 'Oakridge Mayor',
+          jurisdictionText: null,
+          electionLabel: '2025 City-School Election',
+        }),
+        '2025-11-04',
+        URL_OF,
+        iaParse,
+        iaClaritySrc,
+        iaInventory,
+      ),
+    ).toBeNull();
+
+    // Unit without proven county membership (`countyGeoids: []`) stays held.
+    expect(
+      resolveResultContest(
+        'IA',
+        mkTally({
+          contestName: 'Unknowncity Mayor',
+          jurisdictionText: 'Polk County',
+          electionLabel: '2025 City-School Election',
+        }),
+        '2025-11-04',
+        URL_OF,
+        iaParse,
+        iaClaritySrc,
+        iaInventory,
+      ),
+    ).toBeNull();
+
+    // Hard county containment: multi-county school district, statewide, federal, legislative, and party/precinct committees stay blocked.
+    expect(
+      resolveResultContest(
+        'IA',
+        mkTally({
+          contestName: 'Waukee Community School District Director',
+          jurisdictionText: 'Polk County',
+          electionLabel: '2025 City-School Election',
+        }),
+        '2025-11-04',
+        URL_OF,
+        iaParse,
+        iaClaritySrc,
+        iaInventory,
+      ),
+    ).toBeNull();
+
+    for (const blockedTitle of [
+      'Governor',
+      'U.S. Representative District 3',
+      'State Senator District 17',
+      'Democratic Precinct Committeeperson',
+    ]) {
+      expect(
+        resolveResultContest(
+          'IA',
+          mkTally({
+            contestName: blockedTitle,
+            jurisdictionText: 'Polk County',
+            electionLabel: '2024 General Election',
+          }),
+          '2024-11-05',
+          URL_OF,
+          iaParse,
+          iaClaritySrc,
+          iaInventory,
+        ),
+        blockedTitle,
+      ).toBeNull();
+    }
+
+    // 2. PA county Clarity (`clarity-enr`): single-county local office resolves, multi-county district & statewide stay blocked.
+    const paClarityParse: ParseContext = {
+      state: 'PA',
+      today: '2026-12-31',
+      checkedAt: '2026-12-31T00:00:00.000Z',
+      jurisdictions: [
+        { key: 'state:PA', kind: 'state', name: 'Pennsylvania', parentKey: null },
+        { key: 'census:420003', kind: 'county', name: 'Allegheny County', parentKey: 'state:PA' },
+        { key: 'census:420004', kind: 'county', name: 'Beaver County', parentKey: 'state:PA' },
+        {
+          key: 'census:421001',
+          kind: 'township',
+          name: 'Ross township',
+          parentKey: 'census:420003',
+        },
+        {
+          key: 'census:422001',
+          kind: 'school_district',
+          name: 'North Hills School District',
+          parentKey: 'census:420003',
+        },
+        {
+          key: 'census:422002',
+          kind: 'school_district',
+          name: 'Quaker Valley School District',
+          parentKey: 'census:420003',
+        },
+      ],
+      districts: [],
+      offices: [
+        {
+          slug: 'pa-ross-township-board',
+          title: 'Ross township Board of Commissioners',
+          jurisdictionKey: 'census:421001',
+          districtKey: 'census:421001',
+          officeTypeId: 'township-board',
+          seats: 9,
+          placeholder: false,
+        },
+        {
+          slug: 'pa-north-hills-school-board',
+          title: 'North Hills School District Board of School Directors',
+          jurisdictionKey: 'census:422001',
+          districtKey: 'census:422001',
+          officeTypeId: 'school-board',
+          seats: 9,
+          placeholder: false,
+        },
+        {
+          slug: 'pa-quaker-valley-school-board',
+          title: 'Quaker Valley School District Board of School Directors',
+          jurisdictionKey: 'census:422002',
+          districtKey: 'census:422002',
+          officeTypeId: 'school-board',
+          seats: 9,
+          placeholder: false,
+        },
+        {
+          slug: 'pa-governor',
+          title: 'Governor of Pennsylvania',
+          jurisdictionKey: 'state:PA',
+          districtKey: 'tiger:state:42',
+          officeTypeId: 'governor',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const paClarityInventory: InventoryResolveContext = {
+      rules: [],
+      offices: [],
+      units: [
+        {
+          key: 'census:420003',
+          kind: 'county',
+          name: 'Allegheny County',
+          folded: 'allegheny county',
+          countyGeoids: ['42003'],
+          active: true,
+        },
+        {
+          key: 'census:420004',
+          kind: 'county',
+          name: 'Beaver County',
+          folded: 'beaver county',
+          countyGeoids: ['42007'],
+          active: true,
+        },
+        {
+          key: 'census:421001',
+          kind: 'township',
+          name: 'Ross township',
+          folded: 'ross township',
+          countyGeoids: ['42003'],
+          active: true,
+        },
+        {
+          key: 'census:422001',
+          kind: 'school_district',
+          name: 'North Hills School District',
+          folded: 'north hills school district',
+          countyGeoids: ['42003'],
+          active: true,
+        },
+        {
+          key: 'census:422002',
+          kind: 'school_district',
+          name: 'Quaker Valley School District',
+          folded: 'quaker valley school district',
+          countyGeoids: ['42003', '42007'],
+          active: true,
+        },
+      ],
+    };
+    expect(
+      resolveResultContest(
+        'PA',
+        mkTally({
+          contestName: 'School Director - North Hills SD',
+          jurisdictionText: 'Allegheny County',
+          electionLabel: '2025 Municipal Election',
+        }),
+        '2025-11-04',
+        URL_OF,
+        paClarityParse,
+        iaClaritySrc,
+        paClarityInventory,
+      )?.officeSlug,
+    ).toBe('pa-north-hills-school-board');
+    expect(
+      resolveResultContest(
+        'PA',
+        mkTally({
+          contestName: 'School Director - Quaker Valley SD',
+          jurisdictionText: 'Allegheny County',
+          electionLabel: '2025 Municipal Election',
+        }),
+        '2025-11-04',
+        URL_OF,
+        paClarityParse,
+        iaClaritySrc,
+        paClarityInventory,
+      ),
+    ).toBeNull();
+    expect(
+      resolveResultContest(
+        'PA',
+        mkTally({
+          contestName: 'Governor',
+          jurisdictionText: 'Allegheny County',
+          electionLabel: '2026 General Election',
+        }),
+        '2026-11-03',
+        URL_OF,
+        paClarityParse,
+        iaClaritySrc,
+        paClarityInventory,
+      ),
+    ).toBeNull();
+
+    // 3. MI Enhanced Voting (`enhanced-voting`): falls through to MI contest map with hard county containment.
+    const miEnhancedParse: ParseContext = {
+      state: 'MI',
+      today: '2026-12-31',
+      checkedAt: '2026-12-31T00:00:00.000Z',
+      jurisdictions: [
+        { key: 'state:MI', kind: 'state', name: 'Michigan', parentKey: null },
+        { key: 'census:260081', kind: 'county', name: 'Kent County', parentKey: 'state:MI' },
+        { key: 'census:260139', kind: 'county', name: 'Ottawa County', parentKey: 'state:MI' },
+        {
+          key: 'census:261001',
+          kind: 'township',
+          name: 'Plainfield charter township',
+          parentKey: 'census:260081',
+        },
+      ],
+      districts: [],
+      offices: [
+        {
+          slug: 'mi-kent-county-sheriff',
+          title: 'Kent County Sheriff',
+          jurisdictionKey: 'census:260081',
+          districtKey: 'tiger:county:26081',
+          officeTypeId: 'sheriff',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'mi-plainfield-township-clerk',
+          title: 'Plainfield charter township Clerk',
+          jurisdictionKey: 'census:261001',
+          districtKey: 'census:261001',
+          officeTypeId: 'city-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'mi-governor',
+          title: 'Governor of Michigan',
+          jurisdictionKey: 'state:MI',
+          districtKey: 'tiger:state:26',
+          officeTypeId: 'governor',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const miEnhancedInventory: InventoryResolveContext = {
+      rules: [],
+      offices: [],
+      units: [
+        {
+          key: 'census:260081',
+          kind: 'county',
+          name: 'Kent County',
+          folded: 'kent county',
+          countyGeoids: ['26081'],
+          active: true,
+        },
+        {
+          key: 'census:260139',
+          kind: 'county',
+          name: 'Ottawa County',
+          folded: 'ottawa county',
+          countyGeoids: ['26139'],
+          active: true,
+        },
+        {
+          key: 'census:261001',
+          kind: 'township',
+          name: 'Plainfield charter township',
+          folded: 'plainfield charter township',
+          countyGeoids: ['26081'],
+          active: true,
+        },
+      ],
+    };
+    const miEnhancedSrc: ResultContestSource = {
+      id: 'enhanced-voting',
+      resolver: 'inventory',
+      severalPerDate: true,
+      countyScoped: true,
+    };
+    expect(
+      resolveResultContest(
+        'MI',
+        mkTally({
+          contestName: 'Kent County Sheriff',
+          jurisdictionText: 'Kent County',
+          electionLabel: '2024 General Election',
+        }),
+        '2024-11-05',
+        URL_OF,
+        miEnhancedParse,
+        miEnhancedSrc,
+        miEnhancedInventory,
+      )?.officeSlug,
+    ).toBe('mi-kent-county-sheriff');
+    // Out-of-county sheriff contest from Ottawa County must not place Kent County Sheriff.
+    expect(
+      resolveResultContest(
+        'MI',
+        mkTally({
+          contestName: 'Kent County Sheriff',
+          jurisdictionText: 'Ottawa County',
+          electionLabel: '2024 General Election',
+        }),
+        '2024-11-05',
+        URL_OF,
+        miEnhancedParse,
+        miEnhancedSrc,
+        miEnhancedInventory,
+      ),
+    ).toBeNull();
+    // Statewide office stays blocked on MI enhanced-voting.
+    expect(
+      resolveResultContest(
+        'MI',
+        mkTally({
+          contestName: 'Governor and Lieutenant Governor 4 Year Term (1) Position',
+          jurisdictionText: 'Kent County',
+          electionLabel: '2026 General Election',
+        }),
+        '2026-11-03',
+        URL_OF,
+        miEnhancedParse,
+        miEnhancedSrc,
+        miEnhancedInventory,
+      ),
+    ).toBeNull();
+  });
 });

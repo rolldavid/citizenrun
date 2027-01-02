@@ -164,7 +164,7 @@ export async function providerSignIn(
         userId = made.userId;
         created = true;
       }
-      const finished = await finishSignIn(tx, {
+      const finished = await finishSignIn(deps, tx, {
         userId,
         carriedSessionId: input.session?.id ?? null,
         platform: input.platform,

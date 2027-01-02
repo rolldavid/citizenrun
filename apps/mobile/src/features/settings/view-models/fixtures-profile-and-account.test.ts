@@ -150,6 +150,10 @@ describe('the settings fixtures of the list, profile, issues, account and appear
         'accountKeepFirst',
         'accountLongText',
         'accountPasskeys',
+        'accountPasskeyNotKept',
+        'accountPasskeyNoChats',
+        'accountOneStays',
+        'accountOneStaysNoPasskey',
         'accountPasskeyOnly',
         'accountRemoveSignIn',
         'accountWaiting',
@@ -180,12 +184,14 @@ describe('the settings fixtures of the list, profile, issues, account and appear
       status: 'idle',
       errorCode: null,
       othersOut: false,
+      stays: null,
     });
     expect(dataOf(accountFixtures.accountLoggingOutAll).logoutAll.status).toBe('sending');
     expect(dataOf(accountFixtures.accountLogoutAllFailed).logoutAll).toEqual({
       status: 'idle',
       errorCode: 'unavailable',
       othersOut: false,
+      stays: null,
     });
   });
 
