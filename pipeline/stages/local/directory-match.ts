@@ -100,13 +100,23 @@ export function unitKinds(kind: DirectoryHolder['unit_kind']): readonly BJurisdi
   }
 }
 
+const INVERTED_PLACE_OF_QUALIFIER =
+  /^(.+?),\s*(?:the\s+)?(city\s+and\s+(?:county|borough)|city|town|village|borough|township|charter\s+township|civil\s+township|county|parish|municipality)\s+of$/iu;
+
 /**
  * Place key with Mount/Mt, Saint/St, Sainte/Ste, Fort/Ft (including dot-without-space forms),
- * parenthetical locality qualifiers, and charter/civil township, parish, plantation, and
- * consolidated city-county folding for directory unit matching.
+ * inverted `<Name>, City/Town/Village of` forms, parenthetical locality qualifiers, and
+ * charter/civil township, parish, plantation, and consolidated city-county folding for directory
+ * unit matching.
  */
 export function directoryPlaceKey(name: string): string {
-  let normalized = name
+  const trimmed = name.trim();
+  const inverted = INVERTED_PLACE_OF_QUALIFIER.exec(trimmed);
+  const reordered =
+    inverted?.[1] !== undefined && inverted[2] !== undefined
+      ? `${inverted[2]} of ${inverted[1].trim()}`
+      : trimmed;
+  let normalized = reordered
     .replace(/\bmt\.(?=\S)/giu, 'mount ')
     .replace(/\bmt\.?\s+/giu, 'mount ')
     .replace(/\bste\.(?=\S)/giu, 'sainte ')

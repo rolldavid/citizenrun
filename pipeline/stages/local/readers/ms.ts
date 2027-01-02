@@ -13,6 +13,7 @@ import {
   readMsBiloxiCouncil,
 } from '../../../sources/state-local-rosters/ms-biloxi-council.ts';
 import {
+  DEFAULT_MS_MML_MAX_PAGES,
   MS_MML_TOWN_PAGES,
   readMsMmlTownPages,
 } from '../../../sources/state-local-rosters/ms-mml-town-pages.ts';
@@ -36,7 +37,15 @@ export const READERS: readonly DirectoryReader[] = [
   [MS_MSA_SHERIFFS.key, readMsMsaSheriffs],
   [MS_JACKSON_COUNCIL.key, readMsJacksonCouncil],
   [MS_BILOXI_COUNCIL.key, readMsBiloxiCouncil],
-  [MS_MML_TOWN_PAGES.key, (ctx, _browser, units) => readMsMmlTownPages(ctx, { units })],
+  [
+    MS_MML_TOWN_PAGES.key,
+    (ctx, _browser, units) =>
+      readMsMmlTownPages(ctx, {
+        units,
+        maxPages: DEFAULT_MS_MML_MAX_PAGES,
+        rotateByDay: true,
+      }),
+  ],
   [MS_LEVEE_BOARDS.key, readMsLeveeBoards],
   [
     MS_WATER_REGISTER.key,

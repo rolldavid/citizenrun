@@ -6,10 +6,13 @@ import type { CivicClerkTenant } from '../civicclerk.ts';
 import {
   CIVICCLERK_ROSTERS,
   CIVICCLERK_ROSTERS_KEY,
+  DEFAULT_CIVICCLERK_MAX_TENANTS,
   matchDiscoveredCivicClerkPortalsToUnits,
+  mergeCivicClerkRows,
   readCivicClerkStateRosters,
   readCivicClerkStateTurnover,
   readCivicClerkTenantRoster,
+  selectCivicClerkRotatingSlice,
 } from './civicclerk-rosters.ts';
 
 const JSON_TYPE = 'application/json; charset=utf-8';
@@ -243,5 +246,153 @@ describe('CivicClerk multi-tenant rosters reader', () => {
       state: 'AK',
       censusPid6: '100001',
     });
+  });
+
+  it('reuses fetched meetings for turnover watch without double-fetching Events or Meetings', async () => {
+    const bucket = createMemoryBucket();
+    const requestedUrls: string[] = [];
+    const fetcher = scriptFetcher(bucket, (req) => {
+      requestedUrls.push(req.url);
+      const url = new URL(req.url);
+      if (url.pathname.endsWith('/Events')) {
+        return json({
+          value: [
+            {
+              id: 10,
+              agendaId: 410,
+              startDateTime: '2026-11-15T18:00:00Z',
+              categoryName: 'City Council',
+            },
+          ],
+        });
+      }
+      return json({
+        id: 410,
+        items: [
+          {
+            id: 1,
+            agendaObjectItemName: 'Resignation of Councilmember District 1',
+            minutesItemVotes: [
+              {
+                motionName: 'Accept',
+                passFail: 'Pass',
+                yesVotes: ['Mayor Avery Vance', 'Councilmember Jordan Brooks'],
+                noVotes: [],
+                abstainVotes: [],
+              },
+            ],
+          },
+        ],
+      });
+    });
+
+    const [firstTenant] = TENANTS;
+    if (firstTenant === undefined) throw new Error('missing fixture tenant');
+    const res = await readCivicClerkTenantRoster(s09Context(bucket, fetcher), firstTenant, {
+      minDelayMs: 0,
+      watchTurnover: true,
+    });
+    expect(res.kind).toBe('ok');
+    // Exactly 1 Events request + 1 Meetings/410 request (no duplicate fetch for turnover watch).
+    expect(requestedUrls).toEqual([
+      expect.stringContaining('/v1/Events'),
+      'https://fixturecityga.api.civicclerk.com/v1/Meetings/410',
+    ]);
+  });
+
+  it('rotates nightly CivicClerk slices, polls distinct hosts in parallel, and merges prior rows', async () => {
+    expect(DEFAULT_CIVICCLERK_MAX_TENANTS).toBe(25);
+    const threeTenants: readonly CivicClerkTenant[] = [
+      ...TENANTS,
+      {
+        slug: 'fixturetownga',
+        jurisdiction: 'Town of Fixtureton',
+        state: 'GA',
+        unitKind: 'municipal',
+        primaryBody: 'Town Council',
+        censusPid6: '124477',
+      },
+    ];
+    const units = [
+      {
+        source_key: 'census:124499',
+        state: 'GA',
+        name: 'Fixtureville city',
+        kind: 'city' as const,
+      },
+      { source_key: 'census:124488', state: 'GA', name: 'Fixture County', kind: 'county' as const },
+      { source_key: 'census:124477', state: 'GA', name: 'Fixtureton town', kind: 'town' as const },
+    ];
+
+    const sliceDay1 = selectCivicClerkRotatingSlice(threeTenants, 2, '2026-12-30');
+    const sliceDay2 = selectCivicClerkRotatingSlice(threeTenants, 2, '2026-12-31');
+    expect(sliceDay1).toHaveLength(2);
+    expect(sliceDay2).toHaveLength(2);
+    expect(sliceDay1.map((t) => t.slug)).not.toEqual(sliceDay2.map((t) => t.slug));
+
+    const bucket = createMemoryBucket();
+    const fetcher = scriptFetcher(bucket, (req) => {
+      const url = new URL(req.url);
+      if (url.pathname.endsWith('/Events')) {
+        return json({
+          value: [
+            {
+              id: 1,
+              agendaId: 501,
+              startDateTime: '2026-11-20T18:00:00Z',
+              categoryName: 'Council',
+            },
+          ],
+        });
+      }
+      const memberByHost: Record<string, string> = {
+        'fixturecityga.api.civicclerk.com': 'Avery Vance',
+        'fixturecountyga.api.civicclerk.com': 'Elena Brooks',
+        'fixturetownga.api.civicclerk.com': 'Nadia Okafor',
+      };
+      const name = memberByHost[url.host] ?? 'Casey Lin';
+      return json({
+        id: 501,
+        items: [
+          {
+            id: 1,
+            agendaObjectItemName: 'Roll Call',
+            agendaObjectItemDescription: `Members Present: Councilmember ${name}`,
+          },
+        ],
+      });
+    });
+
+    const night1 = await readCivicClerkStateRosters(
+      s09Context(bucket, fetcher, { now: '2026-12-30T12:00:00.000Z' }),
+      'GA',
+      units,
+      { tenants: threeTenants, maxTenants: 2, minDelayMs: 0, maxInFlight: 8 },
+    );
+    expect(night1?.kind).toBe('ok');
+    if (night1?.kind !== 'ok') return;
+    expect(night1.rows).toHaveLength(2);
+
+    const night2 = await readCivicClerkStateRosters(
+      s09Context(bucket, fetcher, { now: '2026-12-31T12:00:00.000Z' }),
+      'GA',
+      units,
+      {
+        tenants: threeTenants,
+        maxTenants: 2,
+        minDelayMs: 0,
+        maxInFlight: 8,
+        priorRows: night1.rows,
+      },
+    );
+    expect(night2?.kind).toBe('ok');
+    if (night2?.kind !== 'ok') return;
+    // Across two nights of 2-tenant slices, incremental merge retains all 3 tenants cleanly.
+    expect(night2.rows.map((r) => r.holder?.full).sort()).toEqual([
+      'Avery Vance',
+      'Elena Brooks',
+      'Nadia Okafor',
+    ]);
+    expect(mergeCivicClerkRows(night1.rows, [])).toHaveLength(2);
   });
 });
