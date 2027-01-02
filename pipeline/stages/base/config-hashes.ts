@@ -37,10 +37,9 @@ export function baseConfigHashKey(state: string): string {
 
 const FIPS_TO_STATE = new Map<string, string>(PIPELINE_STATES.map((row) => [row.fips, row.code]));
 const STATE_CODES = new Set<string>(PIPELINE_STATES.map((row) => row.code));
-const STATE_NAMES: readonly (readonly [string, string])[] = PIPELINE_STATES.map((row) => [
-  row.name.toLowerCase(),
-  row.code,
-]).sort((a, b) => b[0].length - a[0].length);
+const STATE_NAMES: readonly (readonly [string, string])[] = PIPELINE_STATES.map(
+  (row): readonly [string, string] => [row.name.toLowerCase(), row.code],
+).sort((a, b) => b[0].length - a[0].length);
 
 /** Deterministic JSON serialization with sorted object keys so hashes never drift on key order. */
 function canonicalJson(value: unknown): string {
@@ -200,7 +199,7 @@ export async function loadPid6ToStateFromBucket(
   try {
     for await (const row of readParsedListing(ctx, LISTING_EDITION)) {
       const code = FIPS_TO_STATE.get(row.fips_state) ?? row.state;
-      if (STATE_CODES.has(code)) {
+      if (code !== null && STATE_CODES.has(code)) {
         map.set(row.pid6, code);
       }
     }

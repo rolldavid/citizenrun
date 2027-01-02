@@ -1796,7 +1796,9 @@ export async function runState(
     const precinctMaps = await once(ctx, 'precinctMaps', () => loadPrecinctMaps());
     const pid6ToState = new Map<string, string>();
     for (const row of listing.rows) {
-      pid6ToState.set(row.pid6, row.state);
+      if (row.state !== null) {
+        pid6ToState.set(row.pid6, row.state);
+      }
     }
     await recordStateBaseConfigHash(ctx, state, { overrides, precinctMaps, pid6ToState });
   }

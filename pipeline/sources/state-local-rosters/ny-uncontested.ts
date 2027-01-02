@@ -12,7 +12,7 @@ import { parse as parseCsv } from 'csv-parse/sync';
 import type { RunContext } from '../../lib/runner.ts';
 import { containsPii, normalizeContestKey, stripPiiRecord } from './unopposed-winners.ts';
 import type { RejectedContest, UnopposedWinnerRecord, VacancySignal } from './unopposed-winners.ts';
-import { holderName } from './types.ts';
+import { countsOf, directoryRow, holderName } from './types.ts';
 import type { DirectoryRead, DirectoryRow } from './types.ts';
 
 export const SOURCE_IDS = ['ny-boe-uncontested'] as const;
@@ -471,26 +471,26 @@ export function nyUncontestedPartyWinnersToDirectoryRows(
       ? rawJurisdiction
       : `${rawJurisdiction} County`;
     const bareCounty = countyName.replace(/\s+County$/iu, '').trim();
-    rows.push({
-      directory: NY_UNCONTESTED_PARTY_POSITIONS.key,
-      unit: {
-        state: 'NY',
-        kind: 'county',
-        name: countyName,
-        county: bareCounty,
-      },
-      officeTitle: winner.officeTitle,
-      bodyName: winner.officeTitle,
-      seat: winner.seat,
-      holder: winner.holder,
-      party: winner.party,
-      role: null,
-      termEnd: null,
-      asOf: winner.electionDate,
-      sourceUrl: winner.sourceUrl,
-      quote: winner.quote,
-      readOn,
-    });
+    rows.push(
+      directoryRow({
+        directory: NY_UNCONTESTED_PARTY_POSITIONS.key,
+        unit: {
+          state: 'NY',
+          kind: 'county',
+          name: countyName,
+          county: bareCounty,
+        },
+        officeTitle: winner.officeTitle,
+        bodyName: winner.officeTitle,
+        seat: winner.seat,
+        holder: winner.holder,
+        party: winner.party,
+        asOf: winner.electionDate,
+        sourceUrl: winner.sourceUrl,
+        quote: winner.quote,
+        readOn,
+      }),
+    );
   }
   return rows;
 }
@@ -510,7 +510,6 @@ export async function readNyUncontestedPartyPositions(
   }
   const rows: DirectoryRow[] = [];
   let documents = 0;
-  let lastUrl = targets[0]?.url ?? 'https://www.elections.ny.gov/';
   for (const target of targets) {
     const chunks: Uint8Array[] = [];
     const streamed = await ctx.fetcher.stream(
@@ -534,7 +533,6 @@ export async function readNyUncontestedPartyPositions(
       continue;
     }
     documents += 1;
-    lastUrl = streamed.finalUrl;
     const text = Buffer.concat(chunks).toString('utf8');
     const parsed = parseNyUncontestedList(text, {
       county: target.county,
@@ -555,8 +553,10 @@ export async function readNyUncontestedPartyPositions(
   return {
     kind: 'ok',
     directory: NY_UNCONTESTED_PARTY_POSITIONS.key,
-    url: lastUrl,
     rows,
-    documents,
+    counts: countsOf(rows, documents, 0, 0),
+    refused: [],
+    failed: [],
+    unreadLines: [],
   };
 }
