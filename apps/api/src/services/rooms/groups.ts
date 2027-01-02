@@ -1,7 +1,6 @@
 import {
   areGroupsPrivate,
   acceptInvitation,
-  areGroupsPrivate,
   countGroupsMade,
   countInvitationsSent,
   createGroup,
