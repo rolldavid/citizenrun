@@ -3897,6 +3897,14 @@
       "state": "US",
       "status": "expected",
       "notes": "Spring 2027 PA municipal primary election date for priority filing-office watching."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-16",
+      "target": "pipeline/sources/state-local-rosters/plains-county-directories.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "South Dakota township vacancy notice statutory deadline under SDCL 8-3 / 8-4 for 2027 petition-ordinance townships."
     }
   ]
 }
