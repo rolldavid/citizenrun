@@ -14,6 +14,7 @@ import { PROTECTED_CORE_WORKER_URL } from '@citizenrun/shared';
 import { openOrBeginAnew } from './begin-anew';
 import { forgetPrivateChats, privateStoreName, SESSION_STORE_NAME, tabKeyName } from './kept-here';
 import { moveRows } from './move-rows';
+import { promptParts } from './prompt-parts';
 import { PRIVATE_CORE_RUNS_HERE } from './runs-here';
 import { runsInOf } from './runs-in';
 import type { PrivateCoreModule, PrivateParts } from './types';
@@ -31,6 +32,7 @@ const tabStorage = (account: string): TabStorage => ({
     window.sessionStorage.removeItem(tabKeyName(account));
   },
 });
+
 /** Opens the store with a passkey. The core that does it holds nothing of the chats, and keeps nothing. */
 async function openTouched(
   account: string,
@@ -105,7 +107,7 @@ export const privateCore: PrivateCoreModule = {
     const name = privateStoreName(account);
     const openCore = openBy(() => connect(startWorker(PROTECTED_CORE_WORKER_URL)));
     const session = tabSession({ ...database(), storage: tabStorage(account) });
-    const openLasting = () => indexedDbStore(database(), name, askedParts(ask));
+    const openLasting = () => indexedDbStore(database(), name, promptParts(askedParts(ask)));
     return {
       name,
       deviceClass: 'web',
