@@ -300,6 +300,7 @@ describe('South Carolina, the merged template', () => {
     ]);
     // Conservation districts and elected/part-elected special purpose districts are elected.
     expect(template.special_districts.map((s) => [s.key, s.elected.value])).toEqual([
+      ['elected-rural-community-water-district', true],
       ['rural-community-water-district', false],
       ['joint-municipal-water-system', false],
       ['pioneer-rural-water-district', false],

@@ -6,11 +6,43 @@
 //    contested Omaha Public Schools subdistrict tallies while explicitly holding multi-seat
 //    Millard School Board results until an official county canvass is read.
 import { load } from 'cheerio';
-import { words } from './types.ts';
+import type { RunContext } from '../../lib/runner.ts';
+import {
+  cleanRows,
+  countsOf,
+  directoryRow,
+  fetchBody,
+  holderName,
+  readFailure,
+  words,
+} from './types.ts';
+import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
 
+export const SOURCE_IDS = ['ne-omaha-schools'] as const;
 export const NE_OMAHA_NOTICE_URL =
   'https://www.omahadailyrecord.com/content/omaha-public-schools-public-notices-10192026';
 export const NE_WOWT_RESULTS_URL = 'https://www.wowt.com/politics/election-results/';
+
+export const NE_OMAHA_SCHOOLS_SOURCE: DirectorySource = {
+  key: 'ne-omaha-schools',
+  state: 'NE',
+  name: 'Omaha Public Schools Official Ballot Notice (Unopposed Subdistricts)',
+  publisher: 'Douglas County Election Commissioner (via Omaha Daily Record)',
+  url: NE_OMAHA_NOTICE_URL,
+  hosts: ['www.omahadailyrecord.com'],
+  form: 'html',
+  cadence: 'on_publication',
+  terms: {
+    decision: 'allow',
+    url: null,
+    sentence:
+      'Official Douglas County Election Commissioner public legal notice for Omaha Public Schools.',
+    readOn: '2026-12-31',
+  },
+  fields: ['officeTitle', 'bodyName', 'seat', 'holder', 'selection'],
+  notes:
+    'Emits strictly sole-candidate unopposed Omaha Public Schools subdistricts from the official Douglas County ballot notice; never seats contested election-night tallies without official canvass.',
+};
 
 export type OmahaSubdistrictNotice = {
   readonly subdistrict: number;
@@ -150,4 +182,61 @@ export function parseWowtSchoolResultsHtml(html: string): readonly WowtSchoolRac
   }
 
   return races;
+}
+
+/**
+ * Standard `DirectoryRead` entrypoint for Omaha Public Schools: reads the official Douglas County
+ * Election Commissioner ballot notice and emits ONLY sole-candidate unopposed subdistricts.
+ */
+export async function readNeOmahaSchools(ctx: RunContext): Promise<DirectoryRead> {
+  const res = await fetchBody(ctx, NE_OMAHA_NOTICE_URL, {
+    class: 'adapter',
+    maxBytes: 5_000_000,
+    state: 'NE',
+  });
+  if (res.kind !== 'ok') return readFailure(NE_OMAHA_SCHOOLS_SOURCE.key, res);
+  const html = new TextDecoder('utf-8').decode(res.bytes);
+  const notices = parseOmahaBallotNoticeHtml(html);
+  const rawRows: DirectoryRow[] = [];
+
+  for (const notice of notices) {
+    if (!notice.unopposed || notice.candidates.length !== 1) continue;
+    const rawName = notice.candidates[0];
+    if (rawName === undefined) continue;
+    const holder = holderName(rawName);
+    if (holder === null) continue;
+    rawRows.push(
+      directoryRow({
+        directory: NE_OMAHA_SCHOOLS_SOURCE.key,
+        unit: {
+          state: 'NE',
+          name: 'Omaha Public Schools',
+          kind: 'school_district',
+          county: 'Douglas County',
+        },
+        officeTitle: 'Board of Education',
+        bodyName: 'Omaha Public Schools Board of Education',
+        seat: `Subdistrict ${String(notice.subdistrict)}`,
+        holder,
+        selection: 'elected',
+        sourceUrl: res.finalUrl,
+        quote: `Omaha Public Schools Subdistrict ${String(notice.subdistrict)} | ${holder.full} (unopposed on official ballot notice)`,
+        readOn: ctx.today,
+      }),
+    );
+  }
+
+  if (rawRows.length === 0) {
+    return { kind: 'not_found', directory: NE_OMAHA_SCHOOLS_SOURCE.key, url: res.finalUrl };
+  }
+  const clean = cleanRows(rawRows);
+  return {
+    kind: 'ok',
+    directory: NE_OMAHA_SCHOOLS_SOURCE.key,
+    rows: clean.rows,
+    counts: countsOf(clean.rows, 1, clean.droppedContact, 0),
+    refused: [],
+    failed: [],
+    unreadLines: [],
+  };
 }

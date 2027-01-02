@@ -652,6 +652,7 @@ describe('the registered sources', () => {
           s.id === 'wy-november-canvass' ||
           s.id === 'civera-archives' ||
           s.id === 'ca-county-files' ||
+          s.id === 'tn-county-canvass' ||
           s.id.endsWith('-county-results');
         expect(s.severalPerDate === true, s.id).toBe(multiple);
       }

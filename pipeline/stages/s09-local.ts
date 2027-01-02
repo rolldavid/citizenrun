@@ -3774,7 +3774,12 @@ function isOldEditionPostVoteTarget(
  */
 const FALLBACK_ONLY_DIRECTORIES: ReadonlySet<string> = new Set([
   'in-gateway-bonds',
+  'in-gateway-100r',
   'in-audit-officials',
+  'il-lrseis-filers-north',
+  'il-lrseis-filers-south',
+  'fl-swcd-reviews',
+  'ne-omaha-schools',
   'vt-sos-town-meetings',
   'ca-ceda-2024-winners',
   'ca-san-diego-elections',
@@ -4712,7 +4717,11 @@ export function placeDirectoryRows(input: {
       noteDrop(row, 'directory_out_of_scope');
       continue;
     }
-    if (numbered && (!districtKey || districtCounts.get(row.unit_name + '|' + districtKey) !== 1)) {
+    if (
+      numbered &&
+      texasPrecinct &&
+      (!districtKey || districtCounts.get(row.unit_name + '|' + districtKey) !== 1)
+    ) {
       noteDrop(row, 'directory_out_of_scope');
       continue;
     }
@@ -4817,7 +4826,10 @@ export function placeDirectoryRows(input: {
                                           ? ohioBoeUnit(unitMatchRow, directoryUnits)
                                           : directoryUnit(unitMatchRow, directoryUnits);
     if (unitKey === null) {
-      if (texasPrecinct) {
+      if (
+        texasPrecinct ||
+        (numbered && (!districtKey || districtCounts.get(row.unit_name + '|' + districtKey) !== 1))
+      ) {
         noteDrop(row, 'directory_out_of_scope');
         continue;
       }
@@ -4844,6 +4856,32 @@ export function placeDirectoryRows(input: {
       continue;
     }
     const unitOffices = officesByUnit.get(unitKey) ?? [];
+    const unitHasPrecinctKeys = unitOffices.some(
+      (o) =>
+        o.officeTypeId === 'party-precinct-committee' &&
+        input.records?.get(o.slug)?.partisan === true &&
+        input.records.get(o.slug)?.district_key?.startsWith('precinct:') === true,
+    );
+    const unitHasLegacy2020VtdKeys = unitOffices.some(
+      (o) =>
+        o.officeTypeId === 'party-precinct-committee' &&
+        input.records?.get(o.slug)?.district_key?.startsWith('tiger:vtd:') === true,
+    );
+    const pinnedKeyUnmatched =
+      !districtKey || districtCounts.get(row.unit_name + '|' + districtKey) !== 1;
+    const legacyVtdKeyOnMigratedUnit =
+      districtKey === null || districtKey === undefined || districtKey.startsWith('tiger:vtd:');
+    const migratedPinnedPrecinct =
+      numbered !== undefined &&
+      !texasPrecinct &&
+      (unit?.state === 'OH' || unit?.state === 'ID') &&
+      legacyVtdKeyOnMigratedUnit &&
+      unitHasPrecinctKeys &&
+      !unitHasLegacy2020VtdKeys;
+    if (numbered && !migratedPinnedPrecinct && pinnedKeyUnmatched) {
+      noteDrop(row, 'directory_out_of_scope');
+      continue;
+    }
     const kind = unit?.kind ?? 'city';
     const isCaCountyBoe =
       unit?.state === 'CA' &&
@@ -5861,22 +5899,18 @@ export function placeDirectoryRows(input: {
                     : bodyOffices,
                   unitOffices,
                 );
-    // When a county party has migrated from 2020 VTDs to a current `precinct:<ST>:` map, let
-    // legacy exact-title precinct readers fall back through the precinct matcher cleanly.
+    // When a county party has migrated from 2020 VTDs to a current `precinct:<ST>:` map (with no
+    // remaining 2020 VTD offices on the unit), let both unpinned and pinned exact-title precinct
+    // readers fall back through the precinct matcher cleanly.
     if (
       'listed' in placement &&
       kind === 'party' &&
       exact &&
       precinctCounty &&
       !texasPrecinct &&
-      !numbered &&
+      (!numbered || migratedPinnedPrecinct) &&
       exactCandidates.length === 0 &&
-      unitOffices.some(
-        (o) =>
-          o.officeTypeId === 'party-precinct-committee' &&
-          input.records?.get(o.slug)?.partisan === true &&
-          input.records.get(o.slug)?.district_key?.startsWith('precinct:') === true,
-      )
+      unitHasPrecinctKeys
     ) {
       const migratedOffices = unitOffices.filter(
         (o) =>
@@ -9012,7 +9046,8 @@ export function mergeRosterHolders(rawInput: RosterMergeInput): RosterMergeOutpu
   // official directories, pages, and certified winners always take precedence while matching names
   // still corroborate without causing conflicting-list wipes.
   const isBondFallback = (holding: RosterHolding): boolean =>
-    holding.kind === 'directory' && holding.directory === 'in-gateway-bonds';
+    holding.kind === 'directory' &&
+    (holding.directory === 'in-gateway-bonds' || holding.directory === 'in-gateway-100r');
   const isMinutesAttendanceFallback = (holding: RosterHolding): boolean =>
     holding.kind === 'directory' && holding.directory === MINUTES_ATTENDANCE_SOURCE_ID;
   const minutesAttendanceCandidatesByOffice = new Map<string, Set<string>>();

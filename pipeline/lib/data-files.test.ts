@@ -528,6 +528,7 @@ describe('the register files', () => {
       'sd-sos-results',
       'sd-sos-results-leg',
       'smartresults',
+      'tn-county-canvass',
       'tn-rutherford',
       'tn-sos-results',
       'tx-may-2026-districts',

@@ -155,4 +155,33 @@ describe('wi-dane-results', () => {
     );
     expect(() => parseDaneElectionResults(enc.encode('{"empty": 1}'))).toThrow(ResultsFormatError);
   });
+
+  it('strips trailing Official Canvass and Results suffixes from Dane County race names', () => {
+    const payload = JSON.stringify({
+      electionName: '2026 Spring Election',
+      isOfficial: true,
+      ballotsCast: 12000,
+      registeredVoters: 30000,
+      races: [
+        {
+          name: 'City of Fitchburg Alderperson, District 2 - Official Canvass',
+          voteFor: 1,
+          candidates: [
+            { name: 'Morgan Birch', votes: 1420 },
+            { name: 'Casey Cedar', votes: 980 },
+          ],
+        },
+        {
+          name: 'Village of Waunakee Trustee - Official Results',
+          voteFor: 3,
+          candidates: [{ name: 'Riley Pine', votes: 2100 }],
+        },
+      ],
+    });
+    const parsed = parseDaneElectionResults(new TextEncoder().encode(payload));
+    expect(parsed.tallies.map((t) => t.contestName)).toEqual([
+      'City of Fitchburg Alderperson, District 2',
+      'Village of Waunakee Trustee',
+    ]);
+  });
 });

@@ -191,7 +191,12 @@ function englishRaw(texts: Texts): string | null {
 /** The English text of a list of translations, else the first text; null when there is none. */
 function english(texts: Texts): string | null {
   const raw = englishRaw(texts);
-  return raw === null ? null : raw.replace(/\s+/gu, ' ');
+  return raw === null
+    ? null
+    : raw
+        .replace(/<br\s*\/?>/giu, ' ')
+        .replace(/\s+/gu, ' ')
+        .trim();
 }
 
 function normalizeJointTicketOption(texts: Texts): string {

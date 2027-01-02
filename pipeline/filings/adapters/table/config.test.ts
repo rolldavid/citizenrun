@@ -235,12 +235,109 @@ describe('loadTableAdapterConfigs', () => {
     for (const config of configs) {
       expect(TableAdapterConfigSchema.parse(config)).toEqual(config);
     }
-    for (const config of fl) {
+    const flCsv = fl.filter((c) => c.format === 'csv');
+    expect(flCsv.length).toBeGreaterThanOrEqual(31);
+    for (const config of flCsv) {
       expect(config.presence_status).toBe('filed');
       expect(config.status_map['Incumbent']).toBe('filed');
       expect(config.status_map['Unopposed']).toBe('qualified');
       expect(config.status_map['Elected']).toBe('qualified');
       expect(config.status_map['Now files with State of Florida']).toBe('withdrawn');
+    }
+  });
+
+  it('loads Norman OK (Feb 9, 2027 ward matrix) and Belle Isle FL (Mar 9, 2027 free-list) and strips all mailing addresses', async () => {
+    const configs = await loadTableAdapterConfigs();
+    const norman = configs.find((c) => c.source === 'ok-norman-2027');
+    const belleIsle = configs.find((c) => c.source === 'fl-belle-isle-2027');
+    expect(norman).toBeDefined();
+    expect(belleIsle).toBeDefined();
+
+    if (norman !== undefined) {
+      expect(norman.election).toEqual({ from: 'fixed', date: '2027-02-09', kind: 'general' });
+      expect(norman.presence_status).toBe('qualified');
+      const html = `
+        <table>
+          <thead><tr><th>Candidate</th><th>Ward 1</th><th>Ward 3</th><th>Ward 5</th><th>Ward 7</th></tr></thead>
+          <tbody>
+            <tr><td>Alex Sample</td><td>X</td><td></td><td></td><td></td></tr>
+            <tr><td>Jordan Example</td><td></td><td>X</td><td></td><td></td></tr>
+            <tr><td>Taylor Fixture</td><td></td><td></td><td>X</td><td></td></tr>
+            <tr><td>Morgan Test</td><td></td><td></td><td></td><td>X</td></tr>
+          </tbody>
+        </table>
+      `;
+      const parsed = parseTable(norman, new TextEncoder().encode(html), {
+        state: 'OK',
+        today: '2027-01-02',
+        checkedAt: '2027-01-02T12:00:00.000Z',
+        jurisdictions: [],
+        districts: [],
+        offices: [],
+        elections: [],
+        tracks: [],
+        officeholders: [],
+      });
+      expect(parsed.errors).toBe(0);
+      expect(
+        parsed.rows.map((r) => [
+          r.row.name,
+          r.row.office_text,
+          r.row.district_text,
+          r.row.status,
+          r.row.election_date,
+        ]),
+      ).toEqual([
+        ['Alex Sample', 'Ward 1', '1', 'qualified', '2027-02-09'],
+        ['Jordan Example', 'Ward 3', '3', 'qualified', '2027-02-09'],
+        ['Taylor Fixture', 'Ward 5', '5', 'qualified', '2027-02-09'],
+        ['Morgan Test', 'Ward 7', '7', 'qualified', '2027-02-09'],
+      ]);
+    }
+
+    if (belleIsle !== undefined) {
+      expect(belleIsle.election).toEqual({ from: 'fixed', date: '2027-03-09', kind: 'general' });
+      expect(belleIsle.presence_status).toBe('qualified');
+      const html = `
+        <html><body>
+          <h2>Commissioner, District 5</h2>
+          <p>Casey Sample, Incumbent<br/>123 Fixture Dr<br/>Belle Isle, FL 32809</p>
+          <p>Devon Example<br/>456 Sample Ave<br/>Belle Isle, FL 32812</p>
+          <h2>Commissioner, District 6</h2>
+          <p>Quinn Fixture (Incumbent)<br/>PO Box 590001<br/>Orlando, FL 32859</p>
+        </body></html>
+      `;
+      const parsed = parseTable(belleIsle, new TextEncoder().encode(html), {
+        state: 'FL',
+        today: '2027-01-02',
+        checkedAt: '2027-01-02T12:00:00.000Z',
+        jurisdictions: [],
+        districts: [],
+        offices: [],
+        elections: [],
+        tracks: [],
+        officeholders: [],
+      });
+      expect(parsed.errors).toBe(0);
+      expect(
+        parsed.rows.map((r) => [
+          r.row.name,
+          r.row.office_text,
+          r.row.district_text,
+          r.row.status,
+          r.row.election_date,
+        ]),
+      ).toEqual([
+        ['Casey Sample', 'Commissioner, District 5', '5', 'qualified', '2027-03-09'],
+        ['Devon Example', 'Commissioner, District 5', '5', 'qualified', '2027-03-09'],
+        ['Quinn Fixture', 'Commissioner, District 6', '6', 'qualified', '2027-03-09'],
+      ]);
+      const serialized = JSON.stringify(parsed);
+      expect(serialized).not.toContain('123 Fixture Dr');
+      expect(serialized).not.toContain('456 Sample Ave');
+      expect(serialized).not.toContain('32809');
+      expect(serialized).not.toContain('PO Box');
+      expect(serialized).not.toContain('Incumbent');
     }
   });
 
