@@ -300,6 +300,25 @@ describe('PlacesPage', () => {
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 
+  it('says that a text still waits to be sent in each of the questions that take it along', async () => {
+    const unsent = "A message hasn't been sent yet.";
+    await draw(pageOf('placesLeavingUnkept', {}));
+    expect(text()).not.toContain(unsent);
+    cleanup();
+    await draw(pageOf('placesLeavingUnsent', {}));
+    expect(screen.getByTestId('sealed.keep-dialog').textContent).toContain(unsent);
+    cleanup();
+    for (const [name, dialog] of [
+      ['placesLeavingLost', 'sealed.leave-dialog'],
+      ['placesLeavingHere', 'sealed.here-dialog'],
+    ] as const) {
+      const leaving = { ...must(dataOf(name).leaving), hasUnsent: true };
+      await draw(pageOf(name, { leaving }));
+      expect(screen.getByTestId(dialog).textContent).toContain(unsent);
+      cleanup();
+    }
+  });
+
   it('says what is lost where nothing can keep the chats, and leaves two answers', async () => {
     const leaving = { ...must(dataOf('placesLeavingLost').leaving) };
     await draw(pageOf('placesLeavingLost', { leaving }));

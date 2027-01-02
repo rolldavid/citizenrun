@@ -52,6 +52,7 @@ export function KeepChatsDialog({
   busy = null,
   isFailed = false,
   cannot = null,
+  hasUnsent = false,
   onClose,
   onKeep,
   onLeave,
@@ -65,6 +66,8 @@ export function KeepChatsDialog({
   isFailed?: boolean;
   /** The passkey that was used keeps no chats. */
   cannot?: NoSecret | null;
+  /** A text that still waits to be sent goes with them. */
+  hasUnsent?: boolean;
   onClose: () => void;
   /** Makes the passkey; the person stays signed in. */
   onKeep: () => void;
@@ -115,6 +118,9 @@ export function KeepChatsDialog({
       ]}
       testID="sealed.keep-dialog"
     >
+      {hasUnsent ? (
+        <Notice kind="warning" text={t('places:unsent')} testID="sealed.keep-unsent" />
+      ) : null}
       {isFailed ? (
         <Notice kind="error" text={t('errors:generic')} testID="sealed.keep-failed" />
       ) : null}

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { writeMeToCache } from '@/features/system';
 import type { ChatsPasskey } from '@/lib/chats-passkey';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
+import { noteOpen, noteWaiting } from '@/lib/private-chats-note';
 import { showPrivateChats } from '@/lib/protected-chats';
 import { endSession } from '@/lib/session-generation';
 import { lendSignIn, signInFirst } from '@/lib/sign-in-first';
@@ -466,9 +467,42 @@ describe('the page of the places', () => {
     act(() => {
       data().onAskLeave();
     });
+    expect(data().leaving?.hasUnsent).toBe(false);
     act(() => data().leaving?.onConfirm());
     await flush();
+    expect(way.leave).toHaveBeenCalledOnce();
+    expect(data().leaving).toBeNull();
+  });
+
+  it('says that a text still waits to be sent, before anything goes', async () => {
+    noteOpen(PERSON);
+    noteWaiting(PERSON, true);
+    const way = chatsPasskey({ keys });
+    const { data } = await page(way);
+    act(() => {
+      data().onAskLeave();
+    });
+    expect(data().leaving).toMatchObject({ hasUnsent: true, isBehind: false });
+    act(() => data().leaving?.onConfirm());
+    await flush();
+    // It was said, so one press is enough.
     expect(way.leave.mock.calls).toEqual([[true]]);
+    noteWaiting(PERSON, false);
+  });
+
+  it('says it after the press where only the encryption knew of it, and goes with the next', async () => {
+    const way = chatsPasskey({ keys });
+    way.leave.mockResolvedValueOnce('behind');
+    const { data } = await page(way);
+    act(() => {
+      data().onAskLeave();
+    });
+    act(() => data().leaving?.onConfirm());
+    await flush();
+    expect(data().leaving).toMatchObject({ hasUnsent: true, state: 'resting' });
+    act(() => data().leaving?.onConfirm());
+    await flush();
+    expect(way.leave.mock.calls).toEqual([[false], [true]]);
   });
 
   it('asks once more where the newest messages would be lost, and goes only then', async () => {

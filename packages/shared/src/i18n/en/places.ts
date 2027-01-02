@@ -51,6 +51,7 @@ export const places = {
     "We can't update your list of devices right now. You can still remove your chats here.",
   removeHere: 'Remove here',
   behind: "Your newest messages can't be brought back.",
+  unsent: "A message hasn't been sent yet.",
   scan: 'Scan the code',
   scanWhere: 'Open Chats on your other device.',
   scanOld: 'That code is too old. Scan the new one.',

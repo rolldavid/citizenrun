@@ -29,6 +29,7 @@ export const settings = {
     remove: 'Remove private chats from this browser',
     title: 'Remove your private chats?',
     body: "They can't be brought back.",
+    unsent: "A message hasn't been sent yet.",
     confirm: 'Remove',
   },
   unsaved: {

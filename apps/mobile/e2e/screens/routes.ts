@@ -4447,6 +4447,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'settings-private-chats-places-leaving-unsent',
+    path: '/dev/screens/settings-private-chats/placesLeavingUnsent',
+    auth: 'none',
+  },
+  {
     id: 'settings-private-chats-places-leaving-lost',
     path: '/dev/screens/settings-private-chats/placesLeavingLost',
     auth: 'none',
