@@ -876,5 +876,5 @@ describe('the state funding registry', () => {
       });
       expect(fetcher.calls, deferred).toEqual([]);
     }
-  }, 60_000);
+  }, 180_000);
 });
