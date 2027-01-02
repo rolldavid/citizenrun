@@ -499,7 +499,15 @@ const RecordsBodyEntrySchema = z
     office_type_ids: z.array(RefIdSchema).min(1).max(10),
     jurisdiction: text(200).nullable(),
     legistar_client: KebabSchema.nullable(),
-    source: z.enum(['voteview', 'openstates', 'legistar', 'civicclerk', 'socrata', 'none']),
+    source: z.enum([
+      'voteview',
+      'openstates',
+      'legistar',
+      'civicclerk',
+      'socrata',
+      'chicago-elms',
+      'none',
+    ]),
     screen: z.enum(['on', 'off']).nullable(),
     clerk_contact_url: NullableHttpsSchema,
     coverage: z.enum(['votes', 'no_vote_data', 'documents_only', 'no_recorded_votes']),
@@ -540,8 +548,12 @@ const RecordsBodyEntrySchema = z
       } else if (entry.key !== `legistar:${entry.legistar_client}`) {
         issue(ctx, ['key'], 'the key is legistar:<legistar_client> (record_bodies_scope_check)');
       }
-      if (!['legistar', 'civicclerk', 'socrata'].includes(entry.source)) {
-        issue(ctx, ['source'], 'a local body is read from legistar, civicclerk or socrata');
+      if (!['legistar', 'civicclerk', 'socrata', 'chicago-elms'].includes(entry.source)) {
+        issue(
+          ctx,
+          ['source'],
+          'a local body is read from legistar, civicclerk, socrata or chicago-elms',
+        );
       }
     }
     if ((entry.state === null) !== (entry.tier === 'congress')) {

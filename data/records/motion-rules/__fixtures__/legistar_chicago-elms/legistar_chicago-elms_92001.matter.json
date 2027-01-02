@@ -1,0 +1,272 @@
+{
+  "matterId": "M-2026-92001",
+  "recordNumber": "SO2026-0092001",
+  "title": "Synthetic annual municipal appropriation ordinance",
+  "status": "90-Final",
+  "subStatus": "Passed",
+  "introductionDate": "2026-11-01T15:45:00+00:00",
+  "finalActionDate": "2026-11-18T15:45:00+00:00",
+  "lastPublicationDate": "2026-11-19T12:00:00+00:00",
+  "actions": [
+    {
+      "historyId": "92001",
+      "meetingId": "82001",
+      "actionDate": "2026-11-18T06:00:00+00:00",
+      "actionByName": "City Council",
+      "actionName": "Passed",
+      "actionText": "Synthetic floor action: Passed",
+      "votes": [
+        {
+          "personId": "P-9001",
+          "voterName": "Fixture Member 1",
+          "vote": "Yea"
+        },
+        {
+          "personId": "P-9002",
+          "voterName": "Fixture Member 2",
+          "vote": "Yea"
+        },
+        {
+          "personId": "P-9003",
+          "voterName": "Fixture Member 3",
+          "vote": "Yea"
+        },
+        {
+          "personId": "P-9004",
+          "voterName": "Fixture Member 4",
+          "vote": "Yea"
+        },
+        {
+          "personId": "P-9005",
+          "voterName": "Fixture Member 5",
+          "vote": "Yea"
+        },
+        {
+          "personId": "P-9006",
+          "voterName": "Fixture Member 6",
+          "vote": "Yea"
+        },
+        {
+          "personId": "P-9007",
+          "voterName": "Fixture Member 7",
+          "vote": "Yea"
+        },
+        {
+          "personId": "P-9008",
+          "voterName": "Fixture Member 8",
+          "vote": "Yea"
+        },
+        {
+          "personId": "P-9009",
+          "voterName": "Fixture Member 9",
+          "vote": "Yea"
+        },
+        {
+          "personId": "P-9010",
+          "voterName": "Fixture Member 10",
+          "vote": "Yea"
+        },
+        {
+          "personId": "P-9011",
+          "voterName": "Fixture Member 11",
+          "vote": "Yea"
+        },
+        {
+          "personId": "P-9012",
+          "voterName": "Fixture Member 12",
+          "vote": "Yea"
+        },
+        {
+          "personId": "P-9013",
+          "voterName": "Fixture Member 13",
+          "vote": "Yea"
+        },
+        {
+          "personId": "P-9014",
+          "voterName": "Fixture Member 14",
+          "vote": "Yea"
+        },
+        {
+          "personId": "P-9015",
+          "voterName": "Fixture Member 15",
+          "vote": "Yea"
+        },
+        {
+          "personId": "P-9016",
+          "voterName": "Fixture Member 16",
+          "vote": "Yea"
+        },
+        {
+          "personId": "P-9017",
+          "voterName": "Fixture Member 17",
+          "vote": "Yea"
+        },
+        {
+          "personId": "P-9018",
+          "voterName": "Fixture Member 18",
+          "vote": "Yea"
+        },
+        {
+          "personId": "P-9019",
+          "voterName": "Fixture Member 19",
+          "vote": "Yea"
+        },
+        {
+          "personId": "P-9020",
+          "voterName": "Fixture Member 20",
+          "vote": "Yea"
+        },
+        {
+          "personId": "P-9021",
+          "voterName": "Fixture Member 21",
+          "vote": "Yea"
+        },
+        {
+          "personId": "P-9022",
+          "voterName": "Fixture Member 22",
+          "vote": "Yea"
+        },
+        {
+          "personId": "P-9023",
+          "voterName": "Fixture Member 23",
+          "vote": "Yea"
+        },
+        {
+          "personId": "P-9024",
+          "voterName": "Fixture Member 24",
+          "vote": "Yea"
+        },
+        {
+          "personId": "P-9025",
+          "voterName": "Fixture Member 25",
+          "vote": "Yea"
+        },
+        {
+          "personId": "P-9026",
+          "voterName": "Fixture Member 26",
+          "vote": "Yea"
+        },
+        {
+          "personId": "P-9027",
+          "voterName": "Fixture Member 27",
+          "vote": "Yea"
+        },
+        {
+          "personId": "P-9028",
+          "voterName": "Fixture Member 28",
+          "vote": "Yea"
+        },
+        {
+          "personId": "P-9029",
+          "voterName": "Fixture Member 29",
+          "vote": "Yea"
+        },
+        {
+          "personId": "P-9030",
+          "voterName": "Fixture Member 30",
+          "vote": "Yea"
+        },
+        {
+          "personId": "P-9031",
+          "voterName": "Fixture Member 31",
+          "vote": "Yea"
+        },
+        {
+          "personId": "P-9032",
+          "voterName": "Fixture Member 32",
+          "vote": "Yea"
+        },
+        {
+          "personId": "P-9033",
+          "voterName": "Fixture Member 33",
+          "vote": "Nay"
+        },
+        {
+          "personId": "P-9034",
+          "voterName": "Fixture Member 34",
+          "vote": "Nay"
+        },
+        {
+          "personId": "P-9035",
+          "voterName": "Fixture Member 35",
+          "vote": "Nay"
+        },
+        {
+          "personId": "P-9036",
+          "voterName": "Fixture Member 36",
+          "vote": "Nay"
+        },
+        {
+          "personId": "P-9037",
+          "voterName": "Fixture Member 37",
+          "vote": "Nay"
+        },
+        {
+          "personId": "P-9038",
+          "voterName": "Fixture Member 38",
+          "vote": "Nay"
+        },
+        {
+          "personId": "P-9039",
+          "voterName": "Fixture Member 39",
+          "vote": "Nay"
+        },
+        {
+          "personId": "P-9040",
+          "voterName": "Fixture Member 40",
+          "vote": "Nay"
+        },
+        {
+          "personId": "P-9041",
+          "voterName": "Fixture Member 41",
+          "vote": "Nay"
+        },
+        {
+          "personId": "P-9042",
+          "voterName": "Fixture Member 42",
+          "vote": "Nay"
+        },
+        {
+          "personId": "P-9043",
+          "voterName": "Fixture Member 43",
+          "vote": "Nay"
+        },
+        {
+          "personId": "P-9044",
+          "voterName": "Fixture Member 44",
+          "vote": "Nay"
+        },
+        {
+          "personId": "P-9045",
+          "voterName": "Fixture Member 45",
+          "vote": "Nay"
+        },
+        {
+          "personId": "P-9046",
+          "voterName": "Fixture Member 46",
+          "vote": "Nay"
+        },
+        {
+          "personId": "P-9047",
+          "voterName": "Fixture Member 47",
+          "vote": "Nay"
+        },
+        {
+          "personId": "P-9048",
+          "voterName": "Fixture Member 48",
+          "vote": "Nay"
+        },
+        {
+          "personId": "P-9049",
+          "voterName": "Fixture Member 49",
+          "vote": "Nay"
+        },
+        {
+          "personId": "P-9050",
+          "voterName": "Fixture Member 50",
+          "vote": "Nay"
+        }
+      ]
+    }
+  ]
+}

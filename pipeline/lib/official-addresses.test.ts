@@ -10,6 +10,10 @@ const HELD: Readonly<Record<string, string>> = {
     'the number of a download reads as a phone; the pipeline fetches it and no answer sends it',
   'https://maplight.atlassian.net/wiki/rest/api/content/2763390977/child/attachment?limit=100&expand=version':
     'the Confluence content id reads as a phone; the pipeline fetches it and no answer sends it',
+  'https://services1.arcgis.com/BkFxaEFNwHqX3tAw/arcgis/rest/services/FS_VCGI_VT_Municipal_Voting_Districts_SP_v1/FeatureServer/0/query?where=HASWARDS%3D%27Yes%27+AND+TOWNGEOID+IN+%28%275000710675%27%2C%275001161675%27%2C%275002161225%27%2C%275002303175%27%2C%275002346000%27%29&outFields=TOWNGEOID%2CWARD&returnGeometry=true&outSR=4326&f=geojson':
+    'the 10-digit Vermont Census county-subdivision GEOID reads as a phone; the pipeline fetches it and no answer sends it',
+  'https://services1.arcgis.com/BkFxaEFNwHqX3tAw/arcgis/rest/services/FS_VCGI_VT_Municipal_Voting_Districts_SP_v1/FeatureServer/0/query?where=TOWNGEOID%3D%275000710675%27+AND+LCLDIST+IS+NOT+NULL&outFields=LCLDIST&returnGeometry=true&outSR=4326&f=geojson':
+    'the 10-digit Vermont Census county-subdivision GEOID reads as a phone; the pipeline fetches it and no answer sends it',
 };
 
 const ROOT = join(import.meta.dirname, '../../data');

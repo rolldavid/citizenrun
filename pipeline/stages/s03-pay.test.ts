@@ -25,6 +25,7 @@ import type { StatutePayRow } from '../pay/schema.ts';
 import type { ParsedListingRow } from '../sources/census-gus.ts';
 import { writeDatasetRows } from '../sources/dataset.ts';
 import { PAY_REGISTER_ENTRIES } from '../sources/pay/index.ts';
+import { SENATE_SALARIES_ID, SENATE_SALARIES_URL } from '../sources/pay/senate-salaries.ts';
 import { SOCRATA_PAYROLL_ENTRIES, payrollUrl } from '../sources/pay/socrata-payroll.ts';
 import { fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
@@ -748,5 +749,59 @@ describe('the payroll datasets of data/pay/socrata-payroll.yaml', () => {
       const map = await entry.register.titleMap?.();
       expect((map ?? []).length, `${id} non-empty titleMap`).toBeGreaterThan(0);
     }
+  });
+
+  it('fetches and reads the U.S. Senate salary table in s03-pay when senate-salaries is readable', async () => {
+    const bucket = createMemoryBucket();
+    const senateHtml = `<html><body>
+<table id="SortableData_table">
+<thead><tr><th>Years</th><th>Salary</th></tr></thead>
+<tbody>
+<tr><td><span style="display:none">2025</span>2025</td><td>$174,000 per annum</td></tr>
+<tr><td><span style="display:none">2026</span>2026</td><td>$174,000 per annum</td></tr>
+</tbody></table></body></html>`;
+    const fetcher: Fetcher = {
+      fetch: () => Promise.reject(new Error('unexpected fetch')),
+      stream: () => Promise.reject(new Error('unexpected stream')),
+      async download(req, key): Promise<FetchResult> {
+        if (req.url !== SENATE_SALARIES_URL) {
+          return { kind: 'error', status: null, reason: 'network' };
+        }
+        const bytes = new TextEncoder().encode(senateHtml);
+        await bucket.putBytes(key, bytes, 'text/html');
+        return {
+          kind: 'ok',
+          finalUrl: req.url,
+          status: 200,
+          contentType: 'text/html; charset=utf-8',
+          etag: '"senate-fixture"',
+          lastModified: null,
+          sha256: createHash('sha256').update(bytes).digest('hex'),
+          bytes: bytes.byteLength,
+          cacheKey: key,
+        };
+      },
+    };
+    const ctx = fixtureContext({ bucket, fetcher, now: DAY_1, runId: 'pay-senate' });
+    const module = makeS03Pay({
+      registers: [],
+      statutesDir: join(DATA, 'pay', 'no-such-statutes'),
+      dataDir: DATA,
+      sources: () =>
+        Promise.resolve([
+          { id: SENATE_SALARIES_ID, forbidden: false, adapter: undefined, link_only: undefined },
+        ]),
+    });
+    const fetched = await module.fetchRegisters(ctx);
+    expect(fetched[SENATE_SALARIES_ID]).toEqual({
+      edition: 'current',
+      downloaded_on: '2026-12-06',
+      source_url: SENATE_SALARIES_URL,
+    });
+    const runResult = await runStage(module, ctx, ['WY'], { dryRun: false });
+    expect(runResult.exitCode).toBe(0);
+    expect(module.countsOf('WY')).toMatchObject({ senate_salary_years: 2 });
+    const meta = await readStageMeta(bucket, 's03-pay', 'WY');
+    expect(meta?.datasets[SENATE_SALARIES_ID]?.edition).toBe('current');
   });
 });

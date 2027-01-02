@@ -69,7 +69,7 @@ const PA_TRAILING_COMMA_TOWN_RE =
   /,\s*(?!(?:Jr\.?|Sr\.?|II|III|IV|V)\s*,)[A-Za-z.' -]{2,30}\s*,(?!\s*(?:Jr\.?|Sr\.?|II|III|IV|V)\b)/giu;
 
 const PA_CONTACT_RE =
-  /(?:\S+@\S+|\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}|\bPA\s+\d{5}(?:-\d{4})?\b|\bP\.?\s*O\.?\s*Box\b|\bR\.?\s*D\.?\s*#?\d|\bR\.?\s*R\.?\s*#?\d|\b\d{1,5}\s+[A-Za-z0-9.'-]+(?:\s+[A-Za-z0-9.'-]+){0,3}\s+(?:St|Street|Ave|Avenue|Rd|Road|Dr|Drive|Ln|Lane|Ct|Court|Cir|Circle|Way|Blvd|Boulevard|Hwy|Highway|Pike|Terrace|Ter|Trail|Trl|Ext|Pl|Place|Alley|Run|Parkway|Pkwy)\b\.?)/giu;
+  /(?:\S+@\S+|\S+(?:yahoo|gmail|hotmail|outlook|comcast|verizon|aol)\.com|\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}|\bPA\s+\d{5}(?:-\d{4})?\b|\bP\.?\s*O\.?\s*Box\b|\bR\.?\s*D\.?\s*#?\d|\bR\.?\s*R\.?\s*#?\d|\b\d{1,5}\s+[A-Za-z0-9.'-]+(?:\s+[A-Za-z0-9.'-]+){0,3}\s+(?:St|Street|Ave|Avenue|Rd|Road|Dr|Drive|Ln|Lane|Ct|Court|Cir|Circle|Way|Blvd|Boulevard|Hwy|Highway|Pike|Terrace|Ter|Trail|Trl|Ext|Pl|Place|Alley|Run|Parkway|Pkwy)\b\.?)/giu;
 
 const PA_FIRM_OR_CPA_RE =
   /\b(?:c\.?p\.?a\.?'?s?|l\.?l\.?p\.?|l\.?l\.?c\.?|p\.?c\.?|p\.?a\.?\s+cpa|inc\.?|corp\.?|company|co\.|associates|accountants?|accounting|auditing|auditors?\s+firm|advisors?|consultants?|partners(?:hip)?|group|services|solutions|berkheimer|keystone\s+collections|maher\s+duessel|boyer\s*(?:&|and)\s*ritter|zelenkofske|brown\s+schultz|baker\s+tilly|trout\s+cpa|rkl|sek\b|smith\s+elliott|herbein|stambaugh|hamilton\s*(?:&|and)\s*musser|weseloh|wessel|young\s+oakes|turnbull|kotzan|hermann|bdo\b|cliftonlarsonallen|marcums?|firm|elected\s+auditors?|appointed\s+auditor|hired\s+auditor|independent\s+auditor)\b|&/iu;
@@ -81,7 +81,7 @@ const PA_COUNTY_TREASURER_RE =
   /\b(?:county\s+treasurer|dauphin\s+county\s+treasurer|lycoming\s+county\s+treasurer|indiana\s+county\s+treasurer|co\.?\s+treasurer|county\s+treas\.?|treasurer'?s?\s+office|collected\s+by\s+county|county\s+tax\s+claim|berkheimer|keystone\s+collections|jordan\s+tax|municipal\s+tax\s+bureau)\b/iu;
 
 const PA_NON_ELECTED_OFFICE_RE =
-  /\b(?:authority|water\s+authority|sewer\s+authority|municipal\s+authority|sanitary\s+authority|planning\s+commission|zoning(?:\s+hearing|\s+board|\s+officer)?|solicitor|engineer|secretary|manager|administrator|clerk|police\s+chief|fire\s+chief|code\s+enforcement|building\s+inspector|emergency\s+management|emc\b|roadmaster|sewage\s+enforcement|seo\b|recreation|parks?\s+board|library\s+board|shade\s+tree|civil\s+service|vacancy\s+board|right[- ]to[- ]know|open\s+records|appointed\s+auditor|cpa\s+firm|deputy\s+(?:constables?|sheriffs?|clerks?|treasurers?|auditors?|tax\s+collectors?|mayors?))\b/iu;
+  /\b(?:authority|water\s+authority|sewer\s+authority|municipal\s+authority|sanitary\s+authority|ambulance\s+authority|planning\s+commission|zoning(?:\s+hearing|\s+board|\s+officer)?|solicitor|engineer(?:ing\s+firm)?|secretary(?:\s*\/\s*treasurer)?|manager|administrator|clerk|police\s+chief|fire\s+chief|codes?\s+enforcement|building\s+inspector|emergency\s+management|emc\b|roadmaster|sewage\s+(?:enforcement|committee)|seo\b|recreation|parks?\s*(?:&|and)\s*rec|parks?\s+board|library\s+board|shade\s+tree|tree\s+commission|board\s+of\s+health|civil\s+service|vacancy\s+board|right[- ]to[- ]know|open\s+records|appointed\s+auditor|cpa\s+firm|voting\s+location|polling\s+place|school\s+district|school\s+directors?|school\s+secretaries|district\s+judges?|magisterial\s+district|borough\s+staff|township\s+staff|deputy\s+(?:constables?|sheriffs?|clerks?|treasurers?|auditors?|tax\s+collectors?|mayors?))\b/iu;
 
 const PA_BOILERPLATE_NAME_RE =
   /\b(?:year\s+to\s+be(?:\s+elected)?|deputy\s+constables?|term\s+expires?|elected\s+officials?|municipal\s+officials?|borough\s+officials?|township\s+officials?|name\s+address|election\s+year)\b/iu;
@@ -814,16 +814,16 @@ export function parsePaSomersetDirectoryLines(
     if (
       line === '' ||
       /^Page\s+\d/iu.test(line) ||
-      /^(?:YEAR\s+TO\s+BE(?:\s+ELECTED)?|TERM\s+EXPIRES?|NAME\s+ADDRESS|SOMERSET\s+COUNTY|VOTER\s+REGISTRATION|ELECTED\s+OFFICIALS?|MUNICIPAL\s+OFFICIALS?)\b/iu.test(
+      /^(?:YEAR\s+TO\s+BE(?:\s+ELECTED)?|TERM\s+EXPIRES?|OFFICE\s+AND\s+OFFICIALS|ADDRESS\s+DEC\.?\s*31|NAME\s+ADDRESS|SOMERSET\s+COUNTY|VOTER\s+REGISTRATION|ELECTED\s+OFFICIALS?|MUNICIPAL\s+OFFICIALS?|COURTS|MISCELLANEOUS|BOARD\s+OF\s+ASSESSMENT\s+APPEALS|RECORDS\s+MANAGEMENT)\b/iu.test(
         line,
       )
     ) {
       continue;
     }
 
-    // Skip pure street/city/phone contact continuation lines immediately.
+    // Skip pure street/city/phone contact continuation lines and officer-summary/annotation lines.
     if (
-      /^(?:\d{1,5}\s+[A-Za-z]|P\.?\s*O\.?\s*Box\b|R\.?\s*D\.?\s*#?\d|R\.?\s*R\.?\s*#?\d|\(?\d{3}\)?[\s.-]?\d{3}|[A-Za-z .'-]+,\s*PA\s+\d{5})/iu.test(
+      /^(?:\d{1,5}\s+[A-Za-z]|P\.?\s*O\.?\s*Box\b|R\.?\s*D\.?\s*#?\d|R\.?\s*R\.?\s*#?\d|\(?\d{3}\)?[\s.-]?\d{3}|[A-Za-z .'-]{2,30},\s*PA\s+\d{5}(?:-\d{4})?$|per\s+|\(reappointed\b|(?:Pres(?:ident)?|V\.?\s*P\.?|Vice[- ]?Pres(?:ident)?|Chrm\.?|V\.?\s*Chrm\.?|Chair(?:man|person)?|Vice[- ]?Chair(?:man|person)?)\s*[-–—])/iu.test(
         line,
       )
     ) {
@@ -854,7 +854,12 @@ export function parsePaSomersetDirectoryLines(
       continue;
     }
 
-    const headingOffice = normalizePaMunicipalOffice(line, currentUnit.kind);
+    // Somerset prints column headers inline with the office heading, e.g.
+    // "BOROUGH COUNCIL ADDRESS DEC. 31 PARTY" or "TOWNSHIP SUPERVISOR ADDRESS DEC. 31 PARTY".
+    const headingCandidate = words(
+      line.replace(/\s+ADDRESS(?:\s+DEC\.?\s*31)?(?:\s+PARTY)?$/iu, ''),
+    );
+    const headingOffice = normalizePaMunicipalOffice(headingCandidate, currentUnit.kind);
     if (headingOffice !== null && !/\b20\d{2}\b/u.test(line)) {
       currentOffice = headingOffice;
       inExcluded = false;
@@ -863,8 +868,11 @@ export function parsePaSomersetDirectoryLines(
 
     if (inExcluded) continue;
 
+    // Skip explicitly resigned officeholders (e.g. "(res 7/23)" / "(res 5/28/2026)").
+    if (/\(\s*res(?:\.|igned)?\b/iu.test(line)) continue;
+
     // Single-letter "A" is only read as Auditor inside the Auditors section; in other sections it
-    // marks non-auditor rows and previously produced false vacant auditor seats.
+    // marks an appointed incumbent ("A - <Name> ... 2029-2027 R") or an appointed vacancy.
     const somersetCodeOffice = (code: string) => {
       if (code === 'A' && currentOffice?.officeTitle !== 'Auditor') return undefined;
       return SOMERSET_CODE_OFFICE[code];
@@ -872,7 +880,7 @@ export function parsePaSomersetDirectoryLines(
 
     // Check Somerset nameless vacant pattern first: "A - 2027" (only under Auditors), "S - 2029-2027"
     const codeVacant =
-      /^([A-Z]{1,3})\s*[-–—]\s*((?:20\d{2})(?:\s*[-–/]\s*20\d{2})?)(?:\s+([RDI]))?$/u.exec(line);
+      /^([A-Z]{1,3})\s*[-–—]\s*((?:20\d{2})(?:\s*[-–/]\s*20\d{2})?)(?:\s+([RDI]|NP))?$/u.exec(line);
     if (codeVacant?.[1] && codeVacant[2]) {
       const mapped = somersetCodeOffice(codeVacant[1]);
       const spec = parseSomersetTermSpec(codeVacant[2]);
@@ -921,15 +929,19 @@ export function parsePaSomersetDirectoryLines(
       }
     }
 
-    // Inline code + person + term: "A - Jane Sample 2029-2027 R" or "S - Jane Sample 2029-2027"
+    // Inline code + person + term: "A - Jane Sample 2029-2027 R" or "S - Jane Sample 2029-2027".
+    // Under non-Auditor sections (e.g. Township Supervisor / Borough Council), "A - <Name>"
+    // marks a seated appointed incumbent holding the current office until the next election.
     let lineOffice = currentOffice;
     let body = line;
     const inlineCode = /^([A-Z]{1,3})\s*[-–—]\s*(.+)$/u.exec(line);
     if (inlineCode?.[1] && inlineCode[2] && somersetCodeOffice(inlineCode[1]) !== undefined) {
       lineOffice = somersetCodeOffice(inlineCode[1]) ?? null;
       body = inlineCode[2].trim();
-    } else if (inlineCode?.[1] === 'A') {
-      continue;
+    } else if (inlineCode?.[1] === 'A' && inlineCode[2] !== undefined) {
+      if (currentOffice === null) continue;
+      lineOffice = currentOffice;
+      body = inlineCode[2].trim();
     } else {
       const inlineOffice = /^([A-Za-z ]+?)\s*:\s*(.+)$/u.exec(line);
       if (inlineOffice?.[1] && inlineOffice[2]) {
@@ -946,7 +958,7 @@ export function parsePaSomersetDirectoryLines(
     // Extract term spec and optional trailing party code, then strip any trailing address/town/phone.
     const spec = parseSomersetTermSpec(body);
     let party: string | null = null;
-    const partyMatch = /\s+\(?([RDI]|Rep|Dem|Ind)\)?\s*$/iu.exec(body);
+    const partyMatch = /\s+\(?([RDI]|NP|Rep|Dem|Ind)\)?\s*$/iu.exec(body);
     if (partyMatch?.[1]) {
       party = normalizePartyCode(partyMatch[1]);
       body = body.slice(0, partyMatch.index).trim();
@@ -1064,20 +1076,27 @@ export function parsePaHuntingdonDirectoryLines(
 
     if (currentUnit === null) continue;
 
-    // Huntingdon trap: water/sewer/municipal authorities follow the council — stop at "Authority".
-    if (/\bAuthority\b/iu.test(line)) {
+    // Huntingdon trap: water/sewer/municipal authorities and non-elected staff/board sections
+    // follow the council — close the active office immediately so authority/staff names never mix
+    // into council rows, while allowing later explicit elected headings (e.g. Auditors, Mayor) to
+    // resume cleanly for their own office.
+    if (/\bAuthority\b/iu.test(line) || /^(?:PHYSICAL\s+ADDRESS|MUST\s+ATTEND)/iu.test(line)) {
       stoppedAtAuthority = true;
       currentOffice = null;
       continue;
     }
-    if (stoppedAtAuthority) continue;
 
-    // Skip address, phone, email, and meeting-time lines.
+    // Skip address, phone, meeting-time, and pure city/state/ZIP continuation lines (do NOT drop
+    // name lines that carry an inline email, phone, or ALL-CAPS "CITY, PA ZIP" tail after the
+    // person's name — those are stripped below).
+    const isPureCityStateZip =
+      /^[A-Za-z .'-]{2,28},\s*PA\s+\d{5}(?:-\d{4})?$/iu.test(line) &&
+      !/[a-z]\s+[A-Z]{2,}/u.test(line);
     if (
-      /^(?:\d{1,5}\s+[A-Za-z]|P\.?\s*O\.?\s*Box\b|R\.?\s*D\.?\s*#?\d|R\.?\s*R\.?\s*#?\d|\(?\d{3}\)?[\s.-]?\d{3}|[A-Za-z .'-]+,\s*PA\s+\d{5}|Phone|Fax|Email|Website|Meetings?\b|Office\s+Hours)/iu.test(
+      isPureCityStateZip ||
+      /^(?:\d{1,5}\s+[A-Za-z]|P\.?\s*O\.?\s*Box\b|R\.?\s*D\.?\s*#?\d|R\.?\s*R\.?\s*#?\d|\(?\d{3}\)?[\s.-]?\d{3}|Phone|Fax|Email|Website|Meetings?\b|Office\s+Hours|https?:\/\/|www\.)/iu.test(
         line,
-      ) ||
-      /@|https?:\/\/|www\./iu.test(line)
+      )
     ) {
       continue;
     }
@@ -1092,6 +1111,7 @@ export function parsePaHuntingdonDirectoryLines(
       }
       const mapped = normalizePaMunicipalOffice(left, currentUnit.kind);
       if (mapped !== null) {
+        stoppedAtAuthority = false;
         currentOffice = mapped;
         const nameClean = stripPaContact(colon[2]);
         const holder = parsePaCountyPerson(nameClean);
@@ -1117,14 +1137,28 @@ export function parsePaHuntingdonDirectoryLines(
 
     const headingOffice = normalizePaMunicipalOffice(line, currentUnit.kind);
     if (headingOffice !== null) {
+      stoppedAtAuthority = false;
       currentOffice = headingOffice;
       continue;
     }
 
-    if (currentOffice === null) continue;
+    if (stoppedAtAuthority || currentOffice === null) continue;
 
-    // Name line inside a 3-line block (e.g. "Jane Sample, President" or "John Example").
-    const nameClean = stripPaContact(line);
+    // Name line inside a 3-line block (e.g. "President Jane Sample email@example.org 814-555-0100",
+    // "Vice Chairman John Example", "Member Casey Fiction ALEXANDRIA, PA 16611", or "Drew Example, President").
+    const withoutLeadingRole = words(
+      line
+        .replace(
+          /^(?:Vice[- ]?President|President|Vice[- ]?Chair(?:man|person|woman)?|Chair(?:man|person|woman)?|Council\s*members?|Supervisors?|Members?|Auditors?|Mayor|Tax\s+Collector)\s+/iu,
+          '',
+        )
+        // Huntingdon prints ALL-CAPS city names directly after the person's surname without a comma,
+        // e.g. "Casey Fiction ALEXANDRIA, PA 16611" or "Alex Sample HUNTINGDON, PA 16652".
+        .replace(/\s+[A-Z][A-Z .'-]{1,28},\s*PA\s+\d{5}(?:-\d{4})?\b.*$/u, '')
+        // Strip inline PO Box / street tail printed on the same line after the person's name.
+        .replace(/\s+(?:P\.?\s*O\.?\s*Box|PO\s+BOX)\b.*$/iu, ''),
+    );
+    const nameClean = stripPaContact(withoutLeadingRole);
     const holder = parsePaCountyPerson(nameClean);
     if (holder === null) continue;
     pushPaRow(rows, seen, ctx, {

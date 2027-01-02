@@ -1136,5 +1136,66 @@ describe('New Jersey fallback municipal and school directory parsers', () => {
       ['Brighton', 'Auditor', null, true],
     ]);
     assertNoPii(beaver);
+
+    // Beaver borough council subheadings (Council President:, Council Vice-President:, Council Members:, Mayor/Council Chairman:)
+    // and Lebanon annotated Mayor headings ("Mayor: (Available By Appointment)").
+    const beaverBorough = parsePaBeaverDirectoryPages(
+      [
+        [
+          [{ str: 'Ambridge Borough', x: 128, y: 720, width: 10 }],
+          [{ str: 'Mayor/Council Chairman:', x: 36, y: 700, width: 10 }],
+          [
+            { str: 'Robin Sample', x: 36, y: 685, width: 10 },
+            { str: 'D', x: 303, y: 685, width: 10 },
+            { str: '2029', x: 336, y: 685, width: 10 },
+          ],
+          [{ str: 'Council President:', x: 36, y: 665, width: 10 }],
+          [
+            { str: 'Taylor Example', x: 36, y: 650, width: 10 },
+            { str: 'D', x: 303, y: 650, width: 10 },
+            { str: '2029', x: 336, y: 650, width: 10 },
+          ],
+          [{ str: 'Council Vice-President:', x: 36, y: 630, width: 10 }],
+          [
+            { str: 'Jamie Fiction', x: 36, y: 615, width: 10 },
+            { str: 'R', x: 303, y: 615, width: 10 },
+            { str: '2027', x: 336, y: 615, width: 10 },
+          ],
+          [{ str: 'Council Members:', x: 36, y: 595, width: 10 }],
+          [
+            { str: 'Quinn Mock', x: 36, y: 580, width: 10 },
+            { str: 'D', x: 303, y: 580, width: 10 },
+            { str: '2029', x: 336, y: 580, width: 10 },
+          ],
+        ],
+      ],
+      entryFor('pa-beaver-local-directory'),
+      'https://www.beavercountypa.gov/beaver.pdf',
+      '2026-12-27',
+    );
+    expect(beaverBorough.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Ambridge', 'Mayor', 'Robin Sample'],
+      ['Ambridge', 'Councilmember', 'Taylor Example'],
+      ['Ambridge', 'Councilmember', 'Jamie Fiction'],
+      ['Ambridge', 'Councilmember', 'Quinn Mock'],
+    ]);
+    assertNoPii(beaverBorough);
+
+    const lebanonMayor = parsePaLebanonDirectoryPages(
+      [
+        [
+          [{ str: 'PALMYRA BOROUGH', x: 233, y: 720, width: 10 }],
+          [{ str: 'Mayor: (Available By Appointment)', x: 72, y: 700, width: 10 }],
+          [{ str: 'Avery Sample…………...717-555-0199', x: 72, y: 685, width: 10 }],
+        ],
+      ],
+      entryFor('pa-lebanon-local-directory'),
+      'https://www.lebanoncountypa.gov/lebanon.pdf',
+      '2026-12-27',
+    );
+    expect(lebanonMayor.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Palmyra', 'Mayor', 'Avery Sample'],
+    ]);
+    assertNoPii(lebanonMayor);
   });
 });

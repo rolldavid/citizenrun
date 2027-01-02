@@ -8242,7 +8242,7 @@
     direct_url: https://swiftcounty.gov/cityofficals
     pick: direct
   format: html
-  shape: block
+  shape: table
   term_date_order: same_line
   skip_words:
     - federal
@@ -8905,7 +8905,7 @@
     - city
   column_split: false
   name_order: first_last
-  notes: Kittson County 2024 Twp-City List XLSX; keeps only township rows with continuing terms past read date and holds pre-2027 cities.
+  notes: 'Disabled: Kittson County 2024 Twp-City List XLSX redirects cross-host to webgen1files1.revize.com and carries mostly expired 2023/2025 terms plus held pre-2027 cities; pending a current county edition.'
 
 - directory: mn-lincoln-local-directory
   state: MN
@@ -19763,8 +19763,7 @@
   column_split: false
   name_order: first_last
   max_bytes: 5000000
-  enabled: false
-  notes: 'Scott County TN Election Commission Town of Huntsville Mayor and Board of Aldermen HTML page (undated); disabled pending live Google Sites HTML verification.'
+  notes: 'Scott County TN Election Commission Town of Huntsville Mayor and Board of Aldermen HTML page (undated); strips Google Sites chrome and inline phone numbers.'
 - directory: tn-scott-town-of-oneida
   state: TN
   county: Scott
@@ -19790,8 +19789,7 @@
   column_split: false
   name_order: first_last
   max_bytes: 5000000
-  enabled: false
-  notes: 'Scott County TN Election Commission Town of Oneida Mayor and Board of Aldermen HTML page (undated); disabled pending live Google Sites HTML verification.'
+  notes: 'Scott County TN Election Commission Town of Oneida Mayor and Board of Aldermen HTML page (undated); strips Google Sites chrome and inline phone numbers.'
 - directory: tn-scott-town-of-winfield
   state: TN
   county: Scott
@@ -19817,8 +19815,7 @@
   column_split: false
   name_order: first_last
   max_bytes: 5000000
-  enabled: false
-  notes: 'Scott County TN Election Commission Town of Winfield Mayor and Board of Aldermen HTML page (undated); disabled pending live Google Sites HTML verification.'
+  notes: 'Scott County TN Election Commission Town of Winfield Mayor and Board of Aldermen HTML page (undated); preserves generational suffixes and Seat #1-#4 assignments while stripping Google Sites chrome.'
 - directory: tn-scott-oneida-special-school-district
   state: TN
   county: Scott
@@ -19953,8 +19950,7 @@
   column_split: false
   name_order: first_last
   max_bytes: 25000000
-  enabled: false
-  notes: "Disabled pending name-first PDF parser repair; the Lycoming County PA Borough and Township Officials PDF prints name, term year, then office, so the current office-first parser misassigns people to the preceding person's office."
+  notes: 'Lycoming County PA Borough and Township Officials PDF (April 22, 2026); parsed name-first (name, term year, then office) across 51 units, excluding Williamsport and County Treasurer placeholders and emitting explicit vacant seats.'
 - directory: pa-indiana-tax-collectors
   state: PA
   county: Indiana

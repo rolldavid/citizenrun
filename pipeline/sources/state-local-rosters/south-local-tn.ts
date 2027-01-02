@@ -1909,6 +1909,11 @@ const SCOTT_BOILERPLATE_OR_BUILDING_RE =
 const SCOTT_CONTACT_LINE_RE =
   /(?:\(\d{3}\)\s*\d{3}|\d{3}[-.]\d{3}[-.]\d{4}|\bTN\s+\d{5}\b|@|https?:\/\/|www\.|\bP\.?\s*O\.?\s*Box\b|\b(?:Highway|Hwy|Street|St\.|Road|Rd\.|Drive|Dr\.|Avenue|Ave\.|Courthouse|Plaza|Main\s+St)\b)/iu;
 
+const SCOTT_TRAILING_CONTACT_RE =
+  /(?:\s*(?:[-–—,:]\s*)?(?:\S+@\S+|\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}))+\s*$/gu;
+
+const SCOTT_SEAT_HEADING_RE = /^(?:(Seat|Ward|District)\s*#?\s*(\d{1,2}))\s*:?$/iu;
+
 /**
  * Parses Scott County TN municipal official pages on `votescotttn.gov`
  * (`town-of-huntsville`, `town-of-oneida`, `town-of-winfield`).
@@ -1922,12 +1927,14 @@ export function parseTnScottTownDirectory(
   townName: string,
 ): readonly DirectoryRow[] {
   const $ = load(html);
+  // Drop Google Sites navigation/footer chrome so menus and site footers never leak into officials.
+  $('nav, footer, script, style, noscript, [role="navigation"], [role="contentinfo"]').remove();
   const rows: DirectoryRow[] = [];
   const seen = new Set<string>();
 
   const blocks: string[] = [];
-  $('p, h2, h3, h4, li, div').each((_i, el) => {
-    if ($(el).children('p, div, h2, h3, h4, ul, ol').length > 0) return;
+  $('p, h1, h2, h3, h4, li, div').each((_i, el) => {
+    if ($(el).children('p, div, h1, h2, h3, h4, ul, ol').length > 0) return;
     const rawHtml = $(el).html() ?? '';
     const pieces = rawHtml.includes('<br')
       ? rawHtml
@@ -1944,6 +1951,7 @@ export function parseTnScottTownDirectory(
   let section: 'mayor' | 'aldermen' | 'skip' | '' = '';
   let currentTermEnd: string | null = null;
   let beyondFloor = false;
+  let pendingSeat: string | null = null;
 
   const pushTownRow = (
     officeTitle: 'Mayor' | 'Board of Aldermen',
@@ -1952,7 +1960,9 @@ export function parseTnScottTownDirectory(
     seat: string | null,
   ): void => {
     if (beyondFloor) return;
-    const holder = parseSouthPerson(rawName);
+    const cleanedName = stripZeroWidth(rawName.replace(SCOTT_TRAILING_CONTACT_RE, ''));
+    if (cleanedName === '' || SCOTT_BOILERPLATE_OR_BUILDING_RE.test(cleanedName)) return;
+    const holder = parseSouthPerson(cleanedName);
     if (holder === null) return;
     pushCleanRow(rows, seen, ctx, {
       unit: { state: 'TN', kind: 'town', name: townName, county: 'Scott' },
@@ -1980,28 +1990,34 @@ export function parseTnScottTownDirectory(
       beyondFloor = isTermEndBeyondReaderFloor(currentTermEnd, ctx.readOn);
       if (/^Mayor\b/iu.test(line)) {
         section = 'mayor';
+        pendingSeat = null;
       } else if (/^(?:Board\s+of\s+(?:Mayor\s+and\s+)?)?Alderm[ae]n\b/iu.test(line)) {
         section = 'aldermen';
+        pendingSeat = null;
       }
       continue;
     }
 
     if (SCOTT_TOWN_STOP_RE.test(line)) {
       section = 'skip';
+      pendingSeat = null;
       continue;
     }
 
     if (/^(?:Town\s+)?Mayor:?$/iu.test(line)) {
       section = 'mayor';
+      pendingSeat = null;
       continue;
     }
     if (/^(?:Board\s+of\s+(?:Mayor\s+and\s+)?)?Alderm[ae]n:?$/iu.test(line)) {
       section = 'aldermen';
+      pendingSeat = null;
       continue;
     }
 
-    // Inline labeled forms: "Mayor: Name" / "Mayor - Name" / "Mayor Name" / "Alderman: Name" / "Vice Mayor: Name"
-    const inlineMayor = /^(?:Town\s+)?Mayor\s*[:–—-]\s*(.+)$/iu.exec(line);
+    // Inline labeled forms: "Mayor: Name" / "Mayor - Name" / "Mayor Name[, Jr]" / "Alderman: Name" / "Vice Mayor: Name"
+    const lineNoTrailingContact = stripZeroWidth(line.replace(SCOTT_TRAILING_CONTACT_RE, ''));
+    const inlineMayor = /^(?:Town\s+)?Mayor\s*[:–—-]\s*(.+)$/iu.exec(lineNoTrailingContact);
     if (inlineMayor?.[1]) {
       if (!SCOTT_BOILERPLATE_OR_BUILDING_RE.test(inlineMayor[1])) {
         pushTownRow('Mayor', inlineMayor[1], 'Mayor', null);
@@ -2009,13 +2025,17 @@ export function parseTnScottTownDirectory(
       continue;
     }
     const barePrefixedMayor =
-      /^(?:Town\s+)?Mayor\s+([A-Z][A-Za-z.'-]+(?:\s+[A-Z][A-Za-z.'-]+){1,3})$/u.exec(line);
+      /^(?:Town\s+)?Mayor\s+([A-Z][A-Za-z.'-]+(?:\s+[A-Z][A-Za-z.'-]+){1,3}(?:,?\s*(?:Jr\.?|Sr\.?|II|III|IV))?)$/u.exec(
+        lineNoTrailingContact,
+      );
     if (barePrefixedMayor?.[1] && !SCOTT_BOILERPLATE_OR_BUILDING_RE.test(barePrefixedMayor[1])) {
       pushTownRow('Mayor', barePrefixedMayor[1], 'Mayor', null);
       continue;
     }
     const inlineAlderman =
-      /^(Vice\s+Mayor|Alderman|Alderwoman|Board\s+Member)\s*[:–—-]\s*(.+)$/iu.exec(line);
+      /^(Vice\s+Mayor|Alderman|Alderwoman|Board\s+Member)\s*[:–—-]\s*(.+)$/iu.exec(
+        lineNoTrailingContact,
+      );
     if (inlineAlderman?.[2]) {
       if (!SCOTT_BOILERPLATE_OR_BUILDING_RE.test(inlineAlderman[2])) {
         const rawRole = stripZeroWidth(inlineAlderman[1] ?? '');
@@ -2023,22 +2043,64 @@ export function parseTnScottTownDirectory(
           'Board of Aldermen',
           inlineAlderman[2],
           /^Vice\s+Mayor$/iu.test(rawRole) ? 'Vice Mayor' : null,
-          null,
+          pendingSeat,
         );
+        pendingSeat = null;
       }
+      continue;
+    }
+    const barePrefixedAlderman =
+      /^(Vice\s+Mayor|Alderman|Alderwoman)\s+([A-Z][A-Za-z.'-]+(?:\s+[A-Z][A-Za-z.'-]+){1,3}(?:,?\s*(?:Jr\.?|Sr\.?|II|III|IV))?)$/u.exec(
+        lineNoTrailingContact,
+      );
+    if (
+      barePrefixedAlderman?.[1] &&
+      barePrefixedAlderman[2] &&
+      !SCOTT_BOILERPLATE_OR_BUILDING_RE.test(barePrefixedAlderman[2])
+    ) {
+      const rawRole = stripZeroWidth(barePrefixedAlderman[1]);
+      pushTownRow(
+        'Board of Aldermen',
+        barePrefixedAlderman[2],
+        /^Vice\s+Mayor$/iu.test(rawRole) ? 'Vice Mayor' : null,
+        pendingSeat,
+      );
+      pendingSeat = null;
       continue;
     }
 
     if (section === '' || section === 'skip') continue;
-    if (SCOTT_CONTACT_LINE_RE.test(line) || SCOTT_BOILERPLATE_OR_BUILDING_RE.test(line)) continue;
-    if (/\b(?:recorder|clerk|attorney|superintendent|chief|manager|treasurer)\b/iu.test(line)) {
+
+    // Standalone seat/ward heading inside the aldermen section (e.g. "Seat #1" on Town of Winfield).
+    if (section === 'aldermen') {
+      const seatHeading = SCOTT_SEAT_HEADING_RE.exec(line);
+      if (seatHeading?.[1] && seatHeading[2]) {
+        const label =
+          seatHeading[1].charAt(0).toUpperCase() + seatHeading[1].slice(1).toLowerCase();
+        pendingSeat = `${label} ${seatHeading[2]}`;
+        continue;
+      }
+    }
+
+    if (lineNoTrailingContact === '') continue;
+    if (
+      SCOTT_CONTACT_LINE_RE.test(lineNoTrailingContact) ||
+      SCOTT_BOILERPLATE_OR_BUILDING_RE.test(lineNoTrailingContact)
+    ) {
+      continue;
+    }
+    if (
+      /\b(?:recorder|clerk|attorney|superintendent|chief|manager|treasurer)\b/iu.test(
+        lineNoTrailingContact,
+      )
+    ) {
       continue;
     }
 
     // Trailing role forms: "Jane Sample - Vice Mayor" / "Jane Sample, Vice Mayor" / "Jane Sample (Vice Mayor)"
     const roleSuffix =
       /^(.+?)(?:\s*[-–—,]\s*|\s*\()(Vice\s+Mayor|Mayor|Alderman|Alderwoman|Ward\s+\d+)\)?$/iu.exec(
-        line,
+        lineNoTrailingContact,
       );
     if (roleSuffix?.[1] && roleSuffix[2]) {
       const tag = stripZeroWidth(roleSuffix[2]);
@@ -2046,22 +2108,25 @@ export function parseTnScottTownDirectory(
         pushTownRow('Mayor', roleSuffix[1], 'Mayor', null);
       } else if (/^Ward\s+(\d+)$/iu.test(tag)) {
         pushTownRow('Board of Aldermen', roleSuffix[1], null, tag);
+        pendingSeat = null;
       } else {
         pushTownRow(
           'Board of Aldermen',
           roleSuffix[1],
           /^Vice\s+Mayor$/iu.test(tag) ? 'Vice Mayor' : null,
-          null,
+          pendingSeat,
         );
+        pendingSeat = null;
       }
       continue;
     }
 
     if (section === 'mayor') {
-      pushTownRow('Mayor', line, 'Mayor', null);
+      pushTownRow('Mayor', lineNoTrailingContact, 'Mayor', null);
       section = '';
     } else {
-      pushTownRow('Board of Aldermen', line, null, null);
+      pushTownRow('Board of Aldermen', lineNoTrailingContact, null, pendingSeat);
+      pendingSeat = null;
     }
   }
 

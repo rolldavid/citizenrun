@@ -11,6 +11,12 @@ import { appendAll } from '../lib/arrays.ts';
 import type { FetchRequest, Fetcher } from '../lib/fetch/types.ts';
 import type { RunContext } from '../lib/runner.ts';
 import {
+  CHICAGO_ELMS_CLIENT_SLUG,
+  CHICAGO_ELMS_HOST,
+  ChicagoElmsRequestError,
+  chicagoElmsVoteRows,
+} from '../sources/chicago-elms.ts';
+import {
   CIVICCLERK_TENANTS,
   CivicclerkRequestError,
   civicclerkEvents,
@@ -50,7 +56,7 @@ import { ClientSlugSchema, localRollCallKey } from './rows.ts';
 
 export const IntakeReportSchema = z.strictObject({
   client: ClientSlugSchema,
-  source: z.enum(['legistar', 'civicclerk', 'socrata']),
+  source: z.enum(['legistar', 'civicclerk', 'socrata', 'chicago-elms']),
   main_body: z
     .strictObject({ id: z.string(), name: z.string(), events_365: z.int().min(0) })
     .nullable(),
@@ -376,6 +382,37 @@ async function gatherSocrata(ctx: RunContext, set: SocrataVoteSet): Promise<Gath
   };
 }
 
+async function gatherChicagoElms(ctx: RunContext): Promise<Gathered> {
+  const rows = await chicagoElmsVoteRows(ctx, {
+    from: addDays(ctx.today, -INTAKE_DAYS),
+    before: null,
+  });
+  const votesRead = new Map<string, readonly LocalVoteRow[]>();
+  for (const item of rows.items) {
+    votesRead.set(
+      item.itemId,
+      rows.votes.filter((vote) => vote.itemId === item.itemId),
+    );
+  }
+  const mainBody = {
+    id: CHICAGO_ELMS_CLIENT_SLUG,
+    name: 'Chicago City Council',
+    events_365: new Set(rows.items.map((item) => item.eventId)).size,
+  };
+  return {
+    source: 'chicago-elms',
+    mainBody,
+    bodies: [{ ...mainBody, matches_pattern: true }],
+    items: rows.items,
+    votesRead,
+    hosts: new Set([CHICAGO_ELMS_HOST]),
+    window: windowOf(rows.items.map((item) => item.eventDate)),
+    officeRecords: null,
+    caseRequests: (item) =>
+      item.eventUrl === null ? [] : [{ url: item.eventUrl, suffix: 'matter' }],
+  };
+}
+
 // --- the report ---
 
 function actionNames(g: Gathered): IntakeReport['action_names'] {
@@ -467,7 +504,8 @@ function failureOf(error: unknown): string | null {
   if (
     error instanceof LegistarRequestError ||
     error instanceof CivicclerkRequestError ||
-    error instanceof SocrataRequestError
+    error instanceof SocrataRequestError ||
+    error instanceof ChicagoElmsRequestError
   ) {
     return 'request_refused';
   }
@@ -504,6 +542,8 @@ export async function runLocalIntakeWithResult(
     const set = Object.hasOwn(SOCRATA_SETS, slug) ? SOCRATA_SETS[slug] : undefined;
     if (set === undefined) return failed(2, 'not_in_registry');
     read = (run) => gatherSocrata(run, set);
+  } else if (slug === CHICAGO_ELMS_CLIENT_SLUG) {
+    read = (run) => gatherChicagoElms(run);
   } else {
     read = (run) => gatherLegistar(run, slug);
   }

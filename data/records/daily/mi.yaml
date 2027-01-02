@@ -19,6 +19,6 @@ own_source:
   host: legislature.mi.gov
   listing_url: 'https://legislature.mi.gov/Legislature/Journals'
   format: html
-  parser: null
-  reason: "no parser yet: the journals page lists each chamber's journal for every session day, and each journal prints the day's roll calls with the question put and every member's vote"
+  parser: mi-journals
+  reason: null
 chambers: [mi-house, mi-senate]

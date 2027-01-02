@@ -194,6 +194,7 @@ export const RecordsRollCallRowSchema = z.strictObject({
     'legistar',
     'civicclerk',
     'socrata',
+    'chicago-elms',
   ]),
   checked_at: IsoInstantSchema,
   // Set by the records method before the file is written.
@@ -437,7 +438,7 @@ export type RecordsIngestReport = z.infer<typeof RecordsIngestReportSchema>;
 
 export const ClientSlugSchema = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/); // record_bodies_legistar_client_check
 export const DigitsSchema = z.string().regex(/^[0-9]{1,15}$/);
-const LocalSourceSchema = z.enum(['legistar', 'civicclerk', 'socrata']);
+const LocalSourceSchema = z.enum(['legistar', 'civicclerk', 'socrata', 'chicago-elms']);
 
 export const LocalSourceItemRowSchema = z.strictObject({
   client: ClientSlugSchema,

@@ -4551,6 +4551,33 @@ describe('Midwest county directory profiles (Michigan, Illinois, Minnesota, and 
       ['Appleton', 'Clerk', null, 'Taylor Current', '2028-03'],
     ]);
 
+    // 3b. Swift County HTML wrapped in <div><section><article><table> must not duplicate table
+    // cells as separate un-piped lines or leak expired 2026 terms.
+    const swiftHtml = `
+      <div><main><section><article><div>
+        <p>Appleton Township</p>
+        <table>
+          <tr><td><strong>Title</strong></td><td><strong>Name</strong></td><td><strong>Term Ends</strong></td></tr>
+          <tr><td>Chair</td><td>Morgan Expired</td><td>2026</td></tr>
+          <tr><td>Super</td><td>Jordan Prairie</td><td>2028</td></tr>
+          <tr><td>Treasurer</td><td>Taylor Current</td><td>2028</td></tr>
+          <tr><td>Clerk</td><td>Avery Old</td><td>2026</td></tr>
+        </table>
+      </div></article></section></main></div>
+    `;
+    const swiftHtmlParsed = parseCountyLocalDirectory({
+      entry: swift,
+      lines: extractHtmlLines(swiftHtml),
+      sourceUrl: swift.landing_url,
+      readOn: '2026-12-29',
+    });
+    expect(
+      swiftHtmlParsed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full, r.termEnd]),
+    ).toEqual([
+      ['Appleton', 'Supervisor', 'Jordan Prairie', '2028-03-14'],
+      ['Appleton', 'Treasurer', 'Taylor Current', '2028-03-14'],
+    ]);
+
     // 4. Mille Lacs County wide matrix table (`Township | Clerk | Treasurer | Supervisor | Supervisor | Supervisor`).
     const milleParsed = parseCountyLocalDirectory({
       entry: milleLacs,
@@ -5227,33 +5254,13 @@ describe('New York county directory layouts, Erie workbook, nightly fixes, Putna
     expect(mar2027.diagnostics.heldTurnoverRows).toBe(11);
   });
 
-  it('disables pa-lycoming-local-directory in configuration, parser, and networked reader', async () => {
+  it('enables repaired pa-lycoming-local-directory in configuration for name-first PDF parsing', () => {
     const lycoming = countyLocalDirectories('PA').find(
       (e) => e.directory === 'pa-lycoming-local-directory',
     );
     expect(lycoming).toBeDefined();
-    expect(lycoming?.enabled).toBe(false);
-    if (!lycoming) return;
-
-    const parsed = parseCountyLocalDirectory({
-      entry: lycoming,
-      lines: ['Armstrong Township', 'Supervisors\tRobin Fixture\t2029'],
-      sourceUrl: lycoming.edition_link.direct_url,
-      readOn: '2026-12-31',
-    });
-    expect(parsed.rows).toEqual([]);
-    expect(parsed.diagnostics.guardFailed).toBe(true);
-
-    const bucket = createMemoryBucket();
-    const ctx = fixtureContext({
-      bucket,
-      fetcher: fakeFetcher(bucket, {}),
-      now: new Date('2026-12-31T00:00:00.000Z'),
-    });
-    expect(await readCountyLocalDirectory(ctx, lycoming)).toEqual({
-      kind: 'deferred',
-      directory: 'pa-lycoming-local-directory',
-    });
+    expect(lycoming?.enabled).not.toBe(false);
+    expect(lycoming?.shape).toBe('pa_county_directory');
   });
 
   it('extracts Putnam County NY officer names before Term of / Even Year Law and blocks Even Year Law as a person name', () => {

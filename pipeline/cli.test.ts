@@ -1015,6 +1015,20 @@ describe('the command line', () => {
     expect(help).toContain('  known [--state <ST,ST|all>] [--dry-run] [--plan-out <path>]\n');
   });
 
+  it('base --only-changed requires --plan-out and refuses other stages', async () => {
+    const base = stubStage(['MI', 'WY']);
+    const known = stubStage(['MI']);
+    const { deps } = fixtureDeps({
+      stages: { ...defaultCliDeps().stages, base: base.module, known: known.module },
+    });
+    expect(await main(['base', '--state', 'MI', '--only-changed'], deps)).toBe(2);
+    expect(
+      await main(['known', '--state', 'MI', '--only-changed', '--plan-out', '/tmp/x'], deps),
+    ).toBe(2);
+    expect(base.runs()).toBe(0);
+    expect(known.runs()).toBe(0);
+  });
+
   it('a stage command refuses an unknown flag', async () => {
     const stub = stubStage(['NC']);
     const { deps } = fixtureDeps({ stages: { ...defaultCliDeps().stages, expand: stub.module } });

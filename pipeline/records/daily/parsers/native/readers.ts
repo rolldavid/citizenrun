@@ -14,24 +14,145 @@ import { bump } from '../../../openstates-build.ts';
 import type { Counts } from '../../../openstates-build.ts';
 import { OwnSiteFormatError } from '../common.ts';
 import type { OwnSiteReport, OwnSiteResult, OwnSiteRows } from '../common.ts';
+import {
+  akActionsByDateUrl,
+  akBillDetailUrl,
+  parseAkBillIdentifiers,
+  parseAkRollCallJournalLinks,
+} from './ak-journals.ts';
 import { AR_VOTES_HOST, billDetailUrl, parseBillHistory } from './ar-votes.ts';
 import { pubinfoUrl, tableUrl } from './ca-pubinfo.ts';
 import type { CaTable } from './ca-pubinfo.ts';
+import { CO_BILL_SEARCH_URL, parseCoBillLinks, parseCoFloorVoteLinks } from './co-votes.ts';
 import type { NativeContext, NativeDocument } from './common.ts';
 import { DC_COUNCIL_SEARCH_URL, dcVoteSearchPayload } from './dc-council.ts';
+import {
+  DE_ROLLCALL_LIST_URL,
+  DE_ROLLCALL_VOTE_URL,
+  deRollCallListBody,
+  deRollCallVoteUrl,
+  parseDeRollCallList,
+} from './de-votes.ts';
+import type { DeChamberId } from './de-votes.ts';
 import { FL_VOTES_HOST, billPageUrl as flBillPageUrl, parseFloorVoteLinks } from './fl-votes.ts';
+import { iaFloorVotesTableUrl, parseIaFloorVoteLinks } from './ia-votes.ts';
+import type { IaChamber } from './ia-votes.ts';
+import { idBillPageUrl, idLegislationListUrl, parseIdBillLinks } from './id-votes.ts';
 import { NATIVE_PARSERS } from './index.ts';
 import type { NativeParserId } from './index.ts';
+import {
+  kyChamberBillsUrl,
+  kySessionSlug,
+  kyVoteHistoryUrl,
+  parseKyBillSlugs,
+} from './ky-votes.ts';
+import {
+  LA_BILL_SEARCH_URL,
+  laBillInfoUrl,
+  laSessionCode,
+  parseLaBillVotesTabUrl,
+  parseLaVotePdfLinks,
+} from './la-votes.ts';
+import {
+  MA_HOUSE_JOURNAL_URL,
+  MA_SENATE_JOURNAL_URL,
+  parseMaHouseRollCallLinks,
+  parseMaSenateJournalLinks,
+} from './ma-journals.ts';
+import {
+  MD_INDEX_TABLE_URL,
+  mdIndexTableBody,
+  mdYearSessionCode,
+  parseMdProceedingsLinks,
+  parseMdVotePdfLinks,
+} from './md-votes.ts';
+import type { MdChamber } from './md-votes.ts';
+import { meRollCallPdfIndexUrl, parseMeRollCallPdfLinks } from './me-rollcalls.ts';
+import { MI_JOURNALS_LISTING_URL, parseMiJournalLinks } from './mi-journals.ts';
+import {
+  MN_HOUSE_VOTES_URL,
+  MN_HOUSE_VOTE_SUMMARY_URL,
+  MN_SENATE_JOURNALS_URL,
+  mnHouseDetailsUrl,
+  parseMnHouseSessions,
+  parseMnHouseVoteSummary,
+  parseMnSenateJournals,
+} from './mn-votes.ts';
 import { MO_JOURNAL_HOST, houseJournalUrl as moHouseJournalUrl } from './mo-journal.ts';
+import {
+  msAllMeasuresUrl,
+  msSessionFolder,
+  parseMsAllMeasures,
+  parseMsHistoryVotes,
+} from './ms-votes.ts';
+import {
+  MT_SESSIONS_URL,
+  mtBillVotesUrl,
+  mtBillsSearchUrl,
+  mtLegislatorsUrl,
+  parseMtBillSearchPage,
+  parseMtSessions,
+} from './mt-api.ts';
 import { ndAssemblyRollCallsUrl } from './nd-rollcalls.ts';
+import {
+  neBillVotesListUrl,
+  neSummarySheetUrl,
+  parseNeBillVoteLinks,
+  parseNeSummaryDocumentIds,
+} from './ne-votes.ts';
 import { nhBulkFileUrl } from './nh-rollcalls.ts';
+import { njVotesZipUrl } from './nj-votes.ts';
+import type { NjChamberCode } from './nj-votes.ts';
+import { nmSessionFolder, nmVotesDirectoryUrl, parseNmVotesDirectory } from './nm-votes.ts';
+import {
+  nvBillVotesTabUrl,
+  nvBillsTabUrl,
+  nvSessionSlug,
+  parseNvBillsTab,
+  parseNvVoteSummaries,
+  parseNvVoteTypeLinks,
+} from './nv-votes.ts';
 import { billApiUrl, parseVoteUpdates, voteUpdatesUrl } from './ny-openleg.ts';
+import {
+  ohBillActionsUrl,
+  ohLegislationListUrl,
+  ohLegislatorsUrl,
+  parseOhLegislationList,
+} from './oh-lis.ts';
+import { OR_ODATA_HOST, orMeasureVotesUrl, parseOrOdataPage } from './or-odata.ts';
 import { parseVotesFeed, votesFeedUrl } from './pa-rollcalls.ts';
 import type { PaChamber } from './pa-rollcalls.ts';
-import { pdfItemLines } from './pdf-lines.ts';
+import { pdfItemLines, pdfPositionedLines } from './pdf-lines.ts';
+import { parseRiReportLinks, parseRiSessionDayLinks, riChamberYearUrl } from './ri-votes.ts';
+import type { RiChamber } from './ri-votes.ts';
+import { SC_SESSIONS_URL, parseScSessions, scChamberVotesUrl } from './sc-votes.ts';
+import type { ScChamber } from './sc-votes.ts';
+import {
+  SD_SESSIONS_URL,
+  parseSdActionLogVotes,
+  parseSdBills,
+  parseSdSessions,
+  sdActionLogUrl,
+  sdBillsUrl,
+  sdVoteUrl,
+} from './sd-api.ts';
 import { TX_JOURNAL_HOST, houseJournalUrl as txHouseJournalUrl } from './tx-journal.ts';
+import { UT_JOURNALS_LISTING_URL, parseUtJournalLinks } from './ut-journals.ts';
 import { vaFileUrl } from './va-lis.ts';
 import type { VaFile } from './va-lis.ts';
+import {
+  parseVtBillStatus,
+  parseVtBillsIntroduced,
+  parseVtRollCallSummaries,
+  vtBillRollCallsUrl,
+  vtBillStatusUrl,
+  vtBillsIntroducedUrl,
+  vtRollCallDetailsUrl,
+} from './vt-json.ts';
+import { extractWiVoteDate, parseWiVoteLinks, wiChamberVotesUrl } from './wi-votes.ts';
+import type { WiChamber } from './wi-votes.ts';
+import { parseWvVoteLinks, wvVotesListingUrl } from './wv-votes.ts';
+import { parseWyBillList, wyBillDetailUrl, wyBillInformationsUrl } from './wy-odata.ts';
 
 export type NativeReadSession = DailyRecordsFile['openstates']['sessions'][number];
 
@@ -218,6 +339,53 @@ async function extractZipTextEntries(
         chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as Uint8Array));
       }
       out.set(base, Buffer.concat(chunks).toString('utf8'));
+    }
+  } finally {
+    zip.close();
+  }
+  return out;
+}
+
+/** Extracts all text entries matching `filePattern` from an in-memory zip archive. */
+async function extractZipMatchingTextEntries(
+  zipBytes: Uint8Array,
+  filePattern: RegExp,
+): Promise<{ readonly name: string; readonly text: string }[]> {
+  const out: { readonly name: string; readonly text: string }[] = [];
+  const zip = await yauzl.fromBufferPromise(
+    Buffer.from(zipBytes.buffer, zipBytes.byteOffset, zipBytes.byteLength),
+    { lazyEntries: true, autoClose: true },
+  );
+  const entries: yauzl.Entry[] = await new Promise((resolve, reject) => {
+    const seen: yauzl.Entry[] = [];
+    zip.on('error', reject);
+    zip.on('end', () => {
+      resolve(seen);
+    });
+    zip.on('entry', (entry: yauzl.Entry) => {
+      seen.push(entry);
+      zip.readEntry();
+    });
+    zip.readEntry();
+  });
+  try {
+    for (const entry of entries) {
+      if (
+        entry.fileName.endsWith('/') ||
+        entry.fileName.includes('..') ||
+        entry.fileName.startsWith('/') ||
+        yauzl.validateFileName(entry.fileName) !== null
+      ) {
+        continue;
+      }
+      const base = entry.fileName.split('/').at(-1) ?? '';
+      if (!filePattern.test(base)) continue;
+      const stream = await zip.openReadStreamPromise(entry);
+      const chunks: Buffer[] = [];
+      for await (const chunk of stream) {
+        chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as Uint8Array));
+      }
+      out.push({ name: base, text: Buffer.concat(chunks).toString('utf8') });
     }
   } finally {
     zip.close();
@@ -697,18 +865,1369 @@ const readFlorida: NativeReader = async (
   session.parseWith('fl-votes', docs, base);
 };
 
+/** Ohio: keyless LIS legislators directory + legislation list -> bill action endpoints. */
+const readOhio: NativeReader = async (session, { base, daily, from, today, billIdentifiers }) => {
+  for (const s of activeSessions(daily, from, today)) {
+    if (session.isStopped()) return;
+    const ga = Number(/^\d+$/u.exec(s.id.trim())?.[0] ?? '');
+    if (!Number.isInteger(ga) || ga <= 0) continue;
+
+    const docs: NativeDocument[] = [];
+    const legUrl = ohLegislatorsUrl(ga);
+    const legBody = await session.getText(legUrl, { class: 'api', tolerateNotFound: true });
+    if (legBody !== null) docs.push({ url: legUrl, body: legBody });
+
+    const slugs: string[] = [];
+    const seen = new Set<string>();
+    const addSlug = (raw: string) => {
+      const compact = raw.replace(/\s+/gu, '').toLowerCase();
+      if (/^[a-z]+\d+$/u.test(compact) && !seen.has(compact)) {
+        seen.add(compact);
+        slugs.push(compact);
+      }
+    };
+    const listUrl = ohLegislationListUrl(ga);
+    const listBody = await session.getText(listUrl, { class: 'api', tolerateNotFound: true });
+    if (listBody !== null) {
+      try {
+        for (const slug of parseOhLegislationList(listBody)) addSlug(slug);
+      } catch (error) {
+        if (!(error instanceof OwnSiteFormatError)) throw error;
+        session.complete = false;
+        bump(session.counts, 'own_site_format');
+      }
+    }
+    for (const id of billIdentifiers ?? []) addSlug(id);
+
+    for (const slug of slugs) {
+      if (session.isStopped()) break;
+      const actionsUrl = ohBillActionsUrl(ga, slug);
+      const body = await session.getText(actionsUrl, { class: 'api', tolerateNotFound: true });
+      if (body !== null) docs.push({ url: actionsUrl, body });
+    }
+    session.parseWith('oh-lis', docs, base);
+  }
+};
+
+const OR_PAGE_SIZE = 500;
+const OR_MAX_PAGES = 20;
+
+function resolveOrNextUrl(nextLink: string, currentUrl: string): string | null {
+  try {
+    const resolved = new URL(nextLink, currentUrl);
+    return resolved.protocol === 'https:' && resolved.hostname.toLowerCase() === OR_ODATA_HOST
+      ? resolved.href
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Oregon: keyless OData `MeasureVotes` filtered by active session and `from` date. */
+const readOregon: NativeReader = async (session, { base, daily, from, today }) => {
+  for (const s of activeSessions(daily, from, today)) {
+    if (session.isStopped()) return;
+    const docs: NativeDocument[] = [];
+    let nextUrl: string | null = orMeasureVotesUrl(s.id, from, 0, OR_PAGE_SIZE);
+    for (let page = 0; page < OR_MAX_PAGES && nextUrl !== null; page += 1) {
+      if (session.isStopped()) break;
+      const currentUrl: string = nextUrl;
+      const body = await session.getText(currentUrl, { class: 'api', tolerateNotFound: true });
+      if (body === null) break;
+      docs.push({ url: currentUrl, body });
+      let parsedPage: ReturnType<typeof parseOrOdataPage>;
+      try {
+        parsedPage = parseOrOdataPage(body);
+      } catch (error) {
+        if (!(error instanceof OwnSiteFormatError)) throw error;
+        session.complete = false;
+        bump(session.counts, 'own_site_format');
+        break;
+      }
+      if (parsedPage.nextLink !== null) {
+        nextUrl = resolveOrNextUrl(parsedPage.nextLink, currentUrl);
+      } else if (parsedPage.rows.length >= OR_PAGE_SIZE) {
+        nextUrl = orMeasureVotesUrl(s.id, from, (page + 1) * OR_PAGE_SIZE, OR_PAGE_SIZE);
+      } else {
+        nextUrl = null;
+      }
+    }
+    session.parseWith('or-odata', docs, base);
+  }
+};
+
+/** New Jersey: daily-rebuilt Assembly (`A<year>.zip`) and Senate (`S<year>.zip`) CSV ZIPs. */
+const readNewJersey: NativeReader = async (session, { base, from, today }) => {
+  const startYear = Number(from.slice(0, 4));
+  const endYear = Number(today.slice(0, 4));
+  if (!Number.isInteger(startYear) || !Number.isInteger(endYear) || endYear < startYear) return;
+  const years: number[] = [];
+  for (let y = endYear; y >= startYear; y -= 1) years.push(y);
+  const chambers: readonly NjChamberCode[] = ['A', 'S'];
+  const docs: NativeDocument[] = [];
+  for (const year of years) {
+    for (const chamber of chambers) {
+      if (session.isStopped()) break;
+      const url = njVotesZipUrl(chamber, year);
+      const res = await session.fetchBytes({ url, class: 'dataset' }, { tolerateNotFound: true });
+      if (res.kind !== 'ok') continue;
+      let entries: { readonly name: string; readonly text: string }[];
+      try {
+        entries = await extractZipMatchingTextEntries(res.bytes, /\.(?:txt|csv)$/iu);
+      } catch {
+        session.complete = false;
+        bump(session.counts, 'own_site_format');
+        continue;
+      }
+      for (const entry of entries) {
+        docs.push({ url, body: entry.text });
+      }
+    }
+  }
+  session.parseWith('nj-votes', docs, base);
+};
+
+/** Derives Wisconsin's odd-numbered biennium start year (`2027` -> `2027`, `2026S1` -> `2025`). */
+export function wiBienniumYear(sessionId: string): number | null {
+  const match = /^(\d{4})/u.exec(sessionId.trim());
+  if (match?.[1] === undefined) return null;
+  const year = Number(match[1]);
+  if (!Number.isInteger(year) || year < 2000) return null;
+  return year % 2 === 1 ? year : year - 1;
+}
+
+/** Wisconsin: Assembly and Senate HTML vote index pages -> newest roll-call pages first. */
+const readWisconsin: NativeReader = async (session, { base, daily, from, today }) => {
+  const seenBiennia = new Set<number>();
+  const chambers: readonly (readonly [WiChamber, string])[] = [
+    ['assembly', 'wi-house'],
+    ['senate', 'wi-senate'],
+  ];
+  for (const s of activeSessions(daily, from, today)) {
+    const biennium = wiBienniumYear(s.id);
+    if (biennium === null || seenBiennia.has(biennium)) continue;
+    seenBiennia.add(biennium);
+    const docs: NativeDocument[] = [];
+    for (const [chamber, bodyKey] of chambers) {
+      if (base.chambers[bodyKey] === undefined || session.isStopped()) continue;
+      const indexUrl = wiChamberVotesUrl(biennium, chamber);
+      const indexHtml = await session.getText(indexUrl, { tolerateNotFound: true });
+      if (indexHtml === null) continue;
+      const links = parseWiVoteLinks(indexHtml, indexUrl).reverse();
+      let consecutiveBeforeFrom = 0;
+      for (const link of links) {
+        if (session.isStopped() || consecutiveBeforeFrom >= 3) break;
+        const html = await session.getText(link.url, { tolerateNotFound: true });
+        if (html === null) continue;
+        const voteDate = extractWiVoteDate(html);
+        if (voteDate !== null && voteDate < from) {
+          consecutiveBeforeFrom += 1;
+          continue;
+        }
+        consecutiveBeforeFrom = 0;
+        docs.push({ url: link.url, body: html });
+      }
+    }
+    session.parseWith('wi-votes', docs, base);
+  }
+};
+
+/** South Dakota: `/api/Sessions` -> `/api/Bills/Session/<id>` -> `ActionLog` -> `Votes`. */
+const readSouthDakota: NativeReader = async (
+  session,
+  { base, daily, from, today, billIdentifiers },
+) => {
+  const active = activeSessions(daily, from, today);
+  if (active.length === 0 || session.isStopped()) return;
+
+  const sessionsBody = await session.getText(SD_SESSIONS_URL, {
+    class: 'api',
+    tolerateNotFound: true,
+  });
+  if (sessionsBody === null) return;
+  let sessionMap: Map<string, number>;
+  try {
+    sessionMap = parseSdSessions(sessionsBody);
+  } catch (error) {
+    if (!(error instanceof OwnSiteFormatError)) throw error;
+    session.complete = false;
+    bump(session.counts, 'own_site_format');
+    return;
+  }
+
+  const wantedBills = new Set(
+    (billIdentifiers ?? []).map((id) => id.trim().replace(/\s+/gu, ' ').toUpperCase()),
+  );
+
+  for (const s of active) {
+    if (session.isStopped()) return;
+    const sdSessionId = sessionMap.get(s.id.trim().toLowerCase());
+    if (sdSessionId === undefined) continue;
+    const billsBody = await session.getText(sdBillsUrl(sdSessionId), {
+      class: 'api',
+      tolerateNotFound: true,
+    });
+    if (billsBody === null) continue;
+    let bills: { readonly billId: number; readonly identifier: string | null }[];
+    try {
+      bills = parseSdBills(billsBody);
+    } catch (error) {
+      if (!(error instanceof OwnSiteFormatError)) throw error;
+      session.complete = false;
+      bump(session.counts, 'own_site_format');
+      continue;
+    }
+    if (wantedBills.size > 0) {
+      bills.sort((a, b) => {
+        const aHit = a.identifier !== null && wantedBills.has(a.identifier) ? 0 : 1;
+        const bHit = b.identifier !== null && wantedBills.has(b.identifier) ? 0 : 1;
+        return aHit - bHit || a.billId - b.billId;
+      });
+    }
+
+    const docs: NativeDocument[] = [];
+    const seenVotes = new Set<number>();
+    for (const bill of bills) {
+      if (session.isStopped()) break;
+      const logUrl = sdActionLogUrl(bill.billId);
+      const logBody = await session.getText(logUrl, { class: 'api', tolerateNotFound: true });
+      if (logBody === null) continue;
+      let actions;
+      try {
+        actions = parseSdActionLogVotes(logBody, from);
+      } catch (error) {
+        if (!(error instanceof OwnSiteFormatError)) throw error;
+        session.complete = false;
+        bump(session.counts, 'own_site_format');
+        continue;
+      }
+      if (actions.length === 0) continue;
+      docs.push({ url: logUrl, body: logBody });
+      for (const act of actions) {
+        if (session.isStopped()) break;
+        if (seenVotes.has(act.voteId)) continue;
+        seenVotes.add(act.voteId);
+        const voteUrl = sdVoteUrl(act.voteId);
+        const voteBody = await session.getText(voteUrl, { class: 'api', tolerateNotFound: true });
+        if (voteBody !== null) docs.push({ url: voteUrl, body: voteBody });
+      }
+    }
+    session.parseWith('sd-api', docs, base);
+  }
+};
+
+/** Wyoming: OData `BillInformations` active since `from` -> LSO bill detail JSON (`rollCalls`). */
+const readWyoming: NativeReader = async (session, { base, daily, from, today }) => {
+  for (const s of activeSessions(daily, from, today)) {
+    if (session.isStopped()) return;
+    const year = Number(/^(\d{4})/u.exec(s.id.trim())?.[1] ?? s.start.slice(0, 4));
+    if (!Number.isInteger(year) || year < 2000) continue;
+
+    const listUrl = wyBillInformationsUrl(year);
+    const listBody = await session.getText(listUrl, { class: 'api', tolerateNotFound: true });
+    if (listBody === null) continue;
+    let bills: {
+      readonly year: number;
+      readonly billNum: string;
+      readonly lastActionDate: string;
+    }[];
+    try {
+      bills = parseWyBillList(listBody, from);
+    } catch (error) {
+      if (!(error instanceof OwnSiteFormatError)) throw error;
+      session.complete = false;
+      bump(session.counts, 'own_site_format');
+      continue;
+    }
+
+    const docs: NativeDocument[] = [];
+    for (const bill of bills) {
+      if (session.isStopped()) break;
+      const detailUrl = wyBillDetailUrl(bill.year, bill.billNum);
+      const body = await session.getText(detailUrl, { class: 'api', tolerateNotFound: true });
+      if (body !== null) docs.push({ url: detailUrl, body });
+    }
+    session.parseWith('wy-odata', docs, base);
+  }
+};
+
+const MT_SEARCH_PAGE_SIZE = 250;
+const MT_MAX_SEARCH_PAGES = 20;
+
+/**
+ * Montana: `/legislators/v1/sessions` -> `legislators/findBySessionId` -> paginated
+ * `bills/search` filtered to bills with votes on/after `from` -> `votes/findByBillId`.
+ * Conservative filtering honors `api.legmt.gov` `Crawl-delay: 10`.
+ */
+const readMontana: NativeReader = async (
+  session,
+  { base, daily, from, today, billIdentifiers },
+) => {
+  const active = activeSessions(daily, from, today);
+  if (active.length === 0 || session.isStopped()) return;
+
+  const sessionsBody = await session.getText(MT_SESSIONS_URL, {
+    class: 'api',
+    tolerateNotFound: true,
+  });
+  if (sessionsBody === null) return;
+  let sessionMap: Map<string, number>;
+  try {
+    sessionMap = parseMtSessions(sessionsBody);
+  } catch (error) {
+    if (!(error instanceof OwnSiteFormatError)) throw error;
+    session.complete = false;
+    bump(session.counts, 'own_site_format');
+    return;
+  }
+
+  const wantedBills = new Set(
+    (billIdentifiers ?? []).map((id) => id.trim().replace(/\s+/gu, ' ').toUpperCase()),
+  );
+
+  for (const s of active) {
+    if (session.isStopped()) return;
+    const mtSessionId =
+      sessionMap.get(s.id.trim().toLowerCase()) ?? sessionMap.get(s.start.slice(0, 4));
+    if (mtSessionId === undefined) continue;
+
+    const docs: NativeDocument[] = [];
+    const legUrl = mtLegislatorsUrl(mtSessionId);
+    const legBody = await session.getText(legUrl, { class: 'api', tolerateNotFound: true });
+    if (legBody !== null) docs.push({ url: legUrl, body: legBody });
+
+    const billIds: number[] = [];
+    const seenBillIds = new Set<number>();
+    for (let page = 0; page < MT_MAX_SEARCH_PAGES; page += 1) {
+      if (session.isStopped()) break;
+      const searchUrl = mtBillsSearchUrl(MT_SEARCH_PAGE_SIZE, page * MT_SEARCH_PAGE_SIZE);
+      const res = await session.fetchBytes(
+        {
+          url: searchUrl,
+          class: 'api',
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: new TextEncoder().encode(JSON.stringify({ sessionIds: [mtSessionId] })),
+        },
+        { tolerateNotFound: true },
+      );
+      if (res.kind !== 'ok') break;
+      let parsedPage: ReturnType<typeof parseMtBillSearchPage>;
+      try {
+        parsedPage = parseMtBillSearchPage(
+          Buffer.from(res.bytes).toString('utf8'),
+          from,
+          wantedBills.size > 0 ? wantedBills : undefined,
+        );
+      } catch (error) {
+        if (!(error instanceof OwnSiteFormatError)) throw error;
+        session.complete = false;
+        bump(session.counts, 'own_site_format');
+        break;
+      }
+      for (const c of parsedPage.candidates) {
+        if (!seenBillIds.has(c.billId)) {
+          seenBillIds.add(c.billId);
+          billIds.push(c.billId);
+        }
+      }
+      if (parsedPage.isLast) break;
+    }
+
+    for (const billId of billIds) {
+      if (session.isStopped()) break;
+      const votesUrl = mtBillVotesUrl(billId);
+      const body = await session.getText(votesUrl, { class: 'api', tolerateNotFound: true });
+      if (body !== null) docs.push({ url: votesUrl, body });
+    }
+    session.parseWith('mt-api', docs, base);
+  }
+};
+
+/** Rhode Island: chamber year index -> session-day vote listings -> vote report HTML pages. */
+const readRhodeIsland: NativeReader = async (session, { base, daily, from, today }) => {
+  const chambers: readonly (readonly [RiChamber, string])[] = [
+    ['House', 'ri-house'],
+    ['Senate', 'ri-senate'],
+  ];
+  for (const s of activeSessions(daily, from, today)) {
+    const year = Number(/^(\d{4})/u.exec(s.id.trim())?.[1] ?? s.start.slice(0, 4));
+    if (!Number.isInteger(year) || year < 2000) continue;
+    const docs: NativeDocument[] = [];
+    for (const [chamber, bodyKey] of chambers) {
+      if (base.chambers[bodyKey] === undefined || session.isStopped()) continue;
+      const indexUrl = riChamberYearUrl(chamber, year);
+      const indexHtml = await session.getText(indexUrl, { tolerateNotFound: true });
+      if (indexHtml === null) continue;
+      const dayLinks = parseRiSessionDayLinks(indexHtml, indexUrl, from);
+      for (const day of dayLinks) {
+        if (session.isStopped()) break;
+        const dayHtml = await session.getText(day.url, { tolerateNotFound: true });
+        if (dayHtml === null) continue;
+        for (const rep of parseRiReportLinks(dayHtml, day.url)) {
+          if (session.isStopped()) break;
+          const repHtml = await session.getText(rep.url, { tolerateNotFound: true });
+          if (repHtml !== null) docs.push({ url: rep.url, body: repHtml });
+        }
+      }
+    }
+    session.parseWith('ri-votes', docs, base);
+  }
+};
+
+/** Derives Vermont's even biennium end year (`2025-2026` -> `2026`, `2027-2028` -> `2028`). */
+export function vtBienniumEndYear(sessionId: string): number | null {
+  const range = /^(\d{4})-(\d{4})$/u.exec(sessionId.trim());
+  if (range?.[2] !== undefined) return Number(range[2]);
+  const single = /^(\d{4})$/u.exec(sessionId.trim());
+  if (single?.[1] !== undefined) {
+    const y = Number(single[1]);
+    return y % 2 === 0 ? y : y + 1;
+  }
+  return null;
+}
+
+/** Vermont: `loadBillsIntroduced` -> bill status pages -> `loadBillRollCalls` -> `loadBillRollCallDetails`. */
+const readVermont: NativeReader = async (
+  session,
+  { base, daily, from, today, billIdentifiers },
+) => {
+  for (const s of activeSessions(daily, from, today)) {
+    if (session.isStopped()) return;
+    const biennium = vtBienniumEndYear(s.id);
+    if (biennium === null) continue;
+
+    const billNums: string[] = [];
+    const seenBills = new Set<string>();
+    const addBill = (raw: string) => {
+      const normalized = raw.trim().replace(/\s+/gu, '.');
+      if (normalized !== '' && !seenBills.has(normalized)) {
+        seenBills.add(normalized);
+        billNums.push(normalized);
+      }
+    };
+    for (const id of billIdentifiers ?? []) addBill(id);
+
+    const listUrl = vtBillsIntroducedUrl(biennium);
+    const listBody = await session.getText(listUrl, { class: 'api', tolerateNotFound: true });
+    if (listBody !== null) {
+      try {
+        for (const bn of parseVtBillsIntroduced(listBody)) addBill(bn);
+      } catch (error) {
+        if (!(error instanceof OwnSiteFormatError)) throw error;
+        session.complete = false;
+        bump(session.counts, 'own_site_format');
+      }
+    }
+
+    const docs: NativeDocument[] = [];
+    const seenDetails = new Set<string>();
+    for (const billNum of billNums) {
+      if (session.isStopped()) break;
+      const statusUrl = vtBillStatusUrl(biennium, billNum);
+      const statusHtml = await session.getText(statusUrl, { tolerateNotFound: true });
+      if (statusHtml === null) continue;
+      const info = parseVtBillStatus(statusHtml, statusUrl);
+      if (info === null || info.rollCallCount === 0) continue;
+      docs.push({ url: statusUrl, body: statusHtml });
+
+      const sumUrl = vtBillRollCallsUrl(biennium, info.billId);
+      const sumBody = await session.getText(sumUrl, { class: 'api', tolerateNotFound: true });
+      if (sumBody === null) continue;
+      let refs: ReturnType<typeof parseVtRollCallSummaries>;
+      try {
+        refs = parseVtRollCallSummaries(sumBody, from);
+      } catch (error) {
+        if (!(error instanceof OwnSiteFormatError)) throw error;
+        session.complete = false;
+        bump(session.counts, 'own_site_format');
+        continue;
+      }
+      if (refs.length === 0) continue;
+      docs.push({ url: sumUrl, body: sumBody });
+
+      for (const ref of refs) {
+        if (session.isStopped()) break;
+        const detUrl = vtRollCallDetailsUrl(biennium, ref.voteHeaderId);
+        if (seenDetails.has(detUrl)) continue;
+        seenDetails.add(detUrl);
+        const detBody = await session.getText(detUrl, { class: 'api', tolerateNotFound: true });
+        if (detBody !== null) docs.push({ url: detUrl, body: detBody });
+      }
+    }
+    session.parseWith('vt-json', docs, base);
+  }
+};
+
+/** Inclusive ISO dates from `today` down to `from`, capped at 14 days for daily runs. */
+function recentIsoDays(from: string, today: string, maxDays = 14): string[] {
+  const startMs = Date.parse(`${from}T00:00:00Z`);
+  const endMs = Date.parse(`${today}T00:00:00Z`);
+  if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs < startMs) return [];
+  const out: string[] = [];
+  const dayMs = 86_400_000;
+  for (let ms = endMs; ms >= startMs && out.length < maxDays; ms -= dayMs) {
+    out.push(new Date(ms).toISOString().slice(0, 10));
+  }
+  return out;
+}
+
+/** Nebraska: daily summary sheets -> bill `view_all_votes.php` -> individual `view_votes.php` pages. */
+const readNebraska: NativeReader = async (session, { base, from, today }) => {
+  if (base.chambers['ne-legislature'] === undefined || session.isStopped()) return;
+
+  const docIds = new Set<string>();
+  for (const day of recentIsoDays(from, today)) {
+    if (session.isStopped()) break;
+    const summaryUrl = neSummarySheetUrl(day);
+    const html = await session.getText(summaryUrl, { tolerateNotFound: true });
+    if (html === null) continue;
+    for (const docId of parseNeSummaryDocumentIds(html, summaryUrl)) docIds.add(docId);
+  }
+
+  const docs: NativeDocument[] = [];
+  const seenKeys = new Set<string>();
+  for (const docId of [...docIds]) {
+    if (session.isStopped()) break;
+    const listUrl = neBillVotesListUrl(docId);
+    const listHtml = await session.getText(listUrl, { tolerateNotFound: true });
+    if (listHtml === null) continue;
+    for (const vote of parseNeBillVoteLinks(listHtml, listUrl, from)) {
+      if (session.isStopped()) break;
+      if (seenKeys.has(vote.keyId)) continue;
+      seenKeys.add(vote.keyId);
+      const detailHtml = await session.getText(vote.url, { tolerateNotFound: true });
+      if (detailHtml !== null) docs.push({ url: vote.url, body: detailHtml });
+    }
+  }
+  session.parseWith('ne-votes', docs, base);
+};
+
+/** Idaho: session legislation listing -> individual bill status pages with embedded floor roll calls. */
+const readIdaho: NativeReader = async (session, { base, daily, from, today, billIdentifiers }) => {
+  for (const s of activeSessions(daily, from, today)) {
+    if (session.isStopped()) return;
+    const year = Number(/^(\d{4})/u.exec(s.id.trim())?.[1] ?? s.start.slice(0, 4));
+    if (!Number.isInteger(year) || year < 2000) continue;
+
+    const billUrls: string[] = [];
+    const seen = new Set<string>();
+    const addUrl = (url: string) => {
+      if (!seen.has(url)) {
+        seen.add(url);
+        billUrls.push(url);
+      }
+    };
+    for (const id of billIdentifiers ?? []) {
+      const m = /^([HS][A-Z]*)\s*0*(\d+)$/iu.exec(id.trim());
+      if (m?.[1] !== undefined && m[2] !== undefined) {
+        const padded = m[2].padStart(4, '0');
+        addUrl(idBillPageUrl(year, `${m[1].toUpperCase()}${padded}`));
+      }
+    }
+
+    const listUrl = idLegislationListUrl(year);
+    const listHtml = await session.getText(listUrl, { tolerateNotFound: true });
+    if (listHtml !== null) {
+      for (const link of parseIdBillLinks(listHtml, listUrl)) addUrl(link.url);
+    }
+
+    const docs: NativeDocument[] = [];
+    for (const url of billUrls) {
+      if (session.isStopped()) break;
+      const html = await session.getText(url, { tolerateNotFound: true });
+      if (html !== null) docs.push({ url, body: html });
+    }
+    session.parseWith('id-votes', docs, base);
+  }
+};
+
+/** South Carolina: REST `/sessions` -> bulk `/vote/<sess>/house` and `/vote/<sess>/senate` JSON. */
+const readSouthCarolina: NativeReader = async (session, { base, daily, from, today }) => {
+  const active = activeSessions(daily, from, today);
+  if (active.length === 0 || session.isStopped()) return;
+
+  const sessionsBody = await session.getText(SC_SESSIONS_URL, {
+    class: 'api',
+    tolerateNotFound: true,
+  });
+  if (sessionsBody === null) return;
+  let sessionMap: Map<string, number>;
+  try {
+    sessionMap = parseScSessions(sessionsBody);
+  } catch (error) {
+    if (!(error instanceof OwnSiteFormatError)) throw error;
+    session.complete = false;
+    bump(session.counts, 'own_site_format');
+    return;
+  }
+
+  const chambers: readonly (readonly [ScChamber, string])[] = [
+    ['house', 'sc-house'],
+    ['senate', 'sc-senate'],
+  ];
+  for (const s of active) {
+    if (session.isStopped()) return;
+    const scSess = sessionMap.get(s.id.trim());
+    if (scSess === undefined) continue;
+    const docs: NativeDocument[] = [];
+    for (const [chamber, bodyKey] of chambers) {
+      if (base.chambers[bodyKey] === undefined || session.isStopped()) continue;
+      const url = scChamberVotesUrl(scSess, chamber);
+      const body = await session.getText(url, { class: 'api', tolerateNotFound: true });
+      if (body !== null) docs.push({ url, body });
+    }
+    session.parseWith('sc-votes', docs, base);
+  }
+};
+
+/** Derives West Virginia's `sessiontype` query value (`2027` -> `RS`, `2026S1` -> `1X`). */
+export function wvSessionType(sessionId: string): string {
+  const special = /S(\d+)$/iu.exec(sessionId.trim());
+  return special?.[1] !== undefined ? `${special[1]}X` : 'RS';
+}
+
+/** West Virginia: `Bill_Status/votes.cfm` listing -> Clerk Senate and House PDF roll-call sheets. */
+const readWestVirginia: NativeReader = async (session, { base, daily, from, today }) => {
+  for (const s of activeSessions(daily, from, today)) {
+    if (session.isStopped()) return;
+    const year = Number(/^(\d{4})/u.exec(s.id.trim())?.[1] ?? s.start.slice(0, 4));
+    if (!Number.isInteger(year) || year < 2000) continue;
+
+    const listUrl = wvVotesListingUrl(year, wvSessionType(s.id));
+    const listHtml = await session.getText(listUrl, { tolerateNotFound: true });
+    if (listHtml === null) continue;
+    const links = parseWvVoteLinks(listHtml, listUrl, from);
+    const docs: NativeDocument[] = [];
+    for (const link of links) {
+      if (session.isStopped()) break;
+      const res = await session.fetchBytes({ url: link.url }, { tolerateNotFound: true });
+      if (res.kind !== 'ok') continue;
+      try {
+        docs.push({ url: link.url, body: await pdfItemLines(res.bytes) });
+      } catch {
+        session.complete = false;
+        bump(session.counts, 'own_site_format');
+      }
+    }
+    session.parseWith('wv-votes', docs, base);
+  }
+};
+
+/** New Mexico: session `votes/` directory -> Clerk PDF roll-call sheets via `pdfPositionedLines`. */
+const readNewMexico: NativeReader = async (session, { base, daily, from, today }) => {
+  for (const s of activeSessions(daily, from, today)) {
+    if (session.isStopped()) return;
+    const folder = nmSessionFolder(s.id);
+    if (folder === null) continue;
+    const dirUrl = nmVotesDirectoryUrl(folder);
+    const dirHtml = await session.getText(dirUrl, { tolerateNotFound: true });
+    if (dirHtml === null) continue;
+    const links = parseNmVotesDirectory(dirHtml, dirUrl, from);
+    const docs: NativeDocument[] = [];
+    for (const link of links) {
+      if (session.isStopped()) break;
+      const res = await session.fetchBytes({ url: link.url }, { tolerateNotFound: true });
+      if (res.kind !== 'ok') continue;
+      try {
+        docs.push({ url: link.url, body: await pdfPositionedLines(res.bytes) });
+      } catch {
+        session.complete = false;
+        bump(session.counts, 'own_site_format');
+      }
+    }
+    session.parseWith('nm-votes', docs, base);
+  }
+};
+
+/** Mississippi: `allmsrs.xml` -> per-measure history XMLs -> House/Senate Clerk vote PDFs. */
+const readMississippi: NativeReader = async (
+  session,
+  { base, daily, from, today, billIdentifiers },
+) => {
+  const wanted = new Set(
+    (billIdentifiers ?? []).map((id) => id.trim().replace(/\s+/gu, ' ').toUpperCase()),
+  );
+  for (const s of activeSessions(daily, from, today)) {
+    if (session.isStopped()) return;
+    const folder = msSessionFolder(s.id);
+    if (folder === null) continue;
+    const year = Number(folder.slice(0, 4));
+    const listUrl = msAllMeasuresUrl(folder);
+    const listXml = await session.getText(listUrl, { tolerateNotFound: true });
+    if (listXml === null) continue;
+
+    const measures = parseMsAllMeasures(listXml, listUrl, year, from);
+    if (wanted.size > 0) {
+      measures.sort((a, b) => {
+        const ah = a.billIdentifier !== null && wanted.has(a.billIdentifier) ? 0 : 1;
+        const bh = b.billIdentifier !== null && wanted.has(b.billIdentifier) ? 0 : 1;
+        return ah - bh;
+      });
+    }
+
+    const docs: NativeDocument[] = [];
+    const seenPdfs = new Set<string>();
+    for (const measure of measures) {
+      if (session.isStopped()) break;
+      const histXml = await session.getText(measure.historyUrl, { tolerateNotFound: true });
+      if (histXml === null) continue;
+      const voteLinks = parseMsHistoryVotes(histXml, measure.historyUrl, from);
+      if (voteLinks.length === 0) continue;
+      docs.push({ url: measure.historyUrl, body: histXml });
+      for (const link of voteLinks) {
+        if (session.isStopped()) break;
+        if (seenPdfs.has(link.votePdfUrl)) continue;
+        seenPdfs.add(link.votePdfUrl);
+        const res = await session.fetchBytes({ url: link.votePdfUrl }, { tolerateNotFound: true });
+        if (res.kind !== 'ok') continue;
+        try {
+          docs.push({ url: link.votePdfUrl, body: await pdfItemLines(res.bytes) });
+        } catch {
+          session.complete = false;
+          bump(session.counts, 'own_site_format');
+        }
+      }
+    }
+    session.parseWith('ms-votes', docs, base);
+  }
+};
+
+/** Kentucky: chamber bill index HTML -> consolidated per-bill `vote_history.pdf` (`pdfItemLines`). */
+const readKentucky: NativeReader = async (
+  session,
+  { base, daily, from, today, billIdentifiers },
+) => {
+  for (const s of activeSessions(daily, from, today)) {
+    if (session.isStopped()) return;
+    const slug = kySessionSlug(s.id);
+    if (slug === null) continue;
+
+    const billSlugs: string[] = [];
+    const seen = new Set<string>();
+    const addSlug = (raw: string) => {
+      const compact = raw.replace(/\s+/gu, '').toLowerCase();
+      if (/^[a-z]+\d+$/u.test(compact) && !seen.has(compact)) {
+        seen.add(compact);
+        billSlugs.push(compact);
+      }
+    };
+    for (const id of billIdentifiers ?? []) addSlug(id);
+
+    for (const chamber of ['house', 'senate'] as const) {
+      if (session.isStopped()) break;
+      const html = await session.getText(kyChamberBillsUrl(slug, chamber), {
+        tolerateNotFound: true,
+      });
+      if (html !== null) {
+        for (const bs of parseKyBillSlugs(html)) addSlug(bs);
+      }
+    }
+
+    const docs: NativeDocument[] = [];
+    for (const bs of billSlugs) {
+      if (session.isStopped()) break;
+      const pdfUrl = kyVoteHistoryUrl(slug, bs);
+      const res = await session.fetchBytes({ url: pdfUrl }, { tolerateNotFound: true });
+      if (res.kind !== 'ok') continue;
+      try {
+        docs.push({ url: pdfUrl, body: await pdfItemLines(res.bytes) });
+      } catch {
+        session.complete = false;
+        bump(session.counts, 'own_site_format');
+      }
+    }
+    session.parseWith('ky-votes', docs, base);
+  }
+};
+
+/** Iowa: House and Senate floor-votes table fragments -> individual vote PDFs (`pdfItemLines`). */
+const readIowa: NativeReader = async (session, { base, from }) => {
+  const chambers: readonly (readonly [IaChamber, string])[] = [
+    ['H', 'ia-house'],
+    ['S', 'ia-senate'],
+  ];
+  const docs: NativeDocument[] = [];
+  const seenPdfs = new Set<string>();
+
+  for (const [chamber, bodyKey] of chambers) {
+    if (base.chambers[bodyKey] === undefined || session.isStopped()) continue;
+    const listUrl = iaFloorVotesTableUrl(chamber);
+    const listHtml = await session.getText(listUrl, { tolerateNotFound: true });
+    if (listHtml === null) continue;
+    for (const link of parseIaFloorVoteLinks(listHtml, listUrl, from)) {
+      if (session.isStopped()) break;
+      if (seenPdfs.has(link.url)) continue;
+      seenPdfs.add(link.url);
+      const res = await session.fetchBytes({ url: link.url }, { tolerateNotFound: true });
+      if (res.kind !== 'ok') continue;
+      try {
+        docs.push({ url: link.url, body: await pdfItemLines(res.bytes) });
+      } catch {
+        session.complete = false;
+        bump(session.counts, 'own_site_format');
+      }
+    }
+  }
+  session.parseWith('ia-votes', docs, base);
+};
+
+const DE_PAGE_SIZE = 100;
+const DE_MAX_PAGES = 10;
+
+/** Delaware: keyless POST `GetAllRollCallsByChamberId` -> POST `GetRollCallVoteByRollCallId`. */
+const readDelaware: NativeReader = async (session, { base, daily, from, today }) => {
+  const chambers: readonly (readonly [DeChamberId, string])[] = [
+    [2, 'de-house'],
+    [1, 'de-senate'],
+  ];
+  for (const s of activeSessions(daily, from, today)) {
+    if (session.isStopped()) return;
+    const ga = Number(/^\d+$/u.exec(s.id.trim())?.[0] ?? '');
+    if (!Number.isInteger(ga) || ga <= 0) continue;
+
+    const docs: NativeDocument[] = [];
+    const seenIds = new Set<number>();
+    for (const [chamberId, bodyKey] of chambers) {
+      if (base.chambers[bodyKey] === undefined || session.isStopped()) continue;
+      const rollCallIds: number[] = [];
+      for (let page = 1; page <= DE_MAX_PAGES; page += 1) {
+        if (session.isStopped()) break;
+        const res = await session.fetchBytes(
+          {
+            url: DE_ROLLCALL_LIST_URL,
+            class: 'api',
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+              'X-Requested-With': 'XMLHttpRequest',
+            },
+            body: new TextEncoder().encode(deRollCallListBody(ga, chamberId, page, DE_PAGE_SIZE)),
+          },
+          { tolerateNotFound: true },
+        );
+        if (res.kind !== 'ok') break;
+        let parsed: ReturnType<typeof parseDeRollCallList>;
+        try {
+          parsed = parseDeRollCallList(Buffer.from(res.bytes).toString('utf8'), from);
+        } catch (error) {
+          if (!(error instanceof OwnSiteFormatError)) throw error;
+          session.complete = false;
+          bump(session.counts, 'own_site_format');
+          break;
+        }
+        for (const item of parsed.items) {
+          if (!seenIds.has(item.rollCallId)) {
+            seenIds.add(item.rollCallId);
+            rollCallIds.push(item.rollCallId);
+          }
+        }
+        if (parsed.rawCount < DE_PAGE_SIZE || page * DE_PAGE_SIZE >= parsed.total) break;
+      }
+
+      for (const rollCallId of rollCallIds) {
+        if (session.isStopped()) break;
+        const res = await session.fetchBytes(
+          {
+            url: DE_ROLLCALL_VOTE_URL,
+            class: 'api',
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+              'X-Requested-With': 'XMLHttpRequest',
+            },
+            body: new TextEncoder().encode(`rollCallId=${String(rollCallId)}`),
+          },
+          { tolerateNotFound: true },
+        );
+        if (res.kind === 'ok') {
+          docs.push({
+            url: deRollCallVoteUrl(rollCallId),
+            body: Buffer.from(res.bytes).toString('utf8'),
+          });
+        }
+      }
+    }
+    session.parseWith('de-votes', docs, base);
+  }
+};
+
+/** Minnesota: House `/Votes` + `GetVoteSummary` + `Details`, and Senate daily journal PDFs. */
+const readMinnesota: NativeReader = async (
+  session,
+  { base, daily, from, today, billIdentifiers },
+) => {
+  const active = activeSessions(daily, from, today);
+  const docs: NativeDocument[] = [];
+
+  if (base.chambers['mn-house'] !== undefined && !session.isStopped()) {
+    const indexHtml = await session.getText(MN_HOUSE_VOTES_URL, { tolerateNotFound: true });
+    if (indexHtml !== null) {
+      const links = parseMnHouseSessions(indexHtml);
+      const wantedKeys = new Set<number>();
+      for (const s of active) {
+        const startYear = s.start.slice(0, 4);
+        const isSpecial = /s\d+/iu.test(s.id);
+        const hit = links.find((l) => {
+          const low = l.label.toLowerCase();
+          return low.includes(startYear) && low.includes('special') === isSpecial;
+        });
+        if (hit !== undefined) wantedKeys.add(hit.sessionKey);
+      }
+      if (wantedKeys.size === 0 && links[0] !== undefined) wantedKeys.add(links[0].sessionKey);
+
+      const wantedBills = new Set(
+        (billIdentifiers ?? []).map((id) => id.replace(/\s+/gu, '').toUpperCase()),
+      );
+      for (const sessionKey of wantedKeys) {
+        if (session.isStopped()) break;
+        const res = await session.fetchBytes(
+          {
+            url: MN_HOUSE_VOTE_SUMMARY_URL,
+            class: 'api',
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json; charset=utf-8' },
+            body: new TextEncoder().encode(
+              JSON.stringify({ SessionKey: sessionKey, sortOption: 'BillNumber' }),
+            ),
+          },
+          { tolerateNotFound: true },
+        );
+        if (res.kind !== 'ok') continue;
+        let bills: string[];
+        try {
+          bills = parseMnHouseVoteSummary(Buffer.from(res.bytes).toString('utf8'));
+        } catch (error) {
+          if (!(error instanceof OwnSiteFormatError)) throw error;
+          session.complete = false;
+          bump(session.counts, 'own_site_format');
+          continue;
+        }
+        if (wantedBills.size > 0) {
+          bills.sort((a, b) => {
+            const ah = wantedBills.has(a) ? 0 : 1;
+            const bh = wantedBills.has(b) ? 0 : 1;
+            return ah - bh;
+          });
+        }
+        for (const billNum of bills) {
+          if (session.isStopped()) break;
+          const detUrl = mnHouseDetailsUrl(sessionKey, billNum);
+          const detHtml = await session.getText(detUrl, { tolerateNotFound: true });
+          if (detHtml !== null) docs.push({ url: detUrl, body: detHtml });
+        }
+      }
+    }
+  }
+
+  if (base.chambers['mn-senate'] !== undefined && !session.isStopped()) {
+    const listHtml = await session.getText(MN_SENATE_JOURNALS_URL, { tolerateNotFound: true });
+    if (listHtml !== null) {
+      const journals = parseMnSenateJournals(listHtml, MN_SENATE_JOURNALS_URL, from).slice(0, 15);
+      for (const j of journals) {
+        if (session.isStopped()) break;
+        const res = await session.fetchBytes({ url: j.url }, { tolerateNotFound: true });
+        if (res.kind !== 'ok') continue;
+        try {
+          docs.push({ url: j.url, body: await pdfItemLines(res.bytes) });
+        } catch {
+          session.complete = false;
+          bump(session.counts, 'own_site_format');
+        }
+      }
+    }
+  }
+
+  session.parseWith('mn-votes', docs, base);
+};
+
+/** Maryland: `GetFloorActionIndexTable` -> daily proceedings pages -> vote PDFs (`pdfItemLines`). */
+const readMaryland: NativeReader = async (session, { base, daily, from, today }) => {
+  const chambers: readonly (readonly [MdChamber, string])[] = [
+    ['House', 'md-house'],
+    ['Senate', 'md-senate'],
+  ];
+  for (const s of activeSessions(daily, from, today)) {
+    if (session.isStopped()) return;
+    const ys = mdYearSessionCode(s.id);
+    if (ys === null) continue;
+
+    const docs: NativeDocument[] = [];
+    const seenPdfs = new Set<string>();
+    for (const [chamber, bodyKey] of chambers) {
+      if (base.chambers[bodyKey] === undefined || session.isStopped()) continue;
+      const res = await session.fetchBytes(
+        {
+          url: MD_INDEX_TABLE_URL,
+          class: 'adapter',
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+            'X-Requested-With': 'XMLHttpRequest',
+          },
+          body: new TextEncoder().encode(mdIndexTableBody(ys, chamber)),
+        },
+        { tolerateNotFound: true },
+      );
+      if (res.kind !== 'ok') continue;
+      const procLinks = parseMdProceedingsLinks(
+        Buffer.from(res.bytes).toString('utf8'),
+        MD_INDEX_TABLE_URL,
+        from,
+      );
+      for (const proc of procLinks) {
+        if (session.isStopped()) break;
+        const procHtml = await session.getText(proc.url, { tolerateNotFound: true });
+        if (procHtml === null) continue;
+        for (const pdfUrl of parseMdVotePdfLinks(procHtml, proc.url)) {
+          if (session.isStopped()) break;
+          if (seenPdfs.has(pdfUrl)) continue;
+          seenPdfs.add(pdfUrl);
+          const pdfRes = await session.fetchBytes({ url: pdfUrl }, { tolerateNotFound: true });
+          if (pdfRes.kind !== 'ok') continue;
+          try {
+            docs.push({ url: pdfUrl, body: await pdfItemLines(pdfRes.bytes) });
+          } catch {
+            session.complete = false;
+            bump(session.counts, 'own_site_format');
+          }
+        }
+      }
+    }
+    session.parseWith('md-votes', docs, base);
+  }
+};
+
+const NV_MAX_BILL_PAGES = 10;
+
+/** Nevada: NELIS `BillsTab` -> `FillSelectedBillTab?selectedTab=Votes` -> `GetBillVotes` + `GetBillVoteMembers`. */
+const readNevada: NativeReader = async (session, { base, daily, from, today, billIdentifiers }) => {
+  const wanted = new Set(
+    (billIdentifiers ?? []).map((id) => id.trim().replace(/\s+/gu, ' ').toUpperCase()),
+  );
+  for (const s of activeSessions(daily, from, today)) {
+    if (session.isStopped()) return;
+    const startYear = Number(s.start.slice(0, 4));
+    const slug = nvSessionSlug(s.id, startYear);
+    if (slug === null) continue;
+
+    const docs: NativeDocument[] = [];
+    const bills: { readonly billKey: number; readonly billIdentifier: string | null }[] = [];
+    const seenKeys = new Set<number>();
+
+    for (let page = 1; page <= NV_MAX_BILL_PAGES; page += 1) {
+      if (session.isStopped()) break;
+      const tabUrl = nvBillsTabUrl(slug, page);
+      const tabHtml = await session.getText(tabUrl, { tolerateNotFound: true });
+      if (tabHtml === null) break;
+      const entries = parseNvBillsTab(tabHtml);
+      if (entries.length === 0) break;
+      docs.push({ url: tabUrl, body: tabHtml });
+      for (const entry of entries) {
+        if (!seenKeys.has(entry.billKey)) {
+          seenKeys.add(entry.billKey);
+          bills.push(entry);
+        }
+      }
+      if (entries.length < 50) break;
+    }
+
+    if (wanted.size > 0) {
+      bills.sort((a, b) => {
+        const ah = a.billIdentifier !== null && wanted.has(a.billIdentifier) ? 0 : 1;
+        const bh = b.billIdentifier !== null && wanted.has(b.billIdentifier) ? 0 : 1;
+        return ah - bh;
+      });
+    }
+
+    const seenVoteUrls = new Set<string>();
+    const seenMemberUrls = new Set<string>();
+    for (const bill of bills) {
+      if (session.isStopped()) break;
+      const vtUrl = nvBillVotesTabUrl(slug, bill.billKey);
+      const vtHtml = await session.getText(vtUrl, { tolerateNotFound: true });
+      if (vtHtml === null) continue;
+      for (const voteUrl of parseNvVoteTypeLinks(vtHtml, vtUrl)) {
+        if (session.isStopped()) break;
+        if (seenVoteUrls.has(voteUrl)) continue;
+        seenVoteUrls.add(voteUrl);
+        const voteHtml = await session.getText(voteUrl, { tolerateNotFound: true });
+        if (voteHtml === null) continue;
+        const summaries = parseNvVoteSummaries(voteHtml, voteUrl);
+        if (summaries.length === 0) continue;
+        const relevant = summaries.filter((sum) => sum.date === null || sum.date >= from);
+        if (relevant.length === 0) continue;
+        docs.push({ url: voteUrl, body: voteHtml });
+        for (const sum of relevant) {
+          if (session.isStopped()) break;
+          if (seenMemberUrls.has(sum.membersUrl)) continue;
+          seenMemberUrls.add(sum.membersUrl);
+          const memHtml = await session.getText(sum.membersUrl, { tolerateNotFound: true });
+          if (memHtml !== null) docs.push({ url: sum.membersUrl, body: memHtml });
+        }
+      }
+    }
+    session.parseWith('nv-votes', docs, base);
+  }
+};
+
+/** Maine: House `/house/Documents/RollCallPDF` index -> per-roll-call PDFs (`pdfItemLines`). */
+const readMaine: NativeReader = async (session, { base, daily, from, today }) => {
+  if (base.chambers['me-house'] === undefined) return;
+  for (const s of activeSessions(daily, from, today)) {
+    if (session.isStopped()) return;
+    const indexUrl = meRollCallPdfIndexUrl(s.id);
+    const html = await session.getText(indexUrl, { tolerateNotFound: true });
+    if (html === null) continue;
+    const docs: NativeDocument[] = [];
+    for (const pdfUrl of parseMeRollCallPdfLinks(html, indexUrl)) {
+      if (session.isStopped()) break;
+      const res = await session.fetchBytes({ url: pdfUrl }, { tolerateNotFound: true });
+      if (res.kind !== 'ok') continue;
+      try {
+        docs.push({ url: pdfUrl, body: await pdfItemLines(res.bytes) });
+      } catch {
+        session.complete = false;
+        bump(session.counts, 'own_site_format');
+      }
+    }
+    session.parseWith('me-rollcalls', docs, base);
+  }
+};
+
+/** Michigan: `/Legislature/Journals` -> static robots-allowed daily House & Senate HTM files. */
+const readMichigan: NativeReader = async (session, { base, from }) => {
+  const indexHtml = await session.getText(MI_JOURNALS_LISTING_URL, { tolerateNotFound: true });
+  if (indexHtml === null) return;
+  const links = parseMiJournalLinks(indexHtml, from);
+  const docs: NativeDocument[] = [];
+  for (const entry of links) {
+    if (session.isStopped()) break;
+    const bodyKey = entry.chamber === 'House' ? 'mi-house' : 'mi-senate';
+    if (base.chambers[bodyKey] === undefined) continue;
+    const html = await session.getText(entry.url, { tolerateNotFound: true });
+    if (html !== null) docs.push({ url: entry.url, body: html });
+  }
+  session.parseWith('mi-journals', docs, base);
+};
+
+/** Colorado: `/bills/bill-search` -> per-bill pages -> `/bill_votes/<id>` HTML pages. */
+const readColorado: NativeReader = async (session, { base, billIdentifiers }) => {
+  const searchHtml = await session.getText(CO_BILL_SEARCH_URL, { tolerateNotFound: true });
+  if (searchHtml === null) return;
+  const billUrls = parseCoBillLinks(searchHtml, CO_BILL_SEARCH_URL);
+  const wanted = new Set(
+    (billIdentifiers ?? []).map((id) => id.replace(/\s+/gu, '').toUpperCase()),
+  );
+  if (wanted.size > 0) {
+    billUrls.sort((a, b) => {
+      const ah = [...wanted].some((w) => a.toUpperCase().includes(w)) ? 0 : 1;
+      const bh = [...wanted].some((w) => b.toUpperCase().includes(w)) ? 0 : 1;
+      return ah - bh;
+    });
+  }
+  const seenVotes = new Set<string>();
+  const docs: NativeDocument[] = [];
+  for (const billUrl of billUrls) {
+    if (session.isStopped()) break;
+    const billHtml = await session.getText(billUrl, { tolerateNotFound: true });
+    if (billHtml === null) continue;
+    for (const voteUrl of parseCoFloorVoteLinks(billHtml, billUrl)) {
+      if (session.isStopped()) break;
+      if (seenVotes.has(voteUrl)) continue;
+      seenVotes.add(voteUrl);
+      const voteHtml = await session.getText(voteUrl, { tolerateNotFound: true });
+      if (voteHtml !== null) docs.push({ url: voteUrl, body: voteHtml });
+    }
+  }
+  session.parseWith('co-votes', docs, base);
+};
+
+/** Louisiana: `BillSearch.aspx` / known bills -> `BillInfo.aspx` -> `BillDocs.aspx?t=votes` -> PDFs. */
+const readLouisiana: NativeReader = async (
+  session,
+  { base, daily, from, today, billIdentifiers },
+) => {
+  const candidates = (billIdentifiers ?? []).filter((id) => id.trim() !== '');
+  for (const s of activeSessions(daily, from, today)) {
+    if (session.isStopped()) return;
+    const code = laSessionCode(s.id);
+    if (code === null) continue;
+    if (candidates.length === 0) {
+      await session.getText(LA_BILL_SEARCH_URL, { tolerateNotFound: true });
+      return;
+    }
+    const docs: NativeDocument[] = [];
+    const seenPdfs = new Set<string>();
+    for (const billId of candidates) {
+      if (session.isStopped()) break;
+      const infoUrl = laBillInfoUrl(code, billId);
+      const infoHtml = await session.getText(infoUrl, { tolerateNotFound: true });
+      if (infoHtml === null) continue;
+      const tabUrl = parseLaBillVotesTabUrl(infoHtml, infoUrl);
+      if (tabUrl === null) continue;
+      const tabHtml = await session.getText(tabUrl, { tolerateNotFound: true });
+      if (tabHtml === null) continue;
+      for (const link of parseLaVotePdfLinks(tabHtml, tabUrl)) {
+        if (session.isStopped()) break;
+        if (seenPdfs.has(link.url)) continue;
+        seenPdfs.add(link.url);
+        const res = await session.fetchBytes({ url: link.url }, { tolerateNotFound: true });
+        if (res.kind !== 'ok') continue;
+        try {
+          const taggedUrl = link.chamber !== null ? `${link.url}#${link.chamber}` : link.url;
+          docs.push({ url: taggedUrl, body: await pdfItemLines(res.bytes) });
+        } catch {
+          session.complete = false;
+          bump(session.counts, 'own_site_format');
+        }
+      }
+    }
+    session.parseWith('la-votes', docs, base);
+  }
+};
+
+/** Utah: `journal.asp` -> House & Senate journal PDFs (`pdfItemLines`). */
+const readUtah: NativeReader = async (session, { base, from }) => {
+  const indexHtml = await session.getText(UT_JOURNALS_LISTING_URL, { tolerateNotFound: true });
+  if (indexHtml === null) return;
+  const minYear = Number(from.slice(0, 4));
+  const links = parseUtJournalLinks(
+    indexHtml,
+    UT_JOURNALS_LISTING_URL,
+    Number.isFinite(minYear) ? minYear : undefined,
+  );
+  const docs: NativeDocument[] = [];
+  for (const link of links) {
+    if (session.isStopped()) break;
+    const bodyKey = link.chamber === 'house' ? 'ut-house' : 'ut-senate';
+    if (base.chambers[bodyKey] === undefined) continue;
+    const res = await session.fetchBytes({ url: link.url }, { tolerateNotFound: true });
+    if (res.kind !== 'ok') continue;
+    try {
+      docs.push({ url: `${link.url}#${link.chamber}`, body: await pdfItemLines(res.bytes) });
+    } catch {
+      session.complete = false;
+      bump(session.counts, 'own_site_format');
+    }
+  }
+  session.parseWith('ut-journals', docs, base);
+};
+
+/** Massachusetts: `/Journal/House` RollCalls PDFs and `/Journal/Senate` daily Journal PDFs. */
+const readMassachusetts: NativeReader = async (session, { base, from }) => {
+  const docs: NativeDocument[] = [];
+  const seen = new Set<string>();
+
+  if (base.chambers['ma-house'] !== undefined && !session.isStopped()) {
+    const html = await session.getText(MA_HOUSE_JOURNAL_URL, { tolerateNotFound: true });
+    if (html !== null) {
+      for (const link of parseMaHouseRollCallLinks(html, MA_HOUSE_JOURNAL_URL, from)) {
+        if (session.isStopped()) break;
+        if (seen.has(link.url)) continue;
+        seen.add(link.url);
+        const res = await session.fetchBytes({ url: link.url }, { tolerateNotFound: true });
+        if (res.kind !== 'ok') continue;
+        try {
+          docs.push({ url: link.url, body: await pdfItemLines(res.bytes) });
+        } catch {
+          session.complete = false;
+          bump(session.counts, 'own_site_format');
+        }
+      }
+    }
+  }
+
+  if (base.chambers['ma-senate'] !== undefined && !session.isStopped()) {
+    const html = await session.getText(MA_SENATE_JOURNAL_URL, { tolerateNotFound: true });
+    if (html !== null) {
+      for (const link of parseMaSenateJournalLinks(html, MA_SENATE_JOURNAL_URL, from)) {
+        if (session.isStopped()) break;
+        if (seen.has(link.url)) continue;
+        seen.add(link.url);
+        const res = await session.fetchBytes({ url: link.url }, { tolerateNotFound: true });
+        if (res.kind !== 'ok') continue;
+        try {
+          docs.push({ url: link.url, body: await pdfItemLines(res.bytes) });
+        } catch {
+          session.complete = false;
+          bump(session.counts, 'own_site_format');
+        }
+      }
+    }
+  }
+
+  session.parseWith('ma-journals', docs, base);
+};
+
+/** Alaska: BASIS `ActionsByDate/<leg>` -> `Bill/Detail/<leg>?Root=<bill>` -> `Journal/Pages/<leg>`. */
+const readAlaska: NativeReader = async (session, { base, daily, from, today, billIdentifiers }) => {
+  for (const s of activeSessions(daily, from, today)) {
+    if (session.isStopped()) return;
+    const actionsUrl = akActionsByDateUrl(s.id);
+    const actionsHtml = await session.getText(actionsUrl, { tolerateNotFound: true });
+    const discovered = actionsHtml !== null ? parseAkBillIdentifiers(actionsHtml) : [];
+    const bills = [...new Set([...(billIdentifiers ?? []), ...discovered])];
+
+    const docs: NativeDocument[] = [];
+    const seenPages = new Set<string>();
+    for (const billId of bills) {
+      if (session.isStopped()) break;
+      const billUrl = akBillDetailUrl(s.id, billId);
+      const billHtml = await session.getText(billUrl, { tolerateNotFound: true });
+      if (billHtml === null) continue;
+      for (const link of parseAkRollCallJournalLinks(billHtml, billUrl, from)) {
+        if (session.isStopped()) break;
+        if (seenPages.has(link.url)) continue;
+        seenPages.add(link.url);
+        const pageHtml = await session.getText(link.url, { tolerateNotFound: true });
+        if (pageHtml !== null) docs.push({ url: link.url, body: pageHtml });
+      }
+    }
+    session.parseWith('ak-journals', docs, base);
+  }
+};
+
 export const NATIVE_READERS: Readonly<Record<NativeParserId, NativeReader>> = {
+  'ak-journals': readAlaska,
   'ar-votes': readArkansas,
   'ca-pubinfo': readCalifornia,
+  'co-votes': readColorado,
   'dc-council': readDcCouncil,
+  'de-votes': readDelaware,
   'fl-votes': readFlorida,
+  'ia-votes': readIowa,
+  'id-votes': readIdaho,
+  'ky-votes': readKentucky,
+  'la-votes': readLouisiana,
+  'ma-journals': readMassachusetts,
+  'md-votes': readMaryland,
+  'me-rollcalls': readMaine,
+  'mi-journals': readMichigan,
+  'mn-votes': readMinnesota,
   'mo-journal': readMissouri,
+  'ms-votes': readMississippi,
+  'mt-api': readMontana,
   'nd-rollcalls': readNorthDakota,
+  'ne-votes': readNebraska,
   'nh-rollcalls': readNewHampshire,
+  'nj-votes': readNewJersey,
+  'nm-votes': readNewMexico,
+  'nv-votes': readNevada,
   'ny-openleg': readNewYork,
+  'oh-lis': readOhio,
+  'or-odata': readOregon,
   'pa-rollcalls': readPennsylvania,
+  'ri-votes': readRhodeIsland,
+  'sc-votes': readSouthCarolina,
+  'sd-api': readSouthDakota,
   'tx-journal': readTexas,
+  'ut-journals': readUtah,
   'va-lis': readVirginia,
+  'vt-json': readVermont,
+  'wi-votes': readWisconsin,
+  'wv-votes': readWestVirginia,
+  'wy-odata': readWyoming,
 };
 
 /** Runs the registered native roll-call reader `id` within `input.budget` requests. */

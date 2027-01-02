@@ -28,7 +28,9 @@ import type {
 import { z } from 'zod';
 import {
   OfficialPartyRowSchema,
+  normalizedSurname,
   samePersonByKnownNickname,
+  suffixesConflict,
 } from '../sources/state-local-rosters/party-table.ts';
 import { readStateFilings } from '../bundle/filings-inputs.ts';
 import type { StateFilings } from '../bundle/filings-inputs.ts';
@@ -217,12 +219,27 @@ function hostOf(url: string | null): string | null {
 /** The dataset of the results output a result was read from: the one with its URL, else its host. */
 function datasetOf(meta: StageMeta | null): (result: BResult) => string {
   const entries = Object.entries(meta?.datasets ?? {}).sort(([a], [b]) => byteOrder(a, b));
+  const exactUrlMap = new Map<string | null, string>();
+  const hostMap = new Map<string, string>();
+  for (const [name, entry] of entries) {
+    const dataset = name.slice(0, 60);
+    if (!exactUrlMap.has(entry.source_url)) {
+      exactUrlMap.set(entry.source_url, dataset);
+    }
+    const host = hostOf(entry.source_url);
+    if (host !== null && !hostMap.has(host)) {
+      hostMap.set(host, dataset);
+    }
+  }
   return (result) => {
-    const exact = entries.find(([, entry]) => entry.source_url === result.source_url);
+    const exact = exactUrlMap.get(result.source_url);
+    if (exact !== undefined) return exact;
     const host = hostOf(result.source_url);
-    const sameHost =
-      host === null ? undefined : entries.find(([, entry]) => hostOf(entry.source_url) === host);
-    return (exact ?? sameHost)?.[0].slice(0, 60) ?? RESULTS_DATASET;
+    if (host !== null) {
+      const sameHost = hostMap.get(host);
+      if (sameHost !== undefined) return sameHost;
+    }
+    return RESULTS_DATASET;
   };
 }
 
@@ -360,24 +377,49 @@ type LoadedTurnover = {
   readonly rows: readonly TurnoverEvidenceRow[];
 };
 
+type UnitBaselineBucket = {
+  readonly names: ReadonlySet<string>;
+  readonly parts: readonly NameParts[];
+};
+
 type SnapshotUrlSummary = {
   readonly hash: string;
   readonly names: ReadonlySet<string>;
   readonly parts: readonly NameParts[];
+  readonly partsByReading: ReadonlyMap<string, readonly NameParts[]>;
+  readonly partsBySurname: ReadonlyMap<string, readonly NameParts[]>;
+  readonly byUnitKey?: ReadonlyMap<string, UnitBaselineBucket>;
+  readonly isMultiUnit: boolean;
   readonly capturedOn: string;
+};
+
+type CurrentSummaryRow = {
+  readonly index: number;
+  readonly parts: NameParts | null;
+  readonly printedDate: string | null;
+  readonly firstSeenOn: string | null;
+  readonly readOn: string;
 };
 
 type CurrentUrlSummary = {
   readonly hash: string;
   readonly readOn: string;
   readonly printedDate: string | null;
-  readonly rows: readonly {
-    readonly parts: NameParts | null;
-    readonly printedDate: string | null;
-    readonly firstSeenOn: string | null;
-    readonly readOn: string;
-  }[];
+  readonly rows: readonly CurrentSummaryRow[];
+  readonly rowsByReading: ReadonlyMap<string, readonly CurrentSummaryRow[]>;
+  readonly rowsBySurname: ReadonlyMap<string, readonly CurrentSummaryRow[]>;
 };
+
+const MULTI_UNIT_NAME_THRESHOLD = 200;
+
+function pushToIndex<K, V>(index: Map<K, V[]>, key: K, value: V): void {
+  let bucket = index.get(key);
+  if (bucket === undefined) {
+    bucket = [];
+    index.set(key, bucket);
+  }
+  bucket.push(value);
+}
 
 function hashSortedLines(lines: readonly string[]): string {
   const digest = createHash('sha256')
@@ -406,14 +448,17 @@ function summarizeDirectoryBaseline(
 ): void {
   const byUrl = new Map<string, DirectoryHolder[]>();
   for (const row of read.payload.rows) {
-    const list = byUrl.get(row.source_url) ?? [];
-    list.push(row);
-    byUrl.set(row.source_url, list);
+    pushToIndex(byUrl, row.source_url, row);
   }
   const capturedOn = period.length === 10 ? period : read.read_on;
   for (const [url, list] of byUrl) {
+    if (out.has(url)) continue;
     const names = new Set<string>();
     const parts: NameParts[] = [];
+    const partsByReading = new Map<string, NameParts[]>();
+    const partsBySurname = new Map<string, NameParts[]>();
+    const distinctUnits = new Set<string>();
+    const unitBuckets = new Map<string, { names: Set<string>; parts: NameParts[] }>();
     const lines: string[] = [];
     for (const row of list) {
       lines.push(
@@ -426,15 +471,39 @@ function summarizeDirectoryBaseline(
           row.quote,
         ].join('|'),
       );
+      const unitId = row.unit_key ?? `${row.unit_kind ?? ''}|${row.unit_name.trim().toLowerCase()}`;
+      distinctUnits.add(unitId);
       const parsed = directoryRowParts(row);
       if (parsed !== null) {
         parts.push(parsed);
-        for (const reading of nameKeyReadings(parsed)) names.add(reading);
+        const readings = nameKeyReadings(parsed);
+        for (const reading of readings) {
+          names.add(reading);
+          pushToIndex(partsByReading, reading, parsed);
+        }
+        const surname = normalizedSurname(parsed);
+        if (surname !== null) pushToIndex(partsBySurname, surname, parsed);
+        if (row.unit_key !== undefined && row.unit_key !== null) {
+          let unitBucket = unitBuckets.get(row.unit_key);
+          if (unitBucket === undefined) {
+            unitBucket = { names: new Set<string>(), parts: [] };
+            unitBuckets.set(row.unit_key, unitBucket);
+          }
+          unitBucket.parts.push(parsed);
+          for (const reading of readings) unitBucket.names.add(reading);
+        }
       }
     }
-    if (!out.has(url)) {
-      out.set(url, { hash: hashSortedLines(lines), names, parts, capturedOn });
-    }
+    out.set(url, {
+      hash: hashSortedLines(lines),
+      names,
+      parts,
+      partsByReading,
+      partsBySurname,
+      ...(unitBuckets.size > 0 ? { byUnitKey: unitBuckets } : {}),
+      isMultiUnit: distinctUnits.size > 1 || names.size > MULTI_UNIT_NAME_THRESHOLD,
+      capturedOn,
+    });
   }
 }
 
@@ -444,14 +513,14 @@ function summarizeDirectoryCurrent(
 ): void {
   const byUrl = new Map<string, DirectoryHolder[]>();
   for (const row of read.payload.rows) {
-    const list = byUrl.get(row.source_url) ?? [];
-    list.push(row);
-    byUrl.set(row.source_url, list);
+    pushToIndex(byUrl, row.source_url, row);
   }
   for (const [url, list] of byUrl) {
     const lines: string[] = [];
     const distinctAsOf = new Set<string>();
-    const rows: CurrentUrlSummary['rows'][number][] = [];
+    const rows: CurrentSummaryRow[] = [];
+    const rowsByReading = new Map<string, CurrentSummaryRow[]>();
+    const rowsBySurname = new Map<string, CurrentSummaryRow[]>();
     for (const row of list) {
       lines.push(
         [
@@ -464,18 +533,30 @@ function summarizeDirectoryCurrent(
         ].join('|'),
       );
       if (row.as_of !== undefined) distinctAsOf.add(row.as_of);
-      rows.push({
-        parts: directoryRowParts(row),
+      const parsed = directoryRowParts(row);
+      const entry: CurrentSummaryRow = {
+        index: rows.length,
+        parts: parsed,
         printedDate: row.as_of ?? null,
         firstSeenOn: row.first_seen_on ?? null,
         readOn: row.read_on,
-      });
+      };
+      rows.push(entry);
+      if (parsed !== null) {
+        for (const reading of nameKeyReadings(parsed)) {
+          pushToIndex(rowsByReading, reading, entry);
+        }
+        const surname = normalizedSurname(parsed);
+        if (surname !== null) pushToIndex(rowsBySurname, surname, entry);
+      }
     }
     out.set(url, {
       hash: hashSortedLines(lines),
       readOn: read.read_on,
       printedDate: distinctAsOf.size === 1 ? ([...distinctAsOf][0] ?? null) : null,
       rows,
+      rowsByReading,
+      rowsBySurname,
     });
   }
 }
@@ -487,17 +568,20 @@ function summarizeJudgesBaseline(
 ): void {
   const byUrl = new Map<string, StoredJudges['entries'][number]['judge'][]>();
   for (const entry of read.payload.entries) {
-    const list = byUrl.get(entry.judge.sourceUrl) ?? [];
-    list.push(entry.judge);
-    byUrl.set(entry.judge.sourceUrl, list);
+    pushToIndex(byUrl, entry.judge.sourceUrl, entry.judge);
   }
   const capturedOn = period.length === 10 ? period : read.read_on;
   for (const [url, list] of byUrl) {
+    if (out.has(url)) continue;
     const names = new Set<string>();
     const parts: NameParts[] = [];
+    const partsByReading = new Map<string, NameParts[]>();
+    const partsBySurname = new Map<string, NameParts[]>();
+    const distinctCourts = new Set<string>();
     const lines: string[] = [];
     for (const judge of list) {
       lines.push([judge.court, judge.seatLabel ?? '', judge.name, judge.quote].join('|'));
+      distinctCourts.add(judge.court.trim().toLowerCase());
       const parsed =
         judge.first !== null || judge.last !== null
           ? {
@@ -509,11 +593,22 @@ function summarizeJudgesBaseline(
             }
           : parseName(judge.name, 'auto');
       parts.push(parsed);
-      for (const reading of nameKeyReadings(parsed)) names.add(reading);
+      for (const reading of nameKeyReadings(parsed)) {
+        names.add(reading);
+        pushToIndex(partsByReading, reading, parsed);
+      }
+      const surname = normalizedSurname(parsed);
+      if (surname !== null) pushToIndex(partsBySurname, surname, parsed);
     }
-    if (!out.has(url)) {
-      out.set(url, { hash: hashSortedLines(lines), names, parts, capturedOn });
-    }
+    out.set(url, {
+      hash: hashSortedLines(lines),
+      names,
+      parts,
+      partsByReading,
+      partsBySurname,
+      isMultiUnit: distinctCourts.size > 1 || names.size > MULTI_UNIT_NAME_THRESHOLD,
+      capturedOn,
+    });
   }
 }
 
@@ -523,13 +618,13 @@ function summarizeJudgesCurrent(
 ): void {
   const byUrl = new Map<string, StoredJudges['entries'][number]['judge'][]>();
   for (const entry of read.payload.entries) {
-    const list = byUrl.get(entry.judge.sourceUrl) ?? [];
-    list.push(entry.judge);
-    byUrl.set(entry.judge.sourceUrl, list);
+    pushToIndex(byUrl, entry.judge.sourceUrl, entry.judge);
   }
   for (const [url, list] of byUrl) {
     const lines: string[] = [];
-    const rows: CurrentUrlSummary['rows'][number][] = [];
+    const rows: CurrentSummaryRow[] = [];
+    const rowsByReading = new Map<string, CurrentSummaryRow[]>();
+    const rowsBySurname = new Map<string, CurrentSummaryRow[]>();
     for (const judge of list) {
       lines.push([judge.court, judge.seatLabel ?? '', judge.name, judge.quote].join('|'));
       const parsed =
@@ -542,20 +637,62 @@ function summarizeJudgesCurrent(
               nickname: parseName(judge.name, 'auto').nickname,
             }
           : parseName(judge.name, 'auto');
-      rows.push({
+      const entry: CurrentSummaryRow = {
+        index: rows.length,
         parts: parsed,
         printedDate: null,
         firstSeenOn: null,
         readOn: read.read_on,
-      });
+      };
+      rows.push(entry);
+      for (const reading of nameKeyReadings(parsed)) {
+        pushToIndex(rowsByReading, reading, entry);
+      }
+      const surname = normalizedSurname(parsed);
+      if (surname !== null) pushToIndex(rowsBySurname, surname, entry);
     }
     out.set(url, {
       hash: hashSortedLines(lines),
       readOn: read.read_on,
       printedDate: null,
       rows,
+      rowsByReading,
+      rowsBySurname,
     });
   }
+}
+
+function findMatchedCurrentRow(
+  cur: CurrentUrlSummary,
+  hParts: NameParts,
+  hReadings: readonly string[],
+  hSurname: string | null,
+): CurrentSummaryRow | undefined {
+  let best: CurrentSummaryRow | undefined;
+  for (const reading of hReadings) {
+    const bucket = cur.rowsByReading.get(reading);
+    if (bucket === undefined) continue;
+    for (const row of bucket) {
+      if (best !== undefined && row.index >= best.index) break;
+      if (row.parts !== null && !suffixesConflict(hParts.suffix, row.parts.suffix)) {
+        best = row;
+        break;
+      }
+    }
+  }
+  if (hSurname !== null) {
+    const bucket = cur.rowsBySurname.get(hSurname);
+    if (bucket !== undefined) {
+      for (const row of bucket) {
+        if (best !== undefined && row.index >= best.index) break;
+        if (row.parts !== null && samePersonByKnownNickname(hParts, row.parts)) {
+          best = row;
+          break;
+        }
+      }
+    }
+  }
+  return best;
 }
 
 function holderNameParts(person: BPerson | undefined): NameParts | null {
@@ -588,6 +725,7 @@ async function loadTurnoverEvidence(
   sourced: readonly BOfficeholder[],
   people: ReadonlyMap<string, BPerson>,
   extra?: TurnoverInputs,
+  officeJurisdictionBySlug?: ReadonlyMap<string, string>,
 ): Promise<LoadedTurnover> {
   const baselineHolderNames = new Map<string, Set<string>>();
   const turnoverEvidence = new Map<string, EvidenceDateInput>();
@@ -632,21 +770,64 @@ async function loadTurnoverEvidence(
     if (base === undefined && cur === undefined) continue;
 
     const hParts = holderNameParts(people.get(holder.person_key));
-    const inBaseline =
-      base !== undefined &&
-      hParts !== null &&
-      (nameKeyReadings(hParts).some((k) => base.names.has(k)) ||
-        base.parts.some((p) => samePersonByKnownNickname(hParts, p)));
+    const hReadings = hParts === null ? [] : nameKeyReadings(hParts);
+    const hSurname = hParts === null ? null : normalizedSurname(hParts);
+
+    const holderUnitKey = officeJurisdictionBySlug?.get(holder.office_key);
+    const unitBucket =
+      base !== undefined && base.isMultiUnit && holderUnitKey !== undefined
+        ? base.byUnitKey?.get(holderUnitKey)
+        : undefined;
+    const scopedUnitBucket =
+      unitBucket !== undefined && unitBucket.names.size <= MULTI_UNIT_NAME_THRESHOLD
+        ? unitBucket
+        : undefined;
+
+    let inBaseline = false;
+    let matchedBaselinePart: NameParts | undefined;
+    if (base !== undefined && hParts !== null) {
+      if (scopedUnitBucket !== undefined) {
+        inBaseline =
+          hReadings.some((k) => scopedUnitBucket.names.has(k)) ||
+          scopedUnitBucket.parts.some((p) => samePersonByKnownNickname(hParts, p));
+      } else {
+        for (const reading of hReadings) {
+          const bucket = base.partsByReading.get(reading);
+          if (bucket !== undefined && bucket.length > 0) {
+            inBaseline = true;
+            matchedBaselinePart = bucket[0];
+            break;
+          }
+        }
+        if (!inBaseline && hSurname !== null) {
+          const bucket = base.partsBySurname.get(hSurname);
+          if (bucket !== undefined) {
+            matchedBaselinePart = bucket.find((p) => samePersonByKnownNickname(hParts, p));
+            inBaseline = matchedBaselinePart !== undefined;
+          }
+        }
+      }
+    }
 
     if (base !== undefined && base.names.size > 0) {
-      const set = baselineHolderNames.get(holder.office_key) ?? new Set<string>();
-      for (const name of base.names) set.add(name);
-      baselineHolderNames.set(holder.office_key, set);
+      if (!base.isMultiUnit) {
+        const set = baselineHolderNames.get(holder.office_key) ?? new Set<string>();
+        for (const name of base.names) set.add(name);
+        baselineHolderNames.set(holder.office_key, set);
+      } else if (scopedUnitBucket !== undefined && scopedUnitBucket.names.size > 0) {
+        const set = baselineHolderNames.get(holder.office_key) ?? new Set<string>();
+        for (const name of scopedUnitBucket.names) set.add(name);
+        baselineHolderNames.set(holder.office_key, set);
+      } else if (matchedBaselinePart !== undefined) {
+        const set = baselineHolderNames.get(holder.office_key) ?? new Set<string>();
+        for (const reading of nameKeyReadings(matchedBaselinePart)) set.add(reading);
+        baselineHolderNames.set(holder.office_key, set);
+      }
     }
 
     const matchedCurrentRow =
       cur !== undefined && hParts !== null
-        ? cur.rows.find((row) => row.parts !== null && samePersonByKnownNickname(hParts, row.parts))
+        ? findMatchedCurrentRow(cur, hParts, hReadings, hSurname)
         : undefined;
     const rawPrintedDate = matchedCurrentRow?.printedDate ?? cur?.printedDate ?? null;
     const rowReadOn = matchedCurrentRow?.readOn ?? cur?.readOn ?? null;
@@ -688,13 +869,24 @@ async function loadTurnoverEvidence(
     }
   }
 
+  const sortedNamesByOffice = new Map<string, string[]>();
+  const getSortedBaselineNames = (officeKey: string): string[] => {
+    const cached = sortedNamesByOffice.get(officeKey);
+    if (cached !== undefined) return cached;
+    const set = baselineHolderNames.get(officeKey);
+    const sorted =
+      set === undefined || set.size === 0 ? [] : [...set].sort(byteOrder).slice(0, 200);
+    sortedNamesByOffice.set(officeKey, sorted);
+    return sorted;
+  };
+
   const rows: TurnoverEvidenceRow[] = [];
   const emittedTargets = new Set<string>();
+  const emittedOffices = new Set<string>();
   for (const targetKey of [...turnoverEvidence.keys()].sort(byteOrder)) {
     const ev = turnoverEvidence.get(targetKey);
     const officeKey = evidenceOfficeByTarget.get(targetKey);
     if (ev === undefined || officeKey === undefined) continue;
-    const names = [...(baselineHolderNames.get(officeKey) ?? [])].sort(byteOrder).slice(0, 200);
     rows.push(
       TurnoverEvidenceRowSchema.parse({
         target_key: targetKey,
@@ -704,16 +896,16 @@ async function loadTurnoverEvidence(
         baseline_text_hash: ev.baselineTextHash ?? null,
         current_text_hash: ev.currentTextHash ?? null,
         baseline_captured_on: ev.baselineCapturedOn ?? null,
-        baseline_holder_names: names,
+        baseline_holder_names: getSortedBaselineNames(officeKey),
       }),
     );
     emittedTargets.add(targetKey);
+    emittedOffices.add(officeKey);
   }
   for (const slug of [...baselineHolderNames.keys()].sort(byteOrder)) {
-    const names = [...(baselineHolderNames.get(slug) ?? [])].sort(byteOrder).slice(0, 200);
+    if (emittedOffices.has(slug) || emittedTargets.has(slug)) continue;
+    const names = getSortedBaselineNames(slug);
     if (names.length === 0) continue;
-    const alreadyCovered = rows.some((row) => row.office_key === slug);
-    if (alreadyCovered || emittedTargets.has(slug)) continue;
     rows.push(
       TurnoverEvidenceRowSchema.parse({
         target_key: slug,
@@ -726,6 +918,7 @@ async function loadTurnoverEvidence(
         baseline_holder_names: names,
       }),
     );
+    emittedOffices.add(slug);
   }
 
   return { baselineHolderNames, turnoverEvidence, rows };
@@ -932,7 +1125,15 @@ export function makeS10Derive(deps: S10Deps): StageModule {
       }
       const extraTurnover =
         deps.turnoverInputs === undefined ? undefined : await deps.turnoverInputs(ctx, state);
-      const turnover = await loadTurnoverEvidence(ctx, state, sourced, people, extraTurnover);
+      const officeJurisdictionBySlug = new Map(offices.map((o) => [o.slug, o.jurisdiction_key]));
+      const turnover = await loadTurnoverEvidence(
+        ctx,
+        state,
+        sourced,
+        people,
+        extraTurnover,
+        officeJurisdictionBySlug,
+      );
       const fullRosterOffices = resolveFullRosterOffices({
         today: ctx.today,
         offices,
