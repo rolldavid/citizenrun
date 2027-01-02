@@ -74,6 +74,50 @@ describe('CA Alameda and Yolo registrar parsers and split/pooled contest guards'
     }
   });
 
+  it('reads Alameda registrar rows whose office stands in a th scope="row" heading cell while skipping header rows', () => {
+    const html = `
+      <html><body>
+        <h3>City of Berkeley</h3>
+        <table>
+          <thead>
+            <tr><th scope="col">Office</th><th scope="col">Incumbent</th><th scope="col">Term</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Mayor</th><td>Avery Stone</td><td>2024 - 2028</td></tr>
+            <tr><th scope="row">Councilmember, District 1</th><td>Jordan Vale</td><td>2026 - 2030</td></tr>
+          </tbody>
+        </table>
+        <h3>Alameda Unified School District</h3>
+        <table>
+          <tr><th scope="col">Office</th><th scope="col">Name</th><th scope="col">Term</th></tr>
+          <tr><th scope="row">Board Member, Trustee Area 2</th><td>Morgan Hale</td><td>2024 - 2028</td></tr>
+        </table>
+      </body></html>
+    `;
+    const res = parseCaAlamedaRegistrarHtml(html, { readOn: '2026-12-29' });
+    expect(
+      res.rows.map((r) => [
+        r.unit.name,
+        r.unit.kind,
+        r.officeTitle,
+        r.seat,
+        r.holder?.full,
+        r.termEnd,
+      ]),
+    ).toEqual([
+      ['Berkeley', 'city', 'Mayor', null, 'Avery Stone', '2028-12'],
+      ['Berkeley', 'city', 'Councilmember, District 1', 'District 1', 'Jordan Vale', '2030-12'],
+      [
+        'Alameda Unified School District',
+        'school_district',
+        'Board Member, Trustee Area 2',
+        'Trustee Area 2',
+        'Morgan Hale',
+        '2028-12',
+      ],
+    ]);
+  });
+
   it('excludes Yolo landowner entries and holds non-Tuesday West Sacramento election dates (Sunday Nov 3, 2030)', () => {
     expect(parseAndValidateCaElectionDate('November 3, 2030')).toEqual({
       iso: '2030-11-03',

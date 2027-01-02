@@ -29,6 +29,7 @@
 // - Strips all personal contact data in memory and validates every row through `cleanRows`.
 import { inflateRawSync } from 'node:zlib';
 import { load } from 'cheerio';
+import { z } from 'zod';
 import { extractPdfLines, PdfUnreadable } from '../../crawlers/text-pdf.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { readSheetsSync } from '../../lib/xlsx-sync.ts';
@@ -62,6 +63,131 @@ export const KS_BUDGET_CRAWL_DELAY_MS = 5_000;
 
 /** Four budget years scanned to corroborate multi-year cemetery and township signers. */
 export const KS_BUDGET_YEARS = [2027, 2026, 2025, 2024] as const;
+
+/** Number of Kansas counties rotated per nightly run so all 105 counties cycle cleanly without timeouts. */
+export const KS_BUDGET_COUNTIES_PER_NIGHT = 10;
+
+const KS_BUDGET_SNAPSHOT_KEY = 'snapshots/ks-budget-files/counties-v1.json';
+
+const KsBudgetSnapshotSchema = z.object({
+  version: z.literal(1),
+  savedAt: z.string(),
+  rowsByCounty: z.record(
+    z.string(),
+    z.array(z.custom<DirectoryRow>((val) => typeof val === 'object' && val !== null)),
+  ),
+});
+
+/** Canonical map of all 105 Kansas counties (lowercase key -> display name without "County"). */
+export const KS_COUNTIES: ReadonlyMap<string, string> = new Map(
+  [
+    'Allen',
+    'Anderson',
+    'Atchison',
+    'Barber',
+    'Barton',
+    'Bourbon',
+    'Brown',
+    'Butler',
+    'Chase',
+    'Chautauqua',
+    'Cherokee',
+    'Cheyenne',
+    'Clark',
+    'Clay',
+    'Cloud',
+    'Coffey',
+    'Comanche',
+    'Cowley',
+    'Crawford',
+    'Decatur',
+    'Dickinson',
+    'Doniphan',
+    'Douglas',
+    'Edwards',
+    'Elk',
+    'Ellis',
+    'Ellsworth',
+    'Finney',
+    'Ford',
+    'Franklin',
+    'Geary',
+    'Gove',
+    'Graham',
+    'Grant',
+    'Gray',
+    'Greeley',
+    'Greenwood',
+    'Hamilton',
+    'Harper',
+    'Harvey',
+    'Haskell',
+    'Hodgeman',
+    'Jackson',
+    'Jefferson',
+    'Jewell',
+    'Johnson',
+    'Kearny',
+    'Kingman',
+    'Kiowa',
+    'Labette',
+    'Lane',
+    'Leavenworth',
+    'Lincoln',
+    'Linn',
+    'Logan',
+    'Lyon',
+    'Marion',
+    'Marshall',
+    'McPherson',
+    'Meade',
+    'Miami',
+    'Mitchell',
+    'Montgomery',
+    'Morris',
+    'Morton',
+    'Nemaha',
+    'Neosho',
+    'Ness',
+    'Norton',
+    'Osage',
+    'Osborne',
+    'Ottawa',
+    'Pawnee',
+    'Phillips',
+    'Pottawatomie',
+    'Pratt',
+    'Rawlins',
+    'Reno',
+    'Republic',
+    'Rice',
+    'Riley',
+    'Rooks',
+    'Rush',
+    'Russell',
+    'Saline',
+    'Scott',
+    'Sedgwick',
+    'Seward',
+    'Shawnee',
+    'Sheridan',
+    'Sherman',
+    'Smith',
+    'Stafford',
+    'Stanton',
+    'Stevens',
+    'Sumner',
+    'Thomas',
+    'Trego',
+    'Wabaunsee',
+    'Wallace',
+    'Washington',
+    'Wichita',
+    'Wilson',
+    'Woodson',
+    'Wyandotte',
+  ].map((name) => [name.toLowerCase(), name] as const),
+);
 
 export const KS_BUDGET_FILES: DirectorySource = {
   key: KS_BUDGET_FILES_KEY,
@@ -137,11 +263,144 @@ export function classifyKsBudgetFilename(fileName: string): {
   return { fileKind, entityName, filenameYear };
 }
 
+export type KsBudgetYearFolder = {
+  readonly year: number;
+  readonly url: string;
+};
+
+export type KsBudgetCountyFolder = {
+  readonly county: string;
+  readonly year: number;
+  readonly url: string;
+};
+
+/**
+ * Parses the Kansas municipal budgets start page HTML to locate year folder links
+ * (e.g., `2027`, `2026`, `2025`, `2024`). Returns discovered folders sorted newest-first.
+ */
+export function parseKsBudgetYearFoldersHtml(
+  html: string,
+  baseUrl = KS_BUDGETS_INDEX_URL,
+  years: readonly number[] = KS_BUDGET_YEARS,
+): readonly KsBudgetYearFolder[] {
+  const $ = load(html);
+  const allowedYears = new Set<number>(years);
+  const byYear = new Map<number, string>();
+  const baseHref = new URL(baseUrl).href.replace(/\/+$/u, '');
+
+  $('a[href]').each((_idx, el) => {
+    const href = $(el).attr('href')?.trim() ?? '';
+    if (href === '' || href.startsWith('#')) return;
+    let resolved: URL;
+    try {
+      resolved = new URL(href, baseUrl);
+    } catch {
+      return;
+    }
+    if (!ALLOWED_KS_HOSTS.has(resolved.hostname.toLowerCase())) return;
+    if (/\/download\b|\.(?:xlsx?|pdf|xlsm)(?:$|\?)/iu.test(resolved.pathname)) return;
+    if (resolved.href.replace(/\/+$/u, '') === baseHref) return;
+
+    const text = words($(el).text());
+    const textMatch =
+      /^(?:fy\s*)?(20\d{2})(?:\s+(?:municipal\s+)?budgets?(?:\s+files?)?)?$/iu.exec(text) ??
+      /\b(20\d{2})\s+(?:municipal\s+)?budgets?\b/iu.exec(text) ??
+      /\b(?:municipal\s+)?budgets?\s+(?:for\s+)?(20\d{2})\b/iu.exec(text);
+    const pathMatch = /(?:^|\/|-|_)(20\d{2})(?:$|\/|-|_)/u.exec(resolved.pathname);
+    const yearRaw =
+      textMatch?.[1] ?? (text === '' || /^\d{4}$/u.test(text) ? pathMatch?.[1] : undefined);
+    if (yearRaw === undefined) return;
+    const year = Number(yearRaw);
+    if (!allowedYears.has(year) || byYear.has(year)) return;
+    byYear.set(year, resolved.href);
+  });
+
+  return [...byYear.entries()].sort((a, b) => b[0] - a[0]).map(([year, url]) => ({ year, url }));
+}
+
+function matchKsCountyLabel(raw: string): string | null {
+  const cleaned = words(raw)
+    .replace(/^\d{1,3}\s*[-–—.):]?\s*/u, '')
+    .replace(/\s+county(?:\s+budgets?)?$/iu, '')
+    .replace(/\s+budgets?$/iu, '')
+    .trim()
+    .toLowerCase();
+  if (cleaned === '') return null;
+  return KS_COUNTIES.get(cleaned) ?? null;
+}
+
+/**
+ * Parses one Kansas budget year folder HTML page into county folder links (matched strictly
+ * against Kansas's 105 counties so site navigation links are never followed).
+ */
+export function parseKsBudgetCountyFoldersHtml(
+  html: string,
+  year: number,
+  baseUrl: string,
+): readonly KsBudgetCountyFolder[] {
+  const $ = load(html);
+  const byCounty = new Map<string, KsBudgetCountyFolder>();
+  const baseHref = new URL(baseUrl).href.replace(/\/+$/u, '');
+
+  $('a[href]').each((_idx, el) => {
+    const href = $(el).attr('href')?.trim() ?? '';
+    if (href === '' || href.startsWith('#')) return;
+    let resolved: URL;
+    try {
+      resolved = new URL(href, baseUrl);
+    } catch {
+      return;
+    }
+    if (!ALLOWED_KS_HOSTS.has(resolved.hostname.toLowerCase())) return;
+    if (/\/download\b|\.(?:xlsx?|pdf|xlsm)(?:$|\?)/iu.test(resolved.pathname)) return;
+    if (resolved.href.replace(/\/+$/u, '') === baseHref) return;
+
+    const text = words($(el).text());
+    const lastSeg = decodeURIComponent(
+      resolved.pathname.replace(/\/+$/u, '').split('/').at(-1) ?? '',
+    ).replace(/[-_+]+/gu, ' ');
+    const county = matchKsCountyLabel(text) ?? matchKsCountyLabel(lastSeg);
+    if (county === null) return;
+    const key = county.toLowerCase();
+    if (byCounty.has(key)) return;
+    byCounty.set(key, { county, year, url: resolved.href });
+  });
+
+  return [...byCounty.values()].sort((a, b) => a.county.localeCompare(b.county));
+}
+
+/**
+ * Deterministically selects a rotating nightly slice of `count` Kansas counties (default 10)
+ * keyed on `today` (`YYYY-MM-DD`) so every county is visited within ~11 nights without timing out.
+ */
+export function selectKsBudgetCountySlice(
+  counties: readonly string[],
+  today: string,
+  count = KS_BUDGET_COUNTIES_PER_NIGHT,
+): readonly string[] {
+  const sorted = [...new Set(counties.map((c) => words(c)).filter((c) => c !== ''))].sort((a, b) =>
+    a.localeCompare(b),
+  );
+  if (sorted.length === 0 || count <= 0) return [];
+  if (sorted.length <= count) return sorted;
+
+  const parsedMs = Date.parse(`${today}T00:00:00.000Z`);
+  const dayIndex = Number.isFinite(parsedMs) ? Math.floor(parsedMs / 86_400_000) : 0;
+  const start = (((dayIndex * count) % sorted.length) + sorted.length) % sorted.length;
+  const out: string[] = [];
+  for (let i = 0; i < count; i += 1) {
+    const county = sorted[(start + i) % sorted.length];
+    if (county !== undefined) out.push(county);
+  }
+  return out;
+}
+
 /** Parses one Kansas county budget folder listing HTML into classified file entries. */
 export function parseKsCountyBudgetFolderHtml(
   html: string,
   county: string,
   baseUrl = KS_BUDGETS_INDEX_URL,
+  defaultYear: number | null = null,
 ): readonly KsBudgetFileEntry[] {
   const $ = load(html);
   const entries: KsBudgetFileEntry[] = [];
@@ -174,7 +433,7 @@ export function parseKsCountyBudgetFolderHtml(
       entityName: classified.entityName,
       fileName: text,
       fileKind: classified.fileKind,
-      filenameYear: classified.filenameYear,
+      filenameYear: classified.filenameYear ?? defaultYear,
       url: resolved.href,
     });
   });
@@ -933,6 +1192,7 @@ async function extractKsFileText(
 
 export type ReadKsBudgetFilesOptions = {
   readonly entries?: readonly KsBudgetFileEntry[];
+  readonly countiesPerNight?: number;
   readonly maxFiles?: number;
   readonly crawlDelayMs?: number;
   readonly sleep?: (ms: number) => Promise<void>;
@@ -946,9 +1206,42 @@ const defaultSleep = (ms: number): Promise<void> =>
         setTimeout(resolve, ms);
       });
 
+async function loadKsCountySnapshot(
+  ctx: RunContext,
+): Promise<Record<string, readonly DirectoryRow[]>> {
+  try {
+    const saved = await ctx.bucket.getJson(KS_BUDGET_SNAPSHOT_KEY, KsBudgetSnapshotSchema);
+    return saved !== null ? saved.rowsByCounty : {};
+  } catch {
+    return {};
+  }
+}
+
+async function saveKsCountySnapshot(
+  ctx: RunContext,
+  rowsByCounty: Readonly<Record<string, readonly DirectoryRow[]>>,
+): Promise<void> {
+  if (Object.keys(rowsByCounty).length === 0) return;
+  try {
+    const serializable: Record<string, DirectoryRow[]> = {};
+    for (const [county, rows] of Object.entries(rowsByCounty)) {
+      serializable[county] = [...rows];
+    }
+    await ctx.bucket.putJson(
+      KS_BUDGET_SNAPSHOT_KEY,
+      { version: 1, savedAt: ctx.now.toISOString(), rowsByCounty: serializable },
+      KsBudgetSnapshotSchema,
+    );
+  } catch {
+    // Non-fatal: snapshot persistence should never fail an otherwise valid read.
+  }
+}
+
 /**
  * Reads Kansas municipal, county, township, and cemetery budget packets across up to four budget
- * years (`2024–2027`), observing the 5-second `admin.ks.gov` robots crawl delay, grouping multi-year
+ * years (`2024–2027`), following two folder levels (year -> county) before listing files, rotating
+ * deterministically through 10 counties per night while preserving previously saved county rows in
+ * bucket storage, observing the 5-second `admin.ks.gov` robots crawl delay, grouping multi-year
  * filings by `(county, fileKind, entityName)`, enforcing two-paper corroboration, and emitting
  * contact-free `DirectoryRow` records.
  */
@@ -958,6 +1251,7 @@ export async function readKsBudgetFiles(
 ): Promise<DirectoryRead> {
   const directory = KS_BUDGET_FILES_KEY;
   const crawlDelayMs = options.crawlDelayMs ?? KS_BUDGET_CRAWL_DELAY_MS;
+  const countiesPerNight = options.countiesPerNight ?? KS_BUDGET_COUNTIES_PER_NIGHT;
   const sleep = options.sleep ?? defaultSleep;
 
   const targetEntries: KsBudgetFileEntry[] = [];
@@ -965,18 +1259,130 @@ export async function readKsBudgetFiles(
   const failed: string[] = [];
   const unreadLines: string[] = [];
 
+  let requestCount = 0;
+  let consecutiveNetworkErrors = 0;
+  let lastWasNetworkError = false;
+
+  const pacedFetch = async (url: string, maxBytes: number) => {
+    if (requestCount > 0 && crawlDelayMs > 0 && !lastWasNetworkError) await sleep(crawlDelayMs);
+    requestCount += 1;
+    const res = await streamKsBudgetBytes(ctx, url, maxBytes);
+    if (res.kind === 'ok') {
+      lastWasNetworkError = false;
+      consecutiveNetworkErrors = 0;
+    } else if (res.kind === 'fetch_error' && res.networkError === true) {
+      lastWasNetworkError = true;
+      consecutiveNetworkErrors += 1;
+    } else {
+      lastWasNetworkError = false;
+      consecutiveNetworkErrors = 0;
+    }
+    return res;
+  };
+
+  let documents = 0;
+  const fetchedCountiesTonight = new Set<string>();
+  const discoveryMode = options.entries === undefined;
+  const savedByCounty: Record<string, readonly DirectoryRow[]> = discoveryMode
+    ? { ...(await loadKsCountySnapshot(ctx)) }
+    : {};
+
   if (options.entries !== undefined) {
     targetEntries.push(...options.entries);
   } else {
-    const idxRes = await streamKsBudgetBytes(ctx, KS_BUDGETS_INDEX_URL, MAX_INDEX_BYTES);
+    const idxRes = await pacedFetch(KS_BUDGETS_INDEX_URL, MAX_INDEX_BYTES);
     if (idxRes.kind === 'refused') {
       return { kind: 'refused', directory, url: idxRes.url, status: idxRes.status };
     }
     if (idxRes.kind !== 'ok') {
       return { kind: 'fetch_error', directory, url: KS_BUDGETS_INDEX_URL };
     }
-    const html = Buffer.from(idxRes.bytes).toString('utf8');
-    targetEntries.push(...parseKsCountyBudgetFolderHtml(html, 'Kansas', idxRes.url));
+    documents += 1;
+    const indexHtml = Buffer.from(idxRes.bytes).toString('utf8');
+    const yearFolders = parseKsBudgetYearFoldersHtml(indexHtml, idxRes.url);
+
+    if (yearFolders.length === 0) {
+      // Fallback if a flat page already lists files directly.
+      targetEntries.push(...parseKsCountyBudgetFolderHtml(indexHtml, 'Kansas', idxRes.url));
+    } else {
+      const foldersByCounty = new Map<string, KsBudgetCountyFolder[]>();
+      let stoppedEarly = false;
+
+      for (const yearFolder of yearFolders) {
+        const yearRes = await pacedFetch(yearFolder.url, MAX_INDEX_BYTES);
+        if (yearRes.kind === 'deferred') {
+          stoppedEarly = true;
+          break;
+        }
+        if (yearRes.kind === 'refused') {
+          refused.push(yearRes.url);
+          stoppedEarly = true;
+          break;
+        }
+        if (yearRes.kind !== 'ok') {
+          failed.push(yearFolder.url);
+          if (consecutiveNetworkErrors >= 3) {
+            stoppedEarly = true;
+            break;
+          }
+          continue;
+        }
+        documents += 1;
+        const yearHtml = Buffer.from(yearRes.bytes).toString('utf8');
+        const countyFolders = parseKsBudgetCountyFoldersHtml(
+          yearHtml,
+          yearFolder.year,
+          yearRes.url,
+        );
+        for (const cf of countyFolders) {
+          const list = foldersByCounty.get(cf.county) ?? [];
+          list.push(cf);
+          foldersByCounty.set(cf.county, list);
+        }
+      }
+
+      if (!stoppedEarly && foldersByCounty.size > 0) {
+        const selectedCounties = selectKsBudgetCountySlice(
+          [...foldersByCounty.keys()],
+          ctx.today,
+          countiesPerNight,
+        );
+        for (const county of selectedCounties) {
+          const countyYearFolders = foldersByCounty.get(county) ?? [];
+          let countyFolderOk = false;
+          for (const cf of countyYearFolders) {
+            const countyRes = await pacedFetch(cf.url, MAX_INDEX_BYTES);
+            if (countyRes.kind === 'deferred') {
+              stoppedEarly = true;
+              break;
+            }
+            if (countyRes.kind === 'refused') {
+              refused.push(countyRes.url);
+              stoppedEarly = true;
+              break;
+            }
+            if (countyRes.kind !== 'ok') {
+              failed.push(cf.url);
+              if (consecutiveNetworkErrors >= 3) {
+                stoppedEarly = true;
+                break;
+              }
+              continue;
+            }
+            documents += 1;
+            countyFolderOk = true;
+            const countyHtml = Buffer.from(countyRes.bytes).toString('utf8');
+            targetEntries.push(
+              ...parseKsCountyBudgetFolderHtml(countyHtml, county, countyRes.url, cf.year),
+            );
+          }
+          if (countyFolderOk) {
+            fetchedCountiesTonight.add(county);
+          }
+          if (stoppedEarly) break;
+        }
+      }
+    }
   }
 
   const limit = options.maxFiles ?? targetEntries.length;
@@ -990,31 +1396,18 @@ export async function readKsBudgetFiles(
     }
   >();
 
-  let documents = 0;
-  let requestCount = 0;
-  let consecutiveNetworkErrors = 0;
-  let lastWasNetworkError = false;
-
   for (const entry of targetEntries.slice(0, Math.max(0, limit))) {
-    if (requestCount > 0 && crawlDelayMs > 0 && !lastWasNetworkError) await sleep(crawlDelayMs);
-    requestCount += 1;
-
-    const fileRes = await streamKsBudgetBytes(ctx, entry.url, MAX_FILE_BYTES);
+    const fileRes = await pacedFetch(entry.url, MAX_FILE_BYTES);
     if (fileRes.kind === 'deferred') break;
     if (fileRes.kind === 'refused') {
       refused.push(fileRes.url);
       break;
     }
     if (fileRes.kind !== 'ok') {
-      const isNetworkError = fileRes.networkError === true;
-      lastWasNetworkError = isNetworkError;
-      consecutiveNetworkErrors = isNetworkError ? consecutiveNetworkErrors + 1 : 0;
       failed.push(entry.url);
       if (documents === 0 && consecutiveNetworkErrors >= 3) break;
       continue;
     }
-    lastWasNetworkError = false;
-    consecutiveNetworkErrors = 0;
 
     documents += 1;
     const extracted = await extractKsFileText(fileRes.bytes, options.readEmbeddedImage);
@@ -1068,7 +1461,8 @@ export async function readKsBudgetFiles(
     }
   }
 
-  const allRows: DirectoryRow[] = [];
+  const newRowsByCounty = new Map<string, DirectoryRow[]>();
+  const freshRows: DirectoryRow[] = [];
   for (const bucket of grouped.values()) {
     const reconciled = reconcileKsBudgetEntity({
       fileKind: bucket.fileKind,
@@ -1078,13 +1472,42 @@ export async function readKsBudgetFiles(
       today: ctx.today,
     });
     if (reconciled.status === 'seated') {
-      allRows.push(...reconciled.rows);
+      freshRows.push(...reconciled.rows);
+      const list = newRowsByCounty.get(bucket.county) ?? [];
+      list.push(...reconciled.rows);
+      newRowsByCounty.set(bucket.county, list);
     } else if (reconciled.status !== 'empty') {
       unreadLines.push(`KS ${bucket.county} ${bucket.entityName}: ${reconciled.status}`);
     }
   }
 
-  const cleaned = cleanRows(allRows);
+  let combinedRows: DirectoryRow[];
+  if (discoveryMode) {
+    let snapshotDirty = false;
+    for (const [county, countyRows] of newRowsByCounty.entries()) {
+      const cleanedCounty = cleanRows(countyRows).rows;
+      if (cleanedCounty.length > 0) {
+        savedByCounty[county] = cleanedCounty;
+        snapshotDirty = true;
+      }
+    }
+    for (const county of fetchedCountiesTonight) {
+      if (!newRowsByCounty.has(county) && savedByCounty[county] === undefined) {
+        // Keep previously saved counties intact; do not overwrite absent counties.
+      }
+    }
+    if (snapshotDirty) {
+      await saveKsCountySnapshot(ctx, savedByCounty);
+    }
+    combinedRows = Object.values(savedByCounty).flat();
+    if (combinedRows.length === 0 && freshRows.length > 0) {
+      combinedRows = freshRows;
+    }
+  } else {
+    combinedRows = freshRows;
+  }
+
+  const cleaned = cleanRows(combinedRows);
   return {
     kind: 'ok',
     directory,
