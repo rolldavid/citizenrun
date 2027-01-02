@@ -90,10 +90,12 @@ const NOT_LOADED = [
   'state_rules',
   'users',
 ];
-/** The id a load draws, new in each run whatever the chats do. */
+/** What is new in each run whatever the chats do: the id a load draws, and the beat of the worker. */
 const DRAWN: Readonly<Record<string, string>> = {
   data_bundles: 'id',
   bundle_changes: 'bundle_id',
+  // Written every few seconds. The mark itself and the start of the database are compared: no load moves them.
+  restore_mark: 'updated_at',
 };
 
 /** Every table of the application with its rows, but for those the test writes. */

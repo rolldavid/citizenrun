@@ -587,7 +587,8 @@ it('the people of a group: on demand only those who moved, and a member hears of
 
 it('no switch of the rooms reaches a private group', async () => {
   const [ann, ben, cat] = (await phones(3)) as [TestPhone, TestPhone, TestPhone];
-  for (const key of ['room_sends_open', 'room_joins_open', 'room_files_open'] as const) {
+  const rooms = ['dms_open', 'room_sends_open', 'room_joins_open', 'room_files_open'] as const;
+  for (const key of rooms) {
     await turn(testApp, key, false);
   }
   // Made, entered and begun while all of them are off.
