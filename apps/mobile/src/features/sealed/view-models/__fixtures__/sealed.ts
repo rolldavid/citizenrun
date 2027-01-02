@@ -208,7 +208,6 @@ export const over = {
   recovery: { arriving: false, card: { kind: 'chats', ...ON_CARD }, sync: null },
   startsOver: { arriving: false, card: null, startsAt: '2026-11-16T17:42:00.000Z', sync: null },
   missing: { arriving: false, missing: { onClose: noop }, card: null, sync: null },
-  away: { arriving: false, missing: { isAway: true, onClose: noop }, card: null, sync: null },
   arriving: { arriving: true, card: null, sync: null },
 } satisfies Record<string, ChatsSeal>;
 

@@ -48,6 +48,12 @@ const ENDED_MARKER = 'session-ended-v1';
 const ENDING_KEY = 'session.ending';
 /** One value of the secure store holds this many with room to spare. */
 const ENDING_MAX = 10;
+// What shows that an email address was proved on this phone (D-1242): `<mark>@<ms>` each, the newest
+// last. It opens nothing, and it stays when somebody logs out.
+const MARKS_KEY = 'session.marks';
+const MARK_PATTERN = /^([0-9a-f]{64})@(\d{1,16})$/;
+const MARKS_MAX = 3;
+const MARK_LASTS_MS = 180 * 24 * 60 * 60 * 1000;
 
 /** The session token in memory; read only by getAuthorization. */
 let token: string | null = null;
@@ -141,6 +147,42 @@ function markEnded(isEnded: boolean): void {
   } catch {
     // dropped: the token is deleted all the same
   }
+}
+
+type Mark = { readonly value: string; readonly at: number };
+let marks: readonly Mark[] = [];
+
+const isMarkOfUse = ({ at }: Mark): boolean => Math.abs(Date.now() - at) < MARK_LASTS_MS;
+
+async function readMarks(): Promise<void> {
+  try {
+    const stored = (await SecureStore.getItemAsync(MARKS_KEY, STORE_OPTIONS)) ?? '';
+    const read = stored.split(' ').flatMap((part): Mark[] => {
+      const [, value, at] = MARK_PATTERN.exec(part) ?? [];
+      return value === undefined ? [] : [{ value, at: Number(at) }];
+    });
+    marks = read.filter(isMarkOfUse);
+  } catch {
+    // dropped: without them a code is asked for like on any other phone
+  }
+}
+
+let markWork: Promise<void> = Promise.resolve();
+
+/** Holds from now on; written behind the answer, one write at a time. */
+function keepMark(value: string): void {
+  const others = marks.filter((other) => other.value !== value && isMarkOfUse(other));
+  marks = [...others, { value, at: Date.now() }].slice(-MARKS_MAX);
+  const text = marks.map((mark) => `${mark.value}@${String(mark.at)}`).join(' ');
+  // A failed write is dropped: the mark holds while the app runs.
+  markWork = markWork
+    .then(() => SecureStore.setItemAsync(MARKS_KEY, text, STORE_OPTIONS))
+    .catch(() => undefined);
+}
+
+function marksHeader(): string | null {
+  const held = marks.filter(isMarkOfUse);
+  return held.length === 0 ? null : held.map((mark) => mark.value).join(',');
 }
 
 // The stored token has one writer at a time: a sign-in waits for the end of the session before it.
@@ -238,6 +280,11 @@ async function checkReinstall(): Promise<void> {
     // dropped: never rejects
   }
   try {
+    await SecureStore.deleteItemAsync(MARKS_KEY, STORE_OPTIONS);
+  } catch {
+    // dropped: they only count codes apart
+  }
+  try {
     marker.create();
   } catch {
     // dropped: the next start checks again
@@ -247,6 +294,12 @@ async function checkReinstall(): Promise<void> {
 async function hydrate(): Promise<SessionPresence> {
   await checkReinstall();
   void pdf.tidy();
+  const presence = await readSession();
+  await readMarks();
+  return presence;
+}
+
+async function readSession(): Promise<SessionPresence> {
   let stored: string | null;
   try {
     stored = await SecureStore.getItemAsync(TOKEN_KEY, STORE_OPTIONS);
@@ -278,9 +331,11 @@ async function hydrate(): Promise<SessionPresence> {
 
 async function adopt(info: {
   token: string | null;
+  mark?: string | null;
   expiresAt: string;
   person?: SessionPerson;
 }): Promise<void> {
+  if (typeof info.mark === 'string') keepMark(info.mark);
   const next = info.token;
   if (next === null) {
     return; // E-AUTH-02 intent 'add_email': the session is unchanged
@@ -396,6 +451,7 @@ export const session: Session = {
       clientHeader: client().header,
       getAuthorization: () => (token === null ? null : 'Bearer ' + token),
       credentials: 'omit',
+      getMarks: marksHeader,
       sessionGeneration,
       onUnauthorized: (code) => {
         const isSame = holdSession();
@@ -414,6 +470,8 @@ export const session: Session = {
   adopt,
   endLocal,
   // This version of the app keeps none on a phone.
+  // A phone has none yet.
+  ownStore: () => Promise.resolve(null),
   hasPrivateChats: () => Promise.resolve(false),
   removePrivateChats: () => undefined,
   unconfirmedEnds,

@@ -4,9 +4,11 @@ import type { Tx } from '@citizenrun/db';
 import { carryStores } from '@citizenrun/messaging/server/protected';
 import { SessionInfoSchema } from '@citizenrun/shared';
 import type { Confirms, SessionInfo } from '@citizenrun/shared';
+import { keyedHash } from '@citizenrun/shared/crypto';
 import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { ClientValue } from '../../middleware/client-version.ts';
+import { hasMark, readMarks, writeMark } from '../../middleware/device-marks.ts';
 import type { AdminEmails } from '../../middleware/gates.ts';
 import { writeSessionCookie } from '../../middleware/session-cookie.ts';
 import { publicSessionOptions } from '../../middleware/session.ts';
@@ -85,6 +87,7 @@ export async function buildSessionInfo(
 ): Promise<SessionInfo> {
   return {
     token: input.platform === 'web' ? null : input.token,
+    mark: null,
     expiresAt: input.expiresAt.toISOString(),
     created: input.created,
     me: await loadMe(deps, {
@@ -98,7 +101,8 @@ export async function buildSessionInfo(
 
 /**
  * Answers a finished sign-in: a new session's cookie on the web, then `SessionInfo`. A kept
- * session (E-AUTH-02 `add_email`) writes no cookie and sends no token.
+ * session (E-AUTH-02 `add_email`) writes no cookie and sends no token. The device gets the mark of an
+ * address proved on it just now; one it has of the account's address is made new (D-1242).
  */
 export async function answerSignIn(
   c: Context<RouterEnv>,
@@ -108,6 +112,7 @@ export async function answerSignIn(
     session: NewSession | null;
     keptSession: { id: string; expiresAt: Date } | null;
     created: boolean;
+    provedEmail: string | null;
     platform: Platform;
     now: Date;
     adminEmails: AdminEmails;
@@ -143,5 +148,17 @@ export async function answerSignIn(
     adminEmails: input.adminEmails,
     client: c.get('client')?.value ?? null,
   });
-  return respond(c, SessionInfoSchema, info);
+  const { publicUrl, provedEmail } = input;
+  const own = info.me.email;
+  const isKept = own !== null && hasMark(deps.keyRing, own, readMarks(c, publicUrl));
+  const marked = provedEmail ?? (isKept ? own : null);
+  if (marked === null) {
+    return respond(c, SessionInfoSchema, info);
+  }
+  const mark = keyedHash(deps.keyRing, { kind: 'device_mark', email: marked });
+  if (input.platform === 'web') {
+    writeMark(c, publicUrl, mark);
+    return respond(c, SessionInfoSchema, info);
+  }
+  return respond(c, SessionInfoSchema, { ...info, mark });
 }

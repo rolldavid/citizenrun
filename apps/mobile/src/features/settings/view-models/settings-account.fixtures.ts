@@ -60,7 +60,12 @@ const PASSKEYS: Ways['passkeys'] = [
   { id: 'c2Vjb25k', manager: null, createdAt: '2027-01-12T18:00:00.000Z', onRemove: noop },
 ];
 
-const LOGOUT_ALL_IDLE: LogoutAll = { status: 'idle', errorCode: null, othersOut: false };
+const LOGOUT_ALL_IDLE: LogoutAll = {
+  status: 'idle',
+  errorCode: null,
+  othersOut: false,
+  stays: null,
+};
 
 function noEmail(): Me {
   return fixtureMe({ email: null, signInMethods: ['apple'] });
@@ -221,12 +226,28 @@ export const accountLoggingOutAll = readyWith(fixtureMe(), CLOSED, {
   status: 'sending',
   errorCode: null,
   othersOut: false,
+  stays: null,
 }) satisfies SettingsAccountViewModel;
 
 export const accountLogoutAllFailed = readyWith(fixtureMe(), CLOSED, {
   status: 'idle',
   errorCode: 'unavailable',
   othersOut: false,
+  stays: null,
+}) satisfies SettingsAccountViewModel;
+
+/** The other devices are logged out, but for one that had just come back into its private chats. */
+export const accountOneStays = readyWith(
+  fixtureMe({ signInMethods: ['email'], passkeyCount: 1 }),
+  CLOSED,
+  { ...LOGOUT_ALL_IDLE, stays: { until: '2027-01-15T19:04:20.000Z', onTouch: noop } },
+  { ...WAYS, passkeys: PASSKEYS.slice(0, 1) },
+) satisfies SettingsAccountViewModel;
+
+/** The same where no passkey can be used. */
+export const accountOneStaysNoPasskey = readyWith(fixtureMe(), CLOSED, {
+  ...LOGOUT_ALL_IDLE,
+  stays: { until: '2027-01-15T19:04:20.000Z', onTouch: null },
 }) satisfies SettingsAccountViewModel;
 
 export const accountLoading = { status: 'loading' } satisfies SettingsAccountViewModel;

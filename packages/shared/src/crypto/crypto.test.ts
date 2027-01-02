@@ -34,6 +34,7 @@ const FIXTURE_EMAIL = 'person@example.test';
 const LABELS: readonly KeyLabel[] = [
   'identity-hash',
   'email-code',
+  'device-mark',
   'link-signing',
   'refresh-token-enc',
   'export-hash',
@@ -65,6 +66,10 @@ describe('L-keys', () => {
       'email-code': [
         '8280e7225e9c7f4d168d2e437624d98cf1f01758fcaa82ca14078d614790b239',
         'b8b3007b',
+      ],
+      'device-mark': [
+        'de6e173437ac4b2ab7771bef79db333e01ea3449ab45e3d2c878020a8f10822c',
+        '489da90c',
       ],
       'link-signing': [
         'df8cd14dc2a9b16a330cd8f26ae0bf9ff6a9f3962350a2a4bdc386141bd6ddf7',
@@ -118,6 +123,13 @@ describe('L-keys', () => {
     expect(keyedHash(ring, { kind: 'user', userId: FIXTURE_USER })).toBe(
       'e579ca6e83ec953bde9f9fdd188f3f50f677894972878b4f88d04a9a910954e6',
     );
+  });
+
+  it('the mark of a device is a hash of the address under a key of its own', () => {
+    const mark = keyedHash(ring, { kind: 'device_mark', email: FIXTURE_EMAIL });
+    expect(mark).toMatch(/^[0-9a-f]{64}$/);
+    expect(mark).not.toBe(keyedHash(ring, { kind: 'email', email: FIXTURE_EMAIL }));
+    expect(keyedHash(ring, { kind: 'device_mark', email: 'PERSON@example.test' })).toBe(mark);
   });
 
   it('the address date is the UTC date of now', () => {

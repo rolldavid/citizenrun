@@ -59,13 +59,24 @@ export interface Session {
    *  'add_email') changes nothing. Web: the response set the cookie; the other tabs hear of it unless `person`
    *  is who is here already. A new session moves the session generation on first, and ends the tries
    *  for an earlier one that this browser holds. Rejects with 'session.store_failed'. */
-  adopt(info: { token: string | null; expiresAt: string; person?: SessionPerson }): Promise<void>;
+  adopt(info: {
+    token: string | null;
+    /** Kept for 180 days, after the session too (D-1242). */
+    mark?: string | null;
+    expiresAt: string;
+    person?: SessionPerson;
+  }): Promise<void>;
   /** Moves the session generation on, then forgets the session on this device and clears what CTL-11 lists,
    *  in order. After 'logout' the session stands in unconfirmedEnds() until it is settled, and is not taken
    *  up again meanwhile, after a restart or a reload either. Never rejects. */
   endLocal(reason: SessionEndReason): Promise<void>;
   /** Whether this device holds private chats of that person. Loads none of the code that reads them. */
   hasPrivateChats(person: string): Promise<boolean>;
+  /**
+   * The number by which the server knows the private chats of that person on this device; null where there are
+   * none that it knows. Rejects where the device does not say: then nothing may be told of them either.
+   */
+  ownStore(person: string | null): Promise<string | null>;
   /** Takes the private chats of who is here off this device, for good, while they stay signed in. */
   removePrivateChats(): void;
   /** The sessions this device has logged out of and the server may still keep. Never rejects. */

@@ -325,8 +325,6 @@ function isPlacesNote(value: unknown): value is PlacesNote {
   if (!isMatch(value.person, UUID)) return false;
   if ('toldUntil' in value && !isIsoInstant(value.toldUntil)) return false;
   if ('knowsMissing' in value && value.knowsMissing !== true) return false;
-  if ('backUntil' in value && !isIsoInstant(value.backUntil)) return false;
-  if ('awayTold' in value && !isIsoInstant(value.awayTold)) return false;
   if ('refused' in value && !isListOf(value.refused, UUID)) return false;
   return !('answeredFor' in value) || isIsoInstant(value.answeredFor);
 }

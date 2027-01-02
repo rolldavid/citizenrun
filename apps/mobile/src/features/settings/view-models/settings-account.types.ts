@@ -36,7 +36,13 @@ export type SettingsAccountViewModel = ViewState<{
     waiting: { kind: 'passkey' | 'email'; startsAt: string; onCancel: () => void } | null;
   };
   reauth: ReauthViewModel;
-  logoutAll: { status: 'idle' | 'sending'; errorCode: ErrorCode | null; othersOut: boolean };
+  logoutAll: {
+    status: 'idle' | 'sending';
+    errorCode: ErrorCode | null;
+    othersOut: boolean;
+    /** One other device is still logged in, until when; `onTouch` is null where no passkey can be used here. */
+    stays: { until: string; onTouch: (() => void) | null } | null;
+  };
   /** What logging out everywhere does to private chats on other devices; null where there are none. */
   chatsElsewhere: 'removed' | 'needPasskey' | null;
   /** Asks in place of the plain question; `onAsk` only where a passkey can still keep those chats. */

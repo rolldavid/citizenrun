@@ -6,6 +6,8 @@ import type { Me } from './me.ts';
 export interface SessionInfo {
   /** @nullable */
   token: string | null;
+  /** @nullable */
+  mark: string | null;
   expiresAt: string;
   created: boolean;
   me: Me;

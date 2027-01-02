@@ -191,6 +191,15 @@ describe('keeping the chats with one', () => {
     await expect(way.make()).rejects.toThrow();
   });
 
+  it('takes a new touch where another place gave the copy a new key meanwhile', async () => {
+    const { chats, window, way } = await passkeyOf();
+    chats.addPasskey.mockRejectedValueOnce(askedError('refused', 'copy_moved'));
+    await expect(way.make()).rejects.toMatchObject({ code: 'refused' });
+    expect(way.now().hasPasskey).toBe(false);
+    await expect(way.make()).resolves.toBe('made');
+    expect(window.keep).toHaveBeenCalledTimes(2);
+  });
+
   it('asks for a new sign-in where the server wants one, and goes on by itself', async () => {
     const { way, window, chats } = await passkeyOf();
     window.keep.mockResolvedValueOnce({ kind: 'signInFirst', refusal: null });

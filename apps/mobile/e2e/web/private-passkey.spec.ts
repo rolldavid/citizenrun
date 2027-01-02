@@ -148,9 +148,8 @@ function giveOutput(output: readonly number[]): void {
   const { prototype } = PublicKeyCredential;
   const read = Reflect.get(prototype, 'getClientExtensionResults');
   prototype.getClientExtensionResults = function give(this: PublicKeyCredential) {
-    const results = read.call(this);
-    if (results.prf?.results === undefined) return results;
-    return { ...results, prf: { results: { first: new Uint8Array(output).buffer } } };
+    // The copy in the second browser has no secret of its own.
+    return { ...read.call(this), prf: { results: { first: new Uint8Array(output).buffer } } };
   };
 }
 
@@ -244,7 +243,7 @@ async function loseEverything({ page, context }: Person, { client }: Passkeys): 
 }
 
 /** Signs in with the passkey: the same touch opens the chats, and both write on. */
-async function comeBack({ page }: Person, ben: Person): Promise<void> {
+async function comeBack({ page }: Person, ben: Person, between?: string): Promise<void> {
   await test.step('the passkey signs in and opens the chats', async () => {
     await page.goto('/sign-in?next=/chats');
     await page.getByTestId(auth.passkeyButton).click();
@@ -253,17 +252,22 @@ async function comeBack({ page }: Person, ben: Person): Promise<void> {
     await picture(page, 'still-yours');
     await seen(page, sealed.stillDone).click();
     await expect(seen(page, messages.row)).toHaveCount(1);
-    await expect(page.getByText(t('sealed:card.away'))).toBeVisible({ timeout: ASKED_MS });
     await picture(page, 'list-back');
   });
   await test.step('every text is there, and both write on', async () => {
     await seen(page, messages.row).first().click();
     await expectInOrder(page, BEFORE);
     await picture(page, 'chat-back');
-    await say(ben.page, 'Are you back?');
-    await expect(bubble(page, 'Are you back?')).toBeVisible({ timeout: LIVE_MS });
-    await say(page, 'Yes, I am.');
-    await expect(bubble(ben.page, 'Yes, I am.')).toBeVisible({ timeout: LIVE_MS });
+    // The one who came back writes first: nobody has to write to them before.
+    await say(page, 'I am back.');
+    await expect(bubble(ben.page, 'I am back.')).toBeVisible({ timeout: LIVE_MS });
+    await say(ben.page, 'Good to have you.');
+    await expect(bubble(page, 'Good to have you.')).toBeVisible({ timeout: LIVE_MS });
+    if (between !== undefined) {
+      // It comes by itself, once, and stands where it was written.
+      await expectInOrder(page, [...BEFORE, between, 'I am back.', 'Good to have you.']);
+      await expect(bubble(page, between)).toHaveCount(1);
+    }
     await picture(page, 'writes-on');
   });
 }
@@ -397,13 +401,14 @@ test.describe('once the server lets a passkey keep private chats', () => {
     await Promise.all([ann.context.close(), ben.context.close()]);
   });
 
-  test('a lost phone: what was written in between is told of', async ({ browser }) => {
+  test('a lost phone: what was written in between arrives by itself', async ({ browser }) => {
     const { ann, ben, passkeys } = await twoPeople(browser, true, APART_MS);
     await loseEverything(ann, passkeys);
     await say(ben.page, BETWEEN);
     await expect(bubble(ben.page, BETWEEN)).toBeVisible();
-    await comeBack(ann, ben);
-    await expect(ben.page.getByText(t('sealed:sending.maybeUnread'))).toHaveCount(1);
+    await comeBack(ann, ben, BETWEEN);
+    await expect(bubble(ben.page, BETWEEN)).toHaveCount(1);
+    await expect(ben.page.getByText(t('sealed:sending.maybeUnread'))).toHaveCount(0);
     await picture(ben.page, 'the-other-side');
     await Promise.all([ann.context.close(), ben.context.close()]);
   });
