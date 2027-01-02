@@ -38,6 +38,17 @@ The files that encrypt private chats are compiled from Rust. They contain librar
 - Every library with its version, licence and source: text in `vendor/messaging-notices.txt`
 - Three of them, `hpke-rs`, `hpke-rs-crypto` and `hpke-rs-rust-crypto`, are under the Mozilla Public License 2.0. They are used as published, with no change. The same text says where anybody gets the source of exactly these versions.
 
+## Passkeys in the Android app
+
+Two parts of the Android app, `apps/mobile/modules/restore-credentials/` and the one that encrypts private chats, take a library through Gradle that is no npm dependency.
+
+- Libraries: `androidx.credentials:credentials` and `androidx.credentials:credentials-play-services-auth`, version 1.6.0
+- Author: The Android Open Source Project
+- Source: https://developer.android.com/jetpack/androidx/releases/credentials
+- Licence: Apache License 2.0, text in `licenses/Apache-2.0.txt`
+- They bring along, under the same licence, `androidx.annotation`, `androidx.biometric`, `androidx.core`, JSpecify, the Kotlin standard library and Kotlin coroutines
+- The second one also brings Google's `play-services-auth`, `play-services-auth-blockstore`, `play-services-fido`, `play-services-identity-credentials` and `googleid`, which are under the terms of the Android Software Development Kit (https://developer.android.com/studio/terms.html)
+
 ## Base map
 
 The app draws its base map from vector tiles and label glyphs that it fetches at run time from OpenFreeMap (https://openfreemap.org). It does not redistribute them: no tile, glyph or OpenStreetMap data is stored in this repository, the database or the data bundles.
