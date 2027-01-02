@@ -202,6 +202,7 @@ export function privateChats(account: string, start: Partial<PrivateChatsStub['n
         isBehind: false,
         isDamaged: false,
         isFull: false,
+        waitsSince: null,
         closed: 0,
       }),
     ),
