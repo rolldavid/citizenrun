@@ -49,7 +49,7 @@ import {
 
 import type { GroupEntry } from './group.types';
 import { pagedStatus } from './inbox.build';
-import { askedOf, membersByKeys, placeOf } from './private-group.build';
+import { accountsIn, askedOf, membersByKeys, placeOf } from './private-group.build';
 import {
   edgeFrom,
   namesIn,
@@ -351,6 +351,24 @@ function usePrivateRoom(
     );
   }, [lines, memberRows, nameOf]);
   const isAsking = useNewcomers(roomId, unlisted, isIn && !isOut && isWhole);
+  // Whom a question is about has often just joined as well.
+  const unnamed = useMemo(
+    () =>
+      question === null
+        ? []
+        : accountsIn(question).filter(
+            (one) =>
+              one !== viewer?.id &&
+              nameOf(one) === null &&
+              !memberRows.some((row) => accountOf(row) === one),
+          ),
+    [memberRows, nameOf, question, viewer],
+  );
+  const isAskingAbout = useNewcomers(roomId, unnamed, isIn && !isOut && isWhole);
+  /** The question comes with the names, and not before them. */
+  const isNaming =
+    unnamed.length > 0 &&
+    (isAskingAbout || members.isLoading || members.isFetchingNextPage || readsOn);
   const inRoom = useMemo(
     () => (begins && isWhole ? memberRows.flatMap((one) => accountOf(one) ?? []) : null),
     [begins, isWhole, memberRows],
@@ -899,7 +917,7 @@ function usePrivateRoom(
     atEnd,
     seal,
     question:
-      asked === null
+      asked === null || isNaming
         ? null
         : {
             ...asked,

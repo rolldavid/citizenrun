@@ -4,6 +4,7 @@ import type {
   InvitationView,
   Me,
   RoomView,
+  UserSummary,
 } from '@citizenrun/shared';
 import { getGetMeQueryKey } from '@citizenrun/shared/api';
 import { act } from '@testing-library/react';
@@ -123,6 +124,16 @@ const sam: GroupMember = {
   user: SAM,
   account: SAM.id,
   role: 'member',
+};
+
+const ABOUT_SAM: GroupQuestion = {
+  key: 'about-sam',
+  lead: null,
+  comeIn: [SAM.id],
+  admins: [],
+  noAdmins: [],
+  gone: [],
+  back: [],
 };
 
 function serve(): void {
@@ -413,6 +424,59 @@ describe('whoever makes a private group', () => {
       open.tell();
     });
     expect(stub.requests.filter(({ path }) => path === `${AT}/members`)).toHaveLength(asked);
+  });
+
+  it('asks about somebody who has just joined only once it has their name', async () => {
+    isIn = true;
+    members = [own('owner')];
+    open.stands(ROOM_ID, groupView({ role: 'owner', leads: FIXTURE_USER_ID, count: 1 }));
+    const page = await openRoom();
+    const read = (): number =>
+      stub.requests.filter(({ method, path }) => method === 'GET' && path === `${AT}/members`)
+        .length;
+    const before = read();
+    members = [own('owner'), sam];
+    const ask = (key: string, account: string): void => {
+      const question = { ...ABOUT_SAM, key, comeIn: [account] };
+      open.stands(
+        ROOM_ID,
+        groupView({
+          stand: { is: 'asked', question },
+          role: 'owner',
+          leads: FIXTURE_USER_ID,
+          count: 1,
+        }),
+      );
+    };
+    const name = (): string | undefined => {
+      const { question } = page.member();
+      return question == null ? 'nothing' : (question.changes.comeIn[0] as UserSummary | null)?.id;
+    };
+    const shown: (string | undefined)[] = [];
+    act(() => {
+      ask('about-sam', SAM.id);
+    });
+    for (let round = 0; round < 10; round += 1) {
+      await act(async () => {
+        await new Promise((resolve) => {
+          setTimeout(resolve, 0);
+        });
+      });
+      shown.push(name());
+    }
+    // Never without the name, and at last with it.
+    expect(new Set(shown)).toEqual(new Set(['nothing', SAM.id]));
+    expect(shown.at(-1)).toBe(SAM.id);
+    expect(read()).toBe(before + 1);
+    // Somebody the room does not name either is asked about all the same.
+    await run(() => {
+      ask('about-another', 'somebody-else');
+    });
+    expect(page.member().question).toMatchObject({
+      key: 'about-another',
+      changes: { comeIn: [null] },
+    });
+    expect(read()).toBe(before + 2);
   });
 
   it('puts a text that could not be sent in the bar again, before what was typed since', async () => {
@@ -820,15 +884,6 @@ describe('the name of a private group', () => {
 });
 
 describe('the people of a private group', () => {
-  const QUESTION: GroupQuestion = {
-    key: 'about-sam',
-    lead: null,
-    comeIn: [SAM.id],
-    admins: [],
-    noAdmins: [],
-    gone: [],
-    back: [],
-  };
   const withSam = (question: GroupQuestion, role: 'owner' | 'member'): void => {
     asInvited();
     invitations = [];
@@ -864,7 +919,7 @@ describe('the people of a private group', () => {
   }
 
   it('lead whoever runs it from "Not let in" to the question, and leave them the way to take out', async () => {
-    withSam(QUESTION, 'owner');
+    withSam(ABOUT_SAM, 'owner');
     const { page, sheet, onClose } = await openSheet();
     const row = sheet.result.current.people.find(({ ref }) => ref === sam.ref);
     expect(row).toMatchObject({ isDeclined: true, asks: 'about-sam' });
@@ -889,7 +944,7 @@ describe('the people of a private group', () => {
   });
 
   it('lead anybody else there with one press', async () => {
-    withSam(QUESTION, 'member');
+    withSam(ABOUT_SAM, 'member');
     const { page, sheet } = await openSheet();
     await run(() => {
       sheet.result.current.onPerson(sam.ref);
@@ -899,7 +954,7 @@ describe('the people of a private group', () => {
   });
 
   it('are in where only their role was answered with no', async () => {
-    withSam({ ...QUESTION, comeIn: [], admins: [SAM.id] }, 'owner');
+    withSam({ ...ABOUT_SAM, comeIn: [], admins: [SAM.id] }, 'owner');
     const { sheet } = await openSheet();
     expect(sheet.result.current.people.find(({ ref }) => ref === sam.ref)).toMatchObject({
       isDeclined: false,
@@ -908,7 +963,7 @@ describe('the people of a private group', () => {
   });
 
   it('are reported one by one, and nobody leaves the group by it', async () => {
-    withSam(QUESTION, 'owner');
+    withSam(ABOUT_SAM, 'owner');
     const { page, sheet } = await openSheet();
     await run(() => {
       sheet.result.current.onPerson(DANA_REF);
@@ -929,7 +984,7 @@ describe('the people of a private group', () => {
   });
 
   it('are invited until the day has its number, which is another one for a new account', async () => {
-    withSam(QUESTION, 'owner');
+    withSam(ABOUT_SAM, 'owner');
     writeMeToCache(queryClient.get(), { ...ME, createdAt: '2026-01-15T10:00:00.000Z' });
     const { sheet } = await openSheet();
     const invite = async (): Promise<void> => {

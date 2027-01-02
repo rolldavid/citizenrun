@@ -60,8 +60,8 @@ export function useRoomGroup(
 }
 
 /**
- * Somebody has written who is not in the list of the room that is here, as whoever has just joined: it is read
- * once more for them. True while that is on its way.
+ * Somebody has written, or is asked about, who is not in the list of the room that is here, as whoever has just
+ * joined: it is read once more for them. True while that is on its way.
  */
 export function useNewcomers(room: string, unlisted: readonly string[], isOn: boolean): boolean {
   const client = useQueryClient();

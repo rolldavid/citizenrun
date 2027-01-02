@@ -47,7 +47,14 @@ export function askedOf(
 }
 
 /** Whom a question is about. */
-function accountsIn({ lead, comeIn, admins, noAdmins, gone, back }: GroupQuestion): string[] {
+export function accountsIn({
+  lead,
+  comeIn,
+  admins,
+  noAdmins,
+  gone,
+  back,
+}: GroupQuestion): string[] {
   return [
     ...[lead?.now, lead?.next].filter((account) => account != null),
     ...comeIn,
