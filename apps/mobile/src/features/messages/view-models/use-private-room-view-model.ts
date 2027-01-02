@@ -13,7 +13,7 @@ import { useAppFocused } from '@/lib/app-activity';
 import { CHATS_PATH } from '@/lib/chat-paths';
 import { placesNoteOf, usePlacesWrites } from '@/lib/chats-places-note';
 import { chatOfRoom, groupOfChat, isGroupExists, outOf } from '@/lib/private-groups-here';
-import type { OpenGroups } from '@/lib/private-groups-here';
+import type { OpenChats } from '@/lib/protected-chats';
 import { accountOf, privateInvitation } from '@/lib/private-rooms';
 import { privateStandingOf } from '@/lib/protected-chats';
 import { assertRouterPath } from '@/lib/router-path';
@@ -152,7 +152,7 @@ const codeIn = (error: unknown): unknown => (error as { code?: unknown } | null)
  * it when they made the group; what came between is made up for here, without a word.
  */
 function useBeginning(
-  { chats }: OpenGroups,
+  { chats }: OpenChats,
   { room, name, people }: { room: string; name: string; people: readonly string[] | null },
   onFailed: (error: unknown) => void,
 ): void {
@@ -199,7 +199,7 @@ function backAtOf(account: string | null, _writes: number): string | undefined {
 /** As `usePrivateRoomViewModel`, without what its sheet knows. */
 function usePrivateRoom(
   routeId: string,
-  open: OpenGroups,
+  open: OpenChats,
   onSync: (isHere: boolean) => void,
   keeping: Keeping,
 ): RoomViewModel {
@@ -1013,7 +1013,7 @@ function usePrivateRoom(
  */
 export function usePrivateRoomViewModel(
   routeId: string,
-  open: OpenGroups,
+  open: OpenChats,
   onSync: (isHere: boolean) => void,
   keeping: Keeping = WITHOUT_PASSKEY,
 ): { vm: RoomViewModel; byKeys: GroupByKeys } {

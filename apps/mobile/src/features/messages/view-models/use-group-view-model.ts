@@ -7,9 +7,8 @@ import { useMe } from '@/features/system';
 import { assertRouterPath } from '@/lib/router-path';
 import { userHref } from '@/lib/view-models/user-href';
 
-import type { GroupAct } from '@/lib/private-groups';
+import type { ChatOnScreen, GroupAct } from '@/lib/protected-chats';
 import { accountOf } from '@/lib/private-rooms';
-import type { ChatOnScreen } from '@/lib/protected-chats';
 
 import type { Chosen } from '../data/chosen';
 import { useGroupActions, useMembers, useSentInvitations } from '../data/use-groups';

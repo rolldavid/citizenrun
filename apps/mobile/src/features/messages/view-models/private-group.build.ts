@@ -1,6 +1,6 @@
 import type { GroupMember, UserSummary } from '@citizenrun/shared';
 
-import type { GroupPeople, GroupQuestion, GroupStand, GroupWaits } from '@/lib/private-groups';
+import type { GroupPeople, GroupQuestion, GroupStand } from '@/lib/protected-chats';
 import { outOf } from '@/lib/private-groups-here';
 import type { GroupOut } from '@/lib/private-groups-here';
 import { accountOf } from '@/lib/private-rooms';
@@ -72,16 +72,13 @@ export function accountsOf(stand: GroupStand): string[] {
 }
 
 /** The questions that were answered with no and can still be answered with yes. */
-function declinedIn(stand: GroupStand | GroupWaits): readonly GroupQuestion[] {
+function declinedIn(stand: GroupStand): readonly GroupQuestion[] {
   if (stand.is === 'unanswered') return [stand.question];
   return stand.is === 'open' ? stand.declined : [];
 }
 
 /** The question a no was given to that names this person; null where there is none. */
-export function declinedAbout(
-  stand: GroupStand | GroupWaits,
-  account: string,
-): GroupQuestion | null {
+export function declinedAbout(stand: GroupStand, account: string): GroupQuestion | null {
   return declinedIn(stand).find((question) => accountsIn(question).includes(account)) ?? null;
 }
 
@@ -93,7 +90,7 @@ export function declinedAbout(
 export function membersByKeys(
   members: readonly GroupMember[],
   { people }: GroupPeople,
-  { isWhole, stand }: { isWhole: boolean; stand: GroupStand | GroupWaits | null },
+  { isWhole, stand }: { isWhole: boolean; stand: GroupStand | null },
 ): KnownMember[] {
   const askedAbout = (account: string | null): Pick<KnownMember, 'isDeclined' | 'asks'> => {
     const question = account === null || stand === null ? null : declinedAbout(stand, account);
@@ -142,7 +139,7 @@ export type GroupPlace =
  * counts only while it still stands.
  */
 export function placeOf(
-  stand: GroupStand | GroupWaits,
+  stand: GroupStand,
   { isOwner, again }: { isOwner: boolean; again: string | null },
 ): GroupPlace {
   const chat = (

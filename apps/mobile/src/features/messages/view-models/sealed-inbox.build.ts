@@ -3,9 +3,8 @@ import type { UserSummary } from '@citizenrun/shared';
 import { outgoingOf } from '@/features/sealed';
 
 import type { ChatThread } from '../data/chat-types';
-import type { ChatOnScreen, ChatView, ProtectedContent } from '@/lib/protected-chats';
+import type { ChatOnScreen, ChatView, GroupView, ProtectedContent } from '@/lib/protected-chats';
 import { dmPath } from '@/lib/chat-paths';
-import type { GroupView } from '@/lib/private-groups';
 import { chatOfRoom, groupOfChat, outOf } from '@/lib/private-groups-here';
 
 import { chatPath } from './chat-paths';

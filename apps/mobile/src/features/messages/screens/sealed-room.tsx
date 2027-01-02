@@ -5,7 +5,7 @@ import { EncryptedLayer, FreshLayer, useEncryptedAsk } from '@/features/sealed';
 import { useMe } from '@/features/system';
 import { passkeyOf } from '@/lib/chats-passkey';
 import { drawnState } from '@/lib/on-demand';
-import type { OpenGroups } from '@/lib/private-groups-here';
+import type { OpenChats } from '@/lib/protected-chats';
 
 import { GroupLayer } from '../components/group-layer';
 import { GROUP_PARTS } from '../components/group-parts';
@@ -18,7 +18,7 @@ import { RoomScreenView } from './room-screen';
 // The screen of a private group. Its code loads only as one is opened.
 
 /** A group whose messages are encrypted. Its sheet knows what the keys say of its people. */
-export function SealedRoom({ routeId, open }: { routeId: string; open: OpenGroups }): JSX.Element {
+export function SealedRoom({ routeId, open }: { routeId: string; open: OpenChats }): JSX.Element {
   const fresh = useFreshStart(open);
   const { me } = useMe();
   const way = passkeyOf(open);

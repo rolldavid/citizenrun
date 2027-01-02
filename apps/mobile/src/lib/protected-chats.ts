@@ -20,6 +20,11 @@ import { links } from '@/platform/links';
 export type {
   ChatOnScreen,
   ChatView,
+  GroupAct,
+  GroupPeople,
+  GroupQuestion,
+  GroupStand,
+  GroupView,
   LineStand,
   LineView,
   NumbersView,

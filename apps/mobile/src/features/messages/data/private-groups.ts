@@ -3,10 +3,14 @@ import { skipToken, useQueries, useQuery, useQueryClient } from '@tanstack/react
 import type { UseQueryResult } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 
-import type { GroupPeople, GroupView } from '@/lib/private-groups';
-import type { OpenGroups } from '@/lib/private-groups-here';
+import type {
+  ChatOnScreen,
+  ChatView,
+  GroupPeople,
+  GroupView,
+  OpenChats,
+} from '@/lib/protected-chats';
 import { chatOfRoom, groupOfChat } from '@/lib/private-groups-here';
-import type { ChatOnScreen, ChatView } from '@/lib/protected-chats';
 
 import { roomRequests } from './room-requests';
 import { groupKeys } from './use-groups';
@@ -23,7 +27,7 @@ const LOOK_AGAIN_MS = 30_000;
  * let in.
  */
 export function useGroupInFront(
-  { chats }: OpenGroups,
+  { chats }: OpenChats,
   { chat, waits, isInFront }: { chat: ChatOnScreen | null; waits: boolean; isInFront: boolean },
 ): void {
   const shown = useRef(chat);
@@ -48,7 +52,7 @@ export function useGroupInFront(
 
 /** The group of a room that the list of chats does not have; idle while `room` is null. */
 export function useRoomGroup(
-  { chats }: OpenGroups,
+  { chats }: OpenChats,
   room: string | null,
   isOwner: boolean,
 ): UseQueryResult<GroupView> {
@@ -80,7 +84,7 @@ export function useNewcomers(room: string, unlisted: readonly string[], isOn: bo
 
 /** Who is in a group by its keys; idle while there is no chat of it here. */
 export function useGroupPeople(
-  { chats }: OpenGroups,
+  { chats }: OpenChats,
   chat: ChatOnScreen | null,
 ): UseQueryResult<GroupPeople | null> {
   return useQuery<GroupPeople | null>({
@@ -95,7 +99,7 @@ export function useGroupPeople(
  * any more, and still reads what was written up to then.
  */
 export function useGroupNames(
-  open: OpenGroups | null,
+  open: OpenChats | null,
   list: readonly ChatView[] | undefined,
   rooms: readonly { id: string; title: string }[],
 ): void {

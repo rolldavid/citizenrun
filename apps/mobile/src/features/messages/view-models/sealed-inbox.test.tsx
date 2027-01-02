@@ -3,8 +3,7 @@ import type { TFunction, UserSummary } from '@citizenrun/shared';
 import { describe, expect, it, vi } from 'vitest';
 
 import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
-import type { GroupStand, GroupView } from '@/lib/private-groups';
-import type { ChatView } from '@/lib/protected-chats';
+import type { ChatView, GroupStand, GroupView } from '@/lib/protected-chats';
 import { privateChat } from '@/test/private-chats';
 import { groupView } from '@/test/private-groups';
 

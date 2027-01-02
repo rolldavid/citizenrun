@@ -2,8 +2,7 @@ import { ApiError } from '@citizenrun/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
-import type { GroupAct } from '@/lib/private-groups';
-import type { ChatsOfGroups, OpenGroups } from '@/lib/private-groups-here';
+import type { GroupAct, OpenChats, ProtectedChats } from '@/lib/protected-chats';
 
 import { refreshSealed } from './sealed-list';
 
@@ -17,7 +16,7 @@ function isRefused(error: unknown): boolean {
 
 /** The choice of a press, and then what it asks of the room. */
 export async function chosen<Answer>(
-  chats: ChatsOfGroups,
+  chats: ProtectedChats,
   choice: GroupAct,
   ask: () => Promise<Answer>,
 ): Promise<Answer> {
@@ -42,7 +41,7 @@ export type Chosen = <Answer>(choice: GroupAct, ask: () => Promise<Answer>) => P
  * As `chosen`. What is on screen is read again after it, whichever way it went. Where groups are not private
  * it is the request alone.
  */
-export function useChosen(open: OpenGroups | null): Chosen {
+export function useChosen(open: OpenChats | null): Chosen {
   const client = useQueryClient();
   const chats = open?.chats ?? null;
   return useCallback(

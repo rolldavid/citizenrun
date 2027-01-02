@@ -5,7 +5,7 @@ import { CHATS_PATH } from '@/lib/chat-paths';
 import { goBack } from '@/lib/navigation';
 import { drawnState } from '@/lib/on-demand';
 import { groupsArePrivate, groupsIn } from '@/lib/private-groups-here';
-import type { OpenGroups } from '@/lib/private-groups-here';
+import type { OpenChats } from '@/lib/protected-chats';
 import { head } from '@/platform/head';
 
 import { useGroupSheetAhead } from '../components/group-code';
@@ -76,7 +76,7 @@ function OpenRoom({ kind, id }: { kind: 'group' | 'discussion'; id: string }): J
 
 const LOADING: RoomViewModel = { status: 'loading' };
 
-function PrivateRoom({ id, open }: { id: string; open: OpenGroups }): JSX.Element {
+function PrivateRoom({ id, open }: { id: string; open: OpenChats }): JSX.Element {
   const screens = useSealedRoom();
   return screens.status === 'ready' ? (
     <screens.parts.SealedRoom routeId={id} open={open} />

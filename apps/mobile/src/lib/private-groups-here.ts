@@ -1,18 +1,14 @@
 import type { Me } from '@citizenrun/shared';
 
-import type { GroupStand, GroupView, ProtectedGroups } from './private-groups';
 import { heldPrivately, usePrivateChats } from './protected-chats';
-import type { ChatView, OpenChats, ProtectedChats } from './protected-chats';
+import type { ChatView, GroupStand, GroupView, OpenChats } from './protected-chats';
 
 // Whether groups are private here: the server has opened them, and this version of the client has them.
 // Where either is missing a group is what it was before, and no screen says anything of it.
 
-export type ChatsOfGroups = ProtectedChats & ProtectedGroups;
-export type OpenGroups = OpenChats & { chats: ChatsOfGroups };
-
 /** Whether this version of the client answers about groups. */
-function asksGroups(open: OpenChats): open is OpenGroups {
-  return 'beginGroup' in open.chats;
+function asksGroups({ chats }: OpenChats): boolean {
+  return 'beginGroup' in chats;
 }
 
 /** Whether the server has opened private groups. A server from before says nothing of them. */
@@ -22,12 +18,12 @@ export function groupsArePrivate(me: Me | null): boolean {
 }
 
 /** The private groups of this device; null where there are none. */
-export function groupsIn(me: Me | null, open: OpenChats): OpenGroups | null {
+export function groupsIn(me: Me | null, open: OpenChats): OpenChats | null {
   return groupsArePrivate(me) && asksGroups(open) ? open : null;
 }
 
 /** The same for a press outside of a group, where nothing waits for the chats to open. */
-export function groupsNow(me: Me | null): OpenGroups | null {
+export function groupsNow(me: Me | null): OpenChats | null {
   const { chats } = heldPrivately();
   return chats.status === 'open' ? groupsIn(me, chats.open) : null;
 }
@@ -39,7 +35,7 @@ export function canMakeGroups(me: Me | null): boolean {
 }
 
 /** The same for what is drawn: null as well while the chats are on their way. */
-export function useOpenGroups(me: Me | null): OpenGroups | null {
+export function useOpenGroups(me: Me | null): OpenChats | null {
   const chats = usePrivateChats();
   return chats.status === 'open' ? groupsIn(me, chats.open) : null;
 }

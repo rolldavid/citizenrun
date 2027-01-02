@@ -1,20 +1,30 @@
 import { vi } from 'vitest';
 
 import type {
+  ChatOnScreen,
   GroupAct,
   GroupPeople,
   GroupStand,
   GroupView,
-  ProtectedGroups,
-} from '@/lib/private-groups';
-import type { OpenGroups } from '@/lib/private-groups-here';
-import type { ChatOnScreen } from '@/lib/protected-chats';
+  ProtectedChats,
+} from '@/lib/protected-chats';
 
 import { privateChat, privateChats } from './private-chats';
 import type { PrivateChatsStub } from './private-chats';
 
 // A client of private chats that has groups, as it was agreed on. It answers what a test tells it, keeps
 // what was chosen here, and writes down in which order it was asked.
+
+/** What a client is asked about groups. */
+type GroupCall =
+  | 'beginGroup'
+  | 'act'
+  | 'acted'
+  | 'leaveGroup'
+  | 'answerGroup'
+  | 'peopleOfGroup'
+  | 'sawGroup'
+  | 'groupOf';
 
 /** The one chat of a room, by its id. */
 export const chatIn = (room: string): string => `chat-of-${room}`;
@@ -44,19 +54,18 @@ export function groupView(fields: Partial<GroupView> = {}): GroupView {
   };
 }
 
-export type PrivateGroupsStub = PrivateChatsStub &
-  OpenGroups & {
-    /** Every call about a group, in order; a test adds to it what the server was asked. */
-    asked: string[];
-    /** Who the keys say is in a group, by its room. */
-    people: Map<string, GroupPeople>;
-    /** What the next call of that name fails with. */
-    failing: Partial<Record<keyof ProtectedGroups, string>>;
-    /** Somebody let this device in, or it stands another way by now. */
-    stands: (room: string, view: GroupView) => void;
-    /** A room this device has no chat of. */
-    standsOutside: (room: string, stand: GroupStand) => void;
-  };
+export type PrivateGroupsStub = PrivateChatsStub & {
+  /** Every call about a group, in order; a test adds to it what the server was asked. */
+  asked: string[];
+  /** Who the keys say is in a group, by its room. */
+  people: Map<string, GroupPeople>;
+  /** What the next call of that name fails with. */
+  failing: Partial<Record<GroupCall, string>>;
+  /** Somebody let this device in, or it stands another way by now. */
+  stands: (room: string, view: GroupView) => void;
+  /** A room this device has no chat of. */
+  standsOutside: (room: string, stand: GroupStand) => void;
+};
 
 const NOBODY: GroupPeople = { isWhole: true, people: [], invited: [] };
 
@@ -86,11 +95,7 @@ export function privateGroups(
     outside.set(room, stand);
     base.tell();
   };
-  const call = <Answer>(
-    name: keyof ProtectedGroups,
-    said: string,
-    answer: () => Answer,
-  ): Promise<Answer> => {
+  const call = <Answer>(name: GroupCall, said: string, answer: () => Answer): Promise<Answer> => {
     asked.push(said);
     const code = failing[name];
     if (code === undefined) return Promise.resolve(answer());
@@ -98,21 +103,21 @@ export function privateGroups(
     return Promise.reject(Object.assign(new Error(`fixture: ${code}`), { code }));
   };
 
-  const groups: ProtectedGroups = {
-    beginGroup: vi.fn<ProtectedGroups['beginGroup']>(({ room, name, chosen, people: named }) =>
+  const groups: Pick<ProtectedChats, GroupCall> = {
+    beginGroup: vi.fn<ProtectedChats['beginGroup']>(({ room, name, chosen, people: named }) =>
       call('beginGroup', `begin "${name}" ${chosen.join(' ')} | ${named.join(' ')}`, () => {
         stands(room, groupView({ role: 'owner', leads: account, count: 1, name }));
         return { kind: 'group', chat: chatIn(room) };
       }),
     ),
-    act: vi.fn<ProtectedGroups['act']>((ask) =>
+    act: vi.fn<ProtectedChats['act']>((ask) =>
       call('act', `act ${saidOf(ask)}`, () => {
         const act = `act-${String(acts.size + 1)}`;
         acts.set(act, ask);
         return { act };
       }),
     ),
-    acted: vi.fn<ProtectedGroups['acted']>(({ act, isTaken }) =>
+    acted: vi.fn<ProtectedChats['acted']>(({ act, isTaken }) =>
       call('acted', `acted ${isTaken ? 'yes' : 'no'}`, () => {
         const ask = acts.get(act);
         acts.delete(act);
@@ -128,21 +133,21 @@ export function privateGroups(
         return null;
       }),
     ),
-    leaveGroup: vi.fn<ProtectedGroups['leaveGroup']>(({ chat }) =>
+    leaveGroup: vi.fn<ProtectedChats['leaveGroup']>(({ chat }) =>
       call('leaveGroup', 'leave group', () => {
         stands(roomOf(chat), groupView({ stand: { is: 'leaving' } }));
         return null;
       }),
     ),
-    answerGroup: vi.fn<ProtectedGroups['answerGroup']>(({ key, isYes }) =>
+    answerGroup: vi.fn<ProtectedChats['answerGroup']>(({ key, isYes }) =>
       call('answerGroup', `answer ${key} ${isYes ? 'yes' : 'no'}`, () => null),
     ),
-    peopleOfGroup: vi.fn<ProtectedGroups['peopleOfGroup']>(({ chat }) =>
+    peopleOfGroup: vi.fn<ProtectedChats['peopleOfGroup']>(({ chat }) =>
       Promise.resolve(people.get(roomOf(chat)) ?? NOBODY),
     ),
     // The name of the room is shown nowhere.
-    sawGroup: vi.fn<ProtectedGroups['sawGroup']>(() => Promise.resolve(null)),
-    groupOf: vi.fn<ProtectedGroups['groupOf']>(({ room, isOwner }) => {
+    sawGroup: vi.fn<ProtectedChats['sawGroup']>(() => Promise.resolve(null)),
+    groupOf: vi.fn<ProtectedChats['groupOf']>(({ room, isOwner }) => {
       const stand: GroupStand =
         outside.get(room) ?? (isOwner ? { is: 'notBegun' } : { is: 'invited', letInBy: null });
       return Promise.resolve(groupView({ stand, role: null, count: null }));
@@ -150,7 +155,7 @@ export function privateGroups(
   };
   return {
     ...base,
-    chats: Object.assign({}, base.chats, groups),
+    chats: { ...base.chats, ...groups },
     asked,
     people,
     failing,
