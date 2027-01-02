@@ -546,11 +546,11 @@ describe('California county title rules and bare Treasurer guard', () => {
   });
 
   it('resolves multi-county joint California school districts across counties instead of rejecting Joint titles', () => {
-    const jointSchoolUnit = {
+    const jointSchoolUnit: UnitIndexEntry = {
       key: 'census:069901',
       name: 'CENTER JOINT UNIFIED SCHOOL DISTRICT',
-      kind: 'school_district' as const,
-      state: 'CA',
+      kind: 'school_district',
+      folded: foldUnitName('CENTER JOINT UNIFIED SCHOOL DISTRICT', []),
       active: true,
       countyGeoids: ['06067', '06061'],
     };
@@ -575,7 +575,7 @@ describe('California county title rules and bare Treasurer guard', () => {
           key: 'census:060610',
           name: 'Placer County',
           kind: 'county',
-          state: 'CA',
+          folded: foldUnitName('Placer County', []),
           active: true,
           countyGeoids: ['06061'],
         },
@@ -586,7 +586,7 @@ describe('California county title rules and bare Treasurer guard', () => {
     const caSource: StateResultsSource = {
       id: 'ca-county-files',
       state: 'CA',
-      name: 'CA County Files',
+      status: 'export',
       severalPerDate: true,
       listDates: () => Promise.resolve([]),
       fetchDate: () => Promise.resolve(null),

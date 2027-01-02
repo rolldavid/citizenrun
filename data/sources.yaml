@@ -89056,5 +89056,7 @@
   results_host: true
   fetch_class: adapter
   notes: 'Parses official archived Tennessee county canvass PDFs for county general elections, preserving municipal section headers and versioned snapshots for overwriting URLs.'
-  cadence: daily
+  cadence: on_publication
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Tennessee County Election Commission certified canvass reports', every_days: 730 }

@@ -859,7 +859,7 @@ function countyNameFromStoredExport(stored: StoredExport): string {
 export const tnCountyCanvassResults: StateResultsSource = {
   id: TN_COUNTY_CANVASS_SOURCE_ID,
   state: 'TN',
-  name: 'Tennessee County Election Commission Certified Canvass PDFs',
+  status: 'export',
   severalPerDate: true,
 
   listDates(): Promise<readonly string[] | null> {

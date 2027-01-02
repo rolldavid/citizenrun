@@ -221,16 +221,16 @@ export type {
 export {
   parseClarityJsonPartyPrecincts,
   parseClarityXmlPartyPrecincts,
-  parseContestTalliesPartyPrecincts,
   parseCountySummaryHtmlPartyPrecincts,
   parseEnhancedVotingPartyPrecincts,
-  parseEssCsvPartyPrecincts,
+  parseEssCountyCsvPartyPrecincts,
+  parsePartyPrecinctFromTallies,
 } from './party-precinct-shared.ts';
 export {
-  extractTxContestedCountyRaces,
+  extractTxContestedStateRaces,
   parseAzSchoolContestTerm,
   reconcileAzSchoolCanvassWithCopy,
-  reconcileTxCountyCanvassWinners,
+  reconcileTxContestedCountyCanvass,
   txCandidateNamesMatch,
 } from './tx-az-2024-county-canvass.ts';
 
