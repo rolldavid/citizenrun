@@ -1,0 +1,6329 @@
+{
+  "schema_version": 1,
+  "table_id": "ga-floors-2027",
+  "basis": "statutory_floor",
+  "year": 2027,
+  "source": "ACCG 2027 County Salary Guide (O.C.G.A. titles 15 and 48)",
+  "source_url": "https://www.accg.org/links/2027%20County%20Salary%20Guide.pdf",
+  "covers": "Lowest base annual salary by law for the county population class (2027); county supplements and longevity may add.",
+  "rows": [
+    {
+      "slug": "ga-appling-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-appling-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7544191,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-appling-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-atkinson-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-atkinson-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6663427,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-atkinson-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-augusta-richmond-county-consolidated-government-balance-chief-magistrate-of-richmond-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 11273658,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-augusta-richmond-county-consolidated-government-balance-judge-of-the-probate-court-of-richmond-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 11273652,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-bacon-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-bacon-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6663427,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-bacon-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-baker-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501971,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-baker-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6046079,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-baker-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501971,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-baldwin-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7854767,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-baldwin-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9542552,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-baldwin-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7854767,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-banks-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-banks-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8216817,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-banks-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-barrow-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9247269,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-barrow-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10518066,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-barrow-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9247269,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-bartow-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9810958,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-bartow-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10830963,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-bartow-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9810958,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-ben-hill-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-ben-hill-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7544191,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-ben-hill-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-berrien-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-berrien-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7544191,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-berrien-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-bleckley-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-bleckley-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7544191,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-bleckley-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-brantley-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-brantley-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7544191,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-brantley-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-brooks-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-brooks-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7544191,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-brooks-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-bryan-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683403,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-bryan-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10205167,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-bryan-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683403,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-bulloch-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9247269,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-bulloch-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10518066,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-bulloch-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9247269,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-burke-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-burke-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8216817,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-burke-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-butts-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-butts-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8216817,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-butts-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-calhoun-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501971,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-calhoun-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6046079,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-calhoun-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501971,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-camden-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683403,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-camden-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10205167,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-camden-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683403,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-candler-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-candler-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6663427,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-candler-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-carroll-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9810958,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-carroll-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10830963,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-carroll-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9810958,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-catoosa-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683403,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-catoosa-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10205167,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-catoosa-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683403,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-charlton-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-charlton-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7544191,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-charlton-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-chatham-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 13310991,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-chatham-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 13872307,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-chatham-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 13310991,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-chattooga-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-chattooga-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8216817,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-chattooga-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-cherokee-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 12152367,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-cherokee-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 12526578,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-cherokee-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 12152367,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-chief-magistrate-of-appling-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598972,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-atkinson-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910714,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-bacon-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910714,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-baker-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501972,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-baldwin-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7854773,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-banks-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6961198,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-barrow-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9247275,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-bartow-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9810964,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-ben-hill-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598972,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-berrien-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598972,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-bleckley-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598972,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-brantley-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598972,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-brooks-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598972,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-bryan-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683409,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-bulloch-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9247275,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-burke-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6961198,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-butts-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6961198,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-calhoun-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501972,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-camden-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683409,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-candler-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910714,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-carroll-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9810964,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-catoosa-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683409,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-charlton-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598972,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-chatham-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 13310997,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-chattooga-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6961198,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-cherokee-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 12152374,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-clay-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501972,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-clayton-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 12152374,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-clinch-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910714,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-cobb-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 14310673,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-coffee-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7854773,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-colquitt-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7854773,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-columbia-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10408274,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-cook-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598972,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-coweta-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10408274,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-crawford-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598972,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-crisp-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598972,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-dade-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598972,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-dawson-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437289,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-decatur-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437289,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-dekalb-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 14310673,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-dodge-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598972,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-dooly-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910714,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-dougherty-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9247275,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-douglas-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10408274,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-early-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910714,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-echols-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501972,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-effingham-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683409,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-elbert-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6961198,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-emanuel-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6961198,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-evans-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910714,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-fannin-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6961198,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-fayette-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9810964,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-floyd-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9810964,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-forsyth-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 12152374,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-franklin-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6961198,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-fulton-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 14310673,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-gilmer-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437289,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-glascock-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501972,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-glynn-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9247275,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-gordon-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683409,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-grady-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6961198,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-greene-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6961198,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-gwinnett-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 14310673,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-habersham-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683409,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-hall-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 11273658,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-hancock-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910714,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-haralson-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437289,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-harris-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437289,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-hart-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6961198,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-heard-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598972,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-henry-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 12152374,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-houston-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10408274,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-irwin-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910714,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-jackson-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9247275,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-jasper-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598972,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-jeff-davis-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598972,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-jefferson-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598972,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-jenkins-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910714,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-johnson-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910714,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-jones-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437289,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-lamar-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6961198,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-lanier-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910714,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-laurens-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683409,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-lee-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437289,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-liberty-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683409,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-lincoln-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910714,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-long-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6961198,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-lowndes-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9810964,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-lumpkin-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437289,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-macon-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910714,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-madison-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437289,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-marion-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910714,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-mcduffie-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6961198,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-mcintosh-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598972,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-meriwether-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6961198,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-miller-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501972,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-mitchell-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6961198,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-monroe-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437289,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-montgomery-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910714,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-morgan-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6961198,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-murray-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7854773,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-newton-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9810964,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-oconee-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7854773,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-oglethorpe-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598972,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-paulding-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10408274,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-peach-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437289,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-pickens-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437289,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-pierce-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6961198,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-pike-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6961198,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-polk-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7854773,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-pulaski-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910714,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-putnam-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6961198,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-rabun-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598972,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-randolph-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910714,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-rockdale-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9247275,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-schley-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501972,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-screven-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598972,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-seminole-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910714,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-spalding-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683409,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-stephens-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6961198,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-stewart-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501972,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-sumter-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6961198,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-talbot-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501972,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-taliaferro-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501972,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-tattnall-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6961198,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-taylor-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910714,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-telfair-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910714,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-terrell-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910714,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-thomas-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7854773,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-tift-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7854773,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-toombs-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6961198,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-towns-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598972,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-treutlen-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910714,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-troup-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683409,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-turner-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910714,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-twiggs-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910714,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-union-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6961198,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-upson-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6961198,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-walker-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683409,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-walton-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9810964,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-ware-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437289,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-warren-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501972,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-washington-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598972,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-wayne-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437289,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-wheeler-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910714,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-white-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437289,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-whitfield-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9810964,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-wilcox-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910714,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-wilkes-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910714,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-wilkinson-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910714,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-chief-magistrate-of-worth-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6961198,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-clay-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501971,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-clay-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6046079,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-clay-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501971,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-clayton-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 12526578,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-clinch-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-clinch-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6663427,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-clinch-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-cobb-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 14310665,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-cobb-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 14873195,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-cobb-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 14310665,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-coffee-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7854767,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-coffee-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9542552,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-coffee-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7854767,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-colquitt-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7854767,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-colquitt-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9542552,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-colquitt-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7854767,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-columbia-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10408267,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-columbia-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 11180852,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-columbia-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10408267,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-columbus-city-chief-magistrate-of-muscogee-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 11273658,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-columbus-city-judge-of-the-probate-court-of-muscogee-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 11273652,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-cook-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-cook-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7544191,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-cook-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-coweta-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10408267,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-coweta-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 11180852,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-coweta-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10408267,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-crawford-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-crawford-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7544191,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-crawford-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-crisp-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-crisp-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7544191,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-crisp-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-cusseta-chattahoochee-county-unified-government-chief-magistrate-of-chattahoochee-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910714,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-cusseta-chattahoochee-county-unified-government-judge-of-the-probate-court-of-chattahoochee-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-dade-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-dade-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7544191,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-dade-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-dawson-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-dawson-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8884025,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-dawson-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-decatur-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-decatur-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8884025,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-decatur-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-dekalb-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 14310665,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-dekalb-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 14873195,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-dekalb-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 14310665,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-dodge-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-dodge-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7544191,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-dodge-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-dooly-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-dooly-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6663427,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-dooly-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-dougherty-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9247269,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-dougherty-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10518066,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-dougherty-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9247269,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-douglas-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10408267,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-douglas-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 11180852,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-douglas-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10408267,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-early-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-early-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6663427,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-early-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-echols-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501971,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-echols-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6046079,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-echols-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501971,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-effingham-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683403,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-effingham-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10205167,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-effingham-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683403,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-elbert-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-elbert-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8216817,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-elbert-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-emanuel-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-emanuel-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8216817,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-emanuel-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-evans-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-evans-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6663427,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-evans-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-fannin-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-fannin-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8216817,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-fannin-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-fayette-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9810958,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-fayette-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10830963,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-fayette-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9810958,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-floyd-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9810958,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-floyd-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10830963,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-floyd-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9810958,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-forsyth-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 12152367,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-forsyth-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 12526578,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-forsyth-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 12152367,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-franklin-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-franklin-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8216817,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-franklin-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-fulton-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 14310665,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-fulton-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 14873195,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-fulton-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 14310665,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-georgetown-quitman-county-unified-government-chief-magistrate-of-quitman-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501972,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-georgetown-quitman-county-unified-government-judge-of-the-probate-court-of-quitman-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501971,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-gilmer-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-gilmer-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8884025,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-gilmer-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-glascock-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501971,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-glascock-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6046079,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-glascock-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501971,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-glynn-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9247269,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-glynn-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10518066,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-glynn-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9247269,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-gordon-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683403,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-gordon-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10205167,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-gordon-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683403,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-grady-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-grady-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8216817,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-grady-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-greene-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-greene-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8216817,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-greene-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-gwinnett-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 14310665,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-gwinnett-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 14873195,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-gwinnett-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 14310665,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-habersham-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683403,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-habersham-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10205167,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-habersham-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683403,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-hall-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 11273652,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-hall-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 11533172,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-hall-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 11273652,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-hancock-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-hancock-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6663427,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-hancock-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-haralson-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-haralson-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8884025,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-haralson-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-harris-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-harris-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8884025,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-harris-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-hart-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-hart-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8216817,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-hart-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-heard-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-heard-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7544191,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-heard-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-henry-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 12152367,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-henry-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 12526578,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-henry-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 12152367,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-houston-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10408267,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-houston-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 11180852,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-houston-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10408267,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-irwin-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-irwin-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6663427,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-irwin-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-jackson-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9247269,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-jackson-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10518066,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-jackson-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9247269,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-jasper-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-jasper-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7544191,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-jasper-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-jeff-davis-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-jeff-davis-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7544191,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-jeff-davis-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-jefferson-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-jefferson-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7544191,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-jefferson-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-jenkins-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-jenkins-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6663427,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-jenkins-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-johnson-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-johnson-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6663427,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-johnson-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-jones-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-jones-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8884025,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-jones-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-appling-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-atkinson-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-bacon-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-baker-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501971,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-baldwin-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7854767,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-banks-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-barrow-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9247269,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-bartow-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9810958,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-ben-hill-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-berrien-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-bleckley-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-brantley-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-brooks-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-bryan-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683403,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-bulloch-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9247269,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-burke-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-butts-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-calhoun-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501971,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-camden-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683403,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-candler-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-carroll-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9810958,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-catoosa-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683403,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-charlton-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-chatham-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 13310991,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-chattooga-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-cherokee-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 12152367,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-clay-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501971,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-clayton-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 12152367,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-clinch-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-cobb-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 14310665,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-coffee-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7854767,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-colquitt-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7854767,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-columbia-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10408267,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-cook-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-coweta-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10408267,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-crawford-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-crisp-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-dade-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-dawson-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-decatur-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-dekalb-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 14310665,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-dodge-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-dooly-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-dougherty-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9247269,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-douglas-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10408267,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-early-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-echols-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501971,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-effingham-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683403,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-elbert-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-emanuel-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-evans-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-fannin-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-fayette-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9810958,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-floyd-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9810958,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-forsyth-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 12152367,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-franklin-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-fulton-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 14310665,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-gilmer-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-glascock-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501971,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-glynn-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9247269,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-gordon-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683403,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-grady-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-greene-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-gwinnett-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 14310665,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-habersham-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683403,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-hall-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 11273652,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-hancock-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-haralson-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-harris-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-hart-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-heard-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-henry-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 12152367,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-houston-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10408267,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-irwin-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-jackson-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9247269,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-jasper-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-jeff-davis-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-jefferson-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-jenkins-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-johnson-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-jones-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-lamar-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-lanier-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-laurens-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683403,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-lee-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-liberty-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683403,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-lincoln-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-long-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-lowndes-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9810958,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-lumpkin-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-macon-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-madison-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-marion-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-mcduffie-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-mcintosh-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-meriwether-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-miller-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501971,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-mitchell-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-monroe-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-montgomery-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-morgan-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-murray-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7854767,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-newton-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9810958,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-oconee-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7854767,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-oglethorpe-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-paulding-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10408267,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-peach-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-pickens-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-pierce-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-pike-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-polk-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7854767,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-pulaski-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-putnam-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-rabun-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-randolph-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-rockdale-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9247269,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-schley-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501971,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-screven-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-seminole-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-spalding-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683403,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-stephens-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-stewart-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501971,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-sumter-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-talbot-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501971,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-taliaferro-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501971,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-tattnall-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-taylor-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-telfair-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-terrell-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-thomas-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7854767,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-tift-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7854767,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-toombs-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-towns-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-treutlen-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-troup-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683403,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-turner-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-twiggs-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-union-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-upson-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-walker-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683403,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-walton-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9810958,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-ware-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-warren-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501971,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-washington-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-wayne-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-wheeler-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-white-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-whitfield-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9810958,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-wilcox-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-wilkes-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-wilkinson-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-judge-of-the-probate-court-of-worth-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-lamar-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-lamar-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8216817,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-lamar-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-lanier-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-lanier-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6663427,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-lanier-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-laurens-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683403,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-laurens-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10205167,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-laurens-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683403,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-lee-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-lee-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8884025,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-lee-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-liberty-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683403,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-liberty-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10205167,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-liberty-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683403,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-lincoln-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-lincoln-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6663427,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-lincoln-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-long-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-long-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8216817,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-long-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-lowndes-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9810958,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-lowndes-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10830963,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-lowndes-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9810958,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-lumpkin-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-lumpkin-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8884025,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-lumpkin-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-macon-bibb-county-chief-magistrate-of-bibb-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10408274,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-macon-bibb-county-judge-of-the-probate-court-of-bibb-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10408267,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-macon-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-macon-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6663427,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-macon-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-madison-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-madison-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8884025,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-madison-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-marion-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-marion-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6663427,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-marion-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-mcduffie-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-mcduffie-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8216817,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-mcduffie-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-mcintosh-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-mcintosh-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7544191,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-mcintosh-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-meriwether-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-meriwether-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8216817,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-meriwether-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-miller-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501971,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-miller-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6046079,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-miller-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501971,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-mitchell-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-mitchell-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8216817,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-mitchell-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-monroe-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-monroe-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8884025,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-monroe-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-montgomery-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-montgomery-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6663427,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-montgomery-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-morgan-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-morgan-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8216817,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-morgan-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-murray-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7854767,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-murray-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9542552,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-murray-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7854767,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-newton-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9810958,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-newton-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10830963,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-newton-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9810958,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-oconee-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7854767,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-oconee-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9542552,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-oconee-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7854767,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-oglethorpe-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-oglethorpe-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7544191,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-oglethorpe-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-paulding-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10408267,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-paulding-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 11180852,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-paulding-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10408267,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-peach-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-peach-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8884025,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-peach-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-pickens-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-pickens-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8884025,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-pickens-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-pierce-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-pierce-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8216817,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-pierce-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-pike-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-pike-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8216817,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-pike-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-polk-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7854767,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-polk-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9542552,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-polk-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7854767,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-pulaski-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-pulaski-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6663427,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-pulaski-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-putnam-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-putnam-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8216817,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-putnam-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-rabun-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-rabun-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7544191,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-rabun-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-randolph-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-randolph-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6663427,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-randolph-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-rockdale-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9247269,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-rockdale-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10518066,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-rockdale-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9247269,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-schley-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501971,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-schley-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6046079,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-schley-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501971,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-screven-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-screven-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7544191,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-screven-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-seminole-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-seminole-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6663427,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-seminole-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-spalding-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683403,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-spalding-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10205167,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-spalding-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683403,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-stephens-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-stephens-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8216817,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-stephens-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-stewart-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501971,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-stewart-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6046079,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-stewart-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501971,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-sumter-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-sumter-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8216817,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-sumter-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-talbot-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501971,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-talbot-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6046079,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-talbot-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501971,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-taliaferro-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501971,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-taliaferro-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6046079,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-taliaferro-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501971,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-tattnall-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-tattnall-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8216817,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-tattnall-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-taylor-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-taylor-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6663427,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-taylor-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-telfair-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-telfair-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6663427,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-telfair-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-terrell-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-terrell-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6663427,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-terrell-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-thomas-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7854767,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-thomas-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9542552,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-thomas-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7854767,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-tift-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7854767,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-tift-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9542552,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-tift-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7854767,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-toombs-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-toombs-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8216817,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-toombs-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-towns-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-towns-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7544191,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-towns-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-treutlen-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-treutlen-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6663427,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-treutlen-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-troup-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683403,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-troup-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10205167,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-troup-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683403,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-turner-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-turner-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6663427,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-turner-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-twiggs-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-twiggs-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6663427,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-twiggs-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-union-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-union-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8216817,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-union-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-upson-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-upson-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8216817,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-upson-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-walker-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683403,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-walker-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10205167,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-walker-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8683403,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-walton-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9810958,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-walton-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10830963,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-walton-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9810958,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-ware-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-ware-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8884025,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-ware-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-warren-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501971,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-warren-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6046079,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-warren-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501971,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-washington-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-washington-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7544191,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-washington-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6598967,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-wayne-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-wayne-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8884025,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-wayne-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-webster-county-unified-government-chief-magistrate-of-webster-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501972,
+      "period": "year",
+      "year": 2027,
+      "note": "Applies to full-time chief magistrate."
+    },
+    {
+      "slug": "ga-webster-county-unified-government-judge-of-the-probate-court-of-webster-county",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 4501971,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-wheeler-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-wheeler-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6663427,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-wheeler-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-white-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-white-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8884025,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-white-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7437282,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-whitfield-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9810958,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-whitfield-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 10830963,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-whitfield-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 9810958,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-wilcox-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-wilcox-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6663427,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-wilcox-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-wilkes-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-wilkes-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6663427,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-wilkes-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-wilkinson-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-wilkinson-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 6663427,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-wilkinson-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 5910711,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-worth-county-clerk-of-superior-court",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-worth-county-sheriff",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 8216817,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "ga-worth-county-tax-commissioner",
+      "state": "GA",
+      "form": "minimum",
+      "amount_cents": 7018124,
+      "period": "year",
+      "year": 2027
+    }
+  ]
+}

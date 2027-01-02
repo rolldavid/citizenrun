@@ -23,7 +23,9 @@ import { appendAll } from '../../lib/arrays.ts';
 
 /** The data/sources.yaml ids of data/pay/socrata-payroll.yaml's datasets (a test holds them equal). */
 export const SOURCE_IDS = [
+  'socrata-pay-controllerdatalacityorg-g9h8-fvhu',
   'socrata-pay-controllerdatalacityorg-i2m4-kg2v',
+  'socrata-pay-cookcountydatasocratacom-h548-w4m3',
   'socrata-pay-cthrudatasocratacom-9ttk-7vz6',
   'socrata-pay-databloomingtoningov-fcnf-g862',
   'socrata-pay-databrlagov-g9vh-zeiw',
@@ -32,14 +34,18 @@ export const SOURCE_IDS = [
   'socrata-pay-datacityofchicagoorg-v2t2-vajc',
   'socrata-pay-datacityofchicagoorg-xzkq-xp2w',
   'socrata-pay-datacityofnewyorkus-k397-673e',
+  'socrata-pay-datahubsmcgovorg-29rh-6e32',
   'socrata-pay-datamacoupincountyilgov-mvgg-3mfu',
   'socrata-pay-datamarincountygov-w7uw-fvda',
   'socrata-pay-datanjgov-iqwc-r2w7',
   'socrata-pay-datanorfolkgov-4fsk-z8s8',
   'socrata-pay-datanygov-jie5-3b37',
   'socrata-pay-dataoregongov-4cmg-5yp4',
+  'socrata-pay-dataramseycountymngov-j6yb-2znn',
   'socrata-pay-dataseattlegov-2khk-5ukd',
   'socrata-pay-datasfgovorg-88g8-5mnd',
+  'socrata-pay-datavermontgov-2is8-zt8g',
+  'socrata-pay-datavermontgov-g7qe-dtz3',
   'socrata-pay-datavermontgov-jgqy-2smf',
   'socrata-pay-illinois-edpdatasocratacom-iu6r-a89d',
   'socrata-pay-sharefultonfultoncountygagov-y3b5-dyn6',

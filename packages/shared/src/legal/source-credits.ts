@@ -234,4 +234,7 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'Fulton County Government (GA)', url: 'https://sharefulton.fultoncountyga.gov/' },
   { name: 'County of Marin, CA', url: 'https://data.marincounty.gov/' },
   { name: 'District of Columbia Office of the Chief Technology Officer', url: 'https://maps2.dcgis.dc.gov/' },
+  { name: 'Cook County Government (IL)', url: 'https://cookcounty.data.socrata.com/' },
+  { name: 'County of San Mateo, CA', url: 'https://datahub.smcgov.org/' },
+  { name: 'Ramsey County, MN', url: 'https://data.ramseycountymn.gov/' },
 ] as const;

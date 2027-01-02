@@ -247,6 +247,9 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Fulton County Government (GA): https://sharefulton.fultoncountyga.gov/
 - County of Marin, CA: https://data.marincounty.gov/
 - District of Columbia Office of the Chief Technology Officer: https://maps2.dcgis.dc.gov/
+- Cook County Government (IL): https://cookcounty.data.socrata.com/
+- County of San Mateo, CA: https://datahub.smcgov.org/
+- Ramsey County, MN: https://data.ramseycountymn.gov/
 
 ## Sources
 
@@ -428,6 +431,9 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Fulton County Government (GA)](https://sharefulton.fultoncountyga.gov/)
 - [County of Marin, CA](https://data.marincounty.gov/)
 - [District of Columbia Office of the Chief Technology Officer](https://maps2.dcgis.dc.gov/)
+- [Cook County Government (IL)](https://cookcounty.data.socrata.com/)
+- [County of San Mateo, CA](https://datahub.smcgov.org/)
+- [Ramsey County, MN](https://data.ramseycountymn.gov/)
 
 ## Government websites
 
@@ -539,6 +545,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Fulton County Government (GA)](https://sharefulton.fultoncountyga.gov/)
 - [County of Marin, CA](https://data.marincounty.gov/)
 - [District of Columbia Office of the Chief Technology Officer](https://maps2.dcgis.dc.gov/)
+- [Ramsey County, MN](https://data.ramseycountymn.gov/)
 
 ## Maps
 

@@ -97,3 +97,166 @@ entries:
     full_time: null
     hours_per_week: null
     note: 'Statutory annual salary of New Jersey General Assembly Members is $82,000 beginning with the 2026 legislative year; the Speaker of the General Assembly receives an additional allowance equal to one-third of member compensation.'
+
+  - key: nj-lieutenant-governor
+    office_types:
+      - statewide-executive-other
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^lieutenant-governor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 21000000
+      period: year
+      source_url: 'https://pub.njleg.state.nj.us/Bills/2022/PL23/349_.HTM'
+      quote: 'The Lieutenant Governor, serving as the head of a principal department otherwise eligible to a salary adjustment pursuant to section 1 of P.L.1974, c.55 (C.52:14-15.107) as amended by P.L.2023, c.349 (C.52:14-15.107a et al.) shall be ineligible for such salary adjustment until the commencement of the term of office of the Governor and Lieutenant Governor inaugurated in January of 2026.'
+      citation: 'N.J.S.A. 52:14-15.107, 52:14-15.107a (P.L. 2023, c. 349, §§ 5, 7)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Lieutenant Governor serving as head of a principal department receives the cabinet head salary ($210,000) beginning with the term inaugurated in January 2026 under P.L. 2023, c. 349.'
+
+  - key: nj-supreme-court-chief-justice
+    office_types:
+      - state-appellate-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^supreme-court-chief-justice$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 23419195
+      period: year
+      annual_floor_cents: 23419195
+      source_url: 'https://pub.njleg.state.nj.us/Bills/2022/PL23/349_.HTM'
+      quote: 'Chief Justice of the Supreme Court $234,191.95'
+      citation: 'N.J.S. 2B:2-4 (P.L. 2023, c. 349, § 1; 2024 statutory base subject to annual CPI adjustment up to 2%)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory 2024 annual base salary floor ($234,191.95) subject to annual CPI adjustments capped at 2% in 2025-2027 under N.J.S. 2B:2-4.'
+
+  - key: nj-supreme-court-associate-justice
+    office_types:
+      - state-appellate-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^supreme-court-associate-justice$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 22629211
+      period: year
+      annual_floor_cents: 22629211
+      source_url: 'https://pub.njleg.state.nj.us/Bills/2022/PL23/349_.HTM'
+      quote: 'Associate Justice of the Supreme Court $226,292.11'
+      citation: 'N.J.S. 2B:2-4 (P.L. 2023, c. 349, § 1; 2024 statutory base subject to annual CPI adjustment up to 2%)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory 2024 annual base salary floor ($226,292.11) subject to annual CPI adjustments capped at 2% in 2025-2027 under N.J.S. 2B:2-4.'
+
+  - key: nj-appellate-division-judge
+    office_types:
+      - state-appellate-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^superior-court-appellate-division-judge$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 21554582
+      period: year
+      annual_floor_cents: 21554582
+      source_url: 'https://pub.njleg.state.nj.us/Bills/2022/PL23/349_.HTM'
+      quote: 'Judge of the Superior Court, Appellate Division $215,545.82'
+      citation: 'N.J.S. 2B:2-4 (P.L. 2023, c. 349, § 1; 2024 statutory base subject to annual CPI adjustment up to 2%)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory 2024 annual base salary floor ($215,545.82) subject to annual CPI adjustments capped at 2% in 2025-2027 under N.J.S. 2B:2-4.'
+
+  - key: nj-superior-court-judge
+    office_types:
+      - trial-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^superior-court-judge$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 21241483
+      period: year
+      source_url: 'https://nj.gov/dca/dlgs/lfns/2026/2026-20.pdf'
+      quote: 'the 2026 salary increase for Superior Court Judges and County Prosecutors is limited to two percent (2%). Statutory salaries versus baseline amounts are as follows: 2026 Salary Baseline County Prosecutor $212,414.83 $100,000*'
+      citation: 'NJ Division of Local Government Services, Local Finance Notice 2026-20 (Dec. 1, 2026); N.J.S. 2B:2-4 (P.L. 2023, c. 349, CY2026 Superior Court Judge statutory salary $212,414.83)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'CY2026 statutory annual salary of New Jersey Superior Court Judges ($212,414.83) following 2% CPI adjustments under P.L. 2023, c. 349.'
+
+  - key: nj-county-prosecutor
+    office_types:
+      - district-attorney
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^county-prosecutor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 21241483
+      period: year
+      source_url: 'https://nj.gov/dca/dlgs/lfns/2026/2026-20.pdf'
+      quote: 'Statutory salaries versus baseline amounts are as follows: 2026 Salary Baseline County Prosecutor $212,414.83 $100,000*'
+      citation: 'NJ Division of Local Government Services, Local Finance Notice 2026-20 (Dec. 1, 2026); N.J.S.A. 2A:158-10 (P.L. 2024, c. 56, CY2026 County Prosecutor statutory salary)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'CY2026 statutory annual salary of New Jersey County Prosecutors ($212,414.83, equal to a Superior Court Judge) under N.J.S.A. 2A:158-10 and P.L. 2024, c. 56.'
+
+  - key: nj-school-board-unpaid
+    office_types:
+      - school-board
+    applies_to:
+      jurisdiction_kind: school_district
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: 'https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/15943/16784?f=templates$fn=document-frame.htm$3.0'
+      quote: 'A member of a board of education shall receive no compensation for his services.'
+      citation: 'N.J.S.A. 18A:12-4'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'New Jersey local school board members serve without compensation under N.J.S.A. 18A:12-4.'

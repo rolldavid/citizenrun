@@ -632,3 +632,209 @@ datasets:
           office_type_id: city-council,
           title_contains: 'Ward 50',
         }
+
+  - id: socrata-pay-cookcountydatasocratacom-h548-w4m3
+    domain: cookcounty.data.socrata.com
+    dataset_id: h548-w4m3
+    jurisdiction_key: 'census:102545'
+    title_column: job_title
+    amount_column: sum_of_total_comp
+    rate_kind: rate
+    period: year
+    year_column: null
+    year_values: null
+    filter_column: fiscal_year
+    filter_value: FY26
+    positions:
+      - {
+          position: '0013-Pres Board of County Commissio',
+          office_type_id: county-executive,
+          title_contains: null,
+        }
+      - {
+          position: '0006-County Commissioner',
+          office_type_id: county-commission,
+          title_contains: null,
+        }
+      - { position: '0004-County Assessor', office_type_id: county-assessor, title_contains: null }
+      - { position: '0005-County Clerk', office_type_id: county-clerk, title_contains: null }
+      - {
+          position: '0002-Clerk of the Circuit Court',
+          office_type_id: county-row-other,
+          title_contains: 'clerk of the circuit court',
+        }
+      - {
+          position: '0008-County Treasurer',
+          office_type_id: county-treasurer,
+          title_contains: null,
+        }
+      - {
+          position: '0009-Commissioner/Board of Review',
+          office_type_id: board-of-review,
+          title_contains: null,
+        }
+      - { position: '0015-Sheriff', office_type_id: sheriff, title_contains: null }
+      - {
+          position: "0016-State's Attorney",
+          office_type_id: district-attorney,
+          title_contains: null,
+        }
+
+  - id: socrata-pay-datahubsmcgovorg-29rh-6e32
+    domain: datahub.smcgov.org
+    dataset_id: 29rh-6e32
+    jurisdiction_key: 'census:123088'
+    title_column: job_title
+    amount_column: regular_pay
+    rate_kind: paid
+    period: year
+    year_column: date
+    year_column_kind: date
+    year_values: [2018, 2019, 2020, 2021, 2022, 2023, 2025]
+    positions:
+      - {
+          position: 'Assessor - County Clerk - Recorder - Elective',
+          office_type_id: county-assessor,
+          title_contains: null,
+        }
+      - {
+          position: 'Controller - Elective',
+          office_type_id: county-row-other,
+          title_contains: 'auditor',
+        }
+      - {
+          position: 'Coroner - Elective',
+          office_type_id: county-row-other,
+          title_contains: 'coroner',
+        }
+      - {
+          position: 'District Attorney - Elective',
+          office_type_id: district-attorney,
+          title_contains: null,
+        }
+      - { position: 'Sheriff - Elective', office_type_id: sheriff, title_contains: null }
+      - {
+          position: 'Tax Collector - Treasurer - Elective',
+          office_type_id: county-treasurer,
+          title_contains: null,
+        }
+      - {
+          position: 'Supervisor 1st Supervisorial District - Elective',
+          office_type_id: county-commission,
+          title_contains: null,
+        }
+      - {
+          position: 'Supervisor 2nd Supervisorial District - Elective',
+          office_type_id: county-commission,
+          title_contains: null,
+        }
+      - {
+          position: 'Supervisor 3rd Supervisorial District - Elective',
+          office_type_id: county-commission,
+          title_contains: null,
+        }
+      - {
+          position: 'Supervisor 4th Supervisorial District - Elective',
+          office_type_id: county-commission,
+          title_contains: null,
+        }
+      - {
+          position: 'Supervisor 5th Supervisorial District - Elective',
+          office_type_id: county-commission,
+          title_contains: null,
+        }
+
+  - id: socrata-pay-dataramseycountymngov-j6yb-2znn
+    domain: data.ramseycountymn.gov
+    dataset_id: j6yb-2znn
+    jurisdiction_key: 'census:106736'
+    title_column: job_title
+    amount_column: reg_base_pay
+    rate_kind: paid
+    period: year
+    year_column: year
+    year_values: [2021, 2022, 2023, 2024, 2025]
+    positions:
+      - {
+          position: 'County Commissioner - Uncl',
+          office_type_id: county-commission,
+          title_contains: null,
+        }
+      - { position: 'County Sheriff - Uncl', office_type_id: sheriff, title_contains: null }
+      - {
+          position: 'County Attorney - Uncl',
+          office_type_id: district-attorney,
+          title_contains: null,
+        }
+
+  - id: socrata-pay-controllerdatalacityorg-g9h8-fvhu
+    domain: controllerdata.lacity.org
+    dataset_id: g9h8-fvhu
+    jurisdiction_key: 'census:161174'
+    title_column: job_title
+    amount_column: total_pay
+    rate_kind: paid
+    period: year
+    year_column: pay_year
+    year_values: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+    positions:
+      - { position: 'MAYOR', office_type_id: mayor, title_contains: null }
+      - { position: 'CITY ATTORNEY', office_type_id: city-officer, title_contains: 'city attorney' }
+      - { position: 'CONTROLLER', office_type_id: city-officer, title_contains: 'controller' }
+      - { position: 'COUNCIL MEMBER', office_type_id: city-council, title_contains: null }
+
+  - id: socrata-pay-datavermontgov-g7qe-dtz3
+    domain: data.vermont.gov
+    dataset_id: g7qe-dtz3
+    jurisdiction_key: 'state:VT'
+    title_column: job_title
+    amount_column: pay
+    rate_kind: paid
+    period: year
+    year_column: fy
+    year_values: [2025, 2026]
+    positions:
+      - { position: 'Governor', office_type_id: governor, title_contains: null }
+      - {
+          position: 'Lieutenant Governor',
+          office_type_id: statewide-executive-other,
+          title_contains: 'lieutenant governor',
+        }
+      - { position: 'Secretary Of State', office_type_id: secretary-of-state, title_contains: null }
+      - { position: 'Treasurer', office_type_id: state-treasurer, title_contains: null }
+      - {
+          position: 'Auditor Of Accounts',
+          office_type_id: statewide-executive-other,
+          title_contains: 'auditor of accounts',
+        }
+      - { position: 'Attorney General', office_type_id: attorney-general, title_contains: null }
+      - { position: 'State Senator', office_type_id: state-senate, title_contains: null }
+      - { position: 'State Representative', office_type_id: state-house, title_contains: null }
+
+  - id: socrata-pay-datavermontgov-2is8-zt8g
+    domain: data.vermont.gov
+    dataset_id: 2is8-zt8g
+    jurisdiction_key: 'state:VT'
+    title_column: job_title
+    amount_column: pay
+    rate_kind: paid
+    period: year
+    year_column: fiscal_year
+    year_values: [2020, 2021, 2022, 2023, 2024]
+    positions:
+      - { position: 'Governor', office_type_id: governor, title_contains: null }
+      - {
+          position: 'Lieutenant Governor',
+          office_type_id: statewide-executive-other,
+          title_contains: 'lieutenant governor',
+        }
+      - { position: 'Secretary Of State', office_type_id: secretary-of-state, title_contains: null }
+      - { position: 'Treasurer', office_type_id: state-treasurer, title_contains: null }
+      - {
+          position: 'Auditor Of Accounts',
+          office_type_id: statewide-executive-other,
+          title_contains: 'auditor of accounts',
+        }
+      - { position: 'Attorney General', office_type_id: attorney-general, title_contains: null }
+      - { position: 'State Senator', office_type_id: state-senate, title_contains: null }
+      - { position: 'State Representative', office_type_id: state-house, title_contains: null }

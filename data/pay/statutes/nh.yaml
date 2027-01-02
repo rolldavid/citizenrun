@@ -92,3 +92,135 @@ entries:
     full_time: null
     hours_per_week: null
     note: Constitutional compensation is $200 per two-year term ($100 annual equivalent) for regular members of the Senate and House of Representatives and $250 per term for presiding officers; mileage is separately governed by RSA 14:15-a.
+  - key: nh-supreme-court-chief-justice
+    office_types:
+      - state-appellate-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^supreme-court-chief-justice$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 20815700
+      period: year
+      source_url: https://gc.nh.gov/rsa/html/LI/491-A/491-A-1.htm
+      quote: 'Chief justice, supreme court $208,157'
+      citation: RSA 491-A:1 (effective July 12, 2024)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Statutory annual salary of the Chief Justice of the New Hampshire Supreme Court under RSA 491-A:1.
+  - key: nh-supreme-court-associate-justice
+    office_types:
+      - state-appellate-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^supreme-court-associate-justice$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 20189500
+      period: year
+      source_url: https://gc.nh.gov/rsa/html/LI/491-A/491-A-1.htm
+      quote: 'Associate justices, supreme court $201,895'
+      citation: RSA 491-A:1 (effective July 12, 2024)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Statutory annual salary of Associate Justices of the New Hampshire Supreme Court under RSA 491-A:1.
+  - key: nh-superior-court-chief-justice
+    office_types:
+      - trial-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^superior-court-chief-justice$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 20189500
+      period: year
+      source_url: https://gc.nh.gov/rsa/html/LI/491-A/491-A-1.htm
+      quote: 'Chief justice, superior court and administrative judges appointed pursuant to supreme court rule 54 $201,895'
+      citation: RSA 491-A:1 (effective July 12, 2024)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Statutory annual salary of the Chief Justice of the New Hampshire Superior Court under RSA 491-A:1.
+  - key: nh-superior-court-associate-justice
+    office_types:
+      - trial-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^superior-court-associate-justice$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 18935000
+      period: year
+      source_url: https://gc.nh.gov/rsa/html/LI/491-A/491-A-1.htm
+      quote: 'Associate justices, superior court $189,350'
+      citation: RSA 491-A:1 (effective July 12, 2024)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Statutory annual salary of Associate Justices of the New Hampshire Superior Court under RSA 491-A:1.
+  - key: nh-circuit-district-judge
+    office_types:
+      - trial-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^circuit-court-district-judge$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 18935000
+      period: year
+      source_url: https://gc.nh.gov/rsa/html/LI/491-A/491-A-1.htm
+      quote: 'District court justices prohibited from practice pursuant to RSA 502-A:21 $189,350'
+      citation: RSA 491-A:1 (effective July 12, 2024)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Statutory annual salary of full-time New Hampshire District Division Circuit Court justices under RSA 491-A:1.
+  - key: nh-circuit-probate-judge
+    office_types:
+      - trial-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^circuit-court-probate-judge$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 18935000
+      period: year
+      source_url: https://gc.nh.gov/rsa/html/LI/491-A/491-A-1.htm
+      quote: 'Probate judges prohibited from practice pursuant to RSA 547:2-a $189,350'
+      citation: RSA 491-A:1 (effective July 12, 2024)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Statutory annual salary of full-time New Hampshire Probate Division Circuit Court judges under RSA 491-A:1.

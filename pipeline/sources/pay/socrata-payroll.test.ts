@@ -864,4 +864,71 @@ describe('a dataset in the pay stage', () => {
       expect(joined.columns.pay_annual_cents, title).toBe(expectedAnnual);
     }
   });
+
+  it('wires Cook County FY26, San Mateo, Ramsey, LA Current, and VT FY20-26 payrolls with zero-PII projections', async () => {
+    const piiColumns = /\b(?:name|first_name|last_name|middle|employee|email|phone|address|ssn)\b/i;
+
+    const cook = await realDataset('socrata-pay-cookcountydatasocratacom-h548-w4m3');
+    expect(cook.jurisdiction_key).toBe('census:102545');
+    expect(cook.filter_column).toBe('fiscal_year');
+    expect(cook.filter_value).toBe('FY26');
+    const cookUrl = new URL(payrollUrl(cook));
+    expect(cookUrl.searchParams.get('$select')).toBe('job_title,sum_of_total_comp');
+    expect(cookUrl.searchParams.get('$where')).toContain("fiscal_year = 'FY26'");
+    expect(piiColumns.test(cookUrl.searchParams.get('$select') ?? '')).toBe(false);
+    expect(cook.positions).toHaveLength(9);
+    const cookRows = parsePayrollAnswer(
+      cook,
+      [
+        { job_title: '0013-Pres Board of County Commissio', sum_of_total_comp: '204339.95' },
+        { job_title: '0015-Sheriff', sum_of_total_comp: '192319.95' },
+        { job_title: "0016-State's Attorney", sum_of_total_comp: '253944.00' },
+      ],
+      2026,
+    );
+    expect(cookRows.map((r) => [r.position, r.rate?.amount_cents])).toEqual([
+      ['0013-Pres Board of County Commissio', 20_433_995],
+      ['0015-Sheriff', 19_231_995],
+      ["0016-State's Attorney", 25_394_400],
+    ]);
+
+    const sanMateo = await realDataset('socrata-pay-datahubsmcgovorg-29rh-6e32');
+    expect(sanMateo.jurisdiction_key).toBe('census:123088');
+    expect(sanMateo.year_column_kind).toBe('date');
+    expect(sanMateo.year_values).toEqual([2018, 2019, 2020, 2021, 2022, 2023, 2025]);
+    const smUrl = new URL(payrollUrl(sanMateo, 2025));
+    expect(smUrl.searchParams.get('$select')).toBe('job_title,regular_pay,date');
+    expect(smUrl.searchParams.get('$where')).toContain('date_extract_y(date) = 2025');
+    expect(piiColumns.test(smUrl.searchParams.get('$select') ?? '')).toBe(false);
+
+    const ramsey = await realDataset('socrata-pay-dataramseycountymngov-j6yb-2znn');
+    expect(ramsey.jurisdiction_key).toBe('census:106736');
+    expect(ramsey.year_values).toEqual([2021, 2022, 2023, 2024, 2025]);
+    const ramseyUrl = new URL(payrollUrl(ramsey, 2025));
+    expect(ramseyUrl.searchParams.get('$select')).toBe('job_title,reg_base_pay,year');
+    expect(piiColumns.test(ramseyUrl.searchParams.get('$select') ?? '')).toBe(false);
+
+    const laCurr = await realDataset('socrata-pay-controllerdatalacityorg-g9h8-fvhu');
+    expect(laCurr.jurisdiction_key).toBe('census:161174');
+    expect(laCurr.year_values).toEqual([2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]);
+    const laCurrUrl = new URL(payrollUrl(laCurr, 2025));
+    expect(laCurrUrl.searchParams.get('$select')).toBe('job_title,total_pay,pay_year');
+    expect(piiColumns.test(laCurrUrl.searchParams.get('$select') ?? '')).toBe(false);
+
+    const vt25 = await realDataset('socrata-pay-datavermontgov-g7qe-dtz3');
+    expect(vt25.jurisdiction_key).toBe('state:VT');
+    expect(vt25.year_values).toEqual([2025, 2026]);
+    const vt25Url = new URL(payrollUrl(vt25, 2026));
+    expect(vt25Url.searchParams.get('$select')).toBe('job_title,pay,fy');
+    expect(piiColumns.test(vt25Url.searchParams.get('$select') ?? '')).toBe(false);
+    expect(vt25.positions.map((p) => p.position)).toContain('State Senator');
+    expect(vt25.positions.map((p) => p.position)).toContain('State Representative');
+
+    const vt20 = await realDataset('socrata-pay-datavermontgov-2is8-zt8g');
+    expect(vt20.jurisdiction_key).toBe('state:VT');
+    expect(vt20.year_values).toEqual([2020, 2021, 2022, 2023, 2024]);
+    const vt20Url = new URL(payrollUrl(vt20, 2024));
+    expect(vt20Url.searchParams.get('$select')).toBe('job_title,pay,fiscal_year');
+    expect(piiColumns.test(vt20Url.searchParams.get('$select') ?? '')).toBe(false);
+  });
 });

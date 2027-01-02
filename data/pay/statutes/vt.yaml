@@ -93,3 +93,202 @@ entries:
     full_time: null
     hours_per_week: null
     note: Speaker of the House and President Pro Tempore receive a statutory 2005 annual baseline of $10,080.00 plus $652.00 per session week (and one-fifth per special-session day), adjusted annually since 2007; recorded as a statutory floor rather than current adjusted pay.
+  - key: vt-governor
+    office_types:
+      - governor
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^governor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 24352000
+      period: year
+      source_url: https://legislature.vermont.gov/statutes/section/32/015/01003
+      quote: 'Each elective officer of the Executive Department is entitled to an annual salary as follows: Annual Annual Annual Salary Salary Salary as of as of as of July 12, 2026 January 10, 2027 July 11, 2027 (1) Governor $243,520 $248,390 $260,561'
+      citation: '32 V.S.A. § 1003(a)(1)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory annual salary of the Governor of Vermont: $243,520 effective July 12, 2026 ($248,390 Jan. 10, 2027; $260,561 July 11, 2027).'
+  - key: vt-lieutenant-governor
+    office_types:
+      - statewide-executive-other
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^lieutenant-governor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 10336900
+      period: year
+      source_url: https://legislature.vermont.gov/statutes/section/32/015/01003
+      quote: 'July 12, 2026 January 10, 2027 July 11, 2027 (1) Governor $243,520 $248,390 $260,561 (2) Lieutenant Governor $103,369 $105,436 $110,602'
+      citation: '32 V.S.A. § 1003(a)(2)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory annual salary of the Lieutenant Governor of Vermont: $103,369 effective July 12, 2026 ($105,436 Jan. 10, 2027; $110,602 July 11, 2027).'
+  - key: vt-secretary-of-state
+    office_types:
+      - secretary-of-state
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^secretary-of-state$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 15441300
+      period: year
+      source_url: https://legislature.vermont.gov/statutes/section/32/015/01003
+      quote: 'July 12, 2026 January 10, 2027 July 11, 2027 (1) Governor $243,520 $248,390 $260,561 (2) Lieutenant Governor $103,369 $105,436 $110,602 (3) Secretary of State $154,413 $157,501 $165,219'
+      citation: '32 V.S.A. § 1003(a)(3)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory annual salary of the Vermont Secretary of State: $154,413 effective July 12, 2026 ($157,501 Jan. 10, 2027; $165,219 July 11, 2027).'
+  - key: vt-state-treasurer
+    office_types:
+      - state-treasurer
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^treasurer$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 15441300
+      period: year
+      source_url: https://legislature.vermont.gov/statutes/section/32/015/01003
+      quote: 'July 12, 2026 January 10, 2027 July 11, 2027 (1) Governor $243,520 $248,390 $260,561 (2) Lieutenant Governor $103,369 $105,436 $110,602 (3) Secretary of State $154,413 $157,501 $165,219 (4) State Treasurer $154,413 $157,501 $165,219'
+      citation: '32 V.S.A. § 1003(a)(4)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory annual salary of the Vermont State Treasurer: $154,413 effective July 12, 2026 ($157,501 Jan. 10, 2027; $165,219 July 11, 2027).'
+  - key: vt-auditor-of-accounts
+    office_types:
+      - statewide-executive-other
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^auditor-of-accounts$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 15441300
+      period: year
+      source_url: https://legislature.vermont.gov/statutes/section/32/015/01003
+      quote: 'July 12, 2026 January 10, 2027 July 11, 2027 (1) Governor $243,520 $248,390 $260,561 (2) Lieutenant Governor $103,369 $105,436 $110,602 (3) Secretary of State $154,413 $157,501 $165,219 (4) State Treasurer $154,413 $157,501 $165,219 (5) Auditor of Accounts $154,413 $157,501 $165,219'
+      citation: '32 V.S.A. § 1003(a)(5)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory annual salary of the Vermont Auditor of Accounts: $154,413 effective July 12, 2026 ($157,501 Jan. 10, 2027; $165,219 July 11, 2027).'
+  - key: vt-attorney-general
+    office_types:
+      - attorney-general
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^attorney-general$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 18489400
+      period: year
+      source_url: https://legislature.vermont.gov/statutes/section/32/015/01003
+      quote: 'July 12, 2026 January 10, 2027 July 11, 2027 (1) Governor $243,520 $248,390 $260,561 (2) Lieutenant Governor $103,369 $105,436 $110,602 (3) Secretary of State $154,413 $157,501 $165,219 (4) State Treasurer $154,413 $157,501 $165,219 (5) Auditor of Accounts $154,413 $157,501 $165,219 (6) Attorney General $184,894 $188,592 $197,833'
+      citation: '32 V.S.A. § 1003(a)(6)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory annual salary of the Vermont Attorney General: $184,894 effective July 12, 2026 ($188,592 Jan. 10, 2027; $197,833 July 11, 2027).'
+  - key: vt-assistant-judges-daily-floor
+    office_types:
+      - trial-judge
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^assistant-judges$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 24582
+      period: day
+      annual_floor_cents: null
+      source_url: https://legislature.vermont.gov/statutes/section/32/015/01141
+      quote: 'Each assistant judge of the Superior Court shall be entitled to receive compensation in the amount of $245.82 a day as of July 12, 2026, $250.74 a day as of January 10, 2027, and $263.03 a day as of July 11, 2027, for time spent in the performance of official duties and necessary expenses as allowed to classified State employees.'
+      citation: '32 V.S.A. § 1141(a)(1)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Elected county assistant judges receive statutory per-diem pay of $245.82/day effective July 12, 2026 ($250.74 Jan. 10, 2027; $263.03 July 11, 2027) on a two-hour minimum.'
+  - key: vt-sheriff-chittenden
+    office_types:
+      - sheriff
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^sheriff$'
+      special_district_functions: null
+      name_pattern: '^Chittenden County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 12053900
+      period: year
+      source_url: https://legislature.vermont.gov/statutes/section/32/015/01182
+      quote: 'The Sheriff of Chittenden County shall be entitled to an annual salary in the amount of $120,539.00 as of July 12, 2026, $122,950.00 as of January 10, 2027, and $128,975.00 as of July 11, 2027.'
+      citation: '32 V.S.A. § 1182(a)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory annual salary of the Chittenden County Sheriff ($120,539 effective July 12, 2026; $122,950 Jan. 10, 2027; $128,975 July 11, 2027; subject to certification reductions under § 1182(b)-(c)).'
+  - key: vt-sheriff-other-counties
+    office_types:
+      - sheriff
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^sheriff$'
+      special_district_functions: null
+      name_pattern: '^(?:Addison|Bennington|Caledonia|Essex|Franklin|Grand Isle|Lamoille|Orange|Orleans|Rutland|Washington|Windham|Windsor) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 11390200
+      period: year
+      source_url: https://legislature.vermont.gov/statutes/section/32/015/01182
+      quote: 'The sheriffs of all counties except Chittenden shall be entitled to receive salaries in the amount of $113,902.00 as of July 12, 2026, $116,180.00 as of January 10, 2027, and $122,873.00 as of July 11, 2027.'
+      citation: '32 V.S.A. § 1182(a)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory annual salary of Vermont county sheriffs outside Chittenden County ($113,902 effective July 12, 2026; $116,180 Jan. 10, 2027; $122,873 July 11, 2027; subject to certification reductions under § 1182(b)-(c)).'

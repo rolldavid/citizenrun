@@ -89711,3 +89711,129 @@
   notes: 'Verified 2027-01-02: maps2.dcgis.dc.gov/robots.txt returns 404 (no crawl restriction). Requests strictly JOBTITLE, COMPRATE, and DESCRSHORT for MAYOR, COUNCILMEMBER, CHAIRMAN, and ATTORNEY GENERAL (state:DC) and refuses any unexpected attribute field.'
   cadence: weekly
   schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-cookcountydatasocratacom-h548-w4m3
+  kind: dataset
+  name: 'Cook County Budgeted Position Salaries (FY26 Elected Officials)'
+  publisher: 'Cook County Government, Illinois'
+  url: https://cookcounty.data.socrata.com/resource/h548-w4m3.json
+  terms_url: https://datacatalog.cookcountyil.gov/
+  terms_read_on: 2027-01-02
+  basis: 'Official Cook County FY2026 budgeted position salary schedule on cookcounty.data.socrata.com; dataset contains zero employee names or personal identifiers, and SoQL requests select strictly job_title and sum_of_total_comp filtered to elected county positions.'
+  licence_spdx: null
+  attribution: 'Cook County Government (IL)'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: IL
+  county_geoid: '17031'
+  hosts: [cookcounty.data.socrata.com]
+  fetch_class: api
+  fields: [job_title, sum_of_total_comp]
+  notes: 'Queries strictly job_title and sum_of_total_comp filtered to fiscal_year=FY26 for Board President, 16 Commissioners, Assessor, County Clerk, Clerk of the Circuit Court, Treasurer, 3 Board of Review Commissioners, Sheriff, and States Attorney (census:102545); excludes $500 county-only judicial supplements.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-datahubsmcgovorg-29rh-6e32
+  kind: dataset
+  name: 'San Mateo County Employee Salary Data (Elected Officials)'
+  publisher: 'County of San Mateo, California'
+  url: https://datahub.smcgov.org/resource/29rh-6e32.json
+  terms_url: https://datahub.smcgov.org/
+  terms_read_on: 2027-01-02
+  basis: 'Official County of San Mateo open data salary dataset on datahub.smcgov.org; SoQL requests select strictly job_title, regular_pay, and date filtered to Elective county titles so employee name and all other columns are never requested.'
+  licence_spdx: null
+  attribution: 'County of San Mateo, CA'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: CA
+  county_geoid: '06081'
+  hosts: [datahub.smcgov.org]
+  fetch_class: api
+  fields: [job_title, regular_pay, date]
+  notes: 'Queries strictly job_title, regular_pay, and date (2018-2023, 2025; excludes 2024 department-name rows) for elected Assessor-County Clerk-Recorder, Controller, Coroner, District Attorney, Sheriff, Tax Collector-Treasurer, and Supervisors (census:123088); never selects employee name.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-dataramseycountymngov-j6yb-2znn
+  kind: dataset
+  name: 'Ramsey County Employee Compensation (Elected Officials)'
+  publisher: 'Ramsey County, Minnesota'
+  url: https://data.ramseycountymn.gov/resource/j6yb-2znn.json
+  terms_url: https://data.ramseycountymn.gov/
+  terms_read_on: 2027-01-02
+  basis: 'Official Ramsey County open data compensation dataset on data.ramseycountymn.gov; SoQL requests select strictly job_title, reg_base_pay, and year filtered to elected County Commissioner, County Sheriff, and County Attorney titles so name columns are never requested.'
+  licence_spdx: null
+  attribution: 'Ramsey County, MN'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: MN
+  county_geoid: '27123'
+  hosts: [data.ramseycountymn.gov]
+  fetch_class: api
+  fields: [job_title, reg_base_pay, year]
+  notes: 'Queries strictly job_title, reg_base_pay, and year (2021-2025) for County Commissioner - Uncl, County Sheriff - Uncl, and County Attorney - Uncl (census:106736); never selects first_name, middle, or last.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-controllerdatalacityorg-g9h8-fvhu
+  kind: dataset
+  name: 'City of Los Angeles City Employee Payroll (Current, Elected Officials)'
+  publisher: 'Office of the Los Angeles City Controller'
+  url: https://controllerdata.lacity.org/resource/g9h8-fvhu.json
+  terms_url: https://controllerdata.lacity.org/
+  terms_read_on: 2027-01-02
+  basis: 'Official Los Angeles City Controller current payroll dataset on controllerdata.lacity.org; SoQL requests select strictly job_title, total_pay, and pay_year filtered to elected city titles so first_name, last_name, and all other fields are never requested.'
+  licence_spdx: null
+  attribution: 'Office of the Los Angeles City Controller'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: CA
+  hosts: [controllerdata.lacity.org]
+  fetch_class: api
+  credit: false
+  fields: [job_title, total_pay, pay_year]
+  notes: 'Queries strictly job_title, total_pay, and pay_year (2018-2026) for MAYOR, CITY ATTORNEY, CONTROLLER, and COUNCIL MEMBER (census:161174); never selects personal name or demographic columns.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-datavermontgov-g7qe-dtz3
+  kind: dataset
+  name: 'State of Vermont Total Compensation and Expenses FY2025-2026 (Elected Officials)'
+  publisher: 'State of Vermont Agency of Administration'
+  url: https://data.vermont.gov/resource/g7qe-dtz3.json
+  terms_url: https://data.vermont.gov/
+  terms_read_on: 2027-01-02
+  basis: 'Official State of Vermont FY2025-2026 compensation dataset on data.vermont.gov; SoQL requests select strictly job_title, pay, and fy filtered to elected statewide executive and General Assembly titles so employee name is never requested.'
+  licence_spdx: null
+  attribution: 'State of Vermont'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: VT
+  hosts: [data.vermont.gov]
+  fetch_class: api
+  credit: false
+  fields: [job_title, pay, fy]
+  notes: 'Queries strictly job_title, pay, and fy (2025-2026) for Governor, Lieutenant Governor, Secretary Of State, Treasurer, Auditor Of Accounts, Attorney General, State Senator, and State Representative (state:VT); complements jgqy-2smf.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-datavermontgov-2is8-zt8g
+  kind: dataset
+  name: 'State of Vermont Total Compensation and Expenses FY2020-2024 (Elected Officials)'
+  publisher: 'State of Vermont Agency of Administration'
+  url: https://data.vermont.gov/resource/2is8-zt8g.json
+  terms_url: https://data.vermont.gov/
+  terms_read_on: 2027-01-02
+  basis: 'Official State of Vermont FY2020-2024 compensation dataset on data.vermont.gov; SoQL requests select strictly job_title, pay, and fiscal_year filtered to elected statewide executive and General Assembly titles so employee name is never requested.'
+  licence_spdx: null
+  attribution: 'State of Vermont'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: VT
+  hosts: [data.vermont.gov]
+  fetch_class: api
+  credit: false
+  fields: [job_title, pay, fiscal_year]
+  notes: 'Queries strictly job_title, pay, and fiscal_year (2020-2024) for Governor, Lieutenant Governor, Secretary Of State, Treasurer, Auditor Of Accounts, Attorney General, State Senator, and State Representative (state:VT); historical counterpart to g7qe-dtz3.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }

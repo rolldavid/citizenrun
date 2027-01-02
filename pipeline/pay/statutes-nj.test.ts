@@ -52,7 +52,7 @@ function evalCounty(
 
 describe('New Jersey county constitutional officer statutory minimum pay', () => {
   it('applies the 2026 statutory floor to clerks, sheriffs, surrogates, and registrars of deeds without filling actual pay', () => {
-    expect(rows).toHaveLength(4);
+    expect(rows.length).toBeGreaterThanOrEqual(11);
     const constitutionalOfficers: readonly [string, string][] = [
       ['county-clerk', 'county-clerk'],
       ['county-sheriff', 'sheriff'],

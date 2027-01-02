@@ -4,10 +4,11 @@
 schema_version: 1
 state: MN
 entries:
-  - key: 'mn-swcd-supervisor-maximum'
-    office_types: ['soil-water-conservation-board']
+  - key: mn-swcd-supervisor-maximum
+    office_types:
+      - soil-water-conservation-board
     applies_to:
-      jurisdiction_kind: 'special_district'
+      jurisdiction_kind: special_district
       special_district_functions: null
       name_pattern: null
       population_min: null
@@ -15,19 +16,22 @@ entries:
     pay: null
     pay_max:
       amount_cents: 12500
-      period: 'day'
+      period: day
       annual_cap_cents: null
-      source_url: 'https://www.revisor.mn.gov/statutes/cite/103C.315'
-      quote: 'A supervisor shall receive compensation for services up to $125 per day, and may be reimbursed for expenses, including traveling expenses, necessarily incurred in the discharge of duties.'
-      citation: 'Minn. Stat. 103C.315, subd. 4'
+      source_url: https://www.revisor.mn.gov/statutes/cite/103C.315
+      quote:
+        A supervisor shall receive compensation for services up to $125 per day, and may be reimbursed
+        for expenses, including traveling expenses, necessarily incurred in the discharge of duties.
+      citation: Minn. Stat. 103C.315, subd. 4
     benefits: null
     full_time: null
     hours_per_week: null
-    note: 'Each district board sets its per diem by resolution within the cap.'
-  - key: 'mn-watershed-district-manager-maximum'
-    office_types: ['water-district-board']
+    note: Each district board sets its per diem by resolution within the cap.
+  - key: mn-watershed-district-manager-maximum
+    office_types:
+      - water-district-board
     applies_to:
-      jurisdiction_kind: 'special_district'
+      jurisdiction_kind: special_district
       special_district_functions: null
       name_pattern: null
       population_min: null
@@ -35,54 +39,306 @@ entries:
     pay: null
     pay_max:
       amount_cents: 12500
-      period: 'day'
+      period: day
       annual_cap_cents: null
-      source_url: 'https://www.revisor.mn.gov/statutes/cite/103D.315'
-      quote: 'The compensation of managers for meetings and for performance of other necessary duties may not exceed $125 a day.'
-      citation: 'Minn. Stat. § 103D.315, subd. 8'
+      source_url: https://www.revisor.mn.gov/statutes/cite/103D.315
+      quote:
+        The compensation of managers for meetings and for performance of other necessary duties may
+        not exceed $125 a day.
+      citation: Minn. Stat. § 103D.315, subd. 8
     benefits: null
     full_time: null
     hours_per_week: null
-    note: 'Minnesota watershed district managers receive per-diem compensation capped at $125/day plus reimbursement of necessary expenses.'
-  - key: 'mn-state-senate'
-    office_types: ['state-senate']
+    note:
+      Minnesota watershed district managers receive per-diem compensation capped at $125/day plus reimbursement
+      of necessary expenses.
+  - key: mn-state-senate
+    office_types:
+      - state-senate
     applies_to:
-      jurisdiction_kind: 'state'
-      template_key_pattern: '^state-senate$'
+      jurisdiction_kind: state
+      template_key_pattern: ^state-senate$
       special_district_functions: null
       name_pattern: null
       population_min: null
       population_max: null
     pay:
-      kind: 'salary'
+      kind: salary
       amount_cents: 5175000
-      period: 'year'
-      source_url: 'https://www.revisor.mn.gov/statutes/cite/3.099'
-      quote: 'The compensation of each member of the legislature is due on the first day of the regular legislative session of the term and payable in equal parts on January 15, in the first month of each term and on the first day of each following month during the term for which the member was elected.'
-      citation: 'Minn. Stat. § 3.099, subds. 1, 3; Minn. Const. art. IV, § 9; Minn. Stat. § 15A.0825; Legislative Salary Council report (2025), $51,750 effective July 1, 2025'
+      period: year
+      source_url: https://www.revisor.mn.gov/statutes/cite/3.099
+      quote:
+        The compensation of each member of the legislature is due on the first day of the regular legislative
+        session of the term and payable in equal parts on January 15, in the first month of each term and
+        on the first day of each following month during the term for which the member was elected.
+      citation:
+        Minn. Stat. § 3.099, subds. 1, 3; Minn. Const. art. IV, § 9; Minn. Stat. § 15A.0825; Legislative
+        Salary Council report (2025), $51,750 effective July 1, 2025
     pay_max: null
     benefits: null
     full_time: null
     hours_per_week: null
-    note: 'Legislative Salary Council prescribes $51,750 annual member salary effective July 1, 2025; under Minn. Stat. § 3.099, subd. 3, each chamber may designate up to six leadership positions to receive up to 140% of member compensation.'
-  - key: 'mn-state-house'
-    office_types: ['state-house']
+    note:
+      Legislative Salary Council prescribes $51,750 annual member salary effective July 1, 2025; under
+      Minn. Stat. § 3.099, subd. 3, each chamber may designate up to six leadership positions to receive
+      up to 140% of member compensation.
+  - key: mn-governor
+    office_types:
+      - governor
     applies_to:
-      jurisdiction_kind: 'state'
-      template_key_pattern: '^state-house$'
+      jurisdiction_kind: state
+      template_key_pattern: ^governor$
       special_district_functions: null
       name_pattern: null
       population_min: null
       population_max: null
     pay:
-      kind: 'salary'
-      amount_cents: 5175000
-      period: 'year'
-      source_url: 'https://www.revisor.mn.gov/statutes/cite/3.099'
-      quote: 'The compensation of each member of the legislature is due on the first day of the regular legislative session of the term and payable in equal parts on January 15, in the first month of each term and on the first day of each following month during the term for which the member was elected.'
-      citation: 'Minn. Stat. § 3.099, subds. 1, 3; Minn. Const. art. IV, § 9; Minn. Stat. § 15A.0825; Legislative Salary Council report (2025), $51,750 effective July 1, 2025'
+      kind: salary
+      amount_cents: 20000000
+      period: year
+      source_url: https://www.lrl.mn.gov/docs/2025/mandated/250736.pdf
+      quote: '• Governor: o $174,775 effective July 1, 2025, and $200,000 effective July 1, 2026.'
+      citation:
+        Minnesota State Compensation Council Report (March 31, 2025), Minn. Stat. § 15A.082, Governor
+        effective July 1, 2026
     pay_max: null
     benefits: null
     full_time: null
     hours_per_week: null
-    note: 'Legislative Salary Council prescribes $51,750 annual member salary effective July 1, 2025; under Minn. Stat. § 3.099, subd. 3, each chamber may designate up to six leadership positions to receive up to 140% of member compensation.'
+    note:
+      Minnesota State Compensation Council prescribed $200,000 annual salary for the Governor effective
+      July 1, 2026 under Minn. Stat. § 15A.082.
+  - key: mn-lieutenant-governor
+    office_types:
+      - statewide-executive-other
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^lieutenant-governor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 10503800
+      period: year
+      source_url: https://www.lrl.mn.gov/docs/2025/mandated/250736.pdf
+      quote: '• Lieutenant Governor: o $101,123 effective July 1, 2025, and $105,038 effective July 1, 2026.'
+      citation:
+        Minnesota State Compensation Council Report (March 31, 2025), Minn. Stat. § 15A.082, Lieutenant
+        Governor effective July 1, 2026
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note:
+      Minnesota State Compensation Council prescribed $105,038 annual salary for the Lieutenant Governor
+      effective July 1, 2026 under Minn. Stat. § 15A.082.
+  - key: mn-secretary-of-state
+    office_types:
+      - secretary-of-state
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^secretary-of-state$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 14500000
+      period: year
+      source_url: https://www.lrl.mn.gov/docs/2025/mandated/250736.pdf
+      quote: '• Secretary of State: o $136,059 effective July 1, 2025, and $145,000 effective July 1, 2026.'
+      citation:
+        Minnesota State Compensation Council Report (March 31, 2025), Minn. Stat. § 15A.082, Secretary
+        of State effective July 1, 2026
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note:
+      Minnesota State Compensation Council prescribed $145,000 annual salary for the Secretary of State
+      effective July 1, 2026 under Minn. Stat. § 15A.082.
+  - key: mn-attorney-general
+    office_types:
+      - attorney-general
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^attorney-general$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 19000000
+      period: year
+      source_url: https://www.lrl.mn.gov/docs/2025/mandated/250736.pdf
+      quote: '• Attorney General: o $166,036 effective July 1, 2025, and $190,000 effective July 1, 2026.'
+      citation:
+        Minnesota State Compensation Council Report (March 31, 2025), Minn. Stat. § 15A.082, Attorney
+        General effective July 1, 2026
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note:
+      Minnesota State Compensation Council prescribed $190,000 annual salary for the Attorney General
+      effective July 1, 2026 under Minn. Stat. § 15A.082.
+  - key: mn-state-auditor
+    office_types:
+      - statewide-executive-other
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^state-auditor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 13735800
+      period: year
+      source_url: https://www.lrl.mn.gov/docs/2025/mandated/250736.pdf
+      quote: '• State Auditor: o $132,238 effective July 1, 2025, and $137,358 effective July 1, 2026.'
+      citation:
+        Minnesota State Compensation Council Report (March 31, 2025), Minn. Stat. § 15A.082, State
+        Auditor effective July 1, 2026
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note:
+      Minnesota State Compensation Council prescribed $137,358 annual salary for the State Auditor effective
+      July 1, 2026 under Minn. Stat. § 15A.082.
+  - key: mn-supreme-court-chief-justice
+    office_types:
+      - state-appellate-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^chief-justice-of-the-supreme-court$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 23642900
+      period: year
+      source_url: https://www.lcc.mn.gov/cc/2025/2025_Compensation_Council_Report.pdf
+      quote: Chief Justice, Supreme Court $236,429
+      citation:
+        Minnesota Compensation Council, 2025 Report (March 31, 2025), current statutory judicial
+        salaries (Minn. Stat. § 15A.082); rates unchanged through FY 2027
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Statutory annual salary of the Chief Justice of the Minnesota Supreme Court.
+  - key: mn-supreme-court-associate-justice
+    office_types:
+      - state-appellate-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^associate-justice-of-the-supreme-court$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 21493500
+      period: year
+      source_url: https://www.lcc.mn.gov/cc/2025/2025_Compensation_Council_Report.pdf
+      quote: Supreme Court Associate Justice $214,935
+      citation:
+        Minnesota Compensation Council, 2025 Report (March 31, 2025), current statutory judicial
+        salaries (Minn. Stat. § 15A.082); rates unchanged through FY 2027
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Statutory annual salary of Associate Justices of the Minnesota Supreme Court.
+  - key: mn-court-of-appeals-judge
+    office_types:
+      - state-appellate-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^court-of-appeals-judge$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 20252800
+      period: year
+      source_url: https://www.lcc.mn.gov/cc/2025/2025_Compensation_Council_Report.pdf
+      quote: Court of Appeals Judge $202,528
+      citation:
+        Minnesota Compensation Council, 2025 Report (March 31, 2025), current statutory judicial
+        salaries (Minn. Stat. § 15A.082), excluding Chief Judge rate ($212,650); rates unchanged through
+        FY 2027
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Statutory annual salary of Judges of the Minnesota Court of Appeals (excludes Chief Judge $212,650).
+  - key: mn-district-court-judge
+    office_types:
+      - trial-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^district-court-judge-(?:[1-9]|10)$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 19011700
+      period: year
+      source_url: https://www.lcc.mn.gov/cc/2025/2025_Compensation_Council_Report.pdf
+      quote: District Court Judge $190,117
+      citation:
+        Minnesota Compensation Council, 2025 Report (March 31, 2025), current statutory judicial
+        salaries (Minn. Stat. § 15A.082), excluding District Court Chief Judge rate ($199,622); rates unchanged
+        through FY 2027
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note:
+      Statutory annual salary of Minnesota District Court Judges across Judicial Districts 1-10 (excludes
+      District Court Chief Judge $199,622).
+  - key: mn-state-house
+    office_types:
+      - state-house
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^state-house$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 5175000
+      period: year
+      source_url: https://www.revisor.mn.gov/statutes/cite/3.099
+      quote:
+        The compensation of each member of the legislature is due on the first day of the regular legislative
+        session of the term and payable in equal parts on January 15, in the first month of each term and
+        on the first day of each following month during the term for which the member was elected.
+      citation:
+        Minn. Stat. § 3.099, subds. 1, 3; Minn. Const. art. IV, § 9; Minn. Stat. § 15A.0825; Legislative
+        Salary Council report (2025), $51,750 effective July 1, 2025
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note:
+      Legislative Salary Council prescribes $51,750 annual member salary effective July 1, 2025; under
+      Minn. Stat. § 3.099, subd. 3, each chamber may designate up to six leadership positions to receive
+      up to 140% of member compensation.

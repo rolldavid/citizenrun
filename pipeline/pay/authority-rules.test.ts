@@ -566,4 +566,162 @@ describe('pay decision stage classification and proposal exclusion', () => {
     expect(decided.columns.pay_annual_cents).toBe(10_000_000);
     expect(decided.years).toHaveLength(1);
   });
+
+  it('resolves newly promoted official-text statutory caps, unpaid rules, and MT soil board rule', () => {
+    const rules = loadPayAuthorityRules();
+    const summary = summarizePayAuthorityCoverage(rules);
+    expect(summary.officialTextRules).toBeGreaterThanOrEqual(100);
+
+    // CA school boards (EDC § 35120): up to $4,500/month ($54,000/yr)
+    const caSchool = findPayAuthorityStructuredPay(
+      {
+        state: 'CA',
+        jurisdiction_kind: 'school_district',
+        office_type_id: 'school-board',
+        special_district_function: null,
+        population: 100_000,
+        placeholder: false,
+      },
+      rules,
+      NOW,
+    );
+    expect(caSchool).toMatchObject({
+      kind: 'max',
+      amount_cents: 450_000,
+      period: 'month',
+      annual_cap_cents: 5_400_000,
+    });
+
+    // OK school boards (70 O.S. § 5-118(D)): up to $25/meeting, $1,200/yr
+    const okSchool = findPayAuthorityStructuredPay(
+      {
+        state: 'OK',
+        jurisdiction_kind: 'school_district',
+        office_type_id: 'school-board',
+        special_district_function: null,
+        population: 25_000,
+        placeholder: false,
+      },
+      rules,
+      NOW,
+    );
+    expect(okSchool).toMatchObject({
+      kind: 'max',
+      amount_cents: 2_500,
+      period: 'meeting',
+      annual_cap_cents: 120_000,
+    });
+
+    // CO school boards (C.R.S. § 22-32-104(6)): up to $150/day
+    const coSchool = findPayAuthorityStructuredPay(
+      {
+        state: 'CO',
+        jurisdiction_kind: 'school_district',
+        office_type_id: 'school-board',
+        special_district_function: null,
+        population: 15_000,
+        placeholder: false,
+      },
+      rules,
+      NOW,
+    );
+    expect(coSchool).toMatchObject({ kind: 'max', amount_cents: 15_000, period: 'day' });
+
+    // WY county officers (W.S. 18-3-107(a)(i)(D)): capped at circuit court judge ($153,700/yr)
+    const wyCounty = findPayAuthorityStructuredPay(
+      {
+        state: 'WY',
+        jurisdiction_kind: 'county',
+        office_type_id: 'sheriff',
+        special_district_function: null,
+        population: 30_000,
+        placeholder: false,
+      },
+      rules,
+      NOW,
+    );
+    expect(wyCounty).toMatchObject({
+      kind: 'max',
+      amount_cents: 15_370_000,
+      period: 'year',
+      annual_cap_cents: 15_370_000,
+    });
+
+    // Newly verified unpaid-by-law rules (CA soil, WY fire, WY school, NM school, ID school)
+    for (const sample of [
+      {
+        state: 'CA',
+        jurisdiction_kind: 'special_district',
+        office_type_id: 'soil-water-conservation-board',
+        special_district_function: 'SOIL',
+      },
+      {
+        state: 'WY',
+        jurisdiction_kind: 'special_district',
+        office_type_id: 'fire-district-board',
+        special_district_function: 'LOCAL FIRE',
+      },
+      {
+        state: 'WY',
+        jurisdiction_kind: 'school_district',
+        office_type_id: 'school-board',
+        special_district_function: null,
+      },
+      {
+        state: 'NM',
+        jurisdiction_kind: 'school_district',
+        office_type_id: 'school-board',
+        special_district_function: null,
+      },
+      {
+        state: 'ID',
+        jurisdiction_kind: 'school_district',
+        office_type_id: 'school-board',
+        special_district_function: null,
+      },
+    ]) {
+      const res = findPayAuthorityStructuredPay(
+        { ...sample, population: 10_000, placeholder: false },
+        rules,
+        NOW,
+      );
+      expect(res?.kind, `${sample.state}:${sample.jurisdiction_kind}`).toBe('unpaid');
+    }
+
+    // MT soil conservation district supervisors: MCA § 76-15-313(3) allows compensation on unanimous
+    // board approval (only barred for regular meetings) -> must NOT emit structured unpaid ($0).
+    const mtSoilStructured = findPayAuthorityStructuredPay(
+      {
+        state: 'MT',
+        jurisdiction_kind: 'special_district',
+        office_type_id: 'soil-water-conservation-board',
+        special_district_function: 'SOIL',
+        population: null,
+        placeholder: false,
+      },
+      rules,
+      NOW,
+    );
+    expect(mtSoilStructured).toBeNull();
+    const mtSoilFallback = findPayAuthorityFallback(
+      {
+        state: 'MT',
+        jurisdiction_kind: 'special_district',
+        office_type_id: 'soil-water-conservation-board',
+        special_district_function: 'SOIL',
+        population: null,
+        placeholder: false,
+      },
+      rules,
+      NOW,
+    );
+    expect(mtSoilFallback?.set_by).toBe('district_board');
+
+    // KY county officers uses the live KRS 64.5275 URL (not superseded statute id=48850).
+    const kyCounty = rules.find((r) => r.key === 'ky-county-officers');
+    expect(kyCounty?.verified).toBe('official_text');
+    expect(kyCounty?.source_url).toBe(
+      'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=23271',
+    );
+  });
 });

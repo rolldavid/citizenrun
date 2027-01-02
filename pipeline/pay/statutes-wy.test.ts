@@ -63,7 +63,7 @@ const county = {
 } as const;
 describe('Wyoming LSO current annual rates in Table 2', () => {
   it('checks the amount and seat count of each column, excluding the proposed budget row', async () => {
-    expect(rows).toHaveLength(5);
+    expect(rows.filter((r) => r.key.endsWith('-current'))).toHaveLength(5);
     const { template } = await fragmentTemplateForTest(
       join(import.meta.dirname, '../../data/templates/wy/courts.yaml'),
     );
