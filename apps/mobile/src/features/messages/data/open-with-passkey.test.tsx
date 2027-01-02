@@ -2,15 +2,20 @@ import type * as clientPackage from '@citizenrun/messaging/protected/client';
 import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { writeMeToCache } from '@/features/system';
+import { adoptMe, writeMeToCache } from '@/features/system';
 import { withoutChats } from '@/lib/chats-questions';
+import { passkeyOf } from '@/lib/chats-passkey';
 import { holdForChats, takeForChats } from '@/lib/chats-secret';
-import { noteMadeHere } from '@/lib/made-here';
+import { forgetOwnList, noteOwnList } from '@/lib/own-list-note';
 import { hasOnlyLooked, isSettled, noteOpen } from '@/lib/private-chats-note';
 import { privateChatsNow, showPrivateChats } from '@/lib/protected-chats';
 import type { OpenChats } from '@/lib/protected-chats';
 import { endSession, readSessionPersonWith } from '@/lib/session-generation';
-import { fixtureMe, FIXTURE_USER_ID } from '@/lib/view-models/__fixtures__/common';
+import {
+  fixtureMe,
+  fixtureMeKeeping,
+  FIXTURE_USER_ID,
+} from '@/lib/view-models/__fixtures__/common';
 import { ChatsSecret } from '@/platform/passkey/chats-secret';
 import { queryClient } from '@/platform/query-client';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
@@ -92,8 +97,12 @@ function now(): OpenChats {
   if (chats.status !== 'open') throw new Error(`expected open, got ${chats.status}`);
   return chats.open;
 }
-const secretOf = (): ChatsSecret =>
-  new ChatsSecret({ type: 'prf', credential: 'a-credential', output: new Uint8Array([7, 7]) });
+const secretOf = (isFromElsewhere = false): ChatsSecret =>
+  new ChatsSecret(
+    { type: 'prf', credential: 'a-credential', output: new Uint8Array([7, 7]) },
+    undefined,
+    isFromElsewhere,
+  );
 
 beforeEach(() => {
   privateCoreFake.reset();
@@ -102,7 +111,7 @@ beforeEach(() => {
     { method: 'GET', path: '/v1/me/blocks', reply: json(200, { items: [], nextCursor: null }) },
   ]);
   configureTestApiClient();
-  writeMeToCache(queryClient.get(), fixtureMe());
+  writeMeToCache(queryClient.get(), fixtureMeKeeping());
   readSessionPersonWith(() => ({ id: FIXTURE_USER_ID, signedInAt: '2026-11-16T12:00:00.000Z' }));
   showPrivateChats({ status: 'closed' });
 });
@@ -210,21 +219,22 @@ describe('beginning the list of an account', () => {
     return engine.given?.mayBegin;
   };
 
-  it('is left to the person, as nobody can check what the server says', async () => {
-    expect(await given()).toBe(false);
+  it('goes by itself, with nothing pressed', async () => {
+    expect(await given()).toBe(true);
   });
 
-  it('goes by itself only on the page that has just made the account', async () => {
-    noteMadeHere(FIXTURE_USER_ID);
-    expect(await given()).toBe(true);
-    endSession();
-    readSessionPersonWith(() => ({ id: FIXTURE_USER_ID, signedInAt: '2026-11-16T12:00:00.000Z' }));
+  it('is left to the person where this browser knew of one', async () => {
+    await noteOwnList({ account: FIXTURE_USER_ID, starts: 'the-list' });
     expect(await given()).toBe(false);
+    forgetOwnList();
+    await noteOwnList({ account: 'somebody-else', starts: 'the-list' });
+    expect(await given()).toBe(true);
+    forgetOwnList();
   });
 });
 
-describe('a client that lets nobody begin who was not told to', () => {
-  /** How the chats stand for somebody whose account was made long ago and never had any. */
+describe('somebody whose account was made long ago and never had any', () => {
+  /** How the chats stand for them. */
   const standing = async () => {
     const { chats, now } = client({ device: { state: 'new', hasNoList: true } });
     chats.sync.mockImplementation(async () => {
@@ -243,14 +253,55 @@ describe('a client that lets nobody begin who was not told to', () => {
     passkeys.areOpen = true;
   });
 
-  it('begins by itself, as ever, while passkeys are closed', async () => {
+  it('has them at once while passkeys are closed', async () => {
     passkeys.areOpen = false;
     stub.use([{ method: 'GET', path: '/v1/chat-devices', reply: NO_DEVICES }]);
     expect(await standing()).toEqual(['here', null]);
   });
 
-  it('asks the person once they are open', async () => {
+  it('has them at once as well once passkeys are open', async () => {
+    expect(await standing()).toEqual(['here', null]);
+  });
+
+  it('is asked where this browser knew of some', async () => {
+    await noteOwnList({ account: FIXTURE_USER_ID, starts: 'the-list' });
     expect(await standing()).toEqual(['elsewhere', 'first']);
+    forgetOwnList();
+  });
+});
+
+describe('the passkey of chats that are open', () => {
+  it('is there once the server lets passkeys keep chats, with nothing loaded anew', async () => {
+    writeMeToCache(queryClient.get(), fixtureMe());
+    client({ device: { state: 'active', hasPasskey: false } });
+    privateCoreFake.keep(FIXTURE_USER_ID);
+    openPrivateChats(FIXTURE_USER_ID);
+    expect(passkeyOf(await opened())).toBeNull();
+    writeMeToCache(queryClient.get(), fixtureMeKeeping());
+    expect(passkeyOf(now())).not.toBeNull();
+  });
+
+  it('stays away when the Me of somebody else comes while these chats are still open', async () => {
+    writeMeToCache(queryClient.get(), fixtureMe());
+    client({ device: { state: 'active', hasPasskey: false } });
+    privateCoreFake.keep(FIXTURE_USER_ID);
+    openPrivateChats(FIXTURE_USER_ID);
+    await opened();
+    adoptMe(queryClient.get(), { ...fixtureMeKeeping(), id: 'somebody-else' });
+    expect(passkeyOf(now())).toBeNull();
+    // Their own brings it, as ever.
+    adoptMe(queryClient.get(), fixtureMeKeeping());
+    expect(passkeyOf(now())).not.toBeNull();
+  });
+
+  it('stays away where the account has none, and is there where it has one', async () => {
+    writeMeToCache(queryClient.get(), fixtureMe());
+    client({ device: { ...AWAY, hasPasskey: false } });
+    openPrivateChats(FIXTURE_USER_ID);
+    expect(passkeyOf(await opened())).toBeNull();
+    client({ device: AWAY });
+    openPrivateChats(FIXTURE_USER_ID);
+    expect(passkeyOf(await opened())).not.toBeNull();
   });
 });
 
@@ -264,6 +315,33 @@ describe('the touch that has signed somebody in', () => {
       expect(chats.comeBack).toHaveBeenCalledTimes(1);
     });
     expect(seen).toEqual([[7, 7]]);
+  });
+
+  it('waits for a yes where the passkey is on another device, and goes with the chats', async () => {
+    const { chats, now } = client({ device: AWAY });
+    const secrets = [secretOf(true), secretOf(true)] as const;
+    holdForChats(FIXTURE_USER_ID, secrets[0]);
+    openPrivateChats(FIXTURE_USER_ID);
+    await opened();
+    await vi.waitFor(() => {
+      expect(takeForChats(FIXTURE_USER_ID)).toBeNull();
+    });
+    expect(secrets[0].leftMs).toBeGreaterThan(0);
+    // Another tab has opened them meanwhile.
+    now.device = { ...now.device, state: 'active' };
+    engine.tell();
+    await vi.waitFor(() => {
+      expect(secrets[0].leftMs).toBe(0);
+    });
+
+    now.device = { ...now.device, ...AWAY };
+    holdForChats(FIXTURE_USER_ID, secrets[1]);
+    openPrivateChats(FIXTURE_USER_ID);
+    await opened();
+    expect(secrets[1].leftMs).toBeGreaterThan(0);
+    endSession();
+    expect(secrets[1].leftMs).toBe(0);
+    expect(chats.comeBack).not.toHaveBeenCalled();
   });
 
   it.each([

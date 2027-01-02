@@ -18,8 +18,12 @@ export const placesRemovingBusy: SettingsPrivateChatsViewModel = pages.placesRem
 export const placesRemovingFailed: SettingsPrivateChatsViewModel = pages.placesRemovingFailed;
 export const placesLeaving: SettingsPrivateChatsViewModel = pages.placesLeaving;
 export const placesLeavingFailed: SettingsPrivateChatsViewModel = pages.placesLeavingFailed;
+export const placesLeavingNow: SettingsPrivateChatsViewModel = pages.placesLeavingNow;
+export const placesLeavingHere: SettingsPrivateChatsViewModel = pages.placesLeavingHere;
+export const placesLeavingHereBehind: SettingsPrivateChatsViewModel = pages.placesLeavingHereBehind;
 export const placesLeavingBehind: SettingsPrivateChatsViewModel = pages.placesLeavingBehind;
 export const placesLeavingUnkept: SettingsPrivateChatsViewModel = pages.placesLeavingUnkept;
+export const placesLeavingUnsent: SettingsPrivateChatsViewModel = pages.placesLeavingUnsent;
 export const placesLeavingLost: SettingsPrivateChatsViewModel = pages.placesLeavingLost;
 export const placesLeavingUnkeptFailed: SettingsPrivateChatsViewModel =
   pages.placesLeavingUnkeptFailed;

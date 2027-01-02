@@ -21,21 +21,9 @@ function noticeOf(failure: ApiFailure): Notice {
   return { code: failureCode(failure), retryAfterSeconds: retryAfterOf(failure) };
 }
 
-/** Passkeys alone sign this person in, and no new way in waits already (D-1235). */
-export function mayHaveLostAll(
-  me: Pick<Me, 'email' | 'signInMethods' | 'passkeyCount' | 'waitingWayIn'>,
-): boolean {
-  return (
-    me.passkeyCount > 0 &&
-    me.email === null &&
-    me.signInMethods.length === 0 &&
-    me.waitingWayIn === null
-  );
-}
-
 /** "I lost my passkey": a new passkey or an address, which signs in after a week (D-1235). */
 export function useLostPasskey({ me, onAsked }: { me: Me | null; onAsked: () => void }): {
-  /** Null where the account has another way in. */
+  /** Null where the account has another way in that is old enough, or one waits already. */
   begin: (() => void) | null;
   stop: () => void;
   vm: LostPasskeyViewModel | null;
@@ -44,7 +32,7 @@ export function useLostPasskey({ me, onAsked }: { me: Me | null; onAsked: () => 
   const [isOpen, setOpen] = useState(false);
   const [isBusy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
-  const [challenges] = useState(() => createChallengeKeeper('add'));
+  const [challenges] = useState(() => createChallengeKeeper('wait'));
   const [canMakeOne] = useState(() => passkey.isSupported());
 
   const done = (): void => {
@@ -79,9 +67,11 @@ export function useLostPasskey({ me, onAsked }: { me: Me | null; onAsked: () => 
     });
   };
 
+  // An account has one address: who has one asks for a passkey.
+  const canGiveAddress = me !== null && me.email === null;
   return {
     begin:
-      me !== null && mayHaveLostAll(me)
+      me !== null && me.mayAskForWayIn && (canMakeOne || canGiveAddress)
         ? () => {
             if (canMakeOne) challenges.prepare();
             setNotice(null);
@@ -96,7 +86,7 @@ export function useLostPasskey({ me, onAsked }: { me: Me | null; onAsked: () => 
       ? {
           stage: flow.stage === 'closed' ? 'choose' : flow.stage,
           onPasskey: canMakeOne ? onPasskey : null,
-          onEmail: flow.open,
+          onEmail: canGiveAddress ? flow.open : null,
           email: flow.email,
           code: flow.code,
           busy: isBusy,

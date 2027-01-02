@@ -290,7 +290,16 @@ describe('a block outside of the chats', () => {
     const unblocking = unblock();
     await settled();
     const pages = oneOfMany({
-      host: { ...browser, newId },
+      host: {
+        ...browser,
+        newId,
+        later: (after, work) => {
+          const timer = setTimeout(work, after * 1_000);
+          return () => {
+            clearTimeout(timer);
+          };
+        },
+      },
       name: FIXTURE_USER_ID,
       open: () => Promise.reject(new Error('the first tab runs them')),
       onNews: () => undefined,

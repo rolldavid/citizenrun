@@ -3,10 +3,12 @@ import { ApiError } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
+import { countInTurn } from '../limits/daily-limits.ts';
 import { storeReport } from '../safety/create-report.ts';
+import { storeRoomReport } from '../safety/report-room.ts';
 
 // Reports from protected chats, and what they and other refusals do to somebody who writes to strangers.
-// A report says which account it is about. Nothing of a chat can come with it, and none is named.
+// A report says which account or which group it is about. Nothing of a chat can come with it, and none is named.
 
 const DAY_SECONDS = 24 * 60 * 60;
 /** So many people turn the same person away within a day until that person may write to nobody new. */
@@ -37,6 +39,32 @@ export async function reportPerson(deps: Deps, viewer: Viewer, person: string): 
     said: { reason: 'other', note: null },
     addrHash: null,
     now: deps.clock.now(),
+  });
+}
+
+/**
+ * Stores that somebody reported a private group: who is in it now, was in it, or was invited. Once for
+ * each group, and a report made elsewhere is the same one.
+ */
+export async function reportGroup(deps: Deps, viewer: Viewer, room: string): Promise<void> {
+  const v = sql`${viewer.userId}::uuid`;
+  // index: rooms_pkey, room_members_pkey, room_invitations_room
+  const [found] = await deps.db.execute<{ id: string }>(
+    sql`select r.id from rooms r
+        where r.id = ${room}::uuid and r.kind = 'group'
+          and (exists (select 1 from room_members m where m.room_id = r.id and m.user_id = ${v})
+               or exists (select 1 from room_invitations i
+                          where i.room_id = r.id and i.invitee_id = ${v}))`,
+    'objects',
+  );
+  if (found === undefined) {
+    throw new ApiError('not_found');
+  }
+  const { id } = found;
+  const said = { reason: 'other', note: null, addrHash: null, now: deps.clock.now() } as const;
+  await deps.db.transaction(async (tx) => {
+    await countInTurn(tx, viewer.userId);
+    await storeRoomReport(tx, viewer, { type: 'room', id }, said);
   });
 }
 

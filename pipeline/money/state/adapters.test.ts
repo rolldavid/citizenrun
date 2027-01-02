@@ -75,9 +75,8 @@ import type { StateAdapterEntry, StateScopeEntry, StateWindowRule } from './type
 // The registered scopes with no entry in data/funding/scopes.yaml, ascending; [] when none.
 const STATES_AWAITING_SCOPE_ENTRY: readonly string[] = [];
 
-// The states with a data/funding/scopes.yaml entry and no registered adapter, ascending; [] when
-// none. Each such entry says `statewide: true` with no adapter to list a statewide filer.
-const STATES_AWAITING_ADAPTER: readonly string[] = [];
+// The states with a data/funding/scopes.yaml entry and no registered itemised adapter, ascending.
+const STATES_AWAITING_ADAPTER: readonly string[] = ['FL', 'MT', 'NE', 'TN'];
 
 /**
  * The campaign finance entries of states that have no adapter, each recorded `adapter: none` with
@@ -490,7 +489,7 @@ describe('the state funding registry', () => {
         id,
       ).toBe(true);
       expect(stateAdapterFor(expected.state), id).toBeNull();
-      expect(scopes.has(expected.state), id).toBe(false);
+      expect(scopes.has(expected.state), id).toBe(STATES_AWAITING_ADAPTER.includes(expected.state));
       expect(NO_ADAPTER, id).toContain(expected.state);
     }
   });

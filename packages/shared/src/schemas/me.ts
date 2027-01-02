@@ -197,6 +197,10 @@ export const KillSwitchesSchema = z
     protectedChats: FlagStateSchema,
     /** Files in those chats. While it is off none is taken; those that were sent can still be opened. */
     protectedFiles: FlagStateSchema,
+    /** The same for private groups. Readable messages in a group are refused then. */
+    protectedGroups: FlagStateSchema,
+    protectedLinking: FlagStateSchema,
+    protectedRecovery: FlagStateSchema,
     /** No readable private message is taken any more, also while protected chats are closed again. */
     protectedOnly: FlagStateSchema,
   })
@@ -229,6 +233,8 @@ export const MeSchema = z
     /** How many passkeys sign the account in. */
     passkeyCount: z.number().int().min(0),
     waitingWayIn: WaitingWayInSchema.nullable(),
+    /** Whether a new way in can be asked for without the passkey: no other way is old enough (D-1257). */
+    mayAskForWayIn: z.boolean(),
     role: z.enum(['user', 'admin']),
     status: z.enum(['active', 'suspended']),
     suspension: z.object({ reason: SuspendedReasonSchema, since: InstantSchema }).nullable(),

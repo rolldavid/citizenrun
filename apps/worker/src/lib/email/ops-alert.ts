@@ -57,7 +57,13 @@ type OpsAlertName =
   | 'keyLogStopped'
   | 'keyLogLate'
   | 'keyLogRefused'
-  | 'keyLogDumpStale';
+  | 'keyLogDumpStale'
+  | 'emailRefused'
+  | 'databasePutBack'
+  | 'restoreMarkStuck'
+  | 'workerAwayAtStart'
+  | 'storeKeyChanged'
+  | 'keyLogDamaged';
 type CostLineBody =
   | 'bodyStorage'
   | 'bodyUploadGrowth'
@@ -192,6 +198,11 @@ function subjectAndBody(
         subject: t('notifications:opsAlert.pushCredentials.subject', options),
         body: t('notifications:opsAlert.pushCredentials.body', options),
       };
+    case 'email_refused':
+      return {
+        subject: t('notifications:opsAlert.emailRefused.subject', options),
+        body: t('notifications:opsAlert.emailRefused.body', options),
+      };
     case 'cost_projection':
       return {
         subject: t('notifications:opsAlert.costProjection.subject', options),
@@ -278,6 +289,31 @@ function subjectAndBody(
       return {
         subject: t('notifications:opsAlert.keyLogDumpStale.subject', options),
         body: t('notifications:opsAlert.keyLogDumpStale.body', options),
+      };
+    case 'database_put_back':
+      return {
+        subject: t('notifications:opsAlert.databasePutBack.subject', options),
+        body: t('notifications:opsAlert.databasePutBack.body', options),
+      };
+    case 'restore_mark_stuck':
+      return {
+        subject: t('notifications:opsAlert.restoreMarkStuck.subject', options),
+        body: t('notifications:opsAlert.restoreMarkStuck.body', options),
+      };
+    case 'worker_away_at_start':
+      return {
+        subject: t('notifications:opsAlert.workerAwayAtStart.subject', options),
+        body: t('notifications:opsAlert.workerAwayAtStart.body', options),
+      };
+    case 'store_key_changed':
+      return {
+        subject: t('notifications:opsAlert.storeKeyChanged.subject', options),
+        body: t('notifications:opsAlert.storeKeyChanged.body', options),
+      };
+    case 'key_log_damaged':
+      return {
+        subject: t('notifications:opsAlert.keyLogDamaged.subject', options),
+        body: t('notifications:opsAlert.keyLogDamaged.body', options),
       };
     default:
       return assertNever(kind);

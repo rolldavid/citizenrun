@@ -11,7 +11,13 @@ import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
-import { chatting, openProtected, refused, two } from '../../testing/protected-chats.ts';
+import {
+  chatting,
+  closeEverySwitch,
+  openProtected,
+  refused,
+  two,
+} from '../../testing/protected-chats.ts';
 import { TestPhone } from '../../testing/protected-phone.ts';
 
 // Encrypted files of protected chats: from the device to the store of objects, and to the other one.
@@ -223,7 +229,7 @@ describe('a file of a protected chat', () => {
     expect([await linksOf(ann, [second]), await linksOf(ben, [second])]).toEqual([[], []]);
   });
 
-  it('is for a device, and only while uploads and files are open', async () => {
+  it('is for a device, and no switch stops it from the first file on', async () => {
     const { ann, ben, chat } = await chatting(testApp);
     const bare = await ann.another();
     await refused(await ask(bare, chat, 20), 'device_not_active');
@@ -231,26 +237,25 @@ describe('a file of a protected chat', () => {
       await bare.post('/chat-files/links', { files: [randomUUID()] }),
       'device_not_active',
     );
+    // Before the first one its own switch is asked, and that of uploads is not.
+    await turn('protected_files', false);
+    await refused(await ask(ann, chat, 20), 'uploads_paused');
+    await turn('protected_files', true);
+    await turn('uploads_open', false);
+    testApp.deps.clock.advance(60_000);
     const path = `/chat-queues/${chat}/texts`;
-    const [sent, waiting] = [
-      await uploaded(ann, chat, randomBytes(20)),
-      await uploaded(ann, chat, randomBytes(20)),
-    ];
-    const body = textWith(ann, [sent]);
+    const body = textWith(ann, [await uploaded(ann, chat, randomBytes(20))]);
     const place = await ann.took(await ann.post(path, body));
-    for (const key of ['uploads_open', 'protected_files']) {
-      await turn(key, false);
-      testApp.deps.clock.advance(60_000);
-      await refused(await ask(ann, chat, 20), 'uploads_paused');
-      await refused(await ann.post(path, textWith(ann, [waiting])), 'uploads_paused');
-      // What was sent before stays there: the same text again, and the file.
-      expect(await ann.took(await ann.post(path, body))).toEqual(place);
-      expect(await linksOf(ben, [sent])).toHaveLength(1);
-      await ann.took(await ann.post(path, textWith(ann, [])));
-      await turn(key, true);
-      testApp.deps.clock.advance(60_000);
-    }
-    await ann.took(await ann.post(path, textWith(ann, [waiting])));
+
+    await closeEverySwitch();
+    testApp.deps.clock.advance(60_000);
+    expect(await ann.took(await ann.post(path, body))).toEqual(place);
+    expect(await linksOf(ben, body.files)).toHaveLength(1);
+    const next = await uploaded(ben, chat, randomBytes(20));
+    await ben.took(await ben.post(path, textWith(ben, [next])));
+    expect(await linksOf(ann, [next])).toHaveLength(1);
+    const { flags } = await ann.took<{ flags: Record<string, unknown> }>(await ann.get('/me'));
+    expect(flags['protectedFiles']).toEqual({ enabled: true, message: null });
   });
 
   it('counts for its account, by number and by bytes, and a new account has less', async () => {

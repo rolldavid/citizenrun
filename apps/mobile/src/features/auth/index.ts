@@ -1,11 +1,12 @@
 export { useReauth } from './view-models/use-reauth';
 export type { Reauth } from './view-models/use-reauth';
 export { useLentReauth } from './view-models/use-lent-reauth';
-export { useWaysIn } from './view-models/use-ways-in';
+export { removalOf, useWaysIn } from './view-models/use-ways-in';
 export { createChatsWindow } from './view-models/chats-window';
 export type { ChatsTouch, ChatsWindow } from './view-models/chats-window';
+export { createPasskeyTouch } from './view-models/passkey-touch';
 export { useNeedsEmail } from './view-models/use-needs-email';
-export type { WayChange, WaysIn } from './view-models/use-ways-in';
+export type { KeepChats, WayChange, WaysIn } from './view-models/use-ways-in';
 export { useEmailCodeFlow } from './view-models/use-email-code-flow';
 export type { EmailCodeFlow } from './view-models/use-email-code-flow';
 export { useLogout, logout, logoutEverywhere, useLogoutEverywhere } from './data/logout';

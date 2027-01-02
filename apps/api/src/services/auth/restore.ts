@@ -15,6 +15,7 @@ import {
 } from '@citizenrun/shared';
 import type { CreateRestoreKeyBody, Logger, RestoreSessionBody } from '@citizenrun/shared';
 import { and, eq, gt } from 'drizzle-orm';
+import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
 import type { Platform, Viewer } from '../../middleware/session.ts';
@@ -316,6 +317,7 @@ export async function restoreSession(
       platform: ANDROID,
       now,
       authenticatedAt: new Date(Math.min(signedInAt, now.getTime() - ADMIN_RECENT_SIGNIN_MS)),
+      enqueue: enqueueOf(deps),
     });
   });
   return { userId: key.userId, session };
@@ -327,7 +329,7 @@ export async function restoreSession(
  */
 export async function endUnansweredSession(deps: Deps, sessionId: string): Promise<void> {
   try {
-    await deps.db.transaction((tx) => deleteSession(tx, sessionId));
+    await deps.db.transaction((tx) => deleteSession(tx, sessionId, { enqueue: enqueueOf(deps) }));
   } catch {
     deps.logger.warn('auth.restore_session_left');
   }

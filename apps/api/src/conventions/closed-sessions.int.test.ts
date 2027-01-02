@@ -76,7 +76,9 @@ describe('a session that was ended on purpose', () => {
     // Its hash and its end, and nothing else: this end has no reason to tell.
     const rows = await remembered();
     expect(rows).toHaveLength(2);
-    expect(rows).toEqual(expect.arrayContaining(kept.map((row) => ({ ...row, reason: null }))));
+    expect(rows).toEqual(
+      expect.arrayContaining(kept.map((row) => ({ ...row, reason: null, pushTokens: null }))),
+    );
     await refused(await me(phone), 'session_closed');
     await refused(await logoutAll(phone), 'session_closed');
     const answer = await me(browser);
@@ -159,7 +161,13 @@ describe('what the answer tells', () => {
           where table_schema = 'public' and table_name = 'closed_sessions' order by 1`,
       'objects',
     );
-    expect(columns).toEqual([{ name: 'expires_at' }, { name: 'reason' }, { name: 'token_hash' }]);
+    expect(columns.map(({ name }) => name)).toEqual([
+      'expires_at',
+      // Until the device is told (D-1257).
+      'push_tokens',
+      'reason',
+      'token_hash',
+    ]);
     const keys = await db.execute<{ name: string }>(
       sql`select conname as name from pg_constraint
           where conrelid = 'closed_sessions'::regclass and contype = 'f'`,
@@ -188,7 +196,7 @@ describe('a session that ended otherwise leaves nothing', () => {
     for (let made = 0; made < 20; made += 1) {
       clock.advance(1000);
       await db.transaction((tx) =>
-        createSession(tx, { userId: busy.id, platform: 'ios', now: clock.now() }),
+        createSession(tx, { userId: busy.id, platform: 'ios', now: clock.now(), enqueue: noJobs }),
       );
     }
     for (const auth of [expired, phone, oldest]) {
@@ -203,7 +211,9 @@ describe('a session that ended otherwise leaves nothing', () => {
     await db.transaction((tx) => markAccountDeleting(tx, closed.user.id, noJobs));
     const tokenHash = sha256Hex(replaced.phone.token);
     const [row] = await db.select().from(sessions).where(eq(sessions.tokenHash, tokenHash));
-    expect(await db.transaction((tx) => deleteSession(tx, row?.id ?? ''))).toBe(true);
+    expect(
+      await db.transaction((tx) => deleteSession(tx, row?.id ?? '', { enqueue: noJobs })),
+    ).toBe(true);
     await refused(await me(closed.phone), 'unauthenticated');
     await refused(await me(replaced.phone), 'unauthenticated');
     expect(await remembered()).toEqual([]);

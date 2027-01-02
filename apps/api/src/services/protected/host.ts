@@ -1,5 +1,12 @@
 import { randomUUID } from 'node:crypto';
-import { emitEvent, settleNewChat, visibleTo } from '@citizenrun/db';
+import {
+  emitEvent,
+  isPartBegun,
+  isPartOpen,
+  partOpen,
+  settleNewChat,
+  visibleTo,
+} from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import {
   chatPoints,
@@ -15,7 +22,7 @@ import type { ProtectedHost } from '@citizenrun/messaging/server/protected';
 import { ApiError, assertNever, newId } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
-import { enqueueOf, flagsOf } from '../../deps.ts';
+import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { deleteSession } from '../auth/sessions.ts';
 import { sayableChecks } from './sayable.ts';
@@ -28,27 +35,22 @@ const WAKE_ONCE_SECONDS = 10;
 
 type Part = Parameters<ProtectedHost['isOpen']>[0];
 
-const isOn = (key: 'protected_chats' | 'protected_files' | 'dms_open'): SQL =>
-  // index: app_flags_pkey
-  sql`exists (select 1 from app_flags where key = ${key} and enabled)`;
-
-/**
- * One switch opens it all; the switch of private messages stops starting and sending too, but not the
- * change that takes a lost device out.
- */
+/** What of private chats is open now. No switch of anything else stops a part of them. */
 function isOpen(part: Part): SQL {
   switch (part) {
     case 'protected_only':
+      return isPartBegun('protected_chats');
     case 'protected_devices_open':
     case 'protected_changes_open':
-      return isOn('protected_chats');
     case 'protected_start_open':
     case 'protected_send_open':
-      return sql`(${isOn('protected_chats')} and ${isOn('dms_open')})`;
+      return partOpen('protected_chats');
     case 'protected_files_open':
-      return sql`(${isOn('protected_chats')} and ${isOn('protected_files')} and ${isOn('dms_open')})`;
+      return partOpen('protected_files');
     case 'protected_groups_open':
+      return partOpen('protected_groups');
     case 'protected_recovery_open':
+      return partOpen('protected_recovery');
     case 'protected_reports_open':
       return sql`false`;
     default:
@@ -56,12 +58,18 @@ function isOpen(part: Part): SQL {
   }
 }
 
-/** Tells a person that something waits. The job names them alone, so no table says who wrote to whom. */
-async function wakePerson(deps: Deps, tx: Tx, userId: string): Promise<void> {
-  await enqueueOf(deps)(
+/**
+ * Tells people that something waits. Each job names one of them alone, so no table says who wrote to whom
+ * or who is in a chat together. A group may be a thousand, and its row is held meanwhile.
+ */
+async function wakePeople(deps: Deps, tx: Tx, people: readonly string[]): Promise<void> {
+  await deps.queue.enqueueEach(
     'notify.push',
-    { kind: 'waiting', userId, sessionIds: null },
-    { tx, debounce: { seconds: WAKE_ONCE_SECONDS, key: `waiting:${userId}` } },
+    people.map((userId) => ({
+      key: `waiting:${userId}`,
+      payload: { kind: 'waiting', userId, sessionIds: null },
+    })),
+    { tx, seconds: WAKE_ONCE_SECONDS },
   );
 }
 
@@ -98,14 +106,17 @@ function hostOf(
       }
     },
     wake: async (tx, { queueId, from }) => {
-      for (const userId of await peopleToWake(tx, { queueId, from })) {
-        await wakePerson(deps, tx, userId);
-      }
+      await wakePeople(deps, tx, await peopleToWake(tx, { queueId, from }));
     },
     endSessions: async (tx, sessionIds) => {
       for (const id of sessionIds) {
         // A fresh start says nothing of a lost device: the others keep what they have, closed (D-1265).
-        await deleteSession(tx, id, { isClosed: !isFreshStart });
+        const enqueue = enqueueOf(deps);
+        await deleteSession(
+          tx,
+          id,
+          isFreshStart ? { isFreshStart, enqueue } : { isClosed: true, tells: true, enqueue },
+        );
       }
     },
     store: {
@@ -132,7 +143,7 @@ function hostOf(
         if (notice.event !== 'chat_started' || tx === undefined) {
           throw new Error('A protected chat told what it cannot know.');
         }
-        return wakePerson(deps, tx, notice.userId);
+        return wakePeople(deps, tx, [notice.userId]);
       },
       settleFlags: () => Promise.reject(new Error('No text of a protected chat is ever flagged.')),
       settleNewChat,
@@ -182,9 +193,24 @@ export function protectedOf(
   return store;
 }
 
-/** 503 protected_paused until private messages are encrypted ones. */
+/** Whether private groups are open. While they are not, nothing here is larger than two people need. */
+export async function groupsOpen(deps: Deps): Promise<boolean> {
+  return isPartOpen(deps.db, 'protected_groups');
+}
+
+/** 503 protected_paused while the way in for another device, or the sealed copy, is closed. */
+export async function requirePart(
+  deps: Deps,
+  part: 'protected_linking' | 'protected_recovery',
+): Promise<void> {
+  if (!(await isPartOpen(deps.db, part))) {
+    throw new ApiError('protected_paused');
+  }
+}
+
+/** 503 protected_paused until private messages are encrypted ones. Every route of them begins here. */
 export async function requireProtected(deps: Deps): Promise<void> {
-  if (!(await flagsOf(deps).isOn('protected_chats'))) {
+  if (!(await isPartOpen(deps.db, 'protected_chats'))) {
     throw new ApiError('protected_paused');
   }
 }

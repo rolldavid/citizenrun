@@ -1,5 +1,5 @@
-import { createEnqueue } from '@citizenrun/db';
-import type { Enqueue } from '@citizenrun/db';
+import { createEnqueue, createEnqueueEach } from '@citizenrun/db';
+import type { Enqueue, EnqueueEach } from '@citizenrun/db';
 import type { Logger } from '@citizenrun/shared';
 import { PgBoss } from 'pg-boss';
 import type { ApiEnv } from '../env.ts';
@@ -25,7 +25,7 @@ function errorClassOf(error: unknown): string {
 export async function createApiQueue(
   env: ApiEnv,
   logger: Logger,
-): Promise<{ boss: PgBoss; enqueue: Enqueue; stop(): Promise<void> }> {
+): Promise<{ boss: PgBoss; enqueue: Enqueue; enqueueEach: EnqueueEach; stop(): Promise<void> }> {
   const boss = new PgBoss({
     connectionString: env.DATABASE_URL,
     supervise: false,
@@ -42,6 +42,7 @@ export async function createApiQueue(
   return {
     boss,
     enqueue: createEnqueue(boss),
+    enqueueEach: createEnqueueEach(boss),
     // pg-boss 12's stop() resolves once the instance has stopped; it has no `wait` option.
     stop: async () => {
       await boss.stop({ graceful: true, timeout: API_QUEUE_STOP_TIMEOUT_MS });

@@ -3,18 +3,18 @@ import { useSyncExternalStore } from 'react';
 import { storage } from '@/platform/storage';
 import type { PlacesNote } from '@/platform/storage';
 
-// What this device keeps of the questions about the other places of somebody's private chats: whether
-// they are still to be asked which ones are theirs, up to when they were told of new ones, and that they
-// have read that something is missing.
+// What this device keeps of the questions about the other places of somebody's private chats: for which
+// return to their chats they have said which ones are theirs, up to when they were told of new ones, and that
+// they have read that something is missing. Whether there is something to ask is for the chats to say.
 
 export type { PlacesNote } from '@/platform/storage';
 
 export function placesNoteOf(person: string): Omit<PlacesNote, 'person'> {
   const held = storage.get('privateChats.places');
   if (held?.person !== person) return {};
-  const { asks, toldUntil, knowsMissing } = held;
+  const { answeredFor, toldUntil, knowsMissing } = held;
   return {
-    ...(asks === undefined ? {} : { asks }),
+    ...(answeredFor === undefined ? {} : { answeredFor }),
     ...(toldUntil === undefined ? {} : { toldUntil }),
     ...(knowsMissing === undefined ? {} : { knowsMissing }),
   };
@@ -44,17 +44,15 @@ export function usePlacesWrites(): number {
   );
 }
 
-/** A passkey has just opened the chats here: the person is still to be asked about the others. */
-export function notePlacesAsk(person: string, passkey: string | null): void {
-  // What the chats lacked before says nothing of these.
+/** A passkey has just opened the chats here: what they lacked before says nothing of these. */
+export function noteChatsBack(person: string): void {
   const { knowsMissing: _, ...note } = placesNoteOf(person);
-  write(person, { ...note, asks: { passkey } });
+  write(person, note);
 }
 
-/** They were asked, or there is nothing to ask. */
-export function notePlacesAsked(person: string): void {
-  const { asks: _, ...note } = placesNoteOf(person);
-  write(person, note);
+/** They were asked after the return that counts up to then, or there is nothing to ask. */
+export function notePlacesAsked(person: string, answeredFor: string): void {
+  write(person, { ...placesNoteOf(person), answeredFor });
 }
 
 /** They know of every place that was added up to then. */

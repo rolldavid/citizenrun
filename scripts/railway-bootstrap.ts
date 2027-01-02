@@ -790,6 +790,7 @@ export const SEALED: readonly { service: string; key: string }[] = [
   { service: 'worker', key: 'KEY_LOG_NAME_SECRET' },
   { service: 'worker', key: 'KEY_LOG_SIGNING_KEY' },
   { service: 'worker', key: 'KEY_LOG_DB_PASSWORD' },
+  { service: 'api', key: 'CHAT_STORE_KEYS' },
   ...OWNER_VALUE_TARGETS.filter((row) => row.sealed).flatMap((row) =>
     row.services.map((service) => ({ service, key: row.variable })),
   ),

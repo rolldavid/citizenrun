@@ -124,6 +124,17 @@ export function createLogSource(db: Db): LogSource {
   };
 }
 
+/** Some names that stand in the log as they are, each time others. */
+export async function someLogged(db: Db, most: number): Promise<LogName[]> {
+  // index: none, once a day it reads the table from end to end
+  const rows = await db.execute<Pick<TrueRow, 'kind' | 'name'>>(
+    sql`select kind, name from chat_log_names
+        where is_logged and wanted is null and refused is null order by random() limit ${most}`,
+    'objects',
+  );
+  return rows.map(nameOf);
+}
+
 const PEOPLE_PER_BATCH = 500;
 
 /**

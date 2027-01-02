@@ -2,10 +2,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { ContestOffice, ParseContext } from '../../../filings/types.ts';
+import { foldUnitName } from '../../../stages/contests/resolve.ts';
+import type { UnitIndexEntry } from '../../../stages/contests/resolve.ts';
 import { SOURCE as nmSource } from '../nm.ts';
 import { resolveResultContest } from '../contest.ts';
 import type { InventoryResolveContext } from '../contest.ts';
-import { resolveOffice } from './nm.ts';
+import { placeNmContestForInventory, resolveOffice, resolveOfficeWithSeat } from './nm.ts';
 
 const DIR = join(import.meta.dirname, '../../__fixtures__/state-results-2/nm');
 const URL_OF = 'https://nm.elstats.civera.com/api/download_search.csv';
@@ -1016,5 +1018,390 @@ describe('New Mexico results contest map', () => {
       'nm-roosevelt-hospital',
     );
     expect(mkOff('WATER AND SANITATION DIRECTOR', 'ELDORADO AREA WSD')).toBe('nm-eldorado-water');
+  });
+
+  it('places districted county commissioners on single whole-board NM county offices with distinct district seatKeys', () => {
+    const boardParse: ParseContext = {
+      ...PARSE,
+      jurisdictions: [
+        ...PARSE.jurisdictions,
+        { key: 'census:350017', kind: 'county', name: 'Grant County', parentKey: 'state:NM' },
+        { key: 'census:350029', kind: 'county', name: 'Luna County', parentKey: 'state:NM' },
+        { key: 'census:350009', kind: 'county', name: 'Curry County', parentKey: 'state:NM' },
+      ],
+      offices: [
+        ...OFFICES,
+        {
+          slug: 'nm-grant-county-board-of-county-commissioners',
+          title: 'Grant County Board of County Commissioners',
+          jurisdictionKey: 'census:350017',
+          districtKey: 'tiger:county:35017',
+          officeTypeId: 'county-commission',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-luna-county-board-of-county-commissioners',
+          title: 'Luna County Board of County Commissioners',
+          jurisdictionKey: 'census:350029',
+          districtKey: 'tiger:county:35029',
+          officeTypeId: 'county-commission',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-curry-county-board-of-county-commissioners',
+          title: 'Curry County Board of County Commissioners',
+          jurisdictionKey: 'census:350009',
+          districtKey: 'tiger:county:35009',
+          officeTypeId: 'county-commission',
+          seats: 5,
+          placeholder: false,
+        },
+      ],
+    };
+
+    const mkBoardTally = (
+      contestName: string,
+      districtText: string | null,
+      jurisdictionText: string,
+    ) => ({
+      contestName,
+      districtText,
+      jurisdictionText,
+      partyText: null,
+      electionLabel: 'General',
+      magnitude: 1,
+      candidates: [
+        { name: 'Morgan Sample', partyText: 'DEM', votes: 2100, writeIn: false },
+        { name: 'Casey Sample', partyText: 'REP', votes: 1850, writeIn: false },
+      ],
+      writeInTotal: 0,
+    });
+
+    expect(
+      resolveResultContest(
+        'NM',
+        mkBoardTally('County Commissioner', 'District 1', 'Grant'),
+        '2026-11-03',
+        'https://electionresults.sos.nm.gov/resultsCSV.aspx?eid=2917',
+        boardParse,
+        nmSource,
+        EMPTY_INVENTORY,
+      ),
+    ).toEqual({
+      officeSlug: 'nm-grant-county-board-of-county-commissioners',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+      seatKey: 'district-1',
+    });
+
+    expect(
+      resolveResultContest(
+        'NM',
+        mkBoardTally('County Commissioner District 02', null, 'Grant'),
+        '2026-11-03',
+        'https://electionresults.sos.nm.gov/resultsCSV.aspx?eid=2917',
+        boardParse,
+        nmSource,
+        EMPTY_INVENTORY,
+      ),
+    ).toEqual({
+      officeSlug: 'nm-grant-county-board-of-county-commissioners',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+      seatKey: 'district-2',
+    });
+
+    expect(
+      resolveOfficeWithSeat(
+        {
+          name: 'Morgan Sample',
+          first_name: null,
+          middle_name: null,
+          last_name: null,
+          suffix: null,
+          office_text: 'County Commissioner',
+          district_text: 'Luna - 3',
+          jurisdiction_text: 'Luna',
+          party: null,
+          filed_on: null,
+          status: 'filed',
+          election_date: '2026-11-03',
+          source_url: URL_OF,
+        },
+        boardParse,
+      ),
+    ).toEqual({
+      officeSlug: 'nm-luna-county-board-of-county-commissioners',
+      seatLabel: 'district-3',
+    });
+
+    expect(
+      resolveResultContest(
+        'NM',
+        mkBoardTally('County Commissioner - District 4', 'CURRY COUNTY COMMISSION DIST 4', 'Curry'),
+        '2026-11-03',
+        'https://electionresults.sos.nm.gov/resultsCSV.aspx?eid=2917',
+        boardParse,
+        nmSource,
+        EMPTY_INVENTORY,
+      ),
+    ).toEqual({
+      officeSlug: 'nm-curry-county-board-of-county-commissioners',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+      seatKey: 'district-4',
+    });
+  });
+
+  it('places official NM local and county canvass titles for Stage 3b inventory while excluding statewide/federal contests', () => {
+    const mkUnit = (
+      key: string,
+      kind: UnitIndexEntry['kind'],
+      name: string,
+      countyGeoids: readonly string[] = [],
+    ): UnitIndexEntry => ({
+      key,
+      kind,
+      name,
+      folded: foldUnitName(name, []),
+      countyGeoids,
+      active: true,
+    });
+    const units: readonly UnitIndexEntry[] = [
+      mkUnit('census:350017', 'county', 'Grant County', ['35017']),
+      mkUnit('census:350101', 'city', 'Wagon Mound village', ['35033']),
+      mkUnit('census:350102', 'city', 'Mosquero village', ['35021']),
+      mkUnit('census:350103', 'city', 'Angel Fire village', ['35007']),
+      mkUnit('census:350201', 'school_district', 'Dora Consolidated Schools', ['35041']),
+      mkUnit('census:350202', 'school_district', 'Belen Consolidated Schools', ['35061']),
+      mkUnit(
+        'census:350301',
+        'special_district',
+        'DeBaca County Soil and Water Conservation District',
+        ['35011'],
+      ),
+      mkUnit('census:350302', 'special_district', 'Eldorado Area Water and Sanitation District', [
+        '35049',
+      ]),
+      mkUnit('census:350303', 'special_district', 'Roosevelt County Special Hospital District', [
+        '35041',
+      ]),
+      mkUnit(
+        'census:350304',
+        'special_district',
+        'Southern Sandoval County Arroyo Flood Control Authority',
+        ['35043'],
+      ),
+    ];
+
+    expect(
+      placeNmContestForInventory(
+        {
+          source: 'nm-sos-results',
+          officeText: 'Councilor At Large',
+          districtText: 'WAGON MOUND',
+          jurisdictionText: 'Mora',
+        },
+        units,
+      ),
+    ).toEqual({
+      unitKey: 'census:350101',
+      officeTypeId: 'city-council',
+      label: null,
+      title: 'Council',
+    });
+
+    expect(
+      placeNmContestForInventory(
+        {
+          source: 'nm-sos-results',
+          officeText: 'MAYOR',
+          districtText: '031 MOSQUERO',
+          jurisdictionText: 'Harding',
+        },
+        units,
+      ),
+    ).toEqual({
+      unitKey: 'census:350102',
+      officeTypeId: 'mayor',
+      label: null,
+      title: 'Mayor',
+    });
+
+    expect(
+      placeNmContestForInventory(
+        {
+          source: 'nm-sos-results',
+          officeText: 'MEMBER OF THE BOARD OF EDUCATION',
+          districtText: 'BELEN CONSOLIDATED SCHOOL DISTRICT 87-5',
+          jurisdictionText: 'Valencia',
+        },
+        units,
+      ),
+    ).toEqual({
+      unitKey: 'census:350202',
+      officeTypeId: 'school-board',
+      label: null,
+      title: 'Board of Education',
+    });
+
+    expect(
+      placeNmContestForInventory(
+        {
+          source: 'nm-sos-results',
+          officeText: 'SCHOOL BOARD MEMBER',
+          districtText: 'DORA 60-1',
+          jurisdictionText: 'Roosevelt',
+        },
+        units,
+      ),
+    ).toEqual({
+      unitKey: 'census:350201',
+      officeTypeId: 'school-board',
+      label: null,
+      title: 'Board of Education',
+    });
+
+    expect(
+      placeNmContestForInventory(
+        {
+          source: 'nm-sos-results',
+          officeText: 'MUNICIPAL JUDGE',
+          districtText: 'ANGEL FIRE - 600',
+          jurisdictionText: 'Colfax',
+        },
+        units,
+      ),
+    ).toEqual({
+      unitKey: 'census:350103',
+      officeTypeId: 'trial-judge',
+      label: null,
+      title: 'Municipal Judge',
+    });
+
+    expect(
+      placeNmContestForInventory(
+        {
+          source: 'nm-sos-results',
+          officeText: 'SOIL & WATER CONSERVATION BOARD',
+          districtText: 'DE BACA',
+          jurisdictionText: null,
+        },
+        units,
+      ),
+    ).toEqual({
+      unitKey: 'census:350301',
+      officeTypeId: 'soil-water-conservation-board',
+      label: null,
+      title: 'Board of Supervisors',
+    });
+
+    expect(
+      placeNmContestForInventory(
+        {
+          source: 'nm-sos-results',
+          officeText: 'WATER AND SANITATION DIRECTOR',
+          districtText: 'ELDORADO AREA WSD',
+          jurisdictionText: null,
+        },
+        units,
+      ),
+    ).toEqual({
+      unitKey: 'census:350302',
+      officeTypeId: 'water-district-board',
+      label: null,
+      title: 'Board of Directors',
+    });
+
+    expect(
+      placeNmContestForInventory(
+        {
+          source: 'nm-sos-results',
+          officeText: 'SPECIAL HOSPITAL DISTRICT TRUSTEE',
+          districtText: 'ROOSEVELT COUNTY HOSPITAL',
+          jurisdictionText: null,
+        },
+        units,
+      ),
+    ).toEqual({
+      unitKey: 'census:350303',
+      officeTypeId: 'hospital-district-board',
+      label: null,
+      title: 'Board of Trustees',
+    });
+
+    expect(
+      placeNmContestForInventory(
+        {
+          source: 'nm-sos-results',
+          officeText: 'FLOOD CONTROL AUTHORITY DIRECTOR',
+          districtText: 'SSCAFCA',
+          jurisdictionText: null,
+        },
+        units,
+      ),
+    ).toEqual({
+      unitKey: 'census:350304',
+      officeTypeId: 'special-district-other',
+      label: null,
+      title: 'Board of Directors',
+    });
+
+    expect(
+      placeNmContestForInventory(
+        {
+          source: 'nm-sos-results',
+          officeText: 'COUNTY COMMISSIONER DISTRICT 1',
+          districtText: 'DISTRICT 1',
+          jurisdictionText: 'Grant',
+        },
+        units,
+      ),
+    ).toEqual({
+      unitKey: 'census:350017',
+      officeTypeId: 'county-commission',
+      label: 'DISTRICT 1',
+      title: 'Board of County Commissioners',
+    });
+
+    // Statewide, federal, legislative, and non-NM-SOS sources stay excluded.
+    expect(
+      placeNmContestForInventory(
+        {
+          source: 'nm-sos-results',
+          officeText: 'Governor',
+          districtText: null,
+          jurisdictionText: null,
+        },
+        units,
+      ),
+    ).toBeNull();
+    expect(
+      placeNmContestForInventory(
+        {
+          source: 'nm-sos-results',
+          officeText: 'United States Representative',
+          districtText: 'District 2',
+          jurisdictionText: null,
+        },
+        units,
+      ),
+    ).toBeNull();
+    expect(
+      placeNmContestForInventory(
+        {
+          source: 'medsl',
+          officeText: 'Councilor At Large',
+          districtText: 'WAGON MOUND',
+          jurisdictionText: 'Mora',
+        },
+        units,
+      ),
+    ).toBeNull();
   });
 });

@@ -61,9 +61,13 @@ const PA_FULL_ADDRESS_TO_ZIP_RE =
   /,?\s*(?:\d{1,5}\s+[A-Za-z0-9.'#-]+(?:\s+[A-Za-z0-9.'#-]+){0,6}|P\.?\s*O\.?\s*Box\s+[A-Za-z0-9-]+|R\.?\s*[DR]\.?\s*#?\d+(?:\s*,?\s*Box\s+[A-Za-z0-9-]+)?)(?:\s*,\s*[A-Za-z0-9.'# -]{1,35}){0,2}\s*,?\s*\bPA\s+\d{5}(?:-\d{4})?\b/giu;
 
 const PA_STREET_WITH_TOWN_RE =
-  /,?\s*(?:\d{1,5}\s+[A-Za-z0-9.'-]+(?:\s+[A-Za-z0-9.'-]+){0,4}\s+(?:St|Street|Ave|Avenue|Rd|Road|Dr|Drive|Ln|Lane|Ct|Court|Cir|Circle|Way|Blvd|Boulevard|Hwy|Highway|Pike|Terrace|Ter|Trail|Trl|Ext|Pl|Place|Alley|Run|Parkway|Pkwy|Loop|Hollow|Hill|Ridge|Creek|View)\b\.?|P\.?\s*O\.?\s*Box\s+[A-Za-z0-9-]+|R\.?\s*[DR]\.?\s*#?\d+(?:\s*,?\s*Box\s+[A-Za-z0-9-]+)?)(?:\s*,\s*[A-Za-z.' -]{2,30}(?:\s*,\s*(?:PA(?:\s+\d{5}(?:-\d{4})?)?)?)?)?/giu;
+  /,?\s*(?:\d{1,5}\s+(?:State\s+)?(?:Route|Rt\.?|SR|US)\s+\d+[A-Za-z]?|\d{1,5}\s+[A-Za-z0-9.'-]+(?:\s+[A-Za-z0-9.'-]+){0,4}\s+(?:St|Street|Ave|Avenue|Rd|Road|Dr|Drive|Ln|Lane|Ct|Court|Cir|Circle|Way|Blvd|Boulevard|Hwy|Highway|Pike|Terrace|Ter|Trail|Trl|Ext|Pl|Place|Alley|Run|Parkway|Pkwy|Loop|Hollow|Hill|Ridge|Creek|View|Route|Rt|SR|Turnpike|Tpke|Pass|Path|Bend|Fork|Meadow|Mountain|Mtn|Gap|Valley|Heights|Hts|Manor|Woods|Knoll|Point|Pt|Glen|Cove|Dale|Springs|Spring|Lake|Park|Square|Sq|Center|Ctr|Crossing|Xing|Trace|Spur)\b\.?|P\.?\s*O\.?\s*Box\s+[A-Za-z0-9-]+|R\.?\s*[DR]\.?\s*#?\d+(?:\s*,?\s*Box\s+[A-Za-z0-9-]+)?)(?:\s*,\s*[A-Za-z.' -]{2,30}(?:\s*,\s*(?:PA(?:\s+\d{5}(?:-\d{4})?)?|\d{5}(?:-\d{4})?)?)?)?/giu;
 
-const PA_COMMA_TOWN_STATE_ZIP_RE = /,\s*[A-Za-z.' -]{2,30},\s*PA\s+\d{5}(?:-\d{4})?\b/giu;
+const PA_COMMA_TOWN_STATE_ZIP_RE =
+  /,\s*[A-Za-z.' -]{2,30},\s*(?:PA(?:\s+\d{5}(?:-\d{4})?)?|\d{5}(?:-\d{4})?)\b/giu;
+
+const PA_TRAILING_COMMA_TOWN_RE =
+  /,\s*(?!(?:Jr\.?|Sr\.?|II|III|IV|V)\s*,)[A-Za-z.' -]{2,30}\s*,(?!\s*(?:Jr\.?|Sr\.?|II|III|IV|V)\b)/giu;
 
 const PA_CONTACT_RE =
   /(?:\S+@\S+|\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}|\bPA\s+\d{5}(?:-\d{4})?\b|\bP\.?\s*O\.?\s*Box\b|\bR\.?\s*D\.?\s*#?\d|\bR\.?\s*R\.?\s*#?\d|\b\d{1,5}\s+[A-Za-z0-9.'-]+(?:\s+[A-Za-z0-9.'-]+){0,3}\s+(?:St|Street|Ave|Avenue|Rd|Road|Dr|Drive|Ln|Lane|Ct|Court|Cir|Circle|Way|Blvd|Boulevard|Hwy|Highway|Pike|Terrace|Ter|Trail|Trl|Ext|Pl|Place|Alley|Run|Parkway|Pkwy)\b\.?)/giu;
@@ -92,6 +96,7 @@ function stripPaContact(raw: string): string {
       .replace(PA_STREET_WITH_TOWN_RE, ' ')
       .replace(PA_COMMA_TOWN_STATE_ZIP_RE, ' ')
       .replace(PA_CONTACT_RE, ' ')
+      .replace(PA_TRAILING_COMMA_TOWN_RE, ' ')
       .replace(/\b\d{5}(?:-\d{4})?\b/gu, ' '),
   );
 }
@@ -810,7 +815,7 @@ export function parsePaSomersetDirectoryLines(
     if (
       line === '' ||
       /^Page\s+\d/iu.test(line) ||
-      /^(?:YEAR\s+TO\s+BE(?:\s+ELECTED)?|TERM\s+EXPIRES?|NAME\s+ADDRESS|SOMERSET\s+COUNTY|VOTER\s+REGISTRATION|ELECTED\s+OFFICIALS?|MUNICIPAL\s+OFFICIALS?)$/iu.test(
+      /^(?:YEAR\s+TO\s+BE(?:\s+ELECTED)?|TERM\s+EXPIRES?|NAME\s+ADDRESS|SOMERSET\s+COUNTY|VOTER\s+REGISTRATION|ELECTED\s+OFFICIALS?|MUNICIPAL\s+OFFICIALS?)\b/iu.test(
         line,
       )
     ) {
@@ -1551,7 +1556,10 @@ export function parsePaCentreAuditorsLines(
     if (line === '' || /^Page\s+\d/iu.test(line)) continue;
 
     const unitHeading = parsePaMunicipalityHeading(
-      line.replace(/\s+(?:COUNCIL|SUPERVISORS?)$/iu, ''),
+      line.replace(
+        /\s+(?:COUNCIL|SUPERVISORS?|COMMISSIONERS?|(?:MUNICIPAL\s+)?OFFICIALS?|DIRECTORY)$/iu,
+        '',
+      ),
     );
     if (unitHeading !== null) {
       currentUnit = unitHeading;
@@ -1639,7 +1647,10 @@ export function parsePaDottedAuditorsLines(
     if (line === '' || /^Page\s+\d/iu.test(line)) continue;
 
     const unitHeading = parsePaMunicipalityHeading(
-      line.replace(/\s+(?:COUNCIL|SUPERVISORS?)$/iu, ''),
+      line.replace(
+        /\s+(?:COUNCIL|SUPERVISORS?|COMMISSIONERS?|(?:MUNICIPAL\s+)?OFFICIALS?|DIRECTORY)$/iu,
+        '',
+      ),
     );
     if (unitHeading !== null) {
       currentUnit = unitHeading;
@@ -1649,6 +1660,42 @@ export function parsePaDottedAuditorsLines(
 
     if (currentUnit === null || currentUnit.kind !== 'township') {
       inAuditors = false;
+      continue;
+    }
+
+    const inlineAuditors = /^(?:Board\s+of\s+|Elected\s+|Township\s+)?Auditors?\s*:\s*(.+)$/iu.exec(
+      line,
+    );
+    if (inlineAuditors?.[1] !== undefined) {
+      inAuditors = true;
+      const rhs = words(inlineAuditors[1]);
+      if (rhs !== '' && !PA_FIRM_OR_CPA_RE.test(rhs)) {
+        const lineWithoutZip = rhs.replace(/\bPA\s+\d{5}(?:-\d{4})?\b/giu, ' ');
+        const yearMatch = /\b(20\d{2})\b/u.exec(lineWithoutZip);
+        const termEnd = yearMatch?.[1] ?? null;
+        const beforeDots = words(
+          lineWithoutZip.replace(/[.\u2026]{2,}.*$/u, '').replace(/\u2026+.*$/u, ''),
+        );
+        const stripped = beforeDots !== '' ? beforeDots : stripLeaderDots(lineWithoutZip);
+        const withoutYear = stripPaContact(
+          stripped
+            .replace(/\b(?:Term\s+Ends?|Exp(?:ires?)?)\b[:\s]*/giu, '')
+            .replace(/\b20\d{2}\b/gu, ''),
+        );
+        const holder = parsePaCountyPerson(withoutYear);
+        if (holder !== null) {
+          pushPaRow(rows, seen, ctx, {
+            unitName: currentUnit.name,
+            unitKind: 'township',
+            officeTitle: 'Auditor',
+            bodyName: 'Board of Auditors',
+            seat: null,
+            holder,
+            termEnd,
+            quote: `${currentUnit.name} Township | Auditor | ${holder.full}${termEnd ? ` | ${termEnd}` : ''}`,
+          });
+        }
+      }
       continue;
     }
 
@@ -1828,6 +1875,13 @@ export async function readPaCountyDirectory(
 
   if (rows.length === 0) {
     return { kind: 'format', directory: entry.directory, url: fetched.finalUrl };
+  }
+  if (lines.length >= 20 && rows.length * 10 < lines.length) {
+    ctx.log.warn('pa_county_directory_low_yield', {
+      directory: entry.directory,
+      rows: rows.length,
+      lines: lines.length,
+    });
   }
   return finalizeDirectoryRead(entry.directory, fetched.finalUrl, rows, documents);
 }

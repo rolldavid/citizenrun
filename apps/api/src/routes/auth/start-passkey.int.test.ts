@@ -26,7 +26,7 @@ describe('POST /v1/auth/passkey/challenge', () => {
   });
 
   it('needs a session to add or to prove', async () => {
-    for (const purpose of ['add', 'prove']) {
+    for (const purpose of ['add', 'prove', 'wait']) {
       const path = '/v1/auth/passkey/challenge';
       await expectError(await postAs(testApp, path, null, { purpose }), 'unauthenticated');
     }

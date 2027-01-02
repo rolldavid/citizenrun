@@ -59,9 +59,18 @@ export type { CapturedLine } from './logs.ts';
 export { idAt, uuidFloorAt } from './ids.ts';
 export { registerScanValue, registerScanSource, scanForLeaks, PrivacyLeakError } from './scan.ts';
 export { KEEP_TABLES } from './keep-tables.ts';
+export {
+  fakeBytes,
+  fakeHash,
+  fakePackage,
+  fakeProof,
+  fakeSealed,
+  fakeSignatureChecks,
+} from './signature-checks.ts';
+export type { FakeEntry } from './signature-checks.ts';
 export * from './factories/index.ts';
 export { captureOsEvents, userOfEvent } from './os-events.ts';
-export { insertChatDevice, insertChatQueue } from './protected.ts';
+export { insertChatCopy, insertChatDevice, insertChatQueue } from './protected.ts';
 export type { OsEventCapture } from './os-events.ts';
 export { monthPartitionName } from '../sql/partitions.ts';
 export type { MonthPartitionParent } from '../sql/partitions.ts';

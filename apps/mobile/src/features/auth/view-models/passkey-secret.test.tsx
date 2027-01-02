@@ -4,11 +4,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { takeForChats } from '@/lib/chats-secret';
 import { getSessionPresence, resetSessionPresence } from '@/lib/session-state';
-import { fixtureSessionInfo } from '@/lib/view-models/__fixtures__/common';
+import {
+  fixtureMe,
+  fixtureMeKeeping,
+  fixtureSessionInfo,
+} from '@/lib/view-models/__fixtures__/common';
 import type * as PasskeyWeb from '@/platform/passkey/index.web';
 import { ChatsSecret } from '@/platform/passkey/chats-secret';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
-import type { ApiStub } from '@/test/api-stub';
+import type { ApiStub, StubRoute } from '@/test/api-stub';
 import { storageFake } from '@/test/platform/storage';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock } from '@/test/router-mock';
@@ -37,6 +41,22 @@ vi.mock('@/platform/passkey', () =>
 
 // The very ways that ask for the secret of the private chats: whoever signs in gets it beside the answer.
 const chats = vi.hoisted(() => ({ isOpen: false }));
+/** `isKeeping`: whether the server lets a passkey keep private chats. */
+function routes(isKeeping: boolean): StubRoute[] {
+  const session = fixtureSessionInfo({ me: isKeeping ? fixtureMeKeeping() : fixtureMe() });
+  const challenge = {
+    challenge: 'Y2hhbGxlbmdl',
+    rpId: 'app.example.test',
+    userHandle: 'aGFuZGxl',
+    passkeys: [],
+    expiresAt: '2027-01-15T12:05:00.000Z',
+  };
+  return [
+    { method: 'POST', path: '/v1/auth/passkey/challenge', reply: json(200, challenge) },
+    { method: 'POST', path: '/v1/auth/passkey/sign-in', reply: json(200, session) },
+    { method: 'POST', path: '/v1/auth/passkey/sign-up', reply: json(200, session) },
+  ];
+}
 vi.mock('@/lib/chats-passkey-open', () => ({
   get CHATS_PASSKEY_OPEN() {
     return chats.isOpen;
@@ -111,21 +131,7 @@ beforeEach(() => {
       logged.push(line);
     });
   }
-  stub = installApiStub([
-    {
-      method: 'POST',
-      path: '/v1/auth/passkey/challenge',
-      reply: json(200, {
-        challenge: 'Y2hhbGxlbmdl',
-        rpId: 'app.example.test',
-        userHandle: 'aGFuZGxl',
-        passkeys: [],
-        expiresAt: '2027-01-15T12:05:00.000Z',
-      }),
-    },
-    { method: 'POST', path: '/v1/auth/passkey/sign-in', reply: json(200, fixtureSessionInfo()) },
-    { method: 'POST', path: '/v1/auth/passkey/sign-up', reply: json(200, fixtureSessionInfo()) },
-  ]);
+  stub = installApiStub(routes(true));
   configureTestApiClient();
   markNavigationReady();
 });
@@ -185,6 +191,30 @@ describe('the secret of a passkey', () => {
     },
   );
 
+  it.each(WAYS)(
+    'is dropped at once after %s while the server lets no passkey keep chats',
+    async (way) => {
+      chats.isOpen = true;
+      stub.use(routes(false));
+      const drop = vi.spyOn(ChatsSecret.prototype, 'drop');
+      const hook = renderHookWithClient(() => useSignInViewModel({ next: null }));
+      act(() => {
+        hook.result.current.passkey?.onPress();
+      });
+      await waitFor(() => {
+        expect(hook.result.current.stage).toBe('passkey');
+      });
+      act(() => {
+        hook.result.current.passkey?.[way]();
+      });
+      await waitFor(() => {
+        expect(getSessionPresence()).toBe('present');
+      });
+      expect(drop).toHaveBeenCalled();
+      expect(takeForChats(fixtureMe().id)).toBeNull();
+    },
+  );
+
   const ways = (intent: 'sign_in' | 'reauth') => {
     const onAttempt = vi.fn();
     const hook = renderHookWithClient(() =>
@@ -241,6 +271,24 @@ describe('the secret of a passkey', () => {
       expect(onAttempt).toHaveBeenCalledWith(expect.objectContaining({ kind: 'refused' }));
     });
     expect(drop).toHaveBeenCalledTimes(1);
+  });
+
+  it('is dropped of one that was made here and never used, once another one signs them in', async () => {
+    chats.isOpen = true;
+    const drop = vi.spyOn(ChatsSecret.prototype, 'drop');
+    const { hook, onAttempt } = ways('sign_in');
+    act(() => {
+      hook.result.current.create();
+    });
+    await waitFor(() => {
+      expect(onAttempt).toHaveBeenCalledTimes(1);
+    });
+    const { pending } = onAttempt.mock.calls[0]?.[0] as { pending: { secret: ChatsSecret } };
+    await pressed(hook);
+    await waitFor(() => {
+      expect(onAttempt).toHaveBeenCalledWith(expect.objectContaining({ kind: 'session' }));
+    });
+    expect(drop.mock.contexts).toEqual([pending.secret]);
   });
 
   it('is dropped where the person has left the page before the touch', async () => {

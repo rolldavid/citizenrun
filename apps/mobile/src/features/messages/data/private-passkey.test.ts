@@ -191,9 +191,19 @@ describe('keeping the chats with one', () => {
     await expect(way.make()).rejects.toThrow();
   });
 
+  it('takes a new touch where another place gave the copy a new key meanwhile', async () => {
+    const { chats, window, way } = await passkeyOf();
+    chats.addPasskey.mockRejectedValueOnce(askedError('refused', 'copy_moved'));
+    await expect(way.make()).rejects.toMatchObject({ code: 'refused' });
+    expect(way.now().hasPasskey).toBe(false);
+    await expect(way.make()).resolves.toBe('made');
+    expect(window.keep).toHaveBeenCalledTimes(2);
+  });
+
   it('asks for a new sign-in where the server wants one, and goes on by itself', async () => {
-    const { way, window } = await passkeyOf();
+    const { way, window, chats } = await passkeyOf();
     window.keep.mockResolvedValueOnce({ kind: 'signInFirst', refusal: null });
+    const told = vi.mocked(chats.sync).mockClear();
     const sheet = vi.fn((done: (isSignedIn: boolean) => void) => {
       done(true);
     });
@@ -201,6 +211,13 @@ describe('keeping the chats with one', () => {
     await expect(way.make()).resolves.toBe('made');
     expect(sheet).toHaveBeenCalledTimes(1);
     expect(window.keep).toHaveBeenCalledTimes(2);
+    // The server refuses a passkey from a place it has not heard of in the new session.
+    expect(told).toHaveBeenCalledTimes(1);
+    const at = (mock: { mock: { invocationCallOrder: number[] } }, turn: number) =>
+      mock.mock.invocationCallOrder[turn] ?? 0;
+    expect(at(told, 0)).toBeGreaterThan(at(sheet, 0));
+    expect(at(told, 0)).toBeLessThan(at(window.keep, 1));
+    expect(chats.addPasskey).toHaveBeenCalledTimes(1);
   });
 
   it('says what the server wants of it, as often as another way is too new, and else asks once', async () => {
@@ -257,6 +274,43 @@ describe('keeping the chats with one', () => {
   });
 });
 
+describe('a passkey that was just added to sign in with', () => {
+  it('keeps the chats with what it gave as it was made, and no second touch', async () => {
+    const { way, window, given: seen, secrets } = await passkeyOf();
+    await expect(way.keepNew(secretOf())).resolves.toBe('made');
+    expect(window.keep).not.toHaveBeenCalled();
+    expect(way.now().hasPasskey).toBe(true);
+    expect(seen).toEqual([BYTES]);
+    expectWiped(secrets);
+  });
+
+  it('is touched once more where it gave nothing as it was made', async () => {
+    const { way, window } = await passkeyOf();
+    await expect(way.keepNew(null)).resolves.toBe('made');
+    expect(window.keep).toHaveBeenCalledTimes(1);
+  });
+
+  it('goes on the list after a touch of the one before it, and not without', async () => {
+    const { way, now, window, chats } = await passkeyOf({ passkeys: [copyPasskey('pass')] });
+    now.copy = { ...now.copy, needsTouch: true };
+    await way.read();
+    const unused = [secretOf(), secretOf()] as const;
+    window.open.mockResolvedValueOnce({ kind: 'closed' });
+    await expect(way.keepNew(unused[0])).resolves.toBe('closed');
+    window.open.mockRejectedValueOnce(new Error('offline'));
+    await expect(way.keepNew(unused[1])).rejects.toThrow('offline');
+    for (const secret of unused) expect(secret.leftMs).toBe(0);
+    expect(chats.addPasskey).not.toHaveBeenCalled();
+    await expect(way.keepNew(secretOf())).resolves.toBe('made');
+  });
+
+  it('counts for nothing where it was not seen to open the copy', async () => {
+    const { way, chats } = await passkeyOf();
+    chats.addPasskey.mockResolvedValueOnce({ passkey: 'pass', opens: false });
+    await expect(way.keepNew(secretOf())).rejects.toThrow();
+  });
+});
+
 describe('taking something off the list', () => {
   const two = {
     devices: [ownDevice('here', { isThis: true }), ownDevice('other')],
@@ -310,24 +364,165 @@ describe('taking something off the list', () => {
       );
       return Promise.reject(askedError('refused', 'wait_after_return'));
     });
-    await expect(way.remove(['other'])).resolves.toBe('removed');
+    await expect(way.remove(['other'])).resolves.toBe('waits');
     expect(way.now().keys?.leaving).toEqual(['other']);
+    await expect(way.remove(['other'])).resolves.toBe('waits');
+    expect(chats.removeDevice).toHaveBeenCalledTimes(2);
   });
 
-  it('leaves, says what the copy lacks, and that it is under way where the connection is not there', async () => {
-    const { way, now, chats } = await passkeyOf(two);
-    chats.leave.mockRejectedValueOnce(askedError('offline'));
-    await expect(way.leave(false)).rejects.toMatchObject({ code: 'offline' });
+  describe('within an hour after a passkey brought a place in', () => {
+    const now_ = (): number => Math.floor(Date.now() / 1_000);
+    const stranger = (ago: number) => ({
+      devices: [
+        ownDevice('here', { isThis: true }),
+        ownDevice('other', { addedBy: 'pass', since: now_() - ago }),
+      ],
+      passkeys: [copyPasskey('pass')],
+    });
+    /** The server as it is: without a touch the place stays, and goes later. */
+    const holdTheHour = ({ chats, now }: Awaited<ReturnType<typeof passkeyOf>>): void => {
+      chats.removeDevice.mockImplementation(({ device }) => {
+        if (chats.checkPasskey.mock.calls.length > 0 && now.touched !== null) {
+          now.devices = now.devices.filter((one) => one.device !== device);
+          return Promise.resolve(null);
+        }
+        now.devices = now.devices.map((one) =>
+          one.device === device ? { ...one, isLeaving: true } : one,
+        );
+        return Promise.reject(askedError('later', 'wait_after_return'));
+      });
+    };
+
+    it('takes it off at once with a touch that comes first', async () => {
+      const made = await passkeyOf(stranger(600));
+      holdTheHour(made);
+      await expect(made.way.remove(['other'])).resolves.toBe('removed');
+      expect(made.window.open).toHaveBeenCalledOnce();
+      expect(made.chats.removeDevice).toHaveBeenCalledOnce();
+      expectWiped(made.secrets);
+    });
+
+    it.each([
+      ['the touch is not given', () => Promise.resolve({ kind: 'closed' as const })],
+      ['the window does not open', () => Promise.reject(new Error('offline'))],
+    ])('says that it waits where %s', async (_what, answer) => {
+      const made = await passkeyOf(stranger(600));
+      holdTheHour(made);
+      made.window.open.mockImplementationOnce(answer);
+      await expect(made.way.remove(['other'])).resolves.toBe('waits');
+      expect(made.way.now().keys?.leaving).toEqual(['other']);
+    });
+
+    it('says that it waits also where the list is read again meanwhile', async () => {
+      const made = await passkeyOf(stranger(600));
+      holdTheHour(made);
+      made.window.open.mockResolvedValueOnce({ kind: 'closed' });
+      const { devices } = made.chats;
+      const answer = devices.getMockImplementation();
+      // The chats tell of the change while the press reads what became of it, and that answer comes later.
+      devices.mockImplementationOnce(() => {
+        devices.mockImplementationOnce(async () => {
+          await new Promise((resolve) => setTimeout(resolve, 5));
+          return answer?.() ?? [];
+        });
+        void made.way.read();
+        return answer?.() ?? Promise.resolve([]);
+      });
+      await expect(made.way.remove(['other'])).resolves.toBe('waits');
+    });
+
+    it('fails where the touch for what waits comes to nothing', async () => {
+      const made = await passkeyOf(stranger(600));
+      holdTheHour(made);
+      made.window.open.mockResolvedValueOnce({ kind: 'closed' });
+      await expect(made.way.remove(['other'])).resolves.toBe('waits');
+      made.chats.removeDevice.mockClear();
+      made.window.open.mockRejectedValueOnce(new Error('offline'));
+      await expect(made.way.remove(['other'])).rejects.toThrow('offline');
+      expect(made.chats.removeDevice).not.toHaveBeenCalled();
+      expect(made.way.now().keys?.hurried).toEqual(['other']);
+    });
+
+    it('takes off at once what waits for the hour, each time a touch is given for it', async () => {
+      const made = await passkeyOf(stranger(600));
+      holdTheHour(made);
+      made.window.open.mockResolvedValueOnce({ kind: 'closed' });
+      await expect(made.way.remove(['other'])).resolves.toBe('waits');
+      expect(made.way.now().keys?.hurried).toEqual(['other']);
+      // Without the touch nothing is asked of the server again: it waits as before.
+      made.chats.removeDevice.mockClear();
+      made.window.open.mockResolvedValueOnce({ kind: 'closed' });
+      await expect(made.way.remove(['other'])).resolves.toBe('closed');
+      made.window.open.mockResolvedValueOnce({ kind: 'cannotThis' });
+      await expect(made.way.remove(['other'])).resolves.toBe('cannotThis');
+      expect(made.chats.removeDevice).not.toHaveBeenCalled();
+      await expect(made.way.remove(['other'])).resolves.toBe('removed');
+      expect(made.chats.removeDevice).toHaveBeenCalledOnce();
+      expect(made.way.now().keys?.hurried).toBeUndefined();
+      expectWiped(made.secrets);
+    });
+
+    it('hurries nothing that waits for a connection, nor where no passkey can be touched', async () => {
+      const going = { addedBy: 'pass', isLeaving: true };
+      const devices = (ago: number) => [
+        ownDevice('here', { isThis: true }),
+        ownDevice('other', { ...going, since: now_() - ago }),
+      ];
+      const late = await passkeyOf({ devices: devices(4_000), passkeys: [copyPasskey('pass')] });
+      const none = await passkeyOf({
+        devices: devices(600),
+        passkeys: [copyPasskey('pass', { isLeaving: true })],
+      });
+      for (const { way, window } of [late, none]) {
+        expect(way.now().keys?.hurried).toBeUndefined();
+        await expect(way.remove(['other'])).resolves.toBe('waits');
+        expect(window.open).not.toHaveBeenCalled();
+      }
+    });
+
+    it('asks for it too while another place has the hour, and not for what is older', async () => {
+      const made = await passkeyOf({ ...two, device: { changesFrom: now_() + 900 } });
+      holdTheHour(made);
+      await expect(made.way.remove(['other'])).resolves.toBe('removed');
+      expect(made.window.open).toHaveBeenCalledOnce();
+      const later = await passkeyOf(stranger(4_000));
+      await expect(later.way.remove(['other'])).resolves.toBe('removed');
+      expect(later.window.open).not.toHaveBeenCalled();
+    });
+  });
+
+  it('leaves, and says what the copy lacks', async () => {
+    const { way, chats } = await passkeyOf(two);
     chats.leave.mockRejectedValueOnce(askedError('copy_behind'));
     await expect(way.leave(false)).resolves.toBe('behind');
     await expect(way.leave(true)).resolves.toBe('left');
-    expect(chats.leave.mock.calls.map(([ask]) => ask.withoutCopy)).toEqual([false, false, true]);
-    // It goes by itself once there is a connection, and the list says so meanwhile.
+    expect(chats.leave.mock.calls.map(([ask]) => ask.withoutCopy)).toEqual([false, true]);
+    expect(chats.stay).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['offline', 'offline'],
+    ['no_answer', 'refused'],
+    ['later', 'refused'],
+  ])('keeps no wish to leave that the server did not take: %s', async (code, answer) => {
+    const { way, now, chats } = await passkeyOf(two);
     chats.leave.mockImplementationOnce(() => {
       now.devices = now.devices.map((one) => ({ ...one, isLeaving: one.isThis }));
-      return Promise.reject(askedError('offline'));
+      return Promise.reject(askedError(code));
     });
-    await expect(way.leave(true)).resolves.toBe('left');
-    expect(way.now().keys?.leaving).toEqual([way.now().keys?.own]);
+    await expect(way.leave(false)).resolves.toBe(answer);
+    expect(chats.stay).toHaveBeenCalledOnce();
+    expect(way.now().keys?.leaving).toEqual([]);
+  });
+
+  it('says that it goes on where the server may have it already', async () => {
+    const { way, now, chats } = await passkeyOf(two);
+    chats.leave.mockImplementationOnce(() => {
+      now.devices = now.devices.map((one) => ({ ...one, isLeaving: one.isThis }));
+      return Promise.reject(askedError('no_answer'));
+    });
+    chats.stay.mockResolvedValueOnce({ isLeaving: true });
+    await expect(way.leave(false)).resolves.toBe('goes');
+    expect(way.now().keys?.leaving).toEqual(['here']);
   });
 });

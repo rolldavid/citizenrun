@@ -957,6 +957,35 @@ export function List<T>({
     return openAt === null ? -1 : items.findIndex((item) => keyOf(item) === openAt);
   });
   const reader = useRef({ near: openIndex === -1, resting: openIndex === -1 });
+  // A page that gives the list more room takes it up by itself where there is nothing left below. It
+  // tells of that scroll a frame later, when the room may be gone again. So the first scroll after the
+  // list grew is no reader who went up, if it comes within two frames: later none was owed.
+  const room = useRef({ height: 0, grew: false });
+  const sawHeight = useCallback((height: number): boolean => {
+    const grew = height > room.current.height;
+    room.current = { height, grew: room.current.grew || grew };
+    return grew;
+  }, []);
+  useLayoutEffect(() => {
+    const node = bottom && drawn ? scrollNode() : null;
+    // A phone's list tells of its height with the scroll itself.
+    if (typeof ResizeObserver !== 'function' || !isElement(node)) return undefined;
+    let lapse = 0;
+    const heights = new ResizeObserver(() => {
+      if (!sawHeight(node.clientHeight)) return;
+      cancelAnimationFrame(lapse);
+      lapse = requestAnimationFrame(() => {
+        lapse = requestAnimationFrame(() => {
+          room.current.grew = false;
+        });
+      });
+    });
+    heights.observe(node);
+    return () => {
+      heights.disconnect();
+      cancelAnimationFrame(lapse);
+    };
+  }, [bottom, drawn, scrollNode, sawHeight]);
   const endsEarly = later?.endsEarly ?? false;
   // What is in view stays where it is while items come and go before it.
   const kept = useKeptPlace(listRef, items, keyOf, bottom && drawn, () => !reader.current.near);
@@ -1202,12 +1231,18 @@ export function List<T>({
         if (!shown.current.hidden && layoutMeasurement.height > 0 && restore.current === null) {
           if (bottom) {
             const below = contentSize.height - contentOffset.y - layoutMeasurement.height;
-            const wentUp = contentOffset.y < shown.current.offset;
+            sawHeight(layoutMeasurement.height);
+            const isHigher = contentOffset.y < shown.current.offset;
+            const wentUp = isHigher && !room.current.grew;
+            const wasMoved = isHigher && room.current.grew;
+            room.current.grew = false;
             const { near, resting } = reader.current;
             place({
               near: below <= STAYS_AT_BOTTOM_WITHIN * layoutMeasurement.height || (near && !wentUp),
               resting: below <= 1 || (resting && !wentUp),
             });
+            // At its old height again, the list hears of no new one that would take it back.
+            if (wasMoved && below > 1 && reader.current.near) stayAtEnd();
           }
           shown.current.offset = contentOffset.y;
           kept.look();

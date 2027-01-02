@@ -133,6 +133,22 @@ describe('pruneReplay', () => {
     expect(await pruneReplay(fake.client, BUCKET, nextDay, 35)).toBe(1);
   });
 
+  it('ended sessions, lists of devices and stores set aside are kept 28 days, as long as the oldest backup', async () => {
+    const fake = createFakeS3();
+    for (const prefix of ['sessions', 'devices', 'stores', 'deletions']) {
+      put(fake, `replay/${prefix}/2027-02-04/old.json`);
+      put(fake, `replay/${prefix}/2027-02-05/last.json`);
+    }
+    expect(await pruneReplay(fake.client, BUCKET, now, 35)).toBe(3);
+    expect([...fake.objects.keys()].sort()).toEqual([
+      'replay/deletions/2027-02-04/old.json',
+      'replay/deletions/2027-02-05/last.json',
+      'replay/devices/2027-02-05/last.json',
+      'replay/sessions/2027-02-05/last.json',
+      'replay/stores/2027-02-05/last.json',
+    ]);
+  });
+
   it('pruneReplay touches nothing outside replay/', async () => {
     const fake = createFakeS3();
     const stamps = seedStamps(fake, 2);

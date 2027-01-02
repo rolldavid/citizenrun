@@ -1,5 +1,6 @@
 import {
   adminActions,
+  closedSessions,
   comments,
   createEnqueue,
   isLateBan,
@@ -10,6 +11,7 @@ import {
 import {
   captureLogs,
   createTestBoss,
+  fakeSignatureChecks,
   getTestBucket,
   getTestDb,
   insertAdminAction,
@@ -27,7 +29,7 @@ import {
 import { createLogger, newId } from '@citizenrun/shared';
 import { keyedHash, loadKeyRing } from '@citizenrun/shared/crypto';
 import { FakeClock } from '@citizenrun/shared/testing';
-import { asc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import type { PgBoss } from 'pg-boss';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { headObject } from '../lib/bucket-ops.ts';
@@ -207,6 +209,7 @@ async function reconcile(
         db: getTestDb(),
         boss: testBoss,
         enqueue: createEnqueue(testBoss),
+        checks: fakeSignatureChecks,
       }),
       objects: createReconcileObjects({
         backups: await getTestBucket('backups'),
@@ -214,6 +217,8 @@ async function reconcile(
       }),
       keys: RING,
       compareNames: () => Promise.resolve(null),
+      acceptDatabase: () => Promise.resolve(),
+      lastCounted: () => Promise.resolve(null),
       log: createLogger({ service: 'worker', level: 'debug', sink: captureLogs().sink }),
       now: () => new Date(),
     },
@@ -258,11 +263,17 @@ async function jobState(id: string): Promise<string | undefined> {
   return rows[0]?.state;
 }
 
+/** Of the entries. That the chats were settled is one row a run writes in any case. */
 async function auditRows() {
   return getTestDb()
     .select({ adminId: adminActions.adminId, target: adminActions.target })
     .from(adminActions)
-    .where(eq(adminActions.action, 'restore.reconcile'))
+    .where(
+      and(
+        eq(adminActions.action, 'restore.reconcile'),
+        sql`${adminActions.target} ->> 'type' <> 'chats'`,
+      ),
+    )
     .orderBy(asc(adminActions.id));
 }
 
@@ -753,6 +764,90 @@ describe('restore reconciliation', () => {
     ).toHaveLength(1);
   });
 
+  it('ends the sessions again that had ended, and says of each what was said', async () => {
+    const fixture = await buildFixture();
+    const db = getTestDb();
+    const person = await insertUser(db);
+    const [closed, left, going] = [
+      await insertSessionRow(db, { userId: person.id }),
+      await insertSessionRow(db, { userId: person.id }),
+      await insertSessionRow(db, { userId: person.id }),
+    ];
+    const backups = await getTestBucket('backups');
+    const write = (tokenHash: string, isClosed: boolean, minutes: number) =>
+      writeReplayEntry(backups, 'replay/sessions', newId(), {
+        v: 1,
+        kind: 'session_ended',
+        tokenHash,
+        isClosed,
+        at: atAfter(fixture, minutes),
+      });
+    const unknown = { closed: 'e'.repeat(64), left: 'f'.repeat(64) };
+    await write(closed.tokenHash, true, 1);
+    await write(left.tokenHash, false, 2);
+    // Of sessions that began after the backup nothing is here but this.
+    await write(unknown.closed, true, 3);
+    await write(unknown.left, false, 4);
+
+    const dry = await reconcile(fixture, { apply: false });
+    expect(await sessionCount(person.id)).toBe(3);
+    expect(await db.$count(closedSessions)).toBe(0);
+    const wet = await reconcile(fixture);
+    expect(wet.sessions).toEqual({ entries: 4, applied: 3, unchanged: 1 });
+    expect(dry.sessions).toEqual(wet.sessions);
+    const rows = await db.select().from(sessions).where(eq(sessions.userId, person.id));
+    expect(rows.map(({ id }) => id)).toEqual([going.id]);
+    const remembered = await db
+      .select()
+      .from(closedSessions)
+      .orderBy(asc(closedSessions.tokenHash));
+    // Only what the person closed is told to a device, for it erases what it has then.
+    expect(remembered.map(({ tokenHash }) => tokenHash).sort()).toEqual(
+      [closed.tokenHash, unknown.closed].sort(),
+    );
+    expect(remembered.find(({ tokenHash }) => tokenHash === closed.tokenHash)?.expiresAt).toEqual(
+      closed.expiresAt,
+    );
+
+    const again = await reconcile(fixture);
+    expect(again.sessions).toEqual({ entries: 4, applied: 0, unchanged: 4 });
+    expect(await db.select().from(closedSessions).orderBy(asc(closedSessions.tokenHash))).toEqual(
+      remembered,
+    );
+  });
+
+  it('says after a restore too that a way to sign in was taken off, so that the chats stay', async () => {
+    const fixture = await buildFixture();
+    const db = getTestDb();
+    const person = await insertUser(db);
+    const { tokenHash } = await insertSessionRow(db, { userId: person.id });
+    const later = 'd'.repeat(64);
+    const backups = await getTestBucket('backups');
+    for (const [hash, minutes] of [
+      [tokenHash, 1],
+      [later, 2],
+    ] as const) {
+      await writeReplayEntry(backups, 'replay/sessions', newId(), {
+        ...{ v: 1, kind: 'session_ended', tokenHash: hash, isClosed: true },
+        ...{ reason: 'way_in_removed', at: atAfter(fixture, minutes) },
+      });
+    }
+    await reconcile(fixture);
+    const rows = await db.select().from(closedSessions).orderBy(asc(closedSessions.tokenHash));
+    expect(rows.map((row) => [row.tokenHash, row.reason]).sort()).toEqual(
+      [tokenHash, later].sort().map((hash) => [hash, 'way_in_removed']),
+    );
+  });
+
+  it('closes no session of its own accord: a deletion that is replayed tells no device', async () => {
+    const fixture = await buildFixture();
+    await writeAllEntries(fixture);
+    await reconcile(fixture);
+    expect(await sessionCount(fixture.a)).toBe(0);
+    expect(await sessionCount(fixture.c)).toBe(0);
+    expect(await getTestDb().$count(closedSessions)).toBe(0);
+  });
+
   it('a scratch target copies nothing into the bucket', async () => {
     const fixture = await buildFixture();
     const media = await getTestBucket('media');
@@ -762,6 +857,36 @@ describe('restore reconciliation', () => {
     expect(report.media).toMatchObject({ copiedBack: 0, copyBackSkipped: 1, postsRemoved: 1 });
     expect(await headObject(media, fixture.p2Missing)).toBeNull();
     expect((await postRow(fixture.p3))?.status).toBe('removed');
+  });
+
+  it('opens what was in use since a backup from before it was opened, and leaves the rest', async () => {
+    const db = getTestDb();
+    const parts = ['protected_chats', 'protected_files', 'protected_groups'];
+    const on = async () =>
+      (
+        await db.execute<{ key: string }>(
+          sql`select key from app_flags where key = any(${sql.param(parts)}::text[]) and enabled order by key`,
+          'objects',
+        )
+      ).map(({ key }) => key);
+    const testBoss = await boss();
+    const store = createReconcileStore({
+      ...{ db, boss: testBoss, enqueue: createEnqueue(testBoss), checks: fakeSignatureChecks },
+    });
+    expect(await on()).toEqual([]);
+    expect(await store.openUsedParts({ chats: false, files: false })).toEqual({
+      ...{ protected_chats: 'off', protected_files: 'off', protected_groups: 'not_known' },
+    });
+    expect(await on()).toEqual([]);
+    expect(await store.openUsedParts({ chats: true, files: false })).toEqual({
+      ...{ protected_chats: 'turned_on', protected_files: 'off', protected_groups: 'not_known' },
+    });
+    expect(await on()).toEqual(['protected_chats']);
+    await db.execute(sql`update app_flags set enabled = true where key = 'protected_groups'`);
+    expect(await store.openUsedParts({ chats: true, files: true })).toEqual({
+      ...{ protected_chats: 'on', protected_files: 'turned_on', protected_groups: 'on' },
+    });
+    expect(await on()).toEqual(parts);
   });
 
   it('the output names nobody', async () => {

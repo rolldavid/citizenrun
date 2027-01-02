@@ -2,24 +2,28 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { useOwnPlaces } from '@/features/sealed';
 import type { PlacesReady } from '@/features/sealed';
-import { passkeyOf, usePasskeyStanding } from '@/lib/chats-passkey';
+import { useMe } from '@/features/system';
+import { usePasskeyStanding } from '@/lib/chats-passkey';
 import type { ChatsPasskey } from '@/lib/chats-passkey';
 import { clearRemoveParam, replaceWith } from '@/lib/navigation';
 import { useNow } from '@/lib/now';
-import { usePrivateChats } from '@/lib/protected-chats';
+import { useHasWaiting } from '@/lib/use-has-waiting';
 import { useIsSigningInFirst } from '@/lib/sign-in-first';
 import { useIsOnline } from '@/lib/view-models/query';
 
 import type { SettingsPrivateChatsViewModel } from './settings-private-chats.types';
+import { useChatsHere } from './use-chats-here';
 
 type Leaving = NonNullable<PlacesReady['leaving']>;
 
 /** The question before the chats leave this place, and keeping them with a passkey instead. */
 function useLeaving(
   way: ChatsPasskey | null,
+  person: string | null,
   isAsked: boolean,
+  onRemoveHere: (() => void) | null,
 ): { leaving: Leaving | null; onAsk: () => void } {
-  const { canMake } = usePasskeyStanding(way);
+  const { canMake, hasPasskey } = usePasskeyStanding(way);
   const isSigningIn = useIsSigningInFirst();
   const [state, setState] = useState<Leaving['state'] | null>(isAsked ? 'resting' : null);
   // The address asks anew where the page is open already.
@@ -32,9 +36,15 @@ function useLeaving(
     if (isAsked) way?.prepare();
   }, [isAsked, way]);
   const [isBehind, setIsBehind] = useState(false);
+  const isWaiting = useHasWaiting(person, state !== null);
+  // Without a passkey there is no copy: what the encryption holds back for is a text that waits.
+  const hasUnsent = hasPasskey === false && (isWaiting || isBehind);
+  // The server did not take it: what is here can go all the same.
+  const [isRefused, setIsRefused] = useState(false);
   const onAsk = useCallback(() => {
     way?.prepare();
     setIsBehind(false);
+    setIsRefused(false);
     setState('resting');
   }, [way]);
   const leaving = useMemo((): Leaving | null => {
@@ -42,7 +52,11 @@ function useLeaving(
     return {
       state,
       isBehind,
+      hasUnsent,
+      onHere: isRefused ? onRemoveHere : null,
       onCancel: () => {
+        // Where the press before failed it is not known whether the wish is still kept.
+        if (state === 'failed' && isRefused) way.stay().catch(() => undefined);
         setState(null);
         if (isAsked) clearRemoveParam();
       },
@@ -62,18 +76,24 @@ function useLeaving(
           },
       onConfirm: () => {
         setState('busy');
-        way.leave(isBehind).then(
+        way.leave(isBehind || hasUnsent).then(
           (answer) => {
-            setIsBehind(answer === 'behind');
-            setState(answer === 'left' ? null : 'resting');
+            const isDone = answer === 'left' || answer === 'goes';
+            const isNotTaken = answer === 'offline' || answer === 'refused';
+            // Once it was said, it stands before every way to go on.
+            if (answer === 'behind' || answer === 'refused') setIsBehind(true);
+            setIsRefused(isNotTaken);
+            setState(isDone ? null : isNotTaken ? 'refused' : 'resting');
           },
           () => {
+            setIsBehind(true);
+            setIsRefused(true);
             setState('failed');
           },
         );
       },
     };
-  }, [canMake, isAsked, isBehind, isSigningIn, state, way]);
+  }, [canMake, hasUnsent, isAsked, isBehind, isRefused, isSigningIn, onRemoveHere, state, way]);
   return { leaving, onAsk };
 }
 
@@ -81,15 +101,12 @@ function useLeaving(
 export function useSettingsPrivateChatsViewModel(
   asksToLeave = false,
 ): SettingsPrivateChatsViewModel {
-  const chats = usePrivateChats();
-  const way = chats.status === 'open' ? passkeyOf(chats.open) : null;
-  const { places, passkeys, keys, removing, onAskRemove } = useOwnPlaces(way);
-  const { leaving, onAsk } = useLeaving(way, asksToLeave);
-  const { hasPasskey } = usePasskeyStanding(way);
-  // This place is not one of them, or no longer: there is nothing here to show or to change.
-  const isAbsent =
-    chats.status === 'closed' ||
-    (chats.status === 'open' && (way === null || (keys?.own == null && hasPasskey !== null)));
+  const { me } = useMe();
+  const { chats, way, isPlace, onRemove } = useChatsHere(me);
+  const { places, passkeys, keys, removing, onAskRemove, onRemoveNow } = useOwnPlaces(way);
+  const { leaving, onAsk } = useLeaving(way, me?.id ?? null, asksToLeave, onRemove);
+  // It is not one of them, or no longer: there is nothing here to show or to change.
+  const isAbsent = isPlace === false;
   useEffect(() => {
     if (isAbsent) replaceWith('/settings');
   }, [isAbsent]);
@@ -121,6 +138,7 @@ export function useSettingsPrivateChatsViewModel(
       scan: null,
       onScan: null,
       onAskRemove,
+      onRemoveNow,
       onAskLeave: onAsk,
     },
   };
