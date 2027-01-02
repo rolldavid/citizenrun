@@ -51,6 +51,8 @@ const BODIES = [
   'ks-senate',
   'ky-house',
   'ky-senate',
+  'legistar:socrata-austin',
+  'legistar:socrata-dallas',
   'ma-house',
   'ma-senate',
   'md-house',
@@ -400,6 +402,8 @@ describe('TEST-records-motion-rules', () => {
 
   it('a body whose every case passes passes', async () => {
     expect(await motionRulesPass(repoRoot(), 'us-senate')).toBe(true);
+    expect(await motionRulesPass(repoRoot(), 'legistar:socrata-austin')).toBe(true);
+    expect(await motionRulesPass(repoRoot(), 'legistar:socrata-dallas')).toBe(true);
   }, 60_000);
 });
 
