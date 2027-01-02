@@ -399,6 +399,11 @@ export const SELECTORS = {
     reportConfirm: 'sealed.report-confirm',
     // The answer to the question whose the other places are.
     stillDone: 'sealed.still-done',
+    // A new place on the others: whose it is, the question before it goes, and taking it off at once.
+    cardNo: 'sealed.card-no',
+    removeConfirm: 'sealed.remove-confirm',
+    cardLeaving: 'sealed.card-leaving',
+    cardNow: 'sealed.card-now',
   },
   unlock: {
     // The two answers in the sheet of a first private chat.

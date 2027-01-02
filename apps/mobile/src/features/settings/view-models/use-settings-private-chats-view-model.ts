@@ -103,7 +103,7 @@ export function useSettingsPrivateChatsViewModel(
 ): SettingsPrivateChatsViewModel {
   const { me } = useMe();
   const { chats, way, isPlace, onRemove } = useChatsHere(me);
-  const { places, passkeys, keys, removing, onAskRemove } = useOwnPlaces(way);
+  const { places, passkeys, keys, removing, onAskRemove, onRemoveNow } = useOwnPlaces(way);
   const { leaving, onAsk } = useLeaving(way, me?.id ?? null, asksToLeave, onRemove);
   // It is not one of them, or no longer: there is nothing here to show or to change.
   const isAbsent = isPlace === false;
@@ -138,6 +138,7 @@ export function useSettingsPrivateChatsViewModel(
       scan: null,
       onScan: null,
       onAskRemove,
+      onRemoveNow,
       onAskLeave: onAsk,
     },
   };

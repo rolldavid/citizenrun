@@ -4457,6 +4457,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'settings-private-chats-places-leaving-now',
+    path: '/dev/screens/settings-private-chats/placesLeavingNow',
+    auth: 'none',
+  },
+  {
     id: 'settings-private-chats-places-leaving-unsent',
     path: '/dev/screens/settings-private-chats/placesLeavingUnsent',
     auth: 'none',
@@ -7906,6 +7911,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'messages-inbox-seal-added-leaving-now',
+    path: '/dev/screens/messages/inboxSealAddedLeavingNow',
+    auth: 'none',
+  },
+  {
     id: 'messages-inbox-seal-added-leaving-hour',
     path: '/dev/screens/messages/inboxSealAddedLeavingHour',
     auth: 'none',
@@ -7945,7 +7955,6 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/messages/inboxSealMissing',
     auth: 'none',
   },
-  { id: 'messages-inbox-seal-away', path: '/dev/screens/messages/inboxSealAway', auth: 'none' },
   { id: 'messages-inbox-fresh', path: '/dev/screens/messages/inboxFresh', auth: 'none' },
   { id: 'messages-inbox-fresh-busy', path: '/dev/screens/messages/inboxFreshBusy', auth: 'none' },
   {
