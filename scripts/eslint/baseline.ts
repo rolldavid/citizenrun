@@ -79,6 +79,7 @@ export const baseline: Linter.Config[] = [
       'pipeline/cli.ts',
       'packages/shared/src/log/logger.ts',
       'apps/mobile/web-build/router-header.js',
+      'apps/mobile/web-build/router-tab-bar.js',
     ],
     rules: { 'no-console': 'error' },
   },

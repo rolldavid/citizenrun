@@ -445,6 +445,21 @@ describe('what the web build leaves out', () => {
     expect(sources.filter((source) => members.test(source))).toEqual([]);
   });
 
+  it('has no part of the router the app asks for', () => {
+    const sources = [...appSources(), ...[CARDS, SHARED, RULES].flatMap(sourcesIn)];
+    // The router's own tab bar stands in every tabs navigator that brings none.
+    const tabs = sources
+      .filter((source) => importedNames([source], 'expo-router').includes('Tabs'))
+      .flatMap((source) => source.match(/<Tabs\b(?!\.)[^]*?>\n/g) ?? []);
+    expect(tabs).toHaveLength(1);
+    expect(tabs.filter((opening) => !opening.includes('tabBar='))).toEqual([]);
+    const imported = importedNames(sources, 'expo-router');
+    expect(imported).toContain('Tabs');
+    expect(imported.filter((name) => /Sitemap/.test(name))).toEqual([]);
+    const inner = /from '(expo-router\/(?!_ctx'|head')[^']*)'/;
+    expect(sources.filter((source) => inner.test(source))).toEqual([]);
+  });
+
   it('has in its own motion every value the app imports of the packages it stands for', () => {
     const text = readFileSync(join(WEB_BUILD, 'motion.tsx'), 'utf8');
     const held = [
@@ -491,6 +506,18 @@ describe('what the web build leaves out', () => {
     const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     expect(Header()).toBeNull();
     expect(errors).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('headerShown'));
+    errors.mockRestore();
+  });
+
+  it('has no height for the tab bar of the router, and says so when that is drawn', async () => {
+    const bar = (await import(join(WEB_BUILD, 'router-tab-bar.js'))) as {
+      BottomTabBar: () => null;
+      getTabBarHeight: () => number;
+    };
+    expect(bar.getTabBarHeight()).toBe(0);
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    expect(bar.BottomTabBar()).toBeNull();
+    expect(errors).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('tabBar'));
     errors.mockRestore();
   });
 

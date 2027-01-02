@@ -25,11 +25,19 @@ const LEFT_OUT = [
   'react-native-svg/lib/module/deprecated.js',
   'react-native-svg/lib/module/utils/fetchData.js',
   // The preview of a link and the toolbar of a screen, which iOS alone shows.
+  `${ROUTER}/link/LinkWithPreview.js`,
   `${ROUTER}/link/preview/HrefPreview.js`,
   `${ROUTER}/layouts/stack-utils/toolbar/index.js`,
   `${ROUTER}/layouts/stack-utils/toolbar/StackToolbar.js`,
   // Every navigator hides the router's header, so its back button is never drawn.
   `${ROUTER}/react-navigation/elements/Header/HeaderBackButton.js`,
+  // Buttons and badges the router draws in its own header and tab bar alone.
+  `${ROUTER}/react-navigation/elements/Badge.js`,
+  `${ROUTER}/react-navigation/elements/Button.js`,
+  `${ROUTER}/react-navigation/elements/Header/HeaderButton.js`,
+  `${ROUTER}/react-navigation/elements/PlatformPressable.js`,
+  // The app has no drawer.
+  `${ROUTER}/react-navigation/routers/DrawerRouter.js`,
 ];
 
 /** Modules of which the app reads a part or calls something as it starts, each with the small module in its place. */
@@ -42,6 +50,9 @@ const REPLACED = {
   'react-native-svg/lib/module/lib/extract/extractTransform.js': 'svg-transform.js',
   [`${ROUTER}/native-tabs/NativeTabTrigger.js`]: 'router-native-tabs.js',
   [`${ROUTER}/react-navigation/elements/Header/Header.js`]: 'router-header.js',
+  // The app's tabs draw their own bar.
+  [`${ROUTER}/react-navigation/bottom-tabs/views/BottomTabBar.js`]: 'router-tab-bar.js',
+  [`${ROUTER}/views/Sitemap.js`]: 'router-sitemap.js',
   // Looks at each style in development only, and brings a reader of CSS values with it.
   'react-native-web/dist/exports/StyleSheet/validate.js': 'style-validate.js',
 };
