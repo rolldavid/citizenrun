@@ -30,8 +30,8 @@ const SECURE = 'https://';
  * the publisher.
  */
 function creditedOnce(
-  sources: SettingsAboutViewModel['sources'],
-): SettingsAboutViewModel['sources'] {
+  sources: NonNullable<SettingsAboutViewModel['sources']>,
+): NonNullable<SettingsAboutViewModel['sources']> {
   return sources.filter(
     (source, index) => sources.findIndex((other) => other.name === source.name) === index,
   );
@@ -133,7 +133,7 @@ export function SettingsAboutScreenView({ vm }: { vm: SettingsAboutViewModel }):
         );
         // Where the data comes from: the sources as they are given.
         const sources: readonly ProseBlock[] =
-          data.sources.length === 0
+          data.sources === null || data.sources.length === 0
             ? []
             : [
                 { kind: 'heading', text: t('settings:about.sourcesTitle') },
@@ -161,30 +161,34 @@ export function SettingsAboutScreenView({ vm }: { vm: SettingsAboutViewModel }):
                 { kind: 'paragraph', text: t('settings:about.what') },
                 { kind: 'paragraph', text: t('settings:about.notGovernment') },
                 ...sources,
-                { kind: 'heading', text: t('settings:about.legalTitle') },
+                ...(data.sources === null
+                  ? []
+                  : [{ kind: 'heading' as const, text: t('settings:about.legalTitle') }]),
               ]}
             />
-            <View style={LINKS}>
-              <SettingsCard>
-                {rows.map((row, index) => (
-                  <ListRow
-                    key={row.testID}
-                    title={row.title}
-                    trailing={{ kind: 'chevron' }}
-                    // A page of the app opens in place; onOpen takes a page outside it to the browser.
-                    {...(row.internal
-                      ? { href: row.url }
-                      : {
-                          onPress: () => {
-                            data.onOpen(row.url);
-                          },
-                        })}
-                    divider={index < rows.length - 1}
-                    testID={row.testID}
-                  />
-                ))}
-              </SettingsCard>
-            </View>
+            {data.sources === null ? null : (
+              <View style={LINKS}>
+                <SettingsCard>
+                  {rows.map((row, index) => (
+                    <ListRow
+                      key={row.testID}
+                      title={row.title}
+                      trailing={{ kind: 'chevron' }}
+                      // A page of the app opens in place; onOpen takes a page outside it to the browser.
+                      {...(row.internal
+                        ? { href: row.url }
+                        : {
+                            onPress: () => {
+                              data.onOpen(row.url);
+                            },
+                          })}
+                      divider={index < rows.length - 1}
+                      testID={row.testID}
+                    />
+                  ))}
+                </SettingsCard>
+              </View>
+            )}
           </>
         );
       }}

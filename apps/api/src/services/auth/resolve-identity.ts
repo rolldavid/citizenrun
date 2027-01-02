@@ -4,6 +4,7 @@ import { keyedHashCandidates } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
 import { and, eq, inArray, isNull, notExists, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
+import { agesFromOf } from './confirmations.ts';
 
 /** One sign-in's identity, as the provider asserted it (L-account-link). */
 export type IdentityInput = {
@@ -24,7 +25,15 @@ export type Resolution =
       addressBanned?: true; // row 2, for the transaction that writes: users.email stays null
     }
   | { kind: 'new' } // rows 6 and 7
-  | { kind: 'refused'; code: 'account_deleting' | 'account_banned' }; // rows 1, 3 and 4
+  | {
+      kind: 'refused'; // rows 1, 3 and 4, and a way that went or may not join (D-1251)
+      code:
+        | 'account_deleting'
+        | 'account_banned'
+        | 'provider_not_linked'
+        | 'code_expired'
+        | 'identity_token_invalid';
+    };
 
 const UNIQUE_VIOLATION = '23505';
 
@@ -86,12 +95,14 @@ export async function isBanned(db: Db | Tx, input: IdentityInput, ring: KeyRing)
 /**
  * Decides the row of L-account-link's table; reads only. Row 3 (a banned identity) is tested only
  * when no identity row exists, so an existing identity, a suspended one included, still signs in
- * (L-suspension).
+ * (L-suspension). `signedInAs`: who signs in again; of an account that said "This wasn't me" only its
+ * owner, signed in, connects Google or Apple (D-1251).
  */
 export async function resolveIdentity(
   db: Db | Tx,
   input: IdentityInput,
   ring: KeyRing,
+  signedInAs: string | null = null,
 ): Promise<Resolution> {
   // index: auth_identities_pkey
   const [identity] = await db
@@ -112,13 +123,16 @@ export async function resolveIdentity(
   if (linksByEmail(input)) {
     // index: users_email_key
     const [holder] = await db
-      .select({ id: users.id, status: users.status })
+      .select({ id: users.id, status: users.status, linksProviders: users.linksProviders })
       .from(users)
       .where(eq(users.email, input.email));
     if (holder !== undefined) {
-      return holder.status === 'deleting'
-        ? { kind: 'refused', code: 'account_deleting' }
-        : { kind: 'existing', userId: holder.id, attachedNow: true };
+      if (holder.status === 'deleting') {
+        return { kind: 'refused', code: 'account_deleting' };
+      }
+      return input.provider === 'email' || holder.linksProviders || holder.id === signedInAs
+        ? { kind: 'existing', userId: holder.id, attachedNow: true }
+        : { kind: 'refused', code: 'provider_not_linked' };
     }
   }
   return { kind: 'new' };
@@ -172,24 +186,52 @@ async function wouldFillBanned(
  * resolveIdentity for the transaction that writes. Before it answers that an identity is new or
  * joins an account, it takes the identity's lock and looks again: a ban being written then is seen
  * once it is there, and one written later finds the account this transaction makes. For an account
- * that has no address it also says when the one asserted is banned.
+ * that has no address it also says when the one asserted is banned. It answers with the account's row
+ * held, as whoever takes a way in off does first: a way that goes at this moment is waited for, and then
+ * signs nobody in.
  */
 export async function resolveIdentityForWrite(
   tx: Tx,
   input: IdentityInput,
   ring: KeyRing,
+  signedInAs: string | null = null,
 ): Promise<Resolution> {
-  const seen = await resolveIdentity(tx, input, ring);
+  const seen = await resolveIdentity(tx, input, ring, signedInAs);
   if (seen.kind === 'refused') {
     return seen;
   }
   if (seen.kind === 'existing' && !seen.attachedNow) {
-    return (await wouldFillBanned(tx, seen.userId, input, ring))
-      ? { ...seen, addressBanned: true }
-      : seen;
+    const isBannedAddress = await wouldFillBanned(tx, seen.userId, input, ring);
+    const held = await stillThere(tx, input, ring, { ...seen, signedInAs });
+    return held.kind === 'existing' && isBannedAddress ? { ...held, addressBanned: true } : held;
   }
   await lockIdentity(tx, input, ring);
-  return resolveIdentity(tx, input, ring);
+  const again = await resolveIdentity(tx, input, ring, signedInAs);
+  return again.kind === 'existing' ? stillThere(tx, input, ring, { ...again, signedInAs }) : again;
+}
+
+// Locks the account's row and looks once more: the way may have gone while this waited.
+async function stillThere(
+  tx: Tx,
+  input: IdentityInput,
+  ring: KeyRing,
+  found: { userId: string; attachedNow: boolean; signedInAs: string | null },
+): Promise<Resolution> {
+  // index: users_pkey
+  await tx
+    .select({ id: users.id })
+    .from(users)
+    .where(eq(users.id, found.userId))
+    .for('no key update');
+  const now = await resolveIdentity(tx, input, ring, found.signedInAs);
+  const isSame =
+    now.kind === 'existing' && now.userId === found.userId && now.attachedNow === found.attachedNow;
+  return isSame || now.kind === 'refused'
+    ? now
+    : {
+        kind: 'refused',
+        code: input.provider === 'email' ? 'code_expired' : 'identity_token_invalid',
+      };
 }
 
 /** Writes rows 2 and 5 inside the sign-in transaction. */
@@ -197,11 +239,22 @@ export async function applyExistingIdentity(
   tx: Tx,
   input: IdentityInput,
   resolution: { userId: string; attachedNow: boolean; addressBanned?: true },
-  extra: { clientId: string | null; refreshTokenEnc: Uint8Array | null; enqueue: Enqueue },
+  extra: {
+    clientId: string | null;
+    refreshTokenEnc: Uint8Array | null;
+    enqueue: Enqueue;
+    now: Date;
+  },
 ): Promise<void> {
   const { userId } = resolution;
   if (resolution.attachedNow) {
     // Row 5: the identity joins the user holding the address, who is told (D-245, D-469).
+    // index: users_pkey
+    const [holder] = await tx
+      .select({ email: users.email, emailStatus: users.emailStatus })
+      .from(users)
+      .where(eq(users.id, userId));
+    const reachable = holder?.emailStatus === 'ok' ? holder.email : null;
     await tx
       .insert(authIdentities)
       .values({
@@ -213,6 +266,7 @@ export async function applyExistingIdentity(
         isPrivateEmail: input.isPrivateEmail,
         clientId: extra.clientId,
         refreshTokenEnc: extra.refreshTokenEnc,
+        agesFrom: agesFromOf(reachable, extra.now),
       })
       .onConflictDoNothing({ target: [authIdentities.provider, authIdentities.subject] });
     await extra.enqueue(

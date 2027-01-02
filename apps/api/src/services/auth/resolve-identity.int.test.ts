@@ -112,6 +112,7 @@ async function signInWith(
         clientId: null,
         refreshTokenEnc: null,
         enqueue: enqueueOf(testApp.deps),
+        now: testApp.deps.clock.now(),
       });
       return { resolution, userId: resolution.userId, created: false };
     }
@@ -382,6 +383,7 @@ describe('resolveIdentity and its writes', () => {
           clientId: null,
           refreshTokenEnc: null,
           enqueue: enqueueOf(testApp.deps),
+          now: testApp.deps.clock.now(),
         });
       }
       return { made, again };

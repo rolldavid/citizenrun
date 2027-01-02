@@ -4,8 +4,11 @@ import { useSyncExternalStore } from 'react';
 // Something of the private chats wants a sign-in of the last minutes. What asks for it is not on a page,
 // so the page that is open lends its sign-in sheet.
 
-/** `refusal`: what the sheet says at once, where the server wants a sign-in with another way. */
-type Sheet = (done: (isSignedIn: boolean) => void, refusal: ErrorCode | null) => void;
+/** Why the server wants a sign-in with another way, and for how long the one at hand will not do. */
+export type SignInRefusal = { code: ErrorCode; retryAfterSeconds: number | null };
+
+/** `refusal`: what the sheet says at once. */
+type Sheet = (done: (isSignedIn: boolean) => void, refusal: SignInRefusal | null) => void;
 
 /** Two panes lend one each. The last one is used. */
 const sheets: Sheet[] = [];
@@ -20,7 +23,7 @@ function settle(isSignedIn: boolean): void {
 }
 
 /** Whether the person has signed in again. No where they closed the sheet, and where no page has one. */
-export function signInFirst(refusal: ErrorCode | null = null): Promise<boolean> {
+export function signInFirst(refusal: SignInRefusal | null = null): Promise<boolean> {
   settle(false);
   const lent = sheets.at(-1);
   if (lent === undefined) return Promise.resolve(false);

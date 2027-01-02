@@ -79,6 +79,10 @@ export type SaidYes = {
   keysSince?: number;
 };
 
+/** Somebody's own list of devices, as hashes with a value of this browser in them (lib/own-list-note.ts):
+ *  whose it is, and which one it was. */
+export type OwnListNote = { salt: string; of: string; lists: readonly string[] };
+
 /** The two things the app reminds of above the list of chats. */
 export type ReminderKind = 'chats' | 'email';
 
@@ -114,7 +118,7 @@ export type EndingSession = {
 export type StorageEntries = {
   theme: ThemeChoice;
   'reload.chunkReloaded': true; // visit scope (D-163)
-  'reload.upgradeReloaded': true; // visit scope
+  'reload.upgradeReloaded': string; // visit scope; the version of the app that loaded the page anew
   'reload.personReloaded': true; // visit scope
   'draft:post': DraftText; // user data
   'emoji.recent': readonly string[]; // user data; the emojis chosen last, the newest first
@@ -123,6 +127,7 @@ export type StorageEntries = {
   'appBar.closedAt': string; // ISO instant
   'privateChats.listSeen': string; // user data; when other devices were named for the account, as last told here, an ISO instant
   [key: `privateChats:of:${string}`]: PrivateChatsNote; // the suffix is a person's id
+  'privateChats.ownList': OwnListNote; // which list of devices this browser knew; goes as its person logs out
   'privateChats.places': PlacesNote; // whose other places are to be asked about, and what was told of them
   'reminders.seen': RemindersSeen; // whose reminders were closed, how often and when
   'passkey.used': true; // a passkey has signed somebody in here, so the button asks for one at once

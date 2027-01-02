@@ -188,7 +188,9 @@ describe('POST /v1/auth/apple/notifications', () => {
     await expectOk(await send({ type: 'account-deleted', sub: subject }));
     const remembered = await db.select().from(closedSessions);
     expect(remembered).toHaveLength(2);
-    expect(remembered).toEqual(expect.arrayContaining(held));
+    expect(remembered).toEqual(
+      expect.arrayContaining(held.map((row) => ({ ...row, reason: null }))),
+    );
   });
 
   it('consent-revoked for a user whose only identity was Apple keeps the account', async () => {

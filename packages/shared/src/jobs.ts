@@ -706,6 +706,12 @@ export const JOB_PAYLOADS = {
         template: z.literal('signin_method_added'),
         userId: Id,
         provider: z.enum(['email', 'apple', 'google', 'passkey']),
+        // Which passkey it is about, as `wayRef` names it: its seven days begin once the email was
+        // taken (D-1251).
+        passkeyRef: z
+          .string()
+          .regex(/^[0-9a-f]{32}$/)
+          .optional(),
       })
       .strict(),
     z

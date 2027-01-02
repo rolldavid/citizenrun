@@ -494,8 +494,9 @@ describe('logout bodies', () => {
     expect(LogoutResultSchema.safeParse({ ...other, ended: true }).success).toBe(false);
   });
 
-  it('logout-all body is empty', () => {
-    expect(LogoutAllBodySchema.parse({})).toEqual({});
-    expect(LogoutAllBodySchema.parse({ everywhere: true })).toEqual({});
+  it('logout-all body says only whether this device stays', () => {
+    expect(LogoutAllBodySchema.parse({})).toEqual({ keepThis: false });
+    expect(LogoutAllBodySchema.parse({ everywhere: true })).toEqual({ keepThis: false });
+    expect(LogoutAllBodySchema.parse({ keepThis: true })).toEqual({ keepThis: true });
   });
 });

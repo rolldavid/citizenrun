@@ -49,6 +49,7 @@ describe('storage keys', () => {
       'nudge:dismissed:<nudge id>',
       'passkey.used',
       'privateChats.listSeen',
+      'privateChats.ownList',
       'privateChats.places',
       'privateChats:of:<uuid>',
       'reload.chunkReloaded',
@@ -73,6 +74,7 @@ describe('storage keys', () => {
       | `privateChats:of:${string}`
       | 'appBar.closedAt'
       | 'privateChats.listSeen'
+      | 'privateChats.ownList'
       | 'privateChats.places'
       | 'reminders.seen'
       | 'passkey.used'
@@ -285,6 +287,23 @@ describe('storage keys', () => {
     expect(STORAGE_KEY_RULES['action.pending'].scope).toBe('visit');
   });
 
+  it('which list of devices a browser knew is hashes alone, and outlasts a session', () => {
+    const rule = STORAGE_KEY_RULES['privateChats.ownList'];
+    expect(rule).toMatchObject({ scope: 'persistent', userData: false });
+    const note = { salt: 'a'.repeat(32), of: 'b'.repeat(64), lists: ['c'.repeat(64)] };
+    expect(rule.isValid(note)).toBe(true);
+    for (const wrong of [
+      null,
+      { ...note, salt: '' },
+      { ...note, of: 'a-person' },
+      { ...note, lists: [] },
+      { ...note, lists: ['an-entry'] },
+      { ...note, lists: Array(3).fill('c'.repeat(64)) },
+    ]) {
+      expect(rule.isValid(wrong)).toBe(false);
+    }
+  });
+
   it('the emojis chosen last are a short list of short strings', () => {
     const { isValid, scope } = STORAGE_KEY_RULES['emoji.recent'];
     expect(scope).toBe('persistent');
@@ -345,7 +364,7 @@ describe('storage keys', () => {
   it('the other keys are written as they are', () => {
     expect(STORAGE_KEY_RULES.theme.normalize('dark')).toBe('dark');
     expect(STORAGE_KEY_RULES['reload.chunkReloaded'].normalize(true)).toBe(true);
-    expect(STORAGE_KEY_RULES['reload.upgradeReloaded'].normalize(true)).toBe(true);
+    expect(STORAGE_KEY_RULES['reload.upgradeReloaded'].normalize('1.2.0')).toBe('1.2.0');
   });
 
   it('values are checked', () => {
@@ -356,12 +375,18 @@ describe('storage keys', () => {
     for (const value of ['sepia', null, 1]) {
       expect(theme.isValid(value)).toBe(false);
     }
-    for (const key of ['reload.chunkReloaded', 'reload.upgradeReloaded'] as const) {
+    for (const key of ['reload.chunkReloaded', 'reload.personReloaded'] as const) {
       const rule = STORAGE_KEY_RULES[key];
       expect(rule.isValid(true)).toBe(true);
       for (const value of [false, 'true', 1, null, undefined, {}]) {
         expect(rule.isValid(value)).toBe(false);
       }
+    }
+    const reloadedFor = STORAGE_KEY_RULES['reload.upgradeReloaded'];
+    expect(reloadedFor.isValid('1.2.0')).toBe(true);
+    // An app from before 1.2.0 noted only that it had reloaded.
+    for (const value of [true, '1.2', 'v1.2.0', '', null, {}]) {
+      expect(reloadedFor.isValid(value)).toBe(false);
     }
   });
 

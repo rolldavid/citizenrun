@@ -1,3 +1,4 @@
+import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import { writeChangeEvents } from '../crawl/change-events.ts';
 import type { ChangeEvent } from '../crawl/change-events.ts';
@@ -15,16 +16,22 @@ import {
   inspectFilingOfficePages,
   isParkedLanderResponse,
   isSequentialIdWalk,
+  parseSpringfieldCouncilNewsHtml,
+  parseWildwoodMunicipalFilingsHtml,
   readWatchedSnapshotPointers,
   reconcileCandidateListAgainstResult,
   resolvePublicPageChanges,
   resolvePublicPageChangesFromBucket,
   routeChangedCandidateListPage,
+  runFilingOfficeWatchStep,
   toPublicRegistrationPageChange,
   watchedRegistrationChanges,
   watchedRegistrationSnapshots,
   writeWatchedSnapshotPointers,
 } from './watched.ts';
+import { runOrderedWatchedChangesFanOut } from './season-watch.ts';
+import type { FilingOfficeEntry } from './windows.ts';
+import type { Fetcher } from '../lib/fetch/types.ts';
 import type { ParseContext } from './types.ts';
 
 function event(overrides: Partial<ChangeEvent> = {}): ChangeEvent {
@@ -694,5 +701,228 @@ describe('parent-page link watching and 4-outcome list-vs-result reconciliation'
     expect(byKey.get('dn-50-md-municipal-portal-daily')?.cadence).toBe('daily');
     expect(byKey.get('dn-49-nh-march-towns-daily')?.windowStart).toBe('2027-01-20');
     expect(byKey.get('dn-49-vt-march-towns-daily')?.windowStart).toBe('2027-01-25');
+    expect(byKey.get('mo-wildwood-april-2027-watch')?.electionDate).toBe('2027-04-06');
+    expect(byKey.get('mo-springfield-april-2027-watch')?.electionDate).toBe('2027-04-06');
+  });
+
+  it('parses Wildwood eight-ward candidate list and Springfield charter news item while stripping contact data', () => {
+    const wildwoodHtml = `
+      <main>
+        <h1>Municipal Elections and Voting</h1>
+        <p>Candidate Filings (as of December 23, 2026)</p>
+        <p>* Denotes Incumbent</p>
+        <h2>WARD ONE</h2>
+        <p>Alex Meadow*</p>
+        <p>Jordan Brook</p>
+        <h2>WARD TWO</h2>
+        <p>Casey Ridge</p>
+        <h2>WARD EIGHT</h2>
+        <p>Morgan Crest*</p>
+      </main>
+    `;
+    const wildwood = parseWildwoodMunicipalFilingsHtml(wildwoodHtml);
+    expect(wildwood.asOfDate).toBe('2026-12-23');
+    expect(wildwood.candidates.map((c) => [c.ward, c.candidateName, c.isIncumbent])).toEqual([
+      [1, 'Alex Meadow', true],
+      [1, 'Jordan Brook', false],
+      [2, 'Casey Ridge', false],
+      [8, 'Morgan Crest', true],
+    ]);
+
+    const springfieldHtml = `
+      <article>
+        <h1>Four candidates file petitions for April 6, 2027 City Council election</h1>
+        <p>Posted December 28, 2026</p>
+        <p>Filing for Springfield charter offices closes January 19, 2027.</p>
+        <p>General Seat A: Taylor Oak, Riley Cedar</p>
+        <p>Zone 2: Devon Elm</p>
+        <p>Zone 4: Avery Birch</p>
+      </article>
+    `;
+    const springfield = parseSpringfieldCouncilNewsHtml(springfieldHtml);
+    expect(springfield.announcedCount).toBe(4);
+    expect(springfield.publishedDate).toBe('2026-12-28');
+    expect(springfield.candidates.map((c) => [c.officeText, c.candidateName, c.closesOn])).toEqual([
+      ['General Seat A', 'Taylor Oak', '2027-01-19'],
+      ['General Seat A', 'Riley Cedar', '2027-01-19'],
+      ['Zone 2', 'Devon Elm', '2027-01-19'],
+      ['Zone 4', 'Avery Birch', '2027-01-19'],
+    ]);
+  });
+
+  it('runs the filing-office watch step across open windows, writes pointers, routes changed pages, evaluates alarms, and feeds watched_fan_out', async () => {
+    const bucket = createMemoryBucket();
+    const candidateHtml = `
+      <html><body>
+        <main>
+          <h1>April 6, 2027 Candidate Filings</h1>
+          <h2>City Council Ward 1</h2>
+          <ul>
+            <li>Alex Meadow</li>
+            <li>Jordan Brook</li>
+            <li>Casey Ridge</li>
+          </ul>
+        </main>
+      </body></html>
+    `;
+    const jobPortalHtml = `
+      <html><head><title>Human Resources Job Openings</title></head>
+      <body><h1>Career Opportunities</h1><p>Apply online for a job. Full-time positions.</p></body></html>
+    `;
+
+    const offices: FilingOfficeEntry[] = [
+      {
+        id: 'mo-sample-proven-clerk',
+        state: 'MO',
+        name: 'Sample MO Clerk',
+        jurisdiction_key: 'county:29999',
+        level: 'county',
+        contests_covered: ['city'],
+        watch_url: 'https://clerk-mo.example.test/candidates',
+        first_signal_route: null,
+        proof_route: 'https://clerk-mo.example.test/candidates',
+        backup_route: null,
+        link_watch_mode: 'fixed_url',
+        last_checked_on: '2026-12-20',
+        last_new_candidate_on: null,
+        seats_estimated: 12,
+        proven: true,
+      },
+      {
+        id: 'wi-sample-unproven-jobs',
+        state: 'WI',
+        name: 'Sample WI Jobs Redirect',
+        jurisdiction_key: null,
+        level: 'city',
+        contests_covered: ['city'],
+        watch_url: 'https://jobs-wi.example.test/careers',
+        first_signal_route: null,
+        proof_route: null,
+        backup_route: null,
+        link_watch_mode: 'parent_page_links',
+        last_checked_on: null,
+        last_new_candidate_on: null,
+        seats_estimated: 5,
+        proven: false,
+      },
+      {
+        id: 'mo-sample-unaddressed',
+        state: 'MO',
+        name: 'Unaddressed MO Office',
+        jurisdiction_key: null,
+        level: 'city',
+        contests_covered: ['city'],
+        watch_url: null,
+        first_signal_route: null,
+        proof_route: null,
+        backup_route: null,
+        link_watch_mode: 'unknown',
+        last_checked_on: null,
+        last_new_candidate_on: null,
+        seats_estimated: 4,
+        proven: false,
+      },
+    ];
+
+    const moParse: ParseContext = {
+      state: 'MO',
+      today: '2027-01-04',
+      checkedAt: '2027-01-04T15:29:00.000Z',
+      jurisdictions: [
+        { key: 'county:29999', kind: 'county', name: 'Sample County', parentKey: 'state:MO' },
+      ],
+      districts: [],
+      offices: [
+        {
+          slug: 'mo-sample-city-council-ward-1',
+          jurisdictionKey: 'county:29999',
+          officeTypeId: 'city-council',
+          title: 'City Council Ward 1',
+          districtKey: 'county:29999',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+      elections: [
+        {
+          key: 'mo-sample-ward-1-2027-04-06',
+          officeSlug: 'mo-sample-city-council-ward-1',
+          date: '2027-04-06',
+          kind: 'general',
+          party: null,
+        },
+      ],
+      tracks: [],
+      officeholders: [],
+    };
+
+    const fetcher = {
+      fetch: () => Promise.reject(new Error('unused')),
+      download: () => Promise.reject(new Error('unused')),
+      async stream(
+        req: { url: string },
+        consume: (
+          body: Readable,
+          meta: { status: number; finalUrl: string; contentType: string | null },
+        ) => Promise<'done' | 'abort'>,
+      ) {
+        const body = req.url.includes('clerk-mo.example.test') ? candidateHtml : jobPortalHtml;
+        const bytes = Buffer.from(body, 'utf8');
+        const verdict = await consume(Readable.from([bytes]), {
+          status: 200,
+          finalUrl: req.url,
+          contentType: 'text/html',
+        });
+        return {
+          kind: 'streamed' as const,
+          status: 200,
+          finalUrl: req.url,
+          contentType: 'text/html',
+          etag: null,
+          lastModified: null,
+          aborted: verdict === 'abort',
+        };
+      },
+    } as unknown as Fetcher;
+
+    const ctx = fixtureContext({
+      bucket,
+      fetcher,
+      now: new Date('2027-01-04T15:29:00.000Z'),
+      runId: 'office-watch-test',
+    });
+    const result = await runFilingOfficeWatchStep(ctx, {
+      offices,
+      maxRequests: 10,
+      zoneOf: () => 'America/Chicago',
+      parseByState: new Map([['MO', moParse]]),
+    });
+
+    expect(result.officesLoaded).toBe(3);
+    expect(result.openWindowOffices).toBe(3);
+    expect(result.fetched).toBe(2);
+    expect(result.changed).toBe(1);
+    expect(result.pointersWritten).toBe(1);
+    expect(result.rejectedJobPortals).toEqual(['wi-sample-unproven-jobs']);
+    expect(result.acceptedCandidates.map((c) => c.candidateName)).toEqual([
+      'Alex Meadow',
+      'Jordan Brook',
+      'Casey Ridge',
+    ]);
+    // Open-window office with no address fires open_window_no_address alarm and 48h stale alarm.
+    expect(
+      result.alarms.some(
+        (a) => a.officeId === 'mo-sample-unaddressed' && a.kind === 'open_window_no_address',
+      ),
+    ).toBe(true);
+    expect(result.stale48hOfficeIds).toContain('mo-sample-unaddressed');
+
+    // Stored pointers flow directly into runOrderedWatchedChangesFanOut so pointers > 0!
+    const fanOut = await runOrderedWatchedChangesFanOut(ctx, {
+      coverageRecords: [],
+      states: ['MO'],
+    });
+    expect(fanOut.orderedPointers.length).toBeGreaterThan(0);
+    expect(fanOut.orderedPointers[0]?.site_key).toBe('filing-office:mo-sample-proven-clerk');
   });
 });

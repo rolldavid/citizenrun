@@ -25,6 +25,6 @@ own_source:
   host: journals.house.texas.gov
   listing_url: 'https://journals.house.texas.gov/'
   format: html
-  parser: null
-  reason: "needs a search: the House and Senate journals carry the roll calls, and the journal index links no day's journal without script"
+  parser: tx-journal
+  reason: null
 chambers: [tx-house, tx-senate]

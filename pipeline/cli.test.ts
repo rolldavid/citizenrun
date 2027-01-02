@@ -319,6 +319,7 @@ describe('the command line', () => {
         'freshness',
         'contests-measure',
         'filings',
+        'filings office-watch',
         'filings publish',
         'filings special-watch',
         'filings replay',

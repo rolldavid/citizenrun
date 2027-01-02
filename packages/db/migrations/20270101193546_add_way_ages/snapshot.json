@@ -1,0 +1,291 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "d443e655-a30f-4da9-8d27-cfa678be1f37",
+  "prevIds": [
+    "326f5e20-e767-4ae9-9212-4c6669c48374"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "auth_identities",
+        "ages_from"
+      ],
+      "writes": [
+        "s|col|public.auth_identities.ages_from",
+        "n|col|public.auth_identities.ages_from",
+        "e|col|public.auth_identities.ages_from"
+      ],
+      "reads": [
+        "n|tbl|public.auth_identities",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "closed_sessions",
+        "reason"
+      ],
+      "writes": [
+        "s|col|public.closed_sessions.reason",
+        "n|col|public.closed_sessions.reason",
+        "e|col|public.closed_sessions.reason"
+      ],
+      "reads": [
+        "n|tbl|public.closed_sessions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "passkeys",
+        "ages_from"
+      ],
+      "writes": [
+        "s|col|public.passkeys.ages_from",
+        "n|col|public.passkeys.ages_from",
+        "e|col|public.passkeys.ages_from"
+      ],
+      "reads": [
+        "n|tbl|public.passkeys",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "links_providers"
+      ],
+      "writes": [
+        "s|col|public.users.links_providers",
+        "n|col|public.users.links_providers",
+        "e|col|public.users.links_providers"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "auth_identities",
+        "auth_identities_untold"
+      ],
+      "writes": [
+        "s|idx|public.auth_identities_untold",
+        "n|idx|public.auth_identities_untold",
+        "e|idx|public.auth_identities_untold",
+        "n|rel|public.auth_identities_untold"
+      ],
+      "reads": [
+        "n|tbl|public.auth_identities",
+        "n|sch|public",
+        "n|col|public.auth_identities.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "passkeys",
+        "passkeys_untold"
+      ],
+      "writes": [
+        "s|idx|public.passkeys_untold",
+        "n|idx|public.passkeys_untold",
+        "e|idx|public.passkeys_untold",
+        "n|rel|public.passkeys_untold"
+      ],
+      "reads": [
+        "n|tbl|public.passkeys",
+        "n|sch|public",
+        "n|col|public.passkeys.created_at"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "closed_sessions"
+      ],
+      "writes": [
+        "s|ck|public.closed_sessions.closed_sessions_reason_check",
+        "n|ck|public.closed_sessions.closed_sessions_reason_check",
+        "e|ck|public.closed_sessions.closed_sessions_reason_check",
+        "n|con|public.closed_sessions.closed_sessions_reason_check"
+      ],
+      "reads": [
+        "n|tbl|public.closed_sessions",
+        "n|sch|public",
+        "n|col|public.closed_sessions.reason"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "auth_challenges"
+      ],
+      "writes": [
+        "s|ck|public.auth_challenges.auth_challenges_kind_check"
+      ],
+      "reads": [
+        "n|tbl|public.auth_challenges",
+        "n|sch|public",
+        "n|col|public.auth_challenges.kind",
+        "e|col|public.auth_challenges.kind"
+      ],
+      "sqlHash": "797e22f3780155b6"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "auth_identities",
+        "name": "ages_from",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "closed_sessions",
+        "name": "reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "passkeys",
+        "name": "ages_from",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "links_providers",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "auth_identities",
+        "name": "auth_identities_untold",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"ages_from\" is null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "passkeys",
+        "name": "passkeys_untold",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"ages_from\" is null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "closed_sessions",
+        "name": "closed_sessions_reason_check",
+        "value": "\"reason\" in ('way_in_removed')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"auth_challenges\",\"auth_challenges_kind_check\"]",
+      "set": {
+        "value": "\"kind\" in ('nonce', 'apple_handoff', 'ws_ticket', 'passkey_sign_in', 'passkey_sign_up', 'passkey_add', 'passkey_prove', 'not_me')"
+      }
+    }
+  ]
+}

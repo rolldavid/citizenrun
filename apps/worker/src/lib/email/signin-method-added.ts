@@ -45,14 +45,15 @@ function removedSentence(data: Removed, t: NotificationsT): string {
 
 /**
  * The security notice sent when a sign-in method is linked to an account (D-245): the provider's
- * sentence with the date, the support sentence while the support address is known, and the
- * address line while the postal address is known.
+ * sentence with the date, the button "This wasn't me" (D-1251), or without one the support sentence while
+ * the support address is known, and the address line while the postal address is known.
  */
 export function signinMethodAddedParts(data: Added, t: NotificationsT): EmailParts {
   return noticeParts(
     data,
     t('notifications:emailSigninMethod.subject', PLAIN_TEXT),
     addedSentence(data, t),
+    data.notMeUrl,
     t,
   );
 }
@@ -63,6 +64,7 @@ export function signinMethodRemovedParts(data: Removed, t: NotificationsT): Emai
     data,
     t('notifications:emailSigninMethod.removedSubject', PLAIN_TEXT),
     removedSentence(data, t),
+    null,
     t,
   );
 }
@@ -71,11 +73,12 @@ function noticeParts(
   data: Added | Removed,
   subject: string,
   sentence: string,
+  notMeUrl: string | null,
   t: NotificationsT,
 ): EmailParts {
   const { supportEmail, postalAddress } = data.contacts;
   const paragraphs = [sentence];
-  if (supportEmail !== null) {
+  if (supportEmail !== null && notMeUrl === null) {
     paragraphs.push(
       t('notifications:emailSigninMethod.notYou', {
         supportEmail,
@@ -86,6 +89,11 @@ function noticeParts(
   return {
     subject,
     paragraphs,
+    ...(notMeUrl === null
+      ? {}
+      : {
+          button: { label: t('notifications:emailSigninMethod.notMe', PLAIN_TEXT), url: notMeUrl },
+        }),
     footer:
       postalAddress === null
         ? null

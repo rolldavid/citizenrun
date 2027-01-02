@@ -56,7 +56,7 @@ describe('the texts the website serves', () => {
   });
 
   it('a kept text counts only for the files it was written for', () => {
-    const known = 'citizenrun-messaging-0.2.0-preview.6.4.tgz';
+    const known = 'citizenrun-messaging-0.3.0-preview.8.tgz';
     expect(encryptionNotices([known], null, 'Kept')).toBe('Kept');
     expect(() => encryptionNotices([known], null, '')).toThrow('no licence notices');
     for (const other of ['citizenrun-messaging-9.0.0.tgz', 'protected-core-web 000000000000']) {

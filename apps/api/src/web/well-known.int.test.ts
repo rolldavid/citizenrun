@@ -62,6 +62,7 @@ const EXPECTED_APPLE = JSON.stringify({
           { '/': '/support', exclude: true },
           { '/': '/credits', exclude: true },
           { '/': '/unsubscribe', exclude: true },
+          { '/': '/not-me', exclude: true },
           { '/': '/r/*', exclude: true },
           { '/': '/' },
           { '/': '/explore' },
@@ -208,6 +209,7 @@ describe('the Apple association file', () => {
         '/support',
         '/credits',
         '/unsubscribe',
+        '/not-me',
         '/r/*',
       ]),
     );

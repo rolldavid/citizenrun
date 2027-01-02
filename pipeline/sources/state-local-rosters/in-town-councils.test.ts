@@ -3,10 +3,16 @@ import type { AllowedFilingRow } from '@citizenrun/shared';
 import type { ParseContext } from '../../filings/types.ts';
 import { resolveOffice } from '../state-results/contest-maps/in.ts';
 import {
+  IN_ENR_ALL_OFFICE_RESULTS_URL,
+  IN_ENR_SETTINGS_URL,
   IN_TOWN_COUNCIL_2027_FILING_CHECKS,
+  IN_TOWN_COUNCIL_STATE_FILE_OPEN_MARK,
   parseInTownCouncilRosterEntries,
+  readInTownCouncils,
   reconcileInTownCouncilWinners,
 } from './in-town-councils.ts';
+import type { RunContext } from '../../lib/runner.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 
 function mockRow(overrides: Partial<AllowedFilingRow>): AllowedFilingRow {
   return {
@@ -289,5 +295,101 @@ describe('Indiana town council contest map, ENR reconciliation, and direct roste
     expect(parsed.skippedUnreadableOrContact).toBe(1);
     expect(IN_TOWN_COUNCIL_2027_FILING_CHECKS.filingOpens).toBe('2027-01-06');
     expect(IN_TOWN_COUNCIL_2027_FILING_CHECKS.primaryCloses).toBe('2027-02-05');
+  });
+
+  it('fetches /site/data/settings.json, reads real ENR columns, and accepts post-canvass Certified=F county-declared town winners while holding pre-canvass files', async () => {
+    expect(IN_ENR_SETTINGS_URL).toBe('https://enr.indianavoters.in.gov/site/data/settings.json');
+
+    const csvText = [
+      'JurisdictionName,ReportingCountyName,Office,OfficeCategory,NameonBallot,PoliticalParty,Winner,NumberofOfficeSeats,TotalVotes',
+      'Bargersville,Johnson,Bargersville Town Council,Town Council Member,Alex Meadow,Republican,Yes,3,1420',
+      'Bargersville,Johnson,Bargersville Town Council,Town Council Member,Jordan Creek,Republican,Yes,3,1310',
+      'Bargersville,Johnson,Bargersville Town Council,Town Council Member,Casey RunnerUp,Democratic,No,3,890',
+      'Statewide,Marion,Secretary of State,Statewide,Morgan State,Republican,Yes,1,900000',
+      'Wood,Clark,Borden Town Council,Township Board Member,Sam Conflict,Republican,Yes,3,410',
+    ].join('\n');
+
+    const runWithSettings = async (settingsJson: string) => {
+      const bucket = createMemoryBucket();
+      const requested: string[] = [];
+      const ctx = {
+        today: '2026-12-31',
+        now: new Date('2026-12-31T12:00:00.000Z'),
+        bucket,
+        fetcher: {
+          async fetch(req: { url: string }) {
+            requested.push(req.url);
+            const body =
+              req.url === IN_ENR_SETTINGS_URL
+                ? settingsJson
+                : req.url === IN_ENR_ALL_OFFICE_RESULTS_URL
+                  ? csvText
+                  : null;
+            if (body === null) {
+              return { kind: 'error' as const, status: 404, reason: 'http_status' };
+            }
+            const cacheKey = `cache/${String(requested.length)}`;
+            const bytes = Buffer.from(body, 'utf8');
+            await bucket.putBytes(cacheKey, bytes, 'text/plain');
+            return {
+              kind: 'ok' as const,
+              status: 200,
+              finalUrl: req.url,
+              contentType: 'text/plain',
+              etag: null,
+              lastModified: null,
+              sha256: '0'.repeat(64),
+              bytes: bytes.byteLength,
+              cacheKey,
+            };
+          },
+        },
+      } as unknown as RunContext;
+      const read = await readInTownCouncils(ctx);
+      return { read, requested };
+    };
+
+    // Post-canvass Certified=F (WriteTime Dec 11, 2026 for Nov 3, 2026 election): accept county-declared town winners with mark.
+    const postCanvass = await runWithSettings(
+      JSON.stringify({
+        Root: {
+          CurrentElection: '11/03/2026',
+          ElectionType: 'G',
+          Certified: 'F',
+          WriteTime: '2026-12-11T15:30:00',
+        },
+      }),
+    );
+    expect(postCanvass.requested).toEqual([IN_ENR_SETTINGS_URL, IN_ENR_ALL_OFFICE_RESULTS_URL]);
+    expect(postCanvass.read.kind).toBe('ok');
+    if (postCanvass.read.kind === 'ok') {
+      expect(
+        postCanvass.read.rows.map((r) => [r.unit.name, r.unit.county, r.holder?.full]),
+      ).toEqual([
+        ['Bargersville', 'Johnson', 'Alex Meadow'],
+        ['Bargersville', 'Johnson', 'Jordan Creek'],
+      ]);
+      expect(
+        postCanvass.read.rows.every((r) => r.quote.includes(IN_TOWN_COUNCIL_STATE_FILE_OPEN_MARK)),
+      ).toBe(true);
+      expect(postCanvass.read.fetchedBytes).toBeGreaterThan(csvText.length);
+    }
+
+    // Pre-canvass Certified=F (Nov 4, 2026 election night): still held with 0 rows.
+    const preCanvass = await runWithSettings(
+      JSON.stringify({
+        Root: {
+          CurrentElection: '11/03/2026',
+          ElectionType: 'G',
+          Certified: 'F',
+          WriteTime: '2026-11-04T02:00:00',
+        },
+      }),
+    );
+    expect(preCanvass.requested).toEqual([IN_ENR_SETTINGS_URL]);
+    expect(preCanvass.read.kind).toBe('ok');
+    if (preCanvass.read.kind === 'ok') {
+      expect(preCanvass.read.rows).toHaveLength(0);
+    }
   });
 });

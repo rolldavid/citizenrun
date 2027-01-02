@@ -35,3 +35,18 @@ export const ReportContextSchema = z.strictObject({
 });
 
 export type ReportContext = z.infer<typeof ReportContextSchema>;
+
+/**
+ * `reports.context` of a report on a profile: what the reporter was shown of it. Null stands for what
+ * was not shown, a bio that waits for review among it. Without `avatar_key` there was a photo, and it
+ * is deleted since.
+ */
+export const ReportedProfileSchema = z.strictObject({
+  name: z.string().nullable(),
+  handle: z.string().nullable(),
+  bio: z.string().nullable(),
+  link: z.string().nullable(),
+  avatar_key: z.string().nullable().optional(),
+});
+
+export type ReportedProfile = z.infer<typeof ReportedProfileSchema>;

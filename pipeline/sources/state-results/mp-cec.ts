@@ -4,8 +4,15 @@
 // The CEC page publishes the run-off block first when a run-off occurred, followed by the general
 // election block. The run-off block decides any contest that appears in both blocks.
 import { load } from 'cheerio';
+import type { RunContext } from '../../lib/runner.ts';
+import { decodeText } from './read.ts';
+import { downloadExport } from './store.ts';
+import { ResultsFormatError } from './types.ts';
+import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
 
 export const SOURCE_IDS = ['mp-cec'] as const;
+
+export const MP_CEC_2026_RESULTS_URL = 'https://www.votecnmi.gov.mp/general-election-2026.php';
 
 export type MpCandidateResult = {
   readonly name: string;
@@ -130,3 +137,56 @@ export function resolveMpDecisiveContests(
   }
   return [...byKey.values()];
 }
+
+const MP_CEC_DATES = ['2026-11-03'] as const;
+const MAX_MP_HTML_BYTES = 5_000_000;
+
+/** Registered Northern Mariana Islands Commonwealth Election Commission results source (`mp-cec`). */
+export const mpCecResults: StateResultsSource = {
+  id: 'mp-cec',
+  state: 'MP',
+  status: 'export',
+  resolver: 'inventory',
+  certifiedLabel: 'Official',
+  parserVersion: 1,
+
+  listDates(): Promise<readonly string[] | null> {
+    return Promise.resolve(MP_CEC_DATES);
+  },
+
+  async fetchDate(ctx: RunContext, date: string): Promise<StoredExport | null> {
+    if (date !== '2026-11-03') return null;
+    return downloadExport(ctx, mpCecResults, {
+      date,
+      url: MP_CEC_2026_RESULTS_URL,
+      fileName: 'mp-cec-2026-official.html',
+      previous: null,
+      maxBytes: MAX_MP_HTML_BYTES,
+    });
+  },
+
+  parse(raw: Uint8Array): Promise<readonly ContestTally[]> {
+    const parsed = resolveMpDecisiveContests(parseMpCecResultsHtml(decodeText(raw)));
+    if (parsed.length === 0) {
+      throw new ResultsFormatError('mp-cec', 'CNMI CEC HTML contained no contest results');
+    }
+    return Promise.resolve(
+      parsed.map((contest) => ({
+        contestName: contest.contestName,
+        jurisdictionText: null,
+        districtText: null,
+        partyText: null,
+        electionLabel: contest.isRunoff ? '2026 Run-Off Election' : '2026 General Election',
+        magnitude: contest.seats,
+        candidates: contest.candidates.map((cand) => ({
+          name: cand.name,
+          partyText: null,
+          votes: cand.votes,
+          writeIn: false,
+          isWinner: cand.winner,
+        })),
+        writeInTotal: 0,
+      })),
+    );
+  },
+};

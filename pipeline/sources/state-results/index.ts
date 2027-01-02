@@ -118,6 +118,7 @@ import { miCountyPdfResults, miMarquetteArchiveResults } from './mi-county-pdfs.
 import { SOURCE as mnSosResults } from './mn.ts';
 import { SOURCE as moSosResults } from './mo.ts';
 import { moCountyResults } from './mo-county-results.ts';
+import { mpCecResults } from './mp-cec.ts';
 import { SOURCE as msSosResults } from './ms.ts';
 import { MT_SOURCES } from './mt.ts';
 import { ncEnrs } from './nc.ts';
@@ -152,6 +153,7 @@ import { SOURCE as orSosResults } from './or.ts';
 import { orCountyResults } from './or-county.ts';
 import { SOURCE as paDosResults } from './pa.ts';
 import { paCountySchoolPdfResults } from './pa-county-schools.ts';
+import { prCeeResults } from './pr-cee.ts';
 import { SOURCE as riBoeResults } from './ri.ts';
 import { scResults } from './sc.ts';
 import { SD_SOURCES } from './sd.ts';
@@ -286,6 +288,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   MI: [miSosResults, miCountyPdfResults, miMarquetteArchiveResults],
   MN: [mnSosResults],
   MO: [moSosResults, moCountyResults],
+  MP: [mpCecResults],
   MS: [msSosResults],
   MT: MT_SOURCES,
   NC: [ncEnrs],
@@ -311,6 +314,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   OK: [okSosResults],
   OR: [orSosResults, orCountyResults],
   PA: [paDosResults, paCountySchoolPdfResults],
+  PR: [prCeeResults],
   RI: [riBoeResults],
   SC: [scResults],
   SD: SD_SOURCES,

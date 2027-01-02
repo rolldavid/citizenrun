@@ -82,14 +82,14 @@ describe('useSettingsAboutViewModel', () => {
     expect(result.current.links).toEqual(LEGAL);
   });
 
-  it('lists the source credits in order', () => {
+  it('lists the source credits in order, as soon as they have come', async () => {
     sessionFake.setClient({ platform: 'web', appVersion: '1.4.2', header: 'web/1.4.2' });
     const { result } = renderHookWithClient(() => useSettingsAboutViewModel());
+    await vi.waitFor(() => {
+      expect(result.current.sources).not.toBeNull();
+    });
     expect(result.current.sources).toEqual(SOURCE_CREDITS);
-    expect(result.current.sources.map((source) => source.name)).toEqual(
-      SOURCE_CREDITS.map((source) => source.name),
-    );
-    expect(result.current.sources.length).toBeGreaterThan(0);
+    expect(SOURCE_CREDITS.length).toBeGreaterThan(0);
     expect(result.current.appVersion).toBe('1.4.2');
   });
 

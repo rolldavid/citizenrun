@@ -7,7 +7,7 @@ import {
   NJ_SPECIAL_DISTRICTS_STATE_FIXTURES,
 } from '../../__fixtures__/nj/special-districts/index.ts';
 import { FIRE_COMMISSIONER } from '../../__fixtures__/nj/special-districts/offices.ts';
-import { FRIDAY, SATURDAY, weekdayOf } from '../../dates.ts';
+import { FRIDAY, MONDAY, SATURDAY, TUESDAY, weekdayOf } from '../../dates.ts';
 import {
   checkCitesStatute,
   checkCyclesPresent,
@@ -23,7 +23,13 @@ import type { RuleDeclaration, StateSuiteInput } from '../../testing/check-fixtu
 import { partRulesForTest } from '../../testing/part.ts';
 import type { ContestRef, OfficeRef } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
-import { NJ_DISTRICT_FIRE, njSpecialDistrictsPart } from './special-districts.ts';
+import {
+  NJ_DISTRICT_FIRE,
+  NJ_DISTRICT_FIRE_NOVEMBER,
+  njSpecialDistrictsPart,
+  novemberFireElection,
+  novemberFirePetitionDue,
+} from './special-districts.ts';
 
 const rules = partRulesForTest('NJ', njSpecialDistrictsPart);
 
@@ -78,11 +84,52 @@ describe('NJ special-district rules', () => {
   it('ids carry the family prefix', () => {
     // That the fragment names each id, and names no other, is the expansion test's case.
     const ids = [...njSpecialDistrictsPart.schedules, ...njSpecialDistrictsPart.trackSets];
-    expect(ids).toEqual([NJ_DISTRICT_FIRE, NJ_DISTRICT_FIRE]);
+    expect(ids).toEqual([
+      NJ_DISTRICT_FIRE,
+      NJ_DISTRICT_FIRE_NOVEMBER,
+      NJ_DISTRICT_FIRE,
+      NJ_DISTRICT_FIRE_NOVEMBER,
+    ]);
     for (const id of ids) {
       expect(id.startsWith('nj_district_'), id).toBe(true);
     }
     expect(njSpecialDistrictsPart.family).toBe('special-districts');
+  });
+
+  it('November fire districts (N.J.S.A. 40A:14-72.1) vote on general election day with petitions due last Monday in July', () => {
+    expect(novemberFireElection(2027)).toBe('2027-11-02');
+    expect(novemberFirePetitionDue(2027)).toBe('2027-07-26');
+    expect(weekdayOf('2027-11-02')).toBe(TUESDAY);
+    expect(weekdayOf('2027-07-26')).toBe(MONDAY);
+
+    const novOffice: OfficeRef = fixtureOffice(
+      'NJ',
+      {
+        ...FIRE_COMMISSIONER,
+        templateKey: 'fire-district-commissioners-november',
+        schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+        trackSet: NJ_DISTRICT_FIRE_NOVEMBER,
+      },
+      'hillsborough-november',
+    );
+    const contests = rules.contests({ office: novOffice, year: 2027 });
+    expect(contests.map((c) => [c.date, c.kind, c.party])).toEqual([
+      ['2027-11-02', 'general', null],
+    ]);
+    const contest = contests[0];
+    expect(contest).toBeDefined();
+    if (!contest) return;
+    const [track] = rules.filingTracks({ office: novOffice, contest });
+    expect(track?.track).toBe('nonpartisan');
+    expect(track?.closesOn.value).toBe('2027-07-26');
+    expect(track?.closesTime?.value).toBe('16:00');
+    expect(track?.petitionDue?.value).toBe('2027-07-26');
+    expect(track?.signatures?.value).toEqual({ kind: 'fixed', count: 10 });
+    expect(track?.whereToFile?.value).toBe('the county clerk');
+    expect(track?.fee?.value).toEqual({ kind: 'none' });
+
+    // A February contest date produces no filing track on a November fire district office.
+    expect(rules.filingTracks({ office: novOffice, contest: general('2027-02-20') })).toEqual([]);
   });
 
   it('one track of each kind', () => {

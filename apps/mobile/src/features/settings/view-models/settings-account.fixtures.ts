@@ -59,7 +59,7 @@ const PASSKEYS: Ways['passkeys'] = [
   { id: 'c2Vjb25k', manager: null, createdAt: '2027-01-12T18:00:00.000Z', onRemove: noop },
 ];
 
-const LOGOUT_ALL_IDLE: LogoutAll = { status: 'idle', errorCode: null };
+const LOGOUT_ALL_IDLE: LogoutAll = { status: 'idle', errorCode: null, othersOut: false };
 
 function noEmail(): Me {
   return fixtureMe({ email: null, signInMethods: ['apple'] });
@@ -203,11 +203,13 @@ export const accountAddEmailInUse = readyWith(noEmail(), {
 export const accountLoggingOutAll = readyWith(fixtureMe(), CLOSED, {
   status: 'sending',
   errorCode: null,
+  othersOut: false,
 }) satisfies SettingsAccountViewModel;
 
 export const accountLogoutAllFailed = readyWith(fixtureMe(), CLOSED, {
   status: 'idle',
   errorCode: 'unavailable',
+  othersOut: false,
 }) satisfies SettingsAccountViewModel;
 
 export const accountLoading = { status: 'loading' } satisfies SettingsAccountViewModel;

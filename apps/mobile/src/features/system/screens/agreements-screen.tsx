@@ -79,7 +79,8 @@ function errorText(code: ErrorCode | null, t: AgreementsT): string {
   return code === null ||
     code === 'handle_change_too_soon' ||
     code === 'way_in_too_new' ||
-    code === 'way_in_waiting'
+    code === 'way_in_waiting' ||
+    code === 'older_way_in_required'
     ? t('errors:generic')
     : t(`errors:${code}`);
 }

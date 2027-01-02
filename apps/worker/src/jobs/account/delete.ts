@@ -1,6 +1,7 @@
 import {
   appEvents,
   authIdentities,
+  clearReportedProfiles,
   clearSharedUserMessages,
   earlyMedia,
   earlyMediaKeys,
@@ -63,6 +64,7 @@ import {
   findReportHold,
   holdSecondsLeft,
   lockHoldReports,
+  lockProfileReports,
 } from './report-hold.ts';
 import type { ReportHold } from './report-hold.ts';
 
@@ -647,7 +649,7 @@ async function deletePersonObjects(
 
 // Step 6: every object under the user's prefixes in `media`, and under each of their posts' two
 // prefixes, and the early files of posts that never came; a reported post keeps its media and loses its preview images, a reported profile
-// keeps its current avatar, and a child-safety report the originals a legal hold would copy. Objects
+// keeps its current avatar and the reported one, and a child-safety report the originals a legal hold would copy. Objects
 // an active legal hold names already left the bucket (D-281).
 async function deleteObjects(
   ctx: JobContext,
@@ -665,10 +667,7 @@ async function deleteObjects(
     prefixes.push(...postMediaPrefixes(post.id));
   }
   const kept = (hold?.postIds ?? []).map((postId) => postPrefix(postId));
-  if (hold !== null && hold.avatarPrefix !== null) {
-    kept.push(hold.avatarPrefix);
-  }
-  kept.push(...(hold?.uploadKeys ?? []));
+  kept.push(...(hold?.avatarPrefixes ?? []), ...(hold?.uploadKeys ?? []));
   let objects = 0;
   for (const prefix of prefixes) {
     objects += await deleteAccountPrefix(ctx, prefix, (key) =>
@@ -907,6 +906,7 @@ async function finishWithHold(
     if (!(await deleteAllButHold(tx, userId, hold, now))) {
       return { skipped: 'gone' } as const;
     }
+    await clearReportedProfiles(tx, { userId, of: 'decided' });
     await enqueueNextRun(ctx, tx, payload, startAfter);
     return { ...lowered, ...bans };
   });
@@ -1039,15 +1039,19 @@ export const accountDelete: JobDefinition<'account.delete'> = {
 
     // Steps 3 and 7's bans run before the cascades of step 9, in their transaction.
     const counted = await ctx.db.transaction(async (tx) => {
-      const stopped =
-        (await lockLastStep(tx, payload, emptied)) ??
-        (await lockConversationsAndAsk(ctx, tx, seen));
+      const last = await lockLastStep(tx, payload, emptied);
+      if (last === null) {
+        await lockProfileReports(tx, userId);
+      }
+      const stopped = last ?? (await lockConversationsAndAsk(ctx, tx, seen));
       if (stopped !== null) {
         return stopped;
       }
       const lowered = await lowerCounters(tx, userId);
       const bans = await banIdentities(ctx, tx, userId);
       await tx.delete(users).where(eq(users.id, userId));
+      // After the row: a report that was being stored has let it go only now.
+      await clearReportedProfiles(tx, { userId, of: 'all' });
       // Again: a load that was moving a follow of theirs has let the row go only now.
       await clearMergeLists(tx, userId);
       return { ...lowered, ...bans };

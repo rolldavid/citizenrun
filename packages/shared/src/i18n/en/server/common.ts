@@ -1,4 +1,18 @@
 export const common = {
+  // The page of the link in the email about a new way in.
+  notMe: {
+    title: "This wasn't me",
+    ask: 'Every device is signed out, and these new ways to sign in are removed.',
+    askNone: 'Every device is signed out.',
+    passkey: 'Passkey, added {{date}}',
+    google: 'Google, added {{date}}',
+    apple: 'Apple, added {{date}}',
+    button: 'Sign out every device',
+    done: 'Done. Every device is signed out.',
+    signIn: 'Sign in',
+    gone: 'This link no longer works.',
+    noScript: 'Turn on JavaScript for this page.',
+  },
   legalPages: {
     documentTitle: '{{title}} | {{appName}}',
     contactPending: 'Not published yet.',

@@ -443,4 +443,122 @@ describe('Green County WI 2026-2027 single PDF directory', () => {
     expect(postSpring.rows.every((r) => r.unit.kind === 'county')).toBe(true);
     expect(postSpring.rows).toHaveLength(3);
   });
+
+  it('repairs live HTML formats for Douglas WI, Sawyer WI, Iron WI, and Warren IL while skipping menu links and contact PII', () => {
+    // 1. Douglas WI: skips menu links and self-link, parses `Chair, Name<br>address` inside <td>
+    const douglas = getCountyTownPageProfile('wi-douglas-town-pages');
+    expect(douglas?.indexUrl).toBe('https://www.douglascountywi.gov/507/Town-Village-Officials');
+    if (!douglas) return;
+    const douglasIdx = `<html><body>
+      <a href="#main">Skip to Main Content</a>
+      <a href="/27/Government">Government</a>
+      <a href="/158/Payment-of-Real-Estate-Taxes">Taxes</a>
+      <a href="/869/Land-Records">Maps &amp; GIS</a>
+      <a href="/507/Town-Village-Officials">Town &amp; Village Officials</a>
+      <a href="/510/Brule">Brule</a>
+      <a href="/532/Solon-Springs-Village-of">Solon Springs, Village of</a>
+    </body></html>`;
+    const douglasLinks = discoverCountyTownPageLinks(douglasIdx, douglas);
+    expect(douglasLinks.map((l) => [l.unitName, l.unitKind])).toEqual([
+      ['Brule town', 'township'],
+      ['Solon Springs village', 'village'],
+    ]);
+    const douglasRes = parseCountyTownPages({
+      profile: douglas,
+      readOn: '2026-12-31',
+      pages: [
+        {
+          unitName: 'Brule town',
+          unitKind: 'township',
+          url: 'https://www.douglascountywi.gov/510/Brule',
+          html: `<html><body><table><tr><td>
+            <strong>Chair,&nbsp;</strong>Avery Alder<br>5814 S Maple Street<br>Brule, WI 54820<br>Ph: 715-555-0101
+          </td><td>
+            <strong>Town Supervisor,</strong><br>Blair Birch<br>14156 E Sample Rd<br>Brule, WI 54820
+          </td><td>
+            <strong>Clerk-Treasurer,&nbsp;</strong>Casey Cedar<br>PO Box 98<br>Brule, WI 54820
+          </td></tr></table></body></html>`,
+        },
+      ],
+    });
+    expect(douglasRes.kind).toBe('ok');
+    if (douglasRes.kind === 'ok') {
+      expect(douglasRes.rows.map((r) => [r.officeTitle, r.holder?.full])).toEqual([
+        ['Town Chair', 'Avery Alder'],
+        ['Town Supervisor', 'Blair Birch'],
+        ['Clerk-Treasurer', 'Casey Cedar'],
+      ]);
+      expect(JSON.stringify(douglasRes.rows)).not.toContain('5814 S Maple');
+    }
+
+    // 2. Sawyer WI: parses `Chairman – Name. 12353W Chafer Rd.`, `Clerk –Name.`, and tight middle initials
+    const sawyer = getCountyTownPageProfile('wi-sawyer-town-pages');
+    expect(sawyer?.indexUrl).toBe('https://www.sawyercounty.gov/314/Municipal-Govt-Contacts');
+    if (!sawyer) return;
+    const sawyerRes = parseCountyTownPages({
+      profile: sawyer,
+      readOn: '2026-12-31',
+      pages: [
+        {
+          unitName: 'Couderay town',
+          unitKind: 'township',
+          url: 'https://www.sawyercounty.gov/321/Town-of-Couderay',
+          html: `<html><body>
+            <p>Chairman – Dana Elm. 12353W Sample Rd. Couderay, WI 54828. 715-555-0111</p>
+            <p>Clerk –Ellis Fern. 13224W Fixture Lane Exeland, WI 54835.715-555-0112. Email: clerk@example.test</p>
+            <p>Treasurer – Finley A.Grove. 12809W Example Rd. Couderay, WI 54828. 715-555-0113</p>
+          </body></html>`,
+        },
+      ],
+    });
+    expect(sawyerRes.kind).toBe('ok');
+    if (sawyerRes.kind === 'ok') {
+      expect(sawyerRes.rows.map((r) => [r.officeTitle, r.holder?.full])).toEqual([
+        ['Town Chair', 'Dana Elm'],
+        ['Town Clerk', 'Ellis Fern'],
+        ['Town Treasurer', 'Finley A. Grove'],
+      ]);
+      const serialized = JSON.stringify(sawyerRes.rows);
+      expect(serialized).not.toContain('12353W');
+      expect(serialized).not.toContain('clerk@example.test');
+    }
+
+    // 3. Iron WI: indexUrl points to /170/Municipalities
+    const iron = getCountyTownPageProfile('wi-iron-town-pages');
+    expect(iron?.indexUrl).toBe('https://www.co.iron.wi.gov/170/Municipalities');
+
+    // 4. Warren IL: name-first layout `<b>Name<br></b>Berwick Twp Supervisor, address` and `Rd Comm`
+    const warren = getCountyTownPageProfile('il-warren-town-pages');
+    expect(warren?.indexUrl).toBe('https://warrencountyil.gov/townships/');
+    if (!warren) return;
+    const warrenRes = parseCountyTownPages({
+      profile: warren,
+      readOn: '2026-12-31',
+      pages: [
+        {
+          unitName: 'Berwick town',
+          unitKind: 'township',
+          url: 'https://warrencountyil.gov/townships/berwick/',
+          html: `<html><body>
+            <p><b>Harper Heath<br></b>Berwick Twp Supervisor, 1166 130th. Berwick, IL 61417</p>
+            <p><b>Jordan Ivy<br></b>Berwick Twp Clerk, PO Box 194, Berwick</p>
+            <p><b>Kendall Pine<br></b>Berwick Twp Rd Comm, 1654 100th Ave. Berwick, IL 61417<br>309-555-0199</p>
+            <p><b>Logan Reed<br></b>Berwick Twp Trustee, 1330 Sample Rd, Berwick, IL 61417</p>
+          </body></html>`,
+        },
+      ],
+    });
+    expect(warrenRes.kind).toBe('ok');
+    if (warrenRes.kind === 'ok') {
+      expect(warrenRes.rows.map((r) => [r.officeTitle, r.holder?.full])).toEqual([
+        ['Township Supervisor', 'Harper Heath'],
+        ['Township Clerk', 'Jordan Ivy'],
+        ['Highway Commissioner', 'Kendall Pine'],
+        ['Township Trustee', 'Logan Reed'],
+      ]);
+      const serialized = JSON.stringify(warrenRes.rows);
+      expect(serialized).not.toContain('1166 130th');
+      expect(serialized).not.toContain('309-555-0199');
+    }
+  });
 });

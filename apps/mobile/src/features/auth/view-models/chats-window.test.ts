@@ -164,15 +164,16 @@ describe('keeping the chats with a press', () => {
   });
 
   it('asks for a sign-in with an older way where the one at hand may add none, and hands nothing on', async () => {
-    const first = { kind: 'signInFirst', refusal: 'older_way_in_required' };
+    const refusal = { code: 'older_way_in_required', retryAfterSeconds: 86_400 };
+    const first = { kind: 'signInFirst', refusal };
     passkeys = [];
-    challenge = apiError(403, 'older_way_in_required');
+    challenge = apiError(403, 'older_way_in_required', { retryAfterSeconds: 86_400 });
     const chats = createChatsWindow();
     expect(await chats.keep(meUntil(SOON))).toEqual(first);
     expect(touches()).toEqual([]);
     // The server may see it only as the new one is added.
     challenge = null;
-    addition = apiError(403, 'older_way_in_required');
+    addition = apiError(403, 'older_way_in_required', { retryAfterSeconds: 86_400 });
     passkeyFake.scriptMadeSecret(aSecret());
     const drop = vi.spyOn(ChatsSecret.prototype, 'drop');
     expect(await chats.keep(meUntil(SOON))).toEqual(first);

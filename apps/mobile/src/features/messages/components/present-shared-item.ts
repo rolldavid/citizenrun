@@ -11,6 +11,8 @@ import { SharedItemThumb } from '@/ui/components/shared-item-card';
 import type { SharedItemCardProps } from '@/ui/components/shared-item-card';
 import { presentRowCard } from '@/ui/present/present-row-card';
 
+import type { SharedPageRef } from '../view-models/thread.types';
+
 /** A handle as it is written. */
 const AT = '@';
 
@@ -93,20 +95,43 @@ function sharedPost(
   };
 }
 
+function whatPageIs({ kind, slug }: SharedPageRef, t: TFunction): string {
+  switch (kind) {
+    case 'office':
+      return t('messages:sharedPage.office');
+    case 'person':
+      return t('messages:sharedPage.person');
+    case 'user':
+      // An account is known by its handle, whatever the sender calls it.
+      return slug === null ? t('messages:sharedPage.user') : AT + slug;
+  }
+}
+
+/** What stands on the card of a page: its name over what it is, or what it is alone. */
+function sharedPageWords(
+  page: SharedPageRef,
+  t: TFunction,
+): Pick<SharedItemCardProps, 'title' | 'lines'> {
+  const { title } = page;
+  const what = whatPageIs(page, t);
+  return title === null
+    ? { title: what, lines: [t('messages:sharedPage.open')] }
+    : { title, lines: [what] };
+}
+
 /**
- * The card of an office or a person in a private chat. Its name stands in the words over it, which the
- * sender's device wrote: asking the server for the page would tell it what was shared.
+ * The card of a page in a private chat. Its name came with the message, from the sender's device: asking
+ * the server for the page would tell it what was shared.
  */
 export function presentSharedPage(
-  kind: 'office' | 'person',
+  page: SharedPageRef,
   href: Href | null,
   t: TFunction,
 ): SharedItemCardProps {
   return {
-    kind,
+    kind: page.kind,
     leading: createElement(Icon, { name: 'link' }),
-    title: kind === 'office' ? t('messages:sharedPage.office') : t('messages:sharedPage.person'),
-    lines: [t('messages:sharedPage.open')],
+    ...sharedPageWords(page, t),
     href,
     testID: TEST_ID,
   };

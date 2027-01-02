@@ -17,7 +17,7 @@ export function errorSentence(
   t: AuthT,
   after: { seconds: number | null; locale: string } | null = null,
 ): string {
-  if (code === 'way_in_too_new' || code === 'way_in_waiting') {
+  if (code === 'way_in_too_new' || code === 'way_in_waiting' || code === 'older_way_in_required') {
     return after === null || after.seconds === null
       ? t('errors:generic')
       : t(`errors:${code}`, { date: dayAfter(after.seconds, after.locale) });

@@ -15,6 +15,6 @@ own_source:
   host: lims.dccouncil.gov
   listing_url: 'https://lims.dccouncil.gov/'
   format: json
-  parser: null
-  reason: 'read by the keyless native roll-call parser dc-council via GetCouncilMemberVotingSearch; Open States also covers DC Council daily'
+  parser: dc-council
+  reason: null
 chambers: [dc-legislature]

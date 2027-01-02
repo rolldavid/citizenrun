@@ -139,6 +139,7 @@ const RETENTION: readonly (readonly [start: string, period: string])[] = [
     'Copies of messages from discussions and groups taken for a report:',
     '90 days after the decision',
   ],
+  ['A copy of your profile, taken when somebody reports it:', '90 days after the decision'],
   ['Reports you file:', '1 year after the decision'],
   ['Moderation flags and automatic verdicts:', '1 year'],
   ['Offers to help a candidate:', 'until either account is deleted'],

@@ -195,9 +195,11 @@ export function useSealedInboxViewModel(
   const hasTwoLists = device?.isListForged === true;
   const listChangedAt =
     device?.listChangedAt == null ? null : new Date(device.listChangedAt * SECOND_MS).toISOString();
+  const startedFresh = open.startedFresh ?? null;
   // It is told once for each time it happened, and only when it is over.
   const isNews =
-    state === 'active' && listChangedAt !== null && (toldOf === null || toldOf < listChangedAt);
+    startedFresh !== null ||
+    (state === 'active' && listChangedAt !== null && (toldOf === null || toldOf < listChangedAt));
   const onGo = useCallback(() => {
     const path: string = ACCOUNT_PATH;
     assertRouterPath(path);
@@ -207,10 +209,11 @@ export function useSealedInboxViewModel(
     setIsClosed(true);
   }, []);
   const onTold = useCallback(() => {
+    startedFresh?.onTold();
     if (listChangedAt === null) return;
     storage.set('privateChats.listSeen', listChangedAt);
     setToldOf(listChangedAt);
-  }, [listChangedAt]);
+  }, [listChangedAt, startedFresh]);
   // Whoever has private messages and no passkey is reminded of it here, and not beside an open chat.
   const isUnkept =
     hasPasskey === false && canMake && state === 'active' && list.some(({ last }) => last !== null);
@@ -263,7 +266,8 @@ export function useSealedInboxViewModel(
             onClose: reminder.onDone,
           };
     const other: ChatsCard | null = added === null ? null : { kind: 'added', ...added };
-    const card = (isClosed ? null : lasting) ?? other ?? news ?? reminding;
+    // What may have been somebody else comes before the way on.
+    const card = news ?? (isClosed ? null : lasting) ?? other ?? reminding;
     // The locked part holds the question before starting over itself.
     return {
       arriving: state === 'waiting',

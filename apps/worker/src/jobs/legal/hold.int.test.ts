@@ -7,6 +7,7 @@ import {
   uploads,
   users,
   comments,
+  readReportedProfile,
 } from '@citizenrun/db';
 import {
   captureLogs,
@@ -27,6 +28,7 @@ import {
   listTestKeys,
   putTestObject,
   resetStorage,
+  insertReport,
 } from '@citizenrun/db/testing';
 import { newId } from '@citizenrun/shared';
 import type { JobPayload, OsEvent, SlideDesign } from '@citizenrun/shared';
@@ -492,10 +494,28 @@ describe('J-legal.hold', () => {
       .update(users)
       .set({ avatarKey: live.small, avatarPendingKey: waiting.small })
       .where(eq(users.id, user.id));
+    // A reported photo that its owner has replaced since.
+    const old = avatarKeys(user.id, newId());
+    for (const key of [old.small, old.large]) {
+      await putTestObject('media', key, jpeg, 'image/jpeg');
+    }
+    const profile = { name: null, handle: null, bio: 'Fixture bio', link: null };
+    const report = await insertReport(db, {
+      targetType: 'user',
+      targetId: user.id,
+      context: { ...profile, avatar_key: old.small },
+    });
+    // One without a copy, and one of which the time of keeping it is over.
+    await insertReport(db, { targetType: 'user', targetId: user.id });
+    await insertReport(db, { targetType: 'user', targetId: user.id, contextClearedAt: NOW });
     const payload = hold('user', user.id, { reason: 'preservation_request' });
 
     expect((await run(payload)).outcome).toBe('completed');
-    const copied = [live.small, live.large, waiting.small, waiting.large, pending.key];
+    expect(await readReportedProfile(db, report.id)).toEqual(profile);
+    const copied = [
+      ...[live.small, live.large, waiting.small, waiting.large, pending.key],
+      ...[old.small, old.large],
+    ];
     expect(await listTestKeys('legal', `holds/${payload.holdId}/`)).toEqual(
       copied.map((key) => `holds/${payload.holdId}/${key}`).sort(),
     );
@@ -508,7 +528,17 @@ describe('J-legal.hold', () => {
     expect(stored?.status).toBe('suspended');
     expect(stored?.suspendedReason).toBe('legal');
     const snapshot = (await holdRow(payload.holdId))?.userSnapshot ?? {};
-    expect(snapshot['content']).toEqual({ bio: `Fixture bio ${marker()}` });
+    expect(snapshot['content']).toEqual({
+      bio: `Fixture bio ${marker()}`,
+      reported: [
+        {
+          report_id: report.id,
+          reported_at: report.createdAt.toISOString(),
+          reason: report.reason,
+          profile: { ...profile, avatar_key: old.small },
+        },
+      ],
+    });
     expect((snapshot['uploads'] as { id: string }[]).map((upload) => upload.id)).toEqual([
       pending.id,
     ]);

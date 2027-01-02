@@ -9,6 +9,7 @@ import { requestEmailCode, retryAfterOf, verifyEmailCode } from '../data/sign-in
 import type { Confirms } from '../data/sign-in-requests';
 
 import { emailCodeReducer, INITIAL_EMAIL_CODE_STATE } from './email-code.machine';
+import type { OlderWayRefusal } from './reauth.types';
 import type { SignInViewModel } from './sign-in.types';
 
 export type EmailCodeFlow = {
@@ -27,7 +28,7 @@ const CODE_REFUSALS: ReadonlySet<string> = new Set([
   'code_expired',
 ]);
 
-export type OnSignInFirst = (again: () => void, refusal: ErrorCode | null) => void;
+export type OnSignInFirst = (again: () => void, refusal: OlderWayRefusal | null) => void;
 
 export type CodeProof = { pendingToken: string; code: string };
 
@@ -146,7 +147,7 @@ export function useCodeFlow<T>(options: CodeFlowOptions<T>): EmailCodeFlow {
           () => {
             latestSubmit.current(code);
           },
-          isTooNew ? refused : null,
+          isTooNew ? { code: refused, retryAfterSeconds: retryAfterOf(outcome.failure) } : null,
         );
         return;
       }

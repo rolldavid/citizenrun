@@ -212,6 +212,7 @@ export async function appleCallback(
             clientId: config.servicesId,
             refreshTokenEnc,
             enqueue: enqueueOf(deps),
+            now,
           });
           userId = current.userId;
         } else {

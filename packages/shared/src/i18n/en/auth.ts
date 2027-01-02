@@ -94,6 +94,7 @@ export const auth = {
     title: 'Sign in again to continue',
     sendCode: 'Email me a code',
     lost: 'I lost my passkey',
+    logoutOthers: 'Log out my other devices',
   },
   lost: {
     title: 'New way to sign in',

@@ -71,6 +71,29 @@
   verified_on: '2026-12-30'
   notes: 'Townwide nomination papers opened November 30, 2026 and are due Tuesday, January 5, 2027 at 5:00 p.m. (35 days earlier than standard 49-day town estimates); registrars file certified papers January 19 at 5:00 p.m., withdrawals and objections close January 21 at 5:00 p.m., conditional preliminary February 23, annual town election March 30, 2027. Separate from Town Meeting incumbent notice (January 26) and new Town Meeting papers (February 9).'
 
+- id: mo-2027-04-06-wildwood-city-council
+  state: MO
+  place: 'Wildwood, Missouri'
+  jurisdiction_key: 'census:190688'
+  election_date: '2027-04-06'
+  general_date: null
+  election_kind: general
+  offices_summary: 'City Council Members across eight wards (Ward One through Ward Eight)'
+  office_count: 8
+  opens_on: '2026-12-08'
+  closes_on: '2027-01-05'
+  closes_time: '17:00'
+  hourly_watch_from: '2027-01-04'
+  hourly_watch_to: '2027-01-06'
+  follow_up_dates:
+    - '2027-01-20'
+    - '2027-01-26'
+  list_url: https://cityofwildwood.com/2245/Municipal-Elections-and-Voting
+  readers: []
+  watch_signal: 'Ward headings (WARD ONE through WARD EIGHT), candidate names with incumbent asterisk markers, and printed as-of date line on the municipal elections page'
+  verified_on: '2026-12-31'
+  notes: 'Statutory Missouri municipal filing closes Tuesday, January 5, 2027 at 5:00 p.m. CT (RSMo 115.127.5); page lists candidates under WARD ONE through WARD EIGHT headings with an asterisk for incumbents and an explicit as-of date line. Recheck January 5, January 6, and after certification.'
+
 - id: dc-2027-04-06-council-special
   state: DC
   place: 'District of Columbia'
@@ -116,6 +139,31 @@
   watch_signal: 'Count of filed candidates in Secretary of State and county clerk exports'
   verified_on: '2026-12-27'
   notes: 'Party primary filing closes Friday January 8, 2027 at 4:00 p.m. local time (KRS 118.165); poll hourly on January 7 and January 8 past 4:30 p.m. and recheck on Monday January 11, 2027. Independent statement of candidacy closes April 1, 2027 and independent petition closes June 8, 2027. A gubernatorial running mate may be designated later; keep the slate as one row.'
+
+- id: mo-2027-04-06-springfield-city-council
+  state: MO
+  place: 'Springfield, Missouri'
+  jurisdiction_key: 'census:168896'
+  election_date: '2027-04-06'
+  general_date: null
+  election_kind: general
+  offices_summary: 'City Council (charter municipal offices up for the April 6, 2027 election)'
+  office_count: 4
+  opens_on: '2026-12-08'
+  closes_on: '2027-01-19'
+  closes_time: '17:00'
+  hourly_watch_from: '2027-01-18'
+  hourly_watch_to: '2027-01-20'
+  follow_up_dates:
+    - '2027-01-05'
+    - '2027-01-06'
+    - '2027-01-20'
+    - '2027-01-26'
+  list_url: https://www.springfieldmo.gov
+  readers: []
+  watch_signal: 'City news item on the Springfield home page reporting filed candidate count and candidate names for the April 6, 2027 City Council election'
+  verified_on: '2026-12-31'
+  notes: 'Charter city with its own closing day on Tuesday, January 19, 2027 at 5:00 p.m. CT (not the January 5 statutory deadline). Candidate updates publish in home-page news items with the count in the headline and names in the body text; read on January 5, January 6, and January 20.'
 
 - id: ma-2027-04-13-lynnfield-town
   state: MA

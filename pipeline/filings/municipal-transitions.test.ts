@@ -5,6 +5,7 @@ import {
   evaluateNvReopenedFilingTrack,
   parseCentralFallsLotMinutes,
   parseLeedsQualificationLedger,
+  parseMadisonClerkAllFilingsHtml,
   parseMadisonClerkFilingsHtml,
   parseNvMunicipalHeadings,
   parseNycPrimaFacieReport,
@@ -475,5 +476,95 @@ describe('municipal filing, hearing transitions, reopenings, runoffs, and clerk 
     expect(oneida.map((r) => r.mutatesServingAffiliation)).toEqual([false, false, false]);
     expect(oneida.find((r) => r.petitionLine === 'Republican')?.petitionId).toBe('P-101');
     expect(oneida.find((r) => r.petitionLine === 'Republican')?.filedDate).toBe('2025-04-01');
+  });
+
+  it('ignores empty Madison milestone lines, recognizes audited papers variants, and includes Mayor in parseMadisonClerkAllFilingsHtml', () => {
+    const html = `
+      <html><body>
+        <h2>Mayor</h2>
+        <h3>Alex River</h3>
+        <ul>
+          <li>Campaign Finance Registration: 12/01/2026</li>
+          <li>Declaration of Candidacy: 12/04/2026</li>
+          <li>Statement of Economic Interests:</li>
+          <li>Nomination Papers: Audited (240 valid)</li>
+          <li>Email: alex.river@example.invalid</li>
+        </ul>
+        <h3>Jordan Blake</h3>
+        <ul>
+          <li>Campaign Finance Registration: Filed</li>
+          <li>Declaration of Candidacy:</li>
+          <li>Statement of Economic Interests: N/A</li>
+          <li>Signatures Audited: Pending</li>
+        </ul>
+        <h2>Common Council</h2>
+        <h3>District 1</h3>
+        <h3>Casey Stone</h3>
+        <dl>
+          <dt>Campaign Finance Registration</dt><dd>12/02/2026</dd>
+          <dt>Declaration of Candidacy</dt><dd>12/05/2026</dd>
+          <dt>Statement of Economic Interests</dt><dd></dd>
+          <dt>Papers Audited</dt><dd>Yes</dd>
+        </dl>
+        <h3>District 3</h3>
+        <h3>Morgan Vale</h3>
+        <table>
+          <tr><td>Statement of Economic Interests</td><td>12/10/2026</td></tr>
+          <tr><td>Valid Signatures</td><td>215</td></tr>
+          <tr><td>Notification of Noncandidacy</td><td></td></tr>
+        </table>
+        <h2>School Board</h2>
+        <h3>Seat 1</h3>
+        <h3>Taylor School</h3>
+        <p>Declaration of Candidacy: 12/08/2026</p>
+      </body></html>
+    `;
+
+    const all = parseMadisonClerkAllFilingsHtml(html);
+    expect(all.map((e) => [e.office, e.district, e.candidateName])).toEqual([
+      ['Common Council', 1, 'Casey Stone'],
+      ['Common Council', 3, 'Morgan Vale'],
+      ['Mayor', null, 'Alex River'],
+      ['Mayor', null, 'Jordan Blake'],
+    ]);
+
+    const alex = all.find((e) => e.candidateName === 'Alex River');
+    expect(alex).toMatchObject({
+      office: 'Mayor',
+      district: null,
+      financeRegistration: 'filed',
+      declarationOfCandidacy: 'filed',
+      economicInterest: 'not_observed',
+      nominationPapersAudited: 'filed',
+      noncandidacy: 'not_observed',
+      filedOn: '2026-12-01',
+    });
+
+    const jordan = all.find((e) => e.candidateName === 'Jordan Blake');
+    expect(jordan).toMatchObject({
+      financeRegistration: 'filed',
+      declarationOfCandidacy: 'not_observed',
+      economicInterest: 'not_observed',
+      nominationPapersAudited: 'not_observed',
+    });
+
+    const casey = all.find((e) => e.candidateName === 'Casey Stone');
+    expect(casey).toMatchObject({
+      district: 1,
+      economicInterest: 'not_observed',
+      nominationPapersAudited: 'filed',
+    });
+
+    const morgan = all.find((e) => e.candidateName === 'Morgan Vale');
+    expect(morgan).toMatchObject({
+      district: 3,
+      economicInterest: 'filed',
+      nominationPapersAudited: 'filed',
+      noncandidacy: 'not_observed',
+    });
+
+    // Common Council helper stays scoped to odd council districts while honoring repaired milestone rules.
+    const councilOnly = parseMadisonClerkFilingsHtml(html);
+    expect(councilOnly.map((e) => e.candidateName)).toEqual(['Casey Stone', 'Morgan Vale']);
   });
 });

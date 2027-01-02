@@ -14,7 +14,8 @@ import type {
   SignInWithPasskeyBody,
   SignUpWithPasskeyBody,
 } from '@citizenrun/shared';
-import { and, asc, desc, eq, gt, isNull } from 'drizzle-orm';
+import { wayRef } from '@citizenrun/shared/crypto';
+import { and, asc, desc, eq, gt, isNull, or } from 'drizzle-orm';
 import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
@@ -23,7 +24,7 @@ import type { Platform, Viewer } from '../../middleware/session.ts';
 import { onPasskeyRemoved } from '../protected/on-passkey-removed.ts';
 import { finishSignIn } from './complete-sign-in.ts';
 import {
-  addressSince,
+  agesFromOf,
   madeFor,
   requireConfirmation,
   requireOlderWay,
@@ -54,7 +55,8 @@ const HANDLE_BYTES = 32;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** The passkeys that sign the user in. */
-const ofUser = (userId: string) => and(eq(passkeys.userId, userId), isNull(passkeys.removedAt));
+export const ofUser = (userId: string) =>
+  and(eq(passkeys.userId, userId), isNull(passkeys.removedAt));
 
 /**
  * The handle of the next passkey of an account. A password manager keeps one passkey for each handle,
@@ -133,6 +135,8 @@ async function storePasskey(
     made: NewPasskey;
     userHandle: Uint8Array | null;
     givesSecret: boolean | null;
+    /** When its seven days begin; null until the email about it was taken. */
+    agesFrom: Date | null;
     now: Date;
   },
 ): Promise<void> {
@@ -149,6 +153,7 @@ async function storePasskey(
       givesSecret: input.givesSecret,
       lastUsedAt: input.now,
       createdAt: input.now,
+      agesFrom: input.agesFrom,
     })
     .onConflictDoNothing({ target: passkeys.credentialId })
     .returning({ id: passkeys.credentialId });
@@ -197,7 +202,8 @@ export async function signUpWithPasskey(
       addrHash,
       now,
     });
-    await storePasskey(tx, { userId, made, userHandle, givesSecret: body.givesSecret, now });
+    const { givesSecret } = body;
+    await storePasskey(tx, { userId, made, userHandle, givesSecret, agesFrom: now, now });
     const { session, promoted } = await finishSignIn(tx, {
       userId,
       carriedSessionId: input.session?.id ?? null,
@@ -312,6 +318,8 @@ export async function signInWithPasskey(
   }
   const { userId } = stored;
   const result = await deps.db.transaction(async (tx) => {
+    // First, as whoever takes a way off does: a passkey that goes at this moment is waited for.
+    await lockAccount(tx, userId);
     await consumePasskeyChallenge(tx, answered);
     if (!(await noteUse(tx, credential, stored, { ...use, now }))) {
       throw new ApiError('identity_token_invalid');
@@ -354,6 +362,7 @@ export async function provePasskey(
   }
   const use = await checkAssertion(env, credential, challenge, stored);
   await deps.db.transaction(async (tx) => {
+    await lockAccount(tx, viewer.userId);
     await consumePasskeyChallenge(tx, answered);
     if (!(await noteUse(tx, credential, stored, { ...use, now }))) {
       throw new ApiError('identity_token_invalid');
@@ -383,16 +392,25 @@ export async function lockAccount(
   return { email: own.emailStatus === 'ok' ? own.email : null, address: own.email };
 }
 
-// Tells the account's address, where it has one, and its other devices.
+// Tells the account's address, where it has one, and its other devices. `added`: the new passkey's id.
 async function tellOfPasskey(
   deps: Deps,
   tx: Tx,
-  input: { userId: string; added: boolean },
+  input: { userId: string; added: string | null },
 ): Promise<void> {
   const { userId, added } = input;
-  const template = added ? 'signin_method_added' : 'signin_method_removed';
-  await enqueueOf(deps)('notify.email', { template, userId, provider: 'passkey' }, { tx });
-  await tellDevices(deps, tx, { userId, change: added ? 'way_in_added' : 'way_in_removed' });
+  const about = { userId, provider: 'passkey' } as const;
+  await enqueueOf(deps)(
+    'notify.email',
+    added === null
+      ? { template: 'signin_method_removed', ...about }
+      : { template: 'signin_method_added', ...about, passkeyRef: wayRef(added) },
+    { tx },
+  );
+  await tellDevices(deps, tx, {
+    userId,
+    change: added === null ? 'way_in_removed' : 'way_in_added',
+  });
 }
 
 /** Adds a passkey to the account of the session, which counts as its touch too. */
@@ -407,16 +425,18 @@ export async function addPasskey(
   await requirePasskeyChallenge(deps.db, answered);
   const made = await checkRegistration(env, body.credential, body.challenge);
   await deps.db.transaction(async (tx) => {
+    const { email } = await lockAccount(tx, userId);
     const userHandle = await consumePasskeyChallenge(tx, answered);
-    await lockAccount(tx, userId);
     await requireOlderWay(tx, { userId, sessionId, now });
     await requireNoneWaiting(tx, userId);
     if ((await tx.$count(passkeys, ofUser(userId))) >= PASSKEYS_MAX) {
       throw new ApiError('passkey_limit_reached');
     }
-    await storePasskey(tx, { userId, made, userHandle, givesSecret: body.givesSecret, now });
+    const { givesSecret } = body;
+    const agesFrom = agesFromOf(email, now);
+    await storePasskey(tx, { userId, made, userHandle, givesSecret, agesFrom, now });
     await notePasskeyProof(tx, { sessionId, credentialId: made.credentialId, now });
-    await tellOfPasskey(deps, tx, { userId, added: true });
+    await tellOfPasskey(deps, tx, { userId, added: made.credentialId });
   });
 }
 
@@ -465,7 +485,7 @@ export async function removePasskey(
     await spendConfirmation(tx, {
       sessionId,
       confirms: `passkey:${credentialId}`,
-      goes: await waySinceOf(tx, { userId, way: { kind: 'passkey', credentialId } }),
+      goes: await waySinceOf(tx, { userId, way: { kind: 'passkey', credentialId }, now }),
       now,
     });
     // index: passkeys_pkey
@@ -482,9 +502,13 @@ export async function removePasskey(
     if (email === null && others.size === 0 && (await tx.$count(passkeys, ofUser(userId))) === 0) {
       throw new ApiError('last_sign_in_method');
     }
-    await deleteOtherSessions(tx, { userId, keptSessionId: sessionId });
     await onPasskeyRemoved(tx, { userId, credentialId, now });
-    await tellOfPasskey(deps, tx, { userId, added: false });
+    await deleteOtherSessions(tx, {
+      userId,
+      keptSessionId: sessionId,
+      reason: 'way_in_removed',
+    });
+    await tellOfPasskey(deps, tx, { userId, added: null });
   });
 }
 
@@ -518,8 +542,9 @@ async function requireRemovable(
 
 async function keepAddress(
   tx: Tx,
-  { userId, address, since }: { userId: string; address: string; since: Date },
+  input: { userId: string; address: string; createdAt: Date; agesFrom: Date | null },
 ): Promise<void> {
+  const { userId, address, createdAt, agesFrom } = input;
   // index: auth_identities_pkey
   await tx
     .insert(authIdentities)
@@ -529,24 +554,47 @@ async function keepAddress(
       subject: address,
       email: address,
       emailVerified: true,
-      createdAt: since,
+      createdAt,
+      agesFrom,
     })
     .onConflictDoUpdate({
       target: [authIdentities.provider, authIdentities.subject],
-      set: { createdAt: since },
+      set: { createdAt, agesFrom },
       setWhere: eq(authIdentities.userId, userId),
     });
 }
 
+// The oldest way that brought the address.
+async function oldestWith(
+  tx: Tx,
+  userId: string,
+  address: string,
+): Promise<{ createdAt: Date; agesFrom: Date | null } | null> {
+  // index: auth_identities_user
+  const [oldest] = await tx
+    .select({ createdAt: authIdentities.createdAt, agesFrom: authIdentities.agesFrom })
+    .from(authIdentities)
+    .where(
+      and(
+        eq(authIdentities.userId, userId),
+        eq(authIdentities.email, address),
+        or(eq(authIdentities.provider, 'email'), eq(authIdentities.emailVerified, true)),
+      ),
+    )
+    .orderBy(asc(authIdentities.createdAt))
+    .limit(1);
+  return oldest ?? null;
+}
+
 async function methodSince(
   db: Db | Tx,
-  input: { userId: string; method: RemovableSignInMethod; address: string | null },
+  input: { userId: string; method: RemovableSignInMethod; address: string | null; now: Date },
 ): Promise<Date | null> {
-  const { userId, method, address } = input;
+  const { userId, method, address, now } = input;
   if (method === 'google') {
-    return waySinceOf(db, { userId, way: { kind: 'google' } });
+    return waySinceOf(db, { userId, way: { kind: 'google' }, now });
   }
-  return address === null ? null : waySinceOf(db, { userId, way: { kind: 'email', address } });
+  return address === null ? null : waySinceOf(db, { userId, way: { kind: 'email', address }, now });
 }
 
 /**
@@ -569,7 +617,7 @@ async function tellRemovedAddress(
   }
   await requireRemovable(deps.db, { userId, method: 'email', email: own.email });
   const now = deps.clock.now();
-  const goes = await methodSince(deps.db, { userId, method: 'email', address: own.email });
+  const goes = await methodSince(deps.db, { userId, method: 'email', address: own.email, now });
   await requireConfirmation(deps.db, { sessionId, confirms: 'email', goes, now });
   if (own.email === null || own.emailStatus !== 'ok') {
     return own.email;
@@ -612,21 +660,22 @@ export async function removeSignInMethod(
       throw new ApiError('not_found');
     }
     await requireRemovable(tx, { userId, method, email: method === 'email' ? address : email });
-    const goes = await methodSince(tx, { userId, method, address });
-    await spendConfirmation(tx, { sessionId, confirms: method, goes, now: deps.clock.now() });
+    const now = deps.clock.now();
+    const goes = await methodSince(tx, { userId, method, address, now });
+    await spendConfirmation(tx, { sessionId, confirms: method, goes, now });
     if (method === 'email') {
       // index: users_pkey
       await tx.update(users).set({ email: null, emailStatus: 'ok' }).where(eq(users.id, userId));
     }
     // The address may have come with Google: it stays, and stays as old as it was.
     const left = method === 'google' && address !== null ? address : null;
-    const since = left === null ? null : await addressSince(tx, userId, left);
+    const oldest = left === null ? null : await oldestWith(tx, userId, left);
     // index: auth_identities_user
     await tx
       .delete(authIdentities)
       .where(and(eq(authIdentities.userId, userId), eq(authIdentities.provider, method)));
-    if (left !== null && since !== null) {
-      await keepAddress(tx, { userId, address: left, since });
+    if (left !== null && oldest !== null) {
+      await keepAddress(tx, { userId, address: left, ...oldest });
     }
     if (method === 'google') {
       await enqueueOf(deps)(
@@ -635,7 +684,11 @@ export async function removeSignInMethod(
         { tx },
       );
     }
-    await deleteOtherSessions(tx, { userId, keptSessionId: sessionId });
+    await deleteOtherSessions(tx, {
+      userId,
+      keptSessionId: sessionId,
+      reason: 'way_in_removed',
+    });
     await tellDevices(deps, tx, { userId, change: 'way_in_removed' });
   });
 }

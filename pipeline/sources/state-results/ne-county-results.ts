@@ -37,6 +37,8 @@ import type {
   WithheldCanvassContest,
 } from './county-canvass-pdf.ts';
 import { ContestAccumulator, cleanCell, decodeText, fetchPage, sortTallies } from './read.ts';
+import { parseNeCountyScannedPdf } from './ne-county-ocr.ts';
+import type { NePdfOcrOptions } from './ne-county-ocr.ts';
 import { downloadExport, listStoredExports } from './store.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
 import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
@@ -197,7 +199,12 @@ const NE_COUNTY_BY_KEY: ReadonlyMap<string, NeCountyIndexEntry> = new Map(
 /** Relative path under `data/` for the Nebraska scanned canvass free scan-reader queue. */
 export const NE_SCAN_QUEUE_FILE = 'results/ne-scan-queue.yaml';
 
-export const NeScanQueueBatchSchema = z.enum(['primary', 'small_counties', 'supplemental']);
+export const NeScanQueueBatchSchema = z.enum([
+  'primary',
+  'small_counties',
+  'supplemental',
+  'historical_2024',
+]);
 export type NeScanQueueBatch = z.infer<typeof NeScanQueueBatchSchema>;
 
 export const NeScanQueueEntrySchema = z.strictObject({
@@ -295,6 +302,40 @@ export async function loadNeScanQueue(queuePath?: string): Promise<readonly NeSc
 export function isNeScannedCounty2026(nameOrFips: string): boolean {
   const entry = lookupNeCountyEntry(nameOrFips);
   return entry !== null && NE_SCAN_SLUGS_2026.has(entry.indexSlug);
+}
+
+/**
+ * Generates historical scan-reader queue entries (e.g. 2024 General Election official PDFs) for
+ * Nebraska's scanned counties. Any file whose printed page header carries `UNOFFICIAL` is rejected
+ * by `parseNeCountyScannedPdf` at parse time even when the filename contains `official`.
+ */
+export function buildNeHistoricalScanQueueEntries(year: 2024 = 2024): readonly NeScanQueueEntry[] {
+  const electionDate = neElectionDate(year, 'general');
+  if (electionDate === null) return [];
+  const entries: NeScanQueueEntry[] = [];
+  for (const county of NE_COUNTY_INDEX_COUNTIES) {
+    if (county.form2026 !== 'pdf_scan') continue;
+    entries.push({
+      state: 'NE',
+      county: county.county,
+      county_fips: county.countyFips,
+      index_slug: county.indexSlug,
+      election_date: electionDate,
+      url: neCountyOfficialPdfUrl(county, year, 'general'),
+      official_status: 'official',
+      batch: 'historical_2024',
+      exclude_from_text_parser: true,
+    });
+  }
+  return entries;
+}
+
+/** Returns the 2026 scan queue combined with the 2024 historical scan queue entries. */
+export async function loadNeFullScanQueue(
+  queuePath?: string,
+): Promise<readonly NeScanQueueEntry[]> {
+  const queue2026 = await loadNeScanQueue(queuePath);
+  return [...queue2026, ...buildNeHistoricalScanQueueEntries(2024)];
 }
 
 export type NeContestBallotDisposition =
@@ -470,6 +511,10 @@ export type NeCountyParseOptions = {
   readonly requireExplicitCertification?: boolean | undefined;
   readonly requirePrintedTotal?: boolean | undefined;
   readonly skipBallotQuestions?: boolean | undefined;
+  /** When true, falls back to two-pass `pdftoppm` + `tesseract` OCR on image-only scanned PDFs. */
+  readonly ocrFallback?: boolean | undefined;
+  /** Optional OCR configuration or deterministic test runner hook. */
+  readonly ocrOptions?: NePdfOcrOptions | undefined;
 };
 
 export type NeCountyParseStatus =
@@ -489,6 +534,7 @@ export type NeCountyParseResult = {
   readonly contests: readonly CanvassContestRecord[];
   readonly withheld: readonly WithheldCanvassContest[];
   readonly skippedBallotQuestions: number;
+  readonly usedOcr?: boolean | undefined;
 };
 
 /** Nebraska statewide primary day: first Tuesday after the second Monday in May. */
@@ -1280,9 +1326,33 @@ export async function parseNeCountyPdfSummary(
     };
   }
 
+  const runOcrFallback = async (): Promise<NeCountyParseResult> => {
+    const ocrResult = await parseNeCountyScannedPdf(raw, {
+      county,
+      electionLabel: options.electionLabel,
+      skipBallotQuestions: options.skipBallotQuestions,
+      ocrOptions: options.ocrOptions,
+    });
+    return {
+      county,
+      format: 'pdf',
+      status: ocrResult.status,
+      certification: ocrResult.certification,
+      electionLabel: ocrResult.electionLabel,
+      tallies: ocrResult.tallies,
+      contests: ocrResult.contests,
+      withheld: ocrResult.withheld,
+      skippedBallotQuestions: ocrResult.skippedBallotQuestions,
+      usedOcr: true,
+    };
+  };
+
   try {
     const rawLines = await extractCanvassPdfLines(raw, { sourceId: NE_COUNTY_SOURCE_ID });
     if (rawLines.length === 0) {
+      if (options.ocrFallback === true) {
+        return await runOcrFallback();
+      }
       return {
         county,
         format: 'pdf',
@@ -1335,6 +1405,9 @@ export async function parseNeCountyPdfSummary(
         };
       }
       if (error.message.includes('no extractable text')) {
+        if (options.ocrFallback === true) {
+          return runOcrFallback();
+        }
         return {
           county,
           format: 'pdf',

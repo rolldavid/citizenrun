@@ -243,6 +243,9 @@ describe('rate-limit policies', () => {
       web_unsub_post: [
         { subject: 'ip', action: 'web_unsub_post', limit: 600, window: '1m', store: 'memory' },
       ],
+      web_not_me: [
+        { subject: 'ip', action: 'web_not_me', limit: 60, window: '1m', store: 'memory' },
+      ],
       web_wellknown: [
         { subject: 'ip', action: 'web_wellknown', limit: 120, window: '1m', store: 'memory' },
       ],
@@ -388,6 +391,7 @@ describe('rate-limit policies', () => {
       'notifications.webhook': policies['notifications.webhook'],
       web_unsub: policies['web_unsub'],
       web_unsub_post: policies['web_unsub_post'],
+      web_not_me: policies['web_not_me'],
     }).toEqual({
       'me.pushToken': [
         { subject: 'user', action: 'push_token', limit: 30, window: '1h', store: 'db' },
@@ -406,6 +410,9 @@ describe('rate-limit policies', () => {
       web_unsub: [{ subject: 'ip', action: 'web_unsub', limit: 30, window: '1m', store: 'memory' }],
       web_unsub_post: [
         { subject: 'ip', action: 'web_unsub_post', limit: 600, window: '1m', store: 'memory' },
+      ],
+      web_not_me: [
+        { subject: 'ip', action: 'web_not_me', limit: 60, window: '1m', store: 'memory' },
       ],
     });
   });

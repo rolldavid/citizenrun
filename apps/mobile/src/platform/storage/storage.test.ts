@@ -314,11 +314,11 @@ describe('storage', () => {
       await storage.hydrate();
       storage.set('theme', 'dark');
       storage.set('reload.chunkReloaded', true);
-      storage.set('reload.upgradeReloaded', true);
+      storage.set('reload.upgradeReloaded', '1.2.0');
       storage.clearUserData();
       expect(storage.get('theme')).toBe('dark');
       expect(storage.get('reload.chunkReloaded')).toBe(true);
-      expect(storage.get('reload.upgradeReloaded')).toBe(true);
+      expect(storage.get('reload.upgradeReloaded')).toBe('1.2.0');
     }
     expect(local.getItem('s1:theme')).toBe('"dark"');
   });
@@ -370,7 +370,7 @@ describe('storage', () => {
     });
     expect(native.get('theme')).toBe('dark');
 
-    native.set('reload.upgradeReloaded', true);
+    native.set('reload.upgradeReloaded', '1.2.0');
     native.set('theme', 'light');
     await native.flush();
     expect(fs.writes).toHaveLength(2);
@@ -428,7 +428,7 @@ describe('storage', () => {
   });
 
   it('isPersisted follows the browser store', async () => {
-    session.setItem('s1:reload.upgradeReloaded', 'true');
+    session.setItem('s1:reload.upgradeReloaded', '"1.2.0"');
     const web = await freshWeb();
     await web.hydrate();
     expect(web.isPersisted('reload.upgradeReloaded')).toBe(true);

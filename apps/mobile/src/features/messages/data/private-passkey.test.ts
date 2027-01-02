@@ -205,15 +205,16 @@ describe('keeping the chats with one', () => {
 
   it('says what the server wants of it, as often as another way is too new, and else asks once', async () => {
     const { way, window } = await passkeyOf();
-    const tooNew = { kind: 'signInFirst', refusal: 'older_way_in_required' } as const;
+    const refusal = { code: 'older_way_in_required', retryAfterSeconds: 86_400 } as const;
+    const tooNew = { kind: 'signInFirst', refusal } as const;
     const said: unknown[] = [];
-    giveBack = lendSignIn((done, refusal) => {
-      said.push(refusal);
+    giveBack = lendSignIn((done, told) => {
+      said.push(told);
       done(true);
     });
     window.keep.mockResolvedValueOnce(tooNew).mockResolvedValueOnce(tooNew);
     await expect(way.make()).resolves.toBe('made');
-    expect(said).toEqual(['older_way_in_required', 'older_way_in_required']);
+    expect(said).toEqual([refusal, refusal]);
     window.keep.mockResolvedValue({ kind: 'signInFirst', refusal: null });
     await expect(way.make()).rejects.toThrow();
     expect(said).toHaveLength(3);

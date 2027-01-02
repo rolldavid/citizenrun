@@ -11,6 +11,7 @@ import type { AllowedFilingRow, CandidacyStatusFromFiling } from '@citizenrun/sh
 import { PAGE_MAX_BYTES } from '../../../lib/fetch/fetcher.ts';
 import { readInMemory } from '../../../lib/fetch/recipes/json-export.ts';
 import { filingKey } from '../../filing-key.ts';
+import { parseMadisonClerkAllFilingsHtml } from '../../municipal-transitions.ts';
 import { nameParts } from '../../name-parts.ts';
 import { putRawSnapshot } from '../../raw-snapshot.ts';
 import { FilingFetchError, FilingFormatError } from '../../types.ts';
@@ -43,18 +44,26 @@ export const WI_LOCAL_2027_SCHEMA = 'wi-local-2027/v1';
 const PDF_MAX_BYTES = 20_000_000;
 const DAILY_RECHECK_MS = 24 * 60 * 60 * 1000;
 
-export type WiLocalClerkKey = 'neenah' | 'eau_claire';
+export type WiLocalClerkKey =
+  | 'neenah'
+  | 'eau_claire'
+  | 'madison'
+  | 'superior'
+  | 'green_bay'
+  | 'stevens_point'
+  | 'manitowoc'
+  | 'brown_county';
 
 export type WiLocalClerkSourceSpec = {
   readonly key: WiLocalClerkKey;
   readonly jurisdictionName: string;
   readonly indexUrl: string;
-  readonly fallbackAttachmentUrl: string;
-  readonly format: 'pdf' | 'html';
+  readonly fallbackAttachmentUrl: string | null;
+  readonly format: 'pdf' | 'pdf_direct' | 'html' | 'madison_html';
   readonly allowedHosts: readonly string[];
 };
 
-/** Official Wisconsin municipal clerk sources for the April 6, 2027 Spring Election. */
+/** Official Wisconsin municipal and county clerk sources for the April 6, 2027 Spring Election. */
 export const WI_LOCAL_2027_CLERKS: readonly WiLocalClerkSourceSpec[] = Object.freeze([
   {
     key: 'neenah',
@@ -75,6 +84,57 @@ export const WI_LOCAL_2027_CLERKS: readonly WiLocalClerkSourceSpec[] = Object.fr
       'https://www.eauclairewi.gov/government/our-divisions/city-clerk/elections/candidates',
     format: 'html',
     allowedHosts: ['www.eauclairewi.gov', 'eauclairewi.gov'],
+  },
+  {
+    key: 'madison',
+    jurisdictionName: 'City of Madison',
+    indexUrl:
+      'https://www.cityofmadison.com/clerk/elections-voting/candidates-campaigns/candidate-filings',
+    fallbackAttachmentUrl:
+      'https://www.cityofmadison.com/clerk/elections-voting/candidates-campaigns/candidate-filings',
+    format: 'madison_html',
+    allowedHosts: ['www.cityofmadison.com', 'cityofmadison.com'],
+  },
+  {
+    key: 'superior',
+    jurisdictionName: 'City of Superior',
+    indexUrl: 'https://www.superiorwi.gov/1215/Candidate-Committee-Information',
+    fallbackAttachmentUrl: 'https://www.superiorwi.gov/1215/Candidate-Committee-Information',
+    format: 'html',
+    allowedHosts: ['www.superiorwi.gov', 'superiorwi.gov'],
+  },
+  {
+    key: 'green_bay',
+    jurisdictionName: 'City of Green Bay',
+    indexUrl: 'https://www.greenbaywi.gov/1248/City-Candidates',
+    fallbackAttachmentUrl: 'https://www.greenbaywi.gov/1248/City-Candidates',
+    format: 'html',
+    allowedHosts: ['www.greenbaywi.gov', 'greenbaywi.gov'],
+  },
+  {
+    key: 'stevens_point',
+    jurisdictionName: 'City of Stevens Point',
+    indexUrl: 'https://www.stevenspoint.com/DocumentCenter/View/12136',
+    fallbackAttachmentUrl: 'https://www.stevenspoint.com/DocumentCenter/View/12136',
+    format: 'pdf_direct',
+    allowedHosts: ['www.stevenspoint.com', 'stevenspoint.com'],
+  },
+  {
+    key: 'manitowoc',
+    jurisdictionName: 'City of Manitowoc',
+    indexUrl: 'https://www.manitowoc.org/DocumentCenter/View/37857',
+    fallbackAttachmentUrl: 'https://www.manitowoc.org/DocumentCenter/View/37857',
+    format: 'pdf_direct',
+    allowedHosts: ['www.manitowoc.org', 'manitowoc.org'],
+  },
+  {
+    key: 'brown_county',
+    jurisdictionName: 'Brown County',
+    indexUrl:
+      'https://www.browncountywi.gov/departments/county-clerk/elections/spring-2027-brown-county-candidate-tracking/',
+    fallbackAttachmentUrl: null,
+    format: 'pdf',
+    allowedHosts: ['www.browncountywi.gov', 'browncountywi.gov'],
   },
 ]);
 
@@ -211,10 +271,13 @@ function mapFetchRefusal(
 }
 
 /**
- * Discovers the newest 2027 candidate-listing PDF URL from a Neenah-style clerk index page,
- * watching the index for amended attachments even when a prior attachment URL would answer 304.
+ * Discovers the newest 2027 candidate-listing PDF URL from a clerk index page (Neenah, Brown
+ * County), watching the index for amended attachments even when a prior URL would answer 304.
  */
-export function discoverNeenahAttachmentUrl(html: string, spec: WiLocalClerkSourceSpec): string {
+export function discoverNeenahAttachmentUrl(
+  html: string,
+  spec: WiLocalClerkSourceSpec,
+): string | null {
   const $ = load(html);
   const allowed = new Set(spec.allowedHosts.map((h) => h.toLowerCase()));
   const candidates: string[] = [];
@@ -230,10 +293,12 @@ export function discoverNeenahAttachmentUrl(html: string, spec: WiLocalClerkSour
     if (!allowed.has(resolved.hostname.toLowerCase())) continue;
     const text = $(el).text().replace(/\s+/gu, ' ').trim();
     const combined = `${text} ${resolved.pathname}`;
+    const looksPdfLink =
+      /\.pdf$/iu.test(resolved.pathname) || /\/documentcenter\/view\/\d+/iu.test(resolved.pathname);
     if (
-      /\.pdf$/iu.test(resolved.pathname) &&
-      /2027/u.test(combined) &&
-      /candidate|spring/iu.test(combined)
+      looksPdfLink &&
+      (/2027/u.test(combined) || /candidate|tracking/iu.test(combined)) &&
+      /candidate|spring|tracking|filing/iu.test(combined)
     ) {
       candidates.push(resolved.href);
     }
@@ -316,23 +381,40 @@ async function fetchOneWiClerk(
   const now = ctx.run.now;
   let attachmentUrl = spec.fallbackAttachmentUrl;
 
-  if (spec.format === 'pdf') {
-    // Watch the clerk's index page for newly uploaded/amended PDFs even on a 304 from the old URL.
-    const indexRes = await readInMemory(
-      ctx.run.fetcher,
-      {
-        url: spec.indexUrl,
-        class: 'adapter',
-        method: 'GET',
-        state: WI_STATE,
-        purpose: `snapshot:${WI_LOCAL_2027_SOURCE_ID}:${spec.key}:index`,
-      },
-      PAGE_MAX_BYTES,
-    );
-    if (indexRes.kind === 'read') {
-      attachmentUrl = discoverNeenahAttachmentUrl(
-        Buffer.from(indexRes.bytes).toString('utf8'),
+  if (spec.format === 'pdf' || spec.format === 'pdf_direct') {
+    if (spec.format === 'pdf') {
+      // Watch the clerk's index page for newly uploaded/amended PDFs even on a 304 from the old URL.
+      const indexRes = await readInMemory(
+        ctx.run.fetcher,
+        {
+          url: spec.indexUrl,
+          class: 'adapter',
+          method: 'GET',
+          state: WI_STATE,
+          purpose: `snapshot:${WI_LOCAL_2027_SOURCE_ID}:${spec.key}:index`,
+        },
+        PAGE_MAX_BYTES,
+      );
+      if (indexRes.kind === 'read') {
+        attachmentUrl = discoverNeenahAttachmentUrl(
+          Buffer.from(indexRes.bytes).toString('utf8'),
+          spec,
+        );
+      } else if (attachmentUrl === null) {
+        const failure = mapFetchRefusal(indexRes);
+        return buildPreservedOrFailedLedger(spec, prior, failure.outcome, failure.message, now);
+      }
+    } else {
+      attachmentUrl = spec.indexUrl;
+    }
+
+    if (attachmentUrl === null) {
+      return buildPreservedOrFailedLedger(
         spec,
+        prior,
+        'format_error',
+        `no candidate listing PDF link found for ${spec.jurisdictionName}`,
+        now,
       );
     }
 
@@ -408,7 +490,7 @@ async function fetchOneWiClerk(
     };
   }
 
-  // HTML clerk page (e.g., City of Eau Claire)
+  // HTML clerk page (Madison, Eau Claire, Superior, Green Bay)
   const htmlRes = await readInMemory(
     ctx.run.fetcher,
     {
@@ -426,7 +508,134 @@ async function fetchOneWiClerk(
   }
 
   const digest = sha256Hex(htmlRes.bytes);
-  const parsed = parseWiLocalClerkHtml(Buffer.from(htmlRes.bytes).toString('utf8'), {
+  const htmlText = Buffer.from(htmlRes.bytes).toString('utf8');
+
+  if (spec.format === 'madison_html') {
+    const madisonEntries = parseMadisonClerkAllFilingsHtml(htmlText);
+    const recognizedLayout =
+      madisonEntries.length > 0 ||
+      /\b(?:common\s+council|mayor|candidate\s+filings?)\b/iu.test(htmlText);
+    if (!recognizedLayout) {
+      return buildPreservedOrFailedLedger(
+        spec,
+        prior,
+        'format_error',
+        `unrecognized HTML layout for ${spec.jurisdictionName}`,
+        now,
+      );
+    }
+
+    const declarations: WiLocalDeclarationRecord[] = [];
+    const noncandidacyNotices: WiLocalNoncandidacyNoticeEvent[] = [];
+    let nominationPapersCount = 0;
+
+    for (const entry of madisonEntries) {
+      const officeText = entry.office === 'Mayor' ? 'Mayor' : 'Alderperson';
+      const districtText = entry.district !== null ? `District ${String(entry.district)}` : null;
+      const hasCandidateMilestone =
+        entry.financeRegistration === 'filed' ||
+        entry.declarationOfCandidacy === 'filed' ||
+        entry.economicInterest === 'filed' ||
+        entry.nominationPapersAudited === 'filed';
+
+      if (entry.noncandidacy === 'filed') {
+        noncandidacyNotices.push({
+          kind: 'notification_of_noncandidacy',
+          clerk: spec.key,
+          jurisdictionName: spec.jurisdictionName,
+          officeText,
+          districtText,
+          incumbentName: entry.candidateName,
+          filedOn: entry.filedOn,
+          electionDate: WI_LOCAL_2027_ELECTION_DATE,
+          amendmentUrl: spec.indexUrl,
+          removesIncumbent: false,
+          infersOpenSeat: false,
+          infersWithdrawal: false,
+        });
+      }
+
+      if (hasCandidateMilestone || entry.noncandidacy !== 'filed') {
+        if (entry.nominationPapersAudited === 'filed') {
+          nominationPapersCount += 1;
+        }
+        const actions: WiLocalActionEvent[] = [];
+        if (entry.financeRegistration === 'filed' && entry.filedOn !== null) {
+          actions.push({
+            clerk: spec.key,
+            jurisdictionName: spec.jurisdictionName,
+            officeText,
+            districtText,
+            candidateName: entry.candidateName,
+            actionKind: 'campaign_registration',
+            actionDate: entry.filedOn,
+            sourceUrl: spec.indexUrl,
+          });
+        }
+        if (entry.nominationPapersAudited === 'filed' && entry.filedOn !== null) {
+          actions.push({
+            clerk: spec.key,
+            jurisdictionName: spec.jurisdictionName,
+            officeText,
+            districtText,
+            candidateName: entry.candidateName,
+            actionKind: 'nomination_papers',
+            actionDate: entry.filedOn,
+            sourceUrl: spec.indexUrl,
+          });
+        }
+        if (entry.declarationOfCandidacy === 'filed' && entry.filedOn !== null) {
+          actions.push({
+            clerk: spec.key,
+            jurisdictionName: spec.jurisdictionName,
+            officeText,
+            districtText,
+            candidateName: entry.candidateName,
+            actionKind: 'declaration_of_candidacy',
+            actionDate: entry.filedOn,
+            sourceUrl: spec.indexUrl,
+          });
+        }
+        declarations.push({
+          clerk: spec.key,
+          jurisdictionName: spec.jurisdictionName,
+          officeText,
+          districtText,
+          candidateName: entry.candidateName,
+          registrationDate: entry.financeRegistration === 'filed' ? entry.filedOn : null,
+          nominationPapersDate: entry.nominationPapersAudited === 'filed' ? entry.filedOn : null,
+          declarationDate: entry.declarationOfCandidacy === 'filed' ? entry.filedOn : null,
+          filedOn: entry.filedOn,
+          actions,
+          sourceUrl: spec.indexUrl,
+        });
+      }
+    }
+
+    const totalObserved = declarations.length + noncandidacyNotices.length;
+    const outcome: WiLocalClerkOutcome = totalObserved === 0 ? 'listed_empty' : 'ok';
+    return {
+      clerk: spec.key,
+      jurisdictionName: spec.jurisdictionName,
+      indexUrl: spec.indexUrl,
+      attachmentUrl: spec.indexUrl,
+      outcome,
+      fetchedAt: now.toISOString(),
+      digest,
+      lastSuccessfulDigest: digest,
+      lastSuccessfulFetchedAt: now.toISOString(),
+      nextDueAt: nextDailyDueAt(now),
+      declarationCount: declarations.length,
+      nominationPapersCount,
+      noncandidacyCount: noncandidacyNotices.length,
+      error: null,
+      preservedPrior: false,
+      declarations,
+      noncandidacyNotices,
+    };
+  }
+
+  const parsed = parseWiLocalClerkHtml(htmlText, {
     clerk: spec.key,
     jurisdictionName: spec.jurisdictionName,
     sourceUrl: spec.indexUrl,

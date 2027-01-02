@@ -102,6 +102,10 @@ import {
   AZ_PRECINCT_OFFICERS,
   readAzPrecinctOfficers,
 } from '../../../sources/state-local-rosters/az-precinct-officers.ts';
+import {
+  AZ_PIMA_SCHOOLS,
+  readPimaSchoolBoards,
+} from '../../../sources/state-local-rosters/az-pima-schools.ts';
 import { NAVAJO_CHAPTERS_KEY, readNavajoChapters } from '../../../sources/navajo-chapters.ts';
 
 export const READERS: readonly DirectoryReader[] = [
@@ -137,6 +141,7 @@ export const READERS: readonly DirectoryReader[] = [
   [AZ_LA_PAZ_PRECINCT_COMMITTEEMEN.key, readAzLaPazPrecinctCommitteemen],
   [AZ_GREENLEE_PRECINCT_COMMITTEEMEN.key, readAzGreenleePrecinctCommitteemen],
   [NAVAJO_CHAPTERS_KEY, (ctx) => readNavajoChapters(ctx)],
+  [AZ_PIMA_SCHOOLS.key, (ctx) => readPimaSchoolBoards(ctx)],
   [AZ_YUMA_SCHOOL_BOARDS.key, (ctx) => readAzYumaSchoolBoards(ctx)],
   ...countyLocalDirectoryReaders('AZ'),
 ];

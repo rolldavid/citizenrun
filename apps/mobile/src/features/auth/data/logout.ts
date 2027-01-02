@@ -91,15 +91,30 @@ export async function logoutEverywhere(): Promise<LogoutEverywhereResult> {
   return { ok: true };
 }
 
-/** SCR-settings-account onLogoutAll. */
-export function useLogoutEverywhere(): {
+/** E-AUTH-10 for every device but this one, which goes on as it is (D-1251). */
+async function logoutOthers(): Promise<LogoutEverywhereResult> {
+  const outcome = await attempt(() => logoutAll({ keepThis: true }));
+  return outcome.ok ? { ok: true } : { ok: false, code: failureCode(outcome.failure) };
+}
+
+/**
+ * SCR-settings-account onLogoutAll. `onSignInFirst`: the server wants the passkey first, where one is
+ * the only way back in; it is handed what to do after it (D-1251).
+ */
+export function useLogoutEverywhere(onSignInFirst?: (again: () => void) => void): {
   status: 'idle' | 'sending';
   errorCode: ErrorCode | null;
+  /** The other devices were logged out just now. */
+  othersOut: boolean;
   run: () => void;
+  runOthers: () => void;
 } {
   const online = useIsOnline();
   const [status, setStatus] = useState<'idle' | 'sending'>('idle');
   const [errorCode, setErrorCode] = useState<ErrorCode | null>(null);
+  const [othersOut, setOthersOut] = useState(false);
+  const signInFirst = useRef(onSignInFirst);
+  const again = useRef<() => void>(() => undefined);
   const sending = useRef(false);
   const mounted = useRef(true);
 
@@ -110,21 +125,43 @@ export function useLogoutEverywhere(): {
     };
   }, []);
 
-  const run = useCallback(() => {
-    if (sending.current || !online) return;
-    sending.current = true;
-    setStatus('sending');
-    setErrorCode(null);
-    void (async () => {
-      const result = await logoutEverywhere();
-      sending.current = false;
-      if (!result.ok && !isSignedOutCode(result.code) && mounted.current) {
+  const send = useCallback(
+    (ending: () => Promise<LogoutEverywhereResult>, isOthers: boolean) => {
+      if (sending.current || !online) return;
+      sending.current = true;
+      setStatus('sending');
+      setErrorCode(null);
+      setOthersOut(false);
+      void (async () => {
+        const result = await ending();
+        sending.current = false;
+        if (!mounted.current) return;
+        setStatus('idle');
+        if (result.ok) {
+          setOthersOut(isOthers);
+          return;
+        }
         // A 401 has already taken the app's 401 path.
+        if (isSignedOutCode(result.code)) return;
+        if (result.code === 'recent_sign_in_required' && signInFirst.current !== undefined) {
+          signInFirst.current(again.current);
+          return;
+        }
         setErrorCode(result.code);
-      }
-      if (mounted.current) setStatus('idle');
-    })();
-  }, [online]);
+      })();
+    },
+    [online],
+  );
+  const run = useCallback(() => {
+    send(logoutEverywhere, false);
+  }, [send]);
+  const runOthers = useCallback(() => {
+    send(logoutOthers, true);
+  }, [send]);
+  useEffect(() => {
+    signInFirst.current = onSignInFirst;
+    again.current = run;
+  });
 
-  return { status, errorCode, run };
+  return { status, errorCode, othersOut, run, runOthers };
 }

@@ -37,7 +37,11 @@ import type {
   PerRaceExtractionWorkItem,
   WatchedSiteScopeBinding,
 } from './registration-events.ts';
-import { WATCHED_DISCOVERY_PAGE_KINDS, buildWatchedSnapshotPointer } from './watched.ts';
+import {
+  WATCHED_DISCOVERY_PAGE_KINDS,
+  buildWatchedSnapshotPointer,
+  readWatchedSnapshotPointers,
+} from './watched.ts';
 import type { WatchedSnapshotPointer } from './watched.ts';
 import {
   isOpen,
@@ -587,9 +591,20 @@ export async function runOrderedWatchedChangesFanOut(
 
   const states = input.states ?? allCrawlStates();
   const events: ChangeEvent[] = [];
+  const storedPointerEvents: WatchedSnapshotPointer[] = [];
+  const cursorProcessed = new Set(cursor?.processed_pointer_ids ?? []);
+  const daysToCheck = sinceDay === ctx.today ? [ctx.today] : [sinceDay, ctx.today];
   for (const state of states) {
     for await (const event of readChangeEvents(ctx, state, sinceDay)) {
       events.push(event);
+    }
+    for (const day of daysToCheck) {
+      const idx = await readWatchedSnapshotPointers(ctx.bucket, state, day);
+      for (const pointer of idx.pointers) {
+        if (!cursorProcessed.has(pointer.pointer_id)) {
+          storedPointerEvents.push(pointer);
+        }
+      }
     }
   }
 
@@ -603,13 +618,55 @@ export async function runOrderedWatchedChangesFanOut(
     ...(input.existingWork !== undefined ? { existingWork: input.existingWork } : {}),
   });
 
+  if (storedPointerEvents.length === 0) {
+    if (!ctx.bucket.dryRun) {
+      await writeOrderedChangeCursor(ctx.bucket, result.nextCursor);
+    }
+    return {
+      orderedPointers: result.orderedPointers,
+      fanOut: result.fanOut,
+      nextCursor: result.nextCursor,
+    };
+  }
+
+  const mergedById = new Map<string, WatchedSnapshotPointer>();
+  for (const p of result.orderedPointers) mergedById.set(p.pointer_id, p);
+  for (const p of storedPointerEvents) {
+    if (!mergedById.has(p.pointer_id)) mergedById.set(p.pointer_id, p);
+  }
+  const mergedPointers = [...mergedById.values()].sort(
+    (a, b) =>
+      byteOrder(a.observed_at, b.observed_at) ||
+      byteOrder(a.state, b.state) ||
+      byteOrder(a.url, b.url) ||
+      byteOrder(a.pointer_id, b.pointer_id),
+  );
+  const mergedFanOut = fanOutWatchedPageChanges({
+    now: ctx.now.toISOString(),
+    snapshots: mergedPointers,
+    coverageRecords: input.coverageRecords,
+    ...(input.siteScopes !== undefined ? { siteScopes: input.siteScopes } : {}),
+    ...(input.existingWork !== undefined ? { existingWork: input.existingWork } : {}),
+  });
+  const nextProcessed = new Set(result.nextCursor.processed_pointer_ids);
+  let latestObserved = result.nextCursor.last_observed_at;
+  for (const p of mergedPointers) {
+    nextProcessed.add(p.pointer_id);
+    if (p.observed_at > latestObserved) latestObserved = p.observed_at;
+  }
+  const mergedCursor = OrderedChangeCursorSchema.parse({
+    ...result.nextCursor,
+    last_observed_at: latestObserved,
+    processed_pointer_ids: [...nextProcessed].sort(byteOrder),
+  });
+
   if (!ctx.bucket.dryRun) {
-    await writeOrderedChangeCursor(ctx.bucket, result.nextCursor);
+    await writeOrderedChangeCursor(ctx.bucket, mergedCursor);
   }
 
   return {
-    orderedPointers: result.orderedPointers,
-    fanOut: result.fanOut,
-    nextCursor: result.nextCursor,
+    orderedPointers: mergedPointers,
+    fanOut: mergedFanOut,
+    nextCursor: mergedCursor,
   };
 }

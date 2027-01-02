@@ -158,21 +158,44 @@ function holderActiveAt(
 }
 
 /**
- * Resolves a voter name against current holders of the body using the unique-surname rule:
- * - Accepts when exactly one eligible current holder shares the family name and every printed
- *   given name or initial agrees.
- * - When multiple current holders share the family name, refuses surname-only or ambiguous names
- *   and accepts only when a full printed given name uniquely identifies one agreeing holder.
+ * Resolves a voter name against current holders of the body:
+ * - `'unique_surname'` (default): accepts when exactly one eligible current holder shares the
+ *   family name and every printed given name or initial agrees; when multiple holders share the
+ *   family name, requires a full printed given name identifying one agreeing holder.
+ * - `'strict_full_first_name'`: requires a full printed given name (`length > 1`) agreeing with
+ *   a holder's full given name, holds surname-only or initial-only names, and holds any surname
+ *   shared by two or more holders of the council.
  */
 function matchCurrentHolder(
   rawName: string,
   holders: readonly ParsedHolder[],
   voteDate: string | null,
   today: string | undefined,
+  mode: 'unique_surname' | 'strict_full_first_name' = 'unique_surname',
 ): string | null {
   if (holders.length === 0) return null;
   const printed = printedNameParts(stripNicknames(rawName));
   if (printed === null) return null;
+
+  if (mode === 'strict_full_first_name') {
+    const fullGiven = printed.given.filter((token) => token.length > 1);
+    if (fullGiven.length === 0) return null;
+    const allWithFamily = new Set<string>();
+    const activeWithFamily = new Map<string, ParsedHolder>();
+    for (const holder of holders) {
+      if (holder.family !== printed.family) continue;
+      allWithFamily.add(holder.person);
+      if (holderActiveAt(holder, voteDate, today)) {
+        activeWithFamily.set(holder.person, holder);
+      }
+    }
+    // Hold any surname shared by two or more people on the council.
+    if (allWithFamily.size !== 1 || activeWithFamily.size !== 1) return null;
+    const [sole] = [...activeWithFamily.values()];
+    if (sole === undefined) return null;
+    const fullMatches = fullGiven.every((token) => sole.given.includes(token));
+    return fullMatches && givenNameAgrees(printed.given, sole.given) ? sole.person : null;
+  }
 
   const byFamily = new Map<string, ParsedHolder>();
   for (const holder of holders) {
@@ -214,6 +237,7 @@ export function linkLocalVotes(input: {
   holders?: readonly LocalVoteHolder[];
   voteDateOf?: (itemId: string) => string | null;
   today?: string;
+  matchMode?: 'unique_surname' | 'strict_full_first_name';
 }): {
   memberVotes: MemberVoteRow[];
   linkedNames: ReadonlyMap<string, string>;
@@ -251,7 +275,13 @@ export function linkLocalVotes(input: {
       person = aliasPerson;
     } else {
       const voteDate = input.voteDateOf?.(vote.item_id) ?? null;
-      person = matchCurrentHolder(vote.person_name, parsedHolders, voteDate, input.today);
+      person = matchCurrentHolder(
+        vote.person_name,
+        parsedHolders,
+        voteDate,
+        input.today,
+        input.matchMode ?? 'unique_surname',
+      );
       if (person !== null) {
         linkedByUniqueSurname.add(name);
       }

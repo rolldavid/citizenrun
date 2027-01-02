@@ -1,3 +1,5 @@
+import type { ErrorCode } from '@citizenrun/shared';
+
 import type { SessionPerson } from '@/lib/session-generation';
 
 export type ClientPlatform = 'ios' | 'android' | 'web';
@@ -10,8 +12,8 @@ export type ClientInfo = {
 };
 
 export type SessionCallbacks = {
-  /** The mutator received 401. */
-  onUnauthorized(): void;
+  /** The mutator received 401; `code` says why, where the end was nobody's wish on this device. */
+  onUnauthorized(code?: ErrorCode): void;
   /** The mutator received 426. */
   onUpgradeRequired(): void;
 };

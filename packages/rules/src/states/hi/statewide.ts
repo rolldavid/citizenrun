@@ -499,6 +499,23 @@ function runPlan(
   };
 }
 
+const HI_2026_GENERAL_CERTIFICATION: Citation = {
+  citation:
+    'Hawaii Office of Elections, 2026 General Election Certified Reports (November 24, 2026)',
+  sourceUrl: 'https://elections.hawaii.gov/election-results/',
+  quote:
+    'General Election — November 3, 2026 — Last Updated: November 24, 2026 7:37 am — Certified Reports (PDF format)',
+  validFrom: '2026-11-03',
+  validTo: '2026-11-03',
+};
+
+export function hiCertificationDate(contest: ContestRef): Computed<IsoDate> | null {
+  if (contest.date === '2026-11-03' && contest.kind === 'general') {
+    return computed('2026-11-24', HI_2026_GENERAL_CERTIFICATION);
+  }
+  return null;
+}
+
 export const hiStatewidePart: StateRulesPart = {
   family: 'statewide',
   schedules: [HI_PRIMARY_GENERAL, HI_SENATE, HI_OHA, HI_PENSION_BOARD],
@@ -506,8 +523,8 @@ export const hiStatewidePart: StateRulesPart = {
   runPlanOfficeTypes: HI_RUN_PLAN_OFFICE_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) => filingTracks(office, contest, holidays),
-  // No canvass or certification section could be read (D-322): null.
-  certificationDate: () => null,
+  // No general statutory certification formula was read; verified official certification dates are returned where published.
+  certificationDate: ({ contest }) => hiCertificationDate(contest),
   runPlan,
 };
 

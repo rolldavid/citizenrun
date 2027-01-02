@@ -1,11 +1,21 @@
-// New Jersey's special districts (D-950). The one district board the fragment elects is the board
-// of fire commissioners (N.J.S.A. 40A:14-70 et seq.). Its annual election is held on the third
-// Saturday in February (N.J.S.A. 40A:14-72(a)); a district whose board moved the election to the
-// general election by resolution (N.J.S.A. 40A:14-72.1) is a local exception left to its notices
-// (D-330). A candidate files a petition of at least ten qualified voters with the municipal clerk
-// or the clerk of the board at least 29 days before the election (N.J.S.A. 40A:14-71(a)): always a
-// Friday from January 17 to 23, which no holiday reaches, so the day never moves.
-import { SATURDAY, daysBefore, nthWeekdayOfMonth } from '../../dates.ts';
+// New Jersey's special districts. The district board elected under N.J.S.A. 40A:14-70 et seq. is
+// the board of fire commissioners. Its annual election is held either on the third Saturday in
+// February (N.J.S.A. 40A:14-72(a)) or, where the board moved the election by resolution under
+// N.J.S.A. 40A:14-72.1, at the time of the general election in November.
+// - February districts: petition of at least ten qualified voters filed with the municipal clerk
+//   or the clerk of the board at least 29 days before the election (N.J.S.A. 40A:14-71(a)): always
+//   a Friday from January 17 to 23, which no holiday reaches, so the day never moves.
+// - November districts: petition of at least ten qualified voters filed with the county clerk on
+//   or before 4:00 p.m. of the last Monday in July (N.J.S.A. 40A:14-71(b)): July 25 to 31, which
+//   no holiday reaches.
+import {
+  MONDAY,
+  SATURDAY,
+  daysBefore,
+  novemberElectionDay,
+  nthWeekdayOfMonth,
+  weekdayOf,
+} from '../../dates.ts';
 import { openingNotSet } from '../../opening.ts';
 import { NJ_NO_FEE } from './statewide.ts';
 import type { StateRulesPart } from '../../compose.ts';
@@ -29,6 +39,8 @@ const ELECTION_SECTIONS = 'https://www.nj.gov/state/dos-statutes-elections-40a.s
 
 /** The annual fire district election on the third Saturday in February (N.J.S.A. 40A:14-72(a)). */
 export const NJ_DISTRICT_FIRE = 'nj_district_fire';
+/** The annual fire district election moved to the November general election (N.J.S.A. 40A:14-72(a), 40A:14-72.1). */
+export const NJ_DISTRICT_FIRE_NOVEMBER = 'nj_district_fire_november';
 
 /**
  * The earliest contest the fixtures reproduce under the cited text: the sections as read were last
@@ -49,9 +61,17 @@ const ELECTION_DAY = cite(
   'N.J.S.A. 40A:14-72(a)',
   'An election shall be held annually either on the third Saturday in February or at the time of the general election on the first Tuesday after the first Monday in November in each established fire district for the election of members of the board according to the expiration of terms.',
 );
+const NOVEMBER_ELECTION_DAY = cite(
+  'N.J.S.A. 40A:14-72(a); N.J.S.A. 40A:14-72.1',
+  'An election shall be held annually either on the third Saturday in February or at the time of the general election on the first Tuesday after the first Monday in November in each established fire district for the election of members of the board according to the expiration of terms.',
+);
 const PETITION = cite(
   'N.J.S.A. 40A:14-71(a)',
   'Each petition shall be signed by not less than 10 qualified voters and shall be filed at least 29 days before the date of the election.',
+);
+const NOVEMBER_PETITION = cite(
+  'N.J.S.A. 40A:14-71(b)',
+  'Where the annual election is held at the time of the general election, nominating petitions shall be signed by at least 10 qualified voters and filed with the county clerk on or before 4:00 p.m. of the last Monday in July.',
 );
 const ADDRESSED = cite(
   'N.J.S.A. 40A:14-71(a)',
@@ -62,29 +82,55 @@ const CONSENT = cite(
   "The candidate's consent to his nomination shall be annexed to the petition and shall constitute his agreement to serve in the event of his election.",
 );
 
-/** Days before the election by which the petition is filed (N.J.S.A. 40A:14-71(a)). */
+/** Days before the February election by which the petition is filed (N.J.S.A. 40A:14-71(a)). */
 const PETITION_DAYS = 29;
-/** Qualified voters who sign a petition, at the least (N.J.S.A. 40A:14-71(a)). */
+/** Qualified voters who sign a petition, at the least (N.J.S.A. 40A:14-71). */
 const SIGNERS = 10;
+const CLOSING_HOUR_NOVEMBER = '16:00';
 const WHERE_TO_FILE = 'the municipal clerk or the clerk of the board of fire commissioners';
+const WHERE_TO_FILE_NOVEMBER = 'the county clerk';
 
-/** One annual election every year, on the third Saturday in February. */
-function contests(office: OfficeRef, year: number): readonly ContestOut[] {
-  if (office.schedule !== NJ_DISTRICT_FIRE) {
-    throw new RangeError(`nj special districts: unknown schedule ${office.schedule}`);
-  }
-  return [
-    {
-      date: nthWeekdayOfMonth(year, 2, SATURDAY, 3),
-      kind: 'general',
-      party: null,
-      dateCitation: ELECTION_DAY,
-      electsOutright: false,
-    },
-  ];
+/** The November fire district election of `year`: the general election day (N.J.S.A. 40A:14-72(a)). */
+export function novemberFireElection(year: number): IsoDate {
+  return novemberElectionDay(year);
 }
 
-/** The nominating petition: filed 29 days before the election, signed by ten voters. */
+/** Last Monday in July of `year`, the filing deadline for November fire district petitions (N.J.S.A. 40A:14-71(b)). */
+export function novemberFirePetitionDue(year: number): IsoDate {
+  const july31 = `${String(year)}-07-31`;
+  const back = (weekdayOf(july31) - MONDAY + 7) % 7;
+  return daysBefore(july31, back);
+}
+
+/** One annual election every year: third Saturday in February, or November general election day. */
+function contests(office: OfficeRef, year: number): readonly ContestOut[] {
+  switch (office.schedule) {
+    case NJ_DISTRICT_FIRE:
+      return [
+        {
+          date: nthWeekdayOfMonth(year, 2, SATURDAY, 3),
+          kind: 'general',
+          party: null,
+          dateCitation: ELECTION_DAY,
+          electsOutright: false,
+        },
+      ];
+    case NJ_DISTRICT_FIRE_NOVEMBER:
+      return [
+        {
+          date: novemberFireElection(year),
+          kind: 'general',
+          party: null,
+          dateCitation: NOVEMBER_ELECTION_DAY,
+          electsOutright: false,
+        },
+      ];
+    default:
+      throw new RangeError(`nj special districts: unknown schedule ${office.schedule}`);
+  }
+}
+
+/** The February nominating petition: filed 29 days before the election, signed by ten voters. */
 function fireTracks(contestRef: ContestRef): readonly TrackOut[] {
   if (contestRef.kind !== 'general') {
     return [];
@@ -106,6 +152,30 @@ function fireTracks(contestRef: ContestRef): readonly TrackOut[] {
       signatures: computed<SignatureRule>({ kind: 'fixed', count: SIGNERS }, PETITION),
       alternatives: [],
       whereToFile: computed(WHERE_TO_FILE, ADDRESSED),
+      withdrawalDeadline: null,
+    },
+  ];
+}
+
+/** The November nominating petition: filed with the county clerk by 4:00 p.m. on the last Monday in July. */
+function novemberFireTracks(contestRef: ContestRef): readonly TrackOut[] {
+  const year = Number(contestRef.date.slice(0, 4));
+  if (contestRef.kind !== 'general' || contestRef.date !== novemberFireElection(year)) {
+    return [];
+  }
+  const due = computed(novemberFirePetitionDue(year), NOVEMBER_PETITION);
+  return [
+    {
+      track: 'nonpartisan',
+      opensOn: null,
+      closesOn: due,
+      closesTime: computed(CLOSING_HOUR_NOVEMBER, NOVEMBER_PETITION),
+      petitionOpens: null,
+      petitionDue: due,
+      fee: computed({ kind: 'none' }, NJ_NO_FEE),
+      signatures: computed<SignatureRule>({ kind: 'fixed', count: SIGNERS }, NOVEMBER_PETITION),
+      alternatives: [],
+      whereToFile: computed(WHERE_TO_FILE_NOVEMBER, NOVEMBER_PETITION),
       withdrawalDeadline: null,
     },
   ];
@@ -174,15 +244,19 @@ function runPlan(
 
 export const njSpecialDistrictsPart: StateRulesPart = {
   family: 'special-districts',
-  schedules: [NJ_DISTRICT_FIRE],
-  trackSets: [NJ_DISTRICT_FIRE],
+  schedules: [NJ_DISTRICT_FIRE, NJ_DISTRICT_FIRE_NOVEMBER],
+  trackSets: [NJ_DISTRICT_FIRE, NJ_DISTRICT_FIRE_NOVEMBER],
   runPlanOfficeTypes: RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest: contestRef }) => {
-    if (office.trackSet !== NJ_DISTRICT_FIRE) {
-      throw new RangeError(`nj special districts: unknown track set ${office.trackSet}`);
+    switch (office.trackSet) {
+      case NJ_DISTRICT_FIRE:
+        return fireTracks(contestRef);
+      case NJ_DISTRICT_FIRE_NOVEMBER:
+        return novemberFireTracks(contestRef);
+      default:
+        throw new RangeError(`nj special districts: unknown track set ${office.trackSet}`);
     }
-    return fireTracks(contestRef);
   },
   certificationDate: ({ contest }) => njLocalCertification(contest),
   runPlan,

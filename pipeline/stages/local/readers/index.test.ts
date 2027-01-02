@@ -150,6 +150,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'az-la-paz-precinct-committeemen',
     'az-greenlee-precinct-committeemen',
     'navajo-chapters',
+    'az-pima-schools',
     'az-yuma-school-boards',
     ...countyLocalDirectoryReaders('AZ').map(([key]) => key),
   ],
