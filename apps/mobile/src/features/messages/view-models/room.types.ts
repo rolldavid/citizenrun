@@ -121,6 +121,10 @@ export type GroupPanel = {
   onClose: () => void;
   /** Leaves the group at once: it has another owner now. */
   onLeave: () => void;
+  /** In a private group: opens the question once more that was answered with no. */
+  onAnswer?: (key: string) => void;
+  /** In a private group: asks whether somebody in it is to be reported. */
+  onReport?: (person: UserSummary) => void;
 };
 
 export type RoomToast =
@@ -207,6 +211,8 @@ export type RoomInvited = {
   name: string;
   /** Null for somebody who is hidden; not there where nobody knows who put this person in. */
   inviter?: UserSummary | null;
+  /** Who let this person in, where that was not the one who invited; null for somebody who is hidden. */
+  letInBy?: UserSummary | null;
   people: number;
   isFull: boolean;
   answering: 'join' | 'notNow' | null;

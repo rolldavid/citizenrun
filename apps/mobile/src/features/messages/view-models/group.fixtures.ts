@@ -130,6 +130,31 @@ export const groupSealedLeaving: GroupViewModel = {
   ...OWNED,
   people: OWNED.people.map((one, at) => (at === 2 ? { ...one, isLeaving: true } : one)),
 };
+/** Somebody was not let in, and somebody has said yes and is not in the group yet. */
+export const groupSealedNotIn: GroupViewModel = {
+  ...OWNED,
+  people: OWNED.people.map((one, at) =>
+    at === 2
+      ? { ...one, isDeclined: true, asks: 'not-in' }
+      : at === 3
+        ? { ...one, isJoining: true }
+        : one,
+  ),
+};
+/** What can be done about somebody who was not let in. */
+export const groupSealedNotInPerson: GroupViewModel = {
+  ...groupSealedPerson,
+  person:
+    MEMBER === null
+      ? null
+      : {
+          ...MEMBER,
+          isDeclined: true,
+          asks: 'not-in',
+          can: { setRole: false, makeOwner: false, remove: true },
+        },
+  onAnswer: noop,
+};
 /** A member who leads nothing sees who is in it, and nobody who is only invited. */
 export const groupSealedMember: GroupViewModel = {
   ...groupSealedLeaving,
@@ -139,7 +164,7 @@ export const groupSealedMember: GroupViewModel = {
 export const groupSealedDayFull: GroupViewModel = {
   ...OWNED,
   step: 'invite',
-  chosen: { ...newChatChosen.chosen, isFull: true, dayIsFull: true },
+  chosen: { ...newChatChosen.chosen, isFull: true, dayMost: 50 },
   onBack: noop,
 };
 export const groupAdmin: GroupViewModel = { ...groupPerson, person: ADMIN };

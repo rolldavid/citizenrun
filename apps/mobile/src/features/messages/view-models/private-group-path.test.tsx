@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { writeMeToCache } from '@/features/system';
 import { CHATS_PATH } from '@/lib/chat-paths';
-import type { GroupRenamed } from '@/lib/private-groups';
+import type { GroupQuestion, GroupRenamed } from '@/lib/private-groups';
 import { showPrivateChats } from '@/lib/protected-chats';
 import type { LineView } from '@/lib/protected-chats';
 import { endSession } from '@/lib/session-generation';
@@ -58,6 +58,11 @@ const DANA = fixtureUser({
   name: 'Dana Okafor',
 });
 const DANA_REF = '01890000-0000-7000-8000-000000006a11';
+const SAM = fixtureUser({
+  id: '01890000-0000-7000-8000-000000006a02',
+  handle: 'sam.reyes',
+  name: 'Sam Reyes',
+});
 const INVITED_BY_DANA = '01890000-0000-7000-8000-000000006a21';
 const AT = `/v1/rooms/${ROOM_ID}`;
 const WITH_DANA: ConversationView = {
@@ -107,6 +112,13 @@ const dana = (role: GroupMember['role']): GroupMember => ({
   account: DANA.id,
   role,
 });
+
+const sam: GroupMember = {
+  ref: '01890000-0000-7000-8000-000000006a12',
+  user: SAM,
+  account: SAM.id,
+  role: 'member',
+};
 
 function serve(): void {
   const route = (method: StubMethod, path: string, reply: () => StubReply) => ({
@@ -470,38 +482,205 @@ describe('whoever is invited to a private group', () => {
     expect(last()).toBe(CHATS_PATH);
   });
 
-  it('says nothing of who put them in without an invitation, and asks the room for nothing', async () => {
+  it('waits where the yes was said on another device of the person, and can still leave', async () => {
     asInvited();
     invitations = [];
     isIn = true;
-    open.stands(ROOM_ID, groupView({ stand: { is: 'invited' }, role: null, leads: DANA.id }));
+    open.stands(ROOM_ID, groupView({ stand: { is: 'invited', letInBy: null }, role: null }));
+    const page = await openRoom();
+    expect(page.member().seal?.shut).toEqual({ reason: 'joining' });
+    expect(page.member().entries).toEqual([]);
+    await run(page.member().onLeave);
+    expect(open.asked).toEqual(['act decline', 'POST /room/leave', 'acted yes']);
+  });
+
+  const letInBySam = (): void => {
+    asInvited();
+    isIn = true;
+    members = [dana('owner'), own('member'), sam];
+    open.stands(ROOM_ID, groupView({ stand: { is: 'invited', letInBy: SAM.id }, role: null }));
+  };
+
+  it('asks once more where somebody else let them in, and the yes names that person alone', async () => {
+    letInBySam();
+    invitations = [];
     const page = await openRoom();
     expect(page.invited().inviter).toBeUndefined();
+    expect(page.invited().letInBy?.handle).toBe('sam.reyes');
     expect(page.invited().people).toBe(2);
     await run(() => {
       page.invited().onJoin?.();
     });
-    expect(open.asked).toEqual([`act join ${DANA.id}`, 'acted yes']);
+    expect(open.asked).toEqual([`act join ${SAM.id} in by ${SAM.id}`, 'acted yes']);
+    expect(page.member().seal?.shut).toEqual({ reason: 'joining' });
   });
 
-  it('leaves where they were put in and turn it down', async () => {
-    asInvited();
+  it('says both names while the invitation is still there, and no second one for the inviter', async () => {
+    letInBySam();
+    const page = await openRoom();
+    expect(page.invited().inviter?.handle).toBe('dana.okafor');
+    expect(page.invited().letInBy?.handle).toBe('sam.reyes');
+    await run(() => {
+      open.stands(ROOM_ID, groupView({ stand: { is: 'invited', letInBy: DANA.id }, role: null }));
+    });
+    expect(page.invited().letInBy).toBeUndefined();
+    await run(() => {
+      page.invited().onJoin?.();
+    });
+    expect(open.asked[0]).toBe(`act join ${DANA.id} in by ${DANA.id}`);
+  });
+
+  it('says that the person is hidden where the room does not name who let them in', async () => {
+    letInBySam();
     invitations = [];
-    isIn = true;
-    open.stands(ROOM_ID, groupView({ stand: { is: 'invited' }, role: null, leads: DANA.id }));
+    members = [dana('owner'), own('member')];
+    expect((await openRoom()).invited().letInBy).toBeNull();
+  });
+
+  it('leaves the room where somebody else let them in and they turn it down', async () => {
+    letInBySam();
+    invitations = [];
     const page = await openRoom();
     await run(() => {
       page.invited().onNotNow();
     });
     expect(open.asked).toEqual(['act decline', 'POST /room/leave', 'acted yes']);
   });
+});
 
-  it('has no Join while it is not known whom the yes would be said to', async () => {
+describe('the people of a private group', () => {
+  const QUESTION: GroupQuestion = {
+    key: 'about-sam',
+    lead: null,
+    comeIn: [SAM.id],
+    admins: [],
+    noAdmins: [],
+    gone: [],
+    back: [],
+  };
+  const withSam = (question: GroupQuestion, role: 'owner' | 'member'): void => {
     asInvited();
     invitations = [];
     isIn = true;
-    open.stands(ROOM_ID, groupView({ stand: { is: 'invited' }, role: null }));
-    expect((await openRoom()).invited().onJoin).toBeNull();
+    room = { ...room, role };
+    members =
+      role === 'owner' ? [own('owner'), dana('member'), sam] : [dana('owner'), own('member'), sam];
+    open.stands(
+      ROOM_ID,
+      groupView({ stand: { is: 'open', declined: [question] }, role, count: 2 }),
+    );
+  };
+  async function openSheet(onClose = vi.fn()) {
+    const page = await openRoom();
+    await run(() => {
+      page.member().onOpenGroup?.();
+    });
+    const sheet = renderHookWithClient(() => {
+      const { group, room: shown } = page.member();
+      return useGroupViewModel({
+        room: shown,
+        open: true,
+        entry: 'members',
+        onClose,
+        onLeave: () => undefined,
+        onAnswer: group?.onAnswer,
+        onReport: group?.onReport,
+        byKeys: page.byKeys(),
+      });
+    });
+    await settle();
+    return { page, sheet, onClose };
+  }
+
+  it('lead whoever runs it from "Not let in" to the question, and leave them the way to take out', async () => {
+    withSam(QUESTION, 'owner');
+    const { page, sheet, onClose } = await openSheet();
+    const row = sheet.result.current.people.find(({ ref }) => ref === sam.ref);
+    expect(row).toMatchObject({ isDeclined: true, asks: 'about-sam' });
+    await run(() => {
+      sheet.result.current.onPerson(sam.ref);
+    });
+    expect(sheet.result.current.step).toBe('person');
+    expect(sheet.result.current.person?.can).toEqual({
+      setRole: false,
+      makeOwner: false,
+      remove: true,
+    });
+    await run(() => {
+      sheet.result.current.onAnswer?.();
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(page.member().question).toMatchObject({ key: 'about-sam', answering: null });
+    await run(() => {
+      page.member().question?.onYes('about-sam');
+    });
+    expect(open.asked).toEqual(['answer about-sam yes']);
+  });
+
+  it('lead anybody else there with one press', async () => {
+    withSam(QUESTION, 'member');
+    const { page, sheet } = await openSheet();
+    await run(() => {
+      sheet.result.current.onPerson(sam.ref);
+    });
+    expect(page.member().question?.key).toBe('about-sam');
+    expect(routerCalls).toEqual([]);
+  });
+
+  it('are in where only their role was answered with no', async () => {
+    withSam({ ...QUESTION, comeIn: [], admins: [SAM.id] }, 'owner');
+    const { sheet } = await openSheet();
+    expect(sheet.result.current.people.find(({ ref }) => ref === sam.ref)).toMatchObject({
+      isDeclined: false,
+      asks: 'about-sam',
+    });
+  });
+
+  it('are reported one by one, and nobody leaves the group by it', async () => {
+    withSam(QUESTION, 'owner');
+    const { page, sheet } = await openSheet();
+    await run(() => {
+      sheet.result.current.onPerson(DANA_REF);
+    });
+    await run(() => {
+      sheet.result.current.onReport?.();
+    });
+    expect(page.member().seal?.report.target).toEqual({ kind: 'person', name: 'Dana Okafor' });
+    await run(() => {
+      page.member().seal?.report.onConfirm();
+    });
+    expect(open.chats.report).toHaveBeenCalledWith({
+      id: expect.any(String) as string,
+      person: DANA.id,
+    });
+    expect(page.member().seal?.report.status).toBe('done');
+    expect(open.asked).toEqual([]);
+  });
+
+  it('are invited until the day has its number, which is another one for a new account', async () => {
+    withSam(QUESTION, 'owner');
+    writeMeToCache(queryClient.get(), { ...ME, createdAt: '2026-01-15T10:00:00.000Z' });
+    const { sheet } = await openSheet();
+    const invite = async (): Promise<void> => {
+      instead[`POST ${AT}/invitations`] = apiError(429, 'daily_limit_reached');
+      await run(sheet.result.current.onSendInvitations);
+    };
+    await run(sheet.result.current.onInvite);
+    await run(() => {
+      sheet.result.current.chosen.onToggle(DANA.id);
+    });
+    await invite();
+    expect(sheet.result.current.chosen.dayMost).toBe(50);
+    expect(sheet.result.current.toast).toBeNull();
+    await run(() => {
+      writeMeToCache(queryClient.get(), { ...ME, createdAt: new Date().toISOString() });
+    });
+    await invite();
+    expect(sheet.result.current.chosen.dayMost).toBe(5);
+    await run(() => {
+      sheet.result.current.chosen.onToggle(DANA.id);
+    });
+    expect(sheet.result.current.chosen.dayMost).toBeUndefined();
   });
 });
 

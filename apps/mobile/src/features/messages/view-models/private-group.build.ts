@@ -69,7 +69,10 @@ function declinedIn(stand: GroupStand | GroupWaits): readonly GroupQuestion[] {
 }
 
 /** The question a no was given to that names this person; null where there is none. */
-export function declinedAbout(stand: GroupStand, account: string): GroupQuestion | null {
+export function declinedAbout(
+  stand: GroupStand | GroupWaits,
+  account: string,
+): GroupQuestion | null {
   return declinedIn(stand).find((question) => accountsIn(question).includes(account)) ?? null;
 }
 

@@ -1,6 +1,11 @@
 import { ApiError } from '@citizenrun/shared';
 import type { ConversationLookup, ConversationView, UserSummary } from '@citizenrun/shared';
-import { GROUP_NAME_MAX, INVITEES_PER_REQUEST, groupNameOf } from '@citizenrun/shared/rooms';
+import {
+  FIRST_CONTACTS_PER_DAY,
+  GROUP_NAME_MAX,
+  INVITEES_PER_REQUEST,
+  groupNameOf,
+} from '@citizenrun/shared/rooms';
 import { describe, expect, it } from 'vitest';
 
 import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
@@ -10,9 +15,11 @@ import type { ConversationPage } from '../data/use-conversations';
 import {
   INVITED_MAX,
   NAME_MAX,
+  NEW_PEOPLE_A_DAY,
   PICKER_QUERY_MAX,
   RECENT_MAX,
   nameErrorOf,
+  newPeopleADay,
   normalizePickerQuery,
   pickOutcome,
   pickerResults,
@@ -150,6 +157,13 @@ describe('pickOutcome', () => {
       code: 'not_found',
     });
   });
+});
+
+it('knows how many new people somebody may write to in a day, as the server counts', () => {
+  expect(NEW_PEOPLE_A_DAY).toEqual(FIRST_CONTACTS_PER_DAY);
+  const week = Date.parse('2026-11-23T12:00:00.000Z');
+  expect(newPeopleADay('2026-11-16T12:00:00.000Z', week - 1)).toBe(5);
+  expect(newPeopleADay('2026-11-16T12:00:00.000Z', week)).toBe(50);
 });
 
 describe('the name of a group', () => {

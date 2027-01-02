@@ -8505,6 +8505,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'messages-room-invited-let-in',
+    path: '/dev/screens/messages-room/roomInvitedLetIn',
+    auth: 'none',
+  },
+  {
     id: 'messages-room-invited-full',
     path: '/dev/screens/messages-room/roomInvitedFull',
     auth: 'none',
@@ -8629,6 +8634,16 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'messages-group-sealed-leaving',
     path: '/dev/screens/messages-group/groupSealedLeaving',
+    auth: 'none',
+  },
+  {
+    id: 'messages-group-sealed-not-in',
+    path: '/dev/screens/messages-group/groupSealedNotIn',
+    auth: 'none',
+  },
+  {
+    id: 'messages-group-sealed-not-in-person',
+    path: '/dev/screens/messages-group/groupSealedNotInPerson',
     auth: 'none',
   },
   {

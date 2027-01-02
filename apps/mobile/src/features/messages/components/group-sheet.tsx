@@ -52,12 +52,17 @@ function calledOf(person: GroupPerson | null): string {
 /** What somebody does in the group, and whether it is the viewer. */
 function useNote(): (person: GroupPerson) => string | null {
   const { t } = useInboxT();
-  return ({ role, isViewer, isLeaving }) => {
+  return ({ role, isViewer, isLeaving, isJoining, isDeclined }) => {
     const parts = [
       isViewer ? t('messages:row.you') : null,
       role === 'owner' ? t('messages:members.owner') : null,
       role === 'admin' ? t('messages:members.admin') : null,
       isLeaving === true ? t('sealed:group.wantsToLeave') : null,
+      isDeclined === true
+        ? t('sealed:group.notIn')
+        : isJoining === true
+          ? t('sealed:shut.joining')
+          : null,
     ].filter((part) => part !== null);
     return parts.length === 0 ? null : parts.join(' · ');
   };
@@ -67,7 +72,8 @@ function useNote(): (person: GroupPerson) => string | null {
 function Member({ person, vm }: { person: GroupPerson; vm: GroupViewModel }): JSX.Element {
   const { t } = useInboxT();
   const note = useNote()(person);
-  const opens = person.user !== null || person.can.remove || person.can.setRole;
+  const opens =
+    person.user !== null || person.can.remove || person.can.setRole || person.asks !== undefined;
   if (!opens || (vm.step === 'successor' && !person.can.makeOwner)) {
     return <PersonLine user={person.user} note={note} testID="messages.member-line" />;
   }
@@ -250,6 +256,13 @@ function Person({ vm, person }: { vm: GroupViewModel; person: GroupPerson }): JS
     <ScrollView showsVerticalScrollIndicator={false}>
       <View style={ROWS}>
         <PersonLine user={person.user} note={note} />
+        {vm.onAnswer === undefined ? null : (
+          <ListRow
+            title={person.isDeclined === true ? t('sealed:ask.letIn') : t('sealed:ask.answer')}
+            onPress={vm.onAnswer}
+            testID="messages.member-answer"
+          />
+        )}
         {person.user === null ? null : (
           <ListRow
             title={t('messages:members.profile')}

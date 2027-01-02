@@ -14,8 +14,11 @@ export type GroupAct =
   | { do: 'role'; chat: ChatOnScreen; person: Uuid; role: 'admin' | 'member' }
   /** The one who led is an admin from then on. */
   | { do: 'handOver'; chat: ChatOnScreen; person: Uuid }
-  /** "Join". `inviter`: whose name stood there. The yes counts for a group they are in, and for no other. */
-  | { do: 'join'; room: Uuid; inviter: Uuid }
+  /**
+   * "Join". `inviter`: whose name stood there. The yes counts for a group they are in, and for no other.
+   * `letInBy`: as the stand had it that was on the screen; left out where it had none.
+   */
+  | { do: 'join'; room: Uuid; inviter: Uuid; letInBy?: Uuid | null }
   /** "Not now", and with it the keys of a group that somebody put this person into go from this device. */
   | { do: 'decline'; room: Uuid };
 
@@ -88,7 +91,11 @@ export type GroupView = {
 /** What stands in the place of the message bar, or takes the place of the page. One at a time, in this order. */
 export type GroupStand =
   /** The page of the invitation, also for whoever was out and is put in again. Nothing of the group is given out. */
-  | { is: 'invited' }
+  | {
+      is: 'invited';
+      /** Whose device has let this one in, before anybody did null. Not every version says it. */
+      letInBy?: Uuid | null;
+    }
   /** This person was taken out, or has left and it is done. */
   | { is: 'out'; how: 'left' | 'removed' }
   /** "You are leaving this group." */

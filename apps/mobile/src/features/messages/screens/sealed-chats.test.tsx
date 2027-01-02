@@ -686,6 +686,34 @@ describe('a private group', () => {
     expect(text()).toContain('This group is full right now.');
   });
 
+  it('says who let somebody in where that was not the one who invited, and asks once more', async () => {
+    await draw(<RoomScreenView vm={rooms.roomInvitedLetIn} />);
+    const words = screen.getByTestId('messages.invited-room').textContent;
+    expect(words).toMatch(/Invited by Dana Okafor \(@dana\.okafor\)Let in by .+ \(@.+\)/);
+    expect(screen.getByTestId('messages.invited-join')).toBeTruthy();
+    expect(screen.getByTestId('messages.invited-not-now')).toBeTruthy();
+  });
+
+  it('says who is not in the group, and leads from there to the question', async () => {
+    await draw(<GroupSheet vm={groups.groupSealedNotIn} />);
+    expect(text()).toContain('Not let in');
+    expect(text()).toContain('Joining…');
+    const onAnswer = vi.fn();
+    await draw(<GroupSheet vm={{ ...groups.groupSealedNotInPerson, onAnswer }} />);
+    expect(screen.getByTestId('messages.member-answer').textContent).toBe('Let in');
+    press('messages.member-answer');
+    expect(onAnswer).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('messages.member-remove')).toBeTruthy();
+    const { person } = groups.groupSealedNotInPerson;
+    if (person === null) throw new Error('nobody');
+    await draw(
+      <GroupSheet
+        vm={{ ...groups.groupSealedNotInPerson, person: { ...person, isDeclined: false } }}
+      />,
+    );
+    expect(screen.getByTestId('messages.member-answer').textContent).toBe('Answer');
+  });
+
   it('says who wants to leave, and shows the invited to those who lead alone', async () => {
     await draw(<GroupSheet vm={groups.groupSealedLeaving} />);
     expect(text()).toContain('Wants to leave');

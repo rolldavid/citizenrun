@@ -9,14 +9,18 @@ import type { ChosenPeople, PeopleSearch } from './new-chat.types';
 export function useChosenPeople(people: PeopleSearch): ChosenPeople & {
   ids: readonly string[];
   setRefused: (userIds: readonly string[]) => void;
+  /** The server takes nobody new any more today: so many it is in a day. */
+  setDayMost: (most: number) => void;
   /** Nobody is chosen any more. */
   clear: () => void;
 } {
   const [entries, setEntries] = useState<readonly UserEntry[]>([]);
   const [refused, setRefused] = useState<readonly string[]>([]);
+  const [dayMost, setDayMost] = useState<number | null>(null);
   const { recent, results } = people;
   const onToggle = useCallback(
     (userId: string) => {
+      setDayMost(null);
       setRefused((held) => held.filter((id) => id !== userId));
       setEntries((held) => {
         if (held.some(({ user }) => user.id === userId)) {
@@ -33,6 +37,7 @@ export function useChosenPeople(people: PeopleSearch): ChosenPeople & {
     setRefused([]);
   }, [refused]);
   const clear = useCallback(() => {
+    setDayMost(null);
     setEntries([]);
     setRefused([]);
   }, []);
@@ -41,10 +46,12 @@ export function useChosenPeople(people: PeopleSearch): ChosenPeople & {
     entries,
     refused,
     isFull: entries.length >= INVITED_MAX,
+    ...(dayMost === null ? {} : { dayMost }),
     onToggle,
     onDropRefused,
     ids,
     setRefused,
+    setDayMost,
     clear,
   };
 }

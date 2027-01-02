@@ -161,7 +161,7 @@ function saidOf(ask: GroupAct): string {
     case 'handOver':
       return `handOver ${ask.person}`;
     case 'join':
-      return `join ${ask.inviter}`;
+      return `join ${ask.inviter}${ask.letInBy === undefined ? '' : ` in by ${String(ask.letInBy)}`}`;
     case 'decline':
       return 'decline';
   }

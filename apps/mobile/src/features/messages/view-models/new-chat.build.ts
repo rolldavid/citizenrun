@@ -21,6 +21,16 @@ export const RECENT_MAX = 10; // the newest 10 active conversations
 export const NAME_MAX = 80;
 export const INVITED_MAX = 50;
 
+/** As FIRST_CONTACTS_PER_DAY, and the days an account is new, which stay out of it too. */
+export const NEW_PEOPLE_A_DAY = { newAccount: 5, established: 50 } as const;
+const NEW_FOR_MS = 7 * 24 * 60 * 60 * 1_000;
+
+/** How many people somebody may write to for the first time in a day. `madeAt`: when they made their account. */
+export function newPeopleADay(madeAt: string, now: number): number {
+  const isNew = now - Date.parse(madeAt) < NEW_FOR_MS;
+  return NEW_PEOPLE_A_DAY[isNew ? 'newAccount' : 'established'];
+}
+
 /** The other members of the newest active conversations of the loaded inbox pages, each once. */
 export function recentRecipients(
   inboxPages: readonly ConversationPage[] | undefined,

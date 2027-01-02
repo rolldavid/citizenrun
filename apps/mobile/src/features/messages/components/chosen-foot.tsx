@@ -94,9 +94,9 @@ export function ChosenFoot({
         <Text role="caption" tone="secondary" aria-live="polite" testID="messages.group-full">
           {t('sealed:group.full', { n: formatNumber(SEALED.groupMost, locale) })}
         </Text>
-      ) : chosen.dayIsFull === true ? (
+      ) : chosen.dayMost !== undefined ? (
         <Text role="caption" tone="secondary" aria-live="polite" testID="messages.day-full">
-          {t('sealed:group.dayFull', { n: formatNumber(SEALED.invitesADay, locale) })}
+          {t('sealed:group.dayFull', { n: formatNumber(chosen.dayMost, locale) })}
         </Text>
       ) : chosen.isFull ? (
         <Text role="caption" tone="secondary" aria-live="polite">

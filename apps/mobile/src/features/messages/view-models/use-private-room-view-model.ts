@@ -34,7 +34,7 @@ import {
   useRoomGroup,
   useStillLeaving,
 } from '../data/private-groups';
-import { useGroupActions, useInvitations, useMembers } from '../data/use-groups';
+import { groupKeys, useGroupActions, useInvitations, useMembers } from '../data/use-groups';
 import { useRoomAccess } from '../data/use-room';
 import { useRoomActions } from '../data/use-room-actions';
 import {
@@ -267,8 +267,19 @@ function usePrivateRoom(
     if (seeksFurther && !isReading) void readInvitations();
   }, [isReading, readInvitations, seeksFurther]);
 
+  // Another device than the inviter's was faster: the person says once more whether they join.
+  const letIn = stand?.is === 'invited' ? (stand.letInBy ?? null) : null;
+  const isLetIn = letIn !== null && letIn !== invitation?.inviter.id;
+  // The yes was said on another device of this person: it comes here by itself.
+  const isJoining =
+    spot?.page === 'invited' &&
+    letIn === null &&
+    invitation === null &&
+    invitations.data !== undefined &&
+    !hasMoreInvitations;
+
   const isIn = room !== null && (spot?.page === 'chat' || spot?.page === 'begins');
-  const members = useMembers(roomId, isIn && !isOut);
+  const members = useMembers(roomId, ofServer !== null && ((isIn && !isOut) || isLetIn));
   const memberPages = members.data?.pages;
   const memberRows = useMemo(
     () => memberPages?.flatMap((page) => page.members) ?? [],
@@ -296,11 +307,13 @@ function usePrivateRoom(
     () => (question === null || viewer === null ? null : askedOf(question, { viewer, of: nameOf })),
     [nameOf, question, viewer],
   );
+  const letInBy = letIn === null ? null : nameOf(letIn);
   const isNameless =
     question !== null ||
+    (isLetIn && letInBy === null) ||
     lines.some((line) => line.type === 'text' && !line.isOwn && nameOf(line.from) === null);
   const readsOn =
-    isIn && !isOut && (begins || isNameless) && hasMoreMembers && !isReadingMembers && !isError;
+    !isOut && (begins || isNameless) && hasMoreMembers && !isReadingMembers && !isError;
   useEffect(() => {
     if (readsOn) void readMembers();
   }, [readMembers, readsOn]);
@@ -380,19 +393,39 @@ function usePrivateRoom(
     leaveNow().catch(onLeaveFailed);
   }, [leaveNow, onLeaveFailed]);
 
-  // Whoever reports a group leaves it as well.
+  // Whoever reports a group leaves it as well. `reporting`: somebody in it, or null for the group.
+  const reporting = useRef<string | null>(null);
   const report = useAccountReport(
-    useCallback(() => reportPrivateGroup({ room: roomId }), [roomId]),
+    useCallback(
+      async (id: string) => {
+        const person = reporting.current;
+        if (person === null) {
+          await reportPrivateGroup({ room: roomId });
+          return;
+        }
+        await chats.report({ id, person });
+        void client.invalidateQueries({ queryKey: groupKeys.members(roomId) });
+      },
+      [chats, client, roomId],
+    ),
   );
   const title = room?.title ?? '';
   const openReport = report.onOpen;
   const onReport = useCallback(() => {
+    reporting.current = null;
     openReport({ kind: 'group', name: title });
   }, [openReport, title]);
+  const onReportPerson = useCallback(
+    ({ id, name, handle }: UserSummary) => {
+      reporting.current = id;
+      openReport({ kind: 'person', name: name ?? `@${handle}` });
+    },
+    [openReport],
+  );
   const isReported = report.status === 'done';
   const wasReported = useRef(isReported);
   useEffect(() => {
-    if (isReported && !wasReported.current) onLeave();
+    if (isReported && !wasReported.current && reporting.current === null) onLeave();
     wasReported.current = isReported;
   }, [isReported, onLeave]);
   const { details, onDetails } = useChatDetails({
@@ -463,7 +496,14 @@ function usePrivateRoom(
   useEffect(() => {
     if (isAhead) void refreshSealed(client);
   }, [client, isAhead]);
-  const ofStand = begins || isAhead ? 'waiting' : spot?.page === 'chat' ? spot.shut : null;
+  const ofStand =
+    begins || isAhead
+      ? 'waiting'
+      : isJoining
+        ? 'joining'
+        : spot?.page === 'chat'
+          ? spot.shut
+          : null;
   // Why one is out of the room is for the device to hear; that one is, the server has said.
   const ofGroup = isOut && ofStand !== 'leaving' ? (outOf(stand) ?? 'outside') : ofStand;
   const isUndecided = ofDevice === null && !isPaused && ofGroup === 'undecided';
@@ -526,7 +566,7 @@ function usePrivateRoom(
 
   useGroupInFront(open, {
     chat: isOut ? null : opened,
-    waits: stand?.is === 'joining',
+    waits: stand?.is === 'joining' || stand?.is === 'invited',
     isInFront: appFocused && inFront && online,
   });
   const isConfirmed = useConfirmed(appFocused && inFront, opened?.chat ?? null, thread);
@@ -702,7 +742,9 @@ function usePrivateRoom(
 
   // The two answers to the invitation. The name that stood there goes to the device with the yes.
   const named = invitation === null ? null : privateInvitation(invitation);
-  const inviter = invitation?.inviter.id ?? group?.leads ?? null;
+  // Never who the group itself says leads it: a stranger may have written that.
+  const inviter = invitation?.inviter.id ?? letIn;
+  const seenLetIn = stand?.is === 'invited' ? stand.letInBy : undefined;
   const invitationId = invitation?.id ?? null;
   const decide = useCallback(
     (way: 'join' | 'notNow', ask: () => Promise<unknown>, then: () => void) => {
@@ -720,15 +762,16 @@ function usePrivateRoom(
   );
   const onJoin = useCallback(() => {
     if (inviter === null) return;
+    const seen = seenLetIn === undefined ? {} : { letInBy: seenLetIn };
     decide(
       'join',
       () =>
-        press({ do: 'join', room: roomId, inviter }, async () => {
+        press({ do: 'join', room: roomId, inviter, ...seen }, async () => {
           if (invitationId !== null) await groups.accept(invitationId);
         }),
       nothing,
     );
-  }, [decide, groups, invitationId, inviter, press, roomId]);
+  }, [decide, groups, invitationId, inviter, press, roomId, seenLetIn]);
   const onNotNow = useCallback(() => {
     decide(
       'notNow',
@@ -766,7 +809,7 @@ function usePrivateRoom(
   if (!isRoute) return { status: 'error', code: 'not_found', onRetry: nothing };
   // It was this person's once, and nothing of it is on this device.
   const isGone = chat === null && outOf(stand) !== null && invitation === null;
-  const isInvited = spot?.page === 'invited' || (isShut && invitation !== null);
+  const isInvited = (spot?.page === 'invited' && !isJoining) || (isShut && invitation !== null);
   const sources: QuerySource[] = [
     meSource,
     querySource(device),
@@ -775,6 +818,7 @@ function usePrivateRoom(
     ...(isAsked ? [querySource(groupQuery)] : []),
     ...(opened === null ? [] : [querySource(thread)]),
     ...(seeksInvitation ? [querySource(invitations)] : []),
+    ...(isLetIn && ofServer !== null ? [querySource(members)] : []),
   ];
   const state = viewStateOf(sources, () => undefined, online);
   if (isGone) return { status: 'error', code: 'not_found', onRetry: nothing, wasMember: true };
@@ -784,6 +828,7 @@ function usePrivateRoom(
 
   if (isInvited) {
     if (invitation === null && seeksFurther) return { status: 'loading' };
+    if (isLetIn && letInBy === null && hasMoreMembers) return { status: 'loading' };
     if (invitation === null && room === null) {
       return { status: 'error', code: 'not_found', onRetry: nothing };
     }
@@ -791,6 +836,7 @@ function usePrivateRoom(
       access: 'invited',
       name: invitation?.groupName ?? title,
       ...(invitation === null ? {} : { inviter: invitation.inviter }),
+      ...(isLetIn ? { letInBy } : {}),
       people: named?.people ?? room?.memberCount ?? 0,
       isFull: named?.isFull === true,
       answering: busy === 'join' || busy === 'notNow' ? busy : null,
@@ -889,6 +935,8 @@ function usePrivateRoom(
               setPanel((held) => (held === null ? held : { ...held, open: false }));
             },
             onLeave,
+            onAnswer: setAgain,
+            onReport: onReportPerson,
           },
     onDiscuss: nothing,
     discussing: false,
@@ -915,5 +963,6 @@ export function usePrivateRoomViewModel(
   const chat = isIn ? view.onScreen : null;
   const people = useGroupPeople(open, chat).data ?? null;
   const press = useChosen(open);
-  return { vm, byKeys: { chat, people, press } };
+  const stand = groupOfChat(view)?.stand ?? null;
+  return { vm, byKeys: { chat, people, stand, press } };
 }

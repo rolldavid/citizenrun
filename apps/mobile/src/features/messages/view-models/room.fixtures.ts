@@ -731,5 +731,7 @@ function invitedTo(more: Partial<RoomInvited> = {}): RoomViewModel {
 }
 export const roomInvited = invitedTo();
 export const roomInvitedJoining = invitedTo({ answering: 'join' });
+/** Somebody else than the one who invited was faster to let this person in. */
+export const roomInvitedLetIn = invitedTo({ letInBy: SAM });
 export const roomInvitedFull = invitedTo({ people: 1_000, isFull: true });
 export const roomInvitedLong = invitedTo({ name: LONG_TEXT.officeTitle, inviter: LONG_PERSON });

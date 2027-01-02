@@ -23,8 +23,12 @@ export type GroupPerson = {
   isViewer: boolean;
   /** They have left, and the others' devices have not all taken it in. In a private group alone. */
   isLeaving?: boolean;
-  /** A question about them was answered with no: they are not in. In a private group alone. */
+  /** They were not let in: the question whether they come in was answered with no. In a private group alone. */
   isDeclined?: boolean;
+  /** They said yes, and none of their devices is in the group yet. In a private group alone. */
+  isJoining?: boolean;
+  /** The question about them that was answered with no and still can be answered with yes. */
+  asks?: string;
   can: { setRole: boolean; makeOwner: boolean; remove: boolean };
 };
 
@@ -52,6 +56,8 @@ export type GroupViewModel = {
   onRetry: () => void;
   onPerson: (ref: string) => void;
   onProfile: () => void;
+  /** Opens the question about the person of the step once more; in a private group alone. */
+  onAnswer?: () => void;
   /** Asks about the person of the step; in a private group alone. */
   onReport?: () => void;
   onSetAdmin: (isAdmin: boolean) => void;

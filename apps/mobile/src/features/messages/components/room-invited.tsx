@@ -66,6 +66,11 @@ export function InvitedRoom({
               {t('sealed:invited.from', { who: whoOf(vm.inviter, t) })}
             </Text>
           )}
+          {vm.letInBy === undefined ? null : (
+            <Text role="body" align="center" testID="messages.invited-let-in">
+              {t('sealed:invited.letInBy', { who: whoOf(vm.letInBy, t) })}
+            </Text>
+          )}
           {vm.isFull ? (
             <Text role="caption" tone="secondary" align="center" testID="messages.invited-means">
               {t('sealed:invited.full')}

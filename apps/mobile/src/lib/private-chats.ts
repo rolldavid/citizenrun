@@ -7,8 +7,6 @@ import { formatDate, localDateTimeIn } from '@citizenrun/shared';
 export const SEALED = {
   /** The people of a private group. */
   groupMost: 1_000,
-  /** Whom one person may invite in a day without any contact between them. */
-  invitesADay: 50,
   /** More members than this are searched, and drawn as they come into view. */
   searchFrom: 20,
   /** How long the camera leaves a code alone that it has just told. */

@@ -1,5 +1,5 @@
 import { ApiError } from '@citizenrun/shared';
-import type { ErrorCode, RoomView } from '@citizenrun/shared';
+import type { ErrorCode, RoomView, UserSummary } from '@citizenrun/shared';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -7,7 +7,7 @@ import { useMe } from '@/features/system';
 import { assertRouterPath } from '@/lib/router-path';
 import { userHref } from '@/lib/view-models/user-href';
 
-import type { GroupAct, GroupPeople } from '@/lib/private-groups';
+import type { GroupAct, GroupPeople, GroupStand, GroupWaits } from '@/lib/private-groups';
 import { accountOf } from '@/lib/private-rooms';
 import type { ChatOnScreen } from '@/lib/protected-chats';
 
@@ -16,7 +16,7 @@ import { useGroupActions, useMembers, useSentInvitations } from '../data/use-gro
 
 import { canChange, groupPeople, membersByKeys } from './group.build';
 import type { GroupEntry, GroupQuestion, GroupStep, GroupViewModel } from './group.types';
-import { nameErrorOf, refusedName, refusedPeople } from './new-chat.build';
+import { nameErrorOf, newPeopleADay, refusedName, refusedPeople } from './new-chat.build';
 import type { SheetToast } from './new-chat.types';
 import { useChosenPeople } from './use-chosen-people';
 import { usePeopleSearch } from './use-people-search';
@@ -26,6 +26,8 @@ export type GroupByKeys = {
   /** Null while this device is not in it: then nothing of it can be changed here. */
   chat: ChatOnScreen | null;
   people: GroupPeople | null;
+  /** How the group stands here: who was not let in can still be let in. */
+  stand: GroupStand | GroupWaits | null;
   press: Chosen;
 };
 
@@ -43,6 +45,8 @@ export function useGroupViewModel({
   entry,
   onClose,
   onLeave,
+  onAnswer,
+  onReport,
   byKeys = null,
 }: {
   room: RoomView;
@@ -50,11 +54,16 @@ export function useGroupViewModel({
   entry: GroupEntry;
   onClose: () => void;
   onLeave: () => void;
+  /** Puts a question that was answered with no in the place of the message bar. */
+  onAnswer?: ((key: string) => void) | undefined;
+  onReport?: ((person: UserSummary) => void) | undefined;
   /** Null for a group that is not private. */
   byKeys?: GroupByKeys | null;
 }): GroupViewModel {
   const router = useRouter();
-  const viewerId = useMe().me?.id ?? null;
+  const { me } = useMe();
+  const viewerId = me?.id ?? null;
+  const madeAt = me?.createdAt ?? null;
   const actions = useGroupActions();
   const roomId = room.id;
   const chat = byKeys?.chat ?? null;
@@ -78,14 +87,15 @@ export function useGroupViewModel({
   const { data } = members;
   const listed = useMemo(() => data?.pages.flatMap((page) => page.members) ?? [], [data]);
   const keys = byKeys?.people ?? null;
+  const stand = byKeys?.stand ?? null;
   const isWhole = data !== undefined && !members.hasNextPage;
   const people = useMemo(
     () =>
-      groupPeople(keys === null ? listed : membersByKeys(listed, keys, isWhole), {
+      groupPeople(keys === null ? listed : membersByKeys(listed, keys, { isWhole, stand }), {
         id: viewerId,
         role: canRun ? room.role : 'member',
       }),
-    [canRun, isWhole, keys, listed, room.role, viewerId],
+    [canRun, isWhole, keys, listed, room.role, stand, viewerId],
   );
   // The next pages come by themselves: a group is small, and somebody looks for one person in it.
   const { hasNextPage, isFetching, isError, fetchNextPage, refetch } = members;
@@ -151,7 +161,7 @@ export function useGroupViewModel({
     router.push(href);
   }, [onClose, router]);
 
-  const { setRefused, clear } = chosen;
+  const { setRefused, setDayMost, clear } = chosen;
   const person = people.find((each) => each.ref === ref) ?? null;
   const back: Readonly<Record<GroupStep, GroupStep | null>> = {
     members: null,
@@ -201,6 +211,9 @@ export function useGroupViewModel({
           setStep('confirm');
         } else if (canChange(found)) {
           setStep('person');
+        } else if (found.asks !== undefined && onAnswer !== undefined) {
+          onClose();
+          onAnswer(found.asks);
         } else if (found.user !== null) {
           const href: string = userHref(found.user);
           assertRouterPath(href);
@@ -208,9 +221,26 @@ export function useGroupViewModel({
           router.push(href);
         }
       },
-      [onClose, router, step],
+      [onAnswer, onClose, router, step],
     ),
     onProfile,
+    ...(onAnswer === undefined || person?.asks === undefined
+      ? {}
+      : {
+          onAnswer: () => {
+            const { asks } = person;
+            onClose();
+            if (asks !== undefined) onAnswer(asks);
+          },
+        }),
+    ...(onReport === undefined || person?.user == null
+      ? {}
+      : {
+          onReport: () => {
+            onClose();
+            if (person.user !== null) onReport(person.user);
+          },
+        }),
     onSetAdmin: useCallback(
       (isAdmin: boolean) => {
         const target = latest.current.ref;
@@ -272,12 +302,16 @@ export function useGroupViewModel({
           toMembers();
         },
         (error) => {
+          if (press !== null && madeAt !== null && codeIn(error) === 'daily_limit_reached') {
+            setDayMost(newPeopleADay(madeAt, Date.now()));
+            return true;
+          }
           const refused = refusedPeople(error, ids);
           setRefused(refused);
           return refused.length > 0;
         },
       );
-    }, [actions, choose, clear, roomId, run, setRefused, toMembers]),
+    }, [actions, choose, clear, madeAt, press, roomId, run, setDayMost, setRefused, toMembers]),
     onTakeBack: useCallback(
       (invitationId: string) => {
         run(
