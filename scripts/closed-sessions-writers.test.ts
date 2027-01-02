@@ -19,7 +19,7 @@ const COMMENTS = /\/\*[\s\S]*?\*\/|(?:^|\s)\/\/.*$|^\s*--.*$/gm;
 
 const WRITES = /insert\s+into\s+(?:public\.)?"?closed_sessions\b|insert\(closedSessions\)/i;
 /** A value that is given for it, and neither its type nor its shape. */
-const SAYS = /\bisClosed:\s*(?!false\b|boolean\b|z\.)\w/;
+const SAYS = /\bisClosed:\s*(?!false\b|boolean\b|z\.|true;)\w/;
 const BY_OWNER = /\bisByOwner:\s*(?!false\b|boolean\b)\w/;
 
 const code = (file: string): string =>
@@ -126,6 +126,7 @@ describe('a session that is told it was closed', () => {
     ['{ isClosed: isGone, enqueue }', true],
     ['{ isClosed: false }', false],
     ['{ isClosed: boolean }', false],
+    ['{ isClosed: true; tells: boolean }', false],
     ['isClosed: z.boolean()', false],
   ])('is said by %s: %s', (text, isSaid) => {
     expect(SAYS.test(text)).toBe(isSaid);
