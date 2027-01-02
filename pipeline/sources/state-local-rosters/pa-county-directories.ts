@@ -1782,6 +1782,186 @@ export function parsePaDottedAuditorsLines(
 // ---------------------------------------------------------------------------
 
 /** Reads any registered Pennsylvania county directory (`shape: 'pa_county_directory'`). */
+// ---------------------------------------------------------------------------
+// 7. Butler County Legislative & Elected Officials Reference Guide
+//    (`pa-butler-local-directory`)
+// ---------------------------------------------------------------------------
+
+const PA_BUTLER_ROW_OFFICERS: readonly (readonly [RegExp, string])[] = [
+  [/^Clerk\s+of\s+Courts\s+(.+)$/iu, 'Clerk of Courts'],
+  [/^Controller\s+(.+)$/iu, 'County Controller'],
+  [/^County\s+Coroner\s+(.+)$/iu, 'County Coroner'],
+  [/^County\s+Sheriff\s+(.+)$/iu, 'County Sheriff'],
+  [/^District\s+Attorney\s+(.+)$/iu, 'District Attorney'],
+  [/^County\s+Treasurer\s+(.+)$/iu, 'County Treasurer'],
+  [/^Prothonotary\s+(.+)$/iu, 'Prothonotary'],
+  [/^Recorder\s+of\s+Deeds\s+(.+)$/iu, 'Recorder of Deeds'],
+  [
+    /^Register\s+of\s+Wills\s*\/\s*(?:Clerk\s+of\s+the\s+Orphans\s+Court\s+)?(.+)$/iu,
+    'Register of Wills / Clerk of Orphans Court',
+  ],
+];
+
+/**
+ * Parses Butler County's 4-page 2026 Legislative & Elected Officials Reference Guide PDF.
+ * Emits only Butler County's continuing elected countywide officers (Commissioners and row
+ * officers) and elected local judicial benches (Court of Common Pleas Judges and Magisterial
+ * District Judges), skipping federal/state sections and all appointed staff on the cover page.
+ */
+export function parsePaButlerReferenceGuideLines(
+  lines: readonly string[],
+  ctx: PaCountyParseContext,
+): readonly DirectoryRow[] {
+  const rows: DirectoryRow[] = [];
+  const seen = new Set<string>();
+  let section: 'none' | 'common_pleas' | 'district_judges' | 'commissioners' | 'row_officers' =
+    'none';
+
+  const pushButler = (params: {
+    readonly officeTitle: string;
+    readonly bodyName: string | null;
+    readonly seat: string | null;
+    readonly role: string | null;
+    readonly rawName: string;
+    readonly party: string | null;
+    readonly termEnd: string;
+  }): void => {
+    if (isTermEndBeyondReaderFloor(params.termEnd, ctx.readOn)) return;
+    const cleaned = words(
+      params.rawName
+        .replace(/^(?:President|Judge|Chairman|Chairwoman|Chair|Dr\.?|Hon\.?)\s+/giu, '')
+        .replace(/^(?:President|Judge|Dr\.?|Hon\.?)\s+/giu, ''),
+    );
+    const holder = cleanHolderWithNameFallback(cleaned);
+    if (holder === null) return;
+    const quoteParts = [
+      'Butler',
+      params.officeTitle,
+      params.seat,
+      holder.full,
+      params.termEnd,
+    ].filter((p): p is string => p !== null && p !== '');
+    const row = directoryRow({
+      directory: ctx.directory,
+      unit: { state: 'PA', name: 'Butler', kind: 'county', county: 'Butler' },
+      officeTitle: params.officeTitle,
+      bodyName: params.bodyName,
+      seat: params.seat,
+      role: params.role,
+      holder,
+      party: params.party,
+      termStart: null,
+      termEnd: params.termEnd,
+      asOf: ctx.asOf,
+      readOn: ctx.readOn,
+      sourceUrl: ctx.sourceUrl,
+      quote: words(quoteParts.join(' — ')),
+    });
+    if (rowCarriesContact(row)) return;
+    const dedup = `${params.officeTitle.toLowerCase()}|${(params.seat ?? '').toLowerCase()}|${nameKey(holder.full) ?? ''}`;
+    if (seen.has(dedup)) return;
+    seen.add(dedup);
+    rows.push(row);
+  };
+
+  for (const rawLine of lines) {
+    const line = words(rawLine);
+    if (line === '') continue;
+    if (/^COURT\s+OF\s+COMMON\s+PLEAS\s+JUDGE/iu.test(line)) {
+      section = 'common_pleas';
+      continue;
+    }
+    if (/^DISTRICT\s+JUDGES$/iu.test(line)) {
+      section = 'district_judges';
+      continue;
+    }
+    if (/^BUTLER\s+COUNTY\s+COMMISSIONERS$/iu.test(line)) {
+      section = 'commissioners';
+      continue;
+    }
+    if (/^OTHER\s+BUTLER\s+COUNTY\s+ELECTED\s+OFFICIALS$/iu.test(line)) {
+      section = 'row_officers';
+      continue;
+    }
+    if (/^ADDRESS\s+FOR\s+ABOVE\s+OFFICES/iu.test(line)) {
+      section = 'none';
+      continue;
+    }
+    if (section === 'none') continue;
+
+    const termMatch = /\bTerm\s+Expires\s+Jan\.?\s+(\d{4})\b/iu.exec(line);
+    if (termMatch?.[1] === undefined) continue;
+    const termYear = Number(termMatch[1]);
+    if (termYear < 2027) continue;
+    const termEnd = `${String(termYear)}-01-03`;
+
+    // Strip phone and term suffix before extracting office/name/party.
+    const beforePhone = words(
+      line.slice(0, termMatch.index).replace(/\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}/gu, ' '),
+    );
+    let party: string | null = null;
+    const partyMatch = /\((REP|DEM)\)\s*$/iu.exec(beforePhone);
+    if (partyMatch?.[1] !== undefined) {
+      party = partyMatch[1].toUpperCase() === 'REP' ? 'Republican' : 'Democratic';
+    }
+    const body = words(beforePhone.replace(/\s*\((?:REP|DEM)\)\s*$/iu, ''));
+
+    if (section === 'common_pleas') {
+      const isPresident = /^President\b/iu.test(body);
+      pushButler({
+        officeTitle: 'Judge',
+        bodyName: 'Court of Common Pleas',
+        seat: null,
+        role: isPresident ? 'President Judge' : null,
+        rawName: body,
+        party,
+        termEnd,
+      });
+    } else if (section === 'district_judges') {
+      const dm = /^District\s+(\d+-\d+)\s+(.+)$/iu.exec(body);
+      if (dm?.[1] === undefined || dm[2] === undefined) continue;
+      pushButler({
+        officeTitle: 'Magisterial District Judge',
+        bodyName: 'Magisterial District Court',
+        seat: `District ${dm[1]}`,
+        role: null,
+        rawName: dm[2],
+        party,
+        termEnd,
+      });
+    } else if (section === 'commissioners') {
+      const isChair = /^Chair(?:man|woman|person)?\b/iu.test(body);
+      pushButler({
+        officeTitle: 'County Commissioner',
+        bodyName: 'Board of Commissioners',
+        seat: null,
+        role: isChair ? 'Chairman' : null,
+        rawName: body,
+        party,
+        termEnd,
+      });
+    } else {
+      for (const [re, title] of PA_BUTLER_ROW_OFFICERS) {
+        const rm = re.exec(body);
+        if (rm?.[1] !== undefined) {
+          pushButler({
+            officeTitle: title,
+            bodyName: null,
+            seat: null,
+            role: null,
+            rawName: rm[1],
+            party,
+            termEnd,
+          });
+          break;
+        }
+      }
+    }
+  }
+
+  return rows;
+}
+
 export async function readPaCountyDirectory(
   ctx: RunContext,
   entry: CountyLocalDirectoryEntry,
@@ -1867,6 +2047,9 @@ export async function readPaCountyDirectory(
       break;
     case 'pa-beaver-local-directory':
       rows = parsePaDottedAuditorsLines(lines, parseCtx, { emitVacancies: true });
+      break;
+    case 'pa-butler-local-directory':
+      rows = parsePaButlerReferenceGuideLines(lines, parseCtx);
       break;
     default:
       return { kind: 'format', directory: entry.directory, url: fetched.finalUrl };

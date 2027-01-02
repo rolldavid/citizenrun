@@ -700,6 +700,7 @@ function holds(
     name: string;
     command: string;
     kind?: string;
+    templatesResult?: string;
     stagesResult?: string;
     planResult?: string;
     states?: string;
@@ -715,8 +716,10 @@ function holds(
     'github.event_name': `'${event.name}'`,
     'inputs.command': `'${event.command}'`,
     'inputs.kind': `'${event.kind ?? ''}'`,
+    'needs.templates.result': `'${event.templatesResult ?? 'success'}'`,
     'needs.stages.result': `'${event.stagesResult ?? 'success'}'`,
     'inputs.states': `'${event.states ?? 'all'}'`,
+    'needs.plan.outputs.groups': `'["NC"]'`,
     'needs.plan.outputs.states': `'["NC"]'`,
     'needs.plan.result': `'${event.planResult ?? 'success'}'`,
     'needs.reports-pull.result': "'skipped'",
@@ -910,6 +913,10 @@ describe('pipeline-bundle.yml', () => {
       expect(holds(offices.if, event)).toBe(false);
       expect(holds(job(bundle, 'bundle').if, event)).toBe(true);
       expect(holds(job(bundle, 'freshness').if, event)).toBe(true);
+      expect(holds(job(bundle, 'bundle').if, { ...event, templatesResult: 'failure' })).toBe(true);
+      expect(holds(job(bundle, 'bundle').if, { ...event, templatesResult: 'cancelled' })).toBe(
+        false,
+      );
       expect(holds(job(bundle, 'bundle').if, { ...event, stagesResult: 'failure' })).toBe(true);
       expect(holds(job(bundle, 'bundle').if, { ...event, stagesResult: 'cancelled' })).toBe(false);
     }
@@ -925,6 +932,7 @@ describe('pipeline-bundle.yml', () => {
       'offices',
       'plan',
       'pay-repair',
+      'templates',
       'stages',
       'bundle',
       PROMOTE,
@@ -932,14 +940,20 @@ describe('pipeline-bundle.yml', () => {
     ]);
     expect(job(bundle, 'offices')['timeout-minutes']).toBe(120);
     expect(job(bundle, 'plan')['timeout-minutes']).toBe(15);
-    expect(job(bundle, 'stages')['timeout-minutes']).toBe(120);
+    expect(job(bundle, 'templates')['timeout-minutes']).toBe(60);
+    expect(job(bundle, 'stages')['timeout-minutes']).toBe(60);
     expect(job(bundle, 'bundle')['timeout-minutes']).toBe(240);
     expect(job(bundle, 'freshness')['timeout-minutes']).toBe(60);
   });
 
-  it('fans stages 3 to 5 out by host group and publishes only after every group passed (D-1006)', () => {
+  it('fans templates out by host group and zero-HTTP compute stages out by single state (D-1006)', () => {
     const plan = job(bundle, 'plan');
     expect(plan.if).toBe(`${READY} && (inputs.kind || 'full') == 'full'`);
+    expect(plan.outputs).toMatchObject({
+      groups: '${{ steps.plan.outputs.groups }}',
+      states: '${{ steps.plan.outputs.states }}',
+      state_list: '${{ steps.plan.outputs.state_list }}',
+    });
     expect(runs(bundle, 'plan').join('\n')).toContain(
       'pnpm run pipeline bundle --kind full --state "$STATES" --plan-out "$RUNNER_TEMP/plan.json"',
     );
@@ -948,17 +962,19 @@ describe('pipeline-bundle.yml', () => {
     expect(planScript).toContain('.coverage.deadlines');
     expect(planScript).toContain('.stale');
     expect(planScript).toContain('states=\\(.groups | join(",")');
-    const stages = job(bundle, 'stages');
-    expect(stages.needs).toEqual(['plan', 'pay-repair']);
-    expect(stages.if).toContain('!cancelled()');
-    expect(stages.if).toContain("needs.plan.result == 'success'");
-    expect(stages.if).not.toContain('needs.pay-repair.result');
-    expect(stages.strategy).toEqual({
+    expect(planScript).toContain('state_list=\\(.groups | map(split(",")) | add // [] | tojson)');
+
+    const templates = job(bundle, 'templates');
+    expect(templates.needs).toEqual(['plan', 'pay-repair']);
+    expect(templates.if).toContain('!cancelled()');
+    expect(templates.if).toContain("needs.plan.result == 'success'");
+    expect(templates.if).not.toContain('needs.pay-repair.result');
+    expect(templates.strategy).toEqual({
       matrix: { group: '${{ fromJSON(needs.plan.outputs.groups) }}' },
       'max-parallel': 20,
       'fail-fast': false,
     });
-    expect(stages.steps.filter((step) => step.env?.NY_OPENLEG_API_KEY)).toEqual([
+    expect(templates.steps.filter((step) => step.env?.NY_OPENLEG_API_KEY)).toEqual([
       expect.objectContaining({
         run: 'pnpm run pipeline templates --state "$GROUP"',
         env: {
@@ -967,15 +983,28 @@ describe('pipeline-bundle.yml', () => {
         },
       }),
     ]);
+    expect(runs(bundle, 'templates')).toEqual(['pnpm run pipeline templates --state "$GROUP"']);
+
+    const stages = job(bundle, 'stages');
+    expect(stages.needs).toEqual(['plan', 'templates']);
+    expect(stages.if).toContain('!cancelled()');
+    expect(stages.if).toContain("needs.plan.result == 'success'");
+    expect(stages.if).toContain("needs.templates.result != 'cancelled'");
+    expect(stages.if).not.toContain("needs.templates.result == 'success'");
+    expect(stages.container).toBeUndefined();
+    expect(stages.strategy).toEqual({
+      matrix: { state: '${{ fromJSON(needs.plan.outputs.state_list) }}' },
+      'max-parallel': 25,
+      'fail-fast': false,
+    });
     expect(runs(bundle, 'stages')).toEqual([
-      'pnpm run pipeline templates --state "$GROUP"',
-      'pnpm run pipeline expand --state "$GROUP"',
-      'pnpm run pipeline deadlines --state "$GROUP"',
-      'pnpm run pipeline derive --state "$GROUP"',
+      'pnpm run pipeline expand --state "$STATE"',
+      'pnpm run pipeline deadlines --state "$STATE"',
+      'pnpm run pipeline derive --state "$STATE"',
     ]);
     const expandStep = stages.steps.find((step) => step.run?.includes('pipeline expand'));
     expect(expandStep?.if).toContain('!cancelled()');
-    expect(expandStep?.['timeout-minutes']).toBe(60);
+    expect(expandStep?.['timeout-minutes']).toBe(45);
     const deadlinesStep = stages.steps.find((step) => step.run?.includes('pipeline deadlines'));
     expect(deadlinesStep?.if).toContain('!cancelled()');
     expect(deadlinesStep?.['timeout-minutes']).toBe(35);
@@ -983,14 +1012,18 @@ describe('pipeline-bundle.yml', () => {
     expect(deriveStep?.if).toContain('!cancelled()');
     expect(deriveStep?.['continue-on-error']).toBeUndefined();
     expect(deriveStep?.['timeout-minutes']).toBe(45);
+
     const bundleJob = job(bundle, 'bundle');
-    expect(bundleJob.needs).toEqual(['plan', 'stages']);
+    expect(bundleJob.needs).toEqual(['plan', 'templates', 'stages']);
+    expect(bundleJob.if).toContain("needs.templates.result != 'cancelled'");
+    expect(bundleJob.if).not.toContain("needs.templates.result != 'failure'");
     expect(bundleJob.if).toContain("needs.stages.result != 'cancelled'");
     expect(bundleJob.if).not.toContain("needs.stages.result != 'failure'");
-    // The stage jobs carry the bundle job's settings (with the browser on) but not its larger heap.
-    const { NODE_OPTIONS: heap } = bundleJob.env ?? {};
+    // Compute stages share the bundle job's heap; templates keeps the browser on without the larger heap.
+    const { NODE_OPTIONS: heap, ...baseBundleEnv } = bundleJob.env ?? {};
     expect(heap).toBeDefined();
-    expect(stages.env).toEqual({ ...bundleJob.env, PIPELINE_BROWSER: '1' });
+    expect(templates.env).toEqual({ ...baseBundleEnv, PIPELINE_BROWSER: '1' });
+    expect(stages.env).toEqual(bundleJob.env);
   });
 
   it('serializes both pay writers and confines the check to the planned states', () => {
@@ -2574,7 +2607,7 @@ const BROWSER_JOBS: readonly (readonly [string, string])[] = [
   ['pipeline-base.yml', 'pay'],
   ['pipeline-base.yml', 'finance-links'],
   ['pipeline-bundle.yml', 'pay-repair'],
-  ['pipeline-bundle.yml', 'stages'],
+  ['pipeline-bundle.yml', 'templates'],
   ['pipeline-crawl-daily.yml', 'crawl'],
   ['pipeline-crawl-daily.yml', 'reground'],
   ['pipeline-crawl-registered.yml', 'crawl'],

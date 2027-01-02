@@ -1045,3 +1045,258 @@ export function parseTrumbullSchoolBoardsPdfPages(
 
   return finalizeOhioRows(rows);
 }
+
+// ---------------------------------------------------------------------------
+// 6. Medina County Board of Commissioners 2026 Directory of Public Officials
+// ---------------------------------------------------------------------------
+
+function normalizeMedinaPdfLine(line: PdfLine): string {
+  const joined = line.map((item) => item.str).join(' ');
+  return words(
+    joined
+      // Runs of 2+ replacement glyphs or 3+ ASCII dots are leaders separating name from email/phone/year.
+      .replace(/(?:\uFFFD{2,}|\.{3,})/gu, ' || ')
+      // Isolated replacement glyphs in this PDF font encode periods (e.g. `Jr.`, `A.`).
+      .replace(/\s*\uFFFD\s*/gu, '. ')
+      .replace(/\.\s*\./gu, '.'),
+  );
+}
+
+function cleanMedinaNameSegment(raw: string): {
+  readonly cleaned: string;
+  readonly role: string | null;
+  readonly seat: string | null;
+} | null {
+  let left = (raw.split('||')[0] ?? raw)
+    .replace(/\S+@\S+/gu, ' ')
+    .replace(/\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}/gu, ' ')
+    .replace(/\b20\d{2}\b\s*$/u, '')
+    .trim();
+  if (left === '' || /\b(?:Clerk\s+of\s+Council|,\s*Clerk\b|Vacant\b)/iu.test(left)) {
+    return null;
+  }
+
+  let seat: string | null = null;
+  const seatMatch = /\((At-Large|Ward\s+\d+)\)/iu.exec(left);
+  if (seatMatch?.[1] !== undefined) {
+    seat = /^At-Large$/iu.test(seatMatch[1]) ? 'At-Large' : words(seatMatch[1]);
+    left = left.replace(seatMatch[0], ' ');
+  }
+
+  let role: string | null = null;
+  const roleMatch =
+    /,\s*(Vice[- ]?Chair(?:man|person)?|Chair(?:man|person)?|President|Pres\.?)\s*$/iu.exec(left);
+  if (roleMatch?.[1] !== undefined) {
+    const r = roleMatch[1].toLowerCase();
+    role = r.startsWith('vice')
+      ? 'Vice Chairman'
+      : r.startsWith('chair')
+        ? 'Chairman'
+        : 'President';
+    left = left.slice(0, roleMatch.index);
+  }
+
+  // Strip parenthetical nicknames like `Margaret (Peggy) Russell` -> `Margaret Russell`.
+  left = words(left.replace(/\([^)]*\)/gu, ' ').replace(/,\s*$/u, ''));
+  if (left === '' || VACANT_OR_SKIP_RE.test(left)) return null;
+  return { cleaned: left, role, seat };
+}
+
+/**
+ * Parses the Medina County Board of Commissioners 2026 Directory of Public Officials PDF
+ * (`2026-Public-Officials-Directory_0226C.pdf`), covering all 4 cities, 6 villages, 17 townships,
+ * and 7 K-12 public school districts while excluding county/judicial rows, appointed village
+ * fiscal officers, appointed staff, ESC, and Career Center boards.
+ */
+export function parseMedinaCountyPdfPages(
+  pages: readonly (readonly PdfLine[])[],
+  sourceUrl: string,
+  readOn: string,
+  directory = 'oh-medina-local-directory',
+  asOf: string | null = '2026-02',
+): DirectoryRow[] {
+  const rows: DirectoryRow[] = [];
+
+  for (const page of pages) {
+    if (page.length === 0) continue;
+    const lines = page.map(normalizeMedinaPdfLine).filter((l) => l !== '');
+    if (lines.length < 3) continue;
+
+    const header = lines[0] ?? '';
+    let unitName: string | null = null;
+    let unitKind: DirectoryUnitKind | null = null;
+
+    if (
+      /\bEDUCATIONAL\s+SERVICE\s+CENTER\b/iu.test(header) ||
+      /\bCAREER\s+CENTER\b/iu.test(header) ||
+      /\bCOURTS\b/iu.test(header) ||
+      /\bBOARDS,\s*COMMISSIONS\b/iu.test(header)
+    ) {
+      continue;
+    }
+
+    const cityMatch = /^CITY\s+OF\s+([A-Z][A-Z .'-]+)$/u.exec(header);
+    const villageMatch = /^VILLAGE\s+OF\s+([A-Z][A-Z .'-]+)$/u.exec(header);
+    const twpMatch = /^([A-Z][A-Z .'-]+?)\s+TOWNSHIP$/u.exec(header);
+    const schoolMatch = /^([A-Z][A-Z .'-]+?\s+(?:LOCAL|CITY)\s+SCHOOL\s+DISTRICT)$/u.exec(header);
+
+    if (cityMatch?.[1] !== undefined) {
+      unitName = normalizeOhioUnitName('Medina', cityMatch[1]);
+      unitKind = 'city';
+    } else if (villageMatch?.[1] !== undefined) {
+      unitName = normalizeOhioUnitName('Medina', villageMatch[1]);
+      unitKind = 'village';
+    } else if (twpMatch?.[1] !== undefined) {
+      unitName = normalizeOhioUnitName('Medina', twpMatch[1]);
+      unitKind = 'township';
+    } else if (schoolMatch?.[1] !== undefined) {
+      unitName = normalizeCase(words(schoolMatch[1]));
+      unitKind = 'school_district';
+    } else {
+      continue;
+    }
+
+    type MedinaSection =
+      'none' | 'mayor' | 'council' | 'trustees' | 'fiscal_officer' | 'school_board';
+    let section: MedinaSection = 'none';
+    let townshipTrustees = 0;
+    let townshipFiscal = 0;
+
+    for (let i = 1; i < lines.length; i += 1) {
+      const line = lines[i] ?? '';
+      if (/^[–—-]\s*\d+\s*[–—-]$/u.test(line)) continue;
+      if (/^(?:Term\s+Expires|Dec\.\s*31)$/iu.test(line)) continue;
+
+      if (/^SCHOOL\s+BOARD\s+MEMBERS\b/iu.test(line)) {
+        section = unitKind === 'school_district' ? 'school_board' : 'none';
+        continue;
+      }
+
+      // Section heading lines are ALL CAPS ending with `:` (or standalone `FISCAL OFFICER`).
+      const headingProbe = (line.split('||')[0] ?? line).trim();
+      if (
+        /^[A-Z][A-Z0-9 /&().'-]{2,55}:$/u.test(headingProbe) ||
+        /^FISCAL\s+OFFICER$/u.test(headingProbe)
+      ) {
+        const key = headingProbe.replace(/:$/u, '').trim().toUpperCase();
+        if (key === 'MAYOR' && (unitKind === 'city' || unitKind === 'village')) {
+          section = 'mayor';
+        } else if (key === 'COUNCIL MEMBERS' && (unitKind === 'city' || unitKind === 'village')) {
+          section = 'council';
+        } else if (key === 'TRUSTEES' && unitKind === 'township') {
+          section = 'trustees';
+        } else if (key === 'FISCAL OFFICER' && unitKind === 'township') {
+          section = 'fiscal_officer';
+        } else {
+          section = 'none';
+        }
+        continue;
+      }
+
+      if (section === 'none') continue;
+
+      if (section === 'school_board') {
+        const yearMatch = /\b(202[7-9]|203\d)\s*$/u.exec(line);
+        if (yearMatch?.[1] === undefined) continue;
+        const termEnd = `${yearMatch[1]}-12-31`;
+        if (isTermEndBeyondReaderFloor(termEnd, readOn)) continue;
+        const parsed = cleanMedinaNameSegment(line);
+        if (parsed === null) continue;
+        const holder = cleanHolderWithNameFallback(parsed.cleaned);
+        if (holder === null) continue;
+        const row = makeOhRow({
+          directory,
+          county: 'Medina',
+          unitName,
+          unitKind: 'school_district',
+          officeTitle: 'Board Member',
+          bodyName: 'Board of Education',
+          role: parsed.role,
+          holder,
+          termEnd,
+          asOf,
+          readOn,
+          sourceUrl,
+        });
+        if (row !== null) rows.push(row);
+        continue;
+      }
+
+      const parsed = cleanMedinaNameSegment(line);
+      if (parsed === null) continue;
+      const holder = cleanHolderWithNameFallback(parsed.cleaned);
+      if (holder === null) continue;
+
+      if (section === 'mayor') {
+        const row = makeOhRow({
+          directory,
+          county: 'Medina',
+          unitName,
+          unitKind,
+          officeTitle: 'Mayor',
+          bodyName: null,
+          holder,
+          asOf,
+          readOn,
+          sourceUrl,
+        });
+        if (row !== null) rows.push(row);
+      } else if (section === 'council') {
+        const row = makeOhRow({
+          directory,
+          county: 'Medina',
+          unitName,
+          unitKind,
+          officeTitle: 'Council Member',
+          bodyName: unitKind === 'city' ? 'City Council' : 'Village Council',
+          seat: parsed.seat,
+          role: parsed.role,
+          holder,
+          asOf,
+          readOn,
+          sourceUrl,
+        });
+        if (row !== null) rows.push(row);
+      } else if (section === 'trustees') {
+        if (townshipTrustees >= 3) continue;
+        const row = makeOhRow({
+          directory,
+          county: 'Medina',
+          unitName,
+          unitKind: 'township',
+          officeTitle: 'Trustee',
+          bodyName: 'Board of Trustees',
+          role: parsed.role,
+          holder,
+          asOf,
+          readOn,
+          sourceUrl,
+        });
+        if (row !== null) {
+          rows.push(row);
+          townshipTrustees += 1;
+        }
+      } else {
+        if (townshipFiscal >= 1) continue;
+        const row = makeOhRow({
+          directory,
+          county: 'Medina',
+          unitName,
+          unitKind: 'township',
+          officeTitle: 'Fiscal Officer',
+          bodyName: null,
+          holder,
+          asOf,
+          readOn,
+          sourceUrl,
+        });
+        if (row !== null) {
+          rows.push(row);
+          townshipFiscal += 1;
+        }
+      }
+    }
+  }
+
+  return finalizeOhioRows(rows);
+}

@@ -58,6 +58,15 @@ import {
   isNonPersonDirectoryPhrase,
   rowCarriesContact,
 } from './types.ts';
+import { parsePaButlerReferenceGuideLines } from './pa-county-directories.ts';
+import { parseMedinaCountyPdfPages } from './oh-local-directories.ts';
+import { parseIaBiStatePages } from './ia-bistate-directories.ts';
+import { parseNyChautauquaPdfPages, parseNyLivingstonPdfPages } from './ny-county-books.ts';
+import {
+  normalizeOttawaMiLigatures,
+  parseMiOttawaBookPages,
+  parseWiOutagamieBookPages,
+} from './mi-wi-extra-books.ts';
 
 function makeEntry(overrides: Partial<CountyLocalDirectoryEntry> = {}): CountyLocalDirectoryEntry {
   return {
@@ -148,20 +157,21 @@ describe('county-local-directories register and reader wiring', () => {
     const ohEntries = countyLocalDirectories('OH');
     const moEntries = countyLocalDirectories('MO');
     expect(CountyLocalDirectoriesFileSchema.safeParse(allEntries).success).toBe(true);
-    expect(allEntries).toHaveLength(592);
+    expect(allEntries).toHaveLength(600);
     expect(caEntries).toHaveLength(18);
-    expect(wiEntries).toHaveLength(62);
-    expect(nyEntries).toHaveLength(33);
-    expect(miEntries).toHaveLength(31);
+    expect(wiEntries).toHaveLength(63);
+    expect(nyEntries).toHaveLength(35);
+    expect(miEntries).toHaveLength(32);
     expect(ilEntries).toHaveLength(64);
     expect(mnEntries).toHaveLength(55);
     expect(ndEntries).toHaveLength(25);
     expect(sdEntries).toHaveLength(18);
     expect(ksEntries).toHaveLength(41);
-    expect(paEntries).toHaveLength(25);
+    expect(paEntries).toHaveLength(26);
     expect(njEntries).toHaveLength(9);
-    expect(ohEntries).toHaveLength(35);
+    expect(ohEntries).toHaveLength(36);
     expect(moEntries).toHaveLength(21);
+    expect(countyLocalDirectories('IA')).toHaveLength(2);
     expect(waEntries).toHaveLength(6);
     expect(txEntries).toHaveLength(11);
     expect(orEntries).toHaveLength(4);
@@ -181,7 +191,7 @@ describe('county-local-directories register and reader wiring', () => {
     expect(countyLocalDirectories('LA')).toHaveLength(1);
     expect(countyLocalDirectories('MS')).toHaveLength(1);
     expect(countyLocalDirectories('TN')).toHaveLength(23);
-    expect(countyLocalDirectories('PA')).toHaveLength(25);
+    expect(countyLocalDirectories('PA')).toHaveLength(26);
     expect(countyLocalDirectories('NJ')).toHaveLength(9);
     expect(allEntries.map((e) => e.directory)).toEqual([...SOURCE_IDS]);
     expect(caEntries.map((e) => e.directory)).toEqual(
@@ -217,8 +227,8 @@ describe('county-local-directories register and reader wiring', () => {
     expect(ohEntries.map((e) => e.directory)).toEqual(
       SOURCE_IDS.filter((id) => id.startsWith('oh-')),
     );
-    expect(new Set(allEntries.map((e) => e.directory)).size).toBe(592);
-    expect(COUNTY_LOCAL_DIRECTORY_KEYS.size).toBe(592);
+    expect(new Set(allEntries.map((e) => e.directory)).size).toBe(600);
+    expect(COUNTY_LOCAL_DIRECTORY_KEYS.size).toBe(600);
     for (const id of SOURCE_IDS) {
       expect(COUNTY_LOCAL_DIRECTORY_KEYS.has(id)).toBe(true);
     }
@@ -228,23 +238,23 @@ describe('county-local-directories register and reader wiring', () => {
     expect(caReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('ca-')));
 
     const wiReaders = countyLocalDirectoryReaders('WI');
-    expect(wiReaders).toHaveLength(62);
+    expect(wiReaders).toHaveLength(63);
     expect(wiReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('wi-')));
     const paReaders = countyLocalDirectoryReaders('PA');
-    expect(paReaders).toHaveLength(25);
+    expect(paReaders).toHaveLength(26);
     expect(paReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('pa-')));
 
     const njReaders = countyLocalDirectoryReaders('NJ');
     expect(njReaders).toHaveLength(9);
     expect(njReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('nj-')));
     const wiMunicipalBooks = wiEntries.filter((e) => !e.directory.endsWith('-county-board'));
-    expect(wiMunicipalBooks).toHaveLength(45);
+    expect(wiMunicipalBooks).toHaveLength(46);
     expect(wiMunicipalBooks.every((e) => e.turnover_hold_on === '2027-04-20')).toBe(true);
     expect(wiMunicipalBooks.every((e) => e.expected_refresh_by === '2027-07-31')).toBe(true);
     expect(wiEntries.filter((e) => e.county_board !== null)).toHaveLength(48);
 
     const miReaders = countyLocalDirectoryReaders('MI');
-    expect(miReaders).toHaveLength(31);
+    expect(miReaders).toHaveLength(32);
     expect(miReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('mi-')));
 
     const ilReaders = countyLocalDirectoryReaders('IL');
@@ -256,7 +266,7 @@ describe('county-local-directories register and reader wiring', () => {
     expect(mnReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('mn-')));
 
     const nyReaders = countyLocalDirectoryReaders('NY');
-    expect(nyReaders).toHaveLength(33);
+    expect(nyReaders).toHaveLength(35);
     expect(nyReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('ny-')));
     expect(nyEntries.every((e) => e.county_geoid.startsWith('36'))).toBe(true);
     expect(nyEntries.filter((e) => e.directory === 'ny-warren-local-directory')).toHaveLength(1);
@@ -291,7 +301,8 @@ describe('county-local-directories register and reader wiring', () => {
     expect(countyLocalDirectoryReaders('ND')).toHaveLength(25);
     expect(countyLocalDirectoryReaders('SD')).toHaveLength(18);
     expect(countyLocalDirectoryReaders('KS')).toHaveLength(41);
-    expect(countyLocalDirectoryReaders('OH')).toHaveLength(35);
+    expect(countyLocalDirectoryReaders('OH')).toHaveLength(36);
+    expect(countyLocalDirectoryReaders('IA')).toHaveLength(2);
     expect(countyLocalDirectoryReaders('MO')).toHaveLength(21);
     expect(countyLocalDirectoryReaders('FL')).toHaveLength(31);
     expect(countyLocalDirectoryReaders('FL').map(([key]) => key)).toEqual(
@@ -309,7 +320,7 @@ describe('county-local-directories register and reader wiring', () => {
     expect(countyLocalDirectoryReaders('LA')).toHaveLength(1);
     expect(countyLocalDirectoryReaders('MS')).toHaveLength(1);
     expect(countyLocalDirectoryReaders('TN')).toHaveLength(23);
-    expect(countyLocalDirectoryReaders('PA')).toHaveLength(25);
+    expect(countyLocalDirectoryReaders('PA')).toHaveLength(26);
     expect(countyLocalDirectoryReaders('ZZ')).toEqual([]);
   });
 });
@@ -5576,5 +5587,625 @@ describe('New York county directory layouts, Erie workbook, nightly fixes, Putna
     if (res.kind !== 'ok') return;
     expect(res.rows).toHaveLength(expected);
     expect(res.rows[0]?.officeTitle).toBe('County Board Supervisor');
+  });
+
+  it('registers and parses Butler County PA 2026 Reference Guide with continuing terms and zero contact leakage', () => {
+    const entry = countyLocalDirectories('PA').find(
+      (d) => d.directory === 'pa-butler-local-directory',
+    );
+    expect(entry).toBeDefined();
+    expect(entry?.county_geoid).toBe('42019');
+    expect(entry?.shape).toBe('pa_county_directory');
+
+    const rows = parsePaButlerReferenceGuideLines(
+      [
+        'UNITED STATES SENATORS',
+        'Alex Federal (REP) Term Expires Jan 2031',
+        'COURT OF COMMON PLEAS JUDGE',
+        'President Dr. Jordan Sample (724) 555-0101 Term Expires Jan 2032',
+        'Judge Casey Tester (724) 555-0102 Term Expires Jan 2028',
+        'DISTRICT JUDGES',
+        'District 1-01 Morgan Example (724) 555-0103 Term Expires Jan 2030',
+        'BUTLER COUNTY COMMISSIONERS',
+        'Chairman Taylor North (REP) (724) 555-0104 Term Expires Jan 2028',
+        'Riley South (DEM) (724) 555-0105 Term Expires Jan 2028',
+        'OTHER BUTLER COUNTY ELECTED OFFICIALS',
+        'County Sheriff Avery West (REP) (724) 555-0106 Term Expires Jan 2030',
+        'Register of Wills / Blair East (REP) (724) 555-0107 Term Expires Jan 2028',
+        'Clerk of the Orphans Court',
+        'ADDRESS FOR ABOVE OFFICES:',
+      ],
+      {
+        directory: 'pa-butler-local-directory',
+        county: 'Butler',
+        sourceUrl: entry?.edition_link.direct_url ?? 'https://www.butlercountypa.gov/guide.pdf',
+        readOn: '2027-01-02',
+        asOf: '2026-06-18',
+      },
+    );
+
+    expect(
+      rows.map((r) => [r.officeTitle, r.seat, r.role, r.holder?.full, r.party, r.termEnd]),
+    ).toEqual([
+      ['Judge', null, 'President Judge', 'Jordan Sample', null, '2032-01-03'],
+      ['Judge', null, null, 'Casey Tester', null, '2028-01-03'],
+      ['Magisterial District Judge', 'District 1-01', null, 'Morgan Example', null, '2030-01-03'],
+      ['County Commissioner', null, 'Chairman', 'Taylor North', 'Republican', '2028-01-03'],
+      ['County Commissioner', null, null, 'Riley South', 'Democratic', '2028-01-03'],
+      ['County Sheriff', null, null, 'Avery West', 'Republican', '2030-01-03'],
+      [
+        'Register of Wills / Clerk of Orphans Court',
+        null,
+        null,
+        'Blair East',
+        'Republican',
+        '2028-01-03',
+      ],
+    ]);
+    expect(rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    expect(JSON.stringify(rows)).not.toContain('555-0101');
+  });
+
+  it('discovers and parses Chautauqua County NY Municipal Directory while excluding appointed staff and vacancies', () => {
+    const entry = countyLocalDirectories('NY').find(
+      (d) => d.directory === 'ny-chautauqua-local-directory',
+    );
+    expect(entry).toBeDefined();
+    if (!entry) return;
+    expect(entry.county_geoid).toBe('36013');
+
+    const discovered = discoverEditionUrl(
+      '<a href="/sites/default/files/document-files/2026-12/Municipal%20Directory%2012.18.2026.pdf">Directory of Municipal Officials</a>',
+      entry.landing_url,
+      entry.edition_link,
+    );
+    expect(discovered?.url).toBe(
+      'https://chautauquacountyny.gov/sites/default/files/document-files/2026-12/Municipal%20Directory%2012.18.2026.pdf',
+    );
+
+    const mkLine = (y: number, left: string, mid: string, right = ''): PdfLine => [
+      { str: left, x: 33, y, width: 140 },
+      ...(mid ? [{ str: mid, x: 205, y, width: 200 }] : []),
+      ...(right ? [{ str: right, x: 479, y, width: 80 }] : []),
+    ];
+    const pages = [
+      [
+        mkLine(564, 'CHAUTAUQUA COUNTY', 'CHAUTAUQUA COUNTY', '716-555-0100'),
+        mkLine(490, 'COUNTY EXECUTIVE', 'ALEX SAMPLE JR REP', '716-555-0101'),
+        mkLine(418, 'COUNTY ATTORNEY', 'SKIPPED COUNSEL', '716-555-0102'),
+        mkLine(345, 'COUNTY DISTRICT ATTORNEY', 'CASEY TESTER REP', '716-555-0103'),
+        mkLine(273, 'COUNTY LEGISLATURE CHAIR', 'JORDAN CHAIR REP', '716-555-0104'),
+        mkLine(200, 'COUNTY LEGISLATOR –', 'JORDAN CHAIR REP', '716-555-0104'),
+        mkLine(186, 'DISTRICT 08', '100 SAMPLE RD', 'chair@example.test'),
+        mkLine(39, 'Last Updated 12/18/2026', ''),
+      ],
+      [
+        mkLine(564, 'CITY OF JAMESTOWN', 'CITY OF JAMESTOWN'),
+        mkLine(490, 'JAMESTOWN CITY MAYOR', 'MORGAN MAYOR DEM', '716-555-0105'),
+        mkLine(418, 'JAMESTOWN CITY CLERK', 'APPOINTED CLERK', '716-555-0106'),
+        mkLine(345, 'JAMESTOWN CITY', 'TAYLOR WARD REP', '716-555-0107'),
+        mkLine(331, 'COUNCILMEMBER - WARD 2', '200 MUNICIPAL BLDG'),
+        mkLine(273, 'TOWN OF CARROLL', 'TOWN OF CARROLL'),
+        mkLine(200, 'CARROLL TOWN SUPERVISOR', 'RILEY SUPER REP', '716-555-0108'),
+        mkLine(128, 'CARROLL TOWN ASSESSOR', 'SKIPPED ASSESSOR', '716-555-0109'),
+        mkLine(39, 'Last Updated 12/18/2026', ''),
+      ],
+      [
+        mkLine(564, 'VILLAGE OF WESTFIELD', 'VILLAGE OF WESTFIELD'),
+        mkLine(490, 'WESTFIELD VILLAGE MAYOR', 'AVERY PINE REP', '716-555-0110'),
+        mkLine(418, 'WESTFIELD VILLAGE CLERK', 'SKIPPED VCLERK', '716-555-0111'),
+        mkLine(345, 'WESTFIELD VILLAGE TRUSTEE', 'BLAIR TRUSTEE DEM', '716-555-0112'),
+        mkLine(273, 'WESTFIELD VILLAGE TRUSTEE', 'VACANCY', '716-555-0113'),
+        mkLine(39, 'Last Updated 12/18/2026', ''),
+      ],
+    ];
+
+    const rows = parseNyChautauquaPdfPages(
+      pages,
+      entry,
+      entry.edition_link.direct_url,
+      '2027-01-02',
+    );
+    expect(
+      rows.map((r) => [
+        r.unit.kind,
+        r.unit.name,
+        r.officeTitle,
+        r.seat,
+        r.role,
+        r.holder?.full,
+        r.party,
+      ]),
+    ).toEqual([
+      ['county', 'Chautauqua', 'County Executive', null, null, 'Alex Sample Jr.', 'Republican'],
+      ['county', 'Chautauqua', 'District Attorney', null, null, 'Casey Tester', 'Republican'],
+      [
+        'county',
+        'Chautauqua',
+        'County Legislator',
+        'District 8',
+        'Chair',
+        'Jordan Chair',
+        'Republican',
+      ],
+      ['city', 'Jamestown', 'Mayor', null, null, 'Morgan Mayor', 'Democratic'],
+      ['city', 'Jamestown', 'Councilmember', 'Ward 2', null, 'Taylor Ward', 'Republican'],
+      ['town', 'Carroll', 'Supervisor', null, 'Supervisor', 'Riley Super', 'Republican'],
+      ['village', 'Westfield', 'Mayor', null, null, 'Avery Pine', 'Republican'],
+      ['village', 'Westfield', 'Trustee', null, null, 'Blair Trustee', 'Democratic'],
+    ]);
+    expect(rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    expect(JSON.stringify(rows)).not.toMatch(/555-01|example\.test|SAMPLE RD/u);
+  });
+
+  it('parses Bi-State Regional Commission Iowa counties (Scott and Muscatine) and drops expired 12/25-1/27 terms', () => {
+    const scott = countyLocalDirectories('IA').find(
+      (d) => d.directory === 'ia-scott-bistate-directory',
+    );
+    const muscatine = countyLocalDirectories('IA').find(
+      (d) => d.directory === 'ia-muscatine-bistate-directory',
+    );
+    expect(scott?.county_geoid).toBe('19163');
+    expect(muscatine?.county_geoid).toBe('19139');
+    if (!scott || !muscatine) return;
+
+    const toPage = (lines: readonly string[]): PdfLine[] =>
+      lines.map((str, idx) => [{ str, x: 36, y: 700 - idx * 14, width: 300 }]);
+    const pages = [
+      toPage([
+        'Counties',
+        'Scott County',
+        'Board of Supervisors, 4-Year Staggered Term (elected at-large)',
+        'Alex Continuing (R) – Bettendorf........ 1/29........alex@example.test',
+        'Casey Expired (R) – Donahue............. 1/27 (Chair)........casey@example.test',
+        'Elected County Officials, 4-Year Terms',
+        'Auditor ............ Jordan Auditor (R) ....... 1/29 ....... 563-555-0101',
+        'Attorney ........... Morgan Expired (R) ....... 1/27 ....... 563-555-0102',
+        'Non-Elected County Officials',
+        'Administrator ...... Skipped Admin ............ 563-555-0103',
+      ]),
+      toPage([
+        'Counties',
+        'Muscatine County',
+        'Board of Supervisors, 4-Year Staggered Terms',
+        'District 1:........ Skipped Expired (R) ...... 1/27 ...... exp@example.test',
+        'District 3:........ Taylor Active (R) ........ 1/29 ...... act@example.test',
+        'Elected County Officials, 4-Year Terms',
+        'Sheriff ............ Riley Sheriff (R) ........ 1/29 ...... 563-555-0104',
+      ]),
+      toPage([
+        'Municipalities',
+        'Bettendorf',
+        'Scott County, Iowa',
+        'Mayor, 4-Year Term',
+        'Avery “Av” Mayor ......... 12/27 ........ 563-555-0105',
+        'City Council, 4-Year Staggered Terms by Ward',
+        'Ward Name Term Ending Phone E-Mail',
+        '1 ............ Blair Active ............ 12/27 ...... 563-555-0106',
+        '2 ............ Dana Expired ............ 12/25 ...... 563-555-0107',
+        'At-Large ..... Ellis Active ............ 12/27 ...... 563-555-0108',
+        'City Departments',
+        'Police Chief ... Skipped Chief ... 563-555-0109',
+      ]),
+      toPage([
+        'Municipalities',
+        'Blue Grass',
+        'Scott & Muscatine Counties, Iowa',
+        'Mayor, 2-Year Term',
+        'Finley CrossCounty ......... 1/28 ........ mayor@example.test',
+        'City Council, 4-Year Terms',
+        'Name Term Ending',
+        'Harper ProTem ......... 1/28 (Mayor Pro-Tem) ...... 563-555-0110',
+      ]),
+      toPage([
+        'Municipalities',
+        'Durant',
+        'Muscatine, Scott, and Cedar Counties, Iowa',
+        'Mayor, 2-Year Term',
+        'Skipped CedarPrimary ......... 1/28',
+      ]),
+      toPage([
+        'Municipalities',
+        'Atalissa',
+        'Muscatine County, Iowa',
+        'Mayor, 2-Year Term',
+        'Quinn Atalissa ......... 1/28 ...... quinn@example.test',
+        'City Council, 4-Year Staggered Terms',
+        'Name Term Ending E-Mail',
+        'Skyler Council ......... 1/30 ...... skyler@example.test',
+      ]),
+    ];
+
+    const scottRows = parseIaBiStatePages(
+      pages,
+      scott,
+      scott.edition_link.direct_url,
+      '2027-01-02',
+    );
+    expect(
+      scottRows.map((r) => [
+        r.unit.kind,
+        r.unit.name,
+        r.officeTitle,
+        r.seat,
+        r.role,
+        r.holder?.full,
+        r.termEnd,
+      ]),
+    ).toEqual([
+      ['county', 'Scott', 'County Supervisor', null, null, 'Alex Continuing', '2029-01-02'],
+      ['county', 'Scott', 'County Auditor', null, null, 'Jordan Auditor', '2029-01-02'],
+      ['city', 'Bettendorf', 'Mayor', null, null, 'Avery Mayor', '2027-12-31'],
+      ['city', 'Bettendorf', 'Councilmember', 'Ward 1', null, 'Blair Active', '2027-12-31'],
+      ['city', 'Bettendorf', 'Councilmember', 'At-Large', null, 'Ellis Active', '2027-12-31'],
+      ['city', 'Blue Grass', 'Mayor', null, null, 'Finley CrossCounty', '2028-01-02'],
+      ['city', 'Blue Grass', 'Councilmember', null, 'Mayor Pro Tem', 'Harper ProTem', '2028-01-02'],
+    ]);
+
+    const muscRows = parseIaBiStatePages(
+      pages,
+      muscatine,
+      muscatine.edition_link.direct_url,
+      '2027-01-02',
+    );
+    expect(
+      muscRows.map((r) => [
+        r.unit.kind,
+        r.unit.name,
+        r.officeTitle,
+        r.seat,
+        r.holder?.full,
+        r.termEnd,
+      ]),
+    ).toEqual([
+      ['county', 'Muscatine', 'County Supervisor', 'District 3', 'Taylor Active', '2029-01-02'],
+      ['county', 'Muscatine', 'County Sheriff', null, 'Riley Sheriff', '2029-01-02'],
+      ['city', 'Atalissa', 'Mayor', null, 'Quinn Atalissa', '2028-01-02'],
+      ['city', 'Atalissa', 'Councilmember', null, 'Skyler Council', '2030-01-02'],
+    ]);
+    expect([...scottRows, ...muscRows].every((r) => !rowCarriesContact(r))).toBe(true);
+  });
+
+  it('parses Outagamie County WI directory across county, towns, villages, cities, and K-12 schools while skipping expired terms and technical colleges', () => {
+    const entry = countyLocalDirectories('WI').find(
+      (d) => d.directory === 'wi-outagamie-local-directory',
+    );
+    expect(entry).toBeDefined();
+    if (!entry) return;
+    expect(entry.county_geoid).toBe('55087');
+
+    const toPage = (lines: readonly string[]): PdfLine[] =>
+      lines.map((str, idx) => [{ str, x: 30, y: 560 - idx * 12, width: 300 }]);
+    const pages = [
+      toPage(['OUTAGAMIE COUNTY WISCONSIN', 'Last Revised: 12/9/2026']),
+      toPage([
+        'OUTAGAMIE COUNTY OFFICERS',
+        'ALEX EXPIRED (R) – Sheriff ...... E-mail: sheriff@example.test',
+        'Term Elected: January 2023 ......... Term of Office: 4-Years',
+        'JORDAN ACTIVE (R) – County Clerk ..... E-mail: clerk@example.test',
+        'Term Elected: January 2025 ......... Term of Office: 4-Years',
+        'OUTAGAMIE COUNTY BOARD OF SUPERVISORS',
+        'CASEY CHAIR ........ Chairperson',
+        '1. CASEY CHAIR ...................... (920) 555-0101',
+        '2. MORGAN MEMBER .................... (920) 555-0102',
+        'STANDING COMMITTEES',
+      ]),
+      toPage([
+        'TOWN, VILLAGE AND CITY OFFICIALS',
+        'TOWN OF BLACK CREEK',
+        'CHAIRPERSON',
+        'Taylor Townchair – N100 Sample Rd • Black Creek ...... (920) 555-0103',
+        '........ Term Expires April 2027 | E-mail: chair@example.test',
+        'SUPERVISORS',
+        '#1 – Riley Sup – W200 Example Rd • Black Creek ...... (920) 555-0104',
+        '........ Term Expires April 2027',
+        'CLERK',
+        'Appointed Clerk – N100 Sample Rd • Black Creek ...... (920) 555-0105',
+        'CITY OF APPLETON',
+        'ALDERPERSONS-DISTRICT',
+        '1. Avery Alder – 100 North Example St • Appleton ..... (920) 555-0106',
+        '........ Term Expires April 2028 | E-mail: d1@example.test',
+      ]),
+      toPage([
+        'SCHOOL OFFICIALS',
+        'WRIGHTSTOWN COMMUNITY SCHOOL',
+        'DISTRICT',
+        'PRESIDENT',
+        'Blair Schoolpres – 200 Sample St • Wrightstown ..... (920) 555-0107',
+        '........ Term Expires April 2028',
+        'SUPERINTENDENT',
+        'Skipped Supt – 200 Sample St • Wrightstown ......... (920) 555-0108',
+        'FOX VALLEY TECHNICAL COLLEGE',
+        'BOARD CHAIRPERSON',
+        'Skipped Tech – P.O. Box 100 • Appleton ............. (920) 555-0109',
+        '........ Term Expires June 2028',
+      ]),
+    ];
+
+    const parsed = parseWiOutagamieBookPages(
+      pages,
+      entry,
+      entry.edition_link.direct_url,
+      '2027-01-02',
+    );
+    expect(
+      parsed.rows.map((r) => [
+        r.unit.kind,
+        r.unit.name,
+        r.officeTitle,
+        r.seat,
+        r.role,
+        r.holder?.full,
+        r.termEnd,
+      ]),
+    ).toEqual([
+      ['county', 'Outagamie', 'County Clerk', null, null, 'Jordan Active', '2029-01-04'],
+      [
+        'county',
+        'Outagamie',
+        'County Supervisor',
+        'District 1',
+        'Chairperson',
+        'Casey Chair',
+        '2028-04-18',
+      ],
+      [
+        'county',
+        'Outagamie',
+        'County Supervisor',
+        'District 2',
+        null,
+        'Morgan Member',
+        '2028-04-18',
+      ],
+      [
+        'town',
+        'Black Creek',
+        'Town Chairperson',
+        null,
+        'Chairperson',
+        'Taylor Townchair',
+        '2027-04-20',
+      ],
+      ['town', 'Black Creek', 'Town Supervisor', 'Seat 1', null, 'Riley Sup', '2027-04-20'],
+      ['city', 'Appleton', 'Alderperson', 'District 1', null, 'Avery Alder', '2028-04-20'],
+      [
+        'school_district',
+        'Wrightstown Community School District',
+        'Board Member',
+        null,
+        'President',
+        'Blair Schoolpres',
+        '2028-04-26',
+      ],
+    ]);
+    expect(parsed.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+  });
+
+  it('parses Livingston County NY 2026 Elected Officials Booklet and drops expired 12/31/2026 rows', () => {
+    const entry = countyLocalDirectories('NY').find(
+      (d) => d.directory === 'ny-livingston-local-directory',
+    );
+    expect(entry).toBeDefined();
+    if (!entry) return;
+    expect(entry.county_geoid).toBe('36051');
+
+    const mkLine = (y: number, left: string, mid: string, right: string): PdfLine => [
+      ...(left ? [{ str: left, x: 72, y, width: 90 }] : []),
+      ...(mid ? [{ str: mid, x: 180, y, width: 140 }] : []),
+      ...(right ? [{ str: right, x: 360, y, width: 120 }] : []),
+    ];
+    const pages = [
+      [[{ str: 'updated 3/25/26', x: 446, y: 59, width: 80 }]],
+      [
+        [{ str: 'Livingston County Elected Officials', x: 83, y: 732, width: 200 }],
+        mkLine(660, 'County Clerk', 'Alex Active (R)', 'Term expires: 12/31/2029'),
+        mkLine(620, 'County Coroner', 'Casey Expired (R)', 'Term expires: 12/31/2026'),
+      ],
+      [
+        [{ str: 'Town of Caledonia', x: 83, y: 732, width: 150 }],
+        mkLine(660, 'Supervisor', 'Jordan Expired (R)', 'Term expires: 12/31/2026'),
+        mkLine(620, 'Council Members', 'Morgan First (D)', 'Term expires: 12/31/2027'),
+        mkLine(580, '', 'Taylor Second (R)', 'Term expires: 12/31/2028'),
+      ],
+      [
+        [{ str: 'Village of Avon', x: 83, y: 732, width: 150 }],
+        mkLine(660, 'Mayor', 'Riley Mayor (B)', 'Term expires: 04/03/2028'),
+        mkLine(620, 'Trustees', 'Avery Trustee (R)', 'Term expires: 04/01/2030'),
+      ],
+    ];
+
+    const rows = parseNyLivingstonPdfPages(
+      pages,
+      entry,
+      entry.edition_link.direct_url,
+      '2027-01-02',
+    );
+    expect(
+      rows.map((r) => [
+        r.unit.kind,
+        r.unit.name,
+        r.officeTitle,
+        r.holder?.full,
+        r.party,
+        r.termEnd,
+      ]),
+    ).toEqual([
+      ['county', 'Livingston', 'County Clerk', 'Alex Active', 'Republican', '2029-12-31'],
+      ['town', 'Caledonia', 'Councilmember', 'Morgan First', 'Democratic', '2027-12-31'],
+      ['town', 'Caledonia', 'Councilmember', 'Taylor Second', 'Republican', '2028-12-31'],
+      ['village', 'Avon', 'Mayor', 'Riley Mayor', null, '2028-04-03'],
+      ['village', 'Avon', 'Trustee', 'Avery Trustee', 'Republican', '2030-04-01'],
+    ]);
+    expect(rows.every((r) => !rowCarriesContact(r))).toBe(true);
+  });
+
+  it('parses Ottawa County MI 2025-2026 directory with ligature normalization while skipping cities, villages, and judges', () => {
+    expect(normalizeOttawaMiLigatures('JusƟn ScoƩ KieŌ')).toBe('Justin Scott Kieft');
+
+    const entry = countyLocalDirectories('MI').find(
+      (d) => d.directory === 'mi-ottawa-local-directory',
+    );
+    expect(entry).toBeDefined();
+    if (!entry) return;
+    expect(entry.county_geoid).toBe('26139');
+
+    const pages = [
+      [
+        [{ str: 'DISTRICT 1 - ALEX SAMPLE', x: 156, y: 650, width: 160 }],
+        [{ str: 'OTTAWA COUNTY BOARD OF COMMISSIONERS', x: 156, y: 132, width: 220 }],
+      ],
+      [
+        [{ str: 'CLERK | REGISTER OF DEEDS', x: 156, y: 650, width: 160 }],
+        [{ str: 'JusƟn Sample', x: 156, y: 630, width: 120 }],
+        [{ str: 'COUNTYWIDE ELECTED OFFICIALS', x: 156, y: 132, width: 200 }],
+      ],
+      [
+        [{ str: 'HOLLAND CITY', x: 275, y: 667, width: 100 }],
+        [{ str: 'CITIES', x: 137, y: 461, width: 40 }],
+        [{ str: 'Mayor: Skipped CityMayor', x: 156, y: 645, width: 150 }],
+      ],
+      [
+        [{ str: 'SPRING LAKE VILLAGE', x: 250, y: 667, width: 140 }],
+        [{ str: 'President: Skipped VillagePres', x: 156, y: 645, width: 150 }],
+        [{ str: 'ALLENDALE CHARTER TOWNSHIP', x: 220, y: 550, width: 180 }],
+        [
+          { str: 'Supervisor: ScoƩ Super', x: 156, y: 530, width: 140 },
+          { str: 'Township Hall', x: 325, y: 530, width: 80 },
+        ],
+        [
+          { str: 'Clerk: Casey Clerk', x: 156, y: 514, width: 140 },
+          { str: '100 Sample Rd', x: 325, y: 514, width: 100 },
+        ],
+        [{ str: 'Treasurer: Jordan KieŌ III', x: 156, y: 498, width: 150 }],
+        [{ str: 'Assessor: Skipped Assessor', x: 156, y: 482, width: 150 }],
+        [{ str: 'Trustees: MaƩ Trustee', x: 156, y: 450, width: 150 }],
+        [{ str: 'Morgan Second', x: 156, y: 434, width: 120 }],
+      ],
+    ];
+
+    const parsed = parseMiOttawaBookPages(
+      pages,
+      entry,
+      entry.edition_link.direct_url,
+      '2027-01-02',
+    );
+    expect(
+      parsed.rows.map((r) => [
+        r.unit.kind,
+        r.unit.name,
+        r.officeTitle,
+        r.seat,
+        r.holder?.full,
+        r.termEnd,
+      ]),
+    ).toEqual([
+      ['county', 'Ottawa', 'County Commissioner', 'District 1', 'Alex Sample', '2028-12-31'],
+      ['county', 'Ottawa', 'County Clerk / Register of Deeds', null, 'Justin Sample', '2028-12-31'],
+      ['township', 'Allendale', 'Township Supervisor', null, 'Scott Super', '2028-11-20'],
+      ['township', 'Allendale', 'Township Clerk', null, 'Casey Clerk', '2028-11-20'],
+      ['township', 'Allendale', 'Township Treasurer', null, 'Jordan Kieft III', '2028-11-20'],
+      ['township', 'Allendale', 'Township Trustee', null, 'Matt Trustee', '2028-11-20'],
+      ['township', 'Allendale', 'Township Trustee', null, 'Morgan Second', '2028-11-20'],
+    ]);
+    expect(parsed.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+  });
+
+  it('parses Medina County OH 2026 Directory across cities, villages, townships, and school boards while excluding ESC, Career Center, and appointed village fiscal officers', () => {
+    const entry = countyLocalDirectories('OH').find(
+      (d) => d.directory === 'oh-medina-local-directory',
+    );
+    expect(entry).toBeDefined();
+    if (!entry) return;
+    expect(entry.county_geoid).toBe('39103');
+
+    const toPage = (lines: readonly string[]): PdfLine[] =>
+      lines.map((str, idx) => [{ str, x: 54, y: 740 - idx * 14, width: 450 }]);
+    const pages = [
+      toPage([
+        'CITY OF WADSWORTH',
+        'MAYOR:',
+        'Alex Mayor \uFFFD\uFFFD\uFFFD\uFFFD mayor@example.test \uFFFD\uFFFD\uFFFD\uFFFD 330-555-0101',
+        'COUNCIL MEMBERS:',
+        'Casey Pres, President \uFFFD\uFFFD\uFFFD\uFFFD pres@example.test \uFFFD\uFFFD\uFFFD\uFFFD 330-555-0102',
+        'Jordan Ward (Ward 2) \uFFFD\uFFFD\uFFFD\uFFFD ward2@example.test \uFFFD\uFFFD\uFFFD\uFFFD 330-555-0103',
+        'Skipped Clerk, Clerk \uFFFD\uFFFD\uFFFD\uFFFD clerk@example.test \uFFFD\uFFFD\uFFFD\uFFFD 330-555-0104',
+        'POLICE CHIEF:',
+        'Skipped Chief \uFFFD\uFFFD\uFFFD\uFFFD 330-555-0105',
+      ]),
+      toPage([
+        'VILLAGE OF SPENCER',
+        'MAYOR:',
+        'Morgan Birch \uFFFD\uFFFD\uFFFD\uFFFD 330-555-0106',
+        'FISCAL OFFICER:',
+        'Skipped VillageFiscal \uFFFD\uFFFD\uFFFD\uFFFD 330-555-0107',
+        'COUNCIL MEMBERS:',
+        'Taylor Member \uFFFD\uFFFD\uFFFD\uFFFD 330-555-0108',
+      ]),
+      toPage([
+        'YORK TOWNSHIP',
+        'TRUSTEES:',
+        'Riley Chair, Chairman .......... riley@example.test .......... 330-555-0109',
+        'Avery Second .......... avery@example.test .......... 330-555-0110',
+        'Blair Third .......... blair@example.test .......... 330-555-0111',
+        'Extra Fourth .......... extra@example.test .......... 330-555-0112',
+        'FISCAL OFFICER:',
+        'Dana (Dee) Fiscal .......... dana@example.test .......... 330-555-0113',
+      ]),
+      toPage([
+        'BLACK RIVER LOCAL SCHOOL DISTRICT',
+        'SCHOOL BOARD MEMBERS',
+        'Term Expires',
+        'Dec. 31',
+        'Ellis Board \uFFFD\uFFFD\uFFFD\uFFFD ellis@example.test \uFFFD\uFFFD\uFFFD\uFFFD 2029',
+        'TREASURER:',
+        'Skipped Treasurer \uFFFD\uFFFD\uFFFD\uFFFD 330-555-0114',
+      ]),
+      toPage([
+        'MEDINA COUNTY CAREER CENTER BOARD OF EDUCATION',
+        'SCHOOL BOARD MEMBERS',
+        'Skipped Career \uFFFD\uFFFD\uFFFD\uFFFD career@example.test \uFFFD\uFFFD\uFFFD\uFFFD 2028',
+      ]),
+    ];
+
+    const rows = parseMedinaCountyPdfPages(
+      pages,
+      entry.edition_link.direct_url,
+      '2027-01-02',
+      entry.directory,
+      entry.edition_date,
+    );
+    expect(
+      rows.map((r) => [
+        r.unit.kind,
+        r.unit.name,
+        r.officeTitle,
+        r.seat,
+        r.role,
+        r.holder?.full,
+        r.termEnd,
+      ]),
+    ).toEqual([
+      ['city', 'Wadsworth', 'Mayor', null, null, 'Alex Mayor', null],
+      ['city', 'Wadsworth', 'Council Member', null, 'President', 'Casey Pres', null],
+      ['city', 'Wadsworth', 'Council Member', 'Ward 2', null, 'Jordan Ward', null],
+      ['village', 'Spencer', 'Mayor', null, null, 'Morgan Birch', null],
+      ['village', 'Spencer', 'Council Member', null, null, 'Taylor Member', null],
+      ['township', 'York', 'Trustee', null, 'Chairman', 'Riley Chair', null],
+      ['township', 'York', 'Trustee', null, null, 'Avery Second', null],
+      ['township', 'York', 'Trustee', null, null, 'Blair Third', null],
+      ['township', 'York', 'Fiscal Officer', null, null, 'Dana Fiscal', null],
+      [
+        'school_district',
+        'Black River Local School District',
+        'Board Member',
+        null,
+        null,
+        'Ellis Board',
+        '2029-12-31',
+      ],
+    ]);
+    expect(rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    expect(JSON.stringify(rows)).not.toMatch(/555-01|example\.test/u);
   });
 });

@@ -10,8 +10,11 @@ import type { RunContext } from '../../lib/runner.ts';
 import {
   cleanHolderWithNameFallback,
   finalizeDirectoryRead,
+  isPdfBytes,
+  pdfPageLines,
   streamTransient,
 } from './batch23-shared.ts';
+import { parseIaBiStatePages } from './ia-bistate-directories.ts';
 import {
   directoryRow,
   readFailure,
@@ -301,6 +304,23 @@ export async function readMidwestLocalDirectory(
     entry.max_bytes ?? undefined,
   );
   if (fetched.kind !== 'ok') return readFailure(entry.directory, fetched);
+
+  if (entry.format === 'pdf') {
+    if (!isPdfBytes(fetched.bytes)) {
+      return { kind: 'format', directory: entry.directory, url: fetched.finalUrl };
+    }
+    const pages = await pdfPageLines(fetched.bytes);
+    let rows: readonly DirectoryRow[];
+    switch (entry.directory) {
+      case 'ia-scott-bistate-directory':
+      case 'ia-muscatine-bistate-directory':
+        rows = parseIaBiStatePages(pages, entry, fetched.finalUrl, readOn);
+        break;
+      default:
+        rows = [];
+    }
+    return finalizeDirectoryRead(entry.directory, fetched.finalUrl, rows, 1, []);
+  }
 
   const html = fetched.bytes.toString('utf8');
   let rows: DirectoryRow[];

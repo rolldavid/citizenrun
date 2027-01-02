@@ -41,10 +41,12 @@ concurrency:
   cancel-in-progress: false
   queue: max
 
-# A full bundle's stages 3 to 5 and PIPE-derived fan out over a matrix (D-1006): the plan groups the
-# states whose templates name a common host into one job, so each host keeps its two-second spacing
-# in one process. The bundle job then reruns no stage: states that did not complete in the matrix
-# fall back to the last accepted full edition up to the fallback limit (--stages-ran).
+# A full bundle's stages 3 to 5 and PIPE-derived fan out over two matrices (D-1006): the plan groups
+# the states whose templates name a common host into one `templates` job so each host keeps its
+# two-second spacing in one process, then the zero-HTTP compute stages (`expand`, `deadlines`,
+# `derive`) fan out one state per runner in `stages`. The bundle job then reruns no stage: states
+# that did not complete in the matrices fall back to the last accepted full edition up to the
+# fallback limit (--stages-ran).
 env:
   MISSED_SINCE: ${{ inputs.missed_since }}
 
@@ -92,6 +94,7 @@ jobs:
       pay_idle: ${{ steps.pay.outputs.idle }}
       groups: ${{ steps.plan.outputs.groups }}
       states: ${{ steps.plan.outputs.states }}
+      state_list: ${{ steps.plan.outputs.state_list }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -100,7 +103,7 @@ jobs:
           STATES: ${{ inputs.states || 'all' }}
         run: |
           pnpm run pipeline bundle --kind full --state "$STATES" --plan-out "$RUNNER_TEMP/plan.json"
-          jq -r '"groups=\(.groups | tojson)", "states=\(.groups | join(","))"' "$RUNNER_TEMP/plan.json" >> "$GITHUB_OUTPUT"
+          jq -r '"groups=\(.groups | tojson)", "states=\(.groups | join(","))", "state_list=\(.groups | map(split(",")) | add // [] | tojson)"' "$RUNNER_TEMP/plan.json" >> "$GITHUB_OUTPUT"
           jq -r '
             "### Office calendars before rebuild",
             "States with a base: \(.coverage.base) · Known offices: \(.coverage.known) · Expanded: \(.coverage.expanded) · Deadlines: \(.coverage.deadlines)",
@@ -181,13 +184,13 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm run pipeline pay --state "$STATES" --repair statutes
 
-  stages:
+  templates:
     needs: [plan, pay-repair]
     # An unavailable pay repair never blocks the existing publication path.
     if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && needs.plan.result == 'success' && needs.plan.outputs.groups != '[]' }}
     runs-on: ubuntu-24.04
     environment: staging
-    timeout-minutes: 120
+    timeout-minutes: 60
     container: mcr.microsoft.com/playwright:v1.65.1-noble
     defaults:
       run:
@@ -206,8 +209,6 @@ jobs:
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
       PIPELINE_HOST_DAILY_CAP: '0'
       PIPELINE_BROWSER: '1'
-      # Multi-state stage groups (such as NY + PA + CA) can exceed Node's default 4 GB heap; the hosted runner has 16 GB.
-      NODE_OPTIONS: --max-old-space-size=12288
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -215,29 +216,56 @@ jobs:
           GROUP: ${{ matrix.group }}
           NY_OPENLEG_API_KEY: ${{ github.ref == 'refs/heads/main' && contains(format(',{0},', matrix.group), ',NY,') && secrets.NY_OPENLEG_API_KEY || '' }}
         run: pnpm run pipeline templates --state "$GROUP"
+
+  stages:
+    needs: [plan, templates]
+    # Zero-HTTP compute stages fan out one state per runner so large states never serialize behind
+    # a shared host group. Runs even if a template group failed so healthy states still build.
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && needs.plan.result == 'success' && needs.templates.result != 'cancelled' && needs.plan.outputs.groups != '[]' }}
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 60
+    strategy:
+      matrix:
+        state: ${{ fromJSON(needs.plan.outputs.state_list) }}
+      max-parallel: 25
+      fail-fast: false
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+      # Large states (such as NY, PA, or CA) can exceed Node's default 4 GB heap; the hosted runner has 16 GB.
+      NODE_OPTIONS: --max-old-space-size=12288
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
       - if: ${{ !cancelled() }}
-        timeout-minutes: 60
+        timeout-minutes: 45
         env:
-          GROUP: ${{ matrix.group }}
-        run: pnpm run pipeline expand --state "$GROUP"
+          STATE: ${{ matrix.state }}
+        run: pnpm run pipeline expand --state "$STATE"
       - if: ${{ !cancelled() }}
         timeout-minutes: 35
         env:
-          GROUP: ${{ matrix.group }}
-        run: pnpm run pipeline deadlines --state "$GROUP"
+          STATE: ${{ matrix.state }}
+        run: pnpm run pipeline deadlines --state "$STATE"
       # A state whose derivation fails turns its stage job red; the bundle job still publishes
       # healthy states via per-state fallback while keeping the failed state's last good output.
       - if: ${{ !cancelled() }}
         timeout-minutes: 45
         env:
-          GROUP: ${{ matrix.group }}
-        run: pnpm run pipeline derive --state "$GROUP"
+          STATE: ${{ matrix.state }}
+        run: pnpm run pipeline derive --state "$STATE"
 
   bundle:
-    needs: [plan, stages]
+    needs: [plan, templates, stages]
     # Runs once staging exists: it reads the staging Environment's data bucket (D-561).
-    # Starts even when a state stage job fails so per-state fallback can publish healthy states.
-    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && inputs.kind != 'offices' && needs.plan.result != 'failure' && needs.stages.result != 'cancelled' }}
+    # Starts even when a template or state stage job fails so per-state fallback can publish healthy states.
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && inputs.kind != 'offices' && needs.plan.result != 'failure' && needs.templates.result != 'cancelled' && needs.stages.result != 'cancelled' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 240

@@ -89820,3 +89820,163 @@
   cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
   notes: 'Configured table/free-list adapter following the 2027 primary candidate PDF link on lycomingcountypa.gov.'
+
+- id: pa-butler-local-directory
+  kind: crawl_host
+  name: 'Butler County 2026 Legislative and Elected Officials Reference Guide'
+  publisher: 'Butler County Bureau of Elections'
+  url: https://www.butlercountypa.gov/DocumentCenter/View/10179/2026-Reference-Guide-PDF
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official Butler County Bureau of Elections 2026 Reference Guide PDF; public record facts only, streamed transiently in memory with all contact details dropped.'
+  licence_spdx: null
+  attribution: 'Butler County Bureau of Elections'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: PA
+  county_geoid: '42019'
+  hosts: [www.butlercountypa.gov]
+  fetch_class: adapter
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  notes: 'Verified 2027-01-02: www.butlercountypa.gov/robots.txt permits /DocumentCenter/. Covers 3 county commissioners, 9 countywide elected row officers, 7 Common Pleas judges, and 7 Magisterial District Judges with 2028-2036 term ends.'
+
+- id: ny-chautauqua-local-directory
+  kind: crawl_host
+  name: 'Chautauqua County Directory of Municipal Officials'
+  publisher: 'Chautauqua County Board of Elections'
+  url: https://chautauquacountyny.gov/board-elections/directory-municipal-officials
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official Chautauqua County Board of Elections municipal directory landing page and PDF; public record facts only, streamed transiently in memory with all contact details dropped.'
+  licence_spdx: null
+  attribution: 'Chautauqua County Board of Elections'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: NY
+  county_geoid: '36013'
+  hosts: [chautauquacountyny.gov]
+  fetch_class: adapter
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  notes: 'Verified 2027-01-02: chautauquacountyny.gov/robots.txt permits /board-elections/ and /sites/default/files/. Discovers latest Municipal Directory PDF (updated 2026-12-18) covering county officers, 19 county legislators, 2 cities, 27 towns, and 13 villages.'
+
+- id: ia-scott-bistate-directory
+  kind: crawl_host
+  name: 'Bi-State Regional Commission Public Officials Directory (Scott County IA)'
+  publisher: 'Bi-State Regional Commission'
+  url: https://bistateonline.org/documents/administration/5149-public-officials-directory-april-2026/file
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official regional planning commission public officials directory PDF; public record facts only, scoped strictly to continuing Scott County Iowa county and city seats with contact details dropped.'
+  licence_spdx: null
+  attribution: 'Bi-State Regional Commission'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: IA
+  county_geoid: '19163'
+  hosts: [bistateonline.org]
+  fetch_class: adapter
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  notes: 'Verified 2027-01-02: bistateonline.org/robots.txt permits /documents/. Covers Scott County IA continuing countywide officers (terms to 2029) and 13 Scott County cities (terms 12/27-1/30).'
+
+- id: ia-muscatine-bistate-directory
+  kind: crawl_host
+  name: 'Bi-State Regional Commission Public Officials Directory (Muscatine County IA)'
+  publisher: 'Bi-State Regional Commission'
+  url: https://bistateonline.org/documents/administration/5149-public-officials-directory-april-2026/file
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official regional planning commission public officials directory PDF; public record facts only, scoped strictly to continuing Muscatine County Iowa county and city seats with contact details dropped.'
+  licence_spdx: null
+  attribution: 'Bi-State Regional Commission'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: IA
+  county_geoid: '19139'
+  hosts: [bistateonline.org]
+  fetch_class: adapter
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  notes: 'Verified 2027-01-02: bistateonline.org/robots.txt permits /documents/. Covers Muscatine County IA continuing countywide officers (terms to 2029) and 8 Muscatine County cities (terms 1/28-1/30).'
+
+- id: wi-outagamie-local-directory
+  kind: crawl_host
+  name: 'Outagamie County 2026-2027 Directory of Public Officials'
+  publisher: 'Outagamie County Clerk'
+  url: https://www.outagamie.gov/files/assets/county/v/9/county-clerk/documents/public-officials-directory/2026-27-official-directory-to-website-current.pdf
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official Outagamie County Clerk public officials directory PDF; public record facts only (Wis. Stat. §§ 59.23, 60.30, 61.19, 62.09) with personal contact details dropped at parse time.'
+  licence_spdx: null
+  attribution: 'Outagamie County Clerk'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: WI
+  county_geoid: '55087'
+  hosts: [www.outagamie.gov]
+  fetch_class: adapter
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  notes: 'Verified 2027-01-02: www.outagamie.gov/robots.txt permits /files/assets/. Covers continuing countywide officers, 36 county board supervisors, 19 towns, 12 villages, 4 cities, and 14 K-12 school districts.'
+
+- id: ny-livingston-local-directory
+  kind: crawl_host
+  name: 'Livingston County Board of Elections 2026 Elected Officials Booklet'
+  publisher: 'Livingston County Board of Elections'
+  url: https://www.livingstoncountyny.gov/DocumentCenter/View/23042/Elected-officials-booklet-2026
+  terms_url: https://www.livingstoncountyny.gov/copyright
+  terms_read_on: 2027-01-02
+  basis: 'Official Livingston County Board of Elections 2026 Elected Officials Booklet PDF; public record facts only, streamed transiently in memory with expired 2026 terms and all contact fields dropped.'
+  licence_spdx: null
+  attribution: 'Livingston County Board of Elections'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: NY
+  county_geoid: '36051'
+  hosts: [www.livingstoncountyny.gov]
+  fetch_class: adapter
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  notes: 'Verified 2027-01-02: www.livingstoncountyny.gov/robots.txt permits /DocumentCenter/. Covers countywide officers, 17 towns, and 9 villages with exact MM/DD/YYYY term ends past 2026-12-31.'
+
+- id: mi-ottawa-local-directory
+  kind: crawl_host
+  name: 'Ottawa County 2025-2026 Directory (County Officers and Townships)'
+  publisher: 'Ottawa County Clerk / Register of Deeds'
+  url: https://miottawa.org/wp-content/uploads/2025-Local-Unit-Directory.pdf
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official Ottawa County Clerk directory PDF; public record facts only, scoped strictly to 4-year county and township terms (2024-2028) with all contact details dropped.'
+  licence_spdx: null
+  attribution: 'Ottawa County Clerk / Register of Deeds'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: MI
+  county_geoid: '26139'
+  hosts: [miottawa.org]
+  fetch_class: adapter
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  notes: 'Verified 2027-01-02: miottawa.org/robots.txt permits /wp-content/uploads/. Covers 11 county commissioners, 5 countywide officers (2028-12-31), and all 17 townships (2028-11-20).'
+
+- id: oh-medina-local-directory
+  kind: crawl_host
+  name: 'Medina County 2026 Directory of Public Officials (Cities, Villages, Townships, and School Boards)'
+  publisher: 'Medina County Board of Commissioners'
+  url: https://www.medinaco.org/wp-content/uploads/2026-Public-Officials-Directory_0226C.pdf
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official Medina County Board of Commissioners 2026 Directory of Public Officials PDF; public record facts only, streamed transiently in memory with all contact details dropped.'
+  licence_spdx: null
+  attribution: 'Medina County Board of Commissioners'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: OH
+  county_geoid: '39103'
+  hosts: [www.medinaco.org]
+  fetch_class: adapter
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  notes: 'Verified 2027-01-02: www.medinaco.org/robots.txt has empty Disallow. Covers 4 cities, 6 villages, 17 townships, and 7 K-12 school districts while excluding county/judicial, ESC, Career Center, and appointed village fiscal officers.'
