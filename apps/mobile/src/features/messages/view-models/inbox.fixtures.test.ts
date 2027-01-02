@@ -54,6 +54,8 @@ describe('the inbox fixtures', () => {
         'inboxSealAsks',
         'inboxSealAsksBusy',
         'inboxSealAsksFailed',
+        'inboxSealAsksRefused',
+        'inboxSealAsksRefusedFailed',
         'inboxSealAsksTwice',
         'inboxSealAdded',
         'inboxSealAddedPhone',

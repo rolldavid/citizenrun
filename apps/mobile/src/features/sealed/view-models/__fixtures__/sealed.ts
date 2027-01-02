@@ -168,7 +168,8 @@ const withAsking = (fields: Partial<AskingBrowser> = {}): ChatsSeal => ({
   arriving: false,
   card: {
     ...{ kind: 'asks', place: LAPTOP.name, signedInAt: '2026-11-16T19:05:00.000Z' },
-    ...{ asksToo: false, isBusy: false, isFailed: false, ...ON_CARD, ...fields },
+    ...{ asksToo: false, isRefused: false, isBusy: false, isFailed: false },
+    ...{ ...ON_CARD, onNo: noop, onLogOut: noop, ...fields },
   },
   sync: null,
 });
@@ -178,6 +179,8 @@ export const over = {
   asksBusy: withAsking({ isBusy: true }),
   asksFailed: withAsking({ isFailed: true }),
   asksTwice: withAsking({ asksToo: true }),
+  asksRefused: withAsking({ isRefused: true }),
+  asksRefusedFailed: withAsking({ isRefused: true, isFailed: true }),
   sync: { arriving: false, card: { kind: 'sync', ...ON_CARD }, sync: null },
   added: withNew({}),
   addedPhone: withNew({ place: { kind: 'iphone' } }),

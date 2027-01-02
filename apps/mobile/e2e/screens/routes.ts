@@ -7909,6 +7909,16 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/messages/inboxSealAsksTwice',
     auth: 'none',
   },
+  {
+    id: 'messages-inbox-seal-asks-refused',
+    path: '/dev/screens/messages/inboxSealAsksRefused',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-seal-asks-refused-failed',
+    path: '/dev/screens/messages/inboxSealAsksRefusedFailed',
+    auth: 'none',
+  },
   { id: 'messages-inbox-seal-added', path: '/dev/screens/messages/inboxSealAdded', auth: 'none' },
   {
     id: 'messages-inbox-seal-added-phone',

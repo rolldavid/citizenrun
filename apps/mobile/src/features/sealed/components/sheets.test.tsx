@@ -51,9 +51,13 @@ function at(element: ReactElement): ReactElement {
   return <NowOverrideContext.Provider value={NOW}>{element}</NowOverrideContext.Provider>;
 }
 
-async function draw(element: ReactElement): Promise<void> {
-  renderWithProviders(at(element));
+/** Gives a way to draw something else in its place. */
+async function draw(element: ReactElement): Promise<(next: ReactElement) => void> {
+  const { rerender } = renderWithProviders(at(element));
   await act(async () => Promise.resolve());
+  return (next) => {
+    rerender(at(next));
+  };
 }
 const text = (): string => document.body.textContent;
 /** The words without the breaks that only a line needs. */
@@ -436,15 +440,34 @@ describe('which of the others are still theirs', () => {
 
 describe('a browser that asks for its chats', () => {
   it('is named with its login, and opens with the yes alone', async () => {
-    const [onGo, onClose] = [vi.fn(), vi.fn()];
+    const on = { onGo: vi.fn(), onNo: vi.fn(), onLogOut: vi.fn(), onClose: vi.fn() };
+    const { onGo, onNo } = on;
     const card = must(fixtures.over.asks.card);
-    await draw(<ChatsCardRow card={{ ...card, onGo, onClose }} />);
+    await draw(<ChatsCardRow card={{ ...card, ...on }} />);
     expect(plain(text())).toMatch(/^Open your chats in Chrome on a Mac\?Logged in .* at .*YesNo$/u);
     press('sealed.card-no');
-    expect(onClose).toHaveBeenCalledOnce();
+    expect(onNo).toHaveBeenCalledOnce();
     expect(onGo).not.toHaveBeenCalled();
     press('sealed.card-yes');
     expect(onGo).toHaveBeenCalledOnce();
+    expect(on.onLogOut).not.toHaveBeenCalled();
+  });
+
+  it('offers after the no to log that one login out, or to leave it', async () => {
+    const on = { onGo: vi.fn(), onNo: vi.fn(), onLogOut: vi.fn(), onClose: vi.fn() };
+    const { onLogOut, onClose } = on;
+    const redraw = await draw(<ChatsCardRow card={{ ...must(fixtures.over.asks.card), ...on }} />);
+    screen.getByTestId('sealed.card-no').focus();
+    redraw(<ChatsCardRow card={{ ...must(fixtures.over.asksRefused.card), ...on }} />);
+    expect(plain(text())).toMatch(/^Chrome on a MacLogged in .* at .*Log outNot now$/u);
+    // Who came by the keyboard stands on the answer that changes nothing.
+    expect(document.activeElement).toBe(screen.getByTestId('sealed.card-not-now'));
+    press('sealed.card-not-now');
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(onLogOut).not.toHaveBeenCalled();
+    press('sealed.card-log-out');
+    expect(onLogOut).toHaveBeenCalledOnce();
+    expect(on.onGo).not.toHaveBeenCalled();
   });
 
   it('is told apart where two logins ask for the same chats', async () => {

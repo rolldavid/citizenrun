@@ -133,10 +133,15 @@ export type AskingBrowser = {
   signedInAt: string;
   /** Another login asks for the same chats, maybe from the same browser: one of the two has copied them. */
   asksToo: boolean;
+  /** They said no. Now that one login can be logged out. */
+  isRefused: boolean;
   isBusy: boolean;
   isFailed: boolean;
-  /** Yes, and no. */
+  /** Yes, and no, which gives nothing. */
   onGo: () => void;
+  onNo: () => void;
+  /** After the no: logs that login out, or leaves it. */
+  onLogOut: () => void;
   onClose: () => void;
 };
 

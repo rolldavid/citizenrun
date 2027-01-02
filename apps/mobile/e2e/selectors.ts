@@ -403,6 +403,8 @@ export const SELECTORS = {
     // A new place on the others: whose it is, the question before it goes, and taking it off at once.
     cardYes: 'sealed.card-yes',
     cardNo: 'sealed.card-no',
+    // After that no, the login that asked is logged out.
+    cardLogOut: 'sealed.card-log-out',
     removeConfirm: 'sealed.remove-confirm',
     cardLeaving: 'sealed.card-leaving',
     cardNow: 'sealed.card-now',

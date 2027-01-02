@@ -1,4 +1,4 @@
-import { useListStoresAside, useOpenStore } from '@citizenrun/shared/api';
+import { useEndStoreAsker, useListStoresAside, useOpenStore } from '@citizenrun/shared/api';
 import { useCallback, useMemo, useState } from 'react';
 
 import type { AskingBrowser } from '@/features/sealed';
@@ -15,19 +15,25 @@ const refusedBy = (person: string | null, _turn: number): readonly string[] =>
 
 /**
  * The browser that asks for the chats it keeps closed, the one that asked last first. Only a device of the
- * person's list hears of it, so `isHere`: the chats are open in this place.
+ * person's list hears of it, so `isHere`: the chats are open in this place. The one that is on the screen
+ * stays there while it asks, so that no yes goes to another that came in between.
  */
 export function useAskingBrowsers(person: string | null, isHere: boolean): AskingBrowser | null {
   const { data, refetch } = useListStoresAside({
     query: { enabled: isHere, refetchInterval: ASK_EVERY_MS, staleTime: 0 },
   });
-  const { mutate, isPending } = useOpenStore();
+  const { mutate: open, isPending: isOpening } = useOpenStore();
+  const { mutate: end, isPending: isEnding } = useEndStoreAsker();
   const [failedFor, setFailedFor] = useState<string | null>(null);
+  const [refusedNow, setRefusedNow] = useState<string | null>(null);
+  const [shown, setShown] = useState<string | null>(null);
   const writes = usePlacesWrites();
   const refused = useMemo(() => refusedBy(person, writes), [person, writes]);
   const stores = isHere ? data?.stores : undefined;
-  const asking =
-    stores?.find(({ isMine, session }) => !isMine && !refused.includes(session)) ?? null;
+  const all = stores?.filter(({ isMine, session }) => !isMine && !refused.includes(session));
+  const asking = all?.find(({ session }) => session === shown) ?? all?.[0] ?? null;
+  const session = asking?.session ?? null;
+  if (session !== shown) setShown(session);
   const asksToo =
     asking !== null &&
     stores?.some(({ store, session }) => store === asking.store && session !== asking.session) ===
@@ -36,7 +42,7 @@ export function useAskingBrowsers(person: string | null, isHere: boolean): Askin
     if (asking === null) return;
     const { store, session } = asking;
     setFailedFor(null);
-    mutate(
+    open(
       { id: store, data: { session } },
       {
         onError: (error) => {
@@ -46,10 +52,30 @@ export function useAskingBrowsers(person: string | null, isHere: boolean): Askin
         onSettled: () => void refetch(),
       },
     );
-  }, [asking, mutate, refetch]);
+  }, [asking, open, refetch]);
+  const onNo = useCallback(() => {
+    setFailedFor(null);
+    setRefusedNow(session);
+  }, [session]);
   const onClose = useCallback(() => {
-    if (person !== null && asking !== null) noteRefused(person, asking.session);
-  }, [asking, person]);
+    if (person !== null && session !== null) noteRefused(person, session);
+  }, [person, session]);
+  const onLogOut = useCallback(() => {
+    if (asking === null) return;
+    const { store, session: asker } = asking;
+    setFailedFor(null);
+    end(
+      { id: store, data: { session: asker } },
+      {
+        onSuccess: onClose,
+        onError: (error) => {
+          // It is logged out already.
+          if (failureCode(readApiFailure(error)) === 'not_found') onClose();
+          else setFailedFor(asker);
+        },
+      },
+    );
+  }, [asking, end, onClose]);
   return useMemo(
     () =>
       asking === null
@@ -67,11 +93,11 @@ export function useAskingBrowsers(person: string | null, isHere: boolean): Askin
             },
             signedInAt: asking.signedInAt,
             asksToo,
-            isBusy: isPending,
+            isRefused: refusedNow === asking.session,
+            isBusy: isOpening || isEnding,
             isFailed: failedFor === asking.session,
-            onGo,
-            onClose,
+            ...{ onGo, onNo, onLogOut, onClose },
           },
-    [asking, asksToo, failedFor, isPending, onClose, onGo],
+    [asking, asksToo, failedFor, isEnding, isOpening, onClose, onGo, onLogOut, onNo, refusedNow],
   );
 }
