@@ -151,6 +151,13 @@ describe('stackEnv', () => {
     expect(env.REVIEW_SIGNIN_CODE).toBeUndefined();
   });
 
+  it('the api alone gets the part of the key to private chats, one that protects nothing', () => {
+    const of = (role: 'api' | 'worker') =>
+      stackEnv({ mode: 'seeded', role, base: BASE, reviewCode: null }).CHAT_STORE_KEYS;
+    expect(of('api')).toMatch(/^1:A{43}=$/u);
+    expect(of('worker')).toBeUndefined();
+  });
+
   it('the api gets the fixture claims address', () => {
     for (const mode of ['seeded', 'standIn'] as const) {
       const api = stackEnv({ mode, role: 'api', base: BASE, reviewCode: '123456' });

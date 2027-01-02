@@ -83,6 +83,9 @@ const STORE = { region: 'us-east-1', accessKeyId: 'osdev', secretAccessKey: 'osd
 /** The local APP_SECRET of the .env.example files, a public constant the API and worker share. */
 const LOCAL_APP_SECRET = '0'.repeat(64);
 
+/** The server's part of the key to private chats in a browser: a public constant that protects nothing. */
+const LOCAL_CHAT_STORE_KEYS = `1:${Buffer.alloc(32).toString('base64')}`;
+
 /** The only variables of the calling shell a child receives; no owner value is among them. */
 const PASSED_THROUGH = ['PATH', 'HOME', 'TMPDIR', 'TZ', 'LANG', 'NODE_OPTIONS'] as const;
 /** The worker's media tool paths, taken from the shell only when set (a Mac's Homebrew binaries). */
@@ -723,6 +726,7 @@ export function stackEnv(input: {
   if (role === 'api') {
     env.ENABLE_DEV_ROUTES = 'true';
     env.CLIENT_IP_HEADER = 'x-real-ip';
+    env.CHAT_STORE_KEYS = LOCAL_CHAT_STORE_KEYS;
     // The fixture claims address a claim's answer names (D-798).
     env.CLAIMS_EMAIL = 'claims@example.test';
     if (mode === 'standIn' && reviewCode !== null) {
