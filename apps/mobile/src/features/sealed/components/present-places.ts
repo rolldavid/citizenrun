@@ -67,6 +67,21 @@ export function newText(name: PlaceName, t: TFunction): string {
   return name.kind === 'browser' ? t('places:newIn', { place }) : t('places:newOn', { place });
 }
 
+/** The question of a browser whose chats are closed, and since when it is logged in. */
+export const asksText = (name: PlaceName, t: TFunction): string =>
+  name.kind === 'browser'
+    ? t('places:openIn', { place: placeWithin(name, t) })
+    : t('places:openOn', { place: placeWithin(name, t) });
+
+export function signedInText(at: string, ctx: SealedCtx): string {
+  const { t, zone, locale, now } = ctx;
+  const time = formatInstant(at, zone, locale, 'time');
+  const isToday = localDateTimeIn(zone, new Date(at)).date === localDateTimeIn(zone, now).date;
+  return isToday
+    ? t('places:signedInToday', { time })
+    : t('places:signedInOn', { time, day: dayText(at, ctx) });
+}
+
 /** The place somebody holds in their hands, and the words that take the chats out of it. */
 export function hereText(
   name: PlaceName,

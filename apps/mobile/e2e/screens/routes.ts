@@ -7889,6 +7889,26 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   { id: 'messages-inbox-seal-sync', path: '/dev/screens/messages/inboxSealSync', auth: 'none' },
+  {
+    id: 'messages-inbox-seal-asks',
+    path: '/dev/screens/messages/inboxSealAsks',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-seal-asks-busy',
+    path: '/dev/screens/messages/inboxSealAsksBusy',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-seal-asks-failed',
+    path: '/dev/screens/messages/inboxSealAsksFailed',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-seal-asks-twice',
+    path: '/dev/screens/messages/inboxSealAsksTwice',
+    auth: 'none',
+  },
   { id: 'messages-inbox-seal-added', path: '/dev/screens/messages/inboxSealAdded', auth: 'none' },
   {
     id: 'messages-inbox-seal-added-phone',
@@ -8540,6 +8560,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'chats-locked-failed',
     path: '/dev/screens/chats-locked/lockedFailed',
+    auth: 'none',
+  },
+  {
+    id: 'chats-locked-here',
+    path: '/dev/screens/chats-locked/lockedHere',
     auth: 'none',
   },
   {

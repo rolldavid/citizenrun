@@ -401,6 +401,7 @@ export const SELECTORS = {
     // The answer to the question whose the other places are.
     stillDone: 'sealed.still-done',
     // A new place on the others: whose it is, the question before it goes, and taking it off at once.
+    cardYes: 'sealed.card-yes',
     cardNo: 'sealed.card-no',
     removeConfirm: 'sealed.remove-confirm',
     cardLeaving: 'sealed.card-leaving',

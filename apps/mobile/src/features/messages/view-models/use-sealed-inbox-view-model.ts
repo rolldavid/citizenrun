@@ -30,6 +30,7 @@ import { withAskingNear } from './inbox.build';
 import type { InboxRouteInput, InboxViewModel } from './inbox.types';
 import { asSilent, unnamedIn, withSealedRows } from './sealed-inbox.build';
 import type { Starting } from './use-fresh-start';
+import { useAskingBrowsers } from './use-asking-browsers';
 import { useInboxViewModel } from './use-inbox-view-model';
 
 const ACCOUNT_PATH = '/settings/account';
@@ -104,6 +105,7 @@ function useLocked({
   person,
   device,
   isKept,
+  isClosedHere,
   fresh: { sync, onSync, starting },
 }: {
   way: ChatsPasskey | null;
@@ -111,6 +113,8 @@ function useLocked({
   device: DeviceNow | undefined;
   /** Whether the server lets passkeys open chats now. */
   isKept: boolean;
+  /** The chats are in this browser, and closed. */
+  isClosedHere: boolean;
   fresh: Fresh;
 }): { locked: LockedChats | null; onLed: () => void } {
   const { hasPasskey } = usePasskeyStanding(way);
@@ -119,7 +123,8 @@ function useLocked({
   // While the chats are on their way the server may know this place before its own list does.
   const without = withoutChats(device);
   const isElsewhere = without === 'elsewhere';
-  const isLocked = isElsewhere && hasPasskey === true;
+  const opens = hasPasskey === true;
+  const isLocked = isElsewhere && (opens || isClosedHere);
   const isFirst = without === 'first';
   const startsAt = startsAtOf(device);
   const wantsSignIn = device?.wantsSignIn === true;
@@ -144,7 +149,7 @@ function useLocked({
           ? null
           : {
               state,
-              onOpen,
+              onOpen: opens ? onOpen : null,
               onNotNow: isAsked
                 ? () => {
                     onNotNow();
@@ -182,6 +187,7 @@ function useLocked({
       onNotNow,
       onOpen,
       onSync,
+      opens,
       starting,
       startsAt,
       state,
@@ -216,8 +222,10 @@ export function useSealedInboxViewModel(
   const { locked, onLed } = useLocked({
     ...{ way, person, device, fresh },
     isKept: passkeysKeepChats(me),
+    isClosedHere: open.isClosedHere === true,
   });
   const { stillYours, added } = useOtherPlaces(way, person, state === 'active');
+  const asking = useAskingBrowsers(person, open.place === 'here' && state === 'active');
   const missing = useMissing(way, person);
   // One line at a time.
   const isNotBackedUp =
@@ -313,7 +321,12 @@ export function useSealedInboxViewModel(
             },
             onClose: reminder.onDone,
           };
-    const other: ChatsCard | null = added === null ? null : { kind: 'added', ...added };
+    const other: ChatsCard | null =
+      asking !== null
+        ? { kind: 'asks', ...asking }
+        : added === null
+          ? null
+          : { kind: 'added', ...added };
     // What may have been somebody else comes before the way on.
     const first = news ?? (isClosed ? null : lasting) ?? other;
     const card = first ?? reminding;
@@ -349,6 +362,7 @@ export function useSealedInboxViewModel(
     missing,
     isNotBackedUp,
     added,
+    asking,
   ]);
 
   const rows = vm.status === 'ready' ? vm.data.chats.list.items : NO_CHATS;

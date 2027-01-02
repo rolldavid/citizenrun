@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { peekRememberedNext, rememberNext, resetNavigationState } from '@/lib/navigation';
 import { isEndAsked, noteSignedIn } from '@/lib/private-chats-note';
+import { showPrivateChats } from '@/lib/protected-chats';
 import { endSession, isEndedHere, nameSession } from '@/lib/session-generation';
 import { getSessionPresence, resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { storage } from '@/platform/storage';
@@ -100,6 +101,24 @@ describe('logoutEverywhere', () => {
     sessionFake.setOwnStore(store);
     answer({ kind: 'empty', status: 204 });
     await expect(logoutEverywhere()).resolves.toEqual({ ok: true });
+    expect(stub.requests.map(({ body }) => body)).toEqual([{ store }]);
+  });
+
+  it('waits for chats that are just opening, and ends nothing where they do not', async () => {
+    const store = '01890000-0000-7000-8000-0000000000c1';
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    answer({ kind: 'empty', status: 204 });
+    showPrivateChats({ status: 'opening' });
+    const never = logoutEverywhere();
+    await vi.advanceTimersByTimeAsync(LOGOUT_TIMEOUT_MS);
+    await expect(never).resolves.toEqual({ ok: false, code: 'internal' });
+    const done = logoutEverywhere();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(stub.requests).toEqual([]);
+    // The number comes with the opening.
+    sessionFake.setOwnStore(store);
+    showPrivateChats({ status: 'closed' });
+    await expect(done).resolves.toEqual({ ok: true });
     expect(stub.requests.map(({ body }) => body)).toEqual([{ store }]);
   });
 

@@ -4,6 +4,7 @@ import { Nudge } from '@/ui/components/nudge';
 
 import type { ChatsCard, ChatsSeal, StandingCard } from '../view-models/sealed.types';
 
+import { AskingCard } from './asking-card';
 import { KeepCardRow } from './keep-card';
 import { FreshLayer } from './layers';
 import { NewPlaceCard } from './new-place-card';
@@ -18,6 +19,7 @@ const isStanding = (card: ChatsCard): card is StandingCard =>
 export function ChatsCardRow({ card }: { card: ChatsCard }): JSX.Element {
   const { t } = useSealedT();
   if (card.kind === 'added') return <NewPlaceCard card={card} />;
+  if (card.kind === 'asks') return <AskingCard card={card} />;
   if (isStanding(card)) return <StartOverCard card={card} />;
   if (card.kind === 'chats' || card.kind === 'email') return <KeepCardRow card={card} />;
   return (

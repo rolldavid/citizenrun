@@ -70,6 +70,10 @@ export const places = {
   // The question stays on one line.
   newIn: 'Your chats were opened in {{place}}. Was\u00a0it\u00a0you?',
   newOn: 'Your chats were opened on {{place}}. Was\u00a0it\u00a0you?',
+  // A browser of the person whose chats are closed asks for them.
+  signedInToday: 'Logged in today at {{time}}',
+  signedInOn: 'Logged in {{day}} at {{time}}',
+  asksToo: 'Two logins ask for these chats. Say yes only to yours.',
   yes: 'Yes',
   no: 'No',
   removed: '{{name}} was removed.',

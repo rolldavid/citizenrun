@@ -3,11 +3,16 @@ import {
   Engine,
   ServerRefusal,
   askedEngine,
+  askedParts,
   chatsThrough,
   httpPost,
   oneOfMany,
 } from '@citizenrun/messaging/protected/client';
-import type { HttpPostHost, PostRequest } from '@citizenrun/messaging/protected/client';
+import type {
+  DeviceStore,
+  HttpPostHost,
+  PostRequest,
+} from '@citizenrun/messaging/protected/client';
 import { ApiError, CHAT_DEVICE_HEADER, apiFetch, newId, readingBodyWith } from '@citizenrun/shared';
 import type { ConversationView, Me } from '@citizenrun/shared';
 import {
@@ -15,6 +20,8 @@ import {
   blockUser,
   listChatDevices,
   listMyBlocks,
+  listStoresAside,
+  openStore,
   reportFromProtectedChat,
   unblockUser,
 } from '@citizenrun/shared/api';
@@ -28,7 +35,6 @@ import { asksPasskeys } from '@/lib/chats-questions';
 import { takeForChats } from '@/lib/chats-secret';
 import { askWithSignIn, dropOffer, openWithSignIn } from '@/lib/chats-unlock';
 import { reportStaticCode } from '@/lib/client-errors';
-import { getI18n } from '@/lib/i18n';
 import { isAnotherList, knowsAList, noteOwnList, noteOwnStart } from '@/lib/own-list-note';
 import {
   heldPrivately,
@@ -55,11 +61,12 @@ import { readAgain } from '@/lib/realtime/read-again';
 import { refreshConversation, refreshConversationLists } from '@/lib/realtime/refresh';
 import { onSessionEnd, sessionOwner } from '@/lib/session-generation';
 import { privateCore } from '@/platform/private-core';
-import type { PrivateParts } from '@/platform/private-core';
 import { queryClient } from '@/platform/query-client';
 import { session } from '@/platform/session';
 import { storage } from '@/platform/storage';
 
+import { createClosedPasskey } from './closed-chats';
+import { deviceNameOf } from './device-name';
 import { createPrivatePasskey } from './private-passkey';
 import { readAtMost } from './read-at-most';
 import { tryWaiting } from './try-waiting';
@@ -86,16 +93,16 @@ function heardPaused(): void {
 
 const readMe = (): Me | null => queryClient.get().getQueryData<Me>(liveKeys.me()) ?? null;
 
-/** `device`: from which it comes. The server refuses it in the session of another one. */
+/** `device`: from which it comes, null before any is open. The server refuses it in the session of another one. */
 async function request(
   { method, path, query, body, mostBytes }: PostRequest,
-  device: string,
+  device: string | null,
 ): Promise<unknown> {
   const asked = new URLSearchParams(query).toString();
   const init: RequestInit = {
     method,
     headers: {
-      [CHAT_DEVICE_HEADER]: device,
+      ...(device === null ? {} : { [CHAT_DEVICE_HEADER]: device }),
       ...(method === 'GET' ? {} : { 'Content-Type': 'application/json' }),
     },
     ...(method === 'GET' ? {} : { body: JSON.stringify(body) }),
@@ -376,22 +383,6 @@ function chatsElsewhere(
   };
 }
 
-/** What the person's other devices call this one. The words go to them alone, encrypted. */
-export function deviceNameOf(runsIn: PrivateParts['runsIn']): string {
-  const { t } = getI18n();
-  if (runsIn === null) return t('sealed:device.web');
-  switch (runsIn.system) {
-    case 'Mac':
-    case 'Chromebook':
-      return t('sealed:device.browserOnA', runsIn);
-    case 'iPhone':
-    case 'iPad':
-      return t('sealed:device.browserOnAn', runsIn);
-    default:
-      return t('sealed:device.browserOn', runsIn);
-  }
-}
-
 /** The client says it once nothing of the chats is left on this device. */
 const isLeft = (news: { type: string }): boolean => news.type === 'left';
 
@@ -404,17 +395,24 @@ const NOTHING_HERE = {
 /**
  * Opens them on this device. `begins`: 'kept' where it has them, 'new' as a new device of the account, and
  * 'looks' where the account may have them elsewhere: then it holds none until the person opens them.
+ * `touched`: what this device keeps, where a passkey has just opened it in place of the server.
  */
-function run(account: string, begins: 'kept' | 'fresh' | 'new' | 'looks'): void {
+function run(
+  account: string,
+  begins: 'kept' | 'fresh' | 'new' | 'looks',
+  touched: DeviceStore | null = null,
+): void {
   // A press from an earlier session: nothing begins, and nothing is noted.
-  if (sessionOwner() !== account) return;
+  if (sessionOwner() !== account) {
+    void touched?.close();
+    return;
+  }
   stop();
   showPrivateChats({ status: 'opening' });
   noteOpen(account);
   // Before anything is stored for it: what a mere look stores is no chats.
   noteOnlyLooked(account, begins === 'looks');
   const isFresh = begins === 'fresh';
-  const parts = privateCore.parts(account);
   const listeners = new Set<() => void>();
   let isOver = false;
   let isShown = false;
@@ -422,6 +420,11 @@ function run(account: string, begins: 'kept' | 'fresh' | 'new' | 'looks'): void 
   // This page may be the next to run them just as another one signs out: nothing is begun again then.
   const isStillHere = (): boolean => !isOver && !storage.isSessionElsewhere();
   const onlyHere = onlyWhile(isStillHere);
+  const parts = privateCore.parts(
+    account,
+    onlyHere((asked: PostRequest) => request(asked, null)),
+  );
+  let given = touched;
 
   const ownList = followOwnList(account);
   const pages = oneOfMany({
@@ -431,7 +434,8 @@ function run(account: string, begins: 'kept' | 'fresh' | 'new' | 'looks'): void 
     open: async (tell) => {
       try {
         if (!isStillHere()) throw new AskedError('closed');
-        const store = await parts.openStore();
+        const store = given ?? (await parts.openStore());
+        given = null;
         if (!isStillHere()) {
           await store.close();
           throw new AskedError('closed');
@@ -478,9 +482,12 @@ function run(account: string, begins: 'kept' | 'fresh' | 'new' | 'looks'): void 
       } catch (error) {
         if (!isOver) {
           stop();
-          showFailed(() => {
-            openPrivateChats(account);
-          });
+          if (isClosedHere(error)) void showClosed(account);
+          else {
+            showFailed(() => {
+              openPrivateChats(account);
+            });
+          }
         }
         throw error;
       }
@@ -623,6 +630,7 @@ function run(account: string, begins: 'kept' | 'fresh' | 'new' | 'looks'): void 
   const stopSession = onSessionEnd(stop);
   end = () => {
     isOver = true;
+    void given?.close();
     if (passkey !== null) dropOffer(passkey);
     waiting.stop();
     stopFocus();
@@ -673,6 +681,8 @@ function run(account: string, begins: 'kept' | 'fresh' | 'new' | 'looks'): void 
     }
     // The server knows this browser as a device of the account in this session, or they are elsewhere.
     if (device?.round === 'ready' && (!isNew || begins === 'looks')) noteSettled(account);
+    // The passkey is the proof: this browser gets the server's part again, and its other tabs with it.
+    if (touched !== null && device?.state === 'active') letOwnOpen(onlyHere).catch(nothing);
     await passkey?.read().catch(nothing);
     waiting.look();
     show();
@@ -699,6 +709,96 @@ async function startedFreshOf(
       onTold();
     },
   };
+}
+
+const CLOSED_HERE: ReadonlySet<unknown> = new Set(['part_aside', 'part_over']);
+/** Whether the server gives its part of the key no more, until somebody shows that they are theirs. */
+const isClosedHere = (error: unknown): boolean =>
+  CLOSED_HERE.has((error as { code?: unknown } | null)?.code);
+
+/** Says for this very session that its chats may open. Only a device of the person's list is heard. */
+async function letOwnOpen(onlyHere: OnlyHere): Promise<void> {
+  const { stores } = await onlyHere(listStoresAside)();
+  for (const { store, session: asking, isMine } of stores) {
+    if (isMine) await onlyHere(openStore)(store, { session: asking });
+  }
+}
+
+/** How often chats that are closed here look whether a device of the person has said yes. */
+const ASK_AGAIN_MS = 30_000;
+
+/**
+ * This browser has them, and they stay closed: with a passkey they open at once, and by themselves as soon as
+ * another device of the person lets them. Nothing of them goes, unless the person starts over.
+ */
+async function showClosed(account: string): Promise<void> {
+  turn += 1;
+  const own = turn;
+  let isOver = false;
+  const isHere = (): boolean =>
+    !isOver && sessionOwner() === account && turn === own && !storage.isSessionElsewhere();
+  const held = await privateCore.storeOf(account).catch(nothing);
+  if (!isHere()) return;
+  const ask = onlyWhile(isHere)((asked: PostRequest) => request(asked, null));
+  const passkey =
+    CHATS_PASSKEY_OPEN && held !== null && held.passkeys.length > 0
+      ? createClosedPasskey({
+          hasPasskey: true,
+          window: createChatsWindow(),
+          openBy: async (secret) => {
+            const store = await privateCore.parts(account, ask).openStore(secret);
+            if (!isHere()) {
+              await store.close();
+              throw new AskedError('closed');
+            }
+            run(account, 'kept', store);
+          },
+        })
+      : null;
+  const startFresh = async (): Promise<null> => {
+    await privateCore.forget(account);
+    if (isHere()) run(account, 'fresh');
+    return null;
+  };
+  noteSettled(account);
+  showPrivateChats({
+    status: 'open',
+    open: {
+      chats: chatsElsewhere(account, 'new', startFresh),
+      ...NOTHING_HERE,
+      place: 'elsewhere',
+      isClosedHere: true,
+      ...(passkey === null ? {} : { passkey }),
+    },
+  });
+  const secret = takeForChats(account);
+  if (secret !== null && passkey !== null) {
+    const openWith = (): ReturnType<typeof passkey.openWith> => passkey.openWith(secret);
+    if (secret.isFromElsewhere) askWithSignIn(passkey, secret, openWith);
+    else openWithSignIn(passkey, account, openWith);
+  } else secret?.drop();
+  if (held === null) return;
+  const { store, version } = held;
+  const look = (): void => {
+    if (!focusManager.isFocused() || !onlineManager.isOnline()) return;
+    askedParts(ask)
+      .ask({ store, version, isFirst: false })
+      .then(({ state }) => {
+        if (state === 'open' && isHere()) openPrivateChats(account);
+      })
+      .catch(nothing);
+  };
+  const timer = setInterval(look, ASK_AGAIN_MS);
+  const stopFocus = focusManager.subscribe(look);
+  const stopSession = onSessionEnd(stop);
+  end = () => {
+    isOver = true;
+    clearInterval(timer);
+    stopFocus();
+    stopSession();
+    if (passkey !== null) dropOffer(passkey);
+  };
+  heldPrivately().stop = stop;
 }
 
 /** The account has them on other devices: from here one can only start fresh. */

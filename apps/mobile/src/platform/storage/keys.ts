@@ -333,11 +333,15 @@ function isOwnListNote(value: unknown): value is OwnListNote {
   );
 }
 
+const isListOf = (value: unknown, form: RegExp): boolean =>
+  Array.isArray(value) && value.every((one) => isMatch(one, form));
+
 function isPlacesNote(value: unknown): value is PlacesNote {
   if (typeof value !== 'object' || value === null || !('person' in value)) return false;
   if (!isMatch(value.person, UUID)) return false;
   if ('toldUntil' in value && !isIsoInstant(value.toldUntil)) return false;
   if ('knowsMissing' in value && value.knowsMissing !== true) return false;
+  if ('refused' in value && !isListOf(value.refused, UUID)) return false;
   return !('answeredFor' in value) || isIsoInstant(value.answeredFor);
 }
 

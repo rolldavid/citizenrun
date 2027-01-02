@@ -6,6 +6,8 @@ import type { PrivateCoreModule } from './types';
 export const privateCore: PrivateCoreModule = {
   supported: false,
   kept: () => Promise.resolve(false),
+  storeOf: () => Promise.resolve(null),
+  forget: () => Promise.resolve(),
   parts: () => {
     throw new Error('private_core.not_here');
   },

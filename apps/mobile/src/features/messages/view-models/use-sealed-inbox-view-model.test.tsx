@@ -423,6 +423,15 @@ describe('chats that are locked here', () => {
     storageFake.reset();
   });
 
+  it('stand there without a button where they are in this browser and no passkey opens them', async () => {
+    const data = await render({ ...locked(), isClosedHere: true }, INBOX);
+    expect(data().chats.list.items).toEqual([]);
+    expect(data().seal?.card).toBeNull();
+    expect(data().seal?.locked).toMatchObject({ state: 'resting', onOpen: null });
+    act(() => data().seal?.locked?.startOver?.onAsk());
+    expect(onSync.mock.calls).toEqual([[false]]);
+  });
+
   it('stand as one part that opens them, in place of their rows and of the line over the list', async () => {
     const open = locked();
     const way = chatsPasskey({ hasPasskey: true });
@@ -430,7 +439,7 @@ describe('chats that are locked here', () => {
     expect(data().chats.list.items).toEqual([]);
     expect(data().seal?.card).toBeNull();
     expect(data().seal?.locked).toMatchObject({ state: 'resting', scan: null });
-    act(() => data().seal?.locked?.onOpen());
+    act(() => data().seal?.locked?.onOpen?.());
     expect(data().seal?.locked?.state).toBe('busy');
     await flush();
     expect(way.open).toHaveBeenCalledOnce();
@@ -456,7 +465,7 @@ describe('chats that are locked here', () => {
 
     it('open with the same touch once the person says so', async () => {
       const { way, open, part } = await asked();
-      act(() => part()?.onOpen());
+      act(() => part()?.onOpen?.());
       expect(part()).toMatchObject({ state: 'busy', onNotNow: null });
       await flush();
       expect(part()?.state).toBe('opening');
@@ -469,7 +478,7 @@ describe('chats that are locked here', () => {
       act(() => part()?.onNotNow?.());
       expect(part()).toMatchObject({ state: 'resting', onNotNow: null, led: 1 });
       expect(secret.leftMs).toBe(0);
-      act(() => part()?.onOpen());
+      act(() => part()?.onOpen?.());
       await flush();
       expect(way.open).toHaveBeenCalledOnce();
       expect(open).not.toHaveBeenCalled();
@@ -487,7 +496,7 @@ describe('chats that are locked here', () => {
     way.open.mockResolvedValueOnce('closed');
     const data = await render(locked(), INBOX, way);
     const state = async () => {
-      act(() => data().seal?.locked?.onOpen());
+      act(() => data().seal?.locked?.onOpen?.());
       await flush();
       return data().seal?.locked?.state;
     };
@@ -504,7 +513,7 @@ describe('chats that are locked here', () => {
     const way = chatsPasskey({ hasPasskey: true });
     const data = await render(locked(), INBOX, way);
     const press = async () => {
-      act(() => data().seal?.locked?.onOpen());
+      act(() => data().seal?.locked?.onOpen?.());
       await flush();
       const { state, startOver } = data().seal?.locked ?? {};
       return [state, startOver === null];
@@ -525,7 +534,7 @@ describe('chats that are locked here', () => {
     const data = await render(locked(), INBOX, way);
     const pause = async () => {
       way.open.mockRejectedValueOnce(askedError('later', 'protected_paused'));
-      act(() => data().seal?.locked?.onOpen());
+      act(() => data().seal?.locked?.onOpen?.());
       await flush();
     };
     const after = async (ms: number) => {
@@ -558,7 +567,7 @@ describe('chats that are locked here', () => {
     const data = await render(open, INBOX, chatsPasskey({ hasPasskey: false }));
     expect(data().seal).toMatchObject({ card: null, locked: { isFirst: true, startOver: null } });
     onStart.mockClear();
-    act(() => data().seal?.locked?.onOpen());
+    act(() => data().seal?.locked?.onOpen?.());
     expect(onStart).toHaveBeenCalledTimes(1);
     expect(onSync).not.toHaveBeenCalled();
   });
@@ -653,7 +662,7 @@ describe('the other places of the chats', () => {
     open.now.device = { ...open.now.device, state: 'new', hasOthers: true };
     const way = chatsPasskey(standing);
     const hook = await mount(open, INBOX, way);
-    act(() => ready(hook.result.current.vm).seal?.locked?.onOpen());
+    act(() => ready(hook.result.current.vm).seal?.locked?.onOpen?.());
     await flush();
     open.now.device = { ...open.now.device, state: 'active' };
     act(() => {

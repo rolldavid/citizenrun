@@ -434,6 +434,28 @@ describe('which of the others are still theirs', () => {
   });
 });
 
+describe('a browser that asks for its chats', () => {
+  it('is named with its login, and opens with the yes alone', async () => {
+    const [onGo, onClose] = [vi.fn(), vi.fn()];
+    const card = must(fixtures.over.asks.card);
+    await draw(<ChatsCardRow card={{ ...card, onGo, onClose }} />);
+    expect(plain(text())).toMatch(/^Open your chats in Chrome on a Mac\?Logged in .* at .*YesNo$/u);
+    press('sealed.card-no');
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(onGo).not.toHaveBeenCalled();
+    press('sealed.card-yes');
+    expect(onGo).toHaveBeenCalledOnce();
+  });
+
+  it('is told apart where two logins ask for the same chats', async () => {
+    await draw(<ChatsCardRow card={must(fixtures.over.asks.card)} />);
+    expect(text()).not.toContain('Two logins');
+    cleanup();
+    await draw(<ChatsCardRow card={must(fixtures.over.asksTwice.card)} />);
+    expect(plain(text())).toContain('Two logins ask for these chats. Say yes only to yours.');
+  });
+});
+
 describe('a new place, on the others', () => {
   const cardOf = (
     name:

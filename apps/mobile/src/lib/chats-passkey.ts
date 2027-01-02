@@ -78,8 +78,13 @@ export type ChatsPasskey = {
    * the account's is touched once more.
    */
   keepNew: (secret: ChatsSecret | null) => Promise<'made' | 'closed' | NoSecret>;
-  /** Opens the chats here. `passkey`: the entry of the one that was used, where it is known. */
-  open: () => Promise<{ opens: boolean; passkey: string | null } | 'closed' | NoSecret>;
+  /**
+   * Opens the chats here. `passkey`: the entry of the one that was used, where it is known. `wasHere`: they
+   * were only closed here, so nothing of them was missed.
+   */
+  open: () => Promise<
+    { opens: boolean; passkey: string | null; wasHere?: true } | 'closed' | NoSecret
+  >;
   /**
    * Takes these places and passkeys off the list. Some go only with a touch, one for each; where one is not
    * given, those before it are gone, and the next press goes on with the rest. 'waits': one of them is still

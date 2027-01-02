@@ -3,7 +3,7 @@
 
 import type { OpeningState } from '@/lib/chats-unlock';
 
-import type { NewPlace } from './places.types';
+import type { AskingBrowser, NewPlace } from './places.types';
 import type { KeepCard, LockedChats } from './unlock.types';
 
 /** The modules of a QR code, row by row, true for a dark one. */
@@ -152,7 +152,8 @@ export type ChatsCard =
   | { kind: 'sync'; onGo: () => void; onClose: () => void }
   | StandingCard
   | KeepCard
-  | ({ kind: 'added' } & NewPlace);
+  | ({ kind: 'added' } & NewPlace)
+  | ({ kind: 'asks' } & AskingBrowser);
 
 /** What the list of chats adds. */
 export type ChatsSeal = {

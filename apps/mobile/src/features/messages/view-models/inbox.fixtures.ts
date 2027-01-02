@@ -346,6 +346,10 @@ function withSeal(seal: InboxReady['seal']): InboxViewModel {
   return ready(seal === undefined ? READY_DATA : { ...READY_DATA, seal });
 }
 export const inboxSealSync = withSeal(sealedFixtures.over.sync);
+export const inboxSealAsks = withSeal(sealedFixtures.over.asks);
+export const inboxSealAsksBusy = withSeal(sealedFixtures.over.asksBusy);
+export const inboxSealAsksFailed = withSeal(sealedFixtures.over.asksFailed);
+export const inboxSealAsksTwice = withSeal(sealedFixtures.over.asksTwice);
 export const inboxSealAdded = withSeal(sealedFixtures.over.added);
 export const inboxSealAddedPhone = withSeal(sealedFixtures.over.addedPhone);
 export const inboxSealAddedRemoving = withSeal(sealedFixtures.over.addedRemoving);

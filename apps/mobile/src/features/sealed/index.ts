@@ -30,5 +30,5 @@ export type {
   OwnExport,
   SendStanding,
 } from './view-models/sealed.types';
-export type { PlacesReady, StillYours } from './view-models/places.types';
+export type { AskingBrowser, PlacesReady, StillYours } from './view-models/places.types';
 export type { EncryptedAsk, KeepCard, LockedChats, StartOver } from './view-models/unlock.types';

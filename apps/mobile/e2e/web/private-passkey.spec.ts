@@ -32,6 +32,8 @@ const LIVE_MS = 30_000;
 const ASKED_MS = 8_000;
 /** What was written goes into the sealed copy by itself, a little later. */
 const COPIED_MS = 10_000;
+/** A closed browser looks every half a minute whether somebody has said yes. */
+const ASKS_AGAIN_MS = 60_000;
 /** Texts are written within one second, or further apart: both come back in their order. */
 const APART_MS = 1_500;
 const JOURNEY_MS = 300_000;
@@ -149,7 +151,8 @@ function giveOutput(output: readonly number[]): void {
   const { prototype } = PublicKeyCredential;
   const read = Reflect.get(prototype, 'getClientExtensionResults');
   prototype.getClientExtensionResults = function give(this: PublicKeyCredential) {
-    // The copy in the second browser has no secret of its own.
+    // The copy in the second browser has no secret of its own, and some password managers give none at all.
+    if (sessionStorage.getItem('givesNone') !== null) return read.call(this);
     return { ...read.call(this), prf: { results: { first: new Uint8Array(output).buffer } } };
   };
 }
@@ -301,6 +304,7 @@ async function comeBack({ page }: Person, ben: Person, between?: string): Promis
   });
 }
 
+/** Signs in with a code from a mail, which opens no private chats by itself. */
 async function signInByEmail(page: Page, email: string, next: string): Promise<void> {
   await page.goto(`/sign-in?next=${next}`);
   await page.getByTestId(auth.emailOpen).click();
@@ -551,6 +555,75 @@ test.describe('once the server lets a passkey keep private chats', () => {
       await picture(page, 'logged-out');
     });
     for (const context of [ann.context, ben.context, ...contexts]) await context.close();
+  });
+
+  test('chats stay closed in a browser that was logged out, until the person opens them', async ({
+    browser,
+  }) => {
+    const { ann, ben, passkeys } = await twoPeople(browser, true);
+    await ann.page.waitForTimeout(COPIED_MS);
+    const other = await browser.newContext({
+      extraHTTPHeaders: { 'x-real-ip': clientAddress(newRunId()) },
+    });
+    const page = await other.newPage();
+    const withPasskey = async (there: Page, givesSecret = true): Promise<void> => {
+      await there.goto('/sign-in?next=/chats');
+      await there.evaluate((gives) => {
+        if (gives) sessionStorage.removeItem('givesNone');
+        else sessionStorage.setItem('givesNone', 'yes');
+      }, givesSecret);
+      await there.getByTestId(auth.passkeyButton).click();
+      await expect(there).toHaveURL((url) => url.pathname === '/chats', { timeout: OPENED_MS });
+    };
+    const everywhere = async (): Promise<void> => {
+      await ann.page.goto('/settings/account');
+      await seen(ann.page, settings.logoutAll).click();
+      await seen(ann.page, settings.logoutAllConfirm).click();
+      await expect(ann.page).toHaveURL((url) => url.pathname === '/', { timeout: OPENED_MS });
+    };
+    await test.step('a second browser has them, also after logging out and in again', async () => {
+      await sharePasskey(ann.page, passkeys, page);
+      await withPasskey(page);
+      await seen(page, sealed.stillDone).click({ timeout: OPENED_MS });
+      await expect(seen(page, messages.row)).toHaveCount(1);
+      await page.goto('/settings');
+      await page.getByTestId(settings.logout).click();
+      await expect(page).toHaveURL((url) => url.pathname === '/');
+      await signInByEmail(page, ann.email, '/chats');
+      await expect(seen(page, messages.row)).toContainText(SECOND, { timeout: OPENED_MS });
+      await expect(seen(page, unlock.locked)).toHaveCount(0);
+    });
+    await test.step('logged out everywhere, the one where it was pressed has them as before', async () => {
+      await everywhere();
+      await signInByEmail(ann.page, ann.email, '/chats');
+      await expect(seen(ann.page, messages.row)).toContainText(SECOND, { timeout: OPENED_MS });
+    });
+    await test.step('the other one keeps them locked, and the first is asked', async () => {
+      await withPasskey(page, false);
+      await expect(seen(page, unlock.locked)).toBeVisible({ timeout: OPENED_MS });
+      await expect(seen(page, messages.row)).toHaveCount(0);
+      await picture(page, 'closed-here');
+      await ann.page.goto('/chats');
+      await expect(seen(ann.page, sealed.cardYes)).toBeVisible({ timeout: OPENED_MS });
+      await picture(ann.page, 'asks');
+    });
+    await test.step('with the yes they open by themselves, with what came meanwhile', async () => {
+      await say(ben.page, BETWEEN);
+      await seen(ann.page, sealed.cardYes).click();
+      await expect(seen(ann.page, sealed.cardYes)).toHaveCount(0);
+      await page.bringToFront();
+      await expect(seen(page, messages.row)).toContainText(BETWEEN, { timeout: ASKS_AGAIN_MS });
+      await seen(page, messages.row).click();
+      await expectInOrder(page, [...BEFORE, BETWEEN]);
+    });
+    await test.step('closed once more, the touch that signs in opens them', async () => {
+      await everywhere();
+      await withPasskey(page);
+      await expect(seen(page, messages.row)).toContainText(BETWEEN, { timeout: OPENED_MS });
+      await expect(seen(page, unlock.locked)).toHaveCount(0);
+      await picture(page, 'open-again');
+    });
+    await Promise.all([ann.context.close(), ben.context.close(), other.close()]);
   });
 
   test('starting in one browser takes the place of nothing that another has begun since', async ({

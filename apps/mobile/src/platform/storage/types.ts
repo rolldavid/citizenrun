@@ -117,6 +117,8 @@ export type PlacesNote = {
   toldUntil?: string;
   /** They know that some of the messages are missing. */
   knowsMissing?: true;
+  /** The sessions whose browsers they did not let open the chats, the newest last. */
+  refused?: readonly string[];
 };
 
 /** A session that ended on this device and that the server may still keep. */

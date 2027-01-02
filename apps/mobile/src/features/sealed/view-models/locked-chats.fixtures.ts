@@ -29,6 +29,8 @@ export const lockedCode: LockedChats = {
 export const lockedCodeMaking: LockedChats = { ...LOCKED, scan: { code: null } };
 export const lockedBusy: LockedChats = { ...LOCKED, state: 'busy' };
 export const lockedFailed: LockedChats = { ...LOCKED, state: 'failed' };
+/** They are in this browser, and no passkey opens them. */
+export const lockedHere: LockedChats = { ...LOCKED, onOpen: null };
 export const lockedPaused: LockedChats = { ...LOCKED, state: 'paused', startOver: null };
 export const lockedCannotThis: LockedChats = { ...LOCKED, state: 'cannotThis' };
 export const lockedCannotHere: LockedChats = { ...LOCKED, state: 'cannotHere' };

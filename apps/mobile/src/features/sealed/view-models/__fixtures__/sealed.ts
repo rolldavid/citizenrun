@@ -4,6 +4,7 @@ import { noop } from '@/lib/view-models/__fixtures__/common';
 import type { ViewState } from '@/lib/view-state';
 
 import type {
+  AskingBrowser,
   NewPlace,
   OwnPasskey,
   OwnPlace,
@@ -163,7 +164,20 @@ function withNew(fields: Partial<NewPlace>): ChatsSeal {
   return { arriving: false, card: { kind: 'added', ...NEW, ...fields }, sync: null };
 }
 
+const withAsking = (fields: Partial<AskingBrowser> = {}): ChatsSeal => ({
+  arriving: false,
+  card: {
+    ...{ kind: 'asks', place: LAPTOP.name, signedInAt: '2026-11-16T19:05:00.000Z' },
+    ...{ asksToo: false, isBusy: false, isFailed: false, ...ON_CARD, ...fields },
+  },
+  sync: null,
+});
+
 export const over = {
+  asks: withAsking(),
+  asksBusy: withAsking({ isBusy: true }),
+  asksFailed: withAsking({ isFailed: true }),
+  asksTwice: withAsking({ asksToo: true }),
   sync: { arriving: false, card: { kind: 'sync', ...ON_CARD }, sync: null },
   added: withNew({}),
   addedPhone: withNew({ place: { kind: 'iphone' } }),
@@ -268,7 +282,12 @@ export const pages = {
       OLD_PHONE,
       LAPTOP,
       ELSEWHERE,
-      { ...LAPTOP, id: 'a-nameless-browser', name: { kind: 'browser', name: null }, isLeaving: true },
+      {
+        ...LAPTOP,
+        id: 'a-nameless-browser',
+        name: { kind: 'browser', name: null },
+        isLeaving: true,
+      },
     ],
     passkeys: [OLD_PASSKEY, PASSKEY],
   }),
