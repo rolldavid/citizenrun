@@ -248,8 +248,8 @@
   retrieved_on: 2026-12-25
   label_field: district
   label_extract: last_integer
-  format: geojson
   label_prefix: 'District '
+  format: geojson
 - key: ca-san-francisco-supervisor-districts
   place_geoid: '0667000'
   url: https://services.arcgis.com/Zs2aNLFN00jrS4gG/arcgis/rest/services/Current_Supervisor_Districts_from_DataSF_pulled_nightly_/FeatureServer/0/query?where=1%3D1&outFields=sup_dist&f=geojson
@@ -2179,8 +2179,8 @@
   retrieved_on: 2026-11-28
   label_field: COUNCIL_DISTRICT
   label_prefix: 'District '
-  format: geojson
   max_population_deviation_pct: 25
+  format: geojson
 - key: tx-bastrop-county-commissioner-precincts
   county_geoid: '48021'
   voters: district
@@ -2392,11 +2392,11 @@
     Sugar Land: '4870808'
     Texas City: '4872392'
     Wharton: '4878136'
-  exclude_geoids:
-    - '4835000'
   voters: district
   office_types:
     - city-council
+  exclude_geoids:
+    - '4835000'
   url: https://gis.h-gac.com/arcgis/rest/services/Open_Data/Boundaries/MapServer/15/query?where=1%3D1&outFields=CITY%2CDISTRICT&returnGeometry=true&outSR=4326&f=geojson
   publisher: Houston-Galveston Area Council (H-GAC)
   licence_text: Published by the Houston-Galveston Area Council (H-GAC) as public open data on gis.h-gac.com (Open_Data/Boundaries layer 15).
