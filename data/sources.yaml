@@ -89119,8 +89119,8 @@
   state: IL
   fetch_class: dataset
   notes: 'Official Illinois State Board of Elections D-2 campaign finance summary bulk downloads.'
-  cadence: daily
-  schedule: { workflow: pipeline-money.yml, job: money-state, cron: '0 6 * * *' }
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
 
 - id: ca-oak-ethics
   kind: dataset
@@ -89137,5 +89137,5 @@
   state: CA
   fetch_class: api
   notes: 'Summary-only Form 460 campaign finance totals published via the City of Oakland Socrata API.'
-  cadence: daily
-  schedule: { workflow: pipeline-money.yml, job: money-state, cron: '0 6 * * *' }
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
