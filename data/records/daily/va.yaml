@@ -22,9 +22,9 @@ openstates:
       start: 2027-01-13
       end: 2027-02-27
 own_source:
-  host: lis.virginia.gov
-  listing_url: 'https://lis.virginia.gov/'
+  host: lis.blob.core.windows.net
+  listing_url: 'https://lis.blob.core.windows.net/lisfiles/'
   format: html
-  parser: null
-  reason: 'needs a search: the Legislative Information System is a script application; votes are reached through its bill and vote search'
+  parser: va-lis
+  reason: null
 chambers: [va-house, va-senate]

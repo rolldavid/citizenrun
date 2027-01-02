@@ -10109,7 +10109,7 @@
   ci_status: unknown
   notes: "Read by the native roll-call parser ca-pubinfo. The host serves the zip exports pubinfo_<yyyy>.zip (a session's full database) and pubinfo_daily_<Mon..Sat>.zip (the day's changes), each holding tab-separated .dat tables; the roll calls are BILL_SUMMARY_VOTE_TBL.dat (one row per roll call with its ayes, noes and abstentions), BILL_DETAIL_VOTE_TBL.dat (one row per member vote: AYE, NOE or ABS) and BILL_MOTION_TBL.dat (the motion texts). robots.txt answered 404 (no rules) on 2026-12-02 and 2026-12-16. The host has no terms page; the terms of leginfo.legislature.ca.gov were not read because that host answers a challenge (see ca-leginfo). Registered apart from ca-leginfo, whose browser mode does not apply to this host."
   cadence: daily
-  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
 
 - id: va-lis-data-files
   kind: crawl_host
@@ -10125,7 +10125,7 @@
   ci_status: unknown
   notes: "Read by the native roll-call parser va-lis. Each session's files sit under /lisfiles/<session code>/ (20261 the 2026 regular session): HISTORY.CSV (Bill_id, History_date, History_description, History_refid; recorded floor, committee and subcommittee vote actions with tallies and vote ids), VOTE.CSV (one row per vote id: each member code followed by Y, N, A or X), Members.csv (MBR_HOU, MBR_MBRNO, MBR_NAME) and Committees.csv (CHAMBER, COM_NAME, COM_COMNO; used to resolve standing committee names and parent committee names for subcommittees). Read through the fetcher on 2026-12-16: the files answered 200 as text/csv; /robots.txt answered 400 (no rules). LIS permits automated retrieval and commercial use of these CSV files for historical research, indexing, updates and public factual legislative displays. Credit the Virginia General Assembly, Legislative Information System and link directly to lis.virginia.gov bill and vote pages. Do not redistribute the CSV files. Limit requests to the stated update frequency or less (hourly during session, HISTORY.CSV nightly). The separate LIS API is for personal use only and is excluded."
   cadence: daily
-  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
 
 - id: tx-house-journals
   kind: crawl_host
@@ -10141,7 +10141,7 @@
   ci_status: unknown
   notes: "Read by the native roll-call parser tx-journal. A day's journal is /hjrnl/<legislature><session>/html/<LEG><SESSION>DAY<nn>FINAL.HTM (89r the 89th Legislature's regular session); a record vote is a paragraph '(Record <n>): <n> Yeas, <n> Nays, <n> Present, not voting.' followed by its Yeas, Nays, Present not voting, Absent and Absent Excused lists. Read through the fetcher on 2026-12-16 (89RDAY45FINAL.HTM answered 200). /robots.txt answers the site's script-drawn HTML page, which holds no rules. The Legislature's FTP host ftp.legis.state.tx.us did not answer over HTTPS (network error) on 2026-12-16, so the journals are read here. Terms not found."
   cadence: daily
-  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
 
 - id: pa-roll-calls
   kind: crawl_host
@@ -10158,7 +10158,7 @@
   notes: "Read by the native roll-call parser pa-rollcalls. Each chamber's RSS feed /house/rss/session/votes and /senate/rss/session/votes (XML, listed on /data) gives its latest roll calls with their tallies and links; each roll call's page /<chamber>/roll-calls/summary?sessYr=<yyyy>&sessInd=<n>&rcNum=<n> gives the vote date, bill, action, every member's vote and the totals. Read through the fetcher on 2026-12-16. robots.txt names one accessibility scanner's agent only (Disallow /cfdocs/ and /legislation/bills/* for it) and has no rule for any other agent. Terms not found."
   hosts: [www.palegis.us]
   cadence: daily
-  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
 
 - id: fl-vote-records
   kind: crawl_host
@@ -10175,7 +10175,7 @@
   notes: "Monthly records ingest also checks the Senate /Session/Bill/<yyyy>/<n>/ByVersion view for current enrolled text, explicit posting dates and exact BillText links. Checked 2026-12-21 for regular 2025 and 2026 bills. Keeps the original version notes, document date and receipt hash. Read by the native roll-call parser fl-votes. A bill's page /Session/Bill/<yyyy>/<n> lists its floor votes under Vote History - Floor, each linking /Session/Bill/<yyyy>/<n>/Vote/SenateVote_<id>.PDF or HouseVote_<id>.PDF; the record states the sequence, date, session, bill, motion, the tally (Yeas, Nays, Not Voting) and each member as code (Y, N, EX, AV, or none for not voting) and name-district. Read through the fetcher on 2026-12-16. robots.txt (User-agent *) allows /Session/ and asks a Crawl-delay of 10 seconds. Terms not found."
   hosts: [www.flsenate.gov]
   cadence: daily
-  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
 
 - id: ar-bill-votes
   kind: crawl_host
@@ -10192,7 +10192,7 @@
   notes: "Read by the native roll-call parser ar-votes. A bill's page /Bills/Detail?id=<bill>&ddBienniumSession=<yyyy>/<code> lists its status history, each recorded vote linking /Bills/Votes?id=<bill>&rcs=<n>&chamber=<House|Senate>&ddBienniumSession=<...>, whose page gives the chamber and time and each tally (Yeas, Nays, Non Voting, Present, Excused) with its members. Read through the fetcher on 2026-12-16. robots.txt allows / for User-agent * and disallows two named AI agents. Terms not found."
   hosts: [www.arkleg.state.ar.us]
   cadence: daily
-  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
 
 - id: nd-roll-calls
   kind: crawl_host
@@ -10209,7 +10209,24 @@
   notes: 'Read by the native roll-call parser nd-rollcalls. Publishes all House and Senate recorded roll-call votes, stated totals, and member choices for the biennium in one JSON file.'
   hosts: [ndlegis.gov]
   cadence: daily
-  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
+
+- id: nh-roll-calls
+  kind: crawl_host
+  name: New Hampshire General Court bulk roll-call vote files
+  publisher: New Hampshire General Court
+  url: https://gc.nh.gov/dynamicdatafiles/RollCallSummary.txt
+  terms_url: null
+  terms_read_on: null
+  basis: Official New Hampshire General Court pipe-delimited bulk roll-call summary, vote history, and legislator lookup files published for public access.
+  licence_spdx: null
+  attribution: New Hampshire General Court
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  notes: 'Read by the native roll-call parser nh-rollcalls. Reads RollCallSummary.txt, RollCallHistory.txt, and legislators.txt (discarding contact columns in memory) to publish House and Senate recorded roll-call votes.'
+  hosts: [gc.nh.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
 
 - id: mo-house-journals
   kind: crawl_host
@@ -10225,7 +10242,7 @@
   ci_status: unknown
   notes: "Read by the native roll-call parser mo-journal. A day's journal is /billtracking/bills<yy><n>/jrnpdf/jrn<nnn>.pdf (bills261 the 2026 regular session); a recorded vote ends 'by the following vote:' and lists AYES, NOES, PRESENT and ABSENT WITH LEAVE with their counts and members, then VACANCIES. Read through the fetcher on 2026-12-16 (jrn020.pdf of bills261 answered 200, 5.5 MB). robots.txt asks a Crawl-delay of 20 seconds for User-agent * and disallows nothing. Terms not found."
   cadence: daily
-  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
 
 - id: ny-openleg-api
   kind: crawl_host
@@ -64882,7 +64899,7 @@
   fetch_class: api
   notes: 'Read by the native roll-call parser dc-council. Paginated keyless JSON search endpoint returning member-level votes (including member-level voice vote positions) by Council Period.'
   cadence: daily
-  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
 
 - id: il-electionstats-results
   kind: adapter

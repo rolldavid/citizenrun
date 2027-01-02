@@ -25,6 +25,6 @@ own_source:
   host: www.arkleg.state.ar.us
   listing_url: 'https://www.arkleg.state.ar.us/Bills/RecentActivities'
   format: html
-  parser: null
-  reason: "needs a search: no page lists the day's roll calls; each roll call of either chamber is an HTML page per bill (/Bills/Votes), reached from the bill's page; the House Roll Call calendar lists attendance only"
+  parser: ar-votes
+  reason: null
 chambers: [ar-house, ar-senate]
