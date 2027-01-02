@@ -21,8 +21,8 @@ openstates:
       end: 2027-03-08
 own_source:
   host: api.wyoleg.gov
-  listing_url: 'https://api.wyoleg.gov/v1/odata/BillInformations?$filter=Year%20eq%202026'
+  listing_url: 'https://api.wyoleg.gov/v1/odata/BillInformations?$filter=Year%20eq%202027'
   format: json
-  parser: null
-  reason: "no parser yet: the session's bill list gives each bill's last action and date; each bill's roll calls, with the action, the counts and each member's vote by family name, are a JSON record of its bill reference service, reached per bill"
+  parser: wy-odata
+  reason: null
 chambers: [wy-house, wy-senate]

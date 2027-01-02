@@ -1,7 +1,7 @@
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import type { Fetcher } from '../../../lib/fetch/types.ts';
-import { filingsRunContext, memoryBucket } from '../../../testing/filings.ts';
+import { expectNoPersonalData, filingsRunContext, memoryBucket } from '../../../testing/filings.ts';
 import {
   MO_WILDWOOD_2027_ELECTION_DATE,
   MO_WILDWOOD_2027_SOURCE_ID,
@@ -38,6 +38,7 @@ describe('mo-wildwood-2027 filing adapter', () => {
   it('parses synthetic ward candidates, drops contact PII, and emits allow-listed rows', () => {
     const result = parseMoWildwood2027(new TextEncoder().encode(SYNTHETIC_WILDWOOD_HTML));
     expect(result.errors).toBe(0);
+    expectNoPersonalData(result.rows);
     expect(result.statusLabels).toEqual(['filed']);
     expect(
       result.rows.map((r) => [
@@ -114,16 +115,26 @@ describe('mo-wildwood-2027 filing adapter', () => {
     expect(adapter.id).toBe(MO_WILDWOOD_2027_SOURCE_ID);
     expect(adapter.state).toBe('MO');
 
-    const snapshot = await adapter.fetch({
-      run: filingsRunContext({ bucket, today: '2027-01-02', now: '2027-01-02T12:00:00.000Z' }),
-      conditional: null,
-    });
+    const run = filingsRunContext({ bucket, now: '2027-01-02T12:00:00.000Z' });
+    const parse = {
+      state: 'MO',
+      today: '2027-01-02',
+      checkedAt: '2027-01-02T12:00:00.000Z',
+      jurisdictions: [],
+      districts: [],
+      offices: [],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const snapshot = await adapter.fetch({ run, parse, previous: null });
     expect(snapshot).not.toBeNull();
     if (snapshot === null) return;
     const raw = await bucket.getBytes(snapshot.bodyKey);
     expect(raw).not.toBeNull();
     if (raw === null) return;
-    const parsed = adapter.parse(raw);
+    const parsed = adapter.parse(raw, parse);
     expect(parsed.rows).toHaveLength(4);
+    expectNoPersonalData(parsed.rows);
   });
 });

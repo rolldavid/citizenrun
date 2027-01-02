@@ -1,7 +1,7 @@
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import type { Fetcher } from '../../../lib/fetch/types.ts';
-import { filingsRunContext, memoryBucket } from '../../../testing/filings.ts';
+import { expectNoPersonalData, filingsRunContext, memoryBucket } from '../../../testing/filings.ts';
 import {
   MO_SPRINGFIELD_2027_ELECTION_DATE,
   MO_SPRINGFIELD_2027_HOME_URL,
@@ -56,6 +56,7 @@ describe('mo-springfield-2027 filing adapter', () => {
     });
     const parsed = parseMoSpringfield2027(new TextEncoder().encode(envelope));
     expect(parsed.errors).toBe(0);
+    expectNoPersonalData(parsed.rows);
     expect(
       parsed.rows.map((r) => [
         r.row.name,
@@ -133,10 +134,19 @@ describe('mo-springfield-2027 filing adapter', () => {
     const adapter = createMoSpringfield2027({ fetcher });
     expect(adapter.id).toBe(MO_SPRINGFIELD_2027_SOURCE_ID);
 
-    const snapshot = await adapter.fetch({
-      run: filingsRunContext({ bucket, today: '2027-01-02', now: '2027-01-02T12:00:00.000Z' }),
-      conditional: null,
-    });
+    const run = filingsRunContext({ bucket, now: '2027-01-02T12:00:00.000Z' });
+    const parse = {
+      state: 'MO',
+      today: '2027-01-02',
+      checkedAt: '2027-01-02T12:00:00.000Z',
+      jurisdictions: [],
+      districts: [],
+      offices: [],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const snapshot = await adapter.fetch({ run, parse, previous: null });
     expect(seenUrls).toEqual([
       MO_SPRINGFIELD_2027_HOME_URL,
       'https://www.springfieldmo.gov/CivicAlerts.aspx?AID=99002',
@@ -146,7 +156,8 @@ describe('mo-springfield-2027 filing adapter', () => {
     const raw = await bucket.getBytes(snapshot.bodyKey);
     expect(raw).not.toBeNull();
     if (raw === null) return;
-    const parsed = adapter.parse(raw);
+    const parsed = adapter.parse(raw, parse);
     expect(parsed.rows).toHaveLength(4);
+    expectNoPersonalData(parsed.rows);
   });
 });

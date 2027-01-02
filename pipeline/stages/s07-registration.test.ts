@@ -33,6 +33,7 @@ import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import {
   S07_REGISTRATION_FILES,
   eavsRegistrations,
+  ncVipWholePrecinctRegistrations,
   makeS07Registration,
   municipalDistrictKey,
   municipalIndex,
@@ -1041,5 +1042,70 @@ describe('the register', () => {
       PA: ['democratic', 'republican'],
       VA: [],
     });
+  });
+});
+
+describe('ncVipWholePrecinctRegistrations', () => {
+  const sampleFiles = {
+    year: 2026 as const,
+    asOf: '2026-10-15',
+    sourceUrl: 'https://s3.amazonaws.com/dl.ncsbe.gov/data/vipFeed/vipFeed-37-2026-11-03.zip',
+    localityTxt: 'id,name\nloc1,WAKE COUNTY\n',
+    electoralDistrictTxt: [
+      'id,name,type,other_type',
+      'ed-house,NC HOUSE DISTRICT 11,state-house,',
+      'ed-town,TOWN OF APEX,municipality,',
+      'ed-split,COUNTY COMMISSION DISTRICT 2,county-council,',
+    ].join('\n'),
+    precinctTxt: [
+      'id,locality_id,number,electoral_district_ids',
+      'p1,loc1,01-01,ed-house ed-town ed-split',
+      'p1b,loc1,01-01,ed-house ed-town',
+    ].join('\n'),
+  };
+  const voterStatsRaw = 'county_desc\tprecinct_abbrv\ttotal_voters\nWAKE\t01-01\t4200\n';
+
+  it('emits whole-precinct districts while skipping municipal and split districts', async () => {
+    const out = await ncVipWholePrecinctRegistrations({
+      districts: new Set(['tiger:sldl:37011']),
+      ncVip: {
+        vipFiles: sampleFiles,
+        voterStatsRaw,
+        checkedAt: CHECKED,
+        resolveDistrictKey: (row) => (row.districtId === 'ed-house' ? 'tiger:sldl:37011' : null),
+      },
+    });
+    expect(out.skippedMunicipal).toBe(1);
+    expect(out.skippedSplitDistricts).toBe(1);
+    expect(out.unmapped).toBe(0);
+    expect(out.rows).toHaveLength(1);
+    expect(out.rows[0]?.district_key).toBe('tiger:sldl:37011');
+    expect(out.rows[0]?.registered).toBe(4200);
+  });
+
+  it('returns empty safely when feed or voter stats are missing', async () => {
+    const out = await ncVipWholePrecinctRegistrations({
+      districts: new Set(['tiger:sldl:37011']),
+      ncVip: {
+        checkedAt: CHECKED,
+        resolveDistrictKey: () => 'tiger:sldl:37011',
+      },
+    });
+    expect(out).toEqual({ rows: [], skippedMunicipal: 0, skippedSplitDistricts: 0, unmapped: 0 });
+  });
+
+  it('refuses individual NC voter file paths', async () => {
+    await expect(
+      ncVipWholePrecinctRegistrations({
+        districts: new Set(['tiger:sldl:37011']),
+        ncVip: {
+          vipFiles: sampleFiles,
+          voterStatsRaw,
+          voterStatsUrl: 'https://s3.amazonaws.com/dl.ncsbe.gov/data/ncvoter_Statewide.zip',
+          checkedAt: CHECKED,
+          resolveDistrictKey: () => 'tiger:sldl:37011',
+        },
+      }),
+    ).rejects.toThrow(/forbidden/u);
   });
 });

@@ -28,9 +28,9 @@ openstates:
       start: 2027-01-05
       end: 2027-04-04
 own_source:
-  host: billstatus.lbo.ms.gov
-  listing_url: 'https://billstatus.lbo.ms.gov/sessions/2026/measures'
+  host: billstatus.ls.state.ms.us
+  listing_url: 'https://billstatus.ls.state.ms.us/2027/pdf/all_measures/allmsrs.xml'
   format: pdf
-  parser: null
-  reason: "no parser yet: the measure list links each measure's page, whose history links one PDF per House or Senate floor roll call with every member's vote"
+  parser: ms-votes
+  reason: null
 chambers: [ms-house, ms-senate]

@@ -2,7 +2,7 @@ import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import type { Fetcher } from '../../../lib/fetch/types.ts';
 import type { NhVtTownWatchTarget } from '../../../sources/nh-vt-town-candidates.ts';
-import { filingsRunContext, memoryBucket } from '../../../testing/filings.ts';
+import { expectNoPersonalData, filingsRunContext, memoryBucket } from '../../../testing/filings.ts';
 import { loadTableAdapterConfigs } from '../table/config.ts';
 import { parseTable } from '../table/parse.ts';
 import {
@@ -80,10 +80,19 @@ describe('nh-vt-town-2027 filing adapters', () => {
       fetcher: mockStreamFetcher(SYNTHETIC_NH_HTML),
       targets,
     });
-    const snapshot = await adapter.fetch({
-      run: filingsRunContext({ bucket, today: '2027-01-22', now: '2027-01-22T12:00:00.000Z' }),
-      conditional: null,
-    });
+    const run = filingsRunContext({ bucket, now: '2027-01-22T12:00:00.000Z' });
+    const parse = {
+      state: 'NH',
+      today: '2027-01-22',
+      checkedAt: '2027-01-22T12:00:00.000Z',
+      jurisdictions: [],
+      districts: [],
+      offices: [],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const snapshot = await adapter.fetch({ run, parse, previous: null });
     expect(snapshot).not.toBeNull();
     if (snapshot === null) return;
     const raw = await bucket.getBytes(snapshot.bodyKey);
@@ -95,8 +104,9 @@ describe('nh-vt-town-2027 filing adapters', () => {
     expect(snapshotText).not.toContain('555');
     expect(snapshotText).not.toContain('100 Town Hall Road');
 
-    const parsed = adapter.parse(raw);
+    const parsed = adapter.parse(raw, parse);
     expect(parsed.errors).toBe(0);
+    expectNoPersonalData(parsed.rows);
     expect(
       parsed.rows.map((r) => [
         r.row.name,
@@ -130,17 +140,27 @@ describe('nh-vt-town-2027 filing adapters', () => {
       fetcher: mockStreamFetcher(SYNTHETIC_VT_HTML),
       targets,
     });
-    const snapshot = await adapter.fetch({
-      run: filingsRunContext({ bucket, today: '2027-01-26', now: '2027-01-26T12:00:00.000Z' }),
-      conditional: null,
-    });
+    const run = filingsRunContext({ bucket, now: '2027-01-26T12:00:00.000Z' });
+    const parse = {
+      state: 'VT',
+      today: '2027-01-26',
+      checkedAt: '2027-01-26T12:00:00.000Z',
+      jurisdictions: [],
+      districts: [],
+      offices: [],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const snapshot = await adapter.fetch({ run, parse, previous: null });
     expect(snapshot).not.toBeNull();
     if (snapshot === null) return;
     const raw = await bucket.getBytes(snapshot.bodyKey);
     expect(raw).not.toBeNull();
     if (raw === null) return;
-    const parsed = adapter.parse(raw);
+    const parsed = adapter.parse(raw, parse);
     expect(parsed.errors).toBe(0);
+    expectNoPersonalData(parsed.rows);
     expect(
       parsed.rows.map((r) => [
         r.row.name,

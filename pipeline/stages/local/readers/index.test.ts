@@ -1164,6 +1164,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'library-district-boards',
     'ny-school-district-guides',
     'ny-nj-party-districts',
+    'ny-boe-uncontested',
     'ny-lwv-east-nassau',
   ],
   OH: [
