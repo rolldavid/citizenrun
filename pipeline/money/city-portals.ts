@@ -62,6 +62,7 @@ export const AUS_TRANSACTIONS = 'tx-austincf-transactions';
 export const AUS_REPORTS = 'tx-austincf-reports';
 export const DAL_TRANSACTIONS = 'tx-dallascf-transactions';
 export const CHI_LOBBY_COMPENSATION = 'il-chicago-lobby-compensation';
+export const CHI_LOBBY_CONTRIBUTIONS = 'il-chicago-lobby-contributions';
 export const MOCO_LOBBY_ACTIVITY = 'md-moco-lobby-activity';
 export const PHL_CAMPAIGN_FINANCE = 'pa-phila-campfin';
 export const PDX_LOBBYING = 'or-portland-lobbying';
@@ -72,6 +73,7 @@ export const SOURCE_IDS = [
   AUS_REPORTS,
   DAL_TRANSACTIONS,
   CHI_LOBBY_COMPENSATION,
+  CHI_LOBBY_CONTRIBUTIONS,
   MOCO_LOBBY_ACTIVITY,
 ] as const;
 
@@ -165,10 +167,10 @@ export const CITY_PORTALS: readonly CityPortal[] = [
     state: 'IL',
     scope: null,
     status: 'lobbying_adapter',
-    sourceIds: [CHI_LOBBY_COMPENSATION],
+    sourceIds: [CHI_LOBBY_COMPENSATION, CHI_LOBBY_CONTRIBUTIONS],
     hosts: ['data.cityofchicago.org'],
     reason: null,
-    note: "The Board of Ethics' lobbyist compensation set (2014 on), by client and quarter.",
+    note: "The Board of Ethics' lobbyist compensation (dw2f-w78u) and lobbyist contributions (p9p7-vfqc) sets (2014 on), aggregated strictly by client/recipient and quarter without lobbyist names.",
   },
   {
     city: 'Montgomery County',
@@ -2314,6 +2316,137 @@ export function createChicagoLobbyAdapter(opts: CityLobbyOptions = {}): StateLob
     },
 
     officialRecords: noOfficials,
+    changed: (ctx) => socrata.changed(ctx),
+    report: () => lobbyReport(counters),
+  };
+}
+
+export const CHI_LOBBY_CONTRIBUTIONS_ID = 'p9p7-vfqc';
+export const CHI_LOBBY_CONTRIBUTIONS_ADAPTER_ID = 'il-chicago-lobby-contributions';
+
+/** The only Chicago lobbyist-contribution columns a query names: recipient, period, and amount. */
+export const CHI_CONTRIB_NAMED_COLUMNS = [
+  'recipient',
+  'period_start',
+  'period_end',
+  'amount',
+] as const;
+
+/** Lobbyist personal identifier columns never requested from Chicago lobbyist contributions. */
+export const CHI_CONTRIB_NEVER_SELECTED = [
+  'lobbyist_id',
+  'lobbyist_first_name',
+  'lobbyist_last_name',
+] as const;
+
+/** Aggregated lobbyist contributions to one recipient in one reporting period (zero donor PII). */
+export type ChicagoLobbyContributionAggregate = {
+  readonly recipient: string;
+  readonly periodStart: string;
+  readonly periodEnd: string;
+  readonly year: number;
+  readonly amountCents: number;
+  readonly contributionCount: number;
+  readonly sourceUrl: string;
+};
+
+/** One page of Chicago's grouped lobbyist contributions query: strictly by recipient and period. */
+export function chiLobbyContribParams(years: readonly number[]): Record<string, string> {
+  const { from, to } = yearsSpan(years);
+  return {
+    $select: 'recipient,period_start,period_end,sum(amount) AS amount_total,count(*) AS row_count',
+    $where: `${datesWhere('period_start', `${String(from)}-01-01`, `${String(to)}-12-31`)} AND recipient IS NOT NULL`,
+    $group: 'recipient,period_start,period_end',
+    $order: 'recipient,period_start,period_end',
+  };
+}
+
+export type ChicagoLobbyContributionsReader = {
+  readonly id: typeof CHI_LOBBY_CONTRIBUTIONS_ADAPTER_ID;
+  readonly state: 'IL';
+  readonly datasets: readonly [typeof CHI_LOBBY_CONTRIBUTIONS];
+  aggregates(
+    ctx: RunContext,
+    years: readonly number[],
+  ): AsyncIterable<ChicagoLobbyContributionAggregate>;
+  changed(ctx: RunContext): Promise<boolean>;
+  report(): LobbyAdapterReport;
+};
+
+/**
+ * Chicago's reader on the Board of Ethics' lobbyist contributions dataset (`p9p7-vfqc`): sums
+ * contributions strictly by recipient and reporting period (`period_start`, `period_end`), never
+ * requesting lobbyist names or identifiers.
+ */
+export function createChicagoLobbyContributionsReader(
+  opts: CityLobbyOptions = {},
+): ChicagoLobbyContributionsReader {
+  const counters = newLobbyCounters();
+  const socrata = socrataLobby(
+    {
+      dataset: CHI_LOBBY_CONTRIBUTIONS,
+      state: 'IL',
+      host: CHI_HOST,
+      named: CHI_CONTRIB_NAMED_COLUMNS,
+    },
+    opts,
+    counters,
+  );
+  return {
+    id: CHI_LOBBY_CONTRIBUTIONS_ADAPTER_ID,
+    state: 'IL',
+    datasets: [CHI_LOBBY_CONTRIBUTIONS],
+
+    async *aggregates(ctx, years): AsyncIterable<ChicagoLobbyContributionAggregate> {
+      if (years.length === 0) return;
+      const wanted = new Set(years);
+      const { socrataId, url } = await socrata.open(ctx);
+      for await (const page of socrata.pages(ctx, socrataId, chiLobbyContribParams(years))) {
+        for (const raw of page) {
+          const row = asRecord(raw);
+          const recipientRaw = row === null ? null : text(row, 'recipient');
+          const periodStart = row === null ? null : dateOf(text(row, 'period_start'));
+          const periodEnd = row === null ? null : dateOf(text(row, 'period_end'));
+          const year = periodStart === null ? NaN : Number(periodStart.slice(0, 4));
+          const count = row === null ? 0 : rowCount(row);
+          if (
+            row === null ||
+            recipientRaw === null ||
+            periodStart === null ||
+            periodEnd === null ||
+            periodEnd < periodStart ||
+            !wanted.has(year) ||
+            count <= 0
+          ) {
+            lobbyDrop(counters, 'row_unreadable');
+            continue;
+          }
+          const cents = filedCents(text(row, 'amount_total') ?? '');
+          if (cents === null) {
+            lobbyDrop(counters, 'unparsable_amount');
+            continue;
+          }
+          if (cents < 0) {
+            lobbyDrop(counters, 'negative_amount');
+            continue;
+          }
+          if (cents === 0) {
+            lobbyDrop(counters, 'zero_amount');
+            continue;
+          }
+          yield {
+            recipient: oneSpace(recipientRaw),
+            periodStart,
+            periodEnd,
+            year,
+            amountCents: cents,
+            contributionCount: count,
+            sourceUrl: url,
+          };
+        }
+      }
+    },
+
     changed: (ctx) => socrata.changed(ctx),
     report: () => lobbyReport(counters),
   };

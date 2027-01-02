@@ -174,6 +174,7 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'New York City Campaign Finance Board', url: 'https://www.nyccfb.info/' },
   { name: 'Los Angeles City Ethics Commission', url: 'https://data.lacity.org/' },
   { name: 'Los Angeles City Ethics Commission', url: 'https://data.lacity.org/' },
+  { name: 'Los Angeles City Ethics Commission', url: 'https://data.lacity.org/' },
   { name: 'San Francisco Ethics Commission', url: 'https://data.sf.gov/' },
   { name: 'San Francisco Ethics Commission', url: 'https://data.sf.gov/' },
   { name: 'San Francisco Ethics Commission', url: 'https://data.sf.gov/' },
@@ -224,4 +225,8 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'State of Oregon', url: 'https://data.oregon.gov/' },
   { name: 'Office of the Comptroller of the Commonwealth of Massachusetts', url: 'https://cthru.data.socrata.com/' },
   { name: 'City of New York', url: 'https://data.cityofnewyork.us/' },
+  { name: 'Office of the Los Angeles City Controller', url: 'https://controllerdata.lacity.org/' },
+  { name: 'City and County of San Francisco', url: 'https://data.sfgov.org/' },
+  { name: 'Broome County, New York', url: 'https://data.ny.gov/' },
+  { name: 'City of Seattle', url: 'https://data.seattle.gov/' },
 ] as const;

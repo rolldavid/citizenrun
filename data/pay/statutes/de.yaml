@@ -156,3 +156,47 @@ entries:
     full_time: null
     hours_per_week: null
     note: Local school board members receive no compensation under 14 Del. C. § 1046.
+  - key: de-state-senate
+    office_types:
+      - state-senate
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^state-senate$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 5430800
+      period: year
+      source_url: https://delcode.delaware.gov/title29/c007/index.html
+      quote: A member of the Senate and the House of Representatives is to receive an annual salary, as determined in the annual appropriations act, for the period commencing on the day after Election Day in the year in which the member is elected and extending through Election Day in the year in which the term expires.
+      citation: 29 Del. C. § 710(b)-(c); 85 Del. Laws ch. 324 (FY 2027 Budget Act, SB 335) § 10 ($54,308 base annual salary)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Additional statutory yearly leadership/committee compensation under 29 Del. C. § 710(c): President Pro Tempore $20,291; Majority/Minority Leader $12,624; JFC Chair/Vice Chair $11,688; JFC Member $9,620; Majority/Minority Whip $7,950; Capital Improvement or Legislative Oversight Chair/Vice Chair $4,670; members $3,929.'
+  - key: de-state-house
+    office_types:
+      - state-house
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^state-house$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 5430800
+      period: year
+      source_url: https://delcode.delaware.gov/title29/c007/index.html
+      quote: A member of the Senate and the House of Representatives is to receive an annual salary, as determined in the annual appropriations act, for the period commencing on the day after Election Day in the year in which the member is elected and extending through Election Day in the year in which the term expires.
+      citation: 29 Del. C. § 710(b)-(c); 85 Del. Laws ch. 324 (FY 2027 Budget Act, SB 335) § 10 ($54,308 base annual salary)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Additional statutory yearly leadership/committee compensation under 29 Del. C. § 710(c): Speaker of the House $20,291; Majority/Minority Leader $12,624; JFC Chair/Vice Chair $11,688; JFC Member $9,620; Majority/Minority Whip $7,950; Capital Improvement or Legislative Oversight Chair/Vice Chair $4,670; members $3,929.'

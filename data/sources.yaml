@@ -40867,6 +40867,65 @@
     - primary_general_flg
     - election_date
 
+- id: ca-laethics-expenditures
+  kind: dataset
+  name: 'Los Angeles City Campaign Expenditures, 5mrt-4zhe'
+  publisher: 'Los Angeles City Ethics Commission'
+  url: https://data.lacity.org/resource/5mrt-4zhe.json
+  terms_url: https://data.lacity.org/d/5mrt-4zhe
+  terms_read_on: 2027-01-02
+  basis: 'Published by the Los Angeles City Ethics Commission on data.lacity.org; the City disclaimer (https://disclaimer.lacity.gov/disclaimer.htm) limits liability and places no restriction on automated reading.'
+  licence_spdx: null
+  attribution: 'Los Angeles City Ethics Commission'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: CA
+  robots_decisions:
+    - {
+        url: 'https://data.lacity.org/resource/5mrt-4zhe.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2027-01-02,
+      }
+  hosts: [data.lacity.org]
+  notes: 'Socrata SoQL. Metadata https://data.lacity.org/api/views/5mrt-4zhe.json lists 29 columns for Form 460 candidate campaign expenditures (Schedules D, E, F, G, H). The adapter queries only grouped sums per committee, statement period, and expenditure type, never selecting payee names, addresses, intermediary names, memos, or free-text descriptions.'
+  fetch_class: api
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the scope's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml.",
+    }
+  fields:
+    - cand_lname
+    - cand_fname
+    - cand_name
+    - cmt_id
+    - cmt_name
+    - cmt_type
+    - office_typ
+    - dist_num
+    - seat_desc
+    - form
+    - exp_date
+    - payee_name
+    - payee_fname
+    - payee_lname
+    - payee_cmt_id
+    - payee_addr_cty
+    - payee_addr_st
+    - payee_addr_zip
+    - int_name
+    - exp_type
+    - exp_desc
+    - exp_amount
+    - amt_outstd_beg
+    - amt_incurred
+    - amt_received
+    - amt_outstd_end
+    - per_beg_date
+    - per_end_date
+    - memo
+
 - id: ca-sfethics-cf
   kind: dataset
   name: 'San Francisco Campaign Finance - Transactions, pitq-e56w'
@@ -41326,6 +41385,47 @@
     - compensation_amount
     - client_id
     - client_name
+    - created_date
+
+- id: il-chicago-lobby-contributions
+  kind: dataset
+  name: 'Chicago Lobbyist Data - Contributions, p9p7-vfqc'
+  publisher: 'City of Chicago Board of Ethics'
+  url: https://data.cityofchicago.org/resource/p9p7-vfqc.json
+  terms_url: https://www.chicago.gov/city/en/narr/foia/data_disclaimer.html
+  terms_read_on: 2027-01-02
+  basis: 'City of Chicago Data Terms of Use: the City provides the data "as a service to the public" on an "as is" basis; no term limits automated reading. SoQL queries aggregate strictly by recipient and reporting period, never selecting lobbyist names or identifiers.'
+  licence_spdx: null
+  attribution: 'City of Chicago'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: IL
+  robots_decisions:
+    - {
+        url: 'https://data.cityofchicago.org/resource/p9p7-vfqc.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2027-01-02,
+      }
+  hosts: [data.cityofchicago.org]
+  notes: 'Socrata SoQL. Metadata https://data.cityofchicago.org/api/views/p9p7-vfqc.json lists 10 columns for quarterly lobbyist campaign contributions from 2014 onward. The reader queries only grouped sums per recipient and reporting period (period_start, period_end) and never selects lobbyist_id, lobbyist_first_name, or lobbyist_last_name.'
+  fetch_class: api
+  credit: false
+  cadence: weekly
+  schedule:
+    {
+      none: 'Read by a city lobbying run once the lobbying registry has a local scope; until then the reader is built and tested only.',
+    }
+  fields:
+    - contribution_id
+    - period_start
+    - period_end
+    - contribution_date
+    - recipient
+    - amount
+    - lobbyist_id
+    - lobbyist_first_name
+    - lobbyist_last_name
     - created_date
 
 - id: md-moco-lobby-activity
@@ -89271,6 +89371,86 @@
   cadence: yearly
   schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
 
+- id: socrata-pay-controllerdatalacityorg-i2m4-kg2v
+  kind: dataset
+  name: 'City of Los Angeles Salary Rate for Elected Officials'
+  publisher: 'Office of the Los Angeles City Controller'
+  url: https://controllerdata.lacity.org/resource/i2m4-kg2v.json
+  terms_url: https://controllerdata.lacity.org/
+  terms_read_on: 2027-01-02
+  basis: 'Published by the Los Angeles City Controller on its official open data portal; the dataset contains no employee name column, and SoQL requests select strictly title and annual_rate for elected city officials.'
+  licence_spdx: null
+  attribution: 'Office of the Los Angeles City Controller'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: CA
+  hosts: [controllerdata.lacity.org]
+  fetch_class: api
+  fields: [title, annual_rate]
+  notes: 'Queries strictly title and annual_rate for Mayor, City Attorney, Controller, and Council Member; dataset contains no personal identifiers.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-datasfgovorg-88g8-5mnd
+  kind: dataset
+  name: 'City and County of San Francisco Employee Compensation'
+  publisher: 'City and County of San Francisco Office of the Controller'
+  url: https://data.sfgov.org/resource/88g8-5mnd.json
+  terms_url: https://data.sfgov.org/
+  terms_read_on: 2027-01-02
+  basis: 'Published by the City and County of San Francisco under the Open Data Commons Public Domain Dedication and License (PDDL); SoQL requests select strictly job, salaries, and year filtered to fiscal-year records for elected city/county titles so no employee identifier is ever requested.'
+  licence_spdx: PDDL-1.0
+  attribution: 'City and County of San Francisco'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: CA
+  hosts: [data.sfgov.org]
+  fetch_class: api
+  fields: [job, salaries, year]
+  notes: 'Queries strictly job, salaries, and year with year_type = Fiscal for Mayor, Member Board of Supervisors, District Attorney, Sheriff, City Attorney, Assessor, Treasurer, and Public Defender; employee_identifier is never selected.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-datanygov-jie5-3b37
+  kind: dataset
+  name: 'Broome County Annual Employee Earnings'
+  publisher: 'Broome County, New York (via Open NY)'
+  url: https://data.ny.gov/resource/jie5-3b37.json
+  terms_url: https://data.ny.gov/download/77gx-ii52/application/pdf
+  terms_read_on: 2027-01-02
+  basis: 'Published by Broome County via Open NY; SoQL requests select strictly position_title, regular_earnings, and earnings_year filtered to elected county titles so employee_name is never requested.'
+  licence_spdx: null
+  attribution: 'Broome County, New York'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: NY
+  hosts: [data.ny.gov]
+  fetch_class: api
+  fields: [position_title, regular_earnings, earnings_year]
+  notes: 'Queries strictly position_title, regular_earnings, and earnings_year for County Executive, Sheriff, District Attorney, County Clerk, and Legislator; employee_name is never requested.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-dataseattlegov-2khk-5ukd
+  kind: dataset
+  name: 'City of Seattle Wage Data'
+  publisher: 'City of Seattle'
+  url: https://data.seattle.gov/resource/2khk-5ukd.json
+  terms_url: https://data.seattle.gov/
+  terms_read_on: 2027-01-02
+  basis: 'Published by the City of Seattle as Public Domain on Seattle Open Data; SoQL requests select strictly job_title and hourly_rate filtered to elected city titles and annualize by 2,080 hours so employee first_name and last_name are never requested.'
+  licence_spdx: null
+  attribution: 'City of Seattle'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: WA
+  hosts: [data.seattle.gov]
+  fetch_class: api
+  fields: [job_title, hourly_rate]
+  notes: 'Queries strictly job_title and hourly_rate for Mayor, City Attorney, Councilmember - At Large, and Councilmember - District, annualizing hourly rates by 2,080 hours; first_name and last_name are never requested.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
 - id: ak-matsu-gis
   kind: crawl_host
   name: 'Matanuska-Susitna Borough Open Data GIS Server'
@@ -89288,7 +89468,7 @@
   fetch_class: api
   notes: 'Provides GeoJSON assembly and school board district boundaries for Matanuska-Susitna Borough, Alaska.'
   cadence: yearly
-  schedule: { workflow: pipeline-base.yml, job: base, cron: '11 4 * * 0' }
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: sd-sioux-falls-gis
   kind: crawl_host
@@ -89307,4 +89487,4 @@
   fetch_class: api
   notes: 'Provides GeoJSON city council district boundaries for the City of Sioux Falls, South Dakota.'
   cadence: yearly
-  schedule: { workflow: pipeline-base.yml, job: base, cron: '11 4 * * 0' }
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }

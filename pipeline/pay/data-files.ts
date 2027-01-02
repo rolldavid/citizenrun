@@ -190,6 +190,12 @@ export const SocrataPayrollFileSchema = z.strictObject({
         year_values: z.array(z.int().min(PAY_FIRST_YEAR).max(2100)).min(1).max(100).nullable(),
         /** Round extracted salary amounts to the nearest whole dollar before grouping. */
         round_to_dollar: z.boolean().optional(),
+        /** Convert an hourly wage column into an annual salary using a 2,080-hour full-time year. */
+        annualize_hourly_2080: z.boolean().optional(),
+        /** Optional equality filter column applied in SoQL $where (never added to $select). */
+        filter_column: z.string().optional(),
+        /** Value matched against `filter_column` in SoQL $where. */
+        filter_value: z.string().optional(),
         positions: z.array(PositionMapRowSchema).min(1).max(40),
       }),
     )
@@ -379,6 +385,12 @@ export async function loadSocrataPayroll(dir: string = dataDir()): Promise<Socra
     }
     if (dataset.year_column === null && dataset.year_column_kind !== undefined) {
       problems.push(`${where}: year_column_kind needs a year_column`);
+    }
+    if ((dataset.filter_column === undefined) !== (dataset.filter_value === undefined)) {
+      problems.push(`${where}: filter_column and filter_value must be set together`);
+    }
+    if (dataset.annualize_hourly_2080 === true && dataset.period !== 'year') {
+      problems.push(`${where}: annualize_hourly_2080 requires period: year`);
     }
     const years = dataset.year_values ?? [];
     if (years.some((year, j) => j > 0 && year <= (years[j - 1] ?? year))) {

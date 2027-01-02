@@ -42,3 +42,45 @@ entries:
     full_time: null
     hours_per_week: null
     note: 'South Carolina soil and water conservation district commissioners serve without compensation; reimbursement of necessary travel expenses applies.'
+  - key: sc-state-senate
+    office_types: ['state-senate']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^state-senate$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 1040000
+      period: year
+      source_url: https://www.scstatehouse.gov/code/t02c003.php
+      quote: 'Beginning with the 128th General Assembly, members of the General Assembly shall annually receive as legislative compensation fifteen thousand dollars at a daily remuneration rate in accordance with Article III, Section 9 of the State Constitution and an in-district legislative service allowance of thirty-two thousand five hundred dollars as adjusted pursuant to subsection (C).'
+      citation: 'S.C. Code § 2-3-20 (as amended by 2026 Act No. 200); S.C. Act 259 of 2026, Part IA, § 91A.I ($10,400 FY 2026-27 base salary)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY 2026-27 base salary is $10,400; 2026 Act No. 200 sets legislative compensation at $15,000 plus a $32,500 in-district legislative service allowance beginning with the 128th General Assembly (with biennial chained-CPI adjustments capped at 5%).'
+  - key: sc-state-house
+    office_types: ['state-house']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^state-house$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 1040000
+      period: year
+      source_url: https://www.scstatehouse.gov/code/t02c003.php
+      quote: 'Beginning with the 128th General Assembly, members of the General Assembly shall annually receive as legislative compensation fifteen thousand dollars at a daily remuneration rate in accordance with Article III, Section 9 of the State Constitution and an in-district legislative service allowance of thirty-two thousand five hundred dollars as adjusted pursuant to subsection (C).'
+      citation: 'S.C. Code § 2-3-20 (as amended by 2026 Act No. 200); S.C. Act 259 of 2026, Part IA, § 91B.I ($10,400 FY 2026-27 base salary)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY 2026-27 base salary is $10,400; 2026 Act No. 200 sets legislative compensation at $15,000 plus a $32,500 in-district legislative service allowance beginning with the 128th General Assembly (with biennial chained-CPI adjustments capped at 5%).'

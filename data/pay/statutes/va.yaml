@@ -66,3 +66,169 @@ entries:
       citation: 'Va. Code § 15.2-1630'
     hours_per_week: null
     note: null
+
+  - key: va-state-senate
+    office_types:
+      - state-senate
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^state-senate$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 1800000
+      period: year
+      source_url: https://budget.lis.virginia.gov/item/2026/2/HB30/Chapter/1/1/
+      quote: 'The salaries of the members of the Senate shall be $18,000 per year through January 12, 2028, and $50,000 per year effective January 13, 2028.'
+      citation: 'Va. Code § 30-19.11; 2026 Va. Acts Spec. Sess. I, ch. 1 (HB 30), Item 1 B.1'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'General Assembly salaries are prescribed in the General Appropriation Act pursuant to Va. Code § 30-19.11; increases to $50,000 per year effective January 13, 2028.'
+
+  - key: va-house-of-delegates
+    office_types:
+      - state-house
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^state-house$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 1764000
+      period: year
+      source_url: https://budget.lis.virginia.gov/item/2026/2/HB30/Chapter/1/1/
+      quote: 'The salaries of other members of the House of Delegates shall be $17,640 per year through January 12, 2028, and $50,000 per year effective January 13, 2028.'
+      citation: 'Va. Code § 30-19.11; 2026 Va. Acts Spec. Sess. I, ch. 1 (HB 30), Item 1 B.1'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Speaker of the House receives $36,321 per year through January 12, 2028 and $72,000 per year effective January 13, 2028; other delegates increase to $50,000 per year effective January 13, 2028.'
+
+  - key: va-sheriff-floor-pop-under-70k
+    office_types:
+      - sheriff
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: '^(?:county|city)-sheriff$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 0
+      population_max: 69999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 11712800
+      period: year
+      annual_floor_cents: 11712800
+      source_url: https://budget.lis.virginia.gov/item/2026/2/HB30/Chapter/1/60/
+      quote: 'The annual salaries of the sheriffs of the counties and cities of the Commonwealth shall be as hereinafter prescribed, according to the population of the city or county served and whether the sheriff is charged with civil processing and courtroom security responsibilities only, or the added responsibilities of law enforcement or operation of a jail, or both.'
+      citation: 'Va. Code § 15.2-1609.2; 2026 Va. Acts Spec. Sess. I, ch. 1 (HB 30), Item 60 A.1 (pop. 0-69,999 FY2027 floor $117,128)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (Aug 1, 2026 - Jun 30, 2027) Compensation Board schedule for pop. 0-69,999: $117,128 (no law enforcement or jail), $124,767 (law enforcement or jail), $127,312 (law enforcement and jail); FY2028 tiers are $121,227 / $129,134 / $131,768. Localities may supplement under Va. Code § 15.2-1605.1.'
+
+  - key: va-sheriff-floor-pop-70k-99k
+    office_types:
+      - sheriff
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: '^(?:county|city)-sheriff$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 70000
+      population_max: 99999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 13014300
+      period: year
+      annual_floor_cents: 13014300
+      source_url: https://budget.lis.virginia.gov/item/2026/2/HB30/Chapter/1/60/
+      quote: 'The annual salaries of the sheriffs of the counties and cities of the Commonwealth shall be as hereinafter prescribed, according to the population of the city or county served and whether the sheriff is charged with civil processing and courtroom security responsibilities only, or the added responsibilities of law enforcement or operation of a jail, or both.'
+      citation: 'Va. Code § 15.2-1609.2; 2026 Va. Acts Spec. Sess. I, ch. 1 (HB 30), Item 60 A.1 (pop. 70,000-99,999 FY2027 floor $130,143)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 Compensation Board schedule for pop. 70,000-99,999: $130,143 (no law enforcement or jail), $138,629 (law enforcement or jail), $141,457 (law enforcement and jail); FY2028 tiers are $134,698 / $143,481 / $146,408.'
+
+  - key: va-sheriff-floor-pop-100k-174k
+    office_types:
+      - sheriff
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: '^(?:county|city)-sheriff$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 100000
+      population_max: 174999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 14460000
+      period: year
+      annual_floor_cents: 14460000
+      source_url: https://budget.lis.virginia.gov/item/2026/2/HB30/Chapter/1/60/
+      quote: 'The annual salaries of the sheriffs of the counties and cities of the Commonwealth shall be as hereinafter prescribed, according to the population of the city or county served and whether the sheriff is charged with civil processing and courtroom security responsibilities only, or the added responsibilities of law enforcement or operation of a jail, or both.'
+      citation: 'Va. Code § 15.2-1609.2; 2026 Va. Acts Spec. Sess. I, ch. 1 (HB 30), Item 60 A.1 (pop. 100,000-174,999 FY2027 floor $144,600)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 Compensation Board schedule for pop. 100,000-174,999: $144,600 (no law enforcement or jail), $154,031 (law enforcement or jail), $157,179 (law enforcement and jail); FY2028 tiers are $149,661 / $159,422 / $162,680.'
+
+  - key: va-sheriff-floor-pop-175k-249k
+    office_types:
+      - sheriff
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: '^(?:county|city)-sheriff$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 175000
+      population_max: 249999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 15220900
+      period: year
+      annual_floor_cents: 15220900
+      source_url: https://budget.lis.virginia.gov/item/2026/2/HB30/Chapter/1/60/
+      quote: 'The annual salaries of the sheriffs of the counties and cities of the Commonwealth shall be as hereinafter prescribed, according to the population of the city or county served and whether the sheriff is charged with civil processing and courtroom security responsibilities only, or the added responsibilities of law enforcement or operation of a jail, or both.'
+      citation: 'Va. Code § 15.2-1609.2; 2026 Va. Acts Spec. Sess. I, ch. 1 (HB 30), Item 60 A.1 (pop. 175,000-249,999 FY2027 floor $152,209)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 Compensation Board schedule for pop. 175,000-249,999: $152,209 (no law enforcement or jail), $162,141 (law enforcement or jail), $165,447 (law enforcement and jail); FY2028 tiers are $157,536 / $167,816 / $171,238.'
+
+  - key: va-sheriff-floor-pop-250k-plus
+    office_types:
+      - sheriff
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: '^(?:county|city)-sheriff$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 250000
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 17096400
+      period: year
+      annual_floor_cents: 17096400
+      source_url: https://budget.lis.virginia.gov/item/2026/2/HB30/Chapter/1/60/
+      quote: 'The annual salaries of the sheriffs of the counties and cities of the Commonwealth shall be as hereinafter prescribed, according to the population of the city or county served and whether the sheriff is charged with civil processing and courtroom security responsibilities only, or the added responsibilities of law enforcement or operation of a jail, or both.'
+      citation: 'Va. Code § 15.2-1609.2; 2026 Va. Acts Spec. Sess. I, ch. 1 (HB 30), Item 60 A.1 (pop. 250,000+ FY2027 floor $170,964)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 Compensation Board schedule for pop. 250,000+: $170,964 (no law enforcement or jail), $181,075 (law enforcement or jail), $183,831 (law enforcement and jail); FY2028 tiers are $176,948 / $187,413 / $190,265.'

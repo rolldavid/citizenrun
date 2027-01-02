@@ -656,4 +656,73 @@ describe('a dataset in the pay stage', () => {
       ),
     ).toThrow(SocrataPayrollError);
   });
+
+  it('annualizes hourly rates by 2080 hours when annualize_hourly_2080 is enabled and applies filter_column without selecting it', () => {
+    const hourlyDataset: SocrataPayrollDataset = {
+      ...FIXTURE_DATASET,
+      amount_column: 'hourly_rate',
+      year_column: null,
+      year_values: null,
+      annualize_hourly_2080: true,
+      positions: [
+        { position: 'Mayor', office_type_id: 'mayor', title_contains: null },
+        {
+          position: 'Councilmember - At Large',
+          office_type_id: 'city-council',
+          title_contains: null,
+        },
+      ],
+    };
+    const parsed = parsePayrollAnswer(
+      hourlyDataset,
+      [
+        { job_title: 'Mayor', hourly_rate: '130.93' },
+        { job_title: 'Councilmember - At Large', hourly_rate: '84.63' },
+      ],
+      2026,
+    );
+    expect(parsed.map((r) => [r.position, r.rate])).toEqual([
+      ['Mayor', { kind: 'salary', amount_cents: 27_233_440, period: 'year' }],
+      ['Councilmember - At Large', { kind: 'salary', amount_cents: 17_603_040, period: 'year' }],
+    ]);
+
+    const filteredDataset: SocrataPayrollDataset = {
+      ...FIXTURE_DATASET,
+      filter_column: 'year_type',
+      filter_value: 'Fiscal',
+    };
+    const url = new URL(payrollUrl(filteredDataset, 2026));
+    expect(url.searchParams.get('$select')).toBe('job_title,annual_rate,year');
+    expect(url.searchParams.get('$where')).toBe(
+      "job_title in('Clerk''s Office Head', 'Council Member', 'Mayor') and year_type = 'Fiscal' and year::text = '2026'",
+    );
+  });
+
+  it('registers LA, SF, Broome County, and Seattle Socrata payrolls with strictly zero-PII SoQL columns', async () => {
+    const piiColumns =
+      /(?:^|,)(?:name|first_name|last_name|employee_name|employee_identifier|name_first|name_last|mid_init)(?:,|$)/i;
+    for (const [id, expectedJurisdiction, expectedSelect] of [
+      ['socrata-pay-controllerdatalacityorg-i2m4-kg2v', 'census:161174', 'title,annual_rate'],
+      ['socrata-pay-datasfgovorg-88g8-5mnd', 'census:161258', 'job,salaries,year'],
+      [
+        'socrata-pay-datanygov-jie5-3b37',
+        'census:131191',
+        'position_title,regular_earnings,earnings_year',
+      ],
+      ['socrata-pay-dataseattlegov-2khk-5ukd', 'census:184255', 'job_title,hourly_rate'],
+    ] as const) {
+      const dataset = await realDataset(id);
+      expect(dataset.jurisdiction_key).toBe(expectedJurisdiction);
+      const url = new URL(payrollUrl(dataset));
+      const select = url.searchParams.get('$select') ?? '';
+      expect(select).toBe(expectedSelect);
+      expect(piiColumns.test(select)).toBe(false);
+    }
+    const sf = await realDataset('socrata-pay-datasfgovorg-88g8-5mnd');
+    expect(new URL(payrollUrl(sf, 2026)).searchParams.get('$where')).toContain(
+      "year_type = 'Fiscal'",
+    );
+    const seattle = await realDataset('socrata-pay-dataseattlegov-2khk-5ukd');
+    expect(seattle.annualize_hourly_2080).toBe(true);
+  });
 });

@@ -869,7 +869,11 @@ describe('the ca-laethics registry entry', () => {
     expect(stateAdapterFor('CA-LAC', registry)).toBe(caLaethicsEntry);
     expect(stateAdapterFor('CA', registry)?.id).toBe('ca-calaccess');
     expect(caLaethicsEntry.profile).toBe(caLaethicsProfile);
-    expect(caLaethicsProfile.datasets).toEqual(['ca-laethics-cf']);
+    expect(caLaethicsProfile.datasets).toEqual([
+      'ca-laethics-cf',
+      'ca-laethics-expenditures',
+      'ca-laethics-statements',
+    ]);
     expect(caLaethicsProfile.tiers).toEqual(['jurisdiction_office_full_name', 'full_name']);
     expect(caLaethicsProfile.statewideOfficeOf?.('Mayor')).toBeNull();
     expect(caLaethicsEntry.create(unclassifiedStateClassifier())).not.toBe(

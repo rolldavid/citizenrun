@@ -217,6 +217,12 @@ const EXPECTED: Readonly<Record<(typeof STATES)[number], Readonly<Record<string,
       pay_max: { amount_cents: 80000, period: 'month', annual_cap_cents: null },
       citation: 'La. R.S. 17:56(A)(1)',
     },
+    'police-jury-member-compensation-maximum': {
+      office_types: ['county-commission'],
+      pay: null,
+      pay_max: { amount_cents: 160000, period: 'month', annual_cap_cents: null },
+      citation: 'La. R.S. 33:1233(A)(2)(b)(ii)',
+    },
   },
   VA: {
     'soil-water-director-unpaid': {
@@ -239,6 +245,58 @@ const EXPECTED: Readonly<Record<(typeof STATES)[number], Readonly<Record<string,
       full_time: true,
       citation: 'Va. Code § 15.2-1630',
     },
+    'va-state-senate': {
+      office_types: ['state-senate'],
+      pay: { kind: 'salary', amount_cents: 1_800_000, period: 'year' },
+      pay_max: null,
+      citation: 'Va. Code § 30-19.11; 2026 Va. Acts Spec. Sess. I, ch. 1 (HB 30), Item 1 B.1',
+    },
+    'va-house-of-delegates': {
+      office_types: ['state-house'],
+      pay: { kind: 'salary', amount_cents: 1_764_000, period: 'year' },
+      pay_max: null,
+      citation: 'Va. Code § 30-19.11; 2026 Va. Acts Spec. Sess. I, ch. 1 (HB 30), Item 1 B.1',
+    },
+    'va-sheriff-floor-pop-under-70k': {
+      office_types: ['sheriff'],
+      pay: null,
+      pay_max: null,
+      pay_min: { amount_cents: 11_712_800, period: 'year', annual_floor_cents: 11_712_800 },
+      citation:
+        'Va. Code § 15.2-1609.2; 2026 Va. Acts Spec. Sess. I, ch. 1 (HB 30), Item 60 A.1 (pop. 0-69,999 FY2027 floor $117,128)',
+    },
+    'va-sheriff-floor-pop-70k-99k': {
+      office_types: ['sheriff'],
+      pay: null,
+      pay_max: null,
+      pay_min: { amount_cents: 13_014_300, period: 'year', annual_floor_cents: 13_014_300 },
+      citation:
+        'Va. Code § 15.2-1609.2; 2026 Va. Acts Spec. Sess. I, ch. 1 (HB 30), Item 60 A.1 (pop. 70,000-99,999 FY2027 floor $130,143)',
+    },
+    'va-sheriff-floor-pop-100k-174k': {
+      office_types: ['sheriff'],
+      pay: null,
+      pay_max: null,
+      pay_min: { amount_cents: 14_460_000, period: 'year', annual_floor_cents: 14_460_000 },
+      citation:
+        'Va. Code § 15.2-1609.2; 2026 Va. Acts Spec. Sess. I, ch. 1 (HB 30), Item 60 A.1 (pop. 100,000-174,999 FY2027 floor $144,600)',
+    },
+    'va-sheriff-floor-pop-175k-249k': {
+      office_types: ['sheriff'],
+      pay: null,
+      pay_max: null,
+      pay_min: { amount_cents: 15_220_900, period: 'year', annual_floor_cents: 15_220_900 },
+      citation:
+        'Va. Code § 15.2-1609.2; 2026 Va. Acts Spec. Sess. I, ch. 1 (HB 30), Item 60 A.1 (pop. 175,000-249,999 FY2027 floor $152,209)',
+    },
+    'va-sheriff-floor-pop-250k-plus': {
+      office_types: ['sheriff'],
+      pay: null,
+      pay_max: null,
+      pay_min: { amount_cents: 17_096_400, period: 'year', annual_floor_cents: 17_096_400 },
+      citation:
+        'Va. Code § 15.2-1609.2; 2026 Va. Acts Spec. Sess. I, ch. 1 (HB 30), Item 60 A.1 (pop. 250,000+ FY2027 floor $170,964)',
+    },
   },
   IN: {
     'in-prosecuting-attorney-floor': {
@@ -249,6 +307,13 @@ const EXPECTED: Readonly<Record<(typeof STATES)[number], Readonly<Record<string,
       citation:
         'Chief Justice of Indiana letter to State Budget Agency (March 5, 2024), IC 33-39-6-5, prosecuting attorney statutory floor (60% part-time minimum)',
     },
+    'in-trial-judge-statutory-base-floor': {
+      office_types: ['trial-judge'],
+      pay: null,
+      pay_max: null,
+      pay_min: { amount_cents: 11050000, period: 'year', annual_floor_cents: 11050000 },
+      citation: 'IC 33-38-5-6(a)',
+    },
   },
 };
 
@@ -258,7 +323,7 @@ const HOSTS: Readonly<Record<(typeof STATES)[number], readonly string[]>> = {
   NC: ['www.ncleg.gov'],
   TX: ['tcss.legis.texas.gov', 'www.txcourts.gov', 'www.lbb.texas.gov'],
   LA: ['legis.la.gov'],
-  VA: ['law.lis.virginia.gov'],
+  VA: ['law.lis.virginia.gov', 'budget.lis.virginia.gov'],
   IN: ['iga.in.gov', 'www.in.gov'],
 };
 

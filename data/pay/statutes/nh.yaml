@@ -47,3 +47,48 @@ entries:
     full_time: null
     hours_per_week: null
     note: Statutory $100 annual salary for elected county registers of probate under RSA 548:17.
+  - key: nh-executive-council
+    office_types:
+      - statewide-executive-other
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^executive-council(?:or)?(?:-district-[1-5])?$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 2012900
+      period: year
+      source_url: https://gc.nh.gov/rsa/html/VI/94/94-1-a.htm
+      quote: "II. The salary wages for the positions set forth below shall be as follows commencing July 12, 2024: Maximum Governor's councilors $20,129"
+      citation: "RSA 4:42 and RSA 94:1-a, II (Governor's councilors annual salary $20,129 commencing July 12, 2024; RSA 4:41 repealed by 1961, 221:6)"
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: RSA 4:42 prescribes that members of the Governor's Council receive the salary set in RSA 94:1-a, II ($20,129 per year commencing July 12, 2024).
+  - key: nh-general-court
+    office_types:
+      - state-senate
+      - state-house
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^(?:state-senate|state-house)$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 10000
+      period: year
+      source_url: https://gc.nh.gov/orientation/documents/Legislator%20Mileage%20Reimbursement%20Policy.pdf
+      quote: The presiding officers of both houses of the legislature, shall severally receive out of the state treasury as compensation in full for their services for the term elected the sum of $250, and all other members thereof, seasonably attending and not departing without license, the sum of $200
+      citation: N.H. Const. pt. II, art. 15 ($200 per two-year term, $100 annual equivalent; presiding officers $250 per term; RSA 14:15 repealed by 1963, 284:2)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Constitutional compensation is $200 per two-year term ($100 annual equivalent) for regular members of the Senate and House of Representatives and $250 per term for presiding officers; mileage is separately governed by RSA 14:15-a.

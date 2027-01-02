@@ -23,6 +23,7 @@ import { appendAll } from '../../lib/arrays.ts';
 
 /** The data/sources.yaml ids of data/pay/socrata-payroll.yaml's datasets (a test holds them equal). */
 export const SOURCE_IDS = [
+  'socrata-pay-controllerdatalacityorg-i2m4-kg2v',
   'socrata-pay-cthrudatasocratacom-9ttk-7vz6',
   'socrata-pay-databloomingtoningov-fcnf-g862',
   'socrata-pay-databrlagov-g9vh-zeiw',
@@ -32,7 +33,10 @@ export const SOURCE_IDS = [
   'socrata-pay-datacityofnewyorkus-k397-673e',
   'socrata-pay-datamacoupincountyilgov-mvgg-3mfu',
   'socrata-pay-datanorfolkgov-4fsk-z8s8',
+  'socrata-pay-datanygov-jie5-3b37',
   'socrata-pay-dataoregongov-4cmg-5yp4',
+  'socrata-pay-dataseattlegov-2khk-5ukd',
+  'socrata-pay-datasfgovorg-88g8-5mnd',
   'socrata-pay-datavermontgov-jgqy-2smf',
 ] as const;
 
@@ -113,7 +117,10 @@ function mappedTitles(dataset: SocrataPayrollDataset): string[] {
  */
 export function payrollWhere(dataset: SocrataPayrollDataset, year?: number): string {
   const title = fieldName(dataset.title_column);
-  const where = `${title} in(${mappedTitles(dataset).map(soqlText).join(', ')})`;
+  let where = `${title} in(${mappedTitles(dataset).map(soqlText).join(', ')})`;
+  if (dataset.filter_column !== undefined && dataset.filter_value !== undefined) {
+    where = `${where} and ${fieldName(dataset.filter_column)} = ${soqlText(dataset.filter_value)}`;
+  }
   if (dataset.year_column === null) {
     return where;
   }
@@ -228,12 +235,10 @@ export function parsePayrollAnswer(
     // A zero amount is not a stated pay: payrolls leave the column at 0 where the position's
     // pay is kept elsewhere, so 0 reads as unknown, never as an unpaid office.
     const rawGiven = amountCents(cells[dataset.amount_column]);
+    const scaled =
+      rawGiven === null ? null : dataset.annualize_hourly_2080 ? rawGiven * 2080 : rawGiven;
     const given =
-      rawGiven === null
-        ? null
-        : dataset.round_to_dollar
-          ? Math.round(rawGiven / 100) * 100
-          : rawGiven;
+      scaled === null ? null : dataset.round_to_dollar ? Math.round(scaled / 100) * 100 : scaled;
     const amount = given === null || given === 0 ? null : given;
     let rate: RegisterRate | null = null;
     let paid: number | null = null;

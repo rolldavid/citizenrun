@@ -187,6 +187,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - New York City Campaign Finance Board: https://www.nyccfb.info/
 - Los Angeles City Ethics Commission: https://data.lacity.org/
 - Los Angeles City Ethics Commission: https://data.lacity.org/
+- Los Angeles City Ethics Commission: https://data.lacity.org/
 - San Francisco Ethics Commission: https://data.sf.gov/
 - San Francisco Ethics Commission: https://data.sf.gov/
 - San Francisco Ethics Commission: https://data.sf.gov/
@@ -237,6 +238,10 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - State of Oregon: https://data.oregon.gov/
 - Office of the Comptroller of the Commonwealth of Massachusetts: https://cthru.data.socrata.com/
 - City of New York: https://data.cityofnewyork.us/
+- Office of the Los Angeles City Controller: https://controllerdata.lacity.org/
+- City and County of San Francisco: https://data.sfgov.org/
+- Broome County, New York: https://data.ny.gov/
+- City of Seattle: https://data.seattle.gov/
 
 ## Sources
 
@@ -409,6 +414,10 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [State of Oregon](https://data.oregon.gov/)
 - [Office of the Comptroller of the Commonwealth of Massachusetts](https://cthru.data.socrata.com/)
 - [City of New York](https://data.cityofnewyork.us/)
+- [Office of the Los Angeles City Controller](https://controllerdata.lacity.org/)
+- [City and County of San Francisco](https://data.sfgov.org/)
+- [Broome County, New York](https://data.ny.gov/)
+- [City of Seattle](https://data.seattle.gov/)
 
 ## Government websites
 
@@ -514,6 +523,8 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Iowa Department of Administrative Services](https://idh-be.iowa.gov/)
 - [Minnesota Management and Budget](https://mn.gov/)
 - [State of Oregon](https://data.oregon.gov/)
+- [Broome County, New York](https://data.ny.gov/)
+- [City of Seattle](https://data.seattle.gov/)
 
 ## Maps
 

@@ -38,6 +38,7 @@ import {
 } from './windows.ts';
 import type { FilingOfficeEntry, FilingWindow, OpenWindows } from './windows.ts';
 import { loadTimezoneRegister } from '../lib/timezones.ts';
+import { adapterById } from './adapters/index.ts';
 import { evaluateTurnoverFreshness, statutoryHoldoverPolicy } from '../stages/shared/turnover.ts';
 
 // Fixture tracks of two states and one county: WA (Pacific) and NC (Eastern) each have a statewide
@@ -559,7 +560,74 @@ describe('2027 season table windows and calendar check', () => {
         closesOn: '2027-02-19',
         electionDate: '2027-05-21',
       },
+      {
+        state: 'WI',
+        jurisdictionKey: null,
+        opensOn: '2026-12-01',
+        closesOn: '2027-01-05',
+        electionDate: '2027-04-06',
+      },
+      {
+        state: 'MO',
+        jurisdictionKey: 'census:169159',
+        opensOn: '2026-11-23',
+        closesOn: '2027-01-05',
+        electionDate: '2027-04-06',
+      },
+      {
+        state: 'CO',
+        jurisdictionKey: 'census:194647',
+        opensOn: '2026-12-16',
+        closesOn: '2027-01-21',
+        electionDate: '2027-04-06',
+      },
+      {
+        state: 'IL',
+        jurisdictionKey: null,
+        opensOn: '2026-12-07',
+        closesOn: '2027-02-04',
+        electionDate: '2027-04-06',
+      },
+      {
+        state: 'MT',
+        jurisdictionKey: null,
+        opensOn: '2026-12-10',
+        closesOn: '2027-02-08',
+        electionDate: '2027-05-04',
+      },
+      {
+        state: 'TX',
+        jurisdictionKey: null,
+        opensOn: '2027-01-13',
+        closesOn: '2027-02-12',
+        electionDate: '2027-05-01',
+      },
+      {
+        state: 'PA',
+        jurisdictionKey: null,
+        opensOn: '2027-02-16',
+        closesOn: '2027-03-09',
+        electionDate: '2027-05-18',
+      },
     ]);
+
+    // Every April-June 2027 high-seat watch wires only registered filing adapter keys.
+    for (const id of [
+      'wi-2027-04-06-spring-election',
+      'mo-2027-04-06-st-louis-city',
+      'co-2027-04-06-denver-municipal',
+      'il-2027-04-06-consolidated',
+      'mt-2027-05-04-school-districts',
+      'tx-2027-05-01-uniform-municipal-isd',
+      'pa-2027-05-18-municipal-primary',
+    ]) {
+      const watch = byId.get(id);
+      expect(watch, id).toBeDefined();
+      expect(watch?.readers.length, id).toBeGreaterThan(0);
+      for (const reader of watch?.readers ?? []) {
+        expect(adapterById(reader), `${id} -> ${reader}`).not.toBeNull();
+      }
+    }
   });
 
   it('cross-checks every committed season vote day against our calendar and flags missing contests', async () => {
@@ -652,6 +720,38 @@ describe('2027 season table windows and calendar check', () => {
         state: 'HI',
         authority: 'tiger:county:15003',
         electionDate: '2027-05-21',
+        electionKind: 'general',
+      },
+      {
+        state: 'WI',
+        electionDate: '2027-04-06',
+        electionKind: 'general',
+      },
+      {
+        state: 'MO',
+        authority: 'census:169159',
+        electionDate: '2027-04-06',
+        electionKind: 'general',
+      },
+      {
+        state: 'CO',
+        authority: 'census:194647',
+        electionDate: '2027-04-06',
+        electionKind: 'general',
+      },
+      {
+        state: 'IL',
+        electionDate: '2027-04-06',
+        electionKind: 'general',
+      },
+      {
+        state: 'MT',
+        electionDate: '2027-05-04',
+        electionKind: 'general',
+      },
+      {
+        state: 'TX',
+        electionDate: '2027-05-01',
         electionKind: 'general',
       },
     ];
