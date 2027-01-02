@@ -2915,4 +2915,34 @@ describe('unit-name seat labels, single-seat executive township guards, and same
       ['Grace Nolan', 'seen_on_day', null, '2026-12-13'],
     ]);
   });
+
+  it('strips ASCII control characters from scraped member titles and quotes without throwing', () => {
+    const ccUnit = 'census:230903';
+    const ccUrl = 'https://www.fixturecove.example.gov/council';
+    const ccBody = body(
+      ccUnit,
+      ['city-council'],
+      'City Council',
+      'https://www.fixturecove.example.gov/',
+      [{ url: ccUrl, role: 'members' }],
+    );
+    const ccOffice = office('zz-cove-council', ccUnit, 'city-council', 'City Council', 3);
+    const html = `<main><h1>City Council</h1><table>
+      <tr><th>Name</th><th>Title</th><th>Term Expires</th></tr>
+      <tr><td>Hannah Vance</td><td>Council Member\x0b</td><td>2028-12-31</td></tr>
+      <tr><td>Isaac Reed</td><td>Council Member\x07\x1b</td><td>2028-12-31</td></tr>
+    </table></main>`;
+    const out = bodyFacts({
+      bodies: [ccBody],
+      offices: [ccOffice],
+      pages: new Map([[ccUrl, { url: ccUrl, html, checkedAt: CHECKED }]]),
+      today: TODAY,
+    });
+    expect(out.members.map((m) => [m.name, m.title])).toEqual([
+      ['Hannah Vance', 'Council Member'],
+      ['Isaac Reed', 'Council Member'],
+    ]);
+    for (const row of out.members) expect(BodyMemberRowSchema.parse(row)).toEqual(row);
+    for (const row of out.listed) expect(ListedMemberRowSchema.parse(row)).toEqual(row);
+  });
 });

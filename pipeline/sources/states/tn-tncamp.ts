@@ -396,6 +396,7 @@ export async function readTnFiledReports(
   ctx: RunContext,
   opts: { readonly electionYear: number; readonly listUrl?: string },
 ): Promise<{
+  readonly candidates: TnCandidateEntry[];
   readonly reports: StateFiledReport[];
   readonly held: HeldFiledReport[];
   readonly superseded: number;
@@ -404,16 +405,24 @@ export async function readTnFiledReports(
 }> {
   const listHtml = await fetchTnHtmlInMemory(ctx, opts.listUrl ?? TN_TNCAMP_CANDIDATE_LIST_URL);
   if (listHtml === null) {
-    return { reports: [], held: [], superseded: 0, shortForms: 0, withoutReport: 0 };
+    return {
+      candidates: [],
+      reports: [],
+      held: [],
+      superseded: 0,
+      shortForms: 0,
+      withoutReport: 0,
+    };
   }
-  const candidates = parseTnCandidateList(listHtml, { defaultYear: opts.electionYear });
+  const candidates = parseTnCandidateList(listHtml, { defaultYear: opts.electionYear }).filter(
+    (cand) => cand.electionYear === opts.electionYear,
+  );
   const rawReports: StateFiledReport[] = [];
   const preHeld: HeldFiledReport[] = [];
   let shortForms = 0;
   let withoutReport = 0;
 
   for (const cand of candidates) {
-    if (cand.electionYear !== opts.electionYear) continue;
     const newest = newestTnReportLink(cand.reportLinks);
     if (newest === null) {
       withoutReport += 1;
@@ -440,6 +449,7 @@ export async function readTnFiledReports(
 
   const validated = validateFiledReports(rawReports);
   return {
+    candidates,
     reports: validated.valid,
     held: [...preHeld, ...validated.held],
     superseded: validated.superseded,

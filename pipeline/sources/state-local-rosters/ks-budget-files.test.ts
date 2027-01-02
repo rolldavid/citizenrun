@@ -4,19 +4,25 @@ import type { Fetcher } from '../../lib/fetch/types.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
+  KS_BUDGET_COUNTIES_PER_NIGHT,
   KS_BUDGET_CRAWL_DELAY_MS,
   KS_BUDGET_FILES,
   KS_BUDGET_FILES_KEY,
+  KS_BUDGETS_INDEX_URL,
   KS_BUDGET_YEARS,
+  KS_COUNTIES,
   SOURCE_IDS,
   classifyKsBudgetFilename,
   classifyKsCemeteryStatute,
   extractPrintedKsBudgetYear,
   extractWorkbookEmbeddedImages,
+  parseKsBudgetCountyFoldersHtml,
   parseKsBudgetDocumentText,
+  parseKsBudgetYearFoldersHtml,
   parseKsCountyBudgetFolderHtml,
   readKsBudgetFiles,
   reconcileKsBudgetEntity,
+  selectKsBudgetCountySlice,
 } from './ks-budget-files.ts';
 
 function buildMinimalZip(
@@ -382,6 +388,154 @@ describe('ks-budget-files Kansas municipal budget reader', () => {
     expect(read.kind).toBe('ok');
     if (read.kind === 'ok') {
       expect(read.rows.map((r) => r.holder?.full).sort()).toEqual(['Avery Vance', 'Jordan Mercer']);
+    }
+  });
+
+  it('follows two folder levels (year -> county), rotates 10 counties per night, and preserves previously saved county rows', async () => {
+    expect(KS_COUNTIES.size).toBe(105);
+    expect(KS_BUDGET_COUNTIES_PER_NIGHT).toBe(10);
+
+    const allCounties = [...KS_COUNTIES.values()];
+    const day1 = selectKsBudgetCountySlice(allCounties, '2026-12-30', 10);
+    const day2 = selectKsBudgetCountySlice(allCounties, '2026-12-31', 10);
+    expect(day1).toHaveLength(10);
+    expect(day2).toHaveLength(10);
+    expect(day1).not.toEqual(day2);
+    // Covers all 105 counties across 11 consecutive nights.
+    const covered = new Set<string>();
+    for (let d = 0; d < 11; d += 1) {
+      const iso = new Date(Date.UTC(2026, 11, 20 + d)).toISOString().slice(0, 10);
+      for (const c of selectKsBudgetCountySlice(allCounties, iso, 10)) covered.add(c);
+    }
+    expect(covered.size).toBe(105);
+
+    const startHtml = `
+      <a href="/about">About</a>
+      <a href="/municipal-budgets/2027">2027 Municipal Budgets</a>
+      <a href="/municipal-budgets/2026">2026</a>
+    `;
+    expect(parseKsBudgetYearFoldersHtml(startHtml, KS_BUDGETS_INDEX_URL)).toEqual([
+      { year: 2027, url: 'https://admin.ks.gov/municipal-budgets/2027' },
+      { year: 2026, url: 'https://admin.ks.gov/municipal-budgets/2026' },
+    ]);
+
+    const year2027Html = `
+      <a href="/offices/accounts-reports">Back</a>
+      <a href="/municipal-budgets/2027/allen">Allen County</a>
+      <a href="/municipal-budgets/2027/barton">05 - Barton</a>
+      <a href="/municipal-budgets/2027/morris">Morris</a>
+    `;
+    expect(
+      parseKsBudgetCountyFoldersHtml(
+        year2027Html,
+        2027,
+        'https://admin.ks.gov/municipal-budgets/2027',
+      ),
+    ).toEqual([
+      { county: 'Allen', year: 2027, url: 'https://admin.ks.gov/municipal-budgets/2027/allen' },
+      { county: 'Barton', year: 2027, url: 'https://admin.ks.gov/municipal-budgets/2027/barton' },
+      { county: 'Morris', year: 2027, url: 'https://admin.ks.gov/municipal-budgets/2027/morris' },
+    ]);
+
+    // End-to-end two-level folder crawl across two nights with countiesPerNight=1:
+    // Night 1 reads one county and saves it; Night 2 reads a second county and preserves Night 1's rows.
+    const zip = buildMinimalZip([
+      { name: 'xl/media/page1.png', data: Buffer.from([0x89, 0x50, 0x4e, 0x47]) },
+    ]);
+    const pages: Record<string, Buffer> = {
+      [KS_BUDGETS_INDEX_URL]: Buffer.from(
+        `<a href="/municipal-budgets/2027">2027</a><a href="/municipal-budgets/2025">2025</a>`,
+        'utf8',
+      ),
+      'https://admin.ks.gov/municipal-budgets/2027': Buffer.from(
+        `<a href="/municipal-budgets/2027/allen">Allen</a><a href="/municipal-budgets/2027/barton">Barton</a>`,
+        'utf8',
+      ),
+      'https://admin.ks.gov/municipal-budgets/2025': Buffer.from(
+        `<a href="/municipal-budgets/2025/allen">Allen</a><a href="/municipal-budgets/2025/barton">Barton</a>`,
+        'utf8',
+      ),
+      'https://admin.ks.gov/municipal-budgets/2027/allen': Buffer.from(
+        `<a href="/browse/files/allen27/download">5 Prairie Cemetery District 2027</a>`,
+        'utf8',
+      ),
+      'https://admin.ks.gov/municipal-budgets/2025/allen': Buffer.from(
+        `<a href="/browse/files/allen25/download">5 Prairie Cemetery District 2025</a>`,
+        'utf8',
+      ),
+      'https://admin.ks.gov/municipal-budgets/2027/barton': Buffer.from(
+        `<a href="/browse/files/barton27/download">5 Cedar Cemetery District 2027</a>`,
+        'utf8',
+      ),
+      'https://admin.ks.gov/municipal-budgets/2025/barton': Buffer.from(
+        `<a href="/browse/files/barton25/download">5 Cedar Cemetery District 2025</a>`,
+        'utf8',
+      ),
+      'https://admin.ks.gov/browse/files/allen27/download': zip,
+      'https://admin.ks.gov/browse/files/allen25/download': zip,
+      'https://admin.ks.gov/browse/files/barton27/download': zip,
+      'https://admin.ks.gov/browse/files/barton25/download': zip,
+    };
+
+    const bucket = createMemoryBucket();
+    const base = fakeFetcher(bucket, {});
+    const requestedUrls: string[] = [];
+    const fetcher: Fetcher = {
+      ...base,
+      async stream(req, consume) {
+        requestedUrls.push(req.url);
+        const body = pages[req.url];
+        if (body === undefined) {
+          return { kind: 'error', reason: 'http_status', status: 404 };
+        }
+        await consume(Readable.from([body]), {
+          status: 200,
+          contentType: req.url.endsWith('/download') ? 'application/octet-stream' : 'text/html',
+          etag: null,
+          lastModified: null,
+          contentRange: null,
+          contentLength: body.byteLength,
+        });
+        return {
+          kind: 'streamed',
+          finalUrl: req.url,
+          status: 200,
+          contentType: req.url.endsWith('/download') ? 'application/octet-stream' : 'text/html',
+          bytes: body.byteLength,
+          aborted: false,
+        };
+      },
+    };
+
+    const firstCounty = selectKsBudgetCountySlice(['Allen', 'Barton'], '2026-12-30', 1)[0];
+    const secondCounty = selectKsBudgetCountySlice(['Allen', 'Barton'], '2026-12-31', 1)[0];
+    expect(firstCounty).not.toBe(secondCounty);
+
+    const ctxDay1 = fixtureContext({ bucket, fetcher, now: new Date('2026-12-30T12:00:00Z') });
+    const run1 = await readKsBudgetFiles(ctxDay1, {
+      countiesPerNight: 1,
+      crawlDelayMs: 0,
+      readEmbeddedImage: () =>
+        Promise.resolve('K.S.A. 17-1330\nCertificate\nPresident: Avery Vance'),
+    });
+    expect(run1.kind).toBe('ok');
+    if (run1.kind === 'ok') {
+      expect(requestedUrls.length).toBeGreaterThan(1);
+      expect(run1.rows).toHaveLength(1);
+      expect(run1.rows[0]?.unit.county).toBe(firstCounty);
+    }
+
+    const ctxDay2 = fixtureContext({ bucket, fetcher, now: new Date('2026-12-31T12:00:00Z') });
+    const run2 = await readKsBudgetFiles(ctxDay2, {
+      countiesPerNight: 1,
+      crawlDelayMs: 0,
+      readEmbeddedImage: () =>
+        Promise.resolve('K.S.A. 17-1330\nCertificate\nPresident: Jordan Mercer'),
+    });
+    expect(run2.kind).toBe('ok');
+    if (run2.kind === 'ok') {
+      expect(run2.rows.map((r) => r.unit.county).sort()).toEqual(['Allen', 'Barton']);
+      expect(run2.rows.map((r) => r.holder?.full).sort()).toEqual(['Avery Vance', 'Jordan Mercer']);
     }
   });
 });
