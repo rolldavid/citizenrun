@@ -35,7 +35,6 @@ import { asksPasskeys } from '@/lib/chats-questions';
 import { takeForChats } from '@/lib/chats-secret';
 import { askWithSignIn, dropOffer, openWithSignIn } from '@/lib/chats-unlock';
 import { reportStaticCode } from '@/lib/client-errors';
-import { getI18n } from '@/lib/i18n';
 import { isAnotherList, knowsAList, noteOwnList, noteOwnStart } from '@/lib/own-list-note';
 import {
   heldPrivately,
@@ -62,12 +61,12 @@ import { readAgain } from '@/lib/realtime/read-again';
 import { refreshConversation, refreshConversationLists } from '@/lib/realtime/refresh';
 import { onSessionEnd, sessionOwner } from '@/lib/session-generation';
 import { privateCore } from '@/platform/private-core';
-import type { PrivateParts } from '@/platform/private-core';
 import { queryClient } from '@/platform/query-client';
 import { session } from '@/platform/session';
 import { storage } from '@/platform/storage';
 
 import { createClosedPasskey } from './closed-chats';
+import { deviceNameOf } from './device-name';
 import { createPrivatePasskey } from './private-passkey';
 import { readAtMost } from './read-at-most';
 import { tryWaiting } from './try-waiting';
@@ -382,22 +381,6 @@ function chatsElsewhere(
     settleReturn: refuse,
     seeCopy: refuse,
   };
-}
-
-/** What the person's other devices call this one. The words go to them alone, encrypted. */
-export function deviceNameOf(runsIn: PrivateParts['runsIn']): string {
-  const { t } = getI18n();
-  if (runsIn === null) return t('sealed:device.web');
-  switch (runsIn.system) {
-    case 'Mac':
-    case 'Chromebook':
-      return t('sealed:device.browserOnA', runsIn);
-    case 'iPhone':
-    case 'iPad':
-      return t('sealed:device.browserOnAn', runsIn);
-    default:
-      return t('sealed:device.browserOn', runsIn);
-  }
 }
 
 /** The client says it once nothing of the chats is left on this device. */

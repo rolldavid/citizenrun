@@ -127,6 +127,19 @@ export type NewPlace = {
   onClose: () => void;
 };
 
+/** A browser of the person asks for the chats that are closed in it. Only a yes lets it open them. */
+export type AskingBrowser = {
+  place: PlaceName;
+  signedInAt: string;
+  /** Another login asks for the same chats, maybe from the same browser: one of the two has copied them. */
+  asksToo: boolean;
+  isBusy: boolean;
+  isFailed: boolean;
+  /** Yes, and no. */
+  onGo: () => void;
+  onClose: () => void;
+};
+
 /** Asked once, right after somebody opened their chats here with a passkey: which are still theirs. */
 export type StillYours = {
   open: boolean;

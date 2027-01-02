@@ -34,7 +34,7 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 // Chats that are kept here and that the server does not open any more. The encryption stands in: what it is
 // given to open, and what the pages are shown meanwhile, is what these tests are about.
 
-const engine = vi.hoisted(() => ({ chats: null as unknown, opened: 0 }));
+const engine = vi.hoisted((): { chats: unknown; opened: number } => ({ chats: null, opened: 0 }));
 vi.mock('@citizenrun/messaging/protected/client', async (importActual) => ({
   ...(await importActual<typeof clientPackage>()),
   Engine: {
@@ -52,7 +52,7 @@ vi.mock('@citizenrun/messaging/protected/client', async (importActual) => ({
 }));
 
 /** The system's window: what the next touch gives. */
-const touch = vi.hoisted(() => ({ next: null as unknown }));
+const touch = vi.hoisted((): { next: unknown } => ({ next: null }));
 vi.mock('@/features/auth', async (importActual) => ({
   ...(await importActual<typeof authFeature>()),
   createChatsWindow: () => ({

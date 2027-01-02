@@ -12,8 +12,9 @@ export type { PlacesNote } from '@/platform/storage';
 export function placesNoteOf(person: string): Omit<PlacesNote, 'person'> {
   const held = storage.get('privateChats.places');
   if (held?.person !== person) return {};
-  const { answeredFor, toldUntil, knowsMissing, backUntil, awayTold } = held;
+  const { answeredFor, toldUntil, knowsMissing, backUntil, awayTold, refused } = held;
   return {
+    ...(refused === undefined ? {} : { refused }),
     ...(backUntil === undefined ? {} : { backUntil }),
     ...(awayTold === undefined ? {} : { awayTold }),
     ...(answeredFor === undefined ? {} : { answeredFor }),
@@ -72,6 +73,16 @@ export function noteMissingKnown(person: string): void {
 export function noteBack(person: string, backUntil: string): void {
   const note = placesNoteOf(person);
   if (note.backUntil !== backUntil) write(person, { ...note, backUntil });
+}
+
+/** More than anybody has browsers that ask at a time. */
+const MOST_REFUSED = 20;
+
+/** They said no to the browser that asks in this session. It may ask on, and nobody is asked again here. */
+export function noteRefused(person: string, asking: string): void {
+  const note = placesNoteOf(person);
+  const refused = [...(note.refused ?? []), asking].slice(-MOST_REFUSED);
+  write(person, { ...note, refused });
 }
 
 /** They have read that what was sent before their last return may be missing. */

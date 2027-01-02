@@ -22,7 +22,8 @@ import type { ApiStub, StubReply } from '@/test/api-stub';
 import { privateCoreFake } from '@/test/platform/private-core';
 import { privateChats } from '@/test/private-chats';
 
-import { deviceNameOf, openPrivateChats } from './open-private-chats';
+import { deviceNameOf } from './device-name';
+import { openPrivateChats } from './open-private-chats';
 
 // How they open while the app offers no passkey. With one: open-with-passkey.test.tsx.
 vi.mock('@/lib/chats-passkey-open', () => ({ CHATS_PASSKEY_OPEN: false }));

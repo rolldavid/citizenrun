@@ -36,6 +36,7 @@ import { withAskingNear } from './inbox.build';
 import type { InboxRouteInput, InboxViewModel } from './inbox.types';
 import { asSilent, unnamedIn, withSealedRows } from './sealed-inbox.build';
 import type { Starting } from './use-fresh-start';
+import { useAskingBrowsers } from './use-asking-browsers';
 import { useInboxViewModel } from './use-inbox-view-model';
 
 const ACCOUNT_PATH = '/settings/account';
@@ -266,6 +267,7 @@ export function useSealedInboxViewModel(
     isKept: passkeysKeepChats(me),
   });
   const { stillYours, added } = useOtherPlaces(way, person, state === 'active');
+  const asking = useAskingBrowsers(person, open.place === 'here' && state === 'active');
   const missing = useMissing(way, person);
   const away = useAway(way, person);
   const { failures, onKeep } = useKeep(way);
@@ -359,7 +361,12 @@ export function useSealedInboxViewModel(
             },
             onClose: reminder.onDone,
           };
-    const other: ChatsCard | null = added === null ? null : { kind: 'added', ...added };
+    const other: ChatsCard | null =
+      asking !== null
+        ? { kind: 'asks', ...asking }
+        : added === null
+          ? null
+          : { kind: 'added', ...added };
     // What may have been somebody else comes before the way on.
     const first = news ?? (isClosed ? null : lasting) ?? other;
     const card = first ?? reminding;
@@ -395,6 +402,7 @@ export function useSealedInboxViewModel(
     missing,
     away,
     added,
+    asking,
   ]);
 
   const rows = vm.status === 'ready' ? vm.data.chats.list.items : NO_CHATS;
