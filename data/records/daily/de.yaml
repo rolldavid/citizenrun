@@ -17,6 +17,6 @@ own_source:
   host: legis.delaware.gov
   listing_url: 'https://legis.delaware.gov/json/RollCall/GetAllRollCallsByChamberId'
   format: json
-  parser: null
-  reason: 'needs a search: the roll-call listing is a JSON service that answers a posted form (General Assembly and chamber), with one PDF per roll call; no Delaware parser is built'
+  parser: de-votes
+  reason: null
 chambers: [de-house, de-senate]

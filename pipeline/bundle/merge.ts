@@ -577,7 +577,18 @@ export function mergeFacts(
   return { rows: out, conflicts, dropped };
 }
 
+function hasHighCodeUnit(value: string): boolean {
+  for (let i = 0; i < value.length; i += 1) {
+    if (value.charCodeAt(i) >= 0xd800) return true;
+  }
+  return false;
+}
+
 function bytes(a: string, b: string): number {
+  if (a === b) return 0;
+  if (!hasHighCodeUnit(a) && !hasHighCodeUnit(b)) {
+    return a < b ? -1 : 1;
+  }
   return Buffer.compare(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
 }
 
@@ -1086,7 +1097,7 @@ export async function previousPrecincts(
       );
     }
     for await (const row of readNdjsonGz(
-      Readable.from([Buffer.from(bytes)]),
+      Readable.from([Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength)]),
       PublishedOfficeSchema,
     )) {
       if (!isPrecinctOffice(row)) continue;
@@ -1450,11 +1461,27 @@ export async function readFieldReportMerge(
 /** The merged value of a row's column over the merged offices, elections and filing tracks. */
 export function mergedValueOf(
   rows: Pick<AssembledRows, 'offices' | 'elections' | 'filing_tracks'>,
+  neededKeys?: {
+    readonly offices?: ReadonlySet<string>;
+    readonly elections?: ReadonlySet<string>;
+    readonly filing_tracks?: ReadonlySet<string>;
+  },
 ): MergedValue {
+  const index = <T extends { readonly source_key: string }>(
+    list: readonly T[],
+    only?: ReadonlySet<string>,
+  ): Map<string, T> => {
+    const out = new Map<string, T>();
+    if (only !== undefined && only.size === 0) return out;
+    for (const row of list) {
+      if (only === undefined || only.has(row.source_key)) out.set(row.source_key, row);
+    }
+    return out;
+  };
   const tables = {
-    offices: new Map(rows.offices.map((row) => [row.source_key, row])),
-    elections: new Map(rows.elections.map((row) => [row.source_key, row])),
-    filing_tracks: new Map(rows.filing_tracks.map((row) => [row.source_key, row])),
+    offices: index(rows.offices, neededKeys?.offices),
+    elections: index(rows.elections, neededKeys?.elections),
+    filing_tracks: index(rows.filing_tracks, neededKeys?.filing_tracks),
   };
   return (table, key, column) => {
     const row = tables[table].get(key) as Readonly<Record<string, unknown>> | undefined;

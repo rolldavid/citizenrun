@@ -684,10 +684,53 @@ export function detectPromotedVacancies(input: PromotedVacanciesInput): Promoted
     (a, b) => byteOrder(a.officeKey, b.officeKey) || byteOrder(a.holderKey, b.holderKey),
   );
 
+  // Pre-index sorted incumbents by canonical personKey and normalized name readings so each win
+  // only inspects candidate incumbents that can possibly match, while preserving sortedIncumbents order.
+  const incumbentsByPersonKey = new Map<string, number[]>();
+  const incumbentsByReading = new Map<string, number[]>();
+  for (let idx = 0; idx < sortedIncumbents.length; idx += 1) {
+    const incumbent = sortedIncumbents[idx];
+    if (incumbent === undefined) continue;
+    if (isCanonicalPersonKey(incumbent.personKey)) {
+      let bucket = incumbentsByPersonKey.get(incumbent.personKey);
+      if (bucket === undefined) {
+        bucket = [];
+        incumbentsByPersonKey.set(incumbent.personKey, bucket);
+      }
+      bucket.push(idx);
+    }
+    if (incumbent.parts.first !== null && incumbent.parts.last !== null) {
+      for (const reading of incumbent.readings) {
+        let bucket = incumbentsByReading.get(reading);
+        if (bucket === undefined) {
+          bucket = [];
+          incumbentsByReading.set(reading, bucket);
+        }
+        bucket.push(idx);
+      }
+    }
+  }
+
   for (const win of sortedWins) {
     const officeB = officeBySlug.get(win.officeKey);
     if (officeB === undefined) continue;
     const geoB = geoOf(officeB);
+
+    const candidateIdxSet = new Set<number>();
+    if (isCanonicalPersonKey(win.personKey)) {
+      for (const idx of incumbentsByPersonKey.get(win.personKey) ?? []) {
+        candidateIdxSet.add(idx);
+      }
+    }
+    if (win.startBasis !== 'sourced_since' && win.parts.first !== null && win.parts.last !== null) {
+      for (const reading of win.readings) {
+        for (const idx of incumbentsByReading.get(reading) ?? []) {
+          candidateIdxSet.add(idx);
+        }
+      }
+    }
+    if (candidateIdxSet.size === 0) continue;
+    const candidateIndices = [...candidateIdxSet].sort((a, b) => a - b);
 
     type CandidateMatch = {
       readonly incumbent: IncumbentSeat;
@@ -697,7 +740,9 @@ export function detectPromotedVacancies(input: PromotedVacanciesInput): Promoted
     };
     const matches: CandidateMatch[] = [];
 
-    for (const incumbent of sortedIncumbents) {
+    for (const idx of candidateIndices) {
+      const incumbent = sortedIncumbents[idx];
+      if (incumbent === undefined) continue;
       if (incumbent.officeKey === win.officeKey) continue;
       const officeA = officeBySlug.get(incumbent.officeKey);
       if (officeA === undefined) continue;

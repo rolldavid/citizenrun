@@ -19,6 +19,6 @@ own_source:
   host: sdlegislature.gov
   listing_url: 'https://sdlegislature.gov/api/Bills/Session/174'
   format: json
-  parser: null
-  reason: "no parser yet: the session's bill list links each bill's action log (api/Bills/ActionLog), whose actions name the committee or the whole chamber that acted and the roll call (api/Votes) with each member's vote"
+  parser: sd-api
+  reason: null
 chambers: [sd-house, sd-senate]

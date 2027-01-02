@@ -14155,6 +14155,7 @@ async function runRosters(
     });
     const sameNameCounty = buildStageSameNameCountyGuard(state, units, input.refs);
     const read = bodyFacts({
+      state,
       bodies: bodies.bodies.filter((b) => !txStateManagedUnits.has(b.unit_key)),
       offices: bodyOffices,
       pages: bodies.pages,

@@ -116,4 +116,28 @@ describe('encodeFile', () => {
     // UTF-8 byte order: 'Z' (0x5a) < 'é' (0xc3) < U+E000 (0xee) < U+1F3DB (0xf0).
     expect(keys).toEqual(['census:Z', 'census:é', 'census:\ue000', 'census:\u{1f3db}']);
   });
+
+  it('encodeFileAsync skips invalid rows inline via onInvalidRow and matches encodeFile on valid rows', async () => {
+    const goodA = office('zz-a');
+    const goodB = office('zz-b');
+    const badSeats = office('zz-bad', { seats: 0 });
+    const missingKey = { ...office('zz-no-key'), source_key: 123 as unknown as string };
+    const held: string[] = [];
+    const streamed = await encodeFileAsync(
+      [goodB, badSeats, missingKey, goodA],
+      BOfficeSchema,
+      'offices',
+      {
+        onInvalidRow: (row) => {
+          const key = (row as { source_key?: unknown }).source_key;
+          held.push(typeof key === 'string' ? key : '(no key)');
+        },
+      },
+    );
+    const baseline = encodeFile([goodA, goodB], BOfficeSchema, 'offices');
+    expect(held.sort()).toEqual(['(no key)', 'zz-bad']);
+    expect(streamed.rows).toBe(2);
+    expect(streamed.sha256).toBe(baseline.sha256);
+    expect(Buffer.from(streamed.bytes).equals(Buffer.from(baseline.bytes))).toBe(true);
+  });
 });

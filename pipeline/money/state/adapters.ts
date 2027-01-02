@@ -13,6 +13,12 @@ import {
 } from '../../sources/states/ca-f460-summary.ts';
 import { caLaethicsEntry } from '../../sources/states/ca-laethics.ts';
 import { caSfethicsEntry } from '../../sources/states/ca-sfethics.ts';
+import {
+  parseCivixCandidateSummary,
+  parseCivixSiteReports,
+  readCoAurFiledReports,
+  readNmAbqFiledReports,
+} from '../../sources/states/civix-cfis-local.ts';
 import { coTracerEntry, readCoTracerRaceSummaries } from '../../sources/states/co-tracer.ts';
 import { ctSeecEntry } from '../../sources/states/ct-seec.ts';
 import { dcOcfEntry } from '../../sources/states/dc-ocf.ts';
@@ -31,8 +37,15 @@ import {
 import { laEthicsEntry } from '../../sources/states/la-ethics.ts';
 import { maOcpfEntry } from '../../sources/states/ma-ocpf.ts';
 import { mdSbeEntry } from '../../sources/states/md-sbe.ts';
+import { parseMeSummaryCsv, readMeFiledReports } from '../../sources/finance/me-summary.ts';
 import { miBoeEntry } from '../../sources/states/mi-boe.ts';
 import { mnCfbEntry } from '../../sources/states/mn-cfb.ts';
+import {
+  buildMnMspFiledReport,
+  parseMnMspCandidates,
+  parseMnMspCycles,
+  readMnMspFiledReports,
+} from '../../sources/states/mn-msp-cf.ts';
 import {
   fetchMtCoppThresholdMarks,
   parseMtCoppThresholdMarks,
@@ -47,6 +60,7 @@ import {
   readNdFiledStatements,
 } from '../../sources/states/nd-sos-statements.ts';
 import { ndSosEntry } from '../../sources/states/nd-sos.ts';
+import { parseNeRaceCsv, readNeFiledReports } from '../../sources/finance/ne-summary.ts';
 import {
   parseNjEntityFilingRecords,
   parseNjReportPdfText,
@@ -60,11 +74,21 @@ import {
 } from '../../sources/states/ny-nyccfb-summary.ts';
 import { nyNyccfbEntry } from '../../sources/states/ny-nyccfb.ts';
 import {
+  parseOkLocalPublicFilings,
+  readOkLocalFiledReports,
+} from '../../sources/states/ok-local-cf.ts';
+import {
   computePaCommitteeCashSummaries,
   readPaComputedCashArchive,
 } from '../../sources/states/pa-dos-cash.ts';
 import { paDosEntry } from '../../sources/states/pa-dos.ts';
+import { parsePrOcePublishedGifts, readPrOcePublishedGifts } from '../../sources/states/pr-oce.ts';
 import { scEthicsEntry } from '../../sources/states/sc-ethics.ts';
+import {
+  parseSdCommitteesPage,
+  parseSdFilingRecord,
+  readSdFiledReports,
+} from '../../sources/finance/sd-summary.ts';
 import { parseTnReportSummary, readTnFiledReports } from '../../sources/states/tn-tncamp.ts';
 import { txTecEntry } from '../../sources/states/tx-tec.ts';
 import { utLtgovEntry } from '../../sources/states/ut-ltgov.ts';
@@ -199,9 +223,9 @@ export function stateAdapterFor(
 }
 
 /**
- * Registry of the five state registers' per-person no-report mark parsers and readers (DN-231):
+ * Registry of state registers' per-person no-report mark parsers and readers (DN-231):
  * KY KREF exemption (with >$5,000 hold), MT COPP <$500 affidavit, WA PDC mini reporting,
- * NC SBE Certificate of Threshold, and FL DOS `W` waiver.
+ * NC SBE Certificate of Threshold, FL DOS `W` waiver, and NJ ELEC A-1/A-2 under-limit declarations.
  */
 export const STATE_NO_REPORT_MARK_READERS = Object.freeze({
   KY: { parse: parseKyKrefExemptionMarks, fetch: fetchKyKrefExemptionMarks },
@@ -209,7 +233,15 @@ export const STATE_NO_REPORT_MARK_READERS = Object.freeze({
   WA: { parse: parseWaMiniReportingMarks },
   NC: { parse: parseNcThresholdCertificates },
   FL: { parse: parseFlDosWaiverMarks, fetch: fetchFlDosWaiverMarks },
-  NJ: { parse: parseNjEntityFilingRecords },
+  NJ: { parse: parseNjEntityFilingRecords, read: readNjElecFilings },
+});
+
+/**
+ * Registry of standalone published-gifts readers that report strictly labeled `published_gifts`
+ * aggregates (never `total_raised` or `cash_on_hand`) with zero private donor PII retention.
+ */
+export const STATE_PUBLISHED_GIFT_READERS = Object.freeze({
+  PR: { read: readPrOcePublishedGifts, parse: parsePrOcePublishedGifts },
 });
 
 /**
@@ -227,9 +259,33 @@ export const STATE_FILED_REPORT_READERS = Object.freeze({
     parsePdf: parseNjReportPdfText,
   },
   IL: { read: readIlSbeFiledReports, parseBulk: parseIlSbeBulkTables },
+  ME: { read: readMeFiledReports, parseCsv: parseMeSummaryCsv },
   ND: { read: readNdFiledStatements, parsePdf: parseNdStatementPdfText },
+  NE: { read: readNeFiledReports, parseCsv: parseNeRaceCsv },
   PA: { read: readPaComputedCashArchive, computeCash: computePaCommitteeCashSummaries },
+  SD: {
+    read: readSdFiledReports,
+    parseCommittees: parseSdCommitteesPage,
+    parseRecord: parseSdFilingRecord,
+  },
   'CA-SF': { read: readSfF460Summaries, parse: parseSfF460SummaryRows },
   'CA-OAK': { read: readOaklandF460Summaries, parse: parseOaklandF460Rows },
+  'CO-AUR': {
+    read: readCoAurFiledReports,
+    parseReports: parseCivixSiteReports,
+    parseSummary: parseCivixCandidateSummary,
+  },
+  'MN-MSP': {
+    read: readMnMspFiledReports,
+    parseCycles: parseMnMspCycles,
+    parseCandidates: parseMnMspCandidates,
+    buildReport: buildMnMspFiledReport,
+  },
+  'NM-ABQ': {
+    read: readNmAbqFiledReports,
+    parseReports: parseCivixSiteReports,
+    parseSummary: parseCivixCandidateSummary,
+  },
   'NY-NYC': { read: readNycOpenSummaries, parse: parseNycOpenSummaryRows },
+  'OK-LOCAL': { read: readOkLocalFiledReports, parse: parseOkLocalPublicFilings },
 });

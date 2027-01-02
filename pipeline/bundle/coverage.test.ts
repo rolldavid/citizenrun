@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { SourceFailure, SourceSnapshot } from '../filings/state-files.ts';
 import { SnapshotSourceSchema, SourceEntrySchema } from '../lib/data-files.ts';
 import type { SnapshotSource, SourceEntry } from '../lib/data-files.ts';
-import { assemble } from './assemble.ts';
+import { assemble, emptyRows } from './assemble.ts';
 import type { CrawlPage } from '../crawl/change.ts';
 import { writeChangeEvents } from '../crawl/change-events.ts';
 import type { ChangeEvent } from '../crawl/change-events.ts';
@@ -23,6 +23,7 @@ import {
   bundleWindows,
   coverageStats,
   crawlCoverage,
+  extractStateRowCoverage,
 } from './coverage.ts';
 import type { CoverageInput, FilingCoverageInputs } from './coverage.ts';
 import { extractionCounts } from './inputs.ts';
@@ -1658,5 +1659,24 @@ describe('named-seat counting rule (URL is never a named seat)', () => {
         states: { ZZ: { ...zzState, by_office_type: { 'county-commission': legacy } } },
       }).success,
     ).toBe(true);
+  });
+
+  it('produces identical coverage stats when row metrics are pre-extracted and state rows are released', () => {
+    const state = zz();
+    const baseInput = input(bundleInputs([state]));
+    const fullStats = coverageStats(baseInput);
+
+    const built = baseInput.states.find((s) => s.state === 'ZZ');
+    if (built === undefined) throw new Error('missing built ZZ');
+    const extracted = extractStateRowCoverage(state, built.rows, {
+      now: baseInput.now,
+      today: baseInput.today,
+    });
+    const releasedStats = coverageStats({
+      ...baseInput,
+      states: baseInput.states.map((s) => (s.state === 'ZZ' ? { ...s, rows: emptyRows() } : s)),
+      precomputedRowCoverage: new Map([['ZZ', extracted]]),
+    });
+    expect(releasedStats).toEqual(fullStats);
   });
 });

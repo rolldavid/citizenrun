@@ -39,34 +39,43 @@ export type NjFireScheduleProof = {
   readonly basis: string;
 };
 
+const ATLANTIC_NOV_2026_URL = 'https://results.enr.clarityelections.com/NJ/Atlantic/127487/';
+const BURLINGTON_NOV_2026_URL =
+  'https://www.burlingtoncountynj.gov/DocumentCenter/View/26254/2026-General-Election-Election-Summary-Report-PDF';
+const CAMDEN_NOV_2026_URL =
+  'https://www.camdencounty.com/wp-content/elections/general2026/2026_General_Election_Canvasser.pdf';
+const GLOUCESTER_NOV_2026_URL = 'https://results.enr.clarityelections.com/NJ/Gloucester/127298/';
+const HUNTERDON_NOV_2026_URL = 'https://www.co.hunterdon.nj.us/DocumentCenter/View/21201';
+const MERCER_NOV_2026_URL = 'https://results.enr.clarityelections.com/NJ/Mercer/127554/';
+const MONMOUTH_NOV_2026_URL = 'https://results.enr.clarityelections.com/NJ/Monmouth/127586/';
+const OCEAN_NOV_2026_URL = 'https://results.enr.clarityelections.com/NJ/Ocean/127556/';
+
 /** Fire districts proven to hold their annual commissioner election at the November general election. */
 export const NJ_PROVEN_NOVEMBER_FIRE_DISTRICTS: readonly NjFireScheduleProof[] = Object.freeze([
+  // Atlantic County (1)
   {
-    unitKey: 'census:109243',
-    board: 'Hillsborough Township Fire District',
-    county: 'Somerset County',
+    unitKey: 'census:250755',
+    board: 'Weymouth Township Fire District No. 1',
+    county: 'Atlantic County',
     schedule: NJ_DISTRICT_FIRE_NOVEMBER,
-    sourceUrl:
-      'https://hillsboroughfiresafety.com/download/42/public-notices/4446/general-notice-of-election-2026.pdf',
-    basis: 'Official 2026 General Notice of Election for November 3, 2026',
+    sourceUrl: ATLANTIC_NOV_2026_URL,
+    basis: 'Atlantic County official November 3, 2026 General Election results (Clarity ENR)',
   },
+  // Burlington County (14)
   {
-    unitKey: 'census:152293',
-    board: 'Cherry Hill Township Fire District 13',
-    county: 'Camden County',
+    unitKey: 'census:109189',
+    board: 'Beverly Fire District 1',
+    county: 'Burlington County',
     schedule: NJ_DISTRICT_FIRE_NOVEMBER,
-    sourceUrl:
-      'https://www.camdencounty.com/wp-content/elections/general2026/2026_General_Election_Canvasser.pdf',
-    basis:
-      'Camden County Board of Canvassers official November general election results (2024-2026)',
+    sourceUrl: BURLINGTON_NOV_2026_URL,
+    basis: 'Burlington County Clerk official November 3, 2026 General Election Summary Report',
   },
   {
     unitKey: 'census:152273',
     board: 'Bordentown Fire District 1',
     county: 'Burlington County',
     schedule: NJ_DISTRICT_FIRE_NOVEMBER,
-    sourceUrl:
-      'https://www.burlingtoncountynj.gov/DocumentCenter/View/26254/2026-General-Election-Election-Summary-Report-PDF',
+    sourceUrl: BURLINGTON_NOV_2026_URL,
     basis: 'Burlington County Clerk official November 3, 2026 General Election Summary Report',
   },
   {
@@ -74,17 +83,7 @@ export const NJ_PROVEN_NOVEMBER_FIRE_DISTRICTS: readonly NjFireScheduleProof[] =
     board: 'Bordentown Fire District 2',
     county: 'Burlington County',
     schedule: NJ_DISTRICT_FIRE_NOVEMBER,
-    sourceUrl:
-      'https://www.burlingtoncountynj.gov/DocumentCenter/View/26254/2026-General-Election-Election-Summary-Report-PDF',
-    basis: 'Burlington County Clerk official November 3, 2026 General Election Summary Report',
-  },
-  {
-    unitKey: 'census:152281',
-    board: 'Delran Township Fire District 1',
-    county: 'Burlington County',
-    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
-    sourceUrl:
-      'https://www.burlingtoncountynj.gov/DocumentCenter/View/26254/2026-General-Election-Election-Summary-Report-PDF',
+    sourceUrl: BURLINGTON_NOV_2026_URL,
     basis: 'Burlington County Clerk official November 3, 2026 General Election Summary Report',
   },
   {
@@ -92,25 +91,325 @@ export const NJ_PROVEN_NOVEMBER_FIRE_DISTRICTS: readonly NjFireScheduleProof[] =
     board: 'Chesterfield and Hamilton Townships Fire District 1',
     county: 'Burlington County',
     schedule: NJ_DISTRICT_FIRE_NOVEMBER,
-    sourceUrl:
-      'https://www.burlingtoncountynj.gov/DocumentCenter/View/26254/2026-General-Election-Election-Summary-Report-PDF',
+    sourceUrl: BURLINGTON_NOV_2026_URL,
     basis: 'Burlington County Clerk official November 3, 2026 General Election Summary Report',
   },
   {
-    unitKey: 'census:109212',
-    board: 'Hopewell Township Fire District 1',
-    county: 'Mercer County',
+    unitKey: 'census:109187',
+    board: 'Cinnaminson Fire District 1',
+    county: 'Burlington County',
     schedule: NJ_DISTRICT_FIRE_NOVEMBER,
-    sourceUrl: 'https://www.nj.gov/state/dos-statutes-elections-40a.shtml',
-    basis: 'December handover following November general election (N.J.S.A. 40A:14-70(d)(3))',
+    sourceUrl: BURLINGTON_NOV_2026_URL,
+    basis: 'Burlington County Clerk official November 3, 2026 General Election Summary Report',
+  },
+  {
+    unitKey: 'census:152267',
+    board: 'Delanco Township Fire District',
+    county: 'Burlington County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl: BURLINGTON_NOV_2026_URL,
+    basis: 'Burlington County Clerk official November 3, 2026 General Election Summary Report',
+  },
+  {
+    unitKey: 'census:152281',
+    board: 'Delran Township Fire District 1',
+    county: 'Burlington County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl: BURLINGTON_NOV_2026_URL,
+    basis: 'Burlington County Clerk official November 3, 2026 General Election Summary Report',
+  },
+  {
+    unitKey: 'census:152282',
+    board: 'Eastampton Fire District',
+    county: 'Burlington County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl: BURLINGTON_NOV_2026_URL,
+    basis: 'Burlington County Clerk official November 3, 2026 General Election Summary Report',
+  },
+  {
+    unitKey: 'census:109184',
+    board: 'Edgewater Park Township Fire District 1',
+    county: 'Burlington County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl: BURLINGTON_NOV_2026_URL,
+    basis: 'Burlington County Clerk official November 3, 2026 General Election Summary Report',
+  },
+  {
+    unitKey: 'census:152268',
+    board: 'Evesham Township Fire District No 1',
+    county: 'Burlington County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl: BURLINGTON_NOV_2026_URL,
+    basis: 'Burlington County Clerk official November 3, 2026 General Election Summary Report',
+  },
+  {
+    unitKey: 'census:130928',
+    board: 'Florence Township Fire District',
+    county: 'Burlington County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl: BURLINGTON_NOV_2026_URL,
+    basis: 'Burlington County Clerk official November 3, 2026 General Election Summary Report',
+  },
+  {
+    unitKey: 'census:217025',
+    board: 'Mount Holly Township Fire District 1',
+    county: 'Burlington County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl: BURLINGTON_NOV_2026_URL,
+    basis: 'Burlington County Clerk official November 3, 2026 General Election Summary Report',
+  },
+  {
+    unitKey: 'census:152274',
+    board: 'Mount Laurel Fire District 1',
+    county: 'Burlington County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl: BURLINGTON_NOV_2026_URL,
+    basis: 'Burlington County Clerk official November 3, 2026 General Election Summary Report',
+  },
+  {
+    unitKey: 'census:130923',
+    board: 'Riverside Township Fire District 1',
+    county: 'Burlington County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl: BURLINGTON_NOV_2026_URL,
+    basis: 'Burlington County Clerk official November 3, 2026 General Election Summary Report',
+  },
+  // Camden County (5)
+  {
+    unitKey: 'census:152286',
+    board: 'Berlin Township Fire District 1',
+    county: 'Camden County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl: CAMDEN_NOV_2026_URL,
+    basis:
+      'Camden County Board of Canvassers official November 3, 2026 general election canvasser PDF',
+  },
+  {
+    unitKey: 'census:152293',
+    board: 'Cherry Hill Township Fire District 13',
+    county: 'Camden County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl: CAMDEN_NOV_2026_URL,
+    basis:
+      'Camden County Board of Canvassers official November general election results (2024-2026)',
+  },
+  {
+    unitKey: 'census:109192',
+    board: 'Lindenwold Fire District 1',
+    county: 'Camden County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl: CAMDEN_NOV_2026_URL,
+    basis:
+      'Camden County Board of Canvassers official November 3, 2026 general election canvasser PDF',
+  },
+  {
+    unitKey: 'census:109191',
+    board: 'Pine Hill Borough Fire District 1',
+    county: 'Camden County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl: CAMDEN_NOV_2026_URL,
+    basis:
+      'Camden County Board of Canvassers official November 3, 2026 general election canvasser PDF',
+  },
+  {
+    unitKey: 'census:192763',
+    board: 'Winslow Township Fire District 1',
+    county: 'Camden County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl: CAMDEN_NOV_2026_URL,
+    basis:
+      'Camden County Board of Canvassers official November 3, 2026 general election canvasser PDF',
+  },
+  // Gloucester County (3)
+  {
+    unitKey: 'census:235786',
+    board: 'Mantua Twp Fire Dist 1',
+    county: 'Gloucester County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl: GLOUCESTER_NOV_2026_URL,
+    basis: 'Gloucester County official November 3, 2026 General Election results (Clarity ENR)',
+  },
+  {
+    unitKey: 'census:152343',
+    board: 'Washington Township Fire District',
+    county: 'Gloucester County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl: GLOUCESTER_NOV_2026_URL,
+    basis: 'Gloucester County official November 3, 2026 General Election results (Clarity ENR)',
+  },
+  {
+    unitKey: 'census:192766',
+    board: 'Westville Borough Fire District 1',
+    county: 'Gloucester County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl: GLOUCESTER_NOV_2026_URL,
+    basis: 'Gloucester County official November 3, 2026 General Election results (Clarity ENR)',
+  },
+  // Hunterdon County (3)
+  {
+    unitKey: 'census:130961',
+    board: 'East Amwell Township Fire District 1',
+    county: 'Hunterdon County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl: HUNTERDON_NOV_2026_URL,
+    basis: 'Hunterdon County Clerk official November 3, 2026 General Election Summary PDF',
+  },
+  {
+    unitKey: 'census:217023',
+    board: 'Franklin Township Fire District 1',
+    county: 'Hunterdon County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl: HUNTERDON_NOV_2026_URL,
+    basis: 'Hunterdon County Clerk official November 3, 2026 General Election Summary PDF',
   },
   {
     unitKey: 'census:152361',
     board: 'Lambertville Fire District 1',
     county: 'Hunterdon County',
     schedule: NJ_DISTRICT_FIRE_NOVEMBER,
-    sourceUrl: 'https://lambertvillefirestation.com/board-of-fire-commissioners/',
-    basis: 'Post-November general election handover (N.J.S.A. 40A:14-72.1)',
+    sourceUrl: HUNTERDON_NOV_2026_URL,
+    basis: 'Hunterdon County Clerk official November 3, 2026 General Election Summary PDF',
+  },
+  // Mercer County (3)
+  {
+    unitKey: 'census:130964',
+    board: 'Hopewell Borough Fire District 1',
+    county: 'Mercer County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl: MERCER_NOV_2026_URL,
+    basis: 'Mercer County official November 3, 2026 General Election results (Clarity ENR)',
+  },
+  {
+    unitKey: 'census:109212',
+    board: 'Hopewell Township Fire District 1',
+    county: 'Mercer County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl: MERCER_NOV_2026_URL,
+    basis: 'Mercer County official November 3, 2026 General Election results (Clarity ENR)',
+  },
+  {
+    unitKey: 'census:152372',
+    board: 'Pennington Borough Fire District 1',
+    county: 'Mercer County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl: MERCER_NOV_2026_URL,
+    basis: 'Mercer County official November 3, 2026 General Election results (Clarity ENR)',
+  },
+  // Monmouth County (11)
+  {
+    unitKey: 'census:152407',
+    board: 'Hazlet Fire District 1',
+    county: 'Monmouth County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl: MONMOUTH_NOV_2026_URL,
+    basis: 'Monmouth County official November 3, 2026 General Election results (Clarity ENR)',
+  },
+  {
+    unitKey: 'census:152418',
+    board: 'Manalapan Township Fire District 2',
+    county: 'Monmouth County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl: MONMOUTH_NOV_2026_URL,
+    basis: 'Monmouth County official November 3, 2026 General Election results (Clarity ENR)',
+  },
+  {
+    unitKey: 'census:152419',
+    board: 'Marlboro Township Fire District 1',
+    county: 'Monmouth County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl: MONMOUTH_NOV_2026_URL,
+    basis: 'Monmouth County official November 3, 2026 General Election results (Clarity ENR)',
+  },
+  {
+    unitKey: 'census:152409',
+    board: 'Millstone Fire District 1',
+    county: 'Monmouth County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl: MONMOUTH_NOV_2026_URL,
+    basis: 'Monmouth County official November 3, 2026 General Election results (Clarity ENR)',
+  },
+  {
+    unitKey: 'census:130971',
+    board: 'Ocean Township Fire District 1',
+    county: 'Monmouth County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl: MONMOUTH_NOV_2026_URL,
+    basis: 'Monmouth County official November 3, 2026 General Election results (Clarity ENR)',
+  },
+  {
+    unitKey: 'census:152401',
+    board: 'Ocean Township Fire District 2',
+    county: 'Monmouth County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl: MONMOUTH_NOV_2026_URL,
+    basis: 'Monmouth County official November 3, 2026 General Election results (Clarity ENR)',
+  },
+  {
+    unitKey: 'census:152406',
+    board: 'Tinton Falls Fire District 1',
+    county: 'Monmouth County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl: MONMOUTH_NOV_2026_URL,
+    basis: 'Monmouth County official November 3, 2026 General Election results (Clarity ENR)',
+  },
+  {
+    unitKey: 'census:109225',
+    board: 'Tinton Falls Fire District 2',
+    county: 'Monmouth County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl: MONMOUTH_NOV_2026_URL,
+    basis: 'Monmouth County official November 3, 2026 General Election results (Clarity ENR)',
+  },
+  {
+    unitKey: 'census:152402',
+    board: 'Wall Township Fire District 1',
+    county: 'Monmouth County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl: MONMOUTH_NOV_2026_URL,
+    basis: 'Monmouth County official November 3, 2026 General Election results (Clarity ENR)',
+  },
+  {
+    unitKey: 'census:109224',
+    board: 'Wall Township Fire District 2',
+    county: 'Monmouth County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl: MONMOUTH_NOV_2026_URL,
+    basis: 'Monmouth County official November 3, 2026 General Election results (Clarity ENR)',
+  },
+  {
+    unitKey: 'census:130970',
+    board: 'Wall Township Fire District 3',
+    county: 'Monmouth County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl: MONMOUTH_NOV_2026_URL,
+    basis: 'Monmouth County official November 3, 2026 General Election results (Clarity ENR)',
+  },
+  // Ocean County (2)
+  {
+    unitKey: 'census:130989',
+    board: 'Lakewood Township Fire District 1',
+    county: 'Ocean County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl: OCEAN_NOV_2026_URL,
+    basis: 'Ocean County official November 3, 2026 General Election results (Clarity ENR)',
+  },
+  {
+    unitKey: 'census:152449',
+    board: 'Plumsted Township Fire District 1',
+    county: 'Ocean County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl: OCEAN_NOV_2026_URL,
+    basis: 'Ocean County official November 3, 2026 General Election results (Clarity ENR)',
+  },
+  // Somerset County (1)
+  {
+    unitKey: 'census:109243',
+    board: 'Hillsborough Township Fire District',
+    county: 'Somerset County',
+    schedule: NJ_DISTRICT_FIRE_NOVEMBER,
+    sourceUrl:
+      'https://hillsboroughfiresafety.com/download/42/public-notices/4446/general-notice-of-election-2026.pdf',
+    basis: 'Official 2026 General Notice of Election & Somerset County Clarity ENR (127569)',
   },
 ]);
 

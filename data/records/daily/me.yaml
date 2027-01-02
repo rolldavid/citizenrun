@@ -15,8 +15,8 @@ openstates:
       end: 2028-04-30
 own_source:
   host: legislature.maine.gov
-  listing_url: 'https://legislature.maine.gov/LawMakerWeb/search.asp'
-  format: html
-  parser: null
-  reason: 'needs a search: roll calls are reached through the bill status search, which answers a posted form'
+  listing_url: 'https://legislature.maine.gov/house/Documents/RollCallPDF'
+  format: pdf
+  parser: me-rollcalls
+  reason: null
 chambers: [me-house, me-senate]

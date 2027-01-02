@@ -1,0 +1,16 @@
+- roll_call: legistar:sanantonio:91001
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: null
+- roll_call: legistar:sanantonio:91002
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: not_contested
+- roll_call: legistar:sanantonio:91003
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: null
+- roll_call: legistar:sanantonio:91004
+  kind: unknown
+  yes_relation: none
+  not_counted_reason: motion_kind
