@@ -429,6 +429,7 @@ export function useSealedInboxViewModel(
       data: {
         ...data,
         chats: { ...data.chats, list: { ...data.chats.list, items } },
+        ...(hasGroups ? { makesGroups: true } : {}),
         seal,
         toast: failures === 0 ? data.toast : { seq: -failures, code: 'internal' },
       },

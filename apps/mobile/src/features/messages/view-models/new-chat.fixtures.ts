@@ -30,6 +30,7 @@ const FIRST: NewChatViewModel = {
   step: 'choice',
   sharing: false,
   roomsOpen: true,
+  groupsOpen: true,
   people: { text: '', recent: RECENT, results: [], status: 'idle', onQueryChange: noop },
   chosen: { entries: [], refused: [], isFull: false, onToggle: noop, onDropRefused: noop },
   name: '',
@@ -57,9 +58,20 @@ const NAME: NewChatViewModel = { ...CHOSEN, step: 'name', name: 'Neighbors for C
 
 export const newChat = FIRST;
 /** Groups and discussions let nobody in. */
-export const newChatNothing: NewChatViewModel = { ...FIRST, roomsOpen: false };
+export const newChatNothing: NewChatViewModel = {
+  ...FIRST,
+  roomsOpen: false,
+  groupsOpen: false,
+};
+/** Groups are private, and the discussions are not open yet. */
+export const newChatGroups: NewChatViewModel = { ...FIRST, roomsOpen: false };
 /** While groups and discussions let nobody in, New chat opens at the people at once. */
-export const newChatAlone: NewChatViewModel = { ...DIRECT, roomsOpen: false, onBack: null };
+export const newChatAlone: NewChatViewModel = {
+  ...DIRECT,
+  roomsOpen: false,
+  groupsOpen: false,
+  onBack: null,
+};
 export const newChatDirect = DIRECT;
 export const newChatFound: NewChatViewModel = {
   ...DIRECT,

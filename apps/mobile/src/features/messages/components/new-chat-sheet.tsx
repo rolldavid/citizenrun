@@ -73,23 +73,23 @@ function Ways({ vm }: { vm: NewChatViewModel }): JSX.Element {
           trailing={{ kind: 'chevron' }}
           testID="messages.new-direct"
         />
+        {vm.groupsOpen ? (
+          <ListRow
+            leading={<WayMark icon="people" round={false} />}
+            title={t('messages:newChat.group')}
+            onPress={vm.onGroup}
+            trailing={{ kind: 'chevron' }}
+            testID="messages.new-group"
+          />
+        ) : null}
         {vm.roomsOpen ? (
-          <>
-            <ListRow
-              leading={<WayMark icon="people" round={false} />}
-              title={t('messages:newChat.group')}
-              onPress={vm.onGroup}
-              trailing={{ kind: 'chevron' }}
-              testID="messages.new-group"
-            />
-            <ListRow
-              leading={<WayMark icon="map" round={false} />}
-              title={t('messages:newChat.discussion')}
-              onPress={vm.onExplore}
-              trailing={{ kind: 'chevron' }}
-              testID="messages.new-discussion"
-            />
-          </>
+          <ListRow
+            leading={<WayMark icon="map" round={false} />}
+            title={t('messages:newChat.discussion')}
+            onPress={vm.onExplore}
+            trailing={{ kind: 'chevron' }}
+            testID="messages.new-discussion"
+          />
         ) : null}
       </View>
     </ScrollView>

@@ -24,6 +24,7 @@ import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
 import { ROOM_ID, roomServer } from '../data/__fixtures__/room-server';
+import { chatsKeys } from '../data/use-chats';
 
 import type { RoomInvited, RoomMember, RoomViewModel } from './room.types';
 import { useGroupViewModel } from './use-group-view-model';
@@ -230,6 +231,18 @@ const asInvited = (): void => {
 };
 
 describe('whoever makes a private group', () => {
+  it('can, where the discussions are not open yet; those are not offered then', async () => {
+    queryClient.get().setQueryData(chatsKeys.list('all'), { joinsOpen: false });
+    const sheet = () =>
+      renderHookWithClient(() =>
+        useNewChatViewModel({ open: true, sharing: null, onClose: () => undefined }),
+      ).result.current;
+    expect(sheet()).toMatchObject({ step: 'choice', groupsOpen: true, roomsOpen: false });
+    writeMeToCache(queryClient.get(), fixtureMe());
+    expect(sheet()).toMatchObject({ step: 'direct', groupsOpen: false, roomsOpen: false });
+    await settle();
+  });
+
   it('makes the room, then begins the group with those who were chosen, and opens it', async () => {
     const hook = renderHookWithClient(() =>
       useNewChatViewModel({ open: true, sharing: null, onClose: () => undefined }),

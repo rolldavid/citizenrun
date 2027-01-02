@@ -62,6 +62,8 @@ export type InboxViewModel = ViewState<{
    * somebody who is.
    */
   rooms: 'open' | 'soon' | 'paused';
+  /** Groups are private, and can be made whether the discussions are open or not. */
+  makesGroups?: boolean;
   /** How many groups invite this person. */
   invited: number;
   /** The device's time zone: the rows tell their time in it. */

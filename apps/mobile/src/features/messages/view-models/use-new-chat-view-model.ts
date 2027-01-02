@@ -5,7 +5,7 @@ import { useIsFocused, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useMe } from '@/features/system';
-import { groupsNow } from '@/lib/private-groups-here';
+import { canMakeGroups, groupsNow } from '@/lib/private-groups-here';
 import { assertRouterPath } from '@/lib/router-path';
 import { addressPendingShare, clearPendingShare, rememberRecipient } from '@/lib/share-handoff';
 import type { Href } from '@/lib/view-models/common.types';
@@ -41,9 +41,10 @@ export function useNewChatViewModel({
   const { me } = useMe();
   // As the list said when the sheet was opened: nothing in it comes or goes while it is.
   const [roomsOpen] = useState(() => joinsOpenIn(client));
+  const [groupsOpen] = useState(() => roomsOpen || canMakeGroups(me));
   // Where only a direct message can begin there is nothing to choose.
   const [first] = useState<NewChatStep>(() =>
-    sharing !== null || !roomsOpen ? 'direct' : 'choice',
+    sharing !== null || !groupsOpen ? 'direct' : 'choice',
   );
   const [step, setStep] = useState<NewChatStep>(first);
   const [toast, setToast] = useState<SheetToast | null>(null);
@@ -162,6 +163,7 @@ export function useNewChatViewModel({
     step,
     sharing: sharing !== null,
     roomsOpen,
+    groupsOpen,
     people,
     chosen,
     name,

@@ -504,6 +504,16 @@ describe('InboxScreenView', () => {
     }
   });
 
+  it('offers a private group, and does not call groups paused, while discussions let nobody in', () => {
+    const withGroups = (name: 'inboxSoonGroups' | 'inboxJoinsPaused') => (
+      <InboxScreenView vm={withData(name, { makesGroups: true })} onNewChat={vi.fn()} />
+    );
+    drawView(withGroups('inboxSoonGroups'));
+    expect(screen.getByTestId('messages.empty-new')).toBeTruthy();
+    drawView(withGroups('inboxJoinsPaused'));
+    expect(screen.queryByTestId('messages.rooms-paused')).toBeNull();
+  });
+
   it('announces no discussions and groups before they open, and says where joining is paused', () => {
     draw('inboxSoon');
     expect(screen.queryByTestId('messages.rooms-paused')).toBeNull();

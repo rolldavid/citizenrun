@@ -32,6 +32,12 @@ export function groupsNow(me: Me | null): OpenGroups | null {
   return chats.status === 'open' ? groupsIn(me, chats.open) : null;
 }
 
+/** Whether a private group can be made here, also while the chats of this device are on their way. */
+export function canMakeGroups(me: Me | null): boolean {
+  const { chats } = heldPrivately();
+  return groupsArePrivate(me) && (chats.status !== 'open' || groupsIn(me, chats.open) !== null);
+}
+
 /** The same for what is drawn: null as well while the chats are on their way. */
 export function useOpenGroups(me: Me | null): OpenGroups | null {
   const chats = usePrivateChats();

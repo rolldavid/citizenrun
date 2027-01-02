@@ -46,6 +46,8 @@ export type NewChatViewModel = {
   sharing: boolean;
   /** False while no group can be made and no discussion joined: neither is offered. */
   roomsOpen: boolean;
+  /** Whether a group can be made: with the discussions, or by itself where groups are private. */
+  groupsOpen: boolean;
   people: PeopleSearch;
   chosen: ChosenPeople;
   name: string;

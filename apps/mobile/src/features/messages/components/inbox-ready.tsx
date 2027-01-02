@@ -74,7 +74,10 @@ function NoChats({ data, pane }: { data: InboxReady; pane: boolean }): JSX.Eleme
   // No claim that there are none, while they are on their way.
   const isArriving = data.seal?.arriving === true && filter !== 'discussion';
   const startsHere =
-    filter !== 'discussion' && (isOpen || filter !== 'group') && startNewChat !== null && !pane;
+    filter !== 'discussion' &&
+    (isOpen || data.makesGroups === true || filter !== 'group') &&
+    startNewChat !== null &&
+    !pane;
   const explores = filter === 'discussion' || (filter === 'all' && isOpen);
   if (isArriving) {
     return (
@@ -142,7 +145,7 @@ export function ReadyBox({ data, variant, refreshing, stale }: ReadyProps): JSX.
 
   const top = (
     <View style={HEAD}>
-      {data.rooms === 'paused' && chats.filter === 'all' ? (
+      {data.rooms === 'paused' && data.makesGroups !== true && chats.filter === 'all' ? (
         <View style={[cell, UNDER_BANNER]}>
           <Text role="caption" tone="secondary" testID="messages.rooms-paused">
             {t('messages:inbox.joinsPaused')}

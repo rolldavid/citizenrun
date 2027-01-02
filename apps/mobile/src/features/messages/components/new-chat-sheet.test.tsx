@@ -108,6 +108,12 @@ describe('NewChatSheet', () => {
     expect(screen.queryByTestId('messages.new-discussion')).toBeNull();
   });
 
+  it('offers a group alone where groups are private and discussions let nobody in', () => {
+    draw(fixtures.newChatGroups);
+    expect(screen.getByTestId('messages.new-group')).toBeTruthy();
+    expect(screen.queryByTestId('messages.new-discussion')).toBeNull();
+  });
+
   it('picks a person for a direct message', () => {
     const onPick = vi.fn();
     const onQueryChange = vi.fn();

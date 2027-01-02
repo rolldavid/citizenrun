@@ -8506,6 +8506,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'messages-new-new-chat-groups',
+    path: '/dev/screens/messages-new/newChatGroups',
+    auth: 'none',
+  },
+  {
     id: 'messages-new-new-chat-nothing',
     path: '/dev/screens/messages-new/newChatNothing',
     auth: 'none',
