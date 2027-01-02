@@ -3,10 +3,12 @@ import { describe, expect, it } from 'vitest';
 import type { ContestJurisdiction, ContestOffice } from '../../filings/types.ts';
 import type { FetchRequest, Fetcher } from '../../lib/fetch/types.ts';
 import {
+  NE_CONTROLS,
   NE_RACE_SEARCH_URL,
   NE_SUMMARY_SOURCE_ID,
   SOURCE_IDS,
   fetchNeRaceCsvForElection,
+  isExcludedNePowerDistrict,
   neExportTarget,
   neSearchExtraFields,
   parseNeRaceCsv,
@@ -212,5 +214,103 @@ describe('ne-summary', () => {
     expect(
       resolveNeFinanceOffice('County Commissioner|3|Lancaster County', offices, jurisdictions),
     ).toBe('ne-lancaster-commissioner-3');
+  });
+
+  it('uses ctl00$Content$ cascading post sequence and excludes non-at-large power districts', async () => {
+    expect(NE_CONTROLS.committeeType).toBe('ctl00$Content$ddlCommitteeType');
+    expect(NE_CONTROLS.election).toBe('ctl00$Content$ddlElection');
+    expect(NE_CONTROLS.exportCsv).toBe('ctl00$Content$ucExport$ibtnCSV');
+
+    const cascadingHtml = `
+      <form action="${NE_RACE_SEARCH_URL}">
+        <input type="hidden" name="__VIEWSTATE" value="VS" />
+        <input type="hidden" name="__EVENTVALIDATION" value="EV" />
+        <select name="ctl00$Content$ddlCommitteeType"><option value="3">Candidate</option></select>
+        <select name="ctl00$Content$ddlElection"><option value="57">2026 Statewide</option></select>
+        <select name="ctl00$Content$ddlJurisdictionType"><option value="2">All</option></select>
+        <select name="ctl00$Content$ddlJurisdiction"><option value="99">All</option></select>
+        <select name="ctl00$Content$ddlOffice"><option value="-2">All</option></select>
+        <select name="ctl00$Content$ddlYearToShow"><option value="-2">All</option></select>
+        <input type="submit" name="ctl00$Content$btnSearch" value="Search" />
+      </form>
+    `;
+    const resultsHtml = `
+      <form action="${NE_RACE_SEARCH_URL}">
+        <input type="hidden" name="__VIEWSTATE" value="VS2" />
+        <input type="hidden" name="__EVENTVALIDATION" value="EV2" />
+        <input type="image" name="ctl00$Content$ucExport$ibtnCSV" />
+      </form>
+    `;
+    const csv = [
+      'CommitteeID,CandidateName,Office,District,Place,ElectionYear,Receipts From All Sources,Expenditures and Unpaid Bills,Cash Balance,Last Filed Date',
+      'NE-101,"Synthetic, Jordan",State Senator,12,State of Nebraska,2026,45000.00,32000.00,19500.00,10/26/2026',
+      'NE-102,"Subdiv, Power",Public Power District Board,Subdivision 3,Omaha Public Power District,2026,12000.00,8000.00,4000.00,10/26/2026',
+      'NE-103,"AtLarge, Power",Public Power District Board At-Large,At-Large,Sample Public Power District,2026,9000.00,4000.00,5000.00,10/26/2026',
+    ].join('\n');
+
+    const postBodies: URLSearchParams[] = [];
+    let step = 0;
+    const fetcher: Pick<Fetcher, 'stream'> = {
+      async stream(req: FetchRequest, consume) {
+        step += 1;
+        if (req.method === 'POST' && req.body instanceof Uint8Array) {
+          postBodies.push(new URLSearchParams(Buffer.from(req.body).toString('utf8')));
+        }
+        const payload =
+          step === 1 ? cascadingHtml : step <= 5 ? cascadingHtml : step === 6 ? resultsHtml : csv;
+        await consume(streamText(payload), {
+          status: 200,
+          contentType: step === 7 ? 'text/csv' : 'text/html',
+          etag: null,
+          lastModified: null,
+          contentRange: null,
+          contentLength: Buffer.byteLength(payload, 'utf8'),
+        });
+        return {
+          kind: 'streamed',
+          finalUrl: req.url,
+          status: 200,
+          bytes: Buffer.byteLength(payload, 'utf8'),
+          aborted: false,
+        };
+      },
+    };
+
+    const downloaded = await fetchNeRaceCsvForElection(fetcher, '2026');
+    expect(downloaded).toContain('NE-101');
+    expect(postBodies).toHaveLength(6);
+    expect(postBodies[0]?.get('ctl00$Content$ddlCommitteeType')).toBe('3');
+    expect(postBodies[1]?.get('ctl00$Content$ddlElection')).toBe('57');
+    expect(postBodies[2]?.get('ctl00$Content$ddlJurisdictionType')).toBe('2');
+    expect(postBodies[3]?.get('ctl00$Content$ddlJurisdiction')).toBe('99');
+    expect(postBodies[4]?.get('ctl00$Content$ddlOffice')).toBe('-2');
+    expect(postBodies[4]?.get('ctl00$Content$ddlYearToShow')).toBe('-2');
+    expect(postBodies[5]?.get('ctl00$Content$ucExport$ibtnCSV.x')).toBe('1');
+    expect(postBodies[5]?.get('ctl00$Content$ucExport$ibtnCSV.y')).toBe('1');
+
+    expect(
+      isExcludedNePowerDistrict(
+        'Public Power District Board',
+        'Omaha Public Power District',
+        'Subdivision 3',
+      ),
+    ).toBe(true);
+    expect(
+      isExcludedNePowerDistrict(
+        'Public Power District Board At-Large',
+        'Sample Public Power District',
+        'At-Large',
+      ),
+    ).toBe(false);
+
+    const parsed = parseNeRaceCsv({ csvText: csv, today: TODAY });
+    expect(parsed.map((r) => r.filerId)).toEqual(['NE-103', 'NE-101']);
+    const sen = parsed.find((r) => r.filerId === 'NE-101');
+    expect(sen).toMatchObject({
+      raisedCents: 4_500_000,
+      spentCents: 3_200_000,
+      cashOnHandCents: 1_950_000,
+      reportDate: '2026-10-26',
+    });
   });
 });

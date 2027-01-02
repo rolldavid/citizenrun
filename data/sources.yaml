@@ -39519,7 +39519,8 @@
   hosts: [mec.mo.gov]
   notes: 'refused on 2026-12-20: the honest browser met a challenge that reloaded the page in a loop (Incapsula) on https://mec.mo.gov/, as the plain client met Incapsula on 2026-12-05 and 2026-12-09. Not requested again (D-087). Recorded as adapter none rather than link_only because the register rows mo-mec-mo-gov and its two neighbours read the same host and a link_only host is refused for every row. Missouri waits for an owner save (OI-local-fetches).'
 - id: ne-nadc-cf
-  kind: adapter
+  kind: dataset
+  fetch_class: adapter
   name: 'Nebraska Accountability and Disclosure Commission campaign finance'
   publisher: 'Nebraska Accountability and Disclosure Commission'
   url: https://nadc.nebraska.gov/
@@ -87559,7 +87560,6 @@
 
 - id: tn-tncamp-reports
   kind: dataset
-  credit: false
   name: 'Tennessee Registry of Election Finance (tncamp) filed report summaries'
   publisher: 'Tennessee Registry of Election Finance'
   url: https://apps.tn.gov/tncamp/public/cpsearch.htm
@@ -87580,7 +87580,6 @@
 
 - id: mt-copp-threshold-marks
   kind: dataset
-  credit: false
   name: 'Montana COPP CERS candidate threshold ($500) statements'
   publisher: 'Montana Commissioner of Political Practices'
   url: https://cers-ext.mt.gov/CampaignTracker/public/search
@@ -87601,7 +87600,6 @@
 
 - id: fl-dos-cf-waivers
   kind: dataset
-  credit: false
   name: 'Florida Division of Elections campaign finance waiver (W) register'
   publisher: 'Florida Department of State, Division of Elections'
   url: https://dos.elections.myflorida.com/cgi-bin/TreSel.exe
