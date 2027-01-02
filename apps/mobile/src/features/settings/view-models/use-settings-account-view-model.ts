@@ -1,7 +1,8 @@
 import type { Me, SessionInfo } from '@citizenrun/shared';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import {
+  createPasskeyTouch,
   removalOf,
   useEmailCodeFlow,
   useLogoutEverywhere,
@@ -96,6 +97,9 @@ export function useSettingsAccountViewModel(): SettingsAccountViewModel {
   const leaving = hasPasskey === true ? 'needPasskey' : 'removed';
   const { vm: keeping, onAsk } = useKeepFirst(way, logoutAll.run);
   const waysIn = useWaysIn(me, reauth, CHATS_PASSKEY_OPEN ? keepWithNewPasskey : null);
+  const [passkeyTouch] = useState(createPasskeyTouch);
+  const { keptUntil } = logoutAll;
+  const canTouch = waysIn.offered && waysIn.passkeys.length > 0;
   const isLogoutAll = reauth.vm.confirms === LOGOUT_ALL;
   // A passkey is often taken off because the device it was made on is gone (D-1265).
   const isPasskeyOff = removalOf(reauth.vm.confirms)?.kind === 'passkey';
@@ -103,6 +107,11 @@ export function useSettingsAccountViewModel(): SettingsAccountViewModel {
   useEffect(() => {
     closeFlow.current = flow.close;
   });
+
+  const mayTouch = keptUntil !== null && canTouch;
+  useEffect(() => {
+    if (mayTouch) passkeyTouch.prepare();
+  }, [mayTouch, passkeyTouch]);
 
   // Another device added an email meanwhile
   const { refusal, close } = flow;
@@ -142,6 +151,19 @@ export function useSettingsAccountViewModel(): SettingsAccountViewModel {
               status: logoutAll.status,
               errorCode: logoutAll.errorCode,
               othersOut: logoutAll.othersOut,
+              stays:
+                keptUntil === null
+                  ? null
+                  : {
+                      until: keptUntil,
+                      onTouch: canTouch
+                        ? () => {
+                            logoutAll.runOthers(() =>
+                              passkeyTouch.touch(waysIn.passkeys.map(({ id }) => id)),
+                            );
+                          }
+                        : null,
+                    },
             },
             chatsElsewhere: isElsewhere ? leaving : null,
             keepFirst: isElsewhere ? { vm: keeping, onAsk } : null,

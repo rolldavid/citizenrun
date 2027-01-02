@@ -341,7 +341,7 @@ describe('component ids', () => {
         ? [{ name, schema: value }]
         : [],
     );
-    expect(named.length).toBe(18);
+    expect(named.length).toBe(19);
     for (const { name, schema } of named) {
       expect(schema.meta()?.id).toBe(name.slice(0, -'Schema'.length));
     }

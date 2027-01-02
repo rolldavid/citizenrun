@@ -1,12 +1,17 @@
 import { passkeys, pushTokens } from '@citizenrun/db';
-import type { Db, Enqueue } from '@citizenrun/db';
+import type { Db, Enqueue, Tx } from '@citizenrun/db';
 import { and, eq } from 'drizzle-orm';
 import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
+import { returnedPlace } from '../protected/returned-place.ts';
 import { spendConfirmation } from './confirmations.ts';
+import { passkeyProof } from './passkey-proof.ts';
 import { identitiesOf, lockAccount, ofUser } from './passkeys.ts';
 import { deleteAllSessions, deleteOtherSessions, deleteSession } from './sessions.ts';
 import { endWaitingFrom } from './waiting-way-in.ts';
+
+/** So long after its touch a passkey also logs out the place that has just come back into the chats. */
+const TOUCH_FOR_RETURNED_MS = 60_000;
 
 /**
  * E-AUTH-09, L-session End one: with a session, in one transaction, deletes this device's push token
@@ -42,6 +47,10 @@ export async function logout(
  * (D-1257). `keepThis`: all but the one at hand, which needs nothing, and a new way in that waits goes on.
  * `keptStore`: the store of private chats of the browser that asks, which stays as it is, or else the one of
  * its session; those of the other browsers are set aside either way (D-1265).
+ *
+ * With `keepThis` the place that came back into the private chats with a passkey less than an hour ago stays too:
+ * the answer is until when, else null. Whoever has a stolen device could log it out again and again. A passkey
+ * that was touched here just now logs it out with the others (D-1262).
  */
 export function logoutAll(
   deps: Deps,
@@ -52,14 +61,17 @@ export function logoutAll(
     keptStore: string | null;
     now: Date;
   },
-): Promise<void> {
+): Promise<{ keptUntil: Date } | null> {
   const { userId, sessionId, keepThis, keptStore, now } = input;
   return deps.db.transaction(async (tx) => {
     const { email } = await lockAccount(tx, userId);
     if (keepThis) {
-      const kept = { keptSessionId: sessionId, keptStore };
+      const returned = await returnedPlace(tx, { accountId: userId, now });
+      const isOther = returned !== null && returned.sessionId !== sessionId;
+      const stays = isOther && !(await isTouched(tx, sessionId, now)) ? returned : null;
+      const kept = { keptSessionId: sessionId, keptStore, alsoKept: stays?.sessionId ?? null };
       await deleteOtherSessions(deps, tx, { userId, ...kept, reason: null });
-      return;
+      return stays === null ? null : { keptUntil: stays.until };
     }
     const others = await identitiesOf(tx, userId);
     others.delete('email');
@@ -73,5 +85,12 @@ export function logoutAll(
       ...{ isClosed: true, tells: true, enqueue: enqueueOf(deps) },
       ...{ keptStore, leftBy: sessionId },
     });
+    return null;
   });
+}
+
+// One that was taken off the account logs nobody out.
+async function isTouched(tx: Tx, sessionId: string, now: Date): Promise<boolean> {
+  const proof = await passkeyProof(tx, { sessionId, now, withinMs: TOUCH_FOR_RETURNED_MS });
+  return proof !== null && !proof.isRemoved;
 }

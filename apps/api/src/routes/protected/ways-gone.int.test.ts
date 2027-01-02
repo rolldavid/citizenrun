@@ -4,6 +4,7 @@ import {
   chatPasskeyKeys,
   chatStores,
   closedSessions,
+  passkeys,
   sessions,
   users,
 } from '@citizenrun/db';
@@ -17,7 +18,12 @@ import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { FakePasskey } from '../../testing/fakes/passkey.ts';
 import { queuedJobs } from '../../testing/jobs.ts';
-import { expectStatus, removeAfterTouch, touchToAdd } from '../../testing/passkeys.ts';
+import {
+  expectStatus,
+  removeAfterTouch,
+  touchToAdd,
+  touchToProve,
+} from '../../testing/passkeys.ts';
 import { openProtected } from '../../testing/protected-chats.ts';
 import { TestPhone, hashOfText, some, wire } from '../../testing/protected-phone.ts';
 import type { TestAuth } from '../../testing/request.ts';
@@ -124,7 +130,7 @@ async function person() {
     );
     last = entry;
   }
-  return { ann, kept, lost, ids, tablet, stores };
+  return { ann, kept, lost, ids, tablet, stores, last };
 }
 
 describe('a passkey that is taken off the account', () => {
@@ -276,5 +282,79 @@ describe('a log-out of every other device', () => {
     expect(await asks(ann, stores.mine)).toBe('open');
     expect(await isAside(stores.tablets)).toBe(true);
     expect(await isAside(stores.lefts)).toBe(true);
+  });
+
+  const HOUR_MS = 60 * MINUTE_MS;
+
+  /** The same person, and a phone that came back with the passkey, with a browser of its own. */
+  async function cameBack() {
+    const all = await person();
+    const { ann, ids } = all;
+    const phone = await ann.another();
+    const store = randomUUID();
+    expect(await asks(phone, store)).toBe('open');
+    const entry = ann.entry({
+      ...{ number: 4, previous: hashOfText(all.last), action: 'add' },
+      ...{ device: phone.device, by: ids.kept },
+    });
+    const body = { entry, expected: 3, device: null };
+    await phone.took(await phone.post('/chat-devices/entries', body));
+    const until = new Date(testApp.deps.clock.now().getTime() + HOUR_MS).toISOString();
+    return { ...all, phone, store, until };
+  }
+  const press = (by: TestPhone) => by.post('/auth/logout-all', { keepThis: true });
+
+  it('leaves the place that came back less than an hour ago, and says until when', async () => {
+    const { ann, tablet, phone, store, stores, until } = await cameBack();
+    testApp.deps.clock.advance(HOUR_MS - 1);
+    const answer = await press(ann);
+    await expectStatus(answer, 200);
+    expect(await answer.json()).toEqual({ keptUntil: until });
+    expect(await closedFor(phone.auth)).toBeUndefined();
+    expect(await closedFor(tablet.auth)).toEqual({ reason: null });
+    expect(await asks(phone, store)).toBe('open');
+    expect(await asks(ann, stores.mine)).toBe('open');
+    for (const gone of [stores.tablets, stores.lefts]) expect(await isAside(gone)).toBe(true);
+    const logged = (await logOf('stores_aside')).flatMap((job) => job.stores ?? []);
+    expect(logged).not.toContain(store);
+
+    // The hour is over.
+    testApp.deps.clock.advance(1);
+    await expectStatus(await press(ann), 204);
+    expect(await closedFor(phone.auth)).toEqual({ reason: null });
+    expect(await isAside(store)).toBe(true);
+  });
+
+  it('takes that one too where a passkey of the account was just touched, and no other', async () => {
+    const { ann, kept, lost, phone, store } = await cameBack();
+    await expectStatus(await touchToProve(testApp, ann.auth, lost), 204);
+    const isOff = { removedAt: testApp.deps.clock.now() };
+    await getTestDb().update(passkeys).set(isOff).where(eq(passkeys.credentialId, lost.id));
+    await expectStatus(await press(ann), 200);
+    await expectStatus(await touchToProve(testApp, ann.auth, kept), 204);
+    testApp.deps.clock.advance(MINUTE_MS);
+    await expectStatus(await press(ann), 200);
+    expect(await closedFor(phone.auth)).toBeUndefined();
+
+    await expectStatus(await touchToProve(testApp, ann.auth, kept), 204);
+    await expectStatus(await press(ann), 204);
+    expect(await closedFor(phone.auth)).toEqual({ reason: null });
+    expect(await isAside(store)).toBe(true);
+  });
+
+  it('takes every other one where the place that came back asks, or "everywhere" is meant', async () => {
+    const first = await cameBack();
+    await expectStatus(await press(first.phone), 204);
+    expect(await closedFor(first.ann.auth)).toEqual({ reason: null });
+    expect(await closedFor(first.phone.auth)).toBeUndefined();
+    const second = await cameBack();
+    await expectStatus(await second.ann.post('/auth/logout-all', {}), 204);
+    expect(await closedFor(second.phone.auth)).toEqual({ reason: null });
+  });
+
+  it('has nobody to leave where that place has logged out itself', async () => {
+    const { ann, phone } = await cameBack();
+    await expectStatus(await phone.post('/auth/logout', {}), 204);
+    await expectStatus(await press(ann), 204);
   });
 });

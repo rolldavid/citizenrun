@@ -4,6 +4,7 @@ export { useLentReauth } from './view-models/use-lent-reauth';
 export { removalOf, useWaysIn } from './view-models/use-ways-in';
 export { createChatsWindow } from './view-models/chats-window';
 export type { ChatsTouch, ChatsWindow } from './view-models/chats-window';
+export { createPasskeyTouch } from './view-models/passkey-touch';
 export { useNeedsEmail } from './view-models/use-needs-email';
 export type { KeepChats, WayChange, WaysIn } from './view-models/use-ways-in';
 export { useEmailCodeFlow } from './view-models/use-email-code-flow';

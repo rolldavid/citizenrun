@@ -1,6 +1,10 @@
 import type { Handler } from 'hono';
-import { ErrorEnvelopeSchema, LogoutAllBodySchema } from '@citizenrun/shared';
-import type { LogoutAllBody } from '@citizenrun/shared';
+import {
+  ErrorEnvelopeSchema,
+  LogoutAllBodySchema,
+  LogoutAllResultSchema,
+} from '@citizenrun/shared';
+import type { LogoutAllBody, LogoutAllResult } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
 import { clearSessionCookie } from '../../middleware/session-cookie.ts';
 import { publicSessionOptions } from '../../middleware/session.ts';
@@ -14,7 +18,8 @@ const ERROR_RESPONSE = { 'application/json': { schema: ErrorEnvelopeSchema } };
 /**
  * E-AUTH-10 `POST /v1/auth/logout-all`: ends every session of the user, and with them every push
  * token; on the web the cookie is cleared. `keepThis`: every one but that of the request. The other
- * browsers get no part of the key of their private chats until a device of the person gives it back.
+ * browsers get no part of the key of their private chats until a device of the person gives it back. One
+ * that came back into them less than an hour ago stays as it is, unless a passkey was touched for it.
  */
 export const logoutAllRoute = defineRoute({
   method: 'post',
@@ -28,6 +33,11 @@ export const logoutAllRoute = defineRoute({
     },
   },
   responses: {
+    200: {
+      description:
+        'With keepThis: every other session ended but the one that came back into the private chats last.',
+      content: { 'application/json': { schema: LogoutAllResultSchema } },
+    },
     204: {
       description:
         'Every session ended, and on the web the session cookie is cleared; with keepThis every other one.',
@@ -63,9 +73,13 @@ export function logoutAllHandler(deps: Deps): Handler<RouterEnv, string, LogoutA
     const { userId, sessionId, platform } = signedInOf(c);
     const { keepThis, store } = c.req.valid('json');
     const now = deps.clock.now();
-    await logoutAll(deps, { userId, sessionId, keepThis, keptStore: store ?? null, now });
+    const input = { userId, sessionId, keepThis, keptStore: store ?? null, now };
+    const kept = await logoutAll(deps, input);
     if (platform === 'web' && !keepThis) {
       clearSessionCookie(c, publicSessionOptions(deps.env.PUBLIC_URL));
+    }
+    if (kept !== null) {
+      return c.json<LogoutAllResult>({ keptUntil: kept.keptUntil.toISOString() }, 200);
     }
     return c.body(null, 204);
   };

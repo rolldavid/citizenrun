@@ -8296,6 +8296,18 @@
           }
         }
       },
+      "LogoutAllResult": {
+        "type": "object",
+        "properties": {
+          "keptUntil": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "keptUntil"
+        ]
+      },
       "LogoutBody": {
         "type": "object",
         "properties": {
@@ -33181,6 +33193,16 @@
           }
         },
         "responses": {
+          "200": {
+            "description": "With keepThis: every other session ended but the one that came back into the private chats last.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogoutAllResult"
+                }
+              }
+            }
+          },
           "204": {
             "description": "Every session ended, and on the web the session cookie is cleared; with keepThis every other one."
           },

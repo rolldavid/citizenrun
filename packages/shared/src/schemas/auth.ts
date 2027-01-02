@@ -275,6 +275,16 @@ export const LogoutAllBodySchema = z
 
 export type LogoutAllBody = z.infer<typeof LogoutAllBodySchema>;
 
+/**
+ * The answer of E-AUTH-10 where one other device goes on: the one that came back into its private chats last. Until
+ * `keptUntil` only a passkey logs it out from another device (D-1262).
+ */
+export const LogoutAllResultSchema = z
+  .object({ keptUntil: InstantSchema })
+  .meta({ id: 'LogoutAllResult' });
+
+export type LogoutAllResult = z.infer<typeof LogoutAllResultSchema>;
+
 /** The one email rule of the sign-in routes: StartEmailSignInBody's `email` field itself (E-AUTH-01, E-AUTH-11). */
 export const EmailAddressSchema = StartEmailSignInBodySchema.shape.email;
 
