@@ -119,4 +119,65 @@ describe('New York town highway superintendents association directory reader', (
       expect(kept[0]?.unit.name).toBe('Chester');
     }
   });
+
+  it('follows /membership-directory/individual/letter/A..Z links and extracts county metadata from member pages', () => {
+    const letterIndexHtml = `<!doctype html>
+      <html><body>
+        <nav class="alpha-nav">
+          <a href="/membership-directory/individual/letter/A">A</a>
+          <a href="/membership-directory/individual/letter/B">B</a>
+          <a href="/membership-directory/individual/letter/Z">Z</a>
+        </nav>
+        <ul>
+          <li><a href="/membership-directory/individual/member/3001">Avery Brooks</a></li>
+        </ul>
+      </body></html>`;
+    const parsedIndex = parseNyTownHwysIndexHtml(letterIndexHtml, NY_TOWN_HWYS_INDEX_URL);
+    expect(parsedIndex.letterUrls).toEqual([
+      'https://www.nystownhwys.org/membership-directory/individual/letter/A',
+      'https://www.nystownhwys.org/membership-directory/individual/letter/B',
+      'https://www.nystownhwys.org/membership-directory/individual/letter/Z',
+    ]);
+
+    // Paired <dt>/<dd> county metadata resolves a duplicate town name without needing a static map.
+    const dlMemberHtml = `<!doctype html>
+      <html><body>
+        <h1>Avery Brooks</h1>
+        <dl>
+          <dt>Municipality</dt><dd>Town of Chester</dd>
+          <dt>County</dt><dd>Orange County</dd>
+        </dl>
+      </body></html>`;
+    const fromDl = parseNyTownHwysMemberHtml(dlMemberHtml, {
+      memberUrl: 'https://www.nystownhwys.org/membership-directory/individual/member/3001',
+      readOn: '2027-01-01',
+      memberNumber: 3001,
+    });
+    expect(fromDl.kind).toBe('ok');
+    if (fromDl.kind === 'ok') {
+      expect(fromDl.row.unit).toEqual({
+        state: 'NY',
+        name: 'Chester',
+        kind: 'town',
+        county: 'Orange',
+      });
+    }
+
+    // Standalone county line ("Albany County, NY") attaches county without tripping vendor/org exclusion.
+    const standaloneCountyHtml = `<!doctype html>
+      <html><body>
+        <h1>Jordan Mercer</h1>
+        <p>Town of Bethlehem</p>
+        <p>Albany County, NY</p>
+      </body></html>`;
+    const fromStandalone = parseNyTownHwysMemberHtml(standaloneCountyHtml, {
+      memberUrl: 'https://www.nystownhwys.org/membership-directory/individual/member/3002',
+      readOn: '2027-01-01',
+      memberNumber: 3002,
+    });
+    expect(fromStandalone.kind).toBe('ok');
+    if (fromStandalone.kind === 'ok') {
+      expect(fromStandalone.row.unit.county).toBe('Albany');
+    }
+  });
 });

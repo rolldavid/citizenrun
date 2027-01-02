@@ -5,6 +5,7 @@ import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fak
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { NE_AUDITOR_INDEX_URL } from './ne-auditor-reports.ts';
 import {
+  DEFAULT_NE_BUDGET_MAX_REPORTS,
   NE_BUDGET_MINUTES,
   NE_BUDGET_MINUTES_KEY,
   NE_BUDGET_SUBTYPE_AIRPORT,
@@ -22,6 +23,7 @@ import {
   extractNeBudgetBoardFromPages,
   extractNeBudgetPdfPages,
   hasMinutesVoteLineAgreement,
+  mergeNeBudgetMinutesRows,
   parseNeBudgetIndexHtml,
   priorNeBudgetYears,
   readNeBudgetMinutes,
@@ -652,5 +654,73 @@ describe('ne-budget-minutes', () => {
     expect(corroborated.heldConflict.every((c) => c.budgetRow.requiresSecondProof === true)).toBe(
       true,
     );
+  });
+
+  it('parses the live sideways transposed Nebraska Auditor table and rotates 60-paper slices cleanly', () => {
+    expect(DEFAULT_NE_BUDGET_MAX_REPORTS).toBe(60);
+
+    const sidewaysHtml = `
+      <table>
+        <tr><th>County Name</th><td>Saunders County</td><td>Garden County</td><td>Hall County</td></tr>
+        <tr><th>Type of Subdivision</th><td>Fire Districts</td><td>Cemetery Districts</td><td>Road Improvement Districts</td></tr>
+        <tr><th>Name of Subdivision</th><td>Pine Ridge Rural Fire District</td><td>Meadow Creek Cemetery District</td><td>Cedar Lane Road Improvement District</td></tr>
+        <tr><th>Budget Year</th><td>2026-2027</td><td>2026-2027</td><td>2026-2027</td></tr>
+        <tr><th>Link to Report</th>
+          <td><a href="https://auditors.nebraska.gov/Budgets_Filed/2027/Pine_Ridge_Fire_B2627.pdf">View</a></td>
+          <td><a href="https://auditors.nebraska.gov/Budgets_Filed/2027/Meadow_Creek_Cem_B2627.pdf">View</a></td>
+          <td><a href="https://auditors.nebraska.gov/Budgets_Filed/2027/Cedar_Lane_Road_B2627.pdf">View</a></td>
+        </tr>
+      </table>
+    `;
+    const parsed = parseNeBudgetIndexHtml(sidewaysHtml);
+    expect(parsed).toEqual([
+      {
+        county: 'Saunders',
+        subdivisionType: 'Fire Districts',
+        entityName: 'Pine Ridge Rural Fire District',
+        budgetYear: '2026-2027',
+        reportUrl: 'https://auditors.nebraska.gov/Budgets_Filed/2027/Pine_Ridge_Fire_B2627.pdf',
+      },
+      {
+        county: 'Garden',
+        subdivisionType: 'Cemetery Districts',
+        entityName: 'Meadow Creek Cemetery District',
+        budgetYear: '2026-2027',
+        reportUrl: 'https://auditors.nebraska.gov/Budgets_Filed/2027/Meadow_Creek_Cem_B2627.pdf',
+      },
+      {
+        county: 'Hall',
+        subdivisionType: 'Road Improvement Districts',
+        entityName: 'Cedar Lane Road Improvement District',
+        budgetYear: '2026-2027',
+        reportUrl: 'https://auditors.nebraska.gov/Budgets_Filed/2027/Cedar_Lane_Road_B2627.pdf',
+      },
+    ]);
+
+    const merged = mergeNeBudgetMinutesRows(
+      [
+        {
+          unit_name: 'Pine Ridge Rural Fire District',
+          unit_county: 'Saunders',
+          source_url: 'https://auditors.nebraska.gov/Budgets_Filed/2027/Pine_Ridge_Fire_B2627.pdf',
+          holder: 'Old Name',
+        },
+        {
+          unit_name: 'Meadow Creek Cemetery District',
+          unit_county: 'Garden',
+          source_url: 'https://auditors.nebraska.gov/Budgets_Filed/2027/Meadow_Creek_Cem_B2627.pdf',
+          holder: 'Kept Name',
+        },
+      ],
+      [
+        {
+          unit_name: 'Pine Ridge Rural Fire District',
+          unit_county: 'Saunders',
+          source_url: 'https://auditors.nebraska.gov/Budgets_Filed/2027/Pine_Ridge_Fire_B2627.pdf',
+          holder: 'Fresh Name',
+        },
+      ],
+    );
+    expect(merged.map((m) => m.holder).sort()).toEqual(['Fresh Name', 'Kept Name']);
   });
 });
