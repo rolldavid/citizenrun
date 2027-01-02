@@ -118,6 +118,14 @@ regexes = ['''^[A-Za-z_$]{1,2}=[A-Za-z_$]{1,2}(?:\.[A-Za-z]{1,24}){1,4}$''']
 paths = ['''(^|/)dist/_expo/static/js/(?:web|first)/[^/]+\.js$''']
 
 [[allowlists]]
+description = "Names of private class members in the source maps of the web build, such as _removePasskeyNow2"
+targetRules = ["generic-api-key"]
+condition = "AND"
+# An underscore, letters only, and the one digit the compiler may add: never a value.
+regexes = ['''^_[a-z][A-Za-z]{2,40}[0-9]?$''']
+paths = ['''(^|/)dist/_expo/static/js/(?:web|first)/[^/]+\.js\.map$''']
+
+[[allowlists]]
 description = "The two made-up ids of the test that names a group after a person and a key"
 targetRules = ["generic-api-key"]
 condition = "AND"
