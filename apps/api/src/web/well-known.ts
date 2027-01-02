@@ -28,8 +28,8 @@ function appleAppId(env: ApiEnv): string | null {
 }
 
 /** An Apple association file with one detail; the key order is the contract's. */
-function appleFile(appId: string, components: readonly unknown[]): string {
-  return JSON.stringify({ applinks: { details: [{ appIDs: [appId], components }] } });
+function appleFile(appId: string, components: readonly unknown[], others: object = {}): string {
+  return JSON.stringify({ applinks: { details: [{ appIDs: [appId], components }] }, ...others });
 }
 
 /** The association files of an environment; null for each file whose inputs are unset. */
@@ -38,13 +38,21 @@ export const buildWellKnownFiles: (env: ApiEnv) => WellKnownFiles = (env) => {
   const fingerprints = env.ANDROID_CERT_FINGERPRINTS;
   return {
     // Copied in order: excludes come first, because the first matching component wins.
-    apple: appId === null ? null : appleFile(appId, APPLE_APP_LINK_COMPONENTS),
+    // `webcredentials` lets the app use the passkeys of this address.
+    apple:
+      appId === null
+        ? null
+        : appleFile(appId, APPLE_APP_LINK_COMPONENTS, { webcredentials: { apps: [appId] } }),
     assetLinks:
       fingerprints === null || fingerprints.length === 0
         ? null
         : JSON.stringify([
             {
-              relation: ['delegate_permission/common.handle_all_urls'],
+              relation: [
+                'delegate_permission/common.handle_all_urls',
+                // The app uses the passkeys of this address.
+                'delegate_permission/common.get_login_creds',
+              ],
               target: {
                 namespace: 'android_app',
                 package_name: brandVariant(variantForAppEnv(env.APP_ENV)).androidPackage,

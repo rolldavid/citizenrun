@@ -12,10 +12,26 @@ import { ApiError, PASSKEY_ALGORITHMS } from '@citizenrun/shared';
 import type { PasskeyAssertion, PasskeyRegistration } from '@citizenrun/shared';
 import type { ApiEnv } from '../../env.ts';
 
-/** The address passkeys belong to and the one page origin they may be used from (D-1231). */
-export function passkeySite(env: Pick<ApiEnv, 'PUBLIC_URL'>): { rpId: string; origin: string } {
+type SiteEnv = Pick<ApiEnv, 'PUBLIC_URL' | 'ANDROID_CERT_FINGERPRINTS'>;
+
+/** What the Android app calls itself to a passkey: one origin for each certificate it is signed with. */
+export function androidOrigins(fingerprints: readonly string[]): string[] {
+  return fingerprints.map(
+    (fingerprint) =>
+      `android:apk-key-hash:${Buffer.from(fingerprint.replaceAll(':', ''), 'hex').toString('base64url')}`,
+  );
+}
+
+/**
+ * The address passkeys belong to, and where they may be used from: our pages, whose origin the iOS app
+ * gives as well, and our Android app (D-1231).
+ */
+export function passkeySite(env: SiteEnv): { rpId: string; origins: string[] } {
   const url = new URL(env.PUBLIC_URL);
-  return { rpId: url.hostname, origin: url.origin };
+  return {
+    rpId: url.hostname,
+    origins: [url.origin, ...androidOrigins(env.ANDROID_CERT_FINGERPRINTS ?? [])],
+  };
 }
 
 /** What is stored of a passkey that was just made. */
@@ -75,17 +91,17 @@ function algorithmOf(publicKey: Uint8Array): number {
 }
 
 /**
- * Checks a passkey that was just made: over this challenge, for our address, from our page, with a
+ * Checks a passkey that was just made: over this challenge, for our address, from our page or app, with a
  * checked touch and one of our algorithms. Throws `nonce_invalid` or `identity_token_invalid`.
  */
 export async function checkRegistration(
-  env: Pick<ApiEnv, 'PUBLIC_URL'>,
+  env: SiteEnv,
   credential: PasskeyRegistration,
   challenge: string,
 ): Promise<NewPasskey> {
   const { id, type, response } = credential;
   await requireChallenge(response.clientDataJSON, challenge);
-  const { rpId, origin } = passkeySite(env);
+  const { rpId, origins } = passkeySite(env);
   return checked(async () => {
     const result = await verifyRegistrationResponse({
       response: {
@@ -99,7 +115,7 @@ export async function checkRegistration(
         clientExtensionResults: {},
       },
       expectedChallenge: challenge,
-      expectedOrigin: origin,
+      expectedOrigin: origins,
       expectedRPID: rpId,
       requireUserVerification: true,
       supportedAlgorithmIDs: [...PASSKEY_ALGORITHMS],
@@ -127,7 +143,7 @@ export async function checkRegistration(
  * it is backed up now. Throws `nonce_invalid` or `identity_token_invalid`.
  */
 export async function checkAssertion(
-  env: Pick<ApiEnv, 'PUBLIC_URL'>,
+  env: SiteEnv,
   credential: PasskeyAssertion,
   challenge: string,
   stored: {
@@ -139,7 +155,7 @@ export async function checkAssertion(
 ): Promise<{ counter: number; backedUp: boolean }> {
   const { id, type, response } = credential;
   await requireChallenge(response.clientDataJSON, challenge);
-  const { rpId, origin } = passkeySite(env);
+  const { rpId, origins } = passkeySite(env);
   const { userHandle, ...signed } = response;
   return checked(async () => {
     if (
@@ -151,7 +167,7 @@ export async function checkAssertion(
     const { verified, authenticationInfo } = await verifyAuthenticationResponse({
       response: { id, rawId: id, type, response: signed, clientExtensionResults: {} },
       expectedChallenge: challenge,
-      expectedOrigin: origin,
+      expectedOrigin: origins,
       expectedRPID: rpId,
       credential: {
         id,

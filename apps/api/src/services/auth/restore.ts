@@ -20,6 +20,7 @@ import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
 import type { Platform, Viewer } from '../../middleware/session.ts';
 import { consumeNonce, findUsableNonce } from './nonces.ts';
+import { androidOrigins } from './passkey-check.ts';
 import { createSession, deleteSession } from './sessions.ts';
 import type { NewSession } from './sessions.ts';
 
@@ -42,10 +43,7 @@ export function restoreKeyConfig(env: ApiEnv): RestoreKeyConfig | null {
   }
   return {
     rpId: RESTORE_KEY_RP_ID,
-    origins: fingerprints.map(
-      (fingerprint) =>
-        `android:apk-key-hash:${Buffer.from(fingerprint.replaceAll(':', ''), 'hex').toString('base64url')}`,
-    ),
+    origins: androidOrigins(fingerprints),
   };
 }
 

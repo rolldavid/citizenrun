@@ -607,6 +607,7 @@ describe('buildConfig', () => {
     expect(config.ios?.associatedDomains).toEqual([
       'applinks:staging.example.test',
       'applinks:go.staging.example.test',
+      'webcredentials:staging.example.test',
     ]);
     expect(config.android?.intentFilters).toEqual([
       {
@@ -633,6 +634,14 @@ describe('buildConfig', () => {
         continue;
       }
       expect(build(variant).ios?.associatedDomains?.[1]).toBe(`applinks:${goHost(variant)}`);
+    }
+  });
+
+  it('the private chats of a phone are on where the build says so, and never in production', () => {
+    for (const variant of ['development', 'staging', 'production'] as const) {
+      expect(build(variant).extra).not.toHaveProperty('phoneChats');
+      const { extra } = build(variant, { env: { PHONE_CHATS: '1' } });
+      expect(extra?.['phoneChats']).toBe(variant === 'production' ? undefined : true);
     }
   });
 
@@ -1192,7 +1201,11 @@ describe('the native settings of the store build', () => {
     const host = brand.variants.production.host ?? '';
     expect(ios.entitlements).toEqual({
       'com.apple.developer.applesignin': ['Default'],
-      'com.apple.developer.associated-domains': [`applinks:${host}`, `applinks:go.${host}`],
+      'com.apple.developer.associated-domains': [
+        `applinks:${host}`,
+        `applinks:go.${host}`,
+        `webcredentials:${host}`,
+      ],
       'com.apple.developer.declared-age-range': true,
       'aps-environment': 'development', // signing for the store writes production
     });

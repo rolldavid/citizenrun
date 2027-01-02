@@ -86,6 +86,7 @@ const EXPECTED_APPLE = JSON.stringify({
       },
     ],
   },
+  webcredentials: { apps: [`${TEAM_ID}.${BUNDLE_ID}`] },
 });
 
 const EXPECTED_GO_APPLE = JSON.stringify({
@@ -95,7 +96,10 @@ const EXPECTED_GO_APPLE = JSON.stringify({
 function expectedAssetLinks(packageName: string): string {
   return JSON.stringify([
     {
-      relation: ['delegate_permission/common.handle_all_urls'],
+      relation: [
+        'delegate_permission/common.handle_all_urls',
+        'delegate_permission/common.get_login_creds',
+      ],
       target: {
         namespace: 'android_app',
         package_name: packageName,

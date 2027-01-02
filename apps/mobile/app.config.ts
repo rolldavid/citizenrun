@@ -45,6 +45,8 @@ export type BuildInput = {
     API_VARIANT?: string;
     /** Set by the build service in every build it runs. */
     EAS_BUILD?: string;
+    /** `1` switches the private chats on, in an app built with their encryption. Never in production. */
+    PHONE_CHATS?: string;
     /** `development` while the development server reads this file. */
     NODE_ENV?: string;
     GOOGLE_SERVICES_JSON?: string;
@@ -394,7 +396,14 @@ export function buildConfig(input: BuildInput): ExpoConfig {
       privacyManifests: PRIVACY_MANIFESTS,
       ...(linkHost === null
         ? {}
-        : { associatedDomains: [`applinks:${linkHost}`, `applinks:go.${linkHost}`] }),
+        : {
+            associatedDomains: [
+              `applinks:${linkHost}`,
+              `applinks:go.${linkHost}`,
+              // The passkeys of the website are the app's too.
+              `webcredentials:${linkHost}`,
+            ],
+          }),
       entitlements: { 'com.apple.developer.declared-age-range': true },
       infoPlist: {
         NSCalendarsWriteOnlyAccessUsageDescription: nativeText(
@@ -447,6 +456,8 @@ export function buildConfig(input: BuildInput): ExpoConfig {
       ...(apiOrigin === null ? {} : { apiOrigin }),
       ...(apiVariant === null ? {} : { apiVariant }),
       ...(projectId === null ? {} : { eas: { projectId } }),
+      // Off until they have been tried on real phones.
+      ...(env.PHONE_CHATS === '1' && variant !== 'production' ? { phoneChats: true } : {}),
     },
     plugins: [
       'expo-router',
@@ -573,6 +584,7 @@ export default (): ExpoConfig => {
   const googleIosClientId = setValue(process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID);
   const easBuild = setValue(process.env.EAS_BUILD);
   const nodeEnv = setValue(process.env.NODE_ENV);
+  const phoneChats = setValue(process.env.PHONE_CHATS);
   return buildConfig({
     variant: variantFromEnv(process.env.APP_VARIANT),
     brand,
@@ -582,6 +594,7 @@ export default (): ExpoConfig => {
       ...(apiVariant === undefined ? {} : { API_VARIANT: apiVariant }),
       ...(easBuild === undefined ? {} : { EAS_BUILD: easBuild }),
       ...(nodeEnv === undefined ? {} : { NODE_ENV: nodeEnv }),
+      ...(phoneChats === undefined ? {} : { PHONE_CHATS: phoneChats }),
       ...(googleServices === undefined ? {} : { GOOGLE_SERVICES_JSON: googleServices }),
       ...(googleIosClientId === undefined
         ? {}
