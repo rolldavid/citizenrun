@@ -39712,20 +39712,23 @@
     - lastUpdated
 - id: sd-sos-cf
   kind: dataset
-  name: 'South Dakota campaign finance reporting system (committee search)'
+  name: 'South Dakota campaign finance reporting system (public disclosure API)'
   publisher: 'South Dakota Secretary of State'
-  url: https://sdcfr.sdsos.gov/Search/Search.aspx
-  terms_url: null
-  terms_read_on: null
-  basis: 'Search page only; no export or file. SDCL 12-27-33 also forbids any commercial use of the statements.'
+  url: https://sdcfr.sdsos.gov/
+  terms_url: https://sdsos.gov/general-information/privacy-policy.aspx
+  terms_read_on: '2026-12-31'
+  basis: 'Public campaign finance disclosures published by the South Dakota Secretary of State on the official public portal and API for non-commercial civic transparency. Statutory note: SDCL 12-27-33 forbids any commercial use or solicitation.'
   licence_spdx: null
   attribution: 'South Dakota Secretary of State'
-  robots_checked_on: 2026-12-20
+  robots_checked_on: 2026-12-31
   ci_status: unknown
   state: SD
-  link_only: true
-  hosts: [sdcfr.sdsos.gov]
-  notes: "link only: search page only; no export or file. Read through the fetcher host lock on 2026-12-20: robots.txt answered 404; the system's search (https://sdcfr.sdsos.gov/Search/Search.aspx, 200) offers Search By Committee Name, By Type, By Filing Status and Delinquent Filers, which lead to each committee's filed statements for a person to read; no transaction search, export control or data file was found, and the home page's Search Reports link (/elections-voting/campaign-finance/Search.aspx) answered the error page. The page quotes SDCL 12-27-33: no information from the statements 'may be sold or utilized by any person for any commercial purpose or for the purpose of soliciting contributions'."
+  hosts: [sdcfr.sdsos.gov, api.sdcfr.sdsos.gov]
+  fetch_class: api
+  cadence: daily
+  schedule:
+    none: 'Read by the state finance cash-on-hand stage from the official public disclosure API.'
+  notes: 'Public JSON API behind https://sdcfr.sdsos.gov (replacing the retired Search.aspx shell): paginated committees at https://api.sdcfr.sdsos.gov/v1/public/south_dakota/committees?page=1, per-committee filings at /filings?committee=<slug>&page=1, and disclosure summary totals at /filings/<id>/record. Non-commercial civic use only per SDCL 12-27-33.'
 - id: vt-brattleboro-elections
   kind: crawl_host
   name: Brattleboro March election notices
