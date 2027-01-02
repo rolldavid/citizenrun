@@ -16,6 +16,7 @@ import { extractHtmlText } from '../crawlers/text-html.ts';
 import { PdfUnreadable, extractPdfText } from '../crawlers/text-pdf.ts';
 import { storeText, textSha256 } from '../crawlers/text-store.ts';
 import { readMinutesFindings } from '../extract/minutes-collect.ts';
+import { appendAll } from '../lib/arrays.ts';
 import { RECORDS_PREFIXES, bucketKeys } from '../lib/bucket.ts';
 import { loadRecordsFiles } from '../lib/data-files-records.ts';
 import type { LoadedRecordsFiles } from '../lib/data-files-records.ts';
@@ -1463,7 +1464,7 @@ export async function runRecordsMinutes(
       dryRun: ctx.bucket.dryRun,
     });
     for (const summary of summaries) {
-      allFiles.push(...summary.files);
+      appendAll(allFiles, summary.files);
       allChecks.push({
         name: `minutes_output:${summary.state}`,
         passed: summary.status !== 'failed',
