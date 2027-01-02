@@ -4,13 +4,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { writeMeToCache } from '@/features/system';
 import { withoutChats } from '@/lib/chats-questions';
+import { passkeyOf } from '@/lib/chats-passkey';
 import { holdForChats, takeForChats } from '@/lib/chats-secret';
 import { forgetOwnList, noteOwnList } from '@/lib/own-list-note';
 import { hasOnlyLooked, isSettled, noteOpen } from '@/lib/private-chats-note';
 import { privateChatsNow, showPrivateChats } from '@/lib/protected-chats';
 import type { OpenChats } from '@/lib/protected-chats';
 import { endSession, readSessionPersonWith } from '@/lib/session-generation';
-import { fixtureMe, FIXTURE_USER_ID } from '@/lib/view-models/__fixtures__/common';
+import {
+  fixtureMe,
+  fixtureMeKeeping,
+  FIXTURE_USER_ID,
+} from '@/lib/view-models/__fixtures__/common';
 import { ChatsSecret } from '@/platform/passkey/chats-secret';
 import { queryClient } from '@/platform/query-client';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
@@ -106,7 +111,7 @@ beforeEach(() => {
     { method: 'GET', path: '/v1/me/blocks', reply: json(200, { items: [], nextCursor: null }) },
   ]);
   configureTestApiClient();
-  writeMeToCache(queryClient.get(), fixtureMe());
+  writeMeToCache(queryClient.get(), fixtureMeKeeping());
   readSessionPersonWith(() => ({ id: FIXTURE_USER_ID, signedInAt: '2026-11-16T12:00:00.000Z' }));
   showPrivateChats({ status: 'closed' });
 });
@@ -262,6 +267,28 @@ describe('somebody whose account was made long ago and never had any', () => {
     await noteOwnList({ account: FIXTURE_USER_ID, starts: 'the-list' });
     expect(await standing()).toEqual(['elsewhere', 'first']);
     forgetOwnList();
+  });
+});
+
+describe('the passkey of chats that are open', () => {
+  it('is there once the server lets passkeys keep chats, with nothing loaded anew', async () => {
+    writeMeToCache(queryClient.get(), fixtureMe());
+    client({ device: { state: 'active', hasPasskey: false } });
+    privateCoreFake.keep(FIXTURE_USER_ID);
+    openPrivateChats(FIXTURE_USER_ID);
+    expect(passkeyOf(await opened())).toBeNull();
+    writeMeToCache(queryClient.get(), fixtureMeKeeping());
+    expect(passkeyOf(now())).not.toBeNull();
+  });
+
+  it('stays away where the account has none, and is there where it has one', async () => {
+    writeMeToCache(queryClient.get(), fixtureMe());
+    client({ device: { ...AWAY, hasPasskey: false } });
+    openPrivateChats(FIXTURE_USER_ID);
+    expect(passkeyOf(await opened())).toBeNull();
+    client({ device: AWAY });
+    openPrivateChats(FIXTURE_USER_ID);
+    expect(passkeyOf(await opened())).not.toBeNull();
   });
 });
 
