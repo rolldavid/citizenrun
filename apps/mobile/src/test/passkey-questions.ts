@@ -69,6 +69,7 @@ export function chatsWithPasskeys(
       needsTouch: false,
       state: 'ready',
       isFull: false,
+      waitsSince: null,
       closed: 0,
     } as CopyView,
     /** Whether a change wants a touch that was not given yet. */

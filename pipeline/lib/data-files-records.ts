@@ -506,6 +506,7 @@ const RecordsBodyEntrySchema = z
       'civicclerk',
       'socrata',
       'chicago-elms',
+      'montgomery-md-votes',
       'none',
     ]),
     screen: z.enum(['on', 'off']).nullable(),
@@ -548,11 +549,15 @@ const RecordsBodyEntrySchema = z
       } else if (entry.key !== `legistar:${entry.legistar_client}`) {
         issue(ctx, ['key'], 'the key is legistar:<legistar_client> (record_bodies_scope_check)');
       }
-      if (!['legistar', 'civicclerk', 'socrata', 'chicago-elms'].includes(entry.source)) {
+      if (
+        !['legistar', 'civicclerk', 'socrata', 'chicago-elms', 'montgomery-md-votes'].includes(
+          entry.source,
+        )
+      ) {
         issue(
           ctx,
           ['source'],
-          'a local body is read from legistar, civicclerk, socrata or chicago-elms',
+          'a local body is read from legistar, civicclerk, socrata, chicago-elms or montgomery-md-votes',
         );
       }
     }

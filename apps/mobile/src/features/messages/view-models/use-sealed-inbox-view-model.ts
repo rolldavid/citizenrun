@@ -212,13 +212,16 @@ export function useSealedInboxViewModel(
   const router = useRouter();
   const { me } = useMe();
   const person = me?.id ?? null;
-  const { hasPasskey, canMake } = usePasskeyStanding(way);
+  const { hasPasskey, canMake, copy } = usePasskeyStanding(way);
   const { locked, onLed } = useLocked({
     ...{ way, person, device, fresh },
     isKept: passkeysKeepChats(me),
   });
   const { stillYours, added } = useOtherPlaces(way, person, state === 'active');
   const missing = useMissing(way, person);
+  // One line at a time.
+  const isNotBackedUp =
+    copy?.isWaiting === true && state === 'active' && locked === null && missing === null;
   const { failures, onKeep } = useKeep(way);
   const { isBusy, onAgain } = useAgain(open);
   const [isClosed, setIsClosed] = useState(false);
@@ -319,6 +322,7 @@ export function useSealedInboxViewModel(
       arriving: state === 'waiting',
       locked,
       missing,
+      isNotBackedUp,
       card,
       startsAt: locked === null ? startsAt : null,
       sync: locked === null ? sync : null,
@@ -343,6 +347,7 @@ export function useSealedInboxViewModel(
     sync,
     locked,
     missing,
+    isNotBackedUp,
     added,
   ]);
 

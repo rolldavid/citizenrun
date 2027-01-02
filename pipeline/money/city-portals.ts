@@ -909,11 +909,18 @@ export function parseAustinFiledReports(
     }
     const periodFrom = dateOf(text(row, 'period_from'));
     const periodTo = dateOf(text(row, 'period_to'));
-    const raisedCents = decimalCents(text(row, 'contrib_total'));
-    const spentCents = decimalCents(text(row, 'expend_total'));
+    const contribText = text(row, 'contrib_total');
+    const expendText = text(row, 'expend_total');
     const cashText = text(row, 'contrib_balance');
-    const closingCashCents = cashText === null ? null : decimalCents(cashText);
     const loanText = text(row, 'outstand_loan');
+    if (contribText === null && expendText === null && cashText === null) {
+      bump(dropped, 'filed_report_invalid');
+      continue;
+    }
+    const raisedCents = contribText === null ? 0 : decimalCents(contribText);
+    const spentCents = expendText === null ? 0 : decimalCents(expendText);
+    const rawCashCents = cashText === null ? null : decimalCents(cashText);
+    const closingCashCents = rawCashCents !== null && rawCashCents < 0 ? null : rawCashCents;
     const loanCents = loanText === null ? null : decimalCents(loanText);
     const dateFiled = dateOf(text(row, 'date_filed')) ?? periodTo;
     if (
@@ -924,7 +931,7 @@ export function parseAustinFiledReports(
       raisedCents === null ||
       spentCents === null ||
       spentCents < 0 ||
-      (cashText !== null && closingCashCents === null) ||
+      (cashText !== null && rawCashCents === null) ||
       (loanText !== null && loanCents === null)
     ) {
       bump(dropped, 'filed_report_invalid');

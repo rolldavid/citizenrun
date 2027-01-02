@@ -1220,6 +1220,31 @@ describe('List', () => {
     expect(handed<Row>().maintainVisibleContentPosition?.animateAutoScrollToBottom).toBe(false);
   });
 
+  it('asks for what came in above once a list goes on whose top was reached at its end', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    cleanup();
+    const onEndReached = vi.fn();
+    const listAt = (status: 'end' | 'ready', items = STATES.anchoredBottom.items) => (
+      <List<Row> {...STATES.anchoredBottom} {...{ status, items, onEndReached }} />
+    );
+    const { rerender } = renderWithProviders(listAt('end'));
+    // Nobody has been at the top: what goes on there waits for a reader.
+    rerender(listAt('ready'));
+    expect(onEndReached).not.toHaveBeenCalled();
+    rerender(listAt('end'));
+    act(() => {
+      handed<Row>().onStartReached?.();
+    });
+    expect(onEndReached).not.toHaveBeenCalled();
+    rerender(listAt('ready'));
+    expect(onEndReached).toHaveBeenCalledTimes(1);
+    // Once: the next page is asked for by a scroll again.
+    rerender(listAt('end'));
+    rerender(listAt('ready'));
+    expect(onEndReached).toHaveBeenCalledTimes(1);
+  });
+
   it('a list anchored to its bottom stays where it is when its tab is chosen again', () => {
     setViewport(...COMPACT);
     flash.standIn = true;
@@ -1519,6 +1544,36 @@ describe('List', () => {
     scrollThread(500, 500, 1160);
     view.rerender(thread(22));
     contentGrows(1300);
+    expect(flash.scrollToEnd).toHaveBeenCalledTimes(2);
+  });
+
+  it('follows many items that come at once and take the place of as many before them', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    const rows = STATES.anchoredBottom.items;
+    const page = (from: number): JSX.Element => (
+      <List<Row> {...STATES.anchoredBottom} items={rows.slice(from, from + 10)} />
+    );
+    cleanup();
+    const view = renderWithProviders(page(0));
+    act(() => {
+      handed().onLoad?.({ elapsedTimeInMs: 1 });
+    });
+    scrollThread(2800, 600, 3400);
+    flash.scrollToEnd.mockClear();
+    // The library keeps the first item in view where it is, far above the new end. The height is the same.
+    view.rerender(page(6));
+    scrollThread(1000, 600, 3400);
+    expect(flash.scrollToEnd).toHaveBeenCalledTimes(1);
+    // So it does when more come before the list has got there.
+    view.rerender(page(12));
+    scrollThread(200, 600, 3400);
+    expect(flash.scrollToEnd).toHaveBeenCalledTimes(2);
+    // With nothing new, whoever goes up is a reader, and is left there, also as more come.
+    scrollThread(2800, 600, 3400);
+    scrollThread(2300, 600, 3400);
+    view.rerender(page(18));
+    scrollThread(1000, 600, 3400);
     expect(flash.scrollToEnd).toHaveBeenCalledTimes(2);
   });
 

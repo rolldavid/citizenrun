@@ -808,11 +808,32 @@ describe('the other places of the chats', () => {
   });
 });
 
+describe('chats that are not backed up', () => {
+  const copy = { isBehind: false, isDamaged: false, isWaiting: true };
+
+  it('says so while it lasts, and never beside what is missing', async () => {
+    storageFake.reset();
+    const way = chatsPasskey({ hasPasskey: true, copy: { ...copy, isBehind: true } });
+    const data = await render(privateChats(FIXTURE_USER_ID), INBOX, way);
+    expect(data().seal).toMatchObject({ isNotBackedUp: false });
+    act(() => data().seal?.missing?.onClose());
+    expect(data().seal).toMatchObject({ missing: null, isNotBackedUp: true });
+    act(() => {
+      way.become({ hasPasskey: true, copy: { ...copy, isWaiting: false } });
+    });
+    expect(data().seal).toMatchObject({ isNotBackedUp: false });
+  });
+});
+
 describe('chats that came back in part', () => {
   it.each([
-    ['the newest are missing', { isBehind: true, isDamaged: false }, true],
-    ['some cannot be read', { isBehind: false, isDamaged: true }, true],
-    ['nothing is known to be missing', { isBehind: false, isDamaged: false }, false],
+    ['the newest are missing', { isBehind: true, isDamaged: false, isWaiting: false }, true],
+    ['some cannot be read', { isBehind: false, isDamaged: true, isWaiting: false }, true],
+    [
+      'nothing is known to be missing',
+      { isBehind: false, isDamaged: false, isWaiting: false },
+      false,
+    ],
   ])('%s', async (_what, copy, says) => {
     storageFake.reset();
     const way = chatsPasskey({ hasPasskey: true, copy });

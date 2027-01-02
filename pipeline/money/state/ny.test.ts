@@ -1527,4 +1527,152 @@ describe('the ny-boe expenditures', () => {
     expect(byId.has('90004')).toBe(false);
     expect(byId.has('90005')).toBe(false);
   });
+
+  it('links redistricted and re-registered NY legislators via active candidate status while keeping conflicting active namesakes unlinked', async () => {
+    const syntheticFilers = [
+      // Redistricted senator: historical TERMINATED Assembly 90 + single ACTIVE Senate 37.
+      {
+        filer_id: '91001',
+        filer_name: 'Miriam  K. Vance',
+        compliance_type_desc: 'CANDIDATE',
+        filer_type_desc: 'State',
+        filer_status: 'TERMINATED',
+        office_desc: 'Member of Assembly',
+        district: '90',
+      },
+      {
+        filer_id: '91002',
+        filer_name: 'Miriam Vance',
+        compliance_type_desc: 'CANDIDATE',
+        filer_type_desc: 'State',
+        filer_status: 'ACTIVE',
+        office_desc: 'State Senator',
+        district: '37',
+      },
+      {
+        filer_id: '91003',
+        filer_name: 'Miriam Vance for NY',
+        compliance_type_desc: 'COMMITTEE',
+        filer_type_desc: 'State',
+        committee_type_desc: 'Authorized Single Candidate Committee',
+        filer_status: 'ACTIVE',
+      },
+      // Re-registered assemblymember: two rows for the exact same seat (Assembly 75).
+      {
+        filer_id: '91004',
+        filer_name: 'Devon  P. Morales',
+        compliance_type_desc: 'CANDIDATE',
+        filer_type_desc: 'State',
+        filer_status: 'TERMINATED',
+        office_desc: 'Member of Assembly',
+        district: '75',
+      },
+      {
+        filer_id: '91005',
+        filer_name: 'Devon Morales',
+        compliance_type_desc: 'CANDIDATE',
+        filer_type_desc: 'State',
+        filer_status: 'ACTIVE',
+        office_desc: 'Member of Assembly',
+        district: '75',
+      },
+      {
+        filer_id: '91006',
+        filer_name: 'Friends of Devon Morales',
+        compliance_type_desc: 'COMMITTEE',
+        filer_type_desc: 'State',
+        committee_type_desc: 'Public Campaign Finance Committee',
+        filer_status: 'ACTIVE',
+      },
+      // Two distinct ACTIVE candidates with identical full name remain strictly unlinked.
+      {
+        filer_id: '91007',
+        filer_name: 'Owen Brooks',
+        compliance_type_desc: 'CANDIDATE',
+        filer_type_desc: 'State',
+        filer_status: 'ACTIVE',
+        office_desc: 'Member of Assembly',
+        district: '14',
+      },
+      {
+        filer_id: '91008',
+        filer_name: 'Owen Brooks',
+        compliance_type_desc: 'CANDIDATE',
+        filer_type_desc: 'State',
+        filer_status: 'ACTIVE',
+        office_desc: 'State Senator',
+        district: '8',
+      },
+      {
+        filer_id: '91009',
+        filer_name: 'Friends of Owen Brooks',
+        compliance_type_desc: 'COMMITTEE',
+        filer_type_desc: 'State',
+        committee_type_desc: 'Authorized Single Candidate Committee',
+        filer_status: 'ACTIVE',
+      },
+    ];
+    const syntheticActivity = [
+      { filer_id: '91003', row_count: '30' },
+      { filer_id: '91006', row_count: '18' },
+      { filer_id: '91009', row_count: '22' },
+    ];
+    const fetcher = fakeFetcher([
+      metadataRoute(),
+      dataRoute({
+        filers: JSON.stringify(syntheticFilers),
+        activity: JSON.stringify(syntheticActivity),
+      }),
+    ]);
+    const adapter = createNyBoeAdapter({ recordedFields: RECORDED });
+    const filers = await collect(adapter.filers(context(fetcher)));
+    const byId = new Map(filers.map((f) => [f.filerId, f]));
+
+    const miriam = person({
+      personKey: 'openstates:ocd-person/ny-miriam-vance',
+      firstName: 'Miriam',
+      lastName: 'Vance',
+      chamber: 'senate',
+      district: 37,
+    });
+    const devon = person({
+      personKey: 'openstates:ocd-person/ny-devon-morales',
+      firstName: 'Devon',
+      lastName: 'Morales',
+      chamber: 'house',
+      district: 75,
+    });
+    const owen = person({
+      personKey: 'openstates:ocd-person/ny-owen-brooks',
+      firstName: 'Owen',
+      lastName: 'Brooks',
+      chamber: 'house',
+      district: 14,
+    });
+
+    const proposed = proposeLinks({
+      persons: [miriam, devon, owen],
+      filers,
+      profile: nyBoeProfile,
+      rule: 'two_year_dated',
+      pairs: NO_PAIRS,
+      today: TODAY,
+    });
+    const used = usedLinks({
+      state: 'NY',
+      rule: 'two_year_dated',
+      proposals: proposed.proposals,
+      noFiler: proposed.noFiler,
+      entries: [],
+      filers: byId,
+      today: TODAY,
+      autoLink: true,
+    });
+
+    expect(new Set(used.links.map((l) => `${l.personKey}|${l.filerId}`))).toEqual(
+      new Set([`${miriam.personKey}|91003`, `${devon.personKey}|91006`]),
+    );
+    expect(used.links.every((l) => l.method === 'auto_link')).toBe(true);
+    expect(used.links.some((l) => l.personKey === owen.personKey)).toBe(false);
+  });
 });

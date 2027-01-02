@@ -94,6 +94,23 @@ describe('how the passkey of the private chats stands', () => {
     expect(other.way.now().keys?.only).toEqual({ ...only, isThis: false });
   });
 
+  it('tells what has not got into the copy for a day, or finds no room in it', async () => {
+    const { way, now } = await passkeyOf();
+    const quiet = now.copy;
+    for (const waits of [{ waitsSince: 1_794_000_000 }, { isFull: true }]) {
+      now.copy = { ...quiet, ...waits };
+      await way.read();
+      expect(way.now().copy?.isWaiting).toBe(true);
+    }
+    // A tab of the version before answers without the time.
+    const { waitsSince: _, ...ofBefore } = quiet;
+    for (const waits of [quiet, ofBefore]) {
+      now.copy = waits as typeof quiet;
+      await way.read();
+      expect(way.now().copy?.isWaiting).toBe(false);
+    }
+  });
+
   it('tells only of what changed, and keeps the newest answer', async () => {
     const { way, now } = await passkeyOf();
     const heard = vi.fn();
@@ -104,7 +121,7 @@ describe('how the passkey of the private chats stands', () => {
     expect(heard).not.toHaveBeenCalled();
     now.copy = { ...now.copy, isBehind: true };
     await Promise.all([way.read(), way.read()]);
-    expect(way.now().copy).toEqual({ isBehind: true, isDamaged: false });
+    expect(way.now().copy).toEqual({ isBehind: true, isDamaged: false, isWaiting: false });
     expect(heard).toHaveBeenCalledTimes(1);
   });
 });

@@ -58,6 +58,8 @@ export type StateFiler = {
   readonly registerId?: string | null;
   /** Optional filer role when the register separates candidate records from committees. */
   readonly filerKind?: 'candidate' | 'committee';
+  /** Optional filer status as filed by the agency (e.g. `ACTIVE`, `TERMINATED`). */
+  readonly filerStatus?: string | null;
   /**
    * Candidate full name propagated from a unique matching candidate record when a committee record
    * names no office or district of its own; preserves `candidateName` as the committee's name.

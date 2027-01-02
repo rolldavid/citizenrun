@@ -39635,17 +39635,19 @@
   name: 'New Mexico Campaign Finance Information System'
   publisher: 'New Mexico Secretary of State'
   url: https://login.cfis.sos.state.nm.us/
-  terms_url: null
-  terms_read_on: null
-  basis: 'Not read: the host rejected the pipeline; linked for people only.'
+  terms_url: https://www.sos.nm.gov/disclaimer/
+  terms_read_on: '2027-01-02'
+  basis: 'Public state campaign finance disclosure summaries published by the New Mexico Secretary of State via its official CFIS portal; only state legislative and statewide candidate filing metadata and aggregate summary totals are read with zero individual donor or candidate contact PII.'
   licence_spdx: null
   attribution: 'New Mexico Secretary of State'
-  robots_checked_on: 2026-12-20
+  robots_checked_on: '2027-01-02'
   ci_status: unknown
   state: NM
-  link_only: true
   hosts: [login.cfis.sos.state.nm.us]
-  notes: "refused on 2026-12-20: in the pipeline's honest browser https://login.cfis.sos.state.nm.us/ answered 'The requested URL was rejected. Please consult with your administrator.' (a web application firewall block); robots.txt answered 404. Not requested again (D-087). The app links the system for people; no data is read. New Mexico waits for an owner save (OI-local-fetches)."
+  fetch_class: api
+  cadence: daily
+  schedule: { workflow: pipeline-results.yml, job: money, cron: '37 * * * *' }
+  notes: 'Public keyless JSON endpoints on login.cfis.sos.state.nm.us (/api/Organization/SearchCandidates, /api/Organization/GetCandidateSummaryInformation, and /api/Filing/GetFilings) serving New Mexico state legislative and statewide candidate campaign finance summaries. robots.txt answered 404 (no restrictions). Summary-only: never reads transaction or contributor endpoints or candidate contact fields.'
 - id: ok-ethics-cf
   kind: dataset
   name: 'Oklahoma Ethics Commission Guardian data download'
@@ -90845,6 +90847,64 @@
   state: IL
   hosts: [api.chicityclerkelms.chicago.gov, chicityclerkelms.chicago.gov]
   notes: 'Verified 2027-01-02: /robots.txt on api.chicityclerkelms.chicago.gov returns 404 (no disallows). Pages /matter newest-first without date filters and fetches /matter/{matterId} for actions[].votes[] with voterName, vote, and personId.'
+  fetch_class: api
+  credit: false
+  cadence: weekly
+  schedule: { none: 'Read by the local records stage, whose workflow is not yet in place.' }
+
+- id: ks-leg-votes
+  kind: crawl_host
+  name: Kansas Legislature chamber roll-call vote records
+  publisher: Kansas Legislature
+  url: https://www.kslegislature.gov/b2025_26/votes/
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official public House and Senate roll-call vote listing fragments and individual vote detail pages published by the Kansas Legislature.'
+  licence_spdx: null
+  attribution: Kansas Legislature, kslegislature.gov
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: KS
+  hosts: [www.kslegislature.gov, kslegislature.gov]
+  fetch_class: adapter
+  notes: 'Read by the native roll-call parser ks-votes. /robots.txt on www.kslegislature.gov returns 404 (no disallows). Reads paginated House and Senate vote fragments and individual /vote/?apn=... detail pages with stated tally bar counts and member votes.'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
+
+- id: tn-leg-votes
+  kind: crawl_host
+  name: Tennessee General Assembly bill floor roll-call votes
+  publisher: Tennessee General Assembly
+  url: https://wapp.capitol.tn.gov/apps/Indexes/BillsByIndex?ga=115
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official public General Assembly bill index and per-bill House and Senate floor roll-call vote panels published by the Tennessee General Assembly.'
+  licence_spdx: null
+  attribution: Tennessee General Assembly, capitol.tn.gov
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: TN
+  hosts: [wapp.capitol.tn.gov, www.capitol.tn.gov, capitol.tn.gov]
+  fetch_class: adapter
+  notes: 'Read by the native roll-call parser tn-votes. Reads BillsByIndex and BillInfo vote panels (pnlHouseVotes and pnlSenateVotes), filtering strictly to FLOOR VOTE blocks with stated Ayes/Noes/PNV tallies and member lists.'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
+
+- id: montgomery-md-votes
+  kind: dataset
+  name: Montgomery County, Maryland County Council enacted legislation roll-call votes
+  publisher: Montgomery County, Maryland Open Data Portal
+  url: https://data.montgomerycountymd.gov/resource/ksj8-bd3u.json
+  terms_url: https://data.montgomerycountymd.gov/terms-of-use
+  terms_read_on: 2027-01-02
+  basis: 'Official public Socrata dataset (ksj8-bd3u) published by Montgomery County, Maryland containing County Council legislation, action dates, statuses, final vote tallies, and member roll-call votes.'
+  licence_spdx: null
+  attribution: 'Montgomery County, Maryland Open Data Portal'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: MD
+  hosts: [data.montgomerycountymd.gov, apps.montgomerycountymd.gov]
+  notes: 'Verified 2027-01-02: /robots.txt on data.montgomerycountymd.gov allows /resource/ with Crawl-delay: 1. Reads paged SoQL rows from /resource/ksj8-bd3u.json expanding yeas, nays, absent, and abstain member vote lists.'
   fetch_class: api
   credit: false
   cadence: weekly

@@ -245,13 +245,30 @@ function committeeContainsFullName(
   );
 }
 
+function candidateSeatKey(filer: StateFiler): string | null {
+  if (filer.officeText === null) return null;
+  const office = filer.officeText.trim().toUpperCase();
+  if (office === '') return null;
+  const district = (filer.district ?? '').trim().toUpperCase();
+  return `${office}|${district}`;
+}
+
+function isActiveCandidateFiler(filer: StateFiler): boolean {
+  return filer.filerStatus?.trim().toUpperCase() === 'ACTIVE';
+}
+
 /**
  * Two-step candidate-to-committee join for registers whose candidate records name the office and
  * district without filing gifts while authorised committees file gifts without naming an office.
  *
  * 1. Indexes candidate records (`filerKind === 'candidate'` or `officeText !== null`) by normalised
- *    full name (first + last, stripping middle names/initials, punctuation and suffixes). Any full
- *    name shared by two or more candidate records is marked ambiguous and excluded.
+ *    full name (first + last, stripping middle names/initials, punctuation and suffixes). Multiple
+ *    records for the same full name collapse only when every record names the exact same seat
+ *    `(officeText, district)` OR when at least one `ACTIVE` record exists and every `ACTIVE`
+ *    record agrees on one single seat (historical `TERMINATED` records from prior districts or
+ *    chambers do not block an unambiguous active seat). Any name with two or more conflicting
+ *    active seats, or conflicting seats with no active disambiguation, is marked ambiguous and
+ *    excluded.
  * 2. Keeps active filers (`activeIds.has(filerId)`) and enriches an active committee (`officeText`
  *    null) with a unique candidate's `officeText`, `district` and `linkedCandidateName` only when
  *    the committee name carries BOTH the candidate's first and last name tokens, zero ambiguous
@@ -283,8 +300,22 @@ export function matchCandidateCommittees(
   const uniqueCandidates: { identity: FullNameIdentity; candidate: StateFiler }[] = [];
   const ambiguousIdentities: FullNameIdentity[] = [];
   for (const bucket of candidatesByKey.values()) {
-    if (bucket.filers.length === 1 && bucket.filers[0] !== undefined) {
-      uniqueCandidates.push({ identity: bucket.identity, candidate: bucket.filers[0] });
+    const seats = new Set(
+      bucket.filers.map(candidateSeatKey).filter((seat): seat is string => seat !== null),
+    );
+    if (seats.size === 1) {
+      const preferred = bucket.filers.find(isActiveCandidateFiler) ?? bucket.filers[0];
+      if (preferred !== undefined) {
+        uniqueCandidates.push({ identity: bucket.identity, candidate: preferred });
+      }
+      continue;
+    }
+    const activeCandidates = bucket.filers.filter(isActiveCandidateFiler);
+    const activeSeats = new Set(
+      activeCandidates.map(candidateSeatKey).filter((seat): seat is string => seat !== null),
+    );
+    if (activeSeats.size === 1 && activeCandidates[0] !== undefined) {
+      uniqueCandidates.push({ identity: bucket.identity, candidate: activeCandidates[0] });
     } else {
       ambiguousIdentities.push(bucket.identity);
     }

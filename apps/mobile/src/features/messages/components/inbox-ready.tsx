@@ -163,6 +163,13 @@ export function ReadyBox({ data, variant, refreshing, stale }: ReadyProps): JSX.
           />
         </View>
       )}
+      {data.seal?.isNotBackedUp !== true ? null : (
+        <View style={[cell, UNDER_BANNER]} role="status" aria-live="polite">
+          <Text role="caption" tone="secondary" testID="messages.not-backed-up">
+            {t('sealed:card.notBackedUp')}
+          </Text>
+        </View>
+      )}
       {data.seal?.startsAt == null ? null : (
         <View style={[cell, UNDER_BANNER]}>
           <StartsOverLine at={data.seal.startsAt} isCard={true} />

@@ -27,7 +27,7 @@ const MIGRATE = 'node packages/db/dist/migrate.js'; // D-141: one executable, no
 const API_REPLICAS = { staging: 1, production: 2 } as const;
 // OPS-min-version: the first public version on each store. On the web it is the oldest page that may stay
 // open: a deployment sets it before its new app is served, so it is raised after that version is out.
-const MIN_CLIENT = { ios: '1.0.0', android: '1.0.0', web: '1.3.0' } as const;
+const MIN_CLIENT = { ios: '1.0.0', android: '1.0.0', web: '1.5.0' } as const;
 const APP_WATCH = ['/**', '!/docs/**', '!/pipeline/**', '!/ml/**', '!/data/**', '!/.github/**']; // D-022
 const BACKUP_WATCH = [
   '/apps/worker/src/backup/**',

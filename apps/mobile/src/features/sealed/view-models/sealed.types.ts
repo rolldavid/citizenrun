@@ -162,6 +162,8 @@ export type ChatsSeal = {
   locked?: LockedChats | null;
   /** Some of the messages that came back are missing; said until it is closed. */
   missing?: { onClose: () => void } | null;
+  /** Something from here has not been backed up for more than a day. It goes on by itself. */
+  isNotBackedUp?: boolean;
   card: ChatsCard | null;
   /** Starting over was pressed, and goes by itself at that time. Not beside `locked`, which says so itself. */
   startsAt?: string | null;

@@ -34,7 +34,7 @@ const [worker = ''] = Object.values<string>(
 );
 
 /** A browser's databases, as far as signing out asks for them. */
-function browserWith(databases: Record<string, Record<string, Set<string>>>) {
+function browserWith(databases: Record<string, Record<string, Set<string>>>, version = 1) {
   const kept = new Map(Object.entries(databases));
   const soon = (settle: () => void): void => {
     setTimeout(settle, 0);
@@ -50,6 +50,7 @@ function browserWith(databases: Record<string, Record<string, Set<string>>>) {
     const request = {
       ...asked(),
       result: {
+        version,
         objectStoreNames: { contains: (table: string) => Object.hasOwn(tables, table) },
         transaction: (table: string) => ({
           objectStore: () => ({
@@ -206,7 +207,27 @@ describe('the number by which the server knows the chats here', () => {
     vi.stubGlobal('indexedDB', {});
     expect(await ownStore(ACCOUNT)).toBe('the-number');
     numbers.of = () => Promise.resolve(null);
+    const empty = browserWith({});
+    vi.stubGlobal('indexedDB', empty.indexedDB);
     expect(await ownStore(ACCOUNT)).toBeNull();
+    // Nothing was made by looking.
+    expect(empty.kept.size).toBe(0);
+    // Those that were not sealed a second time have none.
+    const before = browserWith({ [privateStoreName(ACCOUNT)]: {} }, ALL - 1);
+    vi.stubGlobal('indexedDB', before.indexedDB);
+    expect(await ownStore(ACCOUNT)).toBeNull();
+  });
+
+  it('is refused where the chats are there and cannot be read, also by a browser that lists nothing', async () => {
+    numbers.of = () => Promise.resolve(null);
+    const browser = browserWith({ [privateStoreName(ACCOUNT)]: {} }, ALL);
+    vi.stubGlobal('indexedDB', browser.indexedDB);
+    await expect(ownStore(ACCOUNT)).rejects.toThrow('unread');
+    const refuse = (): never => {
+      throw new Error('refused');
+    };
+    vi.stubGlobal('indexedDB', { open: refuse });
+    await expect(ownStore(ACCOUNT)).rejects.toThrow('refused');
   });
 
   it('is never guessed', async () => {

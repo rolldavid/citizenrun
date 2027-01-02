@@ -65,6 +65,7 @@ describe('the inbox fixtures', () => {
         'inboxSealArriving',
         'inboxSealArrivingFirst',
         'inboxSealMissing',
+        'inboxSealNotBackedUp',
         'inboxFresh',
         'inboxFreshBusy',
         'inboxFreshBroken',

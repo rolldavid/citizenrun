@@ -58,6 +58,7 @@ import {
   stateAdapterFor,
 } from './adapters.ts';
 import type { PrOceParseResult } from '../../sources/states/pr-oce.ts';
+import { nmStatewideOfficeOf } from '../../sources/finance/nm-summary.ts';
 import { loadNicknamePairs, loadScopePersons, loadStateDonorTable } from './inputs.ts';
 import type { StateDonorTable, StatePerson } from './inputs.ts';
 import {
@@ -253,6 +254,7 @@ type StandaloneReaderScope =
   | 'ME'
   | 'MT'
   | 'NE'
+  | 'NM'
   | 'PR'
   | 'SD'
   | 'TN'
@@ -268,6 +270,7 @@ const STANDALONE_READER_STATES: readonly StandaloneReaderScope[] = [
   'ME',
   'MT',
   'NE',
+  'NM',
   'PR',
   'SD',
   'TN',
@@ -364,6 +367,16 @@ export async function readRegisteredFiledReports(
       electionYears: uniqueCycles,
     });
     reports.push(...result.reports);
+  } else if (state === 'NM' && uniqueCycles.length > 0) {
+    const years = [...new Set(uniqueCycles.flatMap((cycle) => [cycle - 2, cycle]))].sort(
+      (a, b) => a - b,
+    );
+    const result = await STATE_FILED_REPORT_READERS.NM.read(ctx, {
+      electionYears: years,
+    });
+    if (result !== null) {
+      reports.push(...result.reports);
+    }
   } else if (state === 'PA' && uniqueCycles.length > 0) {
     const result = await STATE_FILED_REPORT_READERS.PA.read(ctx, { years: uniqueCycles });
     for (const summary of result.summaries) {
@@ -551,6 +564,13 @@ const STANDALONE_META: Readonly<
     nameFormat: 'first_last',
     hasLegislatureChamber: true,
   },
+  NM: {
+    id: 'nm-sos',
+    dataset: 'nm-sos-cf',
+    stateNameTokens: ['NEW MEXICO', 'NM'],
+    nameFormat: 'last_first',
+    hasLegislatureChamber: true,
+  },
   PR: {
     id: 'pr-oce',
     dataset: 'pr-oce',
@@ -624,6 +644,7 @@ function makeStandaloneReaderEntry(scope: StandaloneReaderScope): StateAdapterEn
         ? ['jurisdiction_office_full_name', 'full_name']
         : ['chamber_district_family', 'chamber_full_name', 'full_name'],
       chamberOf: hasLegislatureChamber ? legislatureChamberOf : () => null,
+      ...(scope === 'NM' ? { statewideOfficeOf: nmStatewideOfficeOf } : {}),
       termYears: null,
       duplicateRule: 'none',
       reportUrl: () => null,
@@ -668,6 +689,11 @@ function makeStandaloneReaderEntry(scope: StandaloneReaderScope): StateAdapterEn
       const loadNe = (ctx: RunContext, electionYears: readonly number[]) => {
         neCache ??= STATE_FILED_REPORT_READERS.NE.read(ctx, { electionYears });
         return neCache;
+      };
+      let nmCache: ReturnType<typeof STATE_FILED_REPORT_READERS.NM.read> | null = null;
+      const loadNm = (ctx: RunContext, electionYears: readonly number[]) => {
+        nmCache ??= STATE_FILED_REPORT_READERS.NM.read(ctx, { electionYears });
+        return nmCache;
       };
       let oakCache: ReturnType<(typeof STATE_FILED_REPORT_READERS)['CA-OAK']['read']> | null = null;
       const loadOak = (ctx: RunContext, sinceDate: string) => {
@@ -769,6 +795,20 @@ function makeStandaloneReaderEntry(scope: StandaloneReaderScope): StateAdapterEn
                 district: row.district,
                 electionYear: row.electionYear,
                 jurisdictionText: row.jurisdictionText,
+              };
+            }
+          } else if (scope === 'NM') {
+            const evenYear = electionYear % 2 === 0 ? electionYear : electionYear + 1;
+            const res = await loadNm(ctx, [evenYear - 2, evenYear]);
+            if (res === null) return;
+            for (const row of res.summaries) {
+              yield {
+                filerId: row.filerId,
+                candidateName: row.filerName,
+                officeText: row.officeText.split('|')[0] || null,
+                district: row.district,
+                electionYear: row.electionYear,
+                jurisdictionText: null,
               };
             }
           } else if (scope === 'CA-OAK') {
@@ -907,32 +947,32 @@ function makeStandaloneReaderEntry(scope: StandaloneReaderScope): StateAdapterEn
                         }
                       },
                     }
-                  : scope === 'CA-OAK'
+                  : scope === 'NM'
                     ? {
                         async *filedReports(ctx: RunContext, window: StateWindow) {
-                          const res = await loadOak(ctx, `${String(window.cycle - 1)}-01-01`);
+                          const res = await loadNm(ctx, [window.cycle - 2, window.cycle]);
                           if (res === null) return;
                           const wanted = new Set(window.filerIds);
-                          for (const summary of res.latestByFiler) {
-                            if (wanted.has(summary.filerId)) yield summary.report;
+                          for (const report of res.reports) {
+                            if (wanted.has(report.filerId)) yield report;
                           }
                         },
                       }
-                    : scope === 'NM-ABQ'
+                    : scope === 'CA-OAK'
                       ? {
                           async *filedReports(ctx: RunContext, window: StateWindow) {
-                            const res = await loadAbq(ctx, [window.cycle - 1, window.cycle]);
+                            const res = await loadOak(ctx, `${String(window.cycle - 1)}-01-01`);
                             if (res === null) return;
                             const wanted = new Set(window.filerIds);
-                            for (const report of res.reports) {
-                              if (wanted.has(report.filerId)) yield report;
+                            for (const summary of res.latestByFiler) {
+                              if (wanted.has(summary.filerId)) yield summary.report;
                             }
                           },
                         }
-                      : scope === 'CO-AUR'
+                      : scope === 'NM-ABQ'
                         ? {
                             async *filedReports(ctx: RunContext, window: StateWindow) {
-                              const res = await loadAur(ctx, [window.cycle - 1, window.cycle]);
+                              const res = await loadAbq(ctx, [window.cycle - 1, window.cycle]);
                               if (res === null) return;
                               const wanted = new Set(window.filerIds);
                               for (const report of res.reports) {
@@ -940,10 +980,10 @@ function makeStandaloneReaderEntry(scope: StandaloneReaderScope): StateAdapterEn
                               }
                             },
                           }
-                        : scope === 'MN-MSP'
+                        : scope === 'CO-AUR'
                           ? {
                               async *filedReports(ctx: RunContext, window: StateWindow) {
-                                const res = await loadMsp(ctx, [window.cycle - 1, window.cycle]);
+                                const res = await loadAur(ctx, [window.cycle - 1, window.cycle]);
                                 if (res === null) return;
                                 const wanted = new Set(window.filerIds);
                                 for (const report of res.reports) {
@@ -951,10 +991,10 @@ function makeStandaloneReaderEntry(scope: StandaloneReaderScope): StateAdapterEn
                                 }
                               },
                             }
-                          : scope === 'OK-LOCAL'
+                          : scope === 'MN-MSP'
                             ? {
                                 async *filedReports(ctx: RunContext, window: StateWindow) {
-                                  const res = await loadOk(ctx, [window.cycle - 1, window.cycle]);
+                                  const res = await loadMsp(ctx, [window.cycle - 1, window.cycle]);
                                   if (res === null) return;
                                   const wanted = new Set(window.filerIds);
                                   for (const report of res.reports) {
@@ -962,17 +1002,28 @@ function makeStandaloneReaderEntry(scope: StandaloneReaderScope): StateAdapterEn
                                   }
                                 },
                               }
-                            : scope === 'FL' || scope === 'MT'
+                            : scope === 'OK-LOCAL'
                               ? {
-                                  async *noReportMarks(ctx: RunContext) {
-                                    const cycle = Number(ctx.today.slice(0, 4));
-                                    const marks = await readRegisteredNoReportMarks(ctx, scope, [
-                                      cycle,
-                                    ]);
-                                    yield* marks;
+                                  async *filedReports(ctx: RunContext, window: StateWindow) {
+                                    const res = await loadOk(ctx, [window.cycle - 1, window.cycle]);
+                                    if (res === null) return;
+                                    const wanted = new Set(window.filerIds);
+                                    for (const report of res.reports) {
+                                      if (wanted.has(report.filerId)) yield report;
+                                    }
                                   },
                                 }
-                              : {}),
+                              : scope === 'FL' || scope === 'MT'
+                                ? {
+                                    async *noReportMarks(ctx: RunContext) {
+                                      const cycle = Number(ctx.today.slice(0, 4));
+                                      const marks = await readRegisteredNoReportMarks(ctx, scope, [
+                                        cycle,
+                                      ]);
+                                      yield* marks;
+                                    },
+                                  }
+                                : {}),
         report() {
           return {
             datasets: {},

@@ -946,10 +946,20 @@ export function useSealedThreadViewModel(
   const isAtOld = own === 'end' && hasOld;
   const status = isAtOld ? old.status : own;
   const { onEndReached: readOlder, onRetryMore: retryOlder } = old;
+  const canReadOn = hasNextPage && !isFetching && own !== 'moreFailed';
+  // The list asks once at its top. What cannot be read at that moment is read as soon as it can: while the
+  // page is being read anew, and where older texts of the copy come in after the newest.
+  const wantsOlder = useRef(false);
   const onEndReached = useCallback(() => {
+    wantsOlder.current = !canReadOn;
     if (isAtOld) readOlder();
-    else if (hasNextPage && !isFetching && own !== 'moreFailed') void fetchNextPage();
-  }, [fetchNextPage, hasNextPage, isAtOld, isFetching, own, readOlder]);
+    else if (canReadOn) void fetchNextPage();
+  }, [canReadOn, fetchNextPage, isAtOld, readOlder]);
+  useEffect(() => {
+    if (!canReadOn || !wantsOlder.current) return;
+    wantsOlder.current = false;
+    void fetchNextPage();
+  }, [canReadOn, fetchNextPage]);
   const onRetryMore = useCallback(() => {
     if (isAtOld) retryOlder();
     else void fetchNextPage();

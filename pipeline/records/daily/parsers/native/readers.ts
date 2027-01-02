@@ -40,6 +40,8 @@ import type { IaChamber } from './ia-votes.ts';
 import { idBillPageUrl, idLegislationListUrl, parseIdBillLinks } from './id-votes.ts';
 import { NATIVE_PARSERS } from './index.ts';
 import type { NativeParserId } from './index.ts';
+import { ksBienniumCode, ksVotesFragmentUrl, parseKsVoteFragment } from './ks-votes.ts';
+import type { KsChamber } from './ks-votes.ts';
 import {
   kyChamberBillsUrl,
   kySessionSlug,
@@ -136,6 +138,14 @@ import {
   sdBillsUrl,
   sdVoteUrl,
 } from './sd-api.ts';
+import {
+  formatTnBillCode,
+  parseTnBillLinks,
+  parseTnBillRangeLinks,
+  tnBillInfoUrl,
+  tnBillsByIndexUrl,
+  tnGeneralAssembly,
+} from './tn-votes.ts';
 import { TX_JOURNAL_HOST, houseJournalUrl as txHouseJournalUrl } from './tx-journal.ts';
 import { UT_JOURNALS_LISTING_URL, parseUtJournalLinks } from './ut-journals.ts';
 import { vaFileUrl } from './va-lis.ts';
@@ -2188,6 +2198,87 @@ const readAlaska: NativeReader = async (session, { base, daily, from, today, bil
   }
 };
 
+/** Kansas: `/<biennium>/votes/fragment/?chamber=House|Senate` -> `/<biennium>/vote/?apn=...`. */
+const readKansas: NativeReader = async (session, { base, daily, from, today }) => {
+  const seenDetailUrls = new Set<string>();
+  const maxPages = 40;
+  for (const s of activeSessions(daily, from, today)) {
+    if (session.isStopped()) return;
+    const biennium = ksBienniumCode(s.id);
+    if (biennium === null) continue;
+    const docs: NativeDocument[] = [];
+
+    for (const chamber of ['House', 'Senate'] as const satisfies readonly KsChamber[]) {
+      const bodyKey = chamber === 'House' ? 'ks-house' : 'ks-senate';
+      if (base.chambers[bodyKey] === undefined) continue;
+      for (let page = 1; page <= maxPages; page += 1) {
+        if (session.isStopped()) break;
+        const fragUrl = ksVotesFragmentUrl(biennium, chamber, { page, perPage: 20, from });
+        const fragHtml = await session.getText(fragUrl, { tolerateNotFound: true });
+        if (fragHtml === null) break;
+        const parsed = parseKsVoteFragment(fragHtml, fragUrl, from);
+        for (const link of parsed.links) {
+          if (session.isStopped()) break;
+          if (seenDetailUrls.has(link.url)) continue;
+          seenDetailUrls.add(link.url);
+          const detailHtml = await session.getText(link.url, { tolerateNotFound: true });
+          if (detailHtml !== null) docs.push({ url: link.url, body: detailHtml });
+        }
+        if (!parsed.hasNextPage || parsed.links.length === 0) break;
+      }
+    }
+    session.parseWith('ks-votes', docs, base);
+  }
+};
+
+/** Tennessee: `BillsByIndex?ga=<ga>` -> `BillIndex` ranges -> `BillInfo/Default?BillNumber=...`. */
+const readTennessee: NativeReader = async (
+  session,
+  { base, daily, from, today, billIdentifiers },
+) => {
+  for (const s of activeSessions(daily, from, today)) {
+    if (session.isStopped()) return;
+    const ga = tnGeneralAssembly(s.id);
+    if (ga === null) continue;
+
+    const indexUrl = tnBillsByIndexUrl(ga);
+    const indexHtml = await session.getText(indexUrl, { tolerateNotFound: true });
+
+    const candidateUrls: string[] = [];
+    const seen = new Set<string>();
+    const addCandidate = (url: string) => {
+      if (!seen.has(url)) {
+        seen.add(url);
+        candidateUrls.push(url);
+      }
+    };
+
+    for (const rawId of billIdentifiers ?? []) {
+      const code = formatTnBillCode(rawId);
+      if (code !== null) addCandidate(tnBillInfoUrl(code, ga));
+    }
+
+    if (indexHtml !== null && candidateUrls.length === 0) {
+      for (const rangeUrl of parseTnBillRangeLinks(indexHtml, indexUrl)) {
+        if (session.isStopped()) break;
+        const rangeHtml = await session.getText(rangeUrl, { tolerateNotFound: true });
+        if (rangeHtml === null) continue;
+        for (const bill of parseTnBillLinks(rangeHtml, rangeUrl)) {
+          addCandidate(bill.url);
+        }
+      }
+    }
+
+    const docs: NativeDocument[] = [];
+    for (const billUrl of candidateUrls) {
+      if (session.isStopped()) break;
+      const html = await session.getText(billUrl, { tolerateNotFound: true });
+      if (html !== null) docs.push({ url: billUrl, body: html });
+    }
+    session.parseWith('tn-votes', docs, base);
+  }
+};
+
 export const NATIVE_READERS: Readonly<Record<NativeParserId, NativeReader>> = {
   'ak-journals': readAlaska,
   'ar-votes': readArkansas,
@@ -2198,6 +2289,7 @@ export const NATIVE_READERS: Readonly<Record<NativeParserId, NativeReader>> = {
   'fl-votes': readFlorida,
   'ia-votes': readIowa,
   'id-votes': readIdaho,
+  'ks-votes': readKansas,
   'ky-votes': readKentucky,
   'la-votes': readLouisiana,
   'ma-journals': readMassachusetts,
@@ -2221,6 +2313,7 @@ export const NATIVE_READERS: Readonly<Record<NativeParserId, NativeReader>> = {
   'ri-votes': readRhodeIsland,
   'sc-votes': readSouthCarolina,
   'sd-api': readSouthDakota,
+  'tn-votes': readTennessee,
   'tx-journal': readTexas,
   'ut-journals': readUtah,
   'va-lis': readVirginia,

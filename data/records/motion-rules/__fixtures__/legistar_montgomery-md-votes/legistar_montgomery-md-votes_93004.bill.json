@@ -1,0 +1,15 @@
+[
+  {
+    "item_id": "93004",
+    "bill_no": "32-26",
+    "title": "Synthetic Temporary Commission Extension - Sunset Notice",
+    "status": "Sunset",
+    "action_date": "2026-10-20T00:00:00.000",
+    "final_vote": "7 Yeas -4 Nays",
+    "yeas": "Fixture Member 1, Fixture Member 2, Fixture Member 3, Fixture Member 4, Fixture Member 5, Fixture Member 6, Fixture Member 7",
+    "enacted_bill": {
+      "url": "https://apps.montgomerycountymd.gov/CCLLIMS/downloadFilePage.aspx?synthetic_93004.pdf"
+    },
+    "nays": "Fixture Member 8, Fixture Member 9, Fixture Member 10, Fixture Member 11"
+  }
+]
