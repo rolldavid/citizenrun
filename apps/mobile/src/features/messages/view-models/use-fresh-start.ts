@@ -33,8 +33,9 @@ export function useFreshStart(open: OpenChats): {
 } {
   const { chats } = open;
   const device: DeviceNow | undefined = useSealedDevice(open).data;
-  // As the page has it: a list that came since the press was drawn is another one's, and stays.
-  const hasNone = device?.hasNoList === true;
+  // As the page has it: a list that came since the press was drawn is another one's, and stays. Before this
+  // device has answered nothing is given up either.
+  const hasNone = device?.hasNoList !== false;
   const { me } = useMe();
   const reauth = useReauth();
   const vm = useLentReauth(reauth);
