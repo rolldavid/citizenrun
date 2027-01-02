@@ -4,7 +4,7 @@
 // none of its offices has. Every such office is real but thin: its title is sourced by its newest
 // contest and every other fact is null, with no schedule, so no election is generated.
 import { BOfficeSchema, kebab, officeSlugBase } from '@citizenrun/shared';
-import type { BOffice } from '@citizenrun/shared';
+import type { BDistrict, BOffice } from '@citizenrun/shared';
 import type { OfficeSlugRequest } from '../../lib/slug.ts';
 import type { TermStartRule } from '../../templates/schema.ts';
 import { isRegularInventoryContest, pickBoardSizeFromInventory } from '../contests/inventory.ts';
@@ -71,6 +71,8 @@ export type InventoryOfficesInput = {
   readonly checkedAt: string;
   /** Stage 1's ward district keys (`ward:<unit GEOID>:<label>` or `ward:<unit GEOID>:<office type>:<label>`). */
   readonly wards: ReadonlySet<string>;
+  /** Optional stage 1 exact state districts (`tiger:county:`, `tiger:cd:`) for resolving county/CD labels on statewide offices. */
+  readonly stateDistricts?: readonly Pick<BDistrict, 'source_key' | 'name'>[];
   /** Verified per-unit board sizes and removals for the state (used to size mixed boards). */
   readonly verifiedBoardSizes?: StateVerifiedBoardSizes;
   /** Units where an official election result or explicit override names a mayor contest. */
@@ -100,6 +102,82 @@ function titleCaseLabel(label: string): string {
 
 function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
+}
+
+const STATE_DISTRICT_RE = /^tiger:state:(\d{2})$/u;
+const COUNTY_DISTRICT_RE = /^tiger:county:\d{5}$/u;
+const CONGRESSIONAL_LABEL_RE = /^congressional-district-(\d+)(?:-(?:position|seat)-\d+)?$/u;
+const SEAT_POSITION_SUFFIX_RE = /-(?:position|seat|department|place)-[a-z0-9]+$/u;
+const COUNTY_SUFFIX_RE = /-count(?:y|ies)$/u;
+
+export type ResolvedStateNamedArea =
+  | { readonly kind: 'exact'; readonly districtKey: string }
+  | { readonly kind: 'counties'; readonly countyKeys: readonly string[] };
+
+/**
+ * Resolves a statewide office's district label against existing congressional-district or county
+ * outlines already loaded for the state:
+ * - `congressional-district-3` -> `tiger:cd:<stateFips>03`
+ * - `spokane-county-position-5` -> `['tiger:county:53063']`
+ * - `benton-and-franklin-counties-position-1` -> `['tiger:county:53005', 'tiger:county:53021']`
+ * - `ferry-pend-oreille-and-stevens-counties-position-2` -> all three counties, handling
+ *   multi-word county names via greedy longest-match against the state's loaded county names.
+ * Trailing `position-N` / `seat-N` tags identify seats rather than geographic areas and are
+ * stripped only when preceded by an explicit county or congressional-district area name.
+ */
+export function resolveStateNamedArea(
+  label: string,
+  stateFips: string,
+  stateDistricts: readonly Pick<BDistrict, 'source_key' | 'name'>[],
+): ResolvedStateNamedArea | null {
+  const labelKey = kebab(label);
+  if (labelKey === '') return null;
+
+  const cdMatch = CONGRESSIONAL_LABEL_RE.exec(labelKey);
+  if (cdMatch?.[1] !== undefined) {
+    const cdKey = `tiger:cd:${stateFips}${cdMatch[1].padStart(2, '0')}`;
+    if (stateDistricts.some((d) => d.source_key === cdKey)) {
+      return { kind: 'exact', districtKey: cdKey };
+    }
+    return null;
+  }
+
+  let areaKey = labelKey.replace(SEAT_POSITION_SUFFIX_RE, '');
+  if (!COUNTY_SUFFIX_RE.test(areaKey)) return null;
+  areaKey = areaKey.replace(COUNTY_SUFFIX_RE, '').trim();
+  if (areaKey === '') return null;
+
+  const countyEntries: { readonly slug: string; readonly key: string }[] = [];
+  for (const district of stateDistricts) {
+    if (!COUNTY_DISTRICT_RE.test(district.source_key)) continue;
+    const stripped = district.name.replace(/\s+(?:county|parish|borough)$/iu, '').trim();
+    const slug = kebab(stripped);
+    if (slug !== '') {
+      countyEntries.push({ slug, key: district.source_key });
+    }
+  }
+  if (countyEntries.length === 0) return null;
+  countyEntries.sort((a, b) => b.slug.length - a.slug.length || byteOrder(a.key, b.key));
+
+  const matchedKeys: string[] = [];
+  const seenKeys = new Set<string>();
+  let rest = areaKey;
+  while (rest !== '') {
+    rest = rest.replace(/^(?:and-)+/u, '');
+    if (rest === '') break;
+    const hit = countyEntries.find(
+      (entry) => rest === entry.slug || rest.startsWith(`${entry.slug}-`),
+    );
+    if (hit === undefined) return null;
+    if (!seenKeys.has(hit.key)) {
+      seenKeys.add(hit.key);
+      matchedKeys.push(hit.key);
+    }
+    rest = rest.slice(hit.slug.length).replace(/^-+/u, '');
+  }
+  if (matchedKeys.length === 0) return null;
+  matchedKeys.sort(byteOrder);
+  return { kind: 'counties', countyKeys: matchedKeys };
 }
 
 /**
@@ -406,8 +484,26 @@ export function inventoryOffices(input: InventoryOfficesInput): InventoryOfficeP
         ownDistrictKey: unit.ownDistrictKey,
       });
       const ward = resolveWardDistrictKey(input.wards, wardUnit, row.office_type_id, labelKey);
+      const stateMatch = STATE_DISTRICT_RE.exec(unit.ownDistrictKey);
+      const namedArea =
+        ward === null && stateMatch?.[1] !== undefined && input.stateDistricts !== undefined
+          ? resolveStateNamedArea(row.label, stateMatch[1], input.stateDistricts)
+          : null;
       if (ward !== null) {
         districtKey = ward;
+      } else if (namedArea?.kind === 'exact') {
+        districtKey = namedArea.districtKey;
+      } else if (namedArea?.kind === 'counties') {
+        districtKey = `parent_fallback:${unit.key}:${labelKey}`;
+        const singleCounty = namedArea.countyKeys.length === 1 ? namedArea.countyKeys[0] : null;
+        fallback = {
+          key: districtKey,
+          jurisdictionKey: unit.key,
+          name: `${unit.name} ${titleCaseLabel(row.label)}`,
+          ownDistrictKey: singleCounty ?? unit.ownDistrictKey,
+          viaKeys: namedArea.countyKeys,
+          ...(singleCounty !== null ? { wholeUnitVoters: true } : {}),
+        };
       } else {
         districtKey = `parent_fallback:${unit.key}:${labelKey}`;
         fallback = {
