@@ -454,6 +454,13 @@ export function mayorAssignments(input: {
   aliases?: readonly BPersonAlias[];
   referenced: ReadonlySet<string>;
   today: string;
+  /**
+   * Active `office_key|person_key` pairs from the previous accepted edition. When merging two
+   * local mayor keys (`wikidata:`, `legistar:`, `roster:`, `result:`) on a 1-seat office, if
+   * exactly one key was already active on that office, keep it as `primary` so permanent person
+   * IDs remain stable across editions.
+   */
+  previousMayorKeys?: ReadonlySet<string>;
 }) {
   const groups = new Map<string, BOfficeholder[]>();
   for (const o of input.offices)
@@ -509,6 +516,8 @@ export function mayorAssignments(input: {
           !joined.has(a.person_key) &&
           !joined.has(b.person_key)
         ) {
+          const aPrev = input.previousMayorKeys?.has(`${office}|${a.person_key}`) ?? false;
+          const bPrev = input.previousMayorKeys?.has(`${office}|${b.person_key}`) ?? false;
           const rank = (h: BOfficeholder): number =>
             h.person_key.startsWith('wikidata:')
               ? 3
@@ -517,7 +526,8 @@ export function mayorAssignments(input: {
                 : h.person_key.startsWith('roster:')
                   ? 1
                   : 0;
-          const [primary, secondary] = rank(a) >= rank(b) ? [a, b] : [b, a];
+          const [primary, secondary] =
+            aPrev !== bPrev ? (aPrev ? [a, b] : [b, a]) : rank(a) >= rank(b) ? [a, b] : [b, a];
           const primaryPerson = people.get(primary.person_key);
           const secondaryPerson = people.get(secondary.person_key);
           if (primaryPerson !== undefined && secondaryPerson !== undefined) {

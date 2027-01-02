@@ -32,6 +32,7 @@ import {
   isExplicitVacancyText,
   isNonPersonDirectoryPhrase,
   readFailure,
+  selectRotatingSlice,
   withoutContact,
   words,
 } from './types.ts';
@@ -47,6 +48,8 @@ export const SOURCE_IDS = [
 export const SD_CHARLES_MIX_TOWNSHIPS_URL = 'https://charlesmixcounty.gov/township/';
 export const NJ_MUNIHUB_SITEMAP_URL = 'https://munihub.com/wp-sitemap-posts-municard-1.xml';
 export const MUNIHUB_PACE_MS = 10_000;
+/** Default nightly rotating slice of NJ MuniHub issuers (~40 × 2 reqs × 10s ≈ 13 min/night). */
+export const DEFAULT_MAX_MUNIHUB_ISSUERS = 40;
 export const NY_LWV_EAST_NASSAU_URL =
   'https://lwveastnassau.org/wp-content/uploads/2026/08/TRY-2026-corrected.pdf';
 export const NY_LWV_EAST_NASSAU_AS_OF = '2026-03-18';
@@ -438,6 +441,59 @@ export type MuniHubSitemapEntry = {
   readonly lastmod: string | null;
 };
 
+export type NjMuniHubMergeRow =
+  | Pick<DirectoryRow, 'sourceUrl' | 'unit'>
+  | {
+      readonly source_url: string;
+      readonly unit_name: string;
+      readonly unit_kind?: DirectoryUnitKind | null | undefined;
+      readonly unit_county?: string | null | undefined;
+    };
+
+function njMuniHubRowUrl(row: NjMuniHubMergeRow): string {
+  return ('sourceUrl' in row ? row.sourceUrl : row.source_url).trim().toLowerCase();
+}
+
+function njMuniHubRowUnitKey(row: NjMuniHubMergeRow): string {
+  const name = words('unit' in row ? row.unit.name : row.unit_name).toLowerCase();
+  if (name === '') return `url:${njMuniHubRowUrl(row)}`;
+  const kind = ('unit' in row ? row.unit.kind : (row.unit_kind ?? null)) ?? '';
+  const county = words(
+    ('unit' in row ? row.unit.county : (row.unit_county ?? null)) ?? '',
+  ).toLowerCase();
+  return `unit:${name}|${kind}|${county}`;
+}
+
+/**
+ * Merges freshly read NJ MuniHub Official Statement slice rows into previously stored rows:
+ * replaces only issuers updated in `freshRows` (by normalized unit name/kind/county or PDF URL)
+ * and preserves all stored rows for unvisited issuers across nightly rotating slices.
+ */
+export function mergeNjMuniHubBondRows<T extends NjMuniHubMergeRow>(
+  priorRows: readonly T[],
+  freshRows: readonly T[],
+  replacedKeys?: ReadonlySet<string>,
+): T[] {
+  const replacedUnits = new Set<string>(replacedKeys ?? []);
+  const replacedUrls = new Set<string>();
+  for (const row of freshRows) {
+    replacedUnits.add(njMuniHubRowUnitKey(row));
+    const url = njMuniHubRowUrl(row);
+    if (url !== '') replacedUrls.add(url);
+  }
+  const merged: T[] = [];
+  for (const row of priorRows) {
+    if (replacedUnits.has(njMuniHubRowUnitKey(row)) || replacedUrls.has(njMuniHubRowUrl(row))) {
+      continue;
+    }
+    merged.push(row);
+  }
+  for (const row of freshRows) {
+    merged.push(row);
+  }
+  return merged;
+}
+
 /**
  * Strictly validates that a URL is HTTPS on `munihub.com` (or a subdomain of `munihub.com`).
  * Off-host links are ALWAYS rejected so `readNjMuniHubBonds` never leaves `munihub.com`.
@@ -672,15 +728,18 @@ export function parseNjMuniHubOfficialStatementText(
 }
 
 /**
- * Fetches the MuniHub NJ issuer sitemap, follows ONLY `munihub.com` links with strict
- * `MUNIHUB_PACE_MS` (10s) spacing between requests, and extracts Mayor & Council rosters from
- * Official Statement PDFs via `parseBondOfficialStatementRoster`.
+ * Fetches the MuniHub NJ issuer sitemap, selects a deterministic daily rotating slice of up to
+ * `maxIssuers` (default `DEFAULT_MAX_MUNIHUB_ISSUERS = 40`), follows ONLY `munihub.com` links
+ * with strict `MUNIHUB_PACE_MS` (10s) spacing between requests, and extracts Mayor & Council
+ * rosters from Official Statement PDFs via `parseBondOfficialStatementRoster`.
  */
 export async function readNjMuniHubBonds(
   ctx: RunContext,
   opts: {
     readonly sitemapUrl?: string;
     readonly maxIssuers?: number;
+    readonly rotateByDay?: boolean;
+    readonly priorRows?: readonly DirectoryRow[];
     readonly paceMs?: number;
     readonly lastElectionDate?: string | null;
     readonly sleep?: (ms: number) => Promise<void>;
@@ -708,8 +767,11 @@ export async function readNjMuniHubBonds(
     return { kind: 'format', directory: NJ_MUNIHUB_BONDS.key, url: sitemapRes.finalUrl };
   }
 
+  const limit = opts.maxIssuers ?? DEFAULT_MAX_MUNIHUB_ISSUERS;
   const targets =
-    opts.maxIssuers !== undefined ? sitemapEntries.slice(0, opts.maxIssuers) : sitemapEntries;
+    opts.rotateByDay === false
+      ? sitemapEntries.slice(0, Math.max(0, limit))
+      : selectRotatingSlice(sitemapEntries, limit, ctx.today);
   const allRows: DirectoryRow[] = [];
   const refused: string[] = [];
   const failed: string[] = [];
@@ -793,7 +855,11 @@ export async function readNjMuniHubBonds(
     }
   }
 
-  const cleaned = cleanRows(allRows);
+  const mergedRows =
+    opts.priorRows !== undefined && opts.priorRows.length > 0
+      ? mergeNjMuniHubBondRows(opts.priorRows, allRows)
+      : allRows;
+  const cleaned = cleanRows(mergedRows);
   return {
     kind: 'ok',
     directory: NJ_MUNIHUB_BONDS.key,

@@ -67,6 +67,7 @@ async function writeBundleEdition(
   bucket: MemoryBucket,
   version: string,
   holderRows: readonly BOfficeholder[],
+  extraOffices: readonly ReturnType<typeof office>[] = [],
 ): Promise<void> {
   const jurRows = [
     jurisdiction('state:TX', { state: 'TX', kind: 'state' }),
@@ -75,6 +76,7 @@ async function writeBundleEdition(
   const offRows = [
     office('tx-gov', { jurisdiction_key: 'state:TX' }),
     office('nj-gov', { jurisdiction_key: 'state:NJ' }),
+    ...extraOffices,
   ];
   const filesSpec = [
     { name: 'jurisdictions', rows: jurRows },
@@ -1317,5 +1319,85 @@ describe('per-state unexplained holder-drop fallback', () => {
     });
     expect(summary.stateDrops.map((d) => d.state)).toEqual(['MD']);
     expect(summary.stateDropAlarms.map((d) => d.state)).toEqual(['MD']);
+  });
+
+  it('captures active 1-seat local mayor keys from the accepted edition when includeLocalMayorKeys is true', async () => {
+    const bucket = createMemoryBucket();
+    const acceptedVersion = '20261223T020000Z-full';
+
+    await writeBundleEdition(
+      bucket,
+      acceptedVersion,
+      [
+        holder('nj-sample-mayor', 'result:nj-sample-mayor:avery brook'),
+        holder('nj-sample-mayor', 'roster:nj-sample-mayor:former mayor', { until: '2025-12-31' }),
+        holder('tx-sample-mayor', 'roster:tx-sample-mayor:jordan lee'),
+        holder('tx-os-mayor', 'openstates:tx-mayor-1'),
+        holder('tx-council', 'roster:tx-council:morgan vance'),
+      ],
+      [
+        office('nj-sample-mayor', {
+          jurisdiction_key: 'state:NJ',
+          office_type_id: 'mayor',
+          seats: 1,
+          placeholder: false,
+        }),
+        office('tx-sample-mayor', {
+          jurisdiction_key: 'state:TX',
+          office_type_id: 'mayor',
+          seats: 1,
+          placeholder: false,
+        }),
+        office('tx-os-mayor', {
+          jurisdiction_key: 'state:TX',
+          office_type_id: 'mayor',
+          seats: 1,
+          placeholder: false,
+        }),
+        office('tx-council', {
+          jurisdiction_key: 'state:TX',
+          office_type_id: 'city-council',
+          seats: 5,
+          placeholder: false,
+        }),
+      ],
+    );
+    await bucket.putJson(
+      BUNDLE_LOAD_STATUS_KEY,
+      {
+        checked_at: '2026-12-24T02:30:00.000Z',
+        loads: [
+          {
+            kind: 'full',
+            latest: acceptedVersion,
+            status: 'loaded',
+            failed_gate: null,
+            active: {
+              version: acceptedVersion,
+              loaded_at: '2026-12-23T02:20:00.000Z',
+              rows: { officeholders: 5 },
+            },
+          },
+        ],
+      },
+      BundleLoadStatusSchema,
+    );
+
+    const res = await previousStateHolderCounts(
+      { bucket },
+      {
+        clock: () => new Date('2026-12-24T02:45:00.000Z'),
+        includeLocalMayorKeys: true,
+      },
+    );
+    expect(res.status).toBe('ok');
+    if (res.status === 'ok') {
+      expect(res.activeLocalMayorKeys).toEqual(
+        new Set([
+          'nj-sample-mayor|result:nj-sample-mayor:avery brook',
+          'tx-sample-mayor|roster:tx-sample-mayor:jordan lee',
+        ]),
+      );
+    }
   });
 });

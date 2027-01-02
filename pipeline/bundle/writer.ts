@@ -1274,12 +1274,27 @@ async function runBundleWithSpill(
     }
   }
 
+  // Read the accepted edition's compact per-state holder counts and active local mayor keys once
+  // up front so mayor reconciliation preserves live person IDs and holder-drop detection reuses
+  // the same baseline without downloading the accepted edition twice.
+  let previousHolders: PreviousStateHolderCountsResult | null =
+    opts.kind === 'full'
+      ? await previousStateHolderCounts(ctx, {
+          loads: acceptedLoads,
+          today: ctx.today,
+          includeLocalMayorKeys: true,
+        })
+      : null;
+  const previousMayorKeys =
+    previousHolders?.status === 'ok' ? previousHolders.activeLocalMayorKeys : undefined;
+
   // What is taken out of a row, or left out, before the upload: counts only (D-084).
   const cuts: RowCuts = new Map();
   const assemblyMeta = createAssemblyMetadata(staticInputs.parties, staticInputs.boundarySources);
   const assembler = createBundleAssembler(ctx.today, {
     retainStates: false,
     retainGeometry: false,
+    ...(previousMayorKeys !== undefined && previousMayorKeys.size > 0 ? { previousMayorKeys } : {}),
   });
   const streamedStates: AssembledState[] = [];
   const geometrySummaries = new Map<string, readonly BGeometry[]>();
@@ -1424,6 +1439,19 @@ async function runBundleWithSpill(
   }
   nationRecordScope = null;
   fieldReportOfficeKeys.clear();
+  if (previousHolders?.status === 'ok' && previousHolders.activeLocalMayorKeys !== undefined) {
+    previousHolders = {
+      status: 'ok',
+      version: previousHolders.version,
+      counts: previousHolders.counts,
+      ...(previousHolders.termEndedByState !== undefined
+        ? { termEndedByState: previousHolders.termEndedByState }
+        : {}),
+      ...(previousHolders.termEndedKeysByState !== undefined
+        ? { termEndedKeysByState: previousHolders.termEndedKeysByState }
+        : {}),
+    };
+  }
 
   if (opts.kind !== 'full' && (stateFailures.size > 0 || nationFailures.length > 0)) {
     return stop('checks_failed', [...flattenStateFailures(), ...nationFailures]);
@@ -1830,15 +1858,10 @@ async function runBundleWithSpill(
   }
   // Run holder-drop detection before `combineRows` so every fallback state is known up front,
   // avoiding combining and then splitting out failed states' rows, and reuse the compact per-state
-  // baseline counts later for the directory funnel without downloading the accepted edition twice.
-  let previousHolders: PreviousStateHolderCountsResult | null = null;
+  // baseline counts already read before assembly without downloading the accepted edition twice.
   let termEndedDroppedByState: ReadonlyMap<string, number> = new Map();
   const holderDropFallbackStates = new Set<string>();
   if (opts.kind === 'full') {
-    previousHolders = await previousStateHolderCounts(ctx, {
-      loads: acceptedLoads,
-      today: ctx.today,
-    });
     const dropPlan = detectUnexplainedHolderDropFallbacks({
       states: states
         .filter((state) => !stateFailures.has(state.state))
@@ -1856,7 +1879,7 @@ async function runBundleWithSpill(
         : {}),
     });
     // Release `termEndedKeysByState` Sets immediately; only the 51-state counts map is needed later.
-    if (previousHolders.status === 'ok') {
+    if (previousHolders !== null && previousHolders.status === 'ok') {
       previousHolders = {
         status: 'ok',
         version: previousHolders.version,
@@ -1875,7 +1898,7 @@ async function runBundleWithSpill(
         dropped: drop?.dropped ?? 0,
         term_ended_dropped: drop?.term_ended_dropped ?? 0,
         unexplained_dropped: drop?.unexplained_dropped ?? drop?.dropped ?? 0,
-        ...(previousHolders.status === 'ok' ? { baseline_version: previousHolders.version } : {}),
+        ...(previousHolders?.status === 'ok' ? { baseline_version: previousHolders.version } : {}),
       });
     }
   }
