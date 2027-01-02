@@ -6,6 +6,7 @@
 import { isAttendanceOnly, localOption } from '../sources/legistar-model.ts';
 import type { MemberOption } from '../sources/legistar-model.ts';
 import { CHICAGO_ELMS_BASE } from '../sources/chicago-elms.ts';
+import { MONTGOMERY_MD_RESOURCE_URL } from '../sources/montgomery-md-votes.ts';
 import { CIVICCLERK_TENANTS, civicclerkUrl } from '../sources/civicclerk.ts';
 import { legistarUrl } from '../sources/legistar.ts';
 import { SOCRATA_SETS } from '../sources/socrata-votes.ts';
@@ -112,6 +113,13 @@ function itemSourceUrl(client: string, item: LocalSourceItemRow): string | null 
     }
     case 'chicago-elms':
       return item.event_url ?? `${CHICAGO_ELMS_BASE}/matter`;
+    case 'montgomery-md-votes':
+      return (
+        item.event_url ??
+        (item.agenda_number !== null
+          ? `${MONTGOMERY_MD_RESOURCE_URL}?bill_no=${encodeURIComponent(item.agenda_number)}`
+          : MONTGOMERY_MD_RESOURCE_URL)
+      );
     default:
       return null;
   }

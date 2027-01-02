@@ -18,6 +18,7 @@ import { loadRecordsFiles } from '../lib/data-files-records.ts';
 import type { RecordsBodyEntry } from '../lib/data-files-records.ts';
 import { parseYamlWith } from '../lib/yaml.ts';
 import { parseChicagoElmsMatterDetail } from '../sources/chicago-elms.ts';
+import { parseMontgomeryMdRows } from '../sources/montgomery-md-votes.ts';
 import { CIVICCLERK_TENANTS, parseCivicclerkMeeting } from '../sources/civicclerk.ts';
 import type { LocalItem, LocalSource, LocalVoteRow } from '../sources/legistar-model.ts';
 import {
@@ -67,6 +68,7 @@ const SUFFIXES = {
   meeting: '.meeting.json',
   rows: '.rows.json',
   matter: '.matter.json',
+  bill: '.bill.json',
 } as const;
 type Suffix = keyof typeof SUFFIXES;
 
@@ -276,6 +278,11 @@ async function parseCase(
     const matter = await savedJson(join(dir, files.matter));
     const parsed = parseChicagoElmsMatterDetail(matter.json);
     return one(parsed.items, parsed.votes, 'chicago-elms', matter.fetchedAt);
+  }
+  if (files.bill !== undefined) {
+    const bill = await savedJson(join(dir, files.bill));
+    const parsed = parseMontgomeryMdRows(bill.json);
+    return one(parsed.items, parsed.votes, 'montgomery-md-votes', bill.fetchedAt);
   }
   return 'the case has no saved reply';
 }

@@ -19,6 +19,6 @@ own_source:
   host: wapp.capitol.tn.gov
   listing_url: 'https://wapp.capitol.tn.gov/apps/Indexes/BillsByIndex?ga=115'
   format: html
-  parser: null
-  reason: "no parser yet: the index lists the General Assembly's bills by number range, and each bill's page lists every House and Senate floor and committee vote with its date, motion, counts and each member's vote"
+  parser: tn-votes
+  reason: null
 chambers: [tn-house, tn-senate]

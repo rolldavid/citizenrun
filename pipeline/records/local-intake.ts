@@ -17,6 +17,13 @@ import {
   chicagoElmsVoteRows,
 } from '../sources/chicago-elms.ts';
 import {
+  MONTGOMERY_MD_CLIENT_SLUG,
+  MONTGOMERY_MD_HOST,
+  MONTGOMERY_MD_RESOURCE_URL,
+  MontgomeryMdRequestError,
+  montgomeryMdVoteRows,
+} from '../sources/montgomery-md-votes.ts';
+import {
   CIVICCLERK_TENANTS,
   CivicclerkRequestError,
   civicclerkEvents,
@@ -56,7 +63,7 @@ import { ClientSlugSchema, localRollCallKey } from './rows.ts';
 
 export const IntakeReportSchema = z.strictObject({
   client: ClientSlugSchema,
-  source: z.enum(['legistar', 'civicclerk', 'socrata', 'chicago-elms']),
+  source: z.enum(['legistar', 'civicclerk', 'socrata', 'chicago-elms', 'montgomery-md-votes']),
   main_body: z
     .strictObject({ id: z.string(), name: z.string(), events_365: z.int().min(0) })
     .nullable(),
@@ -413,6 +420,44 @@ async function gatherChicagoElms(ctx: RunContext): Promise<Gathered> {
   };
 }
 
+async function gatherMontgomeryMd(ctx: RunContext): Promise<Gathered> {
+  const rows = await montgomeryMdVoteRows(ctx, {
+    from: addDays(ctx.today, -INTAKE_DAYS),
+    before: null,
+  });
+  const votesRead = new Map<string, readonly LocalVoteRow[]>();
+  for (const item of rows.items) {
+    votesRead.set(
+      item.itemId,
+      rows.votes.filter((vote) => vote.itemId === item.itemId),
+    );
+  }
+  const mainBody = {
+    id: MONTGOMERY_MD_CLIENT_SLUG,
+    name: 'Montgomery County Council',
+    events_365: new Set(rows.items.map((item) => item.eventId)).size,
+  };
+  return {
+    source: 'montgomery-md-votes',
+    mainBody,
+    bodies: [{ ...mainBody, matches_pattern: true }],
+    items: rows.items,
+    votesRead,
+    hosts: new Set([MONTGOMERY_MD_HOST]),
+    window: windowOf(rows.items.map((item) => item.eventDate)),
+    officeRecords: null,
+    caseRequests: (item) =>
+      item.agendaNumber === null
+        ? []
+        : [
+            {
+              url: `${MONTGOMERY_MD_RESOURCE_URL}?bill_no=${encodeURIComponent(item.agendaNumber)}`,
+              suffix: 'bill',
+            },
+          ],
+  };
+}
+
 // --- the report ---
 
 function actionNames(g: Gathered): IntakeReport['action_names'] {
@@ -505,7 +550,8 @@ function failureOf(error: unknown): string | null {
     error instanceof LegistarRequestError ||
     error instanceof CivicclerkRequestError ||
     error instanceof SocrataRequestError ||
-    error instanceof ChicagoElmsRequestError
+    error instanceof ChicagoElmsRequestError ||
+    error instanceof MontgomeryMdRequestError
   ) {
     return 'request_refused';
   }
@@ -544,6 +590,8 @@ export async function runLocalIntakeWithResult(
     read = (run) => gatherSocrata(run, set);
   } else if (slug === CHICAGO_ELMS_CLIENT_SLUG) {
     read = (run) => gatherChicagoElms(run);
+  } else if (slug === MONTGOMERY_MD_CLIENT_SLUG) {
+    read = (run) => gatherMontgomeryMd(run);
   } else {
     read = (run) => gatherLegistar(run, slug);
   }

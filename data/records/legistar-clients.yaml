@@ -191,3 +191,16 @@
     - { action_name: 'Passed', final: true }
     - { action_name: 'Passed on Third Reading', final: true }
   from: 2023-01-01
+- client: montgomery-md-votes
+  jurisdiction: census:190427
+  body: legistar:montgomery-md-votes
+  office_type_ids: [county-commission]
+  action_rules:
+    - { action_name: 'Adopted', final: true }
+    - { action_name: 'Approved', final: true }
+    - { action_name: 'Defeated', final: true }
+    - { action_name: 'Enacted', final: true }
+    - { action_name: 'Failed', final: true }
+    - { action_name: 'Not Passed', final: true }
+    - { action_name: 'Passed', final: true }
+  from: 2018-01-01

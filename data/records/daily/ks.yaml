@@ -19,6 +19,6 @@ own_source:
   host: www.kslegislature.gov
   listing_url: 'https://www.kslegislature.gov/b2025_26/votes/'
   format: html
-  parser: null
-  reason: "no parser yet: the listing loads its rows from an HTML fragment, 20 rows a page, each with the date, chamber, measure, action and tally and a link to the roll call's page of member votes"
+  parser: ks-votes
+  reason: null
 chambers: [ks-house, ks-senate]

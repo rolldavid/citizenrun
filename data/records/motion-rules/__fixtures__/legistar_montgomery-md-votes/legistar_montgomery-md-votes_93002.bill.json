@@ -1,0 +1,14 @@
+[
+  {
+    "item_id": "93002",
+    "bill_no": "49-26E",
+    "title": "Synthetic County Executive - Administrative Reorganization",
+    "status": "Enacted",
+    "action_date": "2026-12-01T00:00:00.000",
+    "final_vote": "11 Yeas -0 Nays",
+    "yeas": "Fixture Member 1, Fixture Member 2, Fixture Member 3, Fixture Member 4, Fixture Member 5, Fixture Member 6, Fixture Member 7, Fixture Member 8, Fixture Member 9, Fixture Member 10, Fixture Member 11",
+    "enacted_bill": {
+      "url": "https://apps.montgomerycountymd.gov/CCLLIMS/downloadFilePage.aspx?synthetic_93002.pdf"
+    }
+  }
+]
