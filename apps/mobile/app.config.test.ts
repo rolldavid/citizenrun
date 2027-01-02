@@ -458,7 +458,7 @@ describe('buildConfig', () => {
         reactCompiler: true,
         chunking: { mode: 'granular' },
       });
-      expect(config.version).toBe('1.3.0');
+      expect(config.version).toBe('1.4.0');
       expect(config.locales).toEqual({ en: './native-strings.en.json' });
     }
   });
@@ -1307,9 +1307,9 @@ describe('the store build', () => {
     );
   });
 
-  it('the version is 1.3.0 in every variant', () => {
+  it('the version is 1.4.0 in every variant', () => {
     for (const variant of VARIANTS) {
-      expect(build(variant).version, variant).toBe('1.3.0');
+      expect(build(variant).version, variant).toBe('1.4.0');
     }
   });
 
