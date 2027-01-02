@@ -2381,6 +2381,7 @@ export const SOURCE_HOSTS: ReadonlySet<string> = new Set([
   'schoolsup.org',
   'schuylercounty.org',
   'schuylercountyny.gov',
+  'schuylkillcountypa.gov',
   'sciotocountyengineer.org',
   'scjc.texas.gov',
   'sclp.org',

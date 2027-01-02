@@ -168,4 +168,26 @@ describe('Louisiana Soil and Water Conservation Districts minutes reader', () =>
       'Taylor Vance',
     ]);
   });
+
+  it('parses the live pipeless June table with honorifics and star markers while skipping non-starred appointed supervisors', () => {
+    const liveJune2026 = [
+      'Louisiana State Soil and Water Conservation Commission — June 23, 2026',
+      'Supervisor Elections / Appointments',
+      'Acadia  Mr. *Avery Vance  06/30/2026',
+      'Acadia  Mr. Devon Appointed  06/30/2026',
+      'Bogue Chitto-Pearl River Ms. *Jordan Mercer 06/30/2026',
+      'St. Landry Mrs. *Elena Brooks 06/30/2026',
+    ].join('\n');
+
+    const events = parseLaSoilMinutesEvents('2026-06-23', liveJune2026);
+    expect(events).toHaveLength(3);
+    expect(
+      events.map((e) => [e.district.shortName, e.name, e.kind === 'elected' ? e.termEnd : null]),
+    ).toEqual([
+      ['Acadia', 'Avery Vance', '2029-06-30'],
+      ['Bogue Chitto-Pearl River', 'Jordan Mercer', '2029-06-30'],
+      ['St. Landry', 'Elena Brooks', '2029-06-30'],
+    ]);
+    expect(events.some((e) => e.name.includes('Appointed'))).toBe(false);
+  });
 });

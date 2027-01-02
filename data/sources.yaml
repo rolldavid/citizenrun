@@ -32562,7 +32562,10 @@
   robots_checked_on: 2026-12-20
   ci_status: unknown
   state: GA
-  notes: 'Match serving names to the same publisher’s 2025–2028 term profiles in https://georgiasheriffs.org/wp-content/uploads/2026/01/2026-directory.pdf. Treat both as one source. Exclude contacts, consolidated counties and disputed or suspended officers. Review the next annual edition before February 2027.'
+  hosts: [georgiasheriffs.org]
+  mode: http
+  mode_checked_on: 2027-01-01
+  notes: 'Match serving names to the same publisher’s 2025–2028 term profiles in https://georgiasheriffs.org/wp-content/uploads/2026/01/2026-directory.pdf by exact text or matching surname and first initial. Treat both as one source. Both URLs answer plain HTTP requests with 200. Exclude contacts, consolidated counties and disputed or suspended officers. Review the next annual edition before February 2027.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -82558,9 +82561,13 @@
       data.wprdc.org,
       elections.dauphincounty.gov,
       delcopa.gov,
+      clearfieldcountypa.gov,
+      records.ccpa.net,
+      schuylkillcountypa.gov,
+      www.co.somerset.pa.us,
     ]
   fetch_class: adapter
-  notes: 'Live-checked 2026-12-27 across all 49 listed hosts; robots-disallowed hosts (schuylkillcountypa.gov, www.co.somerset.pa.us) and 503 hosts (records.ccpa.net) are excluded from live fetching. Enforces all five election-board safety rules: duplicate contest deduplication, one seat per person per precinct, strict precinct code-and-name join rejecting dissolved/reused 2025 precincts, deterministic top-1 Judge / top-2 Inspector winner selection with tie and write-in guards, and strict zero-PII column filtering.'
+  notes: 'Live-checked county official November 4, 2025 results including Clearfield (filename says Unofficial, document prints OFFICIAL RESULTS; Sandy Township boards held after January 2026 DuBois consolidation), Cumberland, Schuylkill, Somerset, and Delaware County (November 13, 2025 Hart Verity write-in report marked Unofficial Results; supersede if a certified edition is published). Electionware summaries also supply November 4, 2025 township and borough ballot winners (never write-ins, superseded by newer state or municipal lists). Enforces all five election-board safety rules and strict zero-PII column filtering.'
   cadence: on_publication
   schedule:
     {

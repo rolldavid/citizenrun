@@ -716,6 +716,16 @@ export const PA_COUNTY_RESULT_SPECS: readonly PaCountySourceSpec[] = [
     host: 'www.co.clarion.pa.us',
     liveFetchEnabled: true,
   },
+  // Filename says Unofficial-Summary-Report, while the PDF prints OFFICIAL RESULTS (Nov 4, 2025).
+  {
+    countyGeoid: '42033',
+    countyName: 'Clearfield',
+    publisher: 'Clearfield County Voter Registration and Elections',
+    format: 'electionware-summary',
+    url: 'https://clearfieldcountypa.gov/DocumentCenter/View/1015/Unofficial-Summary-Report',
+    host: 'clearfieldcountypa.gov',
+    liveFetchEnabled: true,
+  },
   {
     countyGeoid: '42037',
     countyName: 'Columbia',
@@ -741,8 +751,7 @@ export const PA_COUNTY_RESULT_SPECS: readonly PaCountySourceSpec[] = [
     format: 'electionware-summary',
     url: 'https://records.ccpa.net/Weblink_Public/ElectronicFile.aspx?docid=1869218&dbid=7&repo=County-of-Cumberland-8',
     host: 'records.ccpa.net',
-    liveFetchEnabled: false,
-    skipReason: 'records.ccpa.net returns 503 on robots.txt',
+    liveFetchEnabled: true,
   },
   {
     countyGeoid: '42043',
@@ -753,6 +762,7 @@ export const PA_COUNTY_RESULT_SPECS: readonly PaCountySourceSpec[] = [
     host: 'elections.dauphincounty.gov',
     liveFetchEnabled: true,
   },
+  // Nov 13, 2025 Hart Verity report is marked Unofficial Results; replace if a certified copy is posted.
   {
     countyGeoid: '42045',
     countyName: 'Delaware',
@@ -1002,8 +1012,7 @@ export const PA_COUNTY_RESULT_SPECS: readonly PaCountySourceSpec[] = [
       host: 'schuylkillcountypa.gov',
       containsPii: true,
     },
-    liveFetchEnabled: false,
-    skipReason: 'schuylkillcountypa.gov robots.txt disallows User-agent: *',
+    liveFetchEnabled: true,
   },
   {
     countyGeoid: '42109',
@@ -1021,8 +1030,7 @@ export const PA_COUNTY_RESULT_SPECS: readonly PaCountySourceSpec[] = [
     format: 'electionware-summary',
     url: 'https://www.co.somerset.pa.us/files/voter_files/ElectionResults/2025/EMS.pdf',
     host: 'www.co.somerset.pa.us',
-    liveFetchEnabled: false,
-    skipReason: 'www.co.somerset.pa.us robots.txt disallows User-agent: *',
+    liveFetchEnabled: true,
   },
   {
     countyGeoid: '42113',

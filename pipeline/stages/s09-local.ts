@@ -1240,6 +1240,10 @@ import {
   readOkSaiTownBudgets,
 } from '../sources/state-local-rosters/ok-town-budgets.ts';
 import {
+  NE_BUDGET_MINUTES,
+  mergeNeBudgetMinutesRows,
+} from '../sources/audit-rosters/ne-budget-minutes.ts';
+import {
   DEFAULT_PA_LIQUID_FUELS_MAX_REPORTS,
   PA_LIQUID_FUELS_AUDITS,
   mergePaLiquidFuelsRows,
@@ -13008,6 +13012,8 @@ async function runRosters(
           appendAll(rows, mergeBoardBookRows(previous, freshHolders));
         } else if (key === PA_LIQUID_FUELS_AUDITS.key) {
           appendAll(rows, mergePaLiquidFuelsRows(previous, freshHolders));
+        } else if (key === NE_BUDGET_MINUTES.key) {
+          appendAll(rows, mergeNeBudgetMinutesRows(previous, freshHolders));
         } else if (key === OK_SCHOOL_AUDITS.key) {
           appendAll(rows, mergeOkSchoolAuditRows(previous, freshHolders));
         } else if (key === OK_SAI_TOWN_BUDGETS.key) {

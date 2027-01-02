@@ -161,13 +161,14 @@ export function parseNyTownHwysIndexHtml(
     const anchorText = words($(el).text());
     const pathname = resolved.pathname.toLowerCase();
 
-    // Letter pagination link (e.g. `?letter=A`, `?alpha=B`, `/membership-directory/individual/a`)
+    // Letter pagination link (e.g. `?letter=A`, `?alpha=B`, `/membership-directory/individual/a`,
+    // `/membership-directory/individual/letter/A`)
     if (
       /^[A-Z]$/u.test(anchorText) &&
       (resolved.searchParams.has('letter') ||
         resolved.searchParams.has('alpha') ||
         resolved.searchParams.has('char') ||
-        /\/membership-directory\/individual\/[a-z]\/?$/u.test(pathname))
+        /\/membership-directory\/individual\/(?:letter\/)?[a-z]\/?$/u.test(pathname))
     ) {
       letterUrls.add(resolved.href);
       return;
@@ -257,7 +258,44 @@ export function parseNyTownHwysMemberHtml(
     return { kind: 'skip', reason: 'unparsed' };
   }
 
-  // Collect sanitized non-PII lines from the profile body.
+  // Collect sanitized non-PII lines from the profile body, plus labeled metadata pairs
+  // (e.g. `<dt>County</dt><dd>Albany</dd>` or `<th>County</th><td>Albany</td>`).
+  let countyName: string | null = null;
+  const cleanCountyLabel = (raw: string): string | null => {
+    const cleaned = words(raw)
+      .replace(/^county\s*[:–—-]\s*/iu, '')
+      .replace(/(?:,\s*|\s+)(?:NY|New\s+York)(?:\s+\d{5}(?:-\d{4})?)?$/iu, '')
+      .replace(/\s+county$/iu, '')
+      .replace(/[.,;:|]+$/gu, '')
+      .trim();
+    if (
+      cleaned.length < 2 ||
+      cleaned.length > 40 ||
+      /\d/u.test(cleaned) ||
+      EMAIL_OR_PHONE_OR_STREET_RE.test(cleaned) ||
+      /^(?:none|n\/a|unknown|select|county|state|new\s+york)$/iu.test(cleaned)
+    ) {
+      return null;
+    }
+    return cleaned;
+  };
+
+  $('dt, th, label, strong, b').each((_, el) => {
+    if (countyName !== null) return;
+    const label = words($(el).text()).replace(/:$/u, '').trim();
+    if (!/^county$/iu.test(label)) return;
+    const sibling = $(el).next('dd, td, span, div, p');
+    if (sibling.length > 0) {
+      countyName = cleanCountyLabel(sibling.first().text());
+      return;
+    }
+    const parentText = words($(el).parent().text());
+    const afterLabel = parentText.replace(/^county\s*[:–—-]?\s*/iu, '');
+    if (afterLabel !== parentText) {
+      countyName = cleanCountyLabel(afterLabel);
+    }
+  });
+
   const lines: string[] = [];
   $('p, li, div, td, dd, span').each((_, el) => {
     if ($(el).children('p, li, div, table').length > 0) return;
@@ -269,27 +307,14 @@ export function parseNyTownHwysMemberHtml(
 
   // Check for explicit vendor/commercial/county/village/city affiliation first.
   let townName: string | null = null;
-  let countyName: string | null = null;
   let sawExcludedOrg = false;
 
   for (const line of lines) {
     if (line.toLowerCase() === parsedHolder.full.toLowerCase()) continue;
 
-    const countyMatch = COUNTY_LINE_RE.exec(line);
-    if (countyMatch?.[1] !== undefined && !/\bTown\s+of\b/iu.test(line)) {
-      // Distinguish a standalone county affiliation from a "County: X" metadata line.
-      if (/^county\s*:/iu.test(line)) {
-        countyName = words(line.replace(/^county\s*:/iu, '').replace(/\s+county$/iu, ''));
-        continue;
-      }
-      if (/^(?:organization|employer|affiliation|municipality)\s*:/iu.test(line)) {
-        sawExcludedOrg = true;
-        continue;
-      }
-    }
-
-    if (/^county\s*:\s*([A-Za-z .'-]+)$/iu.test(line)) {
-      countyName = words(line.replace(/^county\s*:/iu, '').replace(/\s+county$/iu, ''));
+    if (/^county\s*[:–—-]\s*.+$/iu.test(line)) {
+      const candidate = cleanCountyLabel(line);
+      if (candidate !== null) countyName = candidate;
       continue;
     }
 
@@ -298,6 +323,12 @@ export function parseNyTownHwysMemberHtml(
       const cleaned = cleanTownName(townOfMatch[1]);
       if (cleaned !== null) {
         townName = cleaned;
+        const inlineCounty = COUNTY_LINE_RE.exec(
+          line.slice(townOfMatch.index + townOfMatch[0].length),
+        );
+        if (countyName === null && inlineCounty?.[1] !== undefined) {
+          countyName = cleanCountyLabel(inlineCounty[1]);
+        }
         continue;
       }
     }
@@ -307,6 +338,30 @@ export function parseNyTownHwysMemberHtml(
       const cleaned = cleanTownName(trailingTown[1]);
       if (cleaned !== null) {
         townName = cleaned;
+        continue;
+      }
+    }
+
+    const countyMatch = COUNTY_LINE_RE.exec(line);
+    if (countyMatch?.[1] !== undefined && !/\bTown\s+of\b/iu.test(line)) {
+      if (
+        /^(?:organization|employer|affiliation|municipality)\s*:/iu.test(line) ||
+        /\bcounty\s+(?:highway|dpw|department|dept|of\s+|government|road|public\s+works)\b/iu.test(
+          line,
+        )
+      ) {
+        sawExcludedOrg = true;
+        continue;
+      }
+      // Standalone county metadata line (e.g. "Albany County" or "Tompkins County, NY").
+      const standaloneCounty =
+        /^([A-Za-z][A-Za-z.'-]*(?:\s+[A-Za-z][A-Za-z.'-]*){0,2})\s+County(?:,?\s*(?:NY|New\s+York))?$/iu.exec(
+          line,
+        );
+      if (standaloneCounty?.[1] !== undefined) {
+        if (countyName === null) {
+          countyName = cleanCountyLabel(standaloneCounty[1]);
+        }
         continue;
       }
     }
