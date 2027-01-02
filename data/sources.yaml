@@ -4992,8 +4992,8 @@
     - metadata.sums.cash_summary.cash_on_hand.date
   notes: 'SoQL over https://data.wa.gov/resource/7qr9-q2c9.json, paged with $limit and $offset, no app token. Rows read: origin C4 and type Candidate (C-4 rows on 2026-12-20: Statewide 4,607, Legislative 48,265, Local 82,443, Judicial 8,262); Political Committee rows are skipped. Ending balance (D-324): metadata.sums.cash_summary.cash_on_hand, C-4 summary line 18 "cash on hand", with its date, the report period end (report_through); line 20 "balance" (cash on hand less line 19 liabilities) is never read. The metadata column is the PDC''s total of the report''s own summary lines, computed at submission. An amendment is a new report_number naming amends_report; a superseded row carries amended_by_report. Office: office, legislative_district, position; jurisdiction: jurisdiction, jurisdiction_county, jurisdiction_type. The request names only these columns, the report and filer ids, the dates, filer_name, url and metadata; user_data, attachments and committee contact data are never requested. Per-report page: the url column, https://my.pdc.wa.gov/campaign/public/-/#/public/campaign-finance-report/<report_number>. Schedule: pipeline-results.yml 37 11 * * * daily; 37 2,5,8,14,17,20,23 * * * in report deadline windows (money --due). robots.txt of data.wa.gov disallows only browse and search paths.'
   fetch_class: api
-  cadence: daily
-  schedule: { workflow: pipeline-results.yml, job: money, cron: '37 * * * *' }
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
   credit: false
 
 - id: ny-boe
@@ -89119,8 +89119,8 @@
   state: OK
   hosts: [localcampaignfilings.ok.gov]
   fetch_class: api
-  cadence: daily
-  schedule: { workflow: pipeline-results.yml, job: money, cron: '37 * * * *' }
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
   notes: 'Public JSON list endpoint (/api/public-filings) returning reviewed local campaign filing summaries across Oklahoma counties, municipalities (including Oklahoma City and Tulsa), and school districts. robots.txt answered 404 (no restrictions). Reads strictly aggregate summary fields; no individual contributor names or contact fields.'
 
 - id: nm-abq-cf
@@ -89138,8 +89138,8 @@
   state: NM
   hosts: [campaignfinance.cabq.gov]
   fetch_class: api
-  cadence: daily
-  schedule: { workflow: pipeline-results.yml, job: money, cron: '37 * * * *' }
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
   notes: 'Public JSON endpoints (/api/Search/SiteReportInformation and /api/Organization/GetCandidateSummaryInformation) serving Albuquerque mayoral and city council campaign finance summaries. robots.txt answered 404 (no restrictions). Never reads candidate contact endpoints or individual contributor rows.'
 
 - id: co-aur-cf
@@ -89157,8 +89157,8 @@
   state: CO
   hosts: [campaignfinance.auroragov.org]
   fetch_class: api
-  cadence: daily
-  schedule: { workflow: pipeline-results.yml, job: money, cron: '37 * * * *' }
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
   notes: 'Public JSON endpoints (/api/Search/SiteReportInformation and /api/Organization/GetCandidateSummaryInformation) serving Aurora mayoral and city council campaign finance summaries. robots.txt answered 404 (no restrictions). Never reads candidate contact endpoints or individual contributor rows.'
 
 - id: mn-msp-cf
@@ -89176,8 +89176,8 @@
   state: MN
   hosts: [api.minneapolis.maplight.com, minneapolis.maplight.com]
   fetch_class: api
-  cadence: daily
-  schedule: { workflow: pipeline-results.yml, job: money, cron: '37 * * * *' }
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
   notes: 'Public JSON endpoints on api.minneapolis.maplight.com (/api/LookUp/getElectionCycleList, /api/contact/GetCandidatesByElectionCycle, /api/Committee/getContributionsTotalByCommittee, /api/Committee/getExpendituresTotalByCommittee, /api/committee/GetCashOnHand). robots.txt answered 404 on api.minneapolis.maplight.com. Summary-only: never fetches transaction or donor endpoints.'
 
 - id: il-sbe-campaign-finance
@@ -89195,8 +89195,8 @@
   state: IL
   fetch_class: dataset
   notes: 'Official Illinois State Board of Elections D-2 campaign finance summary bulk downloads.'
-  cadence: daily
-  schedule: { workflow: pipeline-money.yml, job: money-state, cron: '0 6 * * *' }
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
 
 - id: ca-oak-ethics
   kind: dataset
@@ -89213,5 +89213,5 @@
   state: CA
   fetch_class: api
   notes: 'Summary-only Form 460 campaign finance totals published via the City of Oakland Socrata API.'
-  cadence: daily
-  schedule: { workflow: pipeline-money.yml, job: money-state, cron: '0 6 * * *' }
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
