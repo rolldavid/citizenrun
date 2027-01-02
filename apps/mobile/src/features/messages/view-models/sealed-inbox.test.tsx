@@ -3,7 +3,9 @@ import type { TFunction, UserSummary } from '@citizenrun/shared';
 import { describe, expect, it, vi } from 'vitest';
 
 import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
+import type { GroupStand, GroupView } from '@/lib/private-groups';
 import { privateChat } from '@/test/private-chats';
+import { groupView } from '@/test/private-groups';
 
 import { presentChatRow } from '../components/present-chat-row';
 import type { ChatThread } from '../data/chat-types';
@@ -52,6 +54,47 @@ const last = (iso: string, body: string, isOwn = false) => ({
   state: null,
 });
 const OPTIONS = { takesDms: true, personOf: (id: string) => (id === 'dana' ? DANA : null) };
+
+describe('a group somebody is out of', () => {
+  const GROUPS = { ...OPTIONS, hasGroups: true, takesGroups: true };
+  const kept = (stand: GroupStand, more: Partial<GroupView> = {}) =>
+    privateChat({
+      chat: 'kept',
+      kind: 'group',
+      room: 'room',
+      conversation: null,
+      other: null,
+      last: last('2026-11-16T11:30:00.000Z', 'See you there'),
+      group: groupView({ stand, name: 'Neighbors for Cedar Bend', ...more }),
+    });
+
+  it.each([
+    [{ is: 'out', how: 'left' }, 'Group · Left'],
+    [{ is: 'out', how: 'removed' }, 'Group · Removed'],
+    [{ is: 'leaving' }, 'Group · Left'],
+  ] as const)('stays with its words and says how they went: %o', (stand, detail) => {
+    const rows = withSealedRows([row({})], [kept(stand)], GROUPS);
+    expect(rows.map(({ thread }) => thread.id)).toEqual(['room', 'a']);
+    const drawn = presentChatRow(rows[0] as ChatEntry, t, CTX, false);
+    expect(drawn).toMatchObject({ title: 'Neighbors for Cedar Bend', detail, unread: false });
+    expect(drawn.preview).toContain('See you there');
+  });
+
+  it('is called a group where this device never heard its name', () => {
+    const [only] = withSealedRows([], [kept({ is: 'out', how: 'left' }, { name: null })], GROUPS);
+    expect(presentChatRow(only as ChatEntry, t, CTX, false).title).toBe('Group');
+  });
+
+  it('stands there once, only out of it, only with words, and only among groups', () => {
+    const out = kept({ is: 'out', how: 'left' });
+    const ofServer = row({ kind: 'group', id: 'room', personId: null });
+    expect(withSealedRows([ofServer], [out], GROUPS)).toHaveLength(1);
+    expect(withSealedRows([], [kept({ is: 'open', declined: [] })], GROUPS)).toEqual([]);
+    expect(withSealedRows([], [{ ...out, last: null }], GROUPS)).toEqual([]);
+    expect(withSealedRows([], [out], { ...GROUPS, takesGroups: false })).toEqual([]);
+    expect(withSealedRows([], [out], OPTIONS)).toEqual([]);
+  });
+});
 
 describe('the list with private chats', () => {
   it('has their words, their time and what is unread from the device', () => {

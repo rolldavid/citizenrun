@@ -39,12 +39,13 @@ export function useNewChatViewModel({
   const router = useRouter();
   const groups = useGroupActions();
   const { me } = useMe();
-  // As the list said when the sheet was opened: nothing in it comes or goes while it is.
+  // As the list said when the sheet was opened: no discussion comes or goes while it is.
   const [roomsOpen] = useState(() => joinsOpenIn(client));
-  const [groupsOpen] = useState(() => roomsOpen || canMakeGroups(me));
-  // Where only a direct message can begin there is nothing to choose.
+  const groupsOpen = roomsOpen || canMakeGroups(me);
+  // Where only a direct message can begin there is nothing to choose. Right after the app was opened it may
+  // not be known yet who this is: then the choice is shown, and a group stands in it once it can be made.
   const [first] = useState<NewChatStep>(() =>
-    sharing !== null || !groupsOpen ? 'direct' : 'choice',
+    sharing !== null || (me !== null && !groupsOpen) ? 'direct' : 'choice',
   );
   const [step, setStep] = useState<NewChatStep>(first);
   const [toast, setToast] = useState<SheetToast | null>(null);

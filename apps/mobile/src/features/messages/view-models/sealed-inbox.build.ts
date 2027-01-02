@@ -5,7 +5,10 @@ import { outgoingOf } from '@/features/sealed';
 import type { ChatThread } from '../data/chat-types';
 import type { ChatOnScreen, ChatView, ProtectedContent } from '@/lib/protected-chats';
 import { dmPath } from '@/lib/chat-paths';
+import type { GroupView } from '@/lib/private-groups';
+import { outOf } from '@/lib/private-groups-here';
 
+import { chatPath } from './chat-paths';
 import type { ChatEntry } from './inbox.types';
 import { wordsOf } from './sealed-thread.build';
 
@@ -13,7 +16,7 @@ import { wordsOf } from './sealed-thread.build';
 // device what stands in it. No React, no clock, no wording.
 
 /** What a row needs of a chat; how a page names it is no part of that. */
-type ListedChat = Omit<ChatView, 'onScreen' | 'group'>;
+type ListedChat = Omit<ChatView, 'onScreen' | 'group'> & { group?: GroupView | null };
 type Last = NonNullable<ChatView['last']>;
 
 function isoOf(seconds: number): string {
@@ -85,11 +88,14 @@ export function withSealedRows(
   {
     takesDms,
     hasGroups = false,
+    takesGroups = false,
     personOf,
   }: {
     takesDms: boolean;
     /** Groups are private too. */
     hasGroups?: boolean;
+    /** Groups this person is out of stand here too, with what was written up to then. */
+    takesGroups?: boolean;
     personOf: (id: string) => UserSummary | null;
   },
 ): readonly ChatEntry[] {
@@ -176,7 +182,35 @@ export function withSealedRows(
           },
         ];
       });
-  return [...begun, ...merged].sort(byActivity);
+  const listed = new Set(rows.map(({ thread }) => thread.id));
+  const left = !takesGroups
+    ? []
+    : [...ofRoom].flatMap(([room, chat]): ChatEntry[] => {
+        const stand = chat.group?.stand ?? null;
+        // On its way out counts as out: the server has forgotten them, and this device hears it next.
+        const out = stand?.is === 'leaving' ? 'left' : outOf(stand);
+        if (out === null || chat.last === null || listed.has(room)) return [];
+        const thread: ChatThread = {
+          kind: 'group',
+          id: room,
+          title: chat.group?.name ?? '',
+          subtitle: null,
+          photo: null,
+          activityAt: isoOf(chat.last.time),
+          preview: null,
+          unread: false,
+          muted: false,
+          subject: null,
+          personId: null,
+        };
+        return [
+          {
+            ...withGroup({ thread, href: chatPath('group', room) }, chat),
+            out,
+          },
+        ];
+      });
+  return [...begun, ...left, ...merged].sort(byActivity);
 }
 
 /** The chats with somebody whom the server does not name yet, nor this app since it was opened. */

@@ -14,6 +14,7 @@ import type {
   ThreadView,
 } from '@/lib/protected-chats';
 import type { FileOpening, FileView } from '@/lib/private-files';
+import type { GroupRenamed } from '@/lib/private-groups';
 import type { Href } from '@/lib/view-models/common.types';
 
 import { withFile } from './sealed-files.build';
@@ -178,7 +179,7 @@ export type SealedFiles = {
 };
 
 type Input = {
-  lines: readonly LineView[];
+  lines: readonly (LineView | GroupRenamed)[];
   conversationId: string;
   /** The texts that stood there as the chat was opened: what comes after them has just arrived. */
   openedWith: ReadonlySet<string>;
@@ -363,6 +364,10 @@ export function sealedLines(input: Input): {
         });
         break;
       }
+      // The name of a group is the room's. Nobody is said to have changed it: that is the server's word alone.
+      case 'renamed':
+        notes.push({ key: line.key, after, kind: 'renamed', from: line.before, to: line.name });
+        break;
       // Nothing was lost where it restarted. Who came, left and named a group is of groups alone.
       case 'restarted':
       case 'people':

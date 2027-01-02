@@ -1,6 +1,6 @@
 import type { Me } from '@citizenrun/shared';
 
-import type { GroupView, ProtectedGroups } from './private-groups';
+import type { GroupStand, GroupView, ProtectedGroups } from './private-groups';
 import { heldPrivately, usePrivateChats } from './protected-chats';
 import type { ChatView, OpenChats, ProtectedChats } from './protected-chats';
 
@@ -48,6 +48,12 @@ export function useOpenGroups(me: Me | null): OpenGroups | null {
 export function groupOfChat(chat: ChatView | null): GroupView | null {
   const view: (ChatView & { group?: GroupView | null }) | null = chat;
   return view?.group ?? null;
+}
+
+/** How this person went from a group whose texts are still here; null while they are in it. */
+export type GroupOut = 'left' | 'removed';
+export function outOf(stand: GroupStand | null): GroupOut | null {
+  return stand?.is === 'out' ? stand.how : null;
 }
 
 /** The chat of a room, on this device. */

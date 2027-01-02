@@ -223,6 +223,7 @@ export function privateChats(account: string, start: Partial<PrivateChatsStub['n
     leaveGroup: vi.fn<ProtectedGroups['leaveGroup']>(noGroups),
     answerGroup: vi.fn<ProtectedGroups['answerGroup']>(noGroups),
     peopleOfGroup: vi.fn<ProtectedGroups['peopleOfGroup']>(() => Promise.resolve(null)),
+    sawGroup: vi.fn<ProtectedGroups['sawGroup']>(done),
     groupOf: vi.fn<ProtectedGroups['groupOf']>(noGroups),
   };
   return {

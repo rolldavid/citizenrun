@@ -114,7 +114,13 @@ export type ChatSeal = {
           | 'outdated'
           | 'leaving'
           | 'joining'
-          | 'noRoom';
+          /** In the group, with a device that cannot go on right now. It ends by itself. */
+          | 'waiting'
+          | 'noRoom'
+          /** Out of the group. What was written up to then stays. */
+          | 'left'
+          | 'removed'
+          | 'outside';
       }
     | null;
   /** Somebody new has written, and nobody has answered yet. Null: this device has no chat to say it of. */

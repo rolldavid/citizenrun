@@ -25,7 +25,7 @@ import { recipientFor } from '@/lib/share-handoff';
 import { useReminder } from '@/lib/use-reminder';
 import { storage } from '@/platform/storage';
 
-import { useStillLeaving } from '../data/private-groups';
+import { useGroupNames, useStillLeaving } from '../data/private-groups';
 import {
   useNamesHere,
   useSealedDevice,
@@ -256,7 +256,8 @@ export function useSealedInboxViewModel(
   const router = useRouter();
   const { me } = useMe();
   const person = me?.id ?? null;
-  const hasGroups = groupsIn(me, open) !== null;
+  const groups = groupsIn(me, open);
+  const hasGroups = groups !== null;
   const { hasPasskey, canMake } = usePasskeyStanding(way);
   const { locked, onLed } = useLocked({ way, person, device, fresh });
   const { stillYours, added } = useOtherPlaces(way, person, state === 'active');
@@ -394,6 +395,11 @@ export function useSealedInboxViewModel(
   const rows = vm.status === 'ready' ? vm.data.chats.list.items : NO_CHATS;
   const askers = vm.status === 'ready' ? vm.data.askers : NO_CHATS;
   const filter = vm.status === 'ready' ? vm.data.chats.filter : 'all';
+  useGroupNames(
+    groups,
+    held,
+    rows.flatMap(({ thread }) => (thread.kind === 'group' ? [thread] : [])),
+  );
   const isHere = open.place === 'here';
   // A reload forgets whom the person pressed on. The device has their name.
   const named = useNamesHere(open, unnamedIn(list, recipientFor)).data;
@@ -408,7 +414,8 @@ export function useSealedInboxViewModel(
     if (!isHere) return asSilent(rows, hasGroups);
     const personOf = (id: string) => recipientFor(id) ?? named?.[id] ?? null;
     const takesDms = filter === 'all' || filter === 'dm';
-    const withTexts = withSealedRows(rows, list, { takesDms, hasGroups, personOf });
+    const takesGroups = hasGroups && (filter === 'all' || filter === 'group');
+    const withTexts = withSealedRows(rows, list, { takesDms, hasGroups, takesGroups, personOf });
     return asSilent(withAskingNear(withTexts), hasGroups);
   }, [rows, list, filter, hasGroups, isHere, isLocked, named]);
   useSeenNames(open, askers, null);

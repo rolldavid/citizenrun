@@ -75,7 +75,11 @@ export function SealedBar({
     notInChat: t('sealed:shut.notInChat'),
     leaving: t('sealed:shut.leaving'),
     joining: t('sealed:shut.joining'),
+    waiting: t('sealed:shut.waiting'),
     noRoom: t('sealed:shut.noRoom'),
+    left: t('sealed:shut.left'),
+    removed: t('sealed:shut.removed'),
+    outside: t('messages:thread.noAccess'),
     stopped:
       otherName === null
         ? t('sealed:shut.stoppedGroup')

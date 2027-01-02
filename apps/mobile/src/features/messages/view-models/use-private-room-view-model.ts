@@ -11,7 +11,7 @@ import type { ChatNote, ChatSeal } from '@/features/sealed';
 import { useMe } from '@/features/system';
 import { useAppFocused } from '@/lib/app-activity';
 import { CHATS_PATH } from '@/lib/chat-paths';
-import { chatOfRoom, groupOfChat } from '@/lib/private-groups-here';
+import { chatOfRoom, groupOfChat, outOf } from '@/lib/private-groups-here';
 import type { OpenGroups } from '@/lib/private-groups-here';
 import { accountOf, privateInvitation } from '@/lib/private-rooms';
 import { privateStandingOf } from '@/lib/protected-chats';
@@ -24,7 +24,16 @@ import { push } from '@/platform/push';
 import { share } from '@/platform/share';
 
 import type { ChatAttachmentKind, RoomMessageView, RoomReply } from '../data/chat-types';
-import { useChosen, useGroupPeople, useRoomGroup, useStillLeaving } from '../data/private-groups';
+import {
+  leaveInOrder,
+  useChosen,
+  useGroupInFront,
+  useGroupNames,
+  useGroupPeople,
+  useNewcomers,
+  useRoomGroup,
+  useStillLeaving,
+} from '../data/private-groups';
 import { useGroupActions, useInvitations, useMembers } from '../data/use-groups';
 import { useRoomAccess } from '../data/use-room';
 import { useRoomActions } from '../data/use-room-actions';
@@ -40,10 +49,24 @@ import {
 import type { GroupEntry } from './group.types';
 import { pagedStatus } from './inbox.build';
 import { askedOf, placeOf } from './private-group.build';
-import { edgeFrom, namesIn, newestPlace, privateEntries } from './private-room.build';
+import {
+  edgeFrom,
+  namesIn,
+  newestPlace,
+  privateEntries,
+  roomLeft,
+  withoutRemoval,
+} from './private-room.build';
 import { closedOf, newestSeen } from './room.build';
 import type { RoomInvited, RoomMember, RoomToast, RoomViewModel } from './room.types';
-import { linesOf, placedTexts, sealedLines, shutHere, standingNotes } from './sealed-thread.build';
+import {
+  seenTo as newestStand,
+  linesOf,
+  placedTexts,
+  sealedLines,
+  shutHere,
+  standingNotes,
+} from './sealed-thread.build';
 import {
   WITHOUT_PASSKEY,
   codeOf,
@@ -63,6 +86,7 @@ import type { Keeping } from './use-sealed-page';
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const NO_KIND: readonly ChatAttachmentKind[] = [];
 const NOTHING: ReadonlySet<string> = new Set();
+const NO_NAMES: readonly RoomView[] = [];
 /** So long after the group could not be begun it is tried again. */
 const AGAIN_MS = 10_000;
 
@@ -204,17 +228,27 @@ function usePrivateRoom(
   useStillLeaving(list.data);
   const accessQuery = useRoomAccess(roomId, isRoute && me !== null);
   const access = accessQuery.data ?? null;
-  const room: RoomView | null =
+  const ofServer: RoomView | null =
     access?.access === 'member' && access.room.kind === 'group' ? access.room : null;
   const isShut = accessQuery.error instanceof ApiError && accessQuery.error.code === 'not_found';
-  const isOwner = room?.role === 'owner';
+  const isOwner = ofServer?.role === 'owner';
 
   const chat = chatOfRoom(list.data, roomId);
-  const isAsked = isRoute && list.data !== undefined && chat === null && (room !== null || isShut);
+  const isAsked =
+    isRoute && list.data !== undefined && chat === null && (ofServer !== null || isShut);
   const groupQuery = useRoomGroup(open, isAsked ? roomId : null, isOwner);
   const group = groupOfChat(chat) ?? groupQuery.data ?? null;
   const stand = group?.stand ?? null;
   const spot = stand === null ? null : placeOf(stand, { isOwner, again });
+  // Out of the group, or out of its room with a device that has not heard so yet: what was written up to then
+  // is on this device, and the room is as it was last seen from here.
+  const isOut = chat !== null && spot?.page === 'chat' && (outOf(stand) !== null || isShut);
+  const called = ofServer?.title ?? group?.name ?? null;
+  const room = useMemo(
+    () => (isOut ? roomLeft(roomId, ofServer, called ?? '') : ofServer),
+    [called, isOut, ofServer, roomId],
+  );
+  useGroupNames(open, list.data, isOut || ofServer === null ? NO_NAMES : [ofServer]);
 
   // The invitation of this room, where there is one: whoever was put in without one has none.
   const seeksInvitation = isRoute && me !== null && (isShut || spot?.page === 'invited');
@@ -234,7 +268,7 @@ function usePrivateRoom(
   }, [isReading, readInvitations, seeksFurther]);
 
   const isIn = room !== null && (spot?.page === 'chat' || spot?.page === 'begins');
-  const members = useMembers(roomId, isIn);
+  const members = useMembers(roomId, isIn && !isOut);
   const memberPages = members.data?.pages;
   const memberRows = useMemo(
     () => memberPages?.flatMap((page) => page.members) ?? [],
@@ -265,11 +299,21 @@ function usePrivateRoom(
   const isNameless =
     question !== null ||
     lines.some((line) => line.type === 'text' && !line.isOwn && nameOf(line.from) === null);
-  const readsOn = isIn && (begins || isNameless) && hasMoreMembers && !isReadingMembers && !isError;
+  const readsOn =
+    isIn && !isOut && (begins || isNameless) && hasMoreMembers && !isReadingMembers && !isError;
   useEffect(() => {
     if (readsOn) void readMembers();
   }, [readMembers, readsOn]);
   const isWhole = memberPages !== undefined && !hasMoreMembers;
+  const unlisted = useMemo(() => {
+    const listed = new Set(memberRows.flatMap((one) => accountOf(one) ?? []));
+    return lines.flatMap((line) =>
+      line.type !== 'text' || line.isOwn || listed.has(line.from) || nameOf(line.from) !== null
+        ? []
+        : [line.from],
+    );
+  }, [lines, memberRows, nameOf]);
+  const isAsking = useNewcomers(roomId, unlisted, isIn && !isOut && isWhole);
   const inRoom = useMemo(
     () => (begins && isWhole ? memberRows.flatMap((one) => accountOf(one) ?? []) : null),
     [begins, isWhole, memberRows],
@@ -313,9 +357,7 @@ function usePrivateRoom(
     if (epoch === null) return;
     const go = (): Promise<void> => actions.leave(epoch);
     if (opened !== null) {
-      await chats.leaveGroup({ chat: opened });
-      // They know it by now, and the room is asked again until it knows too.
-      await go().catch(nothing);
+      await leaveInOrder(roomId, () => chats.leaveGroup({ chat: opened }), go);
     } else if (isOwner) await go();
     else await press({ do: 'decline', room: roomId }, go);
   }, [actions, chats, epoch, isOwner, opened, press, roomId]);
@@ -400,10 +442,14 @@ function usePrivateRoom(
       }),
     [bind, lines, local.sentHere, openedWith, roomId],
   );
-  const entries = useMemo(
-    () => privateEntries(drawn.messages, lines, nameOf),
-    [drawn.messages, lines, nameOf],
-  );
+  const entries = useMemo(() => {
+    // A text whose writer is being asked for comes a moment later, with the name.
+    const all = privateEntries(drawn.messages, lines, nameOf).filter(
+      ({ message }) => !isAsking || message.own || message.author !== null,
+    );
+    // Nobody of the group hears of this device any more.
+    return isOut ? withoutRemoval(all) : all;
+  }, [drawn.messages, isAsking, isOut, lines, nameOf]);
 
   // Whether anything can be written: by the group alone, once this device can take part at all.
   const ofDevice = shutHere({
@@ -412,7 +458,14 @@ function usePrivateRoom(
     lines: [],
     isOld: place === 'nextVersion' || chat?.isTooOld === true,
   });
-  const ofGroup = spot?.page === 'chat' ? spot.shut : begins ? 'joining' : null;
+  // The device answers for a group before its list of chats has it: until then a text has nowhere to go.
+  const isAhead = spot?.page === 'chat' && stand?.is === 'open' && chat === null;
+  useEffect(() => {
+    if (isAhead) void refreshSealed(client);
+  }, [client, isAhead]);
+  const ofStand = begins || isAhead ? 'waiting' : spot?.page === 'chat' ? spot.shut : null;
+  // Why one is out of the room is for the device to hear; that one is, the server has said.
+  const ofGroup = isOut && ofStand !== 'leaving' ? (outOf(stand) ?? 'outside') : ofStand;
   const isUndecided = ofDevice === null && !isPaused && ofGroup === 'undecided';
   const shut = useShut({
     reason: isPaused ? 'paused' : (ofDevice ?? (ofGroup === 'undecided' ? null : ofGroup)),
@@ -471,6 +524,11 @@ function usePrivateRoom(
     details,
   };
 
+  useGroupInFront(open, {
+    chat: isOut ? null : opened,
+    waits: stand?.is === 'joining',
+    isInFront: appFocused && inFront && online,
+  });
   const isConfirmed = useConfirmed(appFocused && inFront, opened?.chat ?? null, thread);
   const onShown = useReading({
     chats,
@@ -493,7 +551,7 @@ function usePrivateRoom(
 
   // What the picker handed to this chat, taken once and only where it can go.
   const canSend = opened !== null && seal.shut === null && question === null;
-  const closed = room === null ? null : closedOf(room, me?.status === 'suspended');
+  const closed = room === null || isOut ? null : closedOf(room, me?.status === 'suspended');
   const takesShare = canSend && closed === null;
   const takenShare = useRef<SharedItem | null>(null);
   useEffect(() => {
@@ -517,7 +575,14 @@ function usePrivateRoom(
   const onSend = useCallback(
     (text: string) => {
       const body = text.trim();
-      if (!canSend || closed !== null) return;
+      if (!canSend || closed !== null) {
+        // The bar closed under the press, and empties itself after it: the words stand in it again then.
+        void Promise.resolve().then(() => {
+          wordsBack(roomId, text);
+          setLocal((now) => ({ ...now, returned: now.returned + 1 }));
+        });
+        return;
+      }
       if (Array.from(body).length > MESSAGE_BODY_MAX_CODE_POINTS) return;
       const words = { to: roomId, body, sharing };
       const parts = partsOf(words);
@@ -676,6 +741,17 @@ function usePrivateRoom(
     );
   }, [actions, decide, epoch, groups, invitationId, press, roomId, toList]);
 
+  const onDelete = useCallback(() => {
+    if (opened === null) return;
+    chats
+      .deleteChat({ chat: opened, upTo: newestStand(lines) })
+      .then(() => {
+        onDraftChange('');
+        toList();
+      })
+      .catch(showFailure);
+  }, [chats, lines, onDraftChange, opened, showFailure, toList]);
+
   const { refetch: refetchAccess } = accessQuery;
   const onRefresh = useCallback(() => {
     void refetchAccess();
@@ -688,19 +764,20 @@ function usePrivateRoom(
   }, [chats, client, refetchAccess]);
 
   if (!isRoute) return { status: 'error', code: 'not_found', onRetry: nothing };
-  const isOut = spot?.page === 'out' || (isShut && chat !== null && spot?.page !== 'invited');
+  // It was this person's once, and nothing of it is on this device.
+  const isGone = chat === null && outOf(stand) !== null && invitation === null;
   const isInvited = spot?.page === 'invited' || (isShut && invitation !== null);
   const sources: QuerySource[] = [
     meSource,
     querySource(device),
     querySource(list),
-    ...(isShut ? [] : [querySource(accessQuery)]),
+    ...(isShut || isOut ? [] : [querySource(accessQuery)]),
     ...(isAsked ? [querySource(groupQuery)] : []),
     ...(opened === null ? [] : [querySource(thread)]),
     ...(seeksInvitation ? [querySource(invitations)] : []),
   ];
   const state = viewStateOf(sources, () => undefined, online);
-  if (isOut) return { status: 'error', code: 'not_found', onRetry: nothing, wasMember: true };
+  if (isGone) return { status: 'error', code: 'not_found', onRetry: nothing, wasMember: true };
   if (state.status !== 'ready') return state;
   const around = { zone, toast, onRefresh };
   const refreshing = accessQuery.isRefetching;
@@ -722,7 +799,7 @@ function usePrivateRoom(
     };
     return { status: 'ready', data: { ...data, ...around }, refreshing, stale: state.stale };
   }
-  if (isShut || room === null) {
+  if ((isShut && !isOut) || room === null) {
     return seeksFurther
       ? { status: 'loading' }
       : { status: 'error', code: 'not_found', onRetry: nothing };
@@ -797,6 +874,7 @@ function usePrivateRoom(
     onReportRoom: onReport,
     onToggleMute,
     onLeave,
+    onDelete: outOf(stand) === null ? null : onDelete,
     leaving: busy === 'leaving',
     onOpenGroup: () => {
       openPanel('members');

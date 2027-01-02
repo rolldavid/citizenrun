@@ -1,4 +1,4 @@
-import type { ChatOnScreen } from './protected-chats';
+import type { ChatOnScreen, LineView } from './protected-chats';
 
 // What the client of private chats says of groups and takes for them, as it was agreed on. The package
 // has these types itself from the version on that can hold groups: then this file goes, and its importers
@@ -54,6 +54,9 @@ export interface ProtectedGroups {
    */
   answerGroup: (ask: { chat: ChatOnScreen; key: string; isYes: boolean }) => Promise<null>;
 
+  /** The name the room has now. Kept beside the chat, and gone with it. */
+  sawGroup: (ask: { room: Uuid; name: string }) => Promise<null>;
+
   // These two ask the server nothing: a page may ask them as often as it is drawn.
 
   /** Whoever is in the group, for its page. Null: this device has no such chat. */
@@ -61,6 +64,14 @@ export interface ProtectedGroups {
   /** The group of a room, for its page before the list has it. */
   groupOf: (ask: { room: Uuid; isOwner: boolean }) => Promise<GroupView>;
 }
+
+/** A line of a group: it was called `before` up to here, and is called `name` from here on. */
+export type GroupRenamed = Pick<LineView, 'key' | 'order' | 'stands'> & {
+  type: 'renamed';
+  at: number;
+  before: string;
+  name: string;
+};
 
 export type GroupView = {
   stand: GroupStand;
@@ -70,6 +81,8 @@ export type GroupView = {
   leads: Uuid | null;
   /** Without the invited. Null before this device is in the group: the page has the room's number then. */
   count: number | null;
+  /** What the app last called it, for a group the server names no more. */
+  name: string | null;
 };
 
 /** What stands in the place of the message bar, or takes the place of the page. One at a time, in this order. */
@@ -77,7 +90,7 @@ export type GroupStand =
   /** The page of the invitation, also for whoever was out and is put in again. Nothing of the group is given out. */
   | { is: 'invited' }
   /** This person was taken out, or has left and it is done. */
-  | { is: 'out' }
+  | { is: 'out'; how: 'left' | 'removed' }
   /** "You are leaving this group." */
   | { is: 'leaving' }
   /** The room has no encrypted group yet: its owner's device begins one (`beginGroup`). For others: `joining`. */
@@ -96,6 +109,9 @@ export type GroupStand =
    * that names them.
    */
   | { is: 'open'; declined: readonly GroupQuestion[] };
+
+/** This device was in the group and cannot go on right now. It ends by itself. Not every version says it. */
+export type GroupWaits = { is: 'waiting' };
 
 /**
  * Everything a yes changes, and nothing that is not in here. Built like `RoomQuestion` of the screens, with

@@ -8464,6 +8464,21 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'messages-room-sealed-waiting',
+    path: '/dev/screens/messages-room/roomSealedWaiting',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-sealed-gone',
+    path: '/dev/screens/messages-room/roomSealedGone',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-sealed-taken-out',
+    path: '/dev/screens/messages-room/roomSealedTakenOut',
+    auth: 'none',
+  },
+  {
     id: 'messages-room-sealed-no-room',
     path: '/dev/screens/messages-room/roomSealedNoRoom',
     auth: 'none',

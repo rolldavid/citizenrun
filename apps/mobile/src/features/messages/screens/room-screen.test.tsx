@@ -331,8 +331,9 @@ describe('a room', () => {
     await draw(room({ room: { ...group, memberCount: 1 }, onHandOver: null }, fixtures.roomGroup));
     press('messages.menu');
     await settle();
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Leave chat' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Leave group' }));
     await settle();
+    expect(screen.getByTestId('messages.leave-dialog').textContent).toContain('Leave this group?');
     expect(screen.getByTestId('messages.leave-dialog').textContent).toContain(
       'You are the only one in this group. Leaving ends it for good.',
     );
@@ -348,14 +349,14 @@ describe('a room', () => {
       'Group members',
       'Mute',
       'Report this chat',
-      'Leave chat',
+      'Leave group',
     ]);
     fireEvent.click(screen.getByRole('menuitem', { name: 'Group members' }));
     await settle();
     expect(onOpenGroup).toHaveBeenCalledTimes(1);
     press('messages.menu');
     await settle();
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Leave chat' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Leave group' }));
     await settle();
     expect(onHandOver).toHaveBeenCalledTimes(1);
     expect(screen.queryByTestId('messages.leave-dialog')).toBeNull();

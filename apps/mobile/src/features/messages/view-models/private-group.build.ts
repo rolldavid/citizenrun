@@ -1,6 +1,8 @@
 import type { UserSummary } from '@citizenrun/shared';
 
-import type { GroupQuestion, GroupStand } from '@/lib/private-groups';
+import type { GroupQuestion, GroupStand, GroupWaits } from '@/lib/private-groups';
+import { outOf } from '@/lib/private-groups-here';
+import type { GroupOut } from '@/lib/private-groups-here';
 
 import type { GroupChanges, GroupSomebody, RoomQuestion } from './room.types';
 
@@ -61,7 +63,7 @@ export function accountsOf(stand: GroupStand): string[] {
 }
 
 /** The questions that were answered with no and can still be answered with yes. */
-function declinedIn(stand: GroupStand): readonly GroupQuestion[] {
+function declinedIn(stand: GroupStand | GroupWaits): readonly GroupQuestion[] {
   if (stand.is === 'unanswered') return [stand.question];
   return stand.is === 'open' ? stand.declined : [];
 }
@@ -73,12 +75,13 @@ export function declinedAbout(stand: GroupStand, account: string): GroupQuestion
 
 /** What a page of a group shows, by how the group stands on this device. */
 export type GroupPlace =
-  | { page: 'invited' | 'out' }
+  | { page: 'invited' }
   /** Its owner's device begins the encrypted group by itself. */
   | { page: 'begins' }
   | {
       page: 'chat';
-      shut: 'leaving' | 'joining' | 'noRoom' | 'undecided' | null;
+      /** Of somebody who is out, how they went: what was written up to then is still here. */
+      shut: GroupOut | 'leaving' | 'joining' | 'waiting' | 'noRoom' | 'undecided' | null;
       question: GroupQuestion | null;
     };
 
@@ -87,7 +90,7 @@ export type GroupPlace =
  * counts only while it still stands.
  */
 export function placeOf(
-  stand: GroupStand,
+  stand: GroupStand | GroupWaits,
   { isOwner, again }: { isOwner: boolean; again: string | null },
 ): GroupPlace {
   const chat = (
@@ -97,12 +100,14 @@ export function placeOf(
   const reopened = declinedIn(stand).find(({ key }) => key === again) ?? null;
   switch (stand.is) {
     case 'invited':
+      return { page: 'invited' };
     case 'out':
-      return { page: stand.is };
+      return chat(outOf(stand));
     case 'notBegun':
       return isOwner ? { page: 'begins' } : chat('joining');
     case 'leaving':
     case 'joining':
+    case 'waiting':
     case 'noRoom':
       return chat(stand.is);
     case 'asked':

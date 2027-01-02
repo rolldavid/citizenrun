@@ -21,7 +21,14 @@ export const chatIn = (room: string): string => `chat-of-${room}`;
 
 /** A group this device is in, with the bar open. */
 export function groupView(fields: Partial<GroupView> = {}): GroupView {
-  return { stand: { is: 'open', declined: [] }, role: 'member', leads: null, count: 1, ...fields };
+  return {
+    stand: { is: 'open', declined: [] },
+    role: 'member',
+    leads: null,
+    count: 1,
+    name: null,
+    ...fields,
+  };
 }
 
 export type PrivateGroupsStub = PrivateChatsStub &
@@ -98,7 +105,7 @@ export function privateGroups(
         acts.delete(act);
         // The yes waits for somebody of the group; a no takes the keys with it.
         if (isTaken && ask?.do === 'join') standsOutside(ask.room, { is: 'joining' });
-        if (isTaken && ask?.do === 'decline') standsOutside(ask.room, { is: 'out' });
+        if (isTaken && ask?.do === 'decline') standsOutside(ask.room, { is: 'out', how: 'left' });
         return null;
       }),
     ),
@@ -114,12 +121,21 @@ export function privateGroups(
     peopleOfGroup: vi.fn<ProtectedGroups['peopleOfGroup']>(({ chat }) =>
       Promise.resolve(people.get(roomOf(chat)) ?? NOBODY),
     ),
+    sawGroup: vi.fn<ProtectedGroups['sawGroup']>(({ room, name }) => {
+      const held = base.now.chats.find((one) => one.room === room);
+      if (held?.group != null && held.group.name !== name) {
+        held.group = { ...held.group, name };
+        base.tell();
+      }
+      return Promise.resolve(null);
+    }),
     groupOf: vi.fn<ProtectedGroups['groupOf']>(({ room, isOwner }) =>
       Promise.resolve({
         stand: outside.get(room) ?? (isOwner ? { is: 'notBegun' } : { is: 'invited' }),
         role: null,
         leads: null,
         count: null,
+        name: null,
       }),
     ),
   };

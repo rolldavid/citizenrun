@@ -664,6 +664,22 @@ export const roomSealedLeft = member({
   ...SEALED_GROUP,
   seal: sealedFixtures.sealIn({ shut: { reason: 'leaving' } }),
 });
+export const roomSealedWaiting = member({
+  ...SEALED_GROUP,
+  seal: sealedFixtures.sealIn({ notes: [AT_TOP], shut: { reason: 'waiting' } }),
+});
+const OUT = { room: { ...GROUP, role: 'member' }, onHandOver: null, onDelete: noop } as const;
+/** Out of it, by their own press or by somebody else's: what was written up to then stays. */
+export const roomSealedGone = member({
+  ...SEALED_GROUP,
+  ...OUT,
+  seal: sealedFixtures.sealIn({ notes: [AT_TOP], shut: { reason: 'left' } }),
+});
+export const roomSealedTakenOut = member({
+  ...SEALED_GROUP,
+  ...OUT,
+  seal: sealedFixtures.sealIn({ notes: [AT_TOP], shut: { reason: 'removed' } }),
+});
 export const roomSealedNoRoom = member({
   ...SEALED_GROUP,
   seal: sealedFixtures.sealIn({ shut: { reason: 'noRoom' } }),

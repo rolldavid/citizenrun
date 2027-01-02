@@ -764,7 +764,7 @@ test('an owner leaves a group after somebody else takes it over', async ({ page 
   const server = await serve(page, GROUP);
   await page.goto(`/chats/group/${ROOM}`);
   await page.getByTestId(messages.menu).click();
-  await page.getByRole('menuitem', { name: 'Leave chat' }).click();
+  await page.getByRole('menuitem', { name: 'Leave group' }).click();
   await expect(page.getByRole('heading', { name: 'Choose a new owner' })).toBeVisible();
   await expect(page.getByTestId(messages.member)).toHaveCount(2);
   await page.getByRole('button', { name: /^Lee Fixture/u }).click();

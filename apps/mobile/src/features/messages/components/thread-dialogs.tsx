@@ -14,10 +14,11 @@ type SealedProps = { sealedWith?: string | null };
  */
 export function DeleteConversationDialog({
   open,
+  isGroup = false,
   sealedWith = null,
   onCancel,
   onConfirm,
-}: ConfirmProps & SealedProps): JSX.Element {
+}: ConfirmProps & SealedProps & { isGroup?: boolean }): JSX.Element {
   const { t } = useInboxT();
   return (
     <Dialog
@@ -26,7 +27,11 @@ export function DeleteConversationDialog({
       size="sm"
       title={t('messages:delete.title')}
       body={
-        sealedWith === null ? t('messages:delete.body') : t('sealed:delete', { name: sealedWith })
+        isGroup
+          ? t('sealed:deleteGroup')
+          : sealedWith === null
+            ? t('messages:delete.body')
+            : t('sealed:delete', { name: sealedWith })
       }
       actions={[
         {
@@ -114,7 +119,7 @@ export function LeaveChatDialog({
       open={open}
       onClose={onCancel}
       size="sm"
-      title={t('messages:leave.title')}
+      title={discussion ? t('messages:leave.title') : t('messages:members.handOverTitle')}
       body={
         discussion
           ? t('messages:leave.body')
@@ -130,7 +135,7 @@ export function LeaveChatDialog({
           testID: 'messages.leave-stay',
         },
         {
-          label: t('messages:leave.confirm'),
+          label: discussion ? t('messages:leave.confirm') : t('sealed:group.leave'),
           variant: 'destructive',
           onPress: onConfirm,
           testID: 'messages.leave-confirm',

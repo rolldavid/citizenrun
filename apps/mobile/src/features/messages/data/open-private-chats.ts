@@ -46,6 +46,7 @@ import {
   noteRemoving,
   noteSettled,
 } from '@/lib/private-chats-note';
+import { chatOfRoom } from '@/lib/private-groups-here';
 import type { ChatsOfGroups } from '@/lib/private-groups-here';
 import { isCount, isId } from '@/lib/realtime/frame';
 import { chatsMark } from '@/lib/realtime/chats-mark';
@@ -286,6 +287,17 @@ function take(raw: unknown, { chats, readBlocked }: OpenChats): void {
         tell(chats.heardRead({ chat, message, isOwn }));
       }
       return;
+    case 'room_out':
+      // Out of a private group: the device hears from its own chats how that came. Of any other room it has none.
+      if (!isId(frame.roomId)) return;
+      tell(
+        chats
+          .list(null)
+          .then((list) =>
+            chatOfRoom(list, String(frame.roomId)) === null ? null : chats.sync(null),
+          ),
+      );
+      return;
     case 'rooms_reset':
       // Somebody was blocked or unblocked on another device. Not every connection is told of it.
       readBlocked().catch(nothing);
@@ -379,7 +391,14 @@ function chatsElsewhere(
     peopleOfGroup: () => Promise.resolve(null),
     // The device itself stands before that: its page says why nothing is here.
     groupOf: () =>
-      Promise.resolve({ stand: { is: 'joining' as const }, role: null, leads: null, count: null }),
+      Promise.resolve({
+        stand: { is: 'joining' as const },
+        role: null,
+        leads: null,
+        count: null,
+        name: null,
+      }),
+    sawGroup: () => Promise.resolve(null),
     stay: refuse,
     settleReturn: refuse,
     seeCopy: refuse,

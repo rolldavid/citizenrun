@@ -616,6 +616,7 @@ describe('a private group', () => {
   it.each([
     [rooms.roomSealedLeaving, 'You are leaving this group.'],
     [rooms.roomSealedLeft, 'You are leaving this group.'],
+    [rooms.roomSealedWaiting, 'Waiting'],
     [
       rooms.roomSealedNoRoom,
       'This group has no room for this device right now. It opens here once there is.',
@@ -625,6 +626,32 @@ describe('a private group', () => {
     expect(screen.queryByTestId('messages.composer')).toBeNull();
     expect(screen.getByTestId('messages.composer-closed').textContent).toBe(words);
   });
+
+  it.each([
+    [rooms.roomSealedGone, 'You left'],
+    [rooms.roomSealedTakenOut, 'You were removed'],
+  ])(
+    'keeps the texts of a group somebody is out of, to read or to delete: %#',
+    async (vm, words) => {
+      if (vm.status !== 'ready' || vm.data.access !== 'member') throw new Error('no page');
+      const onDelete = vi.fn();
+      await draw(<RoomScreenView vm={{ ...vm, data: { ...vm.data, onDelete } }} />);
+      expect(screen.getByTestId('messages.composer-closed').textContent).toBe(words);
+      expect(screen.getAllByTestId('messages.bubble').length).toBeGreaterThan(0);
+      press('messages.menu');
+      expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+        'End-to-end encrypted',
+        'Delete conversation',
+      ]);
+      fireEvent.click(screen.getByRole('menuitem', { name: 'Delete conversation' }));
+      expect(screen.getByTestId('messages.delete-dialog').textContent).toContain(
+        'It is deleted for you. The others keep theirs.',
+      );
+      expect(onDelete).not.toHaveBeenCalled();
+      press('messages.delete-confirm');
+      expect(onDelete).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it('offers no second "Leave group" to somebody who has left', async () => {
     await draw(<RoomScreenView vm={rooms.roomSealedLeft} />);
@@ -648,10 +675,10 @@ describe('a private group', () => {
       'Neighbors for Cedar Bend',
       'Private group · 12 people',
       'Invited by Dana Okafor (@dana.okafor)',
-      'You see new messages once you join.',
     ]) {
       expect(words).toContain(part);
     }
+    expect(screen.queryByTestId('messages.invited-means')).toBeNull();
     expect(screen.getByTestId('messages.invited-join').textContent).toBe('Join');
     press('messages.invited-not-now');
     expect(onNotNow).toHaveBeenCalledTimes(1);

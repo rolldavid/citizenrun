@@ -5,12 +5,15 @@ import type {
   Me,
   RoomView,
 } from '@citizenrun/shared';
+import { getGetMeQueryKey } from '@citizenrun/shared/api';
 import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { writeMeToCache } from '@/features/system';
 import { CHATS_PATH } from '@/lib/chat-paths';
+import type { GroupRenamed } from '@/lib/private-groups';
 import { showPrivateChats } from '@/lib/protected-chats';
+import type { LineView } from '@/lib/protected-chats';
 import { endSession } from '@/lib/session-generation';
 import { FIXTURE_USER_ID, fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
@@ -243,6 +246,20 @@ describe('whoever makes a private group', () => {
     await settle();
   });
 
+  it('can, also where New chat is pressed before it is known who this is', async () => {
+    queryClient.get().setQueryData(chatsKeys.list('all'), { joinsOpen: false });
+    const mine = queryClient.get().getQueryData<Me>(getGetMeQueryKey());
+    queryClient.get().removeQueries({ queryKey: getGetMeQueryKey() });
+    const hook = renderHookWithClient(() =>
+      useNewChatViewModel({ open: true, sharing: null, onClose: () => undefined }),
+    );
+    expect(hook.result.current).toMatchObject({ step: 'choice', groupsOpen: false });
+    await run(() => {
+      if (mine !== undefined) writeMeToCache(queryClient.get(), mine);
+    });
+    expect(hook.result.current).toMatchObject({ step: 'choice', groupsOpen: true });
+  });
+
   it('makes the room, then begins the group with those who were chosen, and opens it', async () => {
     const hook = renderHookWithClient(() =>
       useNewChatViewModel({ open: true, sharing: null, onClose: () => undefined }),
@@ -271,6 +288,80 @@ describe('whoever makes a private group', () => {
     const page = await openRoom();
     expect(open.asked).toEqual([`begin  | ${FIXTURE_USER_ID} ${DANA.id}`]);
     expect(page.member().seal?.shut).toBeNull();
+  });
+
+  it('has the device look at the room while the page is open, also of one who waits to be let in', async () => {
+    isIn = true;
+    members = [own('owner')];
+    open.stands(ROOM_ID, groupView({ role: 'owner', leads: FIXTURE_USER_ID, count: 1 }));
+    await openRoom();
+    const { inFront, sync } = open.chats;
+    expect(inFront).toHaveBeenCalledWith({ chat: expect.objectContaining({ kind: 'group' }) });
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    try {
+      open.standsOutside(ROOM_ID, { is: 'joining' });
+      const page = await openRoom();
+      expect(page.member().seal?.shut).toEqual({ reason: 'joining' });
+      vi.mocked(sync).mockClear();
+      vi.advanceTimersByTime(30_000);
+      expect(sync).toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('reads the list once more for somebody who has just joined, and shows their text with the name', async () => {
+    isIn = true;
+    members = [own('owner')];
+    open.stands(ROOM_ID, groupView({ role: 'owner', leads: FIXTURE_USER_ID, count: 1 }));
+    const page = await openRoom();
+    members = [own('owner'), dana('member')];
+    const seen: (string | null)[] = [];
+    open.now.lines = [
+      privateText({ message: 'one', body: 'I am in', from: DANA.id }),
+      privateText({ message: 'two', body: 'Who is this?', from: 'somebody-else', place: 2 }),
+    ];
+    await run(() => {
+      open.tell();
+      seen.push(...page.member().entries.map(({ message }) => message.author?.name ?? null));
+    });
+    expect(seen).toEqual([]);
+    expect(page.member().entries.map(({ message }) => message.author?.name ?? null)).toEqual([
+      'Dana Okafor',
+      null,
+    ]);
+    // Asked for once each, and not for as long as somebody has no name.
+    const asked = stub.requests.filter(({ path }) => path === `${AT}/members`).length;
+    await run(() => {
+      open.tell();
+    });
+    expect(stub.requests.filter(({ path }) => path === `${AT}/members`)).toHaveLength(asked);
+  });
+
+  it('opens the bar only once a text has a chat to go to, and loses no word before', async () => {
+    isIn = true;
+    members = [own('owner')];
+    // The device answers for the group, and its list of chats does not have it yet.
+    open.standsOutside(ROOM_ID, { is: 'open', declined: [] });
+    const page = await openRoom();
+    expect(page.member().seal?.shut).toEqual({ reason: 'waiting' });
+    const { returned = 0 } = page.member().composer;
+    await run(() => {
+      // As the bar does it: it empties itself after the press.
+      page.member().composer.onSend('Hello');
+      page.member().composer.onDraftChange('');
+    });
+    expect(open.chats.send).not.toHaveBeenCalled();
+    expect(page.member().composer.returned).toBe(returned + 1);
+    expect(page.member().composer.readDraft()).toBe('Hello');
+    await run(() => {
+      open.stands(ROOM_ID, groupView({ role: 'owner', leads: FIXTURE_USER_ID, count: 1 }));
+    });
+    expect(page.member().seal?.shut).toBeNull();
+    await run(() => {
+      page.member().composer.onSend('Hello');
+    });
+    expect(open.chats.send).toHaveBeenCalledTimes(1);
   });
 
   it('writes, reads what comes, and takes somebody out', async () => {
@@ -426,7 +517,7 @@ describe('whoever leaves a private group', () => {
     asMember();
     const page = await openRoom();
     await run(page.member().onLeave);
-    expect(open.asked.slice(0, 2)).toEqual(['leave group', 'POST /room/leave']);
+    expect(open.asked).toEqual(['leave group', 'POST /room/leave']);
     expect(last()).toBe(CHATS_PATH);
   });
 
@@ -463,6 +554,109 @@ describe('whoever leaves a private group', () => {
     expect(page.member().seal?.shut).toEqual({ reason: 'joining' });
     await run(page.member().onLeave);
     expect(open.asked).toEqual(['act decline', 'POST /room/leave', 'acted yes']);
+  });
+});
+
+describe('whoever is out of a private group', () => {
+  const texts = [
+    privateText({ message: 'one', body: 'See you there', from: DANA.id }),
+    privateText({ message: 'two', body: 'Yes', from: FIXTURE_USER_ID, isOwn: true, place: 2 }),
+  ];
+  const asOut = (how: 'left' | 'removed'): void => {
+    asInvited();
+    invitations = [];
+    isIn = false;
+    open.now.lines = texts;
+    open.now.people = [
+      privatePerson(DANA.id, {
+        named: {
+          first: { handle: DANA.handle, name: 'Dana Okafor' },
+          now: { handle: DANA.handle, name: 'Dana Okafor' },
+          changedAt: null,
+        },
+      }),
+    ];
+    open.stands(
+      ROOM_ID,
+      groupView({ stand: { is: 'out', how }, role: null, name: 'Neighbors for Cedar Bend' }),
+    );
+  };
+
+  it.each(['left', 'removed'] as const)(
+    'reads what was written up to then, by name, and can only delete it (%s)',
+    async (how) => {
+      asOut(how);
+      const page = await openRoom();
+      const { room: shown, entries, seal, composer } = page.member();
+      expect(shown.title).toBe('Neighbors for Cedar Bend');
+      expect(entries.map(({ message }) => [message.author?.name, message.body])).toEqual([
+        ['Dana Okafor', 'See you there'],
+        [ME.name, 'Yes'],
+      ]);
+      expect(entries.every(({ message }) => !message.canRemove)).toBe(true);
+      expect(seal?.shut).toEqual({ reason: how });
+      expect(composer.closed).toBeNull();
+      expect(page.byKeys().chat).toBeNull();
+      await run(() => {
+        page.member().onDelete?.();
+      });
+      expect(open.chats.deleteChat).toHaveBeenCalledTimes(1);
+      expect(last()).toBe(CHATS_PATH);
+      expect(open.asked).toEqual([]);
+    },
+  );
+
+  it('sees it happen on the open page, which keeps its texts and the name of the group', async () => {
+    asInvited();
+    invitations = [];
+    isIn = true;
+    open.now.lines = texts;
+    open.stands(ROOM_ID, groupView({ leads: DANA.id, count: 2 }));
+    const page = await openRoom();
+    expect(page.member().onDelete).toBeNull();
+    expect(open.now.chats[0]?.group?.name).toBe('Neighbors for Cedar Bend');
+    await run(() => {
+      isIn = false;
+      open.stands(
+        ROOM_ID,
+        groupView({ stand: { is: 'out', how: 'removed' }, name: 'Neighbors for Cedar Bend' }),
+      );
+    });
+    expect(page.member().seal?.shut).toEqual({ reason: 'removed' });
+    expect(page.member().entries).toHaveLength(2);
+    expect(page.member().room.title).toBe('Neighbors for Cedar Bend');
+  });
+
+  it("says in one line what the group was called before, and by nobody's name", async () => {
+    asInvited();
+    invitations = [];
+    isIn = true;
+    const renamed: GroupRenamed = {
+      ...(texts[0] as LineView),
+      key: 'renamed/1',
+      type: 'renamed',
+      at: 2_000,
+      before: 'Neighbors',
+      name: 'Neighbors for Cedar Bend',
+    };
+    open.now.lines = [texts[0], renamed, texts[1]] as LineView[];
+    open.stands(ROOM_ID, groupView({ leads: DANA.id, count: 2 }));
+    const page = await openRoom();
+    expect(page.member().seal?.notes).toContainEqual({
+      key: 'renamed/1',
+      after: 'one',
+      kind: 'renamed',
+      from: 'Neighbors',
+      to: 'Neighbors for Cedar Bend',
+    });
+  });
+
+  it('says only that it is closed while this device has not heard why', async () => {
+    asOut('removed');
+    open.stands(ROOM_ID, groupView({ leads: DANA.id, count: 2 }));
+    const page = await openRoom();
+    expect(page.member().seal?.shut).toEqual({ reason: 'outside' });
+    expect(page.member().onDelete).toBeNull();
   });
 });
 

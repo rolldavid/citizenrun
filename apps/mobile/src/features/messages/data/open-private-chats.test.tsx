@@ -20,7 +20,7 @@ import { storage } from '@/platform/storage';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubReply } from '@/test/api-stub';
 import { privateCoreFake } from '@/test/platform/private-core';
-import { privateChats } from '@/test/private-chats';
+import { privateChat, privateChats } from '@/test/private-chats';
 
 import { deviceNameOf, openPrivateChats } from './open-private-chats';
 
@@ -436,6 +436,32 @@ describe('opening the private chats', () => {
     } finally {
       liveThread.set(null);
     }
+  });
+
+  it('looks at its chats as the person is out of a private group, and not for any other room', async () => {
+    privateCoreFake.keep(FIXTURE_USER_ID);
+    answer(devices([]));
+    openPrivateChats(FIXTURE_USER_ID);
+    const { chats } = await opened();
+    const room = newId();
+    const held = privateChats(FIXTURE_USER_ID, {
+      chats: [privateChat({ chat: 'kept', other: null, kind: 'group', room })],
+    });
+    const list = vi.spyOn(chats, 'list').mockResolvedValue(await held.chats.list());
+    const sync = vi.spyOn(chats, 'sync').mockResolvedValue(null);
+    const out = async (roomId: unknown): Promise<void> => {
+      liveRooms.reader()?.frame({ type: 'room_out', roomId });
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      });
+    };
+    await out('no id');
+    expect(list).not.toHaveBeenCalled();
+    await out(newId());
+    expect(list).toHaveBeenCalledTimes(1);
+    expect(sync).not.toHaveBeenCalled();
+    await out(room);
+    expect(sync).toHaveBeenCalledTimes(1);
   });
 
   it('begins and notes nothing by an answer that comes after the session is over', async () => {

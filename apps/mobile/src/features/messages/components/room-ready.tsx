@@ -29,7 +29,7 @@ import { withNotes } from './seal-rows';
 import { RoomBubbleMenu, RoomMenu } from './room-menus';
 import { OutsideRoom } from './room-outside';
 import { THREAD_COLUMN } from './thread-column';
-import { LeaveChatDialog, RemoveMessageDialog } from './thread-dialogs';
+import { DeleteConversationDialog, LeaveChatDialog, RemoveMessageDialog } from './thread-dialogs';
 import { useClipsEnd } from './use-clips-end';
 import { useMessagePanes } from './use-message-panes';
 import { useThreadToast } from './use-thread-toast';
@@ -103,6 +103,7 @@ function MemberRoom({
   const [bubbleRefs] = useState<BubbleRefs>(() => new Map());
   const [menuOpen, setMenuOpen] = useState(false);
   const [leaveOpen, setLeaveOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   // The message whose menu was opened last: a menu that is closing keeps its rows.
   const [menuKey, setMenuKey] = useState<string | null>(null);
   const [bubbleMenuOpen, setBubbleMenuOpen] = useState(false);
@@ -269,6 +270,9 @@ function MemberRoom({
             setLeaveOpen(true);
           })
         }
+        onAskDelete={() => {
+          setDeleteOpen(true);
+        }}
       />
       <RoomBubbleMenu
         vm={vm}
@@ -285,6 +289,17 @@ function MemberRoom({
         onAskRemove={(messageId) => {
           setRemoveId(messageId);
           setRemoveOpen(true);
+        }}
+      />
+      <DeleteConversationDialog
+        open={deleteOpen}
+        isGroup={true}
+        onCancel={() => {
+          setDeleteOpen(false);
+        }}
+        onConfirm={() => {
+          setDeleteOpen(false);
+          vm.onDelete?.();
         }}
       />
       <LeaveChatDialog

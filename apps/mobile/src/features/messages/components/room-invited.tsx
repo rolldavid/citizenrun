@@ -66,9 +66,11 @@ export function InvitedRoom({
               {t('sealed:invited.from', { who: whoOf(vm.inviter, t) })}
             </Text>
           )}
-          <Text role="caption" tone="secondary" align="center" testID="messages.invited-means">
-            {vm.isFull ? t('sealed:invited.full') : t('sealed:invited.newOnly')}
-          </Text>
+          {vm.isFull ? (
+            <Text role="caption" tone="secondary" align="center" testID="messages.invited-means">
+              {t('sealed:invited.full')}
+            </Text>
+          ) : null}
         </View>
         <View style={BUTTONS}>
           {vm.isFull || vm.onJoin === null ? null : (

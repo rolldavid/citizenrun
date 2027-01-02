@@ -377,8 +377,14 @@ export function presentRoomHead(
 ): RoomHead {
   const { subject } = about;
   if (subject === null) {
-    const title = 'title' in about ? about.title : '';
-    return { picture: { kind: 'group', name: title }, title, detail: t('messages:row.group') };
+    const name = 'title' in about ? about.title : '';
+    const kind = t('messages:row.group');
+    // A device that never heard its name calls it what it is, once.
+    return {
+      picture: { kind: 'group', name },
+      title: name === '' ? kind : name,
+      detail: name === '' ? '' : kind,
+    };
   }
   const kind = t('messages:row.discussion');
   return {

@@ -318,7 +318,7 @@ function Question({ vm, name }: { vm: GroupViewModel; name: string }): JSX.Eleme
       t('messages:members.removeConfirm'),
     ],
     owner: [t('messages:members.ownerBody'), t('messages:members.makeOwner')],
-    handOver: [t('messages:members.handOverBody', { name }), t('messages:leave.confirm')],
+    handOver: [t('messages:members.handOverBody', { name }), t('sealed:group.leave')],
   } as const;
   const [body, confirm] = words[vm.question ?? 'remove'];
   return (

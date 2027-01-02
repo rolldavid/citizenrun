@@ -18,19 +18,21 @@ export function RoomMenu({
   onClose,
   anchor,
   onAskLeave,
+  onAskDelete,
 }: {
   vm: RoomMember;
   open: boolean;
   onClose: () => void;
   anchor: RefObject<HostInstance | null>;
   onAskLeave: () => void;
+  onAskDelete: () => void;
 }): JSX.Element {
   const { t } = useInboxT();
   const { room, seal } = vm;
   // A private group asks about itself, and tells nothing of what was written.
   const onReportRoom = seal?.onReport ?? vm.onReportRoom;
-  const items: Item[] = [
-    ...(seal === undefined
+  const about: Item[] =
+    seal === undefined
       ? []
       : [
           {
@@ -38,8 +40,17 @@ export function RoomMenu({
             label: t('sealed:encrypted'),
             icon: 'lock',
             onSelect: seal.onDetails,
-          } as const,
-        ]),
+          },
+        ];
+  // Who is out of it has what was written up to then, and the way to be rid of it.
+  const kept: Item = {
+    id: 'delete',
+    label: t('messages:menu.delete'),
+    icon: 'trash',
+    destructive: true,
+    onSelect: onAskDelete,
+  };
+  const ofMember: Item[] = [
     ...(vm.onOpenGroup === null
       ? []
       : [
@@ -71,7 +82,8 @@ export function RoomMenu({
       : [
           {
             id: 'leave',
-            label: t('messages:leave.confirm'),
+            label:
+              room.kind === 'discussion' ? t('messages:leave.confirm') : t('sealed:group.leave'),
             icon: 'logOut',
             destructive: true,
             disabled: vm.leaving,
@@ -84,7 +96,7 @@ export function RoomMenu({
       open={open}
       onClose={onClose}
       anchor={anchor}
-      items={items}
+      items={[...about, ...(vm.onDelete == null ? ofMember : [kept])]}
       label={t('messages:room.menu')}
       testID="messages.menu-list"
     />

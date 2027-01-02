@@ -66,9 +66,14 @@ function pictureOf({ kind, title, photo, subject }: ChatThread): ChatPicture {
   return { kind: 'person', image, name: title, handle: null };
 }
 
-function kindOf({ kind, subtitle }: ChatThread, t: TFunction): string {
+function kindOf({ thread: { kind, subtitle }, out }: ChatEntry, t: TFunction): string {
   if (kind === 'dm') return t('messages:row.dm');
-  if (kind === 'group') return t('messages:row.group');
+  if (kind === 'group') {
+    const group = t('messages:row.group');
+    if (out === undefined) return group;
+    const place = out === 'left' ? t('sealed:group.left') : t('sealed:group.removed');
+    return t('messages:row.detail', { kind: group, place });
+  }
   const word = t('messages:row.discussion');
   return subtitle === null ? word : t('messages:row.detail', { kind: word, place: subtitle });
 }
@@ -99,8 +104,9 @@ export function presentChatRow(
   const { thread, href } = entry;
   return {
     picture: pictureOf(thread),
-    detail: kindOf(thread, t),
-    title: thread.title,
+    detail: kindOf(entry, t),
+    // A device that never heard the name of a group calls it what it is.
+    title: thread.title === '' ? t('messages:row.group') : thread.title,
     preview: unheld(entry, t) ?? unsentText(entry, t) ?? chatPreview(thread, t),
     time: chatTime(thread.activityAt, t, ctx),
     // What is open is being read.

@@ -1,4 +1,4 @@
-import type { GroupMember, UserSummary } from '@citizenrun/shared';
+import type { GroupMember, RoomView, UserSummary } from '@citizenrun/shared';
 
 import type { LineView, PersonView, ProtectedContent } from '@/lib/protected-chats';
 
@@ -109,6 +109,34 @@ export function privateEntries(
       enter,
     };
   });
+}
+
+/** The same where this person is out of the group: their own texts cannot be taken back any more. */
+export const withoutRemoval = (entries: readonly RoomEntry[]): RoomEntry[] =>
+  entries.map((entry) => ({ ...entry, message: { ...entry.message, canRemove: false } }));
+
+/**
+ * The room of a group this person is out of. The server tells them nothing of it any more: what it said last
+ * holds, and where this device has none of that, the name it was given alone.
+ */
+export function roomLeft(id: string, held: RoomView | null, title: string): RoomView {
+  if (held !== null) return held;
+  return {
+    id,
+    kind: 'group',
+    title,
+    subject: null,
+    movedTo: null,
+    audience: 'invited_members',
+    epoch: 0,
+    role: 'member',
+    muted: false,
+    lastReadPosition: 0,
+    latestPosition: 0,
+    revision: 0,
+    send: { can: true, attachments: [], links: true, slowModeSeconds: 0, nextAt: null },
+    memberCount: null,
+  };
 }
 
 export function edgeFrom(status: ReturnType<typeof pagedStatus>): RoomEdge {

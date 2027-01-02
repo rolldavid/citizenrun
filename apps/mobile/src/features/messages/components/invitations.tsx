@@ -90,7 +90,7 @@ function Invitation({
       </View>
       {seal === undefined ? null : (
         <Text role="caption" tone="secondary">
-          {`${t('sealed:invited.people', countOf(seal.people, locale))} · ${seal.isFull ? t('sealed:invited.full') : t('sealed:invited.newOnly')}`}
+          {`${t('sealed:invited.people', countOf(seal.people, locale))}${seal.isFull ? ` · ${t('sealed:invited.full')}` : ''}`}
         </Text>
       )}
       <View style={ANSWERS}>

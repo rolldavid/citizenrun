@@ -170,6 +170,11 @@ export type RoomMember = {
   onReportRoom: (() => void) | null;
   onToggleMute: () => void;
   onLeave: () => void;
+  /**
+   * Takes what is left of a private group off this person's devices. Only once they are out of it: nothing
+   * else is done there then.
+   */
+  onDelete?: (() => void) | null;
   leaving: boolean;
   /** Who is in the group; null for a discussion, which tells nobody. */
   onOpenGroup: (() => void) | null;

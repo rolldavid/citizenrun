@@ -171,7 +171,7 @@ describe('GroupSheet', () => {
         fixtures.groupHandOver,
         'Leave this group?',
         'Carol Wynn becomes the owner, and you can no longer read this group.',
-        'Leave chat',
+        'Leave group',
       ],
     ] as const) {
       draw({ ...vm, onConfirm, onBack });

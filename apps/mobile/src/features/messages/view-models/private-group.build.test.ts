@@ -1,7 +1,7 @@
 import type { TFunction } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 
-import type { GroupQuestion, GroupStand } from '@/lib/private-groups';
+import type { GroupQuestion, GroupStand, GroupWaits } from '@/lib/private-groups';
 import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
 
 import { canBeAsked, presentQuestion } from '../components/present-question';
@@ -100,11 +100,13 @@ describe('how a group stands, and what its page shows', () => {
     shut: Extract<GroupPlace, { page: 'chat' }>['shut'],
     asked: GroupQuestion | null = null,
   ): GroupPlace => ({ page: 'chat', shut, question: asked });
-  it.each<[GroupStand, GroupPlace]>([
+  it.each<[GroupStand | GroupWaits, GroupPlace]>([
     [{ is: 'invited' }, { page: 'invited' }],
-    [{ is: 'out' }, { page: 'out' }],
+    [{ is: 'out', how: 'left' }, chat('left')],
+    [{ is: 'out', how: 'removed' }, chat('removed')],
     [{ is: 'leaving' }, chat('leaving')],
     [{ is: 'joining' }, chat('joining')],
+    [{ is: 'waiting' }, chat('waiting')],
     [{ is: 'noRoom' }, chat('noRoom')],
     [{ is: 'asked', question }, chat(null, question)],
     [{ is: 'unanswered', question }, chat('undecided')],
