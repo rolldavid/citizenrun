@@ -110,6 +110,7 @@ import {
   nycLegistarToken,
   nyOpenLegKey,
   missedSince,
+  tryLoadBucketEnv,
 } from './env.ts';
 import { aiCommands } from './extract/commands.ts';
 import type { LabelCommandDeps } from './extract/commands.ts';
@@ -450,13 +451,23 @@ import {
 } from './ops/weekly-sweep-fanout.ts';
 import type { RawSweepAddressRow, SweepFetchResponse } from './ops/weekly-sweep-fanout.ts';
 import {
+  buildWeeklySweepCountyDocsReport,
+  buildWeeklySweepDiscoveredReport,
+  extractSanitizedSweepLinks,
   heldDiscoverySweepTargets,
+  loadCountyDocSnapshotsFromBucket,
+  persistWeeklySweepCountyDocsReport,
+  persistWeeklySweepDiscoveredReport,
   planCountyDocCenterWalks,
   planWeeklySweepEngineDispatch,
   runWeeklySweepVacancyRss,
 } from './ops/collection/weekly-sweep.ts';
+import type { WeeklySweepDiscoveredLink } from './ops/collection/weekly-sweep.ts';
 import { walkCountyDocCenters } from './sources/county-doc-center-walker.ts';
-import type { CountyDocWalkResponse } from './sources/county-doc-center-walker.ts';
+import type {
+  CountyDocCenterSnapshot,
+  CountyDocWalkResponse,
+} from './sources/county-doc-center-walker.ts';
 import { loadVacancyMonitorInventory } from './sources/vacancy-rss-monitor.ts';
 import type { FeedProbeResponse } from './sources/vacancy-rss-monitor.ts';
 import { OfficeSpineWatchSchema } from './ops/collection/engine-spine.ts';
@@ -9019,6 +9030,13 @@ async function boundedCountyDocFetch(url: string): Promise<CountyDocWalkResponse
   return { status: res.status, body: res.html, finalUrl: url };
 }
 
+function tryOpenOptionalBucket(dryRun: boolean): DataBucket | null {
+  const log = createLogger({ service: 'pipeline', level: 'info' });
+  const env = tryLoadBucketEnv(undefined, log);
+  if (env === null) return null;
+  return createDataBucket(dataBucketConfig(env), { dryRun, log });
+}
+
 async function boundedVacancyRssFetch(url: string): Promise<FeedProbeResponse> {
   const res = await boundedLiveSweepFetch(url);
   return {
@@ -9091,7 +9109,18 @@ function weeklySweepCommand(): Command {
 
       if (countyDocs) {
         const stateSet = args.states !== null ? new Set(args.states) : null;
-        const plan = planCountyDocCenterWalks({ today: day });
+        const bucket = execute ? tryOpenOptionalBucket(args.dryRun) : null;
+        const previousSnapshots = execute
+          ? await loadCountyDocSnapshotsFromBucket(bucket)
+          : new Map<string, CountyDocCenterSnapshot>();
+        const lastWalkedByHost = new Map<string, string>();
+        for (const [host, snap] of previousSnapshots) {
+          lastWalkedByHost.set(host, snap.walkedOn);
+        }
+        const plan = planCountyDocCenterWalks({
+          today: day,
+          ...(lastWalkedByHost.size > 0 ? { lastWalkedByHost } : {}),
+        });
         const dueFiltered = plan.dueSites.filter(
           (site) => stateSet === null || stateSet.has(site.state),
         );
@@ -9100,15 +9129,33 @@ function weeklySweepCommand(): Command {
             shardIndexForFetchUrl(`https://${site.host}`, WEEKLY_SWEEP_SHARD_COUNT) === shard,
         );
         if (execute) {
+          const checkedAt = new Date().toISOString();
           const bounded = shardSites.slice(0, limit);
           const outcomes = await walkCountyDocCenters(bounded, boundedCountyDocFetch, {
             today: day,
+            ...(previousSnapshots.size > 0 ? { previousSnapshots } : {}),
           });
-          const ok = outcomes.filter((o) => o.status === 'ok').length;
-          const refused = outcomes.filter((o) => o.status === 'refused').length;
-          const filesFound = outcomes.reduce((sum, o) => sum + (o.snapshot?.files.length ?? 0), 0);
+          const report = buildWeeklySweepCountyDocsReport({
+            day,
+            shard,
+            shardCount: WEEKLY_SWEEP_SHARD_COUNT,
+            checkedAt,
+            heldSites: plan.totalHeldSites,
+            dueSites: dueFiltered.length,
+            shardSites: shardSites.length,
+            outcomes,
+          });
+          const saved = await persistWeeklySweepCountyDocsReport({
+            bucket,
+            report,
+            outcomes,
+            previousSnapshots,
+            logJson: (line) => {
+              console.log(line);
+            },
+          });
           console.log(
-            `weekly-sweep county-docs day=${day} shard=${String(shard)}/${String(WEEKLY_SWEEP_SHARD_COUNT)} held_sites=${String(plan.totalHeldSites)} due=${String(dueFiltered.length)} shard_sites=${String(shardSites.length)} walked=${String(outcomes.length)} ok=${String(ok)} refused=${String(refused)} files=${String(filesFound)}`,
+            `weekly-sweep county-docs day=${day} shard=${String(shard)}/${String(WEEKLY_SWEEP_SHARD_COUNT)} held_sites=${String(plan.totalHeldSites)} due=${String(dueFiltered.length)} shard_sites=${String(shardSites.length)} walked=${String(outcomes.length)} ok=${String(report.counts.ok)} refused=${String(report.counts.refused)} files=${String(report.counts.filesFound)} persisted=${saved.persisted ? 'bucket' : 'stdout'}`,
           );
           return 0;
         }
@@ -9169,15 +9216,73 @@ function weeklySweepCommand(): Command {
 
       const plan = planWeeklySweepShard({ day, shard, scopeLinks: allScopes });
       if (execute) {
+        const checkedAt = new Date().toISOString();
         const boundedJobs = plan.jobs.slice(0, limit);
+        const scopeMetaByUrl = new Map<string, { state: string; unitKey: string | null }>();
+        for (const job of boundedJobs) {
+          const first = job.scopeLinks[0];
+          if (first !== undefined) {
+            scopeMetaByUrl.set(job.normalizedFetchUrl, {
+              state: first.state,
+              unitKey: first.unitKey,
+            });
+          }
+        }
+        const discoveredLinks: WeeklySweepDiscoveredLink[] = [];
+        const seenLinkKeys = new Set<string>();
+        const capturingFetch = async (url: string): Promise<SweepFetchResponse> => {
+          const res = await boundedLiveSweepFetch(url);
+          if (res.status >= 200 && res.status < 300 && res.html !== '') {
+            const meta = scopeMetaByUrl.get(url);
+            if (meta !== undefined) {
+              for (const link of extractSanitizedSweepLinks(res.html, url)) {
+                const key = `${url}|${link.url}`;
+                if (seenLinkKeys.has(key)) continue;
+                seenLinkKeys.add(key);
+                discoveredLinks.push({
+                  sourceUrl: url,
+                  linkUrl: link.url,
+                  label: link.label,
+                  kind: link.kind,
+                  state: meta.state,
+                  unitKey: meta.unitKey,
+                });
+              }
+            }
+          }
+          return res;
+        };
         const execResult = await executeWeeklySweepFanOut({
           jobs: boundedJobs,
-          fetcher: boundedLiveSweepFetch,
-          checkedAt: new Date().toISOString(),
+          fetcher: capturingFetch,
+          checkedAt,
         });
-        const verified = execResult.outcomes.filter((o) => o.matched).length;
+        const report = buildWeeklySweepDiscoveredReport({
+          day: plan.day,
+          shard: plan.shard,
+          shardCount: plan.shardCount,
+          checkedAt,
+          jobs: plan.jobs.length,
+          scopeLinks: plan.totalScopeLinks,
+          needsStateId,
+          splitMultiState,
+          excluded,
+          fetchesExecuted: execResult.fetchesExecuted,
+          skippedRefusedHosts: execResult.skippedRefusedHosts,
+          receipts: execResult.receipts,
+          outcomes: execResult.outcomes,
+          discoveredLinks,
+        });
+        const bucket = tryOpenOptionalBucket(args.dryRun);
+        const saved = await persistWeeklySweepDiscoveredReport({
+          bucket,
+          report,
+          logJson: (line) => {
+            console.log(line);
+          },
+        });
         console.log(
-          `weekly-sweep day=${plan.day} shard=${String(plan.shard)}/${String(plan.shardCount)} jobs=${String(plan.jobs.length)} scope_links=${String(plan.totalScopeLinks)} needs_state_id=${String(needsStateId)} split_multi_state=${String(splitMultiState)} excluded=${String(excluded)} fetched=${String(execResult.fetchesExecuted)} verified=${String(verified)} skipped_refused=${String(execResult.skippedRefusedHosts)}`,
+          `weekly-sweep day=${plan.day} shard=${String(plan.shard)}/${String(plan.shardCount)} jobs=${String(plan.jobs.length)} scope_links=${String(plan.totalScopeLinks)} needs_state_id=${String(needsStateId)} split_multi_state=${String(splitMultiState)} excluded=${String(excluded)} fetched=${String(execResult.fetchesExecuted)} verified=${String(report.counts.verified)} skipped_refused=${String(execResult.skippedRefusedHosts)} discovered_links=${String(report.counts.discoveredLinks)} persisted=${saved.persisted ? 'bucket' : 'stdout'}`,
         );
         return 0;
       }

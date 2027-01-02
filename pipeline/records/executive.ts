@@ -45,6 +45,8 @@ import { DumpNotFound, locateDump } from '../sources/openstates-dump/locate.ts';
 import { openDumpTables } from '../sources/openstates-dump/source.ts';
 import { readSenateTieBreakers } from '../sources/senate-lis.ts';
 import type { SenateTieBreakersRead } from '../sources/senate-lis.ts';
+import { readWiVetoMessages, wiVetoMessagesToStateActions } from '../sources/wi-veto-messages.ts';
+import type { WiVetoMessagesRead } from '../sources/wi-veto-messages.ts';
 import { congressesInWindow } from '../sources/voteview.ts';
 import { appendAll } from '../lib/arrays.ts';
 import { buildSheriffAgreements } from './executive-287g.ts';
@@ -176,6 +178,8 @@ export type ExecutiveReaders = {
     ctx: RunContext,
     state: string,
   ) => Promise<StateExecutiveInputs | null>;
+  /** Wisconsin Legislature daily veto messages RSS feed (`docs.legis.wisconsin.gov`). */
+  readonly wiVetoMessages?: (ctx: RunContext, sessionYear: number) => Promise<WiVetoMessagesRead>;
   readonly ice: (
     ctx: RunContext,
     conditional: { readonly etag: string | null; readonly lastModified: string | null } | null,
@@ -303,6 +307,7 @@ export function defaultExecutiveReaders(): ExecutiveReaders {
         actions: snapshot.actions,
       };
     },
+    wiVetoMessages: readWiVetoMessages,
     ice: (ctx, conditional) => readIceAgencies(ctx, conditional === null ? {} : { conditional }),
     legistarClients: () => loadRecordsFiles(repoRoot()).legistarClients ?? [],
     localVetoes: buildLocalExecutive,
@@ -710,7 +715,57 @@ export function createRecordsExecutiveStage(opts: RecordsExecutiveOptions): Reco
 
     // The governors: the month's dump in a full run; a daily run merges fresh executive actions
     // captured from daily Open States changed-bill reads over the carried month rows; a checks run
-    // keeps the month's rows.
+    // keeps the month's rows. For Wisconsin, also merges daily veto messages from the Legislature
+    // RSS feed (`docs.legis.wisconsin.gov`).
+    const wiSessionYear = (today: string): number => {
+      const year = Number.parseInt(today.slice(0, 4), 10);
+      if (!Number.isFinite(year) || year < 2011) return 2025;
+      return year % 2 === 0 ? year - 1 : year;
+    };
+    const mergeWiVetoActions = async (
+      bills: Map<string, { identifier: string; title: string; sourceUrl: string | null }>,
+      baseActions: readonly StateExecutiveInputs['actions'][number][],
+    ): Promise<readonly StateExecutiveInputs['actions'][number][]> => {
+      if (
+        scope !== 'WI' ||
+        readers.wiVetoMessages === undefined ||
+        (opts.readers !== undefined && opts.readers.wiVetoMessages === undefined)
+      ) {
+        return baseActions;
+      }
+      const wiRead = await readers.wiVetoMessages(ctx, wiSessionYear(ctx.today));
+      if (wiRead.status !== 'ok') {
+        counters[`wi_veto_messages_${wiRead.status}`] = 1;
+        return baseActions;
+      }
+      polled.add('wi-veto-messages');
+      const billIdByIdentifier = new Map<string, string>();
+      for (const [billId, bill] of bills) {
+        const cleanId = bill.identifier.trim().toUpperCase().replace(/\s+/gu, ' ');
+        if (cleanId !== '') {
+          billIdByIdentifier.set(cleanId, billId);
+          billIdByIdentifier.set(cleanId.replace(/\s+/gu, ''), billId);
+        }
+      }
+      const vetoActions = wiVetoMessagesToStateActions(wiRead.messages, billIdByIdentifier);
+      if (vetoActions.length === 0) return baseActions;
+      const merged = [...baseActions];
+      const existingKeys = new Set(
+        baseActions.map(
+          (a) => `${a.billId}|${a.date.slice(0, 10)}|${a.classification.slice().sort().join(',')}`,
+        ),
+      );
+      const added: StateExecutiveInputs['actions'][number][] = [];
+      for (const action of vetoActions) {
+        const dedupeKey = `${action.billId}|${action.date.slice(0, 10)}|${action.classification.slice().sort().join(',')}`;
+        if (existingKeys.has(dedupeKey)) continue;
+        existingKeys.add(dedupeKey);
+        added.push(action);
+      }
+      appendAll(merged, added);
+      return merged;
+    };
+
     if (mode === 'full') {
       const read = await stateRead();
       const office = governorOfficeKey(index, scope);
@@ -720,12 +775,17 @@ export function createRecordsExecutiveStage(opts: RecordsExecutiveOptions): Reco
       } else if (office === null) {
         counters['governor_office_missing'] = 1;
       } else {
-        const inputs = read.states.get(scope) ?? { bills: new Map(), actions: [] };
+        const inputs = read.states.get(scope) ?? {
+          bills: new Map<string, { identifier: string; title: string; sourceUrl: string | null }>(),
+          actions: [],
+        };
+        const bills = new Map(inputs.bills);
+        const actions = await mergeWiVetoActions(bills, inputs.actions);
         fresh.push(
           executiveActionsFromBillActions(
             scope,
-            inputs.bills,
-            inputs.actions,
+            bills,
+            actions,
             index,
             office,
             ctx.now.toISOString(),
@@ -734,9 +794,36 @@ export function createRecordsExecutiveStage(opts: RecordsExecutiveOptions): Reco
       }
     } else {
       kept.add('governors');
-      if (mode === 'daily' && readers.dailyStateActions !== undefined) {
-        const dailyInputs = await readers.dailyStateActions(ctx, scope);
-        if (dailyInputs !== null && dailyInputs.actions.length > 0) {
+      if (mode === 'daily') {
+        const dailyInputs =
+          readers.dailyStateActions !== undefined
+            ? await readers.dailyStateActions(ctx, scope)
+            : null;
+        const bills = new Map<
+          string,
+          { identifier: string; title: string; sourceUrl: string | null }
+        >(dailyInputs?.bills ?? []);
+        // Also allow Wisconsin veto messages to match bills already present in the last part.
+        if (scope === 'WI' && last !== null) {
+          for (const row of last.rows) {
+            if (
+              row.measure_key !== null &&
+              row.measure_key.startsWith('openstates:') &&
+              row.identifier !== null
+            ) {
+              const billId = `ocd-bill/${row.measure_key.slice('openstates:'.length)}`;
+              if (!bills.has(billId)) {
+                bills.set(billId, {
+                  identifier: row.identifier,
+                  title: row.title,
+                  sourceUrl: row.source_url,
+                });
+              }
+            }
+          }
+        }
+        const actions = await mergeWiVetoActions(bills, dailyInputs?.actions ?? []);
+        if (actions.length > 0) {
           const office = governorOfficeKey(index, scope);
           if (office === null) {
             counters['governor_office_missing'] = 1;
@@ -744,8 +831,8 @@ export function createRecordsExecutiveStage(opts: RecordsExecutiveOptions): Reco
             fresh.push(
               executiveActionsFromBillActions(
                 scope,
-                dailyInputs.bills,
-                dailyInputs.actions,
+                bills,
+                actions,
                 index,
                 office,
                 ctx.now.toISOString(),
