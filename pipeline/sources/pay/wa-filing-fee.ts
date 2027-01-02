@@ -617,7 +617,12 @@ async function* waFilingFeeRows(ctx: RunContext, state: string): AsyncIterable<R
         throw error;
       }
       for (const rec of toWaRegisterRecords(parsed.records, Number(edition))) {
-        const unitId = 'pid6' in rec.unit ? rec.unit.pid6 : `${rec.unit.name}|${rec.unit.county}`;
+        const unitId =
+          'pid6' in rec.unit
+            ? rec.unit.pid6
+            : 'state' in rec.unit
+              ? rec.unit.state
+              : `${rec.unit.name}|${rec.unit.county}`;
         const dedupeKey = `${String(rec.year)}|${unitId}|${rec.position}|${String(rec.rate?.amount_cents ?? 0)}`;
         if (seenKeys.has(dedupeKey)) continue;
         seenKeys.add(dedupeKey);

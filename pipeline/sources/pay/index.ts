@@ -32,6 +32,8 @@ import {
   discoveredPayRegister,
 } from './discovered-pay.ts';
 import { SOURCE_IDS as WPRDC_ALLEGHENY_IDS, wprdcAlleghenyRegister } from './wprdc-allegheny.ts';
+import { SOURCE_IDS as TN_CTAS_IDS, tnCtasRegister } from './tn-ctas.ts';
+import { SOURCE_IDS as NJ_DCA_UFB_IDS, njDcaUfbRegister } from './nj-dca-ufb.ts';
 import { SOCRATA_PAYROLL_ENTRIES } from './socrata-payroll.ts';
 import { STATE_PAYROLL_ENTRIES } from '../state-payrolls.ts';
 
@@ -51,6 +53,8 @@ export const PAY_REGISTER_ENTRIES: readonly RegisteredPayRegister[] = Object.fre
   { register: gaOpenPayRegister, sourceIds: GA_OPEN_PAY_IDS },
   { register: phlEarningsRegister, sourceIds: PHL_EARNINGS_IDS },
   { register: wprdcAlleghenyRegister, sourceIds: WPRDC_ALLEGHENY_IDS },
+  { register: tnCtasRegister, sourceIds: TN_CTAS_IDS },
+  { register: njDcaUfbRegister, sourceIds: NJ_DCA_UFB_IDS },
   // One register per payroll dataset, each mapped by its own positions.
   ...SOCRATA_PAYROLL_ENTRIES,
   { register: flEdrRegister, sourceIds: FL_EDR_IDS },
