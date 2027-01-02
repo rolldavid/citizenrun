@@ -1,5 +1,6 @@
 import { vi } from 'vitest';
 
+import type { GroupView, ProtectedGroups } from '@/lib/private-groups';
 import type {
   ChatOnScreen,
   ChatView,
@@ -10,19 +11,20 @@ import type {
 } from '@/lib/protected-chats';
 
 /** A chat and a line as a test writes them down: how a screen names them is added with each answer. */
-type PlainChat = Omit<ChatView, 'onScreen'>;
+type PlainChat = Omit<ChatView, 'onScreen' | 'group'> & { group?: GroupView | null };
 type Plain<Line> = Line extends { type: 'text' }
   ? Omit<Line, 'stands' | 'isSeen'> & { isSeen?: boolean }
   : Omit<Line, 'stands'>;
 type PlainLine = Plain<LineView>;
 
-const viewOf = (chat: PlainChat): ChatView => ({
-  ...chat,
-  onScreen:
+const viewOf = (chat: PlainChat): ChatView => {
+  const onScreen: ChatOnScreen =
     chat.kind === 'dm'
       ? { kind: 'dm', chat: chat.chat, person: chat.other }
-      : { kind: 'group', chat: chat.chat },
-});
+      : { kind: 'group', chat: chat.chat };
+  const view = { ...chat, group: chat.group ?? null, onScreen };
+  return view;
+};
 /** How a line of that chat is named to the client. */
 export function standOf(chat: string, { order }: PlainLine): LineView['stands'] {
   return { chat, order };
@@ -50,6 +52,8 @@ export type PrivateChatsStub = OpenChats & {
 };
 
 const done = () => Promise.resolve(null);
+/** Groups are asked about in `private-groups.ts`. */
+const noGroups = () => Promise.reject(new Error('fixture: no private groups here'));
 const noPasskey = () =>
   Promise.reject(Object.assign(new Error('passkey_needed'), { code: 'passkey_needed' }));
 const timeOf = ({ last }: PlainChat): number => last?.time ?? 0;
@@ -213,6 +217,13 @@ export function privateChats(account: string, start: Partial<PrivateChatsStub['n
     stay: vi.fn<OpenChats['chats']['stay']>(() => Promise.resolve({ isLeaving: false })),
     settleReturn: vi.fn<OpenChats['chats']['settleReturn']>(done),
     seeCopy: vi.fn<OpenChats['chats']['seeCopy']>(done),
+    beginGroup: vi.fn<ProtectedGroups['beginGroup']>(noGroups),
+    act: vi.fn<ProtectedGroups['act']>(noGroups),
+    acted: vi.fn<ProtectedGroups['acted']>(noGroups),
+    leaveGroup: vi.fn<ProtectedGroups['leaveGroup']>(noGroups),
+    answerGroup: vi.fn<ProtectedGroups['answerGroup']>(noGroups),
+    peopleOfGroup: vi.fn<ProtectedGroups['peopleOfGroup']>(() => Promise.resolve(null)),
+    groupOf: vi.fn<ProtectedGroups['groupOf']>(noGroups),
   };
   return {
     chats,

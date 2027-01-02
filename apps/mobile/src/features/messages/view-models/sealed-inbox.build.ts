@@ -13,7 +13,7 @@ import { wordsOf } from './sealed-thread.build';
 // device what stands in it. No React, no clock, no wording.
 
 /** What a row needs of a chat; how a page names it is no part of that. */
-type ListedChat = Omit<ChatView, 'onScreen'>;
+type ListedChat = Omit<ChatView, 'onScreen' | 'group'>;
 type Last = NonNullable<ChatView['last']>;
 
 function isoOf(seconds: number): string {

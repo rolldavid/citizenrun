@@ -46,6 +46,7 @@ import {
   noteRemoving,
   noteSettled,
 } from '@/lib/private-chats-note';
+import type { ChatsOfGroups } from '@/lib/private-groups-here';
 import { isCount, isId } from '@/lib/realtime/frame';
 import { chatsMark } from '@/lib/realtime/chats-mark';
 import { liveRooms } from '@/lib/realtime/live-rooms';
@@ -311,7 +312,7 @@ function chatsElsewhere(
   account: string,
   state: ThisDevice['state'],
   startFresh: () => Promise<null>,
-): ProtectedChats {
+): ChatsOfGroups {
   const refuse = (): Promise<never> => Promise.reject(new AskedError('device_not_active'));
   return {
     device: () =>
@@ -370,6 +371,15 @@ function chatsElsewhere(
     checkPasskey: refuse,
     removePasskey: refuse,
     leave: refuse,
+    beginGroup: refuse,
+    act: refuse,
+    acted: refuse,
+    leaveGroup: refuse,
+    answerGroup: refuse,
+    peopleOfGroup: () => Promise.resolve(null),
+    // The device itself stands before that: its page says why nothing is here.
+    groupOf: () =>
+      Promise.resolve({ stand: { is: 'joining' as const }, role: null, leads: null, count: null }),
     stay: refuse,
     settleReturn: refuse,
     seeCopy: refuse,
