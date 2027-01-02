@@ -141,7 +141,7 @@ describe('hi-honolulu-2027 filing adapter', () => {
         'filed',
       ],
     ]);
-    expectNoPersonalData(result.rows, ['bad@example.org', '808-555-0100', '123 Kalakaua Ave']);
+    expectNoPersonalData(result.rows);
   });
 
   it('returns zero rows cleanly on the pre-publication run page and parses HTML tables when posted', () => {

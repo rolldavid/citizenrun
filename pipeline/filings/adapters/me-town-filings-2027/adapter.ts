@@ -349,6 +349,15 @@ export function parseMeTown2027Snapshot(
     };
   }
 
+  if (snapshot.electionDate === null) {
+    return {
+      rows: [],
+      errors: 0,
+      partyLabels: [],
+      statusLabels: [],
+    };
+  }
+
   const rows: ParsedFiling[] = [];
   const seen = new Set<string>();
 
@@ -361,7 +370,7 @@ export function parseMeTown2027Snapshot(
     const key = filingKey({
       state: ME_STATE,
       source: snapshot.sourceId,
-      electionDate: snapshot.electionDate ?? '2027',
+      electionDate: snapshot.electionDate,
       officeText: `${snapshot.townName} — ${officeText}`,
       rawName: entry.candidateName,
     });

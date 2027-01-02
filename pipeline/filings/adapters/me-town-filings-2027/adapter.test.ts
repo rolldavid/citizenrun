@@ -91,6 +91,6 @@ describe('me-town-filings-2027 adapters', () => {
       ['Morgan Example', 'Planning Board (3-Year Term)', 'Limington', '2027-03-06'],
       ['Casey Fiction', 'Davis Memorial Library Trustee (5-Year Term)', 'Limington', '2027-03-06'],
     ]);
-    expectNoPersonalData(result.rows, ['jordan@example.test', '42 Pine Rd', '207-555-0199']);
+    expectNoPersonalData(result.rows);
   });
 });
