@@ -50,6 +50,7 @@ export function schoolRegisterMatch(
   return (unit, year) => {
     const direct = matchUnit(units, unit);
     if (
+      'state' in unit ||
       unit.kind !== 'school_district' ||
       direct === 'ambiguous' ||
       (year !== 2024 && year !== 2025)
