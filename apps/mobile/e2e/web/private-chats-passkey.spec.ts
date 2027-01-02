@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 
 import { MeSchema } from '@citizenrun/shared';
+import type { Me } from '@citizenrun/shared';
 import { expect, test } from '@playwright/test';
 import type { Browser, BrowserContext, CDPSession, Locator, Page } from '@playwright/test';
 
@@ -71,8 +72,18 @@ async function listedPlaces(page: Page): Promise<number> {
   return packagesLeft === 0 ? 0 : entries.length;
 }
 
-/** Somebody new whose private chats have begun by themselves, with nothing pressed, on a page beside them. */
-async function somebody(browser: Browser, name: string): Promise<Person> {
+/** The switches as the server has them for this person now. */
+async function switchesOf(page: Page): Promise<Me['flags']> {
+  const headers = await apiHeaders(page);
+  const answer = await page.request.get(operationPath('getMe'), { headers });
+  return MeSchema.parse(await answer.json()).flags;
+}
+
+/**
+ * Somebody new whose private chats have begun by themselves, with nothing pressed, on a page beside them.
+ * `isKept`: whether the server lets a passkey keep them.
+ */
+async function somebody(browser: Browser, name: string, isKept = true): Promise<Person> {
   const runId = newRunId();
   const handle = `${name}${runId}`;
   const email = `${handle}@example.test`;
@@ -88,10 +99,8 @@ async function somebody(browser: Browser, name: string): Promise<Person> {
   await expect
     .poll(
       async () => {
-        const headers = await apiHeaders(page);
-        const answer = await page.request.get(operationPath('getMe'), { headers });
-        const { flags } = MeSchema.parse(await answer.json());
-        return flags.protectedChats.enabled && flags.protectedRecovery.enabled;
+        const { protectedChats, protectedRecovery } = await switchesOf(page);
+        return protectedChats.enabled && protectedRecovery.enabled === isKept;
       },
       { timeout: SWITCHED_MS },
     )
@@ -218,89 +227,186 @@ async function comeBack({ page }: Person, ben: Person): Promise<void> {
 }
 
 test.use({ actionTimeout: OPENED_MS });
-test.beforeAll(() => {
-  switches('--passkeys');
+test.beforeEach(() => {
+  test.setTimeout(JOURNEY_MS);
 });
 test.afterAll(() => {
   switches();
 });
-test.beforeEach(() => {
-  test.setTimeout(JOURNEY_MS);
+
+/** What the app says of a passkey and private chats, wherever it says it. */
+async function expectNoWord(page: Page): Promise<void> {
+  const said = [unlock.continue, unlock.open, unlock.locked, unlock.card, settings.accountNotKept];
+  for (const id of said) await expect(seen(page, id)).toHaveCount(0);
+}
+
+test.describe('before the server lets a passkey keep private chats', () => {
+  test.beforeAll(() => {
+    switches();
+  });
+
+  test('everything is as without one, and an open page takes the change up', async ({
+    browser,
+  }) => {
+    const ben = await somebody(browser, 'pxben', false);
+    const ann = await somebody(browser, 'pxann', false);
+    const passkeys = await passkeysOf(ann.page);
+    await test.step('a passkey is added in the settings, with no word about the chats', async () => {
+      await ann.page.goto('/settings/account');
+      await seen(ann.page, settings.accountAddPasskey).click();
+      await expect(seen(ann.page, settings.accountPasskey)).toHaveCount(1, { timeout: OPENED_MS });
+      await ann.page.waitForTimeout(ASKED_MS);
+      await expectNoWord(ann.page);
+      await picture(ann.page, 'closed-added');
+      expect(await countOf(passkeys)).toBe(1);
+    });
+    await test.step('the first private chat goes with no step between, for both', async () => {
+      await ann.page.goto(`/u/${ben.handle}`);
+      await seen(ann.page, profile.messageButton).click();
+      await say(ann.page, FIRST);
+      await expect(bubble(ann.page, FIRST)).toBeVisible({ timeout: OPENED_MS });
+      await ben.page.goto('/chats');
+      await seen(ben.page, messages.row).first().click({ timeout: OPENED_MS });
+      await expect(bubble(ben.page, FIRST)).toBeVisible({ timeout: LIVE_MS });
+      await seen(ben.page, messages.requestAccept).click();
+      await say(ben.page, ANSWER);
+      await expect(bubble(ann.page, ANSWER)).toBeVisible({ timeout: LIVE_MS });
+      for (const { page } of [ann, ben]) await expectNoWord(page);
+      await picture(ann.page, 'closed-first-chat');
+      expect(await countOf(passkeys)).toBe(1);
+    });
+    await test.step('the settings take the chats off this browser alone', async () => {
+      await ben.page.goto('/settings');
+      await expect(seen(ben.page, settings.removeChats)).toBeVisible({ timeout: OPENED_MS });
+      await expect(seen(ben.page, settings.rowPrivateChats)).toHaveCount(0);
+      await picture(ben.page, 'closed-settings');
+    });
+    await test.step('the passkey signs in elsewhere, and the page says what it says without one', async () => {
+      await loseEverything(ann, passkeys);
+      await ann.page.goto('/sign-in?next=/chats');
+      await ann.page.getByTestId(auth.passkeyButton).click();
+      await expect(ann.page).toHaveURL((url) => url.pathname === '/chats', { timeout: OPENED_MS });
+      await ann.page.waitForTimeout(ASKED_MS);
+      await expectNoWord(ann.page);
+      await expect(ann.page.getByText(/passkey/i)).toHaveCount(0);
+      const card = seen(ann.page, sealed.card);
+      await expect(card).toContainText(t('sealed:card.notHere'));
+      await expect(card.getByRole('button', { name: t('unlock:startOver') })).toBeVisible();
+      await picture(ann.page, 'closed-elsewhere');
+    });
+    await test.step('the page that stayed open offers it once the server does', async () => {
+      const cara = await somebody(browser, 'pxcara', false);
+      const own = await passkeysOf(cara.page);
+      await cara.page.goto(`/u/${ben.handle}`);
+      await expect(seen(cara.page, profile.messageButton)).toBeVisible();
+      await cara.page.evaluate(() => {
+        document.documentElement.dataset['stayed'] = 'yes';
+      });
+      switches('--passkeys');
+      await expect
+        .poll(() => switchesOf(cara.page).then((now) => now.protectedRecovery.enabled), {
+          timeout: SWITCHED_MS,
+        })
+        .toBe(true);
+      // The person comes back to the page.
+      await cara.page.evaluate(() => {
+        window.dispatchEvent(new Event('visibilitychange'));
+      });
+      await cara.page.waitForLoadState('networkidle');
+      await seen(cara.page, profile.messageButton).click();
+      await say(cara.page, FIRST);
+      await seen(cara.page, unlock.continue).click({ timeout: OPENED_MS });
+      await expect(bubble(cara.page, FIRST)).toBeVisible({ timeout: OPENED_MS });
+      await expect.poll(() => countOf(own)).toBe(1);
+      expect(await cara.page.evaluate(() => document.documentElement.dataset['stayed'])).toBe(
+        'yes',
+      );
+      await picture(cara.page, 'taken-up');
+      await cara.context.close();
+    });
+    await Promise.all([ann.context.close(), ben.context.close()]);
+  });
 });
 
-test('a passkey made at the first private chat brings the chats back', async ({ browser }) => {
-  const { ann, ben, passkeys } = await twoPeople(browser, true);
-  await loseEverything(ann, passkeys);
-  await comeBack(ann, ben);
-  await Promise.all([ann.context.close(), ben.context.close()]);
-});
+test.describe('once the server lets a passkey keep private chats', () => {
+  test.beforeAll(() => {
+    switches('--passkeys');
+  });
 
-test('a passkey added later in the settings brings them back as well', async ({ browser }) => {
-  const { ann, ben, passkeys } = await twoPeople(browser, false);
-  await test.step('adds one to the ways to sign in', async () => {
-    await ann.page.goto('/settings/account');
-    await seen(ann.page, settings.accountAddPasskey).click();
-    await expect(seen(ann.page, settings.accountPasskey)).toHaveCount(1, { timeout: OPENED_MS });
-    await expect(seen(ann.page, settings.accountNotKept)).toHaveCount(0);
-    expect(await countOf(passkeys)).toBe(1);
-    await picture(ann.page, 'added');
+  test('a passkey made at the first private chat brings the chats back', async ({ browser }) => {
+    const { ann, ben, passkeys } = await twoPeople(browser, true);
+    await loseEverything(ann, passkeys);
+    await comeBack(ann, ben);
+    await Promise.all([ann.context.close(), ben.context.close()]);
   });
-  await loseEverything(ann, passkeys);
-  await comeBack(ann, ben);
-  await Promise.all([ann.context.close(), ben.context.close()]);
-});
 
-test('a lost phone: what was written in between is told of', async ({ browser }) => {
-  const { ann, ben, passkeys } = await twoPeople(browser, true, APART_MS);
-  await loseEverything(ann, passkeys);
-  await say(ben.page, BETWEEN);
-  await expect(bubble(ben.page, BETWEEN)).toBeVisible();
-  await comeBack(ann, ben);
-  await expect(ben.page.getByText(t('sealed:sending.maybeUnread'))).toHaveCount(1);
-  await picture(ben.page, 'the-other-side');
-  await Promise.all([ann.context.close(), ben.context.close()]);
-});
+  test('a passkey added later in the settings brings them back as well', async ({ browser }) => {
+    const { ann, ben, passkeys } = await twoPeople(browser, false);
+    await test.step('adds one to the ways to sign in', async () => {
+      await ann.page.goto('/settings/account');
+      await seen(ann.page, settings.accountAddPasskey).click();
+      await expect(seen(ann.page, settings.accountPasskey)).toHaveCount(1, { timeout: OPENED_MS });
+      await expect(seen(ann.page, settings.accountNotKept)).toHaveCount(0);
+      expect(await countOf(passkeys)).toBe(1);
+      await picture(ann.page, 'added');
+    });
+    await loseEverything(ann, passkeys);
+    await comeBack(ann, ben);
+    await Promise.all([ann.context.close(), ben.context.close()]);
+  });
 
-test('starting in one browser takes the place of nothing that another has begun since', async ({
-  browser,
-}) => {
-  const ann = await somebody(browser, 'pktwo');
-  const other = await browser.newContext({
-    extraHTTPHeaders: { 'x-real-ip': clientAddress(newRunId()) },
+  test('a lost phone: what was written in between is told of', async ({ browser }) => {
+    const { ann, ben, passkeys } = await twoPeople(browser, true, APART_MS);
+    await loseEverything(ann, passkeys);
+    await say(ben.page, BETWEEN);
+    await expect(bubble(ben.page, BETWEEN)).toBeVisible();
+    await comeBack(ann, ben);
+    await expect(ben.page.getByText(t('sealed:sending.maybeUnread'))).toHaveCount(1);
+    await picture(ben.page, 'the-other-side');
+    await Promise.all([ann.context.close(), ben.context.close()]);
   });
-  const page = await other.newPage();
-  const sent: string[] = [];
-  page.on('request', (request) => {
-    if (request.method() === 'POST') sent.push(new URL(request.url()).pathname);
+
+  test('starting in one browser takes the place of nothing that another has begun since', async ({
+    browser,
+  }) => {
+    const ann = await somebody(browser, 'pktwo');
+    const other = await browser.newContext({
+      extraHTTPHeaders: { 'x-real-ip': clientAddress(newRunId()) },
+    });
+    const page = await other.newPage();
+    const sent: string[] = [];
+    page.on('request', (request) => {
+      if (request.method() === 'POST') sent.push(new URL(request.url()).pathname);
+    });
+    // The second browser still hears that the account has a passkey and no list.
+    const list = (url: URL): boolean => url.pathname === operationPath('listChatDevices');
+    await page.route(list, async (route) => {
+      const answer = await route.fetch();
+      const said = (await answer.json()) as Record<string, unknown>;
+      const json = answer.ok() ? { ...said, entries: [], devices: [], hasRecoveryKey: true } : said;
+      await route.fulfill({ response: answer, json });
+    });
+    await test.step('the second browser shows that they may be somewhere, and begins none', async () => {
+      await page.goto('/sign-in?next=/chats');
+      await page.getByTestId(auth.emailOpen).click();
+      await page.getByTestId(auth.emailField).fill(ann.email);
+      await page.getByTestId(auth.emailContinue).click();
+      await expect(page.getByTestId(auth.codeField)).toBeVisible();
+      await page.getByTestId(auth.codeField).fill(await readCode(page.request, ann.email));
+      await expect(seen(page, unlock.startOver)).toBeVisible({ timeout: OPENED_MS });
+      await picture(page, 'locked');
+    });
+    await test.step('a press replaces nothing', async () => {
+      await seen(page, unlock.startOver).click();
+      await page.unroute(list);
+      await seen(page, unlock.startOverConfirm).click();
+      await expect(seen(page, unlock.startOverConfirm)).toHaveCount(0, { timeout: OPENED_MS });
+      await picture(page, 'nothing-replaced');
+      expect(
+        sent.filter((path) => path.startsWith(`${operationPath('listChatDevices')}/`)),
+      ).toEqual([]);
+      expect(await listedPlaces(ann.page)).toBe(1);
+    });
+    await Promise.all([ann.context.close(), other.close()]);
   });
-  // The second browser still hears that the account has a passkey and no list.
-  const list = (url: URL): boolean => url.pathname === operationPath('listChatDevices');
-  await page.route(list, async (route) => {
-    const answer = await route.fetch();
-    const said = (await answer.json()) as Record<string, unknown>;
-    const json = answer.ok() ? { ...said, entries: [], devices: [], hasRecoveryKey: true } : said;
-    await route.fulfill({ response: answer, json });
-  });
-  await test.step('the second browser shows that they may be somewhere, and begins none', async () => {
-    await page.goto('/sign-in?next=/chats');
-    await page.getByTestId(auth.emailOpen).click();
-    await page.getByTestId(auth.emailField).fill(ann.email);
-    await page.getByTestId(auth.emailContinue).click();
-    await expect(page.getByTestId(auth.codeField)).toBeVisible();
-    await page.getByTestId(auth.codeField).fill(await readCode(page.request, ann.email));
-    await expect(seen(page, unlock.startOver)).toBeVisible({ timeout: OPENED_MS });
-    await picture(page, 'locked');
-  });
-  await test.step('a press replaces nothing', async () => {
-    await seen(page, unlock.startOver).click();
-    await page.unroute(list);
-    await seen(page, unlock.startOverConfirm).click();
-    await expect(seen(page, unlock.startOverConfirm)).toHaveCount(0, { timeout: OPENED_MS });
-    await picture(page, 'nothing-replaced');
-    expect(sent.filter((path) => path.startsWith(`${operationPath('listChatDevices')}/`))).toEqual(
-      [],
-    );
-    expect(await listedPlaces(ann.page)).toBe(1);
-  });
-  await Promise.all([ann.context.close(), other.close()]);
 });

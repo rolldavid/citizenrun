@@ -408,6 +408,9 @@ export const SELECTORS = {
     open: 'unlock.open',
     startOver: 'unlock.start-over',
     startOverConfirm: 'unlock.start-over-confirm',
+    // The locked part itself, and the card that offers a passkey.
+    locked: 'unlock.locked',
+    card: 'unlock.card',
   },
   profile: {
     screen: 'profile.screen',
@@ -514,6 +517,8 @@ export const SELECTORS = {
     rowAppearance: 'settings.row-appearance',
     rowExport: 'settings.row-export',
     rowDeleteAccount: 'settings.row-delete-account',
+    // The page of the places with private chats, which stands there once passkeys keep them.
+    rowPrivateChats: 'settings.row-private-chats',
     removeChats: 'settings.remove-chats',
     removeChatsConfirm: 'settings.remove-chats-confirm',
     rowAbout: 'settings.row-about',
