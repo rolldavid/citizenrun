@@ -33,8 +33,13 @@ export const DE_OPEN_DATA_RESOURCE = '4hbv-7brf';
 export const DE_OPEN_DATA_CSV_URL = `https://data.delaware.gov/resource/${DE_OPEN_DATA_RESOURCE}.csv`;
 /** Row limit requested from the Delaware Open Data API (default Socrata cap is 1,000 rows). */
 export const DE_OPEN_DATA_LIMIT = 50000;
-/** Heading printed on certified Delaware election reports and certificate pages. */
-export const DE_CERTIFIED_LABEL = 'Official Results';
+/**
+ * Heading printed on certified Delaware election reports and ENR JSON endpoints (`OFFICIAL RESULTS`).
+ * Static `/reports/<CODE>.html` pages (2020–2024, PR2026) print `OFFICIAL RESULTS` in uppercase,
+ * and 2026+ `/results/enr/GE<YYYY>.html` pages are client-rendered shells whose JSON endpoint
+ * (`Election_VoterTurnout_ID_GE<YYYY>.json`) carries `"Results Type":"OFFICIAL RESULTS"`.
+ */
+export const DE_CERTIFIED_LABEL = 'OFFICIAL RESULTS';
 
 const HOST = 'https://elections.delaware.gov';
 /** The oldest election date read. */
@@ -744,6 +749,7 @@ async function pdfCarriesOfficialLabel(raw: Uint8Array): Promise<boolean> {
     const joined = Buffer.from(lines.join('\n'), 'utf8');
     return (
       carriesCertifiedLabel(joined, DE_CERTIFIED_LABEL) ||
+      carriesCertifiedLabel(joined, 'Official Results') ||
       carriesCertifiedLabel(joined, 'Official Election Results')
     );
   } catch {
@@ -752,16 +758,20 @@ async function pdfCarriesOfficialLabel(raw: Uint8Array): Promise<boolean> {
 }
 
 /**
- * Returns the Delaware certificate / report HTML page URL for a stored CSV export so its
- * `Official Results` heading can be checked; returns null for HTML/PDF special reports that carry
- * the label inside the stored file itself.
+ * Returns the Delaware certificate / report status URL for a stored CSV export so its
+ * `OFFICIAL RESULTS` heading can be checked; returns null for HTML/PDF special reports that carry
+ * the label inside the stored file itself. For 2026+ ENR general elections, points at the live
+ * `Election_VoterTurnout_ID_GE<YYYY>.json` endpoint because `GE<YYYY>.html` is a JS-rendered shell
+ * whose static markup hardcodes `Unofficial Results`.
  */
 export function deCertifiedReportUrl(stored: StoredExport): string | null {
-  if (
-    /^https:\/\/elections\.delaware\.gov\/(?:reports|results\/enr)\/[A-Z]{2}\d{4}\.csv$/u.test(
-      stored.url,
-    )
-  ) {
+  const enrCsv = /^https:\/\/elections\.delaware\.gov\/results\/enr\/([A-Z]{2}\d{4})\.csv$/u.exec(
+    stored.url,
+  );
+  if (enrCsv?.[1] !== undefined) {
+    return `${HOST}/results/enr/Election_VoterTurnout_ID_${enrCsv[1]}.json`;
+  }
+  if (/^https:\/\/elections\.delaware\.gov\/reports\/[A-Z]{2}\d{4}\.csv$/u.test(stored.url)) {
     return stored.url.replace(/\.csv$/u, '.html');
   }
   if (/^https:\/\/data\.delaware\.gov\/resource\/[a-z0-9]{4}-[a-z0-9]{4}\.csv/iu.test(stored.url)) {
@@ -769,7 +779,7 @@ export function deCertifiedReportUrl(stored: StoredExport): string | null {
     const month = Number(stored.date.slice(5, 7));
     if (Number.isInteger(year) && month === 11) {
       return year >= 2026
-        ? `${HOST}/results/enr/GE${String(year)}.html`
+        ? `${HOST}/results/enr/Election_VoterTurnout_ID_GE${String(year)}.json`
         : `${HOST}/reports/GE${String(year)}.html`;
     }
     if (Number.isInteger(year) && month === 9) {
@@ -956,6 +966,7 @@ export const SOURCE: StateResultsSource = {
           item.format === 'pdf'
             ? await pdfCarriesOfficialLabel(bytes)
             : carriesCertifiedLabel(bytes, DE_CERTIFIED_LABEL) ||
+              carriesCertifiedLabel(bytes, 'Official Results') ||
               carriesCertifiedLabel(bytes, 'Official Election Results');
         if (!ok) return false;
       }
@@ -964,6 +975,7 @@ export const SOURCE: StateResultsSource = {
     if (looksLikeHtml(text)) {
       return (
         carriesCertifiedLabel(raw, DE_CERTIFIED_LABEL) ||
+        carriesCertifiedLabel(raw, 'Official Results') ||
         carriesCertifiedLabel(raw, 'Official Election Results')
       );
     }

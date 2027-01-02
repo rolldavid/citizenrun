@@ -413,11 +413,11 @@ describe('the records workflows', () => {
     }
   });
 
-  it('the daily workflow runs Congress every two hours and the states daily at 11:41', () => {
+  it('the daily workflow runs Congress four times a day and the states daily at 11:41', () => {
     const on = daily['on'] as { schedule: { cron: string }[] }; // the workflow's triggers
     expect(on.schedule.map((entry) => entry.cron)).toEqual([
       '23 1 * * *',
-      '23 3-23/2 * * *',
+      '23 7,13,19 * * *',
       '41 11 * * *',
     ]);
     const ids = Object.keys(jobs(daily));
@@ -426,8 +426,10 @@ describe('the records workflows', () => {
       "github.event.schedule == '23 1 * * *'",
     );
     expect(String(jobs(daily)['congress']?.['if'])).toContain(
-      "github.event.schedule == '23 3-23/2 * * *'",
+      "github.event.schedule == '23 7,13,19 * * *'",
     );
+    expect(jobs(daily)['congress']?.['timeout-minutes']).toBe(240);
+    expect(jobs(daily)['states-build']?.['timeout-minutes']).toBe(300);
     for (const id of ['states-plan', 'local']) {
       expect(String(jobs(daily)[id]?.['if']), id).toContain(
         "github.event.schedule == '41 11 * * *'",

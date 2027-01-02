@@ -29,6 +29,9 @@ import {
   WI_MUNI_VILLAGE_OFFICERS,
   WI_MUNI_VILLAGE_TRUSTEES,
   caucusWindow,
+  parseWiNoticeNominationRoute,
+  resolveTownVillageRoute,
+  setWiSpringNoticeRoutesForTest,
   townVillageFilingRoutes,
   wiMunicipalPart,
 } from './municipal.ts';
@@ -306,7 +309,7 @@ describe('Wisconsin municipal family', () => {
     expect(contestsOf(MAYOR, 2027)).toEqual([['2027-04-06', 'general', null]]);
   });
 
-  it('a town exposes both caucus window and nomination papers route', () => {
+  it('an unknown-route town emits no premature Jan 5 closing track and exposes both routes via guidance and run plan', () => {
     // 60.30(1)(a): towns elect in odd-numbered years; 8.05(1)(a): caucus established Jan 2–21;
     // 8.05(3)(a), (4)(a), 8.10(2)(a): optional nomination papers due 5 p.m. first Tuesday in Jan.
     expect(contestsOf(TOWN_SUPERVISORS, 2026)).toEqual([]);
@@ -315,23 +318,14 @@ describe('Wisconsin municipal family', () => {
       rules.contests({ office: TOWN_SUPERVISORS, year: 2027 })[0]?.dateCitation.sourceUrl,
     ).toBe('https://docs.legis.wisconsin.gov/statutes/statutes/60/v/30');
     const spring2027: ContestRef = { date: '2027-04-06', kind: 'general', party: null };
-    const track = trackOf(TOWN_SUPERVISORS, spring2027);
-    expect([
-      track.track,
-      track.petitionOpens?.value,
-      track.closesOn.value,
-      track.closesTime?.value,
-    ]).toEqual(['nonpartisan', '2026-12-01', '2027-01-05', '17:00']);
-    expect(track.whereToFile?.value).toContain('the municipal clerk');
-    expect(track.whereToFile?.value).toContain(
-      'caucus between January 2 and January 21, date set by the board',
-    );
-    expect(track.closesOn.citation.citation).toBe('Wis. Stat. 8.05(3)(a), (4)(a), 8.10(2)(a)');
-    expect(track.closesOn.citation.sourceUrl).toBe(
-      'https://docs.legis.wisconsin.gov/statutes/statutes/8/10',
-    );
+    // Without a notice proving nomination papers or caucus, do not emit a hard Jan 5 closing day.
+    expect(rules.filingTracks({ office: TOWN_SUPERVISORS, contest: spring2027 })).toEqual([]);
     const dual = townVillageFilingRoutes(TOWN_SUPERVISORS, spring2027, (y) => rules.holidays(y));
     expect(dual).not.toBeNull();
+    expect(dual?.resolved.route).toBe('unknown');
+    expect(dual?.resolved.guidance).toContain('2027-01-02 and 2027-01-21');
+    expect(dual?.resolved.guidance).toContain('2027-01-05 at 17:00');
+    expect(dual?.resolved.guidance).toContain('ask the municipal clerk');
     expect([dual?.caucus.opensOn.value, dual?.caucus.closesOn.value]).toEqual([
       '2027-01-02',
       '2027-01-21',
@@ -360,6 +354,191 @@ describe('Wisconsin municipal family', () => {
     );
   });
 
+  it('towns and villages follow their verified spring notice route: papers keep Jan 5 17:00, caucus uses caucus day or Jan 2-21 window, unknown emits no closing day', () => {
+    const spring2027: ContestRef = { date: '2027-04-06', kind: 'general', party: null };
+    const holidays = (y: number) => rules.holidays(y);
+
+    // Real entries from data/wi-spring-notices.json:
+    // 1. Papers-confirmed town (Bristol, census:115165) and village (Marshall, census:177121).
+    for (const [label, base, key] of [
+      ['Town of Bristol', TOWN_SUPERVISORS, 'census:115165'],
+      ['Village of Marshall', VILLAGE_TRUSTEES, 'census:177121'],
+      ['Town of New Glarus', TOWN_SUPERVISORS, 'census:209881'],
+    ] as const) {
+      const target = office({ ...base, jurisdictionKey: key });
+      expect(resolveTownVillageRoute(target, 2027, holidays).route, label).toBe(
+        'nomination_papers',
+      );
+      const track = trackOf(target, spring2027);
+      expect(
+        [track.petitionOpens?.value, track.closesOn.value, track.closesTime?.value],
+        label,
+      ).toEqual(['2026-12-01', '2027-01-05', '17:00']);
+      expect(track.closesOn.citation.citation, label).toBe(
+        'Wis. Stat. 8.05(3)(a), (4)(a), 8.10(2)(a)',
+      );
+      expect(track.whereToFile?.value, label).toBe('the municipal clerk');
+    }
+
+    // 2. Caucus-confirmed town (Richmond, census:115270) and village (Albany, census:184069)
+    //    without a printed caucus day in the registry: emit the Jan 2-21 caucus window, NOT Jan 5.
+    for (const [label, base, key] of [
+      ['Town of Richmond', TOWN_SUPERVISORS, 'census:115270'],
+      ['Village of Albany', VILLAGE_PRESIDENT, 'census:184069'],
+    ] as const) {
+      const target = office({ ...base, jurisdictionKey: key });
+      expect(resolveTownVillageRoute(target, 2027, holidays).route, label).toBe('caucus');
+      const track = trackOf(target, spring2027);
+      expect(
+        [track.opensOn?.value, track.closesOn.value, track.closesTime, track.petitionDue],
+        label,
+      ).toEqual(['2027-01-02', '2027-01-21', null, null]);
+      expect(track.closesOn.citation.citation, label).toBe('Wis. Stat. 8.05(1)(a)');
+      expect(track.whereToFile?.value, label).toContain('January 2 and January 21');
+    }
+
+    // 3. Notice with unclear/unset route in data/wi-spring-notices.json (Springfield, census:115172):
+    //    emits no closing track so it is not marked closed on Jan 6.
+    const unclearTown = office({ ...TOWN_SUPERVISORS, jurisdictionKey: 'census:115172' });
+    expect(resolveTownVillageRoute(unclearTown, 2027, holidays).route).toBe('unknown');
+    expect(rules.filingTracks({ office: unclearTown, contest: spring2027 })).toEqual([]);
+
+    // 4. Caucus-confirmed notices with a printed caucus date (with and without printed hour).
+    try {
+      setWiSpringNoticeRoutesForTest([
+        {
+          censusKey: 'census:999001',
+          unitKind: 'town',
+          unitName: 'Test Dated Caucus With Hour',
+          noticeUrl: 'https://example.wi.gov/caucus-2027.pdf',
+          nominationRoute: 'caucus',
+          caucusDate: '2027-01-14',
+          caucusTime: '18:30',
+        },
+        {
+          censusKey: 'census:999002',
+          unitKind: 'village',
+          unitName: 'Test Dated Caucus No Hour',
+          noticeUrl: 'https://example.wi.gov/village-caucus-2027.pdf',
+          nominationRoute: 'caucus',
+          caucusDate: '2027-01-19',
+          caucusTime: null,
+        },
+        {
+          censusKey: 'census:999003',
+          unitKind: 'town',
+          unitName: 'Test Undated Caucus',
+          noticeUrl: 'https://example.wi.gov/undated-caucus.pdf',
+          nominationRoute: 'caucus',
+          caucusDate: null,
+          caucusTime: null,
+        },
+        {
+          censusKey: 'census:999004',
+          unitKind: 'town',
+          unitName: 'Test Papers Town',
+          noticeUrl: 'https://example.wi.gov/papers.pdf',
+          nominationRoute: 'nomination_papers',
+        },
+      ]);
+
+      const datedWithHour = trackOf(
+        office({ ...TOWN_SUPERVISORS, jurisdictionKey: 'census:999001' }),
+        spring2027,
+      );
+      expect([
+        datedWithHour.opensOn,
+        datedWithHour.closesOn.value,
+        datedWithHour.closesTime?.value,
+        datedWithHour.petitionDue,
+      ]).toEqual([null, '2027-01-14', '18:30', null]);
+      expect(datedWithHour.closesOn.citation.sourceUrl).toBe(
+        'https://example.wi.gov/caucus-2027.pdf',
+      );
+
+      const datedNoHour = trackOf(
+        office({ ...VILLAGE_PRESIDENT, jurisdictionKey: 'census:999002' }),
+        spring2027,
+      );
+      expect([datedNoHour.opensOn, datedNoHour.closesOn.value, datedNoHour.closesTime]).toEqual([
+        null,
+        '2027-01-19',
+        null,
+      ]);
+
+      const undatedCaucus = trackOf(
+        office({ ...TOWN_SUPERVISORS, jurisdictionKey: 'census:999003' }),
+        spring2027,
+      );
+      expect([
+        undatedCaucus.opensOn?.value,
+        undatedCaucus.closesOn.value,
+        undatedCaucus.closesTime,
+      ]).toEqual(['2027-01-02', '2027-01-21', null]);
+
+      const papersTown = trackOf(
+        office({ ...TOWN_SUPERVISORS, jurisdictionKey: 'census:999004' }),
+        spring2027,
+      );
+      expect([papersTown.closesOn.value, papersTown.closesTime?.value]).toEqual([
+        '2027-01-05',
+        '17:00',
+      ]);
+
+      const unknownPlace = office({ ...TOWN_SUPERVISORS, jurisdictionKey: 'census:999999' });
+      expect(rules.filingTracks({ office: unknownPlace, contest: spring2027 })).toEqual([]);
+    } finally {
+      setWiSpringNoticeRoutesForTest(null);
+    }
+  });
+
+  it('parses nomination route, caucus date, and caucus hour from Wisconsin Type A notice text', () => {
+    expect(
+      parseWiNoticeNominationRoute(
+        'NOTICE OF TOWN CAUCUS: The Town Caucus will be held on Thursday, January 14, 2027 at 6:30 p.m. at the Town Hall.',
+        2027,
+      ),
+    ).toEqual({
+      route: 'caucus',
+      caucusDate: '2027-01-14',
+      caucusTime: '18:30',
+    });
+
+    expect(
+      parseWiNoticeNominationRoute(
+        'Type A Notice of Spring Election and Village Caucus. A caucus will be held between January 2 and January 21 at a date set by the Village Board.',
+        2027,
+      ),
+    ).toEqual({
+      route: 'caucus',
+      caucusDate: null,
+      caucusTime: null,
+    });
+
+    expect(
+      parseWiNoticeNominationRoute(
+        'NOTICE OF SPRING ELECTION: Nomination papers may be circulated beginning December 1, 2026 and must be filed by 5:00 p.m. on Tuesday, January 5, 2027.',
+        2027,
+      ),
+    ).toEqual({
+      route: 'nomination_papers',
+      caucusDate: null,
+      caucusTime: null,
+    });
+
+    // Unclear notice mentioning both without settling one route stays unknown.
+    expect(
+      parseWiNoticeNominationRoute(
+        'Municipalities nominate candidates by caucus or by nomination papers depending on local ordinance.',
+        2027,
+      ),
+    ).toEqual({
+      route: 'unknown',
+      caucusDate: null,
+      caucusTime: null,
+    });
+  });
+
   it('staggered five-member town boards elect in both even and odd years (Wis. Stat. 60.21(1))', () => {
     expect(contestsOf(TOWN_SUPERVISORS_STAGGERED, 2026)).toEqual([['2026-04-07', 'general', null]]);
     expect(contestsOf(TOWN_SUPERVISORS_STAGGERED, 2027)).toEqual([['2027-04-06', 'general', null]]);
@@ -368,8 +547,16 @@ describe('Wisconsin municipal family', () => {
     expect(
       rules.contests({ office: TOWN_SUPERVISORS_STAGGERED, year: 2026 })[0]?.dateCitation.sourceUrl,
     ).toBe('https://docs.legis.wisconsin.gov/statutes/statutes/60/iv/21');
-    const track2026 = trackOf(TOWN_SUPERVISORS_STAGGERED, SPRING_2026);
-    expect([track2026.closesOn.value, track2026.closesTime?.value]).toEqual([
+    // Unanchored staggered town without a papers notice emits no hard Jan 6 closing track;
+    // a papers-confirmed staggered town keeps Jan 6, 17:00.
+    expect(
+      rules.filingTracks({ office: TOWN_SUPERVISORS_STAGGERED, contest: SPRING_2026 }),
+    ).toEqual([]);
+    const papersStaggered = trackOf(
+      office({ ...TOWN_SUPERVISORS_STAGGERED, jurisdictionKey: 'census:115165' }),
+      SPRING_2026,
+    );
+    expect([papersStaggered.closesOn.value, papersStaggered.closesTime?.value]).toEqual([
       '2026-01-06',
       '17:00',
     ]);
@@ -384,19 +571,21 @@ describe('Wisconsin municipal family', () => {
     expect(
       rules.contests({ office: milwaukeeCounty, year: 2026 })[0]?.dateCitation.quote,
     ).toContain('counties having a population of 750,000 or more');
-    // 61.20(1): some trustees every year; dual caucus + nomination papers routes apply.
+    // 61.20(1): some trustees every year; unknown-route villages emit no hard Jan 6 closing day,
+    // while papers-confirmed villages keep the first-Tuesday-in-January 17:00 deadline.
     expect(contestsOf(VILLAGE_TRUSTEES, 2025)).toEqual([['2025-04-01', 'general', null]]);
     expect(contestsOf(VILLAGE_TRUSTEES, 2026)).toEqual([['2026-04-07', 'general', null]]);
-    const trusteeTrack = trackOf(VILLAGE_TRUSTEES, SPRING_2026);
-    expect([trusteeTrack.closesOn.value, trusteeTrack.closesTime?.value]).toEqual([
+    expect(rules.filingTracks({ office: VILLAGE_TRUSTEES, contest: SPRING_2026 })).toEqual([]);
+    const papersVillageTrack = trackOf(
+      office({ ...VILLAGE_TRUSTEES, jurisdictionKey: 'census:177121' }),
+      SPRING_2026,
+    );
+    expect([papersVillageTrack.closesOn.value, papersVillageTrack.closesTime?.value]).toEqual([
       '2026-01-06',
       '17:00',
     ]);
-    expect(trusteeTrack.whereToFile?.value).toContain('the municipal clerk');
-    expect(trusteeTrack.whereToFile?.value).toContain(
-      'caucus between January 2 and January 21, date set by the board',
-    );
-    expect(trusteeTrack.closesOn.citation.citation).toBe(
+    expect(papersVillageTrack.whereToFile?.value).toBe('the municipal clerk');
+    expect(papersVillageTrack.closesOn.citation.citation).toBe(
       'Wis. Stat. 8.05(3)(a), (4)(a), 8.10(2)(a)',
     );
   });

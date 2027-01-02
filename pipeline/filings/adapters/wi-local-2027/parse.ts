@@ -147,7 +147,34 @@ const DECLARATION_SECTION_RE =
   /\b(?:declaration\s+of\s+candidacy|candidates?\s+filed|candidate\s+listing|spring\s+election\s+candidate)\b/iu;
 
 const OFFICE_HEADING_RE =
-  /\b(alderperson|alderman|alderwoman|common\s+council|city\s+council|council\s+member|mayor|municipal\s+judge|village\s+president|village\s+trustee|town\s+board\s+chair(?:person)?|town\s+supervisor|school\s+board(?:\s+member)?)\b/iu;
+  /\b(alderperson|alderman|alderwoman|common\s+council|city\s+council(?:\s+member)?|city\s+councilor|councilor|council\s+member|mayor|municipal\s+judge|circuit\s+court\s+judge|court\s+of\s+appeals\s+judge|county\s+executive|county\s+supervisor|village\s+president|village\s+trustee|town\s+board\s+chair(?:person)?|town\s+supervisor|school\s+board(?:\s+member)?)\b/iu;
+
+const STOP_SECTION_HEADING_RE =
+  /\b(?:former\s+candidates?|past\s+elections?|prior\s+elections?|previous\s+elections?|archived?\s+(?:elections?|candidates?)|historical\s+(?:elections?|candidates?))\b/iu;
+
+const UPDATED_OR_AS_OF_RE = /\b(?:updated|as\s+of|revised|posted|last\s+modified|printed)\b/iu;
+
+function isPriorElectionHeading(headingText: string, targetYear: number): boolean {
+  const clean = headingText.replace(/\s+/gu, ' ').trim();
+  if (clean === '') return false;
+  if (STOP_SECTION_HEADING_RE.test(clean)) return true;
+  if (UPDATED_OR_AS_OF_RE.test(clean)) return false;
+  const years = [...clean.matchAll(/\b(20\d{2})\b/gu)].map((m) => Number(m[1]));
+  if (years.length === 0) return false;
+  // If the heading also mentions the target year (e.g. "2026-2027"), keep parsing.
+  if (years.some((y) => y >= targetYear)) return false;
+  // Only stop when the heading explicitly marks a prior election year (e.g. "2026 Spring Election", "2026 Candidates", "April 2026").
+  if (
+    years.some((y) => y < targetYear) &&
+    (/\b(?:election|spring|candidate|candidates|ballot|april|february|primary|general|filing|filings|race|races|committee)\b/iu.test(
+      clean,
+    ) ||
+      /^20\d{2}\b/u.test(clean))
+  ) {
+    return true;
+  }
+  return false;
+}
 
 function isValidIsoDate(value: string): boolean {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(value);
@@ -215,13 +242,21 @@ function isContactCell(text: string): boolean {
 function normalizeDistrictLabel(raw: string): string | null {
   const cleaned = raw.replace(/\s+/gu, ' ').trim();
   if (cleaned === '') return null;
+  const branch = /^(?:branch|br\.?)\s*#?\s*(\d{1,2})$/iu.exec(cleaned);
+  if (branch?.[1] !== undefined) {
+    return `Branch ${branch[1]}`;
+  }
   const named =
-    /^(?:(?:aldermanic\s+)?district|dist\.?|ward)\s*(?:no\.?\s*)?#?\s*(\d{1,2})$/iu.exec(cleaned);
+    /^(?:(?:aldermanic\s+|council\s+|supervisory\s+)?district|dist\.?|ward)\s*(?:no\.?\s*)?#?\s*(\d{1,2})$/iu.exec(
+      cleaned,
+    );
   if (named?.[1] !== undefined) {
     const prefix = /^ward\b/iu.test(cleaned) ? 'Ward' : 'District';
     return `${prefix} ${named[1]}`;
   }
-  const ordinal = /^(\d{1,2})(?:st|nd|rd|th)\s+(?:aldermanic\s+)?district$/iu.exec(cleaned);
+  const ordinal = /^(\d{1,2})(?:st|nd|rd|th)\s+(?:aldermanic\s+|council\s+)?district$/iu.exec(
+    cleaned,
+  );
   if (ordinal?.[1] !== undefined) {
     return `District ${ordinal[1]}`;
   }
@@ -236,8 +271,12 @@ function normalizeDistrictLabel(raw: string): string | null {
 }
 
 function extractDistrictFromHeading(text: string): string | null {
+  const branch = /\bbranch\s*#?\s*(\d{1,2})\b/iu.exec(text);
+  if (branch?.[1] !== undefined) {
+    return `Branch ${branch[1]}`;
+  }
   const m =
-    /\b(?:(?:aldermanic\s+)?district|dist\.?|ward)\s*(?:no\.?\s*)?#?\s*(\d{1,2})\b|\b(\d{1,2})(?:st|nd|rd|th)\s+(?:aldermanic\s+)?district\b/iu.exec(
+    /\b(?:(?:aldermanic\s+|council\s+|supervisory\s+)?district|dist\.?|ward)\s*(?:no\.?\s*)?#?\s*(\d{1,2})\b|\b(\d{1,2})(?:st|nd|rd|th)\s+(?:aldermanic\s+|council\s+)?(?:district|councilor)\b/iu.exec(
       text,
     );
   if (m === null) {
@@ -253,9 +292,13 @@ function normalizeOfficeHeading(text: string): string | null {
   if (m?.[1] === undefined) return null;
   const lower = m[1].toLowerCase();
   if (/alder|common\s+council/u.test(lower)) return 'Alderperson';
-  if (/city\s+council|council\s+member/u.test(lower)) return 'City Council Member';
+  if (/city\s+council|councilor|council\s+member/u.test(lower)) return 'City Council Member';
   if (/mayor/u.test(lower)) return 'Mayor';
+  if (/circuit\s+court\s+judge/u.test(lower)) return 'Circuit Court Judge';
+  if (/court\s+of\s+appeals\s+judge/u.test(lower)) return 'Court of Appeals Judge';
   if (/municipal\s+judge/u.test(lower)) return 'Municipal Judge';
+  if (/county\s+executive/u.test(lower)) return 'County Executive';
+  if (/county\s+supervisor/u.test(lower)) return 'County Supervisor';
   if (/village\s+president/u.test(lower)) return 'Village President';
   if (/village\s+trustee/u.test(lower)) return 'Village Trustee';
   if (/town\s+board\s+chair/u.test(lower)) return 'Town Board Chairperson';
@@ -332,6 +375,7 @@ function clusterItemsIntoRows(items: readonly PdfTextItem[]): VisualRow[] {
 
 type ColumnKind =
   | 'name'
+  | 'office'
   | 'district'
   | 'private'
   | 'registration'
@@ -346,6 +390,7 @@ type ColumnAnchor = {
 
 type ColumnLayout = {
   readonly nameX: number;
+  readonly officeX: number | null;
   readonly districtX: number | null;
   readonly registrationX: number;
   readonly nominationPapersX: number;
@@ -370,7 +415,10 @@ function classifyHeaderToken(text: string): ColumnKind | null {
   if (/^(?:candidate(?:\s+name)?|name|incumbent(?:\s+name)?)$/iu.test(lower)) {
     return 'name';
   }
-  if (/^(?:district|dist\.?|aldermanic\s+dist(?:rict)?|ward)$/iu.test(lower)) {
+  if (/^(?:office|office\s+sought|position|seat)$/iu.test(lower)) {
+    return 'office';
+  }
+  if (/^(?:district|dist\.?|aldermanic\s+dist(?:rict)?|ward|branch)$/iu.test(lower)) {
     return 'district';
   }
   if (/\b(?:registration|cf-?1|campaign\s+reg)\b/iu.test(lower)) {
@@ -442,6 +490,7 @@ function detectColumnLayout(rows: readonly VisualRow[]): ColumnLayout {
   const findX = (kind: ColumnKind): number | null =>
     anchors.find((a) => a.kind === kind)?.x ?? null;
   const nameX = findX('name') ?? DEFAULT_NEENAH_ANCHORS.name;
+  const officeX = findX('office');
   const districtX = findX('district');
   const registrationX = findX('registration') ?? DEFAULT_NEENAH_ANCHORS.registration;
   const nominationPapersX = findX('nominationPapers') ?? DEFAULT_NEENAH_ANCHORS.nominationPapers;
@@ -472,6 +521,7 @@ function detectColumnLayout(rows: readonly VisualRow[]): ColumnLayout {
   // is dropped before classification if it is contact-like or clearly outside the name band.
   return {
     nameX,
+    officeX,
     districtX,
     registrationX,
     nominationPapersX,
@@ -735,31 +785,54 @@ export function parseNeenahCandidateLogItems(
       const headingDistrict = extractDistrictFromHeading(fullLine);
       if (headingOffice !== null || headingDistrict !== null) {
         if (headingOffice !== null) currentOffice = headingOffice;
-        if (headingDistrict !== null) currentDeclarationDistrict = headingDistrict;
+        if (headingDistrict !== null) {
+          currentDeclarationDistrict = headingDistrict;
+        } else if (headingOffice === 'Mayor' || headingOffice === 'County Executive') {
+          currentDeclarationDistrict = null;
+        }
+        // If this row also has an explicit name column distinct from the office column (e.g.
+        // Stevens Point / Manitowoc / Brown County PDFs where rows may omit dates), fall through.
+        if (layout.officeX === null) continue;
+      } else if (layout.officeX === null) {
+        // Skip title/banner/footer lines.
         continue;
       }
-      // Skip title/banner/footer lines.
-      continue;
     }
 
     // Drop private/contact columns in memory BEFORE classification!
     const nameTokens: string[] = [];
+    let rowOffice: string | null = null;
     let rowDistrict: string | null = null;
     let registrationDate: string | null = null;
     let nominationPapersDate: string | null = null;
     let declarationDate: string | null = null;
+    let fallbackDate: string | null = null;
 
     const firstDateAnchorX = Math.min(
       layout.registrationX,
       layout.nominationPapersX,
       layout.declarationX,
     );
+    const rightNeighbors: number[] = [];
+    for (const [left] of layout.privateRanges) {
+      if (left > layout.nameX) rightNeighbors.push(left);
+    }
+    if (layout.officeX !== null && layout.officeX > layout.nameX) {
+      rightNeighbors.push((layout.nameX + layout.officeX) / 2);
+    }
+    if (layout.districtX !== null && layout.districtX > layout.nameX) {
+      rightNeighbors.push((layout.nameX + layout.districtX) / 2);
+    }
+    const nameLeftBound =
+      layout.officeX !== null && layout.officeX < layout.nameX
+        ? (layout.officeX + layout.nameX) / 2
+        : layout.districtX !== null && layout.districtX < layout.nameX
+          ? (layout.districtX + layout.nameX) / 2
+          : 0;
     const nameRightBound =
-      layout.privateRanges.length > 0
-        ? Math.min(...layout.privateRanges.map(([left]) => left))
-        : layout.districtX !== null && layout.districtX > layout.nameX
-          ? (layout.nameX + layout.districtX) / 2
-          : Math.min(firstDateAnchorX - 45, layout.nameX + 185);
+      rightNeighbors.length > 0
+        ? Math.min(...rightNeighbors)
+        : Math.min(firstDateAnchorX - 45, layout.nameX + 185);
 
     for (const item of row.items) {
       // 1. Drop private column ranges immediately before any classification.
@@ -778,11 +851,26 @@ export function parseNeenahCandidateLogItems(
           nominationPapersDate = parsedDate;
         } else if (col === 'declaration') {
           declarationDate = parsedDate;
+        } else if (fallbackDate === null) {
+          fallbackDate = parsedDate;
         }
         continue;
       }
 
-      // 3. Check explicit district column if present in the table header.
+      // 3. Check explicit office column if present in the table header.
+      if (
+        layout.officeX !== null &&
+        Math.abs(item.x - layout.officeX) <= 65 &&
+        item.x < nameLeftBound + 1
+      ) {
+        const off = normalizeOfficeHeading(item.str);
+        if (off !== null) rowOffice = off;
+        const inlineDist = extractDistrictFromHeading(item.str);
+        if (inlineDist !== null) rowDistrict = inlineDist;
+        continue;
+      }
+
+      // 4. Check explicit district column if present in the table header.
       if (layout.districtX !== null && Math.abs(item.x - layout.districtX) <= 35) {
         const dist = normalizeDistrictLabel(item.str);
         if (dist !== null) {
@@ -791,14 +879,14 @@ export function parseNeenahCandidateLogItems(
         }
       }
 
-      // 4. Drop any contact-like cell anywhere on the row before name classification.
+      // 5. Drop any contact-like cell anywhere on the row before name classification.
       if (isContactCell(item.str)) {
         strippedPiiColumns += 1;
         continue;
       }
 
-      // 5. Keep only items in the candidate name column band.
-      if (item.x < nameRightBound) {
+      // 6. Keep only items in the candidate name column band.
+      if (item.x >= nameLeftBound && item.x < nameRightBound) {
         nameTokens.push(item.str);
       } else {
         // Items sitting between the name band and the date columns are private/unpermitted columns.
@@ -808,17 +896,23 @@ export function parseNeenahCandidateLogItems(
 
     const candidateName = cleanPersonNamePreservingSuffix(nameTokens.join(' '));
     if (candidateName === null) {
-      errors += 1;
+      if (rowDates.length > 0) errors += 1;
       continue;
     }
 
-    const districtText = rowDistrict ?? currentDeclarationDistrict;
+    const effectiveOffice = rowOffice ?? currentOffice;
+    const districtText =
+      rowDistrict ??
+      (effectiveOffice === 'Mayor' || effectiveOffice === 'County Executive'
+        ? null
+        : currentDeclarationDistrict);
+    const effectiveDecl = declarationDate ?? fallbackDate;
     const rowActions: WiLocalActionEvent[] = [];
     if (registrationDate !== null) {
       rowActions.push({
         clerk,
         jurisdictionName,
-        officeText: currentOffice,
+        officeText: effectiveOffice,
         districtText,
         candidateName,
         actionKind: 'campaign_registration',
@@ -830,7 +924,7 @@ export function parseNeenahCandidateLogItems(
       rowActions.push({
         clerk,
         jurisdictionName,
-        officeText: currentOffice,
+        officeText: effectiveOffice,
         districtText,
         candidateName,
         actionKind: 'nomination_papers',
@@ -838,27 +932,27 @@ export function parseNeenahCandidateLogItems(
         sourceUrl: meta.sourceUrl,
       });
     }
-    if (declarationDate !== null) {
+    if (effectiveDecl !== null) {
       rowActions.push({
         clerk,
         jurisdictionName,
-        officeText: currentOffice,
+        officeText: effectiveOffice,
         districtText,
         candidateName,
         actionKind: 'declaration_of_candidacy',
-        actionDate: declarationDate,
+        actionDate: effectiveDecl,
         sourceUrl: meta.sourceUrl,
       });
     }
 
     // Prioritize declaration date as filed_on for this form; fall back to papers/registration.
-    const filedOn = declarationDate ?? nominationPapersDate ?? registrationDate;
-    if (filedOn === null) {
+    const filedOn = effectiveDecl ?? nominationPapersDate ?? registrationDate;
+    if (filedOn === null && layout.officeX === null) {
       errors += 1;
       continue;
     }
 
-    const declKey = `${clerk}|${currentOffice.toLowerCase()}|${(districtText ?? '').toLowerCase()}|${candidateName.toLowerCase()}`;
+    const declKey = `${clerk}|${effectiveOffice.toLowerCase()}|${(districtText ?? '').toLowerCase()}|${candidateName.toLowerCase()}`;
     if (seenDecl.has(declKey)) continue;
     seenDecl.add(declKey);
 
@@ -866,12 +960,12 @@ export function parseNeenahCandidateLogItems(
     declarations.push({
       clerk,
       jurisdictionName,
-      officeText: currentOffice,
+      officeText: effectiveOffice,
       districtText,
       candidateName,
       registrationDate,
       nominationPapersDate,
-      declarationDate,
+      declarationDate: effectiveDecl,
       filedOn,
       actions: rowActions,
       sourceUrl: meta.sourceUrl,
@@ -892,9 +986,12 @@ export function parseNeenahCandidateLogItems(
 }
 
 /**
- * Parses HTML candidate/noncandidacy tables from companion Wisconsin municipal clerk pages
- * (e.g., City of Eau Claire) while stripping private columns in memory and keeping declarations
- * and noncandidacy notices strictly separated.
+ * Parses HTML candidate/noncandidacy tables and heading-grouped lists from companion Wisconsin
+ * municipal clerk pages (e.g., Eau Claire, Superior, Green Bay) while:
+ * - taking office and district context from preceding section headings;
+ * - stopping cleanly at prior-year election headings (e.g. 2026) and `Former Candidates` sections;
+ * - stripping private contact columns/strings in memory and keeping declarations and noncandidacy
+ *   notices strictly separated.
  */
 export function parseWiLocalClerkHtml(
   html: string,
@@ -906,6 +1003,7 @@ export function parseWiLocalClerkHtml(
   },
 ): WiLocalClerkParseResult {
   const electionDate = meta.electionDate ?? WI_LOCAL_2027_ELECTION_DATE;
+  const targetYear = Number(electionDate.slice(0, 4)) || 2027;
   const $ = load(html);
   $('script, style, noscript, nav, footer').remove();
 
@@ -918,164 +1016,292 @@ export function parseWiLocalClerkHtml(
   const declarations: WiLocalDeclarationRecord[] = [];
   const noncandidacyNotices: WiLocalNoncandidacyNoticeEvent[] = [];
   const actions: WiLocalActionEvent[] = [];
+  const seenDecl = new Set<string>();
+  const seenNoncand = new Set<string>();
   let strippedPiiColumns = 0;
   let errors = 0;
 
-  for (const table of $('table').toArray()) {
-    const trs = $(table).find('tr').toArray();
-    if (trs.length === 0) continue;
+  let currentOffice = 'City Council Member';
+  let currentDistrict: string | null = null;
+  let inNoncandSection = false;
+  let sawOfficeHeading = false;
 
-    // Require actual table header cells to identify columns.
-    const firstRow = trs[0];
-    if (firstRow === undefined) continue;
-    const headerCells = $(firstRow)
-      .find('th, td')
-      .toArray()
-      .map((cell) => $(cell).text().replace(/\s+/gu, ' ').trim());
-    const hasTh = $(firstRow).find('th').length > 0;
-    if (!hasTh && !headerCells.some((h) => classifyHeaderToken(h) !== null)) continue;
-
-    const prevHeading = $(table).prevAll('h1, h2, h3, h4, p').first().text();
-    const isNoncandTable =
-      NONCANDIDACY_SECTION_RE.test(prevHeading) ||
-      headerCells.some((h) => /\bnon[-\s]?candidacy|el-?163\b/iu.test(h));
-
-    const colKinds = headerCells.map((h) => {
-      if (/\b(?:address|phone|telephone|email|e-mail|contact)\b/iu.test(h)) return 'private';
-      if (/\b(?:candidate|name|incumbent)\b/iu.test(h)) return 'name';
-      if (/\b(?:office|position|seat)\b/iu.test(h)) return 'office';
-      if (/\b(?:district|dist\.?|ward)\b/iu.test(h)) return 'district';
-      if (/\b(?:registration|cf-?1)\b/iu.test(h)) return 'registration';
-      if (/\b(?:nomination|papers)\b/iu.test(h)) return 'nominationPapers';
-      if (/\b(?:declaration|el-?162)\b/iu.test(h)) return 'declaration';
-      if (/\b(?:date|filed|received)\b/iu.test(h)) return 'date';
-      return 'other';
-    });
-
-    for (const tr of trs.slice(1)) {
-      const cells = $(tr)
-        .find('td, th')
-        .toArray()
-        .map((cell) => $(cell).text().replace(/\s+/gu, ' ').trim());
-      if (cells.length === 0) continue;
-
-      let rawName = '';
-      let rawOffice = 'City Council Member';
-      let rawDistrict: string | null = null;
-      let regDate: string | null = null;
-      let papersDate: string | null = null;
-      let declDate: string | null = null;
-      let genericDate: string | null = null;
-
-      for (let idx = 0; idx < cells.length; idx += 1) {
-        const val = cells[idx] ?? '';
-        const kind = colKinds[idx] ?? 'other';
-        if (kind === 'private') {
-          if (val !== '') strippedPiiColumns += 1;
-          continue;
-        }
-        if (isContactCell(val)) {
-          strippedPiiColumns += 1;
-          continue;
-        }
-        if (kind === 'name') {
-          rawName = val;
-        } else if (kind === 'office') {
-          const off = normalizeOfficeHeading(val);
-          if (off !== null) rawOffice = off;
-          const inlineDist = extractDistrictFromHeading(val);
-          if (inlineDist !== null) rawDistrict = inlineDist;
-        } else if (kind === 'district') {
-          rawDistrict = normalizeDistrictLabel(val);
-        } else if (kind === 'registration') {
-          regDate = parseWiUsDate(val);
-        } else if (kind === 'nominationPapers') {
-          papersDate = parseWiUsDate(val);
-        } else if (kind === 'declaration') {
-          declDate = parseWiUsDate(val);
-        } else if (kind === 'date') {
-          genericDate = parseWiUsDate(val);
-        }
-      }
-
-      const personName = cleanPersonNamePreservingSuffix(rawName);
-      if (personName === null) {
-        if (declDate !== null || papersDate !== null || genericDate !== null) errors += 1;
-        continue;
-      }
-
-      if (isNoncandTable) {
-        noncandidacyNotices.push({
-          kind: 'notification_of_noncandidacy',
-          clerk: meta.clerk,
-          jurisdictionName: meta.jurisdictionName,
-          officeText: rawOffice,
-          districtText: rawDistrict,
-          incumbentName: personName,
-          filedOn: genericDate ?? declDate,
-          electionDate,
-          amendmentUrl: meta.sourceUrl,
-          removesIncumbent: false,
-          infersOpenSeat: false,
-          infersWithdrawal: false,
-        });
-        continue;
-      }
-
-      const effectiveDecl = declDate ?? genericDate;
-      const filedOn = effectiveDecl ?? papersDate ?? regDate;
-      const rowActions: WiLocalActionEvent[] = [];
-      if (regDate !== null) {
-        rowActions.push({
-          clerk: meta.clerk,
-          jurisdictionName: meta.jurisdictionName,
-          officeText: rawOffice,
-          districtText: rawDistrict,
-          candidateName: personName,
-          actionKind: 'campaign_registration',
-          actionDate: regDate,
-          sourceUrl: meta.sourceUrl,
-        });
-      }
-      if (papersDate !== null) {
-        rowActions.push({
-          clerk: meta.clerk,
-          jurisdictionName: meta.jurisdictionName,
-          officeText: rawOffice,
-          districtText: rawDistrict,
-          candidateName: personName,
-          actionKind: 'nomination_papers',
-          actionDate: papersDate,
-          sourceUrl: meta.sourceUrl,
-        });
-      }
-      if (effectiveDecl !== null) {
-        rowActions.push({
-          clerk: meta.clerk,
-          jurisdictionName: meta.jurisdictionName,
-          officeText: rawOffice,
-          districtText: rawDistrict,
-          candidateName: personName,
-          actionKind: 'declaration_of_candidacy',
-          actionDate: effectiveDecl,
-          sourceUrl: meta.sourceUrl,
-        });
-      }
-
-      actions.push(...rowActions);
-      declarations.push({
+  const pushCandidate = (entry: {
+    readonly personName: string;
+    readonly officeText: string;
+    readonly districtText: string | null;
+    readonly isNoncand: boolean;
+    readonly regDate: string | null;
+    readonly papersDate: string | null;
+    readonly declDate: string | null;
+  }): void => {
+    if (entry.isNoncand) {
+      const ncKey = `${meta.clerk}|${entry.officeText.toLowerCase()}|${(entry.districtText ?? '').toLowerCase()}|${entry.personName.toLowerCase()}|${entry.declDate ?? ''}`;
+      if (seenNoncand.has(ncKey)) return;
+      seenNoncand.add(ncKey);
+      noncandidacyNotices.push({
+        kind: 'notification_of_noncandidacy',
         clerk: meta.clerk,
         jurisdictionName: meta.jurisdictionName,
-        officeText: rawOffice,
-        districtText: rawDistrict,
-        candidateName: personName,
-        registrationDate: regDate,
-        nominationPapersDate: papersDate,
-        declarationDate: effectiveDecl,
-        filedOn,
-        actions: rowActions,
+        officeText: entry.officeText,
+        districtText: entry.districtText,
+        incumbentName: entry.personName,
+        filedOn: entry.declDate,
+        electionDate,
+        amendmentUrl: meta.sourceUrl,
+        removesIncumbent: false,
+        infersOpenSeat: false,
+        infersWithdrawal: false,
+      });
+      return;
+    }
+
+    const declKey = `${meta.clerk}|${entry.officeText.toLowerCase()}|${(entry.districtText ?? '').toLowerCase()}|${entry.personName.toLowerCase()}`;
+    if (seenDecl.has(declKey)) return;
+    seenDecl.add(declKey);
+
+    const filedOn = entry.declDate ?? entry.papersDate ?? entry.regDate;
+    const rowActions: WiLocalActionEvent[] = [];
+    if (entry.regDate !== null) {
+      rowActions.push({
+        clerk: meta.clerk,
+        jurisdictionName: meta.jurisdictionName,
+        officeText: entry.officeText,
+        districtText: entry.districtText,
+        candidateName: entry.personName,
+        actionKind: 'campaign_registration',
+        actionDate: entry.regDate,
         sourceUrl: meta.sourceUrl,
       });
+    }
+    if (entry.papersDate !== null) {
+      rowActions.push({
+        clerk: meta.clerk,
+        jurisdictionName: meta.jurisdictionName,
+        officeText: entry.officeText,
+        districtText: entry.districtText,
+        candidateName: entry.personName,
+        actionKind: 'nomination_papers',
+        actionDate: entry.papersDate,
+        sourceUrl: meta.sourceUrl,
+      });
+    }
+    if (entry.declDate !== null) {
+      rowActions.push({
+        clerk: meta.clerk,
+        jurisdictionName: meta.jurisdictionName,
+        officeText: entry.officeText,
+        districtText: entry.districtText,
+        candidateName: entry.personName,
+        actionKind: 'declaration_of_candidacy',
+        actionDate: entry.declDate,
+        sourceUrl: meta.sourceUrl,
+      });
+    }
+
+    actions.push(...rowActions);
+    declarations.push({
+      clerk: meta.clerk,
+      jurisdictionName: meta.jurisdictionName,
+      officeText: entry.officeText,
+      districtText: entry.districtText,
+      candidateName: entry.personName,
+      registrationDate: entry.regDate,
+      nominationPapersDate: entry.papersDate,
+      declarationDate: entry.declDate,
+      filedOn,
+      actions: rowActions,
+      sourceUrl: meta.sourceUrl,
+    });
+  };
+
+  // Walk headings, tables, and lists in document order so heading context stays exact and
+  // prior-year / Former Candidates sections halt parsing cleanly.
+  const nodes = $('h1, h2, h3, h4, h5, table, ul, ol').toArray();
+  for (const el of nodes) {
+    // Skip nested lists/headings inside a table (tables are processed as whole units).
+    if ($(el).parents('table').length > 0) continue;
+
+    const tag = el.tagName.toLowerCase();
+    if (tag === 'h1' || tag === 'h2' || tag === 'h3' || tag === 'h4' || tag === 'h5') {
+      const text = $(el).text().replace(/\s+/gu, ' ').trim();
+      if (text === '') continue;
+      if (isPriorElectionHeading(text, targetYear)) {
+        break;
+      }
+      if (NONCANDIDACY_SECTION_RE.test(text)) {
+        inNoncandSection = true;
+        const headingOffice = normalizeOfficeHeading(text);
+        if (headingOffice !== null) {
+          currentOffice = headingOffice;
+          sawOfficeHeading = true;
+        }
+        const headingDist = extractDistrictFromHeading(text);
+        currentDistrict = headingDist;
+        continue;
+      }
+      if (DECLARATION_SECTION_RE.test(text)) {
+        inNoncandSection = false;
+      }
+      const headingOffice = normalizeOfficeHeading(text);
+      const headingDist = extractDistrictFromHeading(text);
+      if (headingOffice !== null || headingDist !== null) {
+        if (headingOffice !== null) {
+          currentOffice = headingOffice;
+          sawOfficeHeading = true;
+          // Reset district when changing to a non-districted office or a new office without district.
+          currentDistrict = headingDist;
+        } else if (headingDist !== null) {
+          currentDistrict = headingDist;
+          sawOfficeHeading = true;
+        }
+      }
+      continue;
+    }
+
+    if (tag === 'table') {
+      const trs = $(el).find('tr').toArray();
+      if (trs.length === 0) continue;
+
+      const captionText = $(el).find('caption').text().replace(/\s+/gu, ' ').trim();
+      if (captionText !== '' && isPriorElectionHeading(captionText, targetYear)) {
+        break;
+      }
+
+      // Check immediate preceding paragraph/heading for stop guard or office/district context.
+      const prevEl = $(el).prevAll('h1, h2, h3, h4, h5, p').first();
+      const prevText = prevEl.text().replace(/\s+/gu, ' ').trim();
+      if (prevText !== '' && isPriorElectionHeading(prevText, targetYear)) {
+        break;
+      }
+
+      const firstRow = trs[0];
+      if (firstRow === undefined) continue;
+      const headerCells = $(firstRow)
+        .find('th, td')
+        .toArray()
+        .map((cell) => $(cell).text().replace(/\s+/gu, ' ').trim());
+      const hasTh = $(firstRow).find('th').length > 0;
+      if (!hasTh && !headerCells.some((h) => classifyHeaderToken(h) !== null)) continue;
+
+      const tableOffice =
+        normalizeOfficeHeading(captionText) ?? normalizeOfficeHeading(prevText) ?? currentOffice;
+      const tableDistrict =
+        extractDistrictFromHeading(captionText) ??
+        extractDistrictFromHeading(prevText) ??
+        currentDistrict;
+      const isNoncandTable =
+        inNoncandSection ||
+        NONCANDIDACY_SECTION_RE.test(captionText) ||
+        NONCANDIDACY_SECTION_RE.test(prevText) ||
+        headerCells.some((h) => /\bnon[-\s]?candidacy|el-?163\b/iu.test(h));
+
+      const colKinds = headerCells.map((h) => {
+        if (/\b(?:address|phone|telephone|email|e-mail|contact)\b/iu.test(h)) return 'private';
+        if (/\b(?:candidate|name|incumbent)\b/iu.test(h)) return 'name';
+        if (/\b(?:office|position|seat)\b/iu.test(h)) return 'office';
+        if (/\b(?:district|dist\.?|ward|branch)\b/iu.test(h)) return 'district';
+        if (/\b(?:registration|cf-?1)\b/iu.test(h)) return 'registration';
+        if (/\b(?:nomination|papers)\b/iu.test(h)) return 'nominationPapers';
+        if (/\b(?:declaration|el-?162)\b/iu.test(h)) return 'declaration';
+        if (/\b(?:date|filed|received)\b/iu.test(h)) return 'date';
+        return 'other';
+      });
+
+      for (const tr of trs.slice(1)) {
+        const cells = $(tr)
+          .find('td, th')
+          .toArray()
+          .map((cell) => $(cell).text().replace(/\s+/gu, ' ').trim());
+        if (cells.length === 0) continue;
+
+        let rawName = '';
+        let rawOffice = tableOffice;
+        let rawDistrict: string | null = tableDistrict;
+        let regDate: string | null = null;
+        let papersDate: string | null = null;
+        let declDate: string | null = null;
+        let genericDate: string | null = null;
+
+        for (let idx = 0; idx < cells.length; idx += 1) {
+          const val = cells[idx] ?? '';
+          const kind = colKinds[idx] ?? 'other';
+          if (kind === 'private') {
+            if (val !== '') strippedPiiColumns += 1;
+            continue;
+          }
+          if (isContactCell(val)) {
+            strippedPiiColumns += 1;
+            continue;
+          }
+          if (kind === 'name') {
+            rawName = val;
+          } else if (kind === 'office') {
+            const off = normalizeOfficeHeading(val);
+            if (off !== null) rawOffice = off;
+            const inlineDist = extractDistrictFromHeading(val);
+            if (inlineDist !== null) rawDistrict = inlineDist;
+          } else if (kind === 'district') {
+            rawDistrict = normalizeDistrictLabel(val);
+          } else if (kind === 'registration') {
+            regDate = parseWiUsDate(val);
+          } else if (kind === 'nominationPapers') {
+            papersDate = parseWiUsDate(val);
+          } else if (kind === 'declaration') {
+            declDate = parseWiUsDate(val);
+          } else if (kind === 'date') {
+            genericDate = parseWiUsDate(val);
+          }
+        }
+
+        const personName = cleanPersonNamePreservingSuffix(rawName);
+        if (personName === null) {
+          if (declDate !== null || papersDate !== null || genericDate !== null) errors += 1;
+          continue;
+        }
+
+        pushCandidate({
+          personName,
+          officeText: rawOffice,
+          districtText: rawDistrict,
+          isNoncand: isNoncandTable,
+          regDate,
+          papersDate,
+          declDate: declDate ?? genericDate,
+        });
+      }
+      continue;
+    }
+
+    // Structured bulleted/numbered lists under an explicit office/district heading (e.g. Green Bay).
+    if ((tag === 'ul' || tag === 'ol') && sawOfficeHeading) {
+      for (const li of $(el).children('li').toArray()) {
+        const rawText = $(li).text().replace(/\s+/gu, ' ').trim();
+        if (rawText === '') continue;
+        if (isPriorElectionHeading(rawText, targetYear)) break;
+        const inlineDate = parseWiUsDate(rawText);
+        // Strip trailing date, parenthetical notes, or dash-separated contact/status details.
+        const nameSegment =
+          rawText
+            .replace(/\b\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}\b.*$/u, '')
+            .split(/\s*(?:[-–—|]|,\s*\d)/u)[0]
+            ?.trim() ?? '';
+        if (isContactCell(rawText)) {
+          strippedPiiColumns += 1;
+        }
+        const personName = cleanPersonNamePreservingSuffix(nameSegment);
+        if (personName === null) continue;
+        const isRowNoncand = inNoncandSection || NONCANDIDACY_SECTION_RE.test(rawText);
+        pushCandidate({
+          personName,
+          officeText: currentOffice,
+          districtText: currentDistrict,
+          isNoncand: isRowNoncand,
+          regDate: null,
+          papersDate: null,
+          declDate: inlineDate,
+        });
+      }
     }
   }
 

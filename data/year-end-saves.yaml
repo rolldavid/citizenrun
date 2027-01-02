@@ -153,6 +153,7 @@
 
 - entry: ga-governor-orders
   state: GA
+  local_only: true
   windows:
     - { from: '2026-12-26', to: '2027-01-31' }
   recipe:
@@ -181,15 +182,8 @@
   recipe:
     kind: get_list
     urls:
-      - https://www.colorado.gov/governor/2019-executive-orders
-      - https://www.colorado.gov/governor/2020-executive-orders
-      - https://www.colorado.gov/governor/2021-executive-orders
-      - https://www.colorado.gov/governor/2022-executive-orders
-      - https://www.colorado.gov/governor/2023-executive-orders
-      - https://www.colorado.gov/governor/2024-executive-orders
-      - https://www.colorado.gov/governor/2025-executive-orders
-      - https://www.colorado.gov/governor/2026-executive-orders
-    follow: 'drive\.google\.com/file/d/[A-Za-z0-9_-]+'
+      - https://spl.cde.state.co.us/artemis/goserials/go4312internet/
+    follow: '\.pdf(?:\?|$)'
     max_follow: 1000
 
 - entry: ca-governor-orders
@@ -211,9 +205,9 @@
   recipe:
     kind: get_list
     urls:
-      - https://www.maine.gov/governor/mills/official_documents
+      - https://legislature.maine.gov/lawlib/lldl/execorders/eomaster.html
     follow: '\.pdf(?:\?|$)'
-    max_follow: 100
+    max_follow: 200
 
 - entry: il-pollresults
   state: IL
@@ -272,6 +266,8 @@
     - { from: '2026-12-26', to: '2027-01-31' }
   recipe:
     kind: get_list
+    delay_ms: 1500
+    retries: 1
     urls:
       - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=01&map=CTY
       - https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=02&map=CTY

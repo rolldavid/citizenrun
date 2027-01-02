@@ -417,8 +417,11 @@ describe('HI statewide part', () => {
     });
   });
 
-  it('results have no computed certification date', () => {
-    expect(rules.certificationDate({ office: HOUSE, contest: general('2026-11-03') })).toBeNull();
+  it('returns the verified 2026 general certification date and null for other elections', () => {
+    const cert2026 = rules.certificationDate({ office: HOUSE, contest: general('2026-11-03') });
+    expect(cert2026?.value).toBe('2026-11-24');
+    expect(cert2026?.citation.sourceUrl).toBe('https://elections.hawaii.gov/election-results/');
+    expect(rules.certificationDate({ office: HOUSE, contest: general('2028-11-07') })).toBeNull();
   });
 
   it('run plans pass the shared check', () => {

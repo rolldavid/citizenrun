@@ -9,9 +9,10 @@ import { OWN_SITE_PARSER_IDS } from '../index.ts';
 import { parseRollCalls as parseAr } from './ar-votes.ts';
 import { NATIVE_PARSERS, NATIVE_PARSER_IDS, nativeParser } from './index.ts';
 import { FIXTURES } from './native.fixtures.ts';
+import { NATIVE_READERS } from './readers.ts';
 
 describe('the native parser registry', () => {
-  it('names the ten native parsers, none sharing an id with an own-site parser', () => {
+  it('names the eleven native parsers, none sharing an id with an own-site parser', () => {
     expect(NATIVE_PARSER_IDS).toEqual([
       'ar-votes',
       'ca-pubinfo',
@@ -19,6 +20,7 @@ describe('the native parser registry', () => {
       'fl-votes',
       'mo-journal',
       'nd-rollcalls',
+      'nh-rollcalls',
       'ny-openleg',
       'pa-rollcalls',
       'tx-journal',
@@ -31,6 +33,7 @@ describe('the native parser registry', () => {
       'FL',
       'MO',
       'ND',
+      'NH',
       'NY',
       'PA',
       'TX',
@@ -38,6 +41,7 @@ describe('the native parser registry', () => {
     ]);
     for (const id of NATIVE_PARSER_IDS) {
       expect(OWN_SITE_PARSER_IDS as readonly string[]).not.toContain(id);
+      expect(typeof NATIVE_READERS[id]).toBe('function');
     }
     expect(nativeParser('ar-votes')?.parseRollCalls).toBe(parseAr);
     expect(nativeParser('wa-lws')).toBeNull();

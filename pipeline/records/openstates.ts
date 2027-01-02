@@ -39,7 +39,9 @@ import type { IngestOutput } from './build-inputs.ts';
 import { DAILY_PARSER_IDS, loadDailyFiles } from './daily-file.ts';
 import type { DailyParserId, DailyRecordsFile } from './daily-file.ts';
 import {
+  applySessionHandover,
   buildIncomingRoster,
+  hasIncomingSessionSource,
   loadIncomingSessionMembers,
 } from './daily/parsers/incoming-members.ts';
 import type { KnownSeatPerson } from './daily/parsers/incoming-members.ts';
@@ -54,12 +56,15 @@ import type {
   AliasEntry,
   OwnSiteContext,
   OwnSiteParser,
+  OwnSiteParserId,
   OwnSiteReport,
   OwnSiteResult,
   OwnSiteRows,
   RosterMember,
 } from './daily/parsers/index.ts';
-import { applySessionHandover } from './daily/parsers/incoming-members.ts';
+import { nativeParser } from './daily/parsers/native/index.ts';
+import type { NativeParserId } from './daily/parsers/native/index.ts';
+import { runNativeReader } from './daily/parsers/native/readers.ts';
 import { loadPresidingOfficers, presidingAliasesForState } from './daily/presiding.ts';
 import type { PresidingOfficerEntry } from './daily/presiding.ts';
 import { parseVoteHistory, rollCallsFrom, voteHistoryUrl } from './daily/parsers/nc-votes.ts';
@@ -3060,7 +3065,7 @@ const readNorthCarolina: OwnSiteReader = async ({ read, base, daily, from, today
   }
 };
 
-const OWN_SITE_READERS: Readonly<Record<DailyParserId, OwnSiteReader>> = {
+const OWN_SITE_READERS: Readonly<Record<OwnSiteParserId, OwnSiteReader>> = {
   'wa-lws': readWashington,
   'nc-votes': readNorthCarolina,
 };
@@ -3132,17 +3137,34 @@ export type OpenstatesDailyDeps = {
   readonly handover?: typeof loadStateLegislativeHandover;
 };
 
+/** Maps `context.chambers` (body keys or explicit `'lower' | 'upper'`) to chamber org ids. */
+export function chamberOrgIdsOf(
+  chambers: Readonly<Record<string, string>>,
+): Partial<Record<'lower' | 'upper', string>> {
+  const out: Partial<Record<'lower' | 'upper', string>> = {};
+  if (chambers['lower'] !== undefined) out.lower = chambers['lower'];
+  if (chambers['upper'] !== undefined) out.upper = chambers['upper'];
+  for (const [bodyKey, orgId] of Object.entries(chambers)) {
+    if (bodyKey === 'lower' || bodyKey === 'upper') continue;
+    if (bodyKey.endsWith('-senate') || bodyKey.endsWith('-legislature')) {
+      out.upper ??= orgId;
+    } else {
+      out.lower ??= orgId;
+    }
+  }
+  return out;
+}
+
 async function defaultIncomingRoster(
   ctx: RunContext,
   state: string,
   context: OwnSiteContextFile,
+  extraKnown: readonly KnownSeatPerson[] = [],
 ): Promise<readonly RosterMember[]> {
-  if (!/^[A-Z]{2}$/u.test(state)) return [];
+  if (!/^[A-Z]{2}$/u.test(state) || !hasIncomingSessionSource(state)) return [];
   const incoming = await loadIncomingSessionMembers(ctx, state as StateCode);
   if (incoming === null || incoming.length === 0) return [];
-  const chamberOrgIds: Partial<Record<'lower' | 'upper', string>> = {};
-  if (context.chambers.lower !== undefined) chamberOrgIds.lower = context.chambers.lower;
-  if (context.chambers.upper !== undefined) chamberOrgIds.upper = context.chambers.upper;
+  const chamberOrgIds = chamberOrgIdsOf(context.chambers);
   const orgByPerson = new Map<string, string>();
   for (const row of context.tables['opencivicdata_membership'] ?? []) {
     const personId = row['person_id'];
@@ -3151,13 +3173,23 @@ async function defaultIncomingRoster(
       orgByPerson.set(personId, orgId);
     }
   }
+  const seenKnown = new Set<string>();
   const knownPeople: KnownSeatPerson[] = [];
+  for (const person of extraKnown) {
+    const key = `${person.orgId}\u0000${person.personId}`;
+    if (seenKnown.has(key)) continue;
+    seenKnown.add(key);
+    knownPeople.push(person);
+  }
   for (const row of context.tables['opencivicdata_person'] ?? []) {
     const personId = row['id'];
     const name = row['name'];
     if (!nonEmpty(personId) || !nonEmpty(name)) continue;
     const orgId = orgByPerson.get(personId);
     if (orgId === undefined) continue;
+    const key = `${orgId}\u0000${personId}`;
+    if (seenKnown.has(key)) continue;
+    seenKnown.add(key);
     knownPeople.push({ personId, orgId, name });
   }
   return buildIncomingRoster({
@@ -3165,6 +3197,192 @@ async function defaultIncomingRoster(
     incoming,
     chamberOrgIds,
   }).roster;
+}
+
+/** Converts handover roster members into `KnownSeatPerson` candidates for incoming list matching. */
+function handoverKnownPeople(roster: readonly RosterMember[]): KnownSeatPerson[] {
+  const out: KnownSeatPerson[] = [];
+  for (const member of roster) {
+    if (!nonEmpty(member.orgId) || !nonEmpty(member.name)) continue;
+    out.push({
+      personId: member.personId,
+      orgId: member.orgId,
+      name: member.name,
+      ...(member.district === undefined ? {} : { district: member.district }),
+      ...(member.party === undefined ? {} : { party: member.party }),
+      ...(member.start === undefined ? {} : { start: member.start }),
+      ...(member.end === undefined ? {} : { end: member.end }),
+    });
+  }
+  return out;
+}
+
+/**
+ * Resolves unlinked (`voter_id: null`) person votes in Open States API daily tables using the
+ * state's incoming January session member lists and handover roster, so newly seated members are
+ * linked even for states without a separate own-site roll-call reader.
+ */
+async function enrichApiTablesWithIncomingMembers(input: {
+  readonly ctx: RunContext;
+  readonly state: string;
+  readonly daily: DailyRecordsFile;
+  readonly bodies: readonly RecordsBodyEntry[];
+  readonly tables: DumpTables;
+  readonly deps: OpenstatesDailyDeps;
+  readonly counts: Counts;
+}): Promise<DumpTables> {
+  const { ctx, state, daily, bodies, tables, deps, counts } = input;
+  const rows = new Map<DumpTableName, DumpRow[]>();
+  for (const spec of DUMP_TABLES) {
+    const list: DumpRow[] = [];
+    await tables.read(
+      spec.table,
+      () => true,
+      (row) => {
+        list.push({ ...row });
+      },
+    );
+    rows.set(spec.table, list);
+  }
+  const personVotes = rows.get('opencivicdata_personvote') ?? [];
+  const hasUnlinked = personVotes.some(
+    (vote) => !nonEmpty(vote['voter_id']) && nonEmpty(vote['voter_name']),
+  );
+  if (!hasUnlinked) {
+    return memoryTables(rows);
+  }
+  if (!hasIncomingSessionSource(state) && deps.incomingRoster === undefined) {
+    return memoryTables(rows);
+  }
+
+  const bodyKeys = new Set(bodies.map((body) => body.key));
+  const cachedContext = await readOwnSiteContext(ctx, state);
+  const chambers: Record<string, string> = { ...(cachedContext?.chambers ?? {}) };
+  for (const org of rows.get('opencivicdata_organization') ?? []) {
+    const id = org['id'] ?? '';
+    const key = chamberBodyKey(state, org['classification'] ?? '', { registered: bodyKeys });
+    if (key !== null && bodyKeys.has(key) && id !== '' && chambers[key] === undefined) {
+      chambers[key] = id;
+    }
+  }
+  const context: OwnSiteContextFile =
+    cachedContext !== null
+      ? { ...cachedContext, chambers }
+      : {
+          state,
+          dump_month: ctx.today.slice(0, 7),
+          last_modified: 'daily',
+          built_at: ctx.now.toISOString(),
+          sessions: daily.openstates.sessions.map((s) => ({
+            id: s.id,
+            identifier: s.id,
+            start: s.start,
+            end: s.end,
+          })),
+          chambers,
+          names: [],
+          tables: {},
+        };
+
+  const stateAliases = (deps.aliases ?? loadRecordsFiles(repoRoot()).aliases).get(state) ?? [];
+  const presiding = deps.presiding ?? loadPresidingOfficers(repoRoot());
+  const handover = await (deps.handover ?? loadStateLegislativeHandover)(
+    ctx,
+    state,
+    context,
+    daily,
+  );
+  const incomingRoster =
+    deps.incomingRoster !== undefined
+      ? await deps.incomingRoster(ctx, state, context)
+      : await defaultIncomingRoster(ctx, state, context, handoverKnownPeople(handover.roster));
+  const combinedRoster = [...handover.roster, ...incomingRoster];
+  if (combinedRoster.length === 0) {
+    return memoryTables(rows);
+  }
+
+  const base = ownSiteBase(context, dayBefore(ctx.today, OWN_SITE_FIRST_DAYS), {
+    aliases: stateAliases,
+    presiding,
+    roster: combinedRoster,
+    completeChambers: handover.completeChambers,
+    turnoverStartByOrg: handover.turnoverStartByOrg,
+    dailySessions: daily.openstates.sessions,
+  });
+
+  const eventMeta = new Map<string, { readonly orgId: string; readonly date: string }>();
+  for (const event of rows.get('opencivicdata_voteevent') ?? []) {
+    const id = event['id'];
+    const orgId = event['organization_id'];
+    const date = (event['start_date'] ?? ctx.today).slice(0, 10);
+    if (nonEmpty(id) && nonEmpty(orgId)) {
+      eventMeta.set(id, { orgId, date });
+    }
+  }
+
+  const rosterByPerson = new Map(combinedRoster.map((member) => [member.personId, member]));
+  const existingPersons = new Set(
+    (rows.get('opencivicdata_person') ?? []).map((row) => row['id'] ?? ''),
+  );
+  const existingMemberships = new Set(
+    (rows.get('opencivicdata_membership') ?? []).map(
+      (row) =>
+        `${row['person_id'] ?? ''}|${row['organization_id'] ?? ''}|${row['start_date'] ?? ''}`,
+    ),
+  );
+  const persons = rows.get('opencivicdata_person') ?? [];
+  const memberships = rows.get('opencivicdata_membership') ?? [];
+
+  const updatedVotes: DumpRow[] = [];
+  for (const vote of personVotes) {
+    if (nonEmpty(vote['voter_id']) || !nonEmpty(vote['voter_name'])) {
+      updatedVotes.push(vote);
+      continue;
+    }
+    const meta = eventMeta.get(vote['vote_event_id'] ?? '');
+    if (meta === undefined) {
+      updatedVotes.push(vote);
+      continue;
+    }
+    const match = base.names.resolve(meta.orgId, vote['voter_name'], meta.date);
+    if ('miss' in match) {
+      updatedVotes.push(vote);
+      continue;
+    }
+    const resolved = match.personId;
+    updatedVotes.push({ ...vote, voter_id: resolved });
+    bump(counts, 'api_incoming_voters_linked');
+    const member = rosterByPerson.get(resolved);
+    if (!existingPersons.has(resolved)) {
+      existingPersons.add(resolved);
+      persons.push(
+        member === undefined
+          ? { id: resolved }
+          : {
+              id: resolved,
+              name: member.name,
+              given_name: member.givenName ?? null,
+              family_name: member.familyName ?? null,
+            },
+      );
+    }
+    if (member?.orgId) {
+      const mKey = `${resolved}|${member.orgId}|${member.start ?? ''}`;
+      if (!existingMemberships.has(mKey)) {
+        existingMemberships.add(mKey);
+        memberships.push({
+          person_id: resolved,
+          organization_id: member.orgId,
+          start_date: member.start ?? null,
+          end_date: member.end ?? null,
+        });
+      }
+    }
+  }
+  rows.set('opencivicdata_personvote', updatedVotes);
+  rows.set('opencivicdata_person', persons);
+  rows.set('opencivicdata_membership', memberships);
+  return memoryTables(rows);
 }
 
 /** The rows a day's tables give, built by steps 3 to 10 exactly as the monthly run builds them. */
@@ -3241,9 +3459,18 @@ export async function runOpenstatesDaily(
       if (stateExec !== undefined && stateExec.actions.length > 0) {
         bump(counts, 'api_executive_actions', stateExec.actions.length);
       }
+      const apiTablesEnriched = await enrichApiTablesWithIncomingMembers({
+        ctx,
+        state,
+        daily,
+        bodies,
+        tables: read.tables,
+        deps,
+        counts,
+      });
       runs.push({
         source: 'api',
-        tables: read.tables,
+        tables: apiTablesEnriched,
         heldBackIds: new Set(),
         commit: async () => {
           if (stateExec !== undefined && stateExec.actions.length > 0) {
@@ -3254,10 +3481,12 @@ export async function runOpenstatesDaily(
       });
     }
   }
-  // Run the state's own-site reader whenever a registered parser exists, even alongside the API key.
+  // Run the state's own-site or native roll-call reader whenever a registered parser exists, even
+  // alongside the Open States API key.
   const parserId = daily.own_source.parser;
-  const parser = parserId === null ? null : ownSiteParser(parserId);
-  if (parserId !== null && parser !== null) {
+  const ownParser = parserId === null ? null : ownSiteParser(parserId);
+  const natParser = parserId === null ? null : nativeParser(parserId);
+  if (parserId !== null && (ownParser !== null || natParser !== null)) {
     const context = await (deps.ownSiteContext ?? loadOwnSiteContext)(ctx, state, daily, bodies);
     if (context === null) {
       if (runs.length === 0) return skippedOutcome(state, 'no_context');
@@ -3265,45 +3494,88 @@ export async function runOpenstatesDaily(
     } else {
       const stateAliases = (deps.aliases ?? loadRecordsFiles(repoRoot()).aliases).get(state) ?? [];
       const presiding = deps.presiding ?? loadPresidingOfficers(repoRoot());
-      const [incomingRoster, handover] = await Promise.all([
-        (deps.incomingRoster ?? defaultIncomingRoster)(ctx, state, context),
-        (deps.handover ?? loadStateLegislativeHandover)(ctx, state, context, daily),
-      ]);
+      const handover = await (deps.handover ?? loadStateLegislativeHandover)(
+        ctx,
+        state,
+        context,
+        daily,
+      );
+      const incomingRoster =
+        deps.incomingRoster !== undefined
+          ? await deps.incomingRoster(ctx, state, context)
+          : await defaultIncomingRoster(ctx, state, context, handoverKnownPeople(handover.roster));
       const combinedRoster = [...handover.roster, ...incomingRoster];
       const cursor = await readOwnSiteCursor(ctx);
       const from = cursor.states[state]?.through ?? dayBefore(ctx.today, OWN_SITE_FIRST_DAYS);
-      const read = new OwnSiteRead(ctx, parser.parseRollCalls, OWN_SITE_REQUEST_BUDGET);
-      await OWN_SITE_READERS[parserId]({
-        read,
-        base: ownSiteBase(context, from, {
-          aliases: stateAliases,
-          presiding,
-          roster: combinedRoster,
-          completeChambers: handover.completeChambers,
-          turnoverStartByOrg: handover.turnoverStartByOrg,
-          dailySessions: daily.openstates.sessions,
-        }),
-        daily,
-        from,
-        today: ctx.today,
+      const base = ownSiteBase(context, from, {
+        aliases: stateAliases,
+        presiding,
+        roster: combinedRoster,
+        completeChambers: handover.completeChambers,
+        turnoverStartByOrg: handover.turnoverStartByOrg,
+        dailySessions: daily.openstates.sessions,
       });
-      for (const [name, value] of Object.entries(read.counts)) bump(counts, name, value);
-      if (read.refused && read.rows.opencivicdata_voteevent.length === 0) {
+
+      let ownRows: OwnSiteRows;
+      let ownCounts: Counts;
+      let ownHeldBackIds: ReadonlySet<string>;
+      let ownRefused: boolean;
+      let ownComplete: boolean;
+
+      if (ownParser !== null) {
+        const read = new OwnSiteRead(ctx, ownParser.parseRollCalls, OWN_SITE_REQUEST_BUDGET);
+        await OWN_SITE_READERS[ownParser.id as OwnSiteParserId]({
+          read,
+          base,
+          daily,
+          from,
+          today: ctx.today,
+        });
+        ownRows = read.rows;
+        ownCounts = read.counts;
+        ownHeldBackIds = read.heldBackIds;
+        ownRefused = read.refused;
+        ownComplete = read.complete;
+      } else {
+        if (natParser === null) {
+          throw new Error(`unregistered daily parser ${parserId}`);
+        }
+        const billIdentifiers = (context.tables['opencivicdata_bill'] ?? [])
+          .map((row) => row['identifier'])
+          .filter(nonEmpty);
+        const outcome = await runNativeReader(natParser.id as NativeParserId, {
+          ctx,
+          base,
+          daily,
+          from,
+          today: ctx.today,
+          budget: OWN_SITE_REQUEST_BUDGET,
+          billIdentifiers,
+        });
+        ownRows = outcome.rows;
+        ownCounts = outcome.counts;
+        ownHeldBackIds = outcome.heldBackIds;
+        ownRefused = outcome.refused;
+        ownComplete = outcome.complete;
+      }
+
+      for (const [name, value] of Object.entries(ownCounts)) bump(counts, name, value);
+      if (ownRefused && ownRows.opencivicdata_voteevent.length === 0) {
         ctx.log.warn('records.openstates_daily_refused', { state, parser: parserId });
         if (runs.length === 0) return skippedOutcome(state, 'refused');
       } else {
-        if (read.heldBackIds.size > 0) {
+        if (ownHeldBackIds.size > 0) {
           ctx.log.warn('records.own_site_tally_mismatch', {
             state,
             parser: parserId,
-            heldBack: read.heldBackIds.size,
+            heldBack: ownHeldBackIds.size,
           });
         }
-        const through = read.complete ? ctx.today : from;
+        const through = ownComplete ? ctx.today : from;
         runs.push({
           source: parserId,
-          tables: ownSiteTables(context, read.rows, combinedRoster),
-          heldBackIds: read.heldBackIds,
+          tables: ownSiteTables(context, ownRows, combinedRoster),
+          heldBackIds: ownHeldBackIds,
           commit: async () => {
             const current = await readOwnSiteCursor(ctx);
             await ctx.bucket.putJson(

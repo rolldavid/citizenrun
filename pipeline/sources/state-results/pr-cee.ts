@@ -12,6 +12,11 @@
 // official proof (`town_budget_vote_page` or `official_town_page`).
 import { load } from 'cheerio';
 import { nameKey, parseName, parseSafeUrl } from '@citizenrun/shared';
+import type { RunContext } from '../../lib/runner.ts';
+import { decodeText } from './read.ts';
+import { downloadExport } from './store.ts';
+import { ResultsFormatError } from './types.ts';
+import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
 
 export const SOURCE_IDS = ['pr-cee-results'] as const;
 
@@ -588,3 +593,87 @@ export function parsePrCeeMunicipalLegislatorsXml(xml: string): readonly PrTownC
 
   return groups;
 }
+
+const PR_CEE_DATES = [PR_2024_ELECTION_DATE] as const;
+const MAX_PR_XML_BYTES = 10_000_000;
+
+/**
+ * Registered Puerto Rico State Elections Commission results source (`pr-cee-results`).
+ * Emits the certified November 2024 Governor XML tally directly; municipal legislature allocations
+ * require a verified second official proof (`applyPrSecondProofs`) before seating as sitting holders.
+ */
+export const prCeeResults: StateResultsSource = {
+  id: 'pr-cee-results',
+  state: 'PR',
+  status: 'export',
+  resolver: 'inventory',
+  certifiedLabel: 'Official',
+  parserVersion: 1,
+
+  listDates(): Promise<readonly string[] | null> {
+    return Promise.resolve(PR_CEE_DATES);
+  },
+
+  async fetchDate(ctx: RunContext, date: string): Promise<StoredExport | null> {
+    if (date !== PR_2024_ELECTION_DATE) return null;
+    return downloadExport(ctx, prCeeResults, {
+      date,
+      url: PR_CEE_GOVERNOR_XML_URL,
+      fileName: 'pr-cee-2024-governor.xml',
+      previous: null,
+      maxBytes: MAX_PR_XML_BYTES,
+    });
+  },
+
+  parse(raw: Uint8Array): Promise<readonly ContestTally[]> {
+    const xml = decodeText(raw);
+    const winner = parsePrCeeGovernorXml(xml);
+    if (winner === null) {
+      throw new ResultsFormatError('pr-cee-results', 'PR CEE Governor XML contained no candidates');
+    }
+    const $ = load(xml, { xmlMode: true });
+    const candidates: {
+      readonly name: string;
+      readonly partyText: string | null;
+      readonly votes: number;
+      readonly writeIn: boolean;
+      readonly isWinner: boolean;
+    }[] = [];
+    $('option, candidate, Candidate, Option').each((_, el) => {
+      const node = $(el);
+      const name = cleanCandidateName(
+        node.attr('name') ?? node.attr('label') ?? node.find('name, label, nombre').first().text(),
+      );
+      const party = normalizeParty(
+        node.attr('party') ?? node.attr('partido') ?? node.find('party, partido').first().text(),
+      );
+      const votes = parseIntVotes(
+        node.attr('votes') ?? node.attr('votos') ?? node.find('votes, votos, total').first().text(),
+      );
+      if (name === '' || votes === null) return;
+      if (/^(?:write[- ]?in|nominaci[oó]n directa|otros|blank|en blanco)$/i.test(name)) return;
+      candidates.push({
+        name,
+        partyText: party !== '' ? party : null,
+        votes,
+        writeIn: false,
+        isWinner: name === winner.name && votes === winner.votes,
+      });
+    });
+    candidates.sort(
+      (a, b) => b.votes - a.votes || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0),
+    );
+    return Promise.resolve([
+      {
+        contestName: 'Governor',
+        jurisdictionText: 'Puerto Rico',
+        districtText: null,
+        partyText: null,
+        electionLabel: '2024 General Election',
+        magnitude: 1,
+        candidates,
+        writeInTotal: 0,
+      },
+    ]);
+  },
+};

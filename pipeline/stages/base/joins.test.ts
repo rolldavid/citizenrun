@@ -14,6 +14,7 @@ import {
   cityCousubs,
   featureId,
   iowaTownshipCousubs,
+  joinRateCheck,
   joinUnits,
   kansasTownshipCousubs,
   refusedPlaceOverrides,
@@ -709,7 +710,30 @@ describe('the four joins match on each pilot state fixture', () => {
     expect(afterIncorporation.some((r) => r.pid6 === '208526')).toBe(false);
     const northernCity = afterIncorporation.find((r) => r.pid6 === '992707');
     expect(northernCity?.unit_name).toBe('Northern city');
+    expect(northernCity?.fips_place).toBeNull();
     expect(northernCity ? unitKind(northernCity) : null).toBe('city');
+
+    // Newly incorporated Northern city omits fips_place until TIGER adds it, so it is never
+    // refused by refusedPlaceOverrides.
+    const empty = new Set<string>();
+    const mnTiger: TigerGeoids = {
+      county: new Set(['27007']),
+      place: empty,
+      cousub: empty,
+      concity: empty,
+      unsd: empty,
+      elsd: empty,
+      scsd: empty,
+    };
+    const mnJoined = joinUnits(
+      northernCity ? [{ ...northernCity, kind: 'city', excludeFromJoinRate: true }] : [],
+      mnTiger,
+      new Map(),
+    );
+    expect(refusedPlaceOverrides(northernCity ? [northernCity] : [], overrides, mnJoined)).toEqual(
+      [],
+    );
+    expect(mnJoined.counts.city).toEqual({ units: 0, matched: 0 });
 
     const addedSd = afterIncorporation
       .filter((r) => r.fips_state === '46')
@@ -721,5 +745,76 @@ describe('the four joins match on each pilot state fixture', () => {
       ['994604', 'Spring Township', 'Hand', 'township'],
       ['994605', 'Prospect Township', 'Mellette', 'township'],
     ]);
+  });
+
+  it('excludes added override townships/cities without fips_place from join_rate while strictly gating Census-listed units', () => {
+    const empty = new Set<string>();
+    const tiger: TigerGeoids = {
+      county: empty,
+      place: empty,
+      cousub: new Set(['2000100001', '2000100002']),
+      concity: empty,
+      unsd: empty,
+      elsd: empty,
+      scsd: empty,
+    };
+    const listedTownships: JoinUnit[] = [
+      {
+        pid6: '100001',
+        tab: 'General Purpose',
+        kind: 'township',
+        fips_state: '20',
+        fips_county: '001',
+        fips_place: '00001',
+      },
+      {
+        pid6: '100002',
+        tab: 'General Purpose',
+        kind: 'township',
+        fips_state: '20',
+        fips_county: '001',
+        fips_place: '00002',
+      },
+    ];
+    const addedWithoutPlace: JoinUnit[] = [
+      {
+        pid6: '992001',
+        tab: 'General Purpose',
+        kind: 'township',
+        fips_state: '20',
+        fips_county: '019',
+        fips_place: null,
+        excludeFromJoinRate: true,
+      },
+      {
+        pid6: '992002',
+        tab: 'General Purpose',
+        kind: 'township',
+        fips_state: '20',
+        fips_county: '019',
+        fips_place: null,
+        excludeFromJoinRate: true,
+      },
+    ];
+    const joinedOk = joinUnits([...listedTownships, ...addedWithoutPlace], tiger, new Map());
+    expect(joinedOk.counts.township).toEqual({ units: 2, matched: 2 });
+    expect(joinRateCheck(joinedOk).joinRate.passed).toBe(true);
+
+    // An unmatched Census-listed township is still counted and fails join_rate.
+    const unmatchedListed: JoinUnit = {
+      pid6: '100003',
+      tab: 'General Purpose',
+      kind: 'township',
+      fips_state: '20',
+      fips_county: '001',
+      fips_place: '99999',
+    };
+    const joinedBad = joinUnits(
+      [...listedTownships, unmatchedListed, ...addedWithoutPlace],
+      tiger,
+      new Map(),
+    );
+    expect(joinedBad.counts.township).toEqual({ units: 3, matched: 2 });
+    expect(joinRateCheck(joinedBad).joinRate.passed).toBe(false);
   });
 });
