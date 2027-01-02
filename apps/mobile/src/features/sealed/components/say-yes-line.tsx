@@ -11,7 +11,7 @@ import { useSealedCtx } from './use-sealed-ctx';
 
 const LINE: ViewStyle = { marginTop: space.x3 };
 
-/** What opens chats that are closed here, and until when: after that they are lost in this place. */
+/** Where the person says yes to chats that are closed here, and until when: after that they are lost (D-1274). */
 export function SayYesLine({ until }: { until: string | null }): JSX.Element {
   const ctx = useSealedCtx();
   const { t, zone, locale, now } = ctx;
@@ -21,7 +21,9 @@ export function SayYesLine({ until }: { until: string | null }): JSX.Element {
   return (
     <View style={LINE} testID="unlock.say-yes">
       <Text role="body" tone="secondary" align="center">
-        {until === null ? t('unlock:sayYes') : t('unlock:sayYesBefore', { when: whenOf(until) })}
+        {until === null
+          ? t('unlock:otherDevice')
+          : t('unlock:otherDeviceBefore', { when: whenOf(until) })}
       </Text>
     </View>
   );

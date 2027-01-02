@@ -88,6 +88,8 @@ const asideOf = (session: string, isMine: boolean) => ({
 
 let stub: ApiStub;
 let part: string;
+/** Whether another device of the person is signed in that can say yes. */
+let canBeLetIn: boolean;
 const secretOf = (byte = MINE): ChatsSecret =>
   new ChatsSecret({ type: 'prf', credential: 'a', output: new Uint8Array([byte, byte]) });
 const asked = (path: string) => stub.requests.filter((one) => one.path === path);
@@ -112,6 +114,12 @@ const placeOf = (): OpenChats => {
   if (now.status !== 'open') throw new Error(now.status);
   return now.open;
 };
+const lookedAtAgain = (): void => {
+  act(() => {
+    focusManager.setFocused(false);
+    focusManager.setFocused(true);
+  });
+};
 const wayOf = (open: OpenChats): ChatsPasskey => {
   const way = passkeyOf(open);
   if (way === null) throw new Error('no passkey');
@@ -124,6 +132,7 @@ beforeEach(() => {
   engine.opened = 0;
   engine.chats = chatsWithPasskeys(FIXTURE_USER_ID, { device: { state: 'active' } }).chats;
   part = 'aside';
+  canBeLetIn = true;
   stub = installApiStub([
     { method: 'GET', path: '/v1/me/blocks', reply: json(200, { items: [], nextCursor: null }) },
     {
@@ -134,7 +143,8 @@ beforeEach(() => {
           state: part,
           version: 1,
           part: 'AAAA',
-          until: part === 'aside' ? UNTIL : null,
+          ...(part === 'aside' ? { until: UNTIL } : {}),
+          ...(part === 'aside' && canBeLetIn ? { canBeLetIn } : {}),
         }),
     },
     {
@@ -166,20 +176,32 @@ describe('chats that are closed in this browser', () => {
     expect(sessionFake.calls).toEqual([]);
   });
 
-  it('say until when a yes opens them, and that it is over after that', async () => {
+  it('say whether another device can say yes, until when, and that it is over after that', async () => {
+    canBeLetIn = false;
     const open = await closed({ code: 'part_aside', passkey: null });
-    expect(open.closedHere).toEqual({ until: UNTIL, isOver: false });
+    expect(open.closedHere).toEqual({ canBeLetIn: false, until: UNTIL, isOver: false });
+    // The page that stands there hears of a change as it is looked at again.
+    const seen = async (closedHere: OpenChats['closedHere']): Promise<void> => {
+      lookedAtAgain();
+      await vi.waitFor(() => {
+        expect(placeOf().closedHere).toEqual(closedHere);
+      });
+    };
+    canBeLetIn = true;
+    await seen({ canBeLetIn: true, until: UNTIL, isOver: false });
     part = 'over';
-    privateCoreFake.close({ code: 'part_over', passkey: null });
-    // The page that stands there hears of it as it is looked at again.
-    act(() => {
-      focusManager.setFocused(false);
-      focusManager.setFocused(true);
-    });
-    await vi.waitFor(() => {
-      expect(placeOf().closedHere).toEqual({ until: null, isOver: true });
-    });
+    await seen({ canBeLetIn: false, until: null, isOver: true });
     expect(engine.opened).toBe(0);
+  });
+
+  it('are not drawn anew while nothing about them has changed', async () => {
+    const open = await closed();
+    const before = asked(PART).length;
+    lookedAtAgain();
+    await vi.waitFor(() => {
+      expect(asked(PART).length).toBeGreaterThan(before);
+    });
+    expect(placeOf()).toBe(open);
   });
 
   it.each([
@@ -189,10 +211,7 @@ describe('chats that are closed in this browser', () => {
     await closed({ ...{ code: 'part_aside', passkey: null }, ...more });
     part = 'open';
     privateCoreFake.close(null);
-    act(() => {
-      focusManager.setFocused(false);
-      focusManager.setFocused(true);
-    });
+    lookedAtAgain();
     await shown('here');
     expect(engine.opened).toBe(1);
   });
@@ -200,10 +219,7 @@ describe('chats that are closed in this browser', () => {
   it('are begun anew here once another tab has begun them anew', async () => {
     await closed({ code: 'part_over', passkey: null });
     await privateCore.forget(FIXTURE_USER_ID);
-    act(() => {
-      focusManager.setFocused(false);
-      focusManager.setFocused(true);
-    });
+    lookedAtAgain();
     await vi.waitFor(() => {
       expect(placeOf().closedHere).toBeUndefined();
     });

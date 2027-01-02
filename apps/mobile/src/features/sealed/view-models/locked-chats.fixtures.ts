@@ -29,20 +29,28 @@ export const lockedCode: LockedChats = {
 export const lockedCodeMaking: LockedChats = { ...LOCKED, scan: { code: null } };
 export const lockedBusy: LockedChats = { ...LOCKED, state: 'busy' };
 export const lockedFailed: LockedChats = { ...LOCKED, state: 'failed' };
-/** They are in this browser, and no passkey opens them. */
+/** They are in this browser, and no passkey opens them. Nobody is signed in who could say yes. */
 export const lockedHere: LockedChats = {
   ...{ ...LOCKED, onOpen: null },
-  closed: { until: '2026-12-16T17:42:00.000Z', isOver: false },
+  closed: { canBeLetIn: false, until: '2026-12-16T17:42:00.000Z', isOver: false },
+};
+/** Another device can say yes: until a day, until an hour of today, and without an end. */
+export const lockedHereAsks: LockedChats = {
+  ...lockedHere,
+  closed: { canBeLetIn: true, until: '2026-12-16T17:42:00.000Z', isOver: false },
 };
 export const lockedHereLast: LockedChats = {
   ...lockedHere,
-  closed: { until: '2026-11-16T22:42:00.000Z', isOver: false },
+  closed: { canBeLetIn: true, until: '2026-11-16T22:42:00.000Z', isOver: false },
 };
 export const lockedHereOpened: LockedChats = {
   ...lockedHere,
-  closed: { until: null, isOver: false },
+  closed: { canBeLetIn: true, until: null, isOver: false },
 };
-export const lockedHereOver: LockedChats = { ...lockedHere, closed: { until: null, isOver: true } };
+export const lockedHereOver: LockedChats = {
+  ...lockedHere,
+  closed: { canBeLetIn: false, until: null, isOver: true },
+};
 export const lockedPaused: LockedChats = { ...LOCKED, state: 'paused', startOver: null };
 export const lockedCannotThis: LockedChats = { ...LOCKED, state: 'cannotThis' };
 export const lockedCannotHere: LockedChats = { ...LOCKED, state: 'cannotHere' };

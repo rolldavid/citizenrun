@@ -24,7 +24,7 @@ import {
   reportFromProtectedChat,
   unblockUser,
 } from '@citizenrun/shared/api';
-import { focusManager, hashKey, onlineManager } from '@tanstack/react-query';
+import { focusManager, hashKey, onlineManager, replaceEqualDeep } from '@tanstack/react-query';
 
 import { createChatsWindow } from '@/features/auth';
 import { sayBlocked } from '@/lib/block-words';
@@ -426,13 +426,14 @@ function run(
   const hasStopped = (): boolean => isOver;
   const isStillHere = (): boolean => !isOver && !storage.isSessionElsewhere();
   const onlyHere = onlyWhile(isStillHere);
-  let last: PartAsked | null = null;
+  let last: PostRequest | null = null;
+  let closedHere = NOT_CLOSED;
   const parts = privateCore.parts(
     account,
     onlyHere(async (asked: PostRequest) => {
-      last = { asked, until: null };
+      last = asked;
       const said = await request(asked, null);
-      last = { asked, until: untilOf(said) };
+      closedHere = closedOf(said);
       return said;
     }),
   );
@@ -495,13 +496,9 @@ function run(
         if (!isOver) {
           stop();
           const code = codeOf(error);
-          if (code === 'part_aside' || code === 'part_over') {
-            void showClosed(
-              account,
-              { until: last?.until ?? null, isOver: code === 'part_over' },
-              last,
-            );
-          } else {
+          const isClosed = code === 'part_aside' || code === 'part_over';
+          if (isClosed) void showClosed(account, closedHere, last);
+          else {
             showFailed(() => {
               openPrivateChats(account);
             });
@@ -731,12 +728,16 @@ async function startedFreshOf(
   };
 }
 
-/** The last question for the server's part of the key, and until when it says that a yes opens them. */
-type PartAsked = { asked: PostRequest; until: string | null };
+const NOT_CLOSED: ClosedChats = { canBeLetIn: false, until: null, isOver: false };
 
-function untilOf(said: unknown): string | null {
-  const until = (said as { until?: unknown } | null)?.until;
-  return typeof until === 'string' ? until : null;
+/** What the server says beside chats that stay closed. */
+function closedOf(said: unknown): ClosedChats {
+  const { state, until, canBeLetIn } = (said ?? {}) as Partial<Record<string, unknown>>;
+  return {
+    canBeLetIn: canBeLetIn === true,
+    until: typeof until === 'string' ? until : null,
+    isOver: state === 'over',
+  };
 }
 
 /** Says for this very session that its chats may open. Only a device of the person's list is heard. */
@@ -756,8 +757,8 @@ const ASK_AGAIN_MS = 30_000;
  */
 async function showClosed(
   account: string,
-  closedHere: ClosedChats,
-  last: PartAsked | null,
+  closed: ClosedChats,
+  asked: PostRequest | null,
 ): Promise<void> {
   turn += 1;
   const own = turn;
@@ -788,37 +789,37 @@ async function showClosed(
     return null;
   };
   noteSettled(account);
-  showPrivateChats({
-    status: 'open',
-    open: {
-      chats: chatsElsewhere(account, 'new', startFresh),
-      ...NOTHING_HERE,
-      place: 'elsewhere',
-      closedHere,
-      ...(passkey === null ? {} : { passkey }),
-    },
-  });
+  let open: OpenChats = {
+    chats: chatsElsewhere(account, 'new', startFresh),
+    ...NOTHING_HERE,
+    place: 'elsewhere',
+    closedHere: closed,
+    ...(passkey === null ? {} : { passkey }),
+  };
+  showPrivateChats({ status: 'open', open });
   const secret = takeForChats(account);
   if (secret !== null && passkey !== null) {
     const openWith = (): ReturnType<typeof passkey.openWith> => passkey.openWith(secret);
     if (secret.isFromElsewhere) askWithSignIn(passkey, secret, openWith);
     else openWithSignIn(passkey, account, openWith);
   } else secret?.drop();
-  const again = last?.asked;
-  if (again === undefined) return;
-  /** Whether a yes has come, its time is over, or another page here has begun them anew. */
-  const hasChanged = async (): Promise<boolean> => {
-    if ((await privateCore.storeOf(account))?.store !== held?.store) return true;
-    const said = (await ask(again)) as { state?: unknown } | null;
-    return said?.state === 'open' || (said?.state === 'over' && !closedHere.isOver);
+  if (asked === null) return;
+  /** A yes has come, or another page here has begun them anew: they open. Otherwise it says how they stand. */
+  const lookAgain = async (): Promise<void> => {
+    const isAnother = (await privateCore.storeOf(account))?.store !== held?.store;
+    const said = isAnother ? null : await ask(asked);
+    if (!isHere()) return;
+    if (isAnother || (said as { state?: unknown } | null)?.state === 'open') {
+      openPrivateChats(account);
+      return;
+    }
+    const closedHere = replaceEqualDeep(open.closedHere, closedOf(said));
+    if (closedHere === open.closedHere) return;
+    open = { ...open, closedHere };
+    showPrivateChats({ status: 'open', open });
   };
   const look = (): void => {
-    if (!focusManager.isFocused() || !onlineManager.isOnline()) return;
-    hasChanged()
-      .then((isAnother) => {
-        if (isAnother && isHere()) openPrivateChats(account);
-      })
-      .catch(nothing);
+    if (focusManager.isFocused() && onlineManager.isOnline()) lookAgain().catch(nothing);
   };
   const timer = setInterval(look, ASK_AGAIN_MS);
   const stopFocus = focusManager.subscribe(look);

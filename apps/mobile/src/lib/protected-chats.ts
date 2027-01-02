@@ -37,8 +37,11 @@ export function isSomebodyElse(error: unknown): boolean {
 /** Another list of devices stands in the place of the one this browser knew: said once. */
 export type StartedFresh = { onTold: () => void };
 
-/** Until when a yes from another place opens them: null where there is no end. `isOver`: none does any more. */
-export type ClosedChats = { until: string | null; isOver: boolean };
+/**
+ * Chats that the server lets nobody open. `canBeLetIn`: another device of the person is signed in that can say
+ * yes. `until`: how long a yes opens them, null where there is no end. `isOver`: none does any more.
+ */
+export type ClosedChats = { canBeLetIn: boolean; until: string | null; isOver: boolean };
 
 /** The chats of one session, and a way to hear that something of them was stored. */
 export type OpenChats = {

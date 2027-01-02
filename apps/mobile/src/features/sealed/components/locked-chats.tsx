@@ -135,7 +135,7 @@ export function LockedChatsPart({ vm }: { vm: LockedChats }): JSX.Element {
           </Text>
         </View>
       )}
-      {closed === null || closed.isOver ? null : <SayYesLine until={closed.until} />}
+      {closed?.canBeLetIn === true ? <SayYesLine until={closed.until} /> : null}
       <View style={PRESS}>
         {state === 'failed' ? (
           <Notice kind="error" text={t('errors:generic')} testID="unlock.open-failed" />

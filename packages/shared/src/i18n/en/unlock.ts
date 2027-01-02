@@ -10,10 +10,10 @@ export const unlock = {
   here: 'Open your chats here?',
   openHere: 'Open',
   start: 'Start private chats',
-  // They were logged out from somewhere else, and no passkey opens them here. Another place of theirs asks
-  // "Open your chats in …?", and after that day these are lost.
-  sayYes: 'To open them, say yes where your chats are open.',
-  sayYesBefore: 'To open them, say yes where your chats are open, before {{when}}.',
+  // They were logged out from somewhere else, and no passkey opens them here. The other device asks
+  // "Open your chats in …?", and after that day these are lost (D-1274).
+  otherDevice: 'Open Chats on your other device.',
+  otherDeviceBefore: 'Open Chats on your other device before {{when}}.',
   over: "Your old chats can't be opened anymore",
   // The passkey gives no secret: another one may, or none does in this browser.
   cannotThis: "This passkey doesn't work for private chats. Try another one.",

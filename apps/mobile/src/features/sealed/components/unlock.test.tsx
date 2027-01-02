@@ -81,7 +81,10 @@ describe('every state', () => {
         reducedMotion: place === 1,
       });
       await act(async () => Promise.resolve());
-      expect(text()).not.toMatch(NEVER);
+      // One line names the other device, for that is where the person has to go (D-1274).
+      const line = screen.queryByTestId('unlock.say-yes')?.textContent ?? '';
+      if (line !== '') expect(line).toMatch(/^Open Chats on your other device[ .]/u);
+      expect(text().replace(line.replaceAll('\u00a0', ' '), '')).not.toMatch(NEVER);
       expect(text()).not.toMatch(/unlock[:.]|\{\{/);
       unmount();
     }
@@ -168,23 +171,24 @@ describe('LockedChatsPart', () => {
   });
 
   it.each([
+    ['nothing more where nobody can say yes', locks.lockedHere, 'Your chats are lockedStart over'],
     [
       'until which day',
-      locks.lockedHere,
-      'Your chats are lockedTo open them, say yes where your chats are open, before Dec 16.Start over',
+      locks.lockedHereAsks,
+      'Your chats are lockedOpen Chats on your other device before Dec 16.Start over',
     ],
     [
       'until when on the last day',
       locks.lockedHereLast,
-      'Your chats are lockedTo open them, say yes where your chats are open, before 0:42 PM.Start over',
+      'Your chats are lockedOpen Chats on your other device before 0:42 PM.Start over',
     ],
     [
       'no day where there is none',
       locks.lockedHereOpened,
-      'Your chats are lockedTo open them, say yes where your chats are open.Start over',
+      'Your chats are lockedOpen Chats on your other device.Start over',
     ],
     ['that it is over', locks.lockedHereOver, "Your old chats can't be opened anymoreStart over"],
-  ])('says where no passkey opens them: %s', async (_name, vm, words) => {
+  ])('says of chats that no passkey opens: %s', async (_name, vm, words) => {
     vi.setSystemTime(new Date('2026-11-16T18:00:00.000Z'));
     await draw(<LockedChatsPart vm={vm} />);
     // The hour is the one where this runs.

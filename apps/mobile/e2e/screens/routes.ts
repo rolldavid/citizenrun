@@ -8568,6 +8568,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'chats-locked-here-asks',
+    path: '/dev/screens/chats-locked/lockedHereAsks',
+    auth: 'none',
+  },
+  {
     id: 'chats-locked-here-last',
     path: '/dev/screens/chats-locked/lockedHereLast',
     auth: 'none',

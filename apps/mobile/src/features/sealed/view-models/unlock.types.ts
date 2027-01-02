@@ -30,7 +30,7 @@ export type LockedChats = {
   state: UnlockState | 'paused' | 'opening';
   /** Null where no passkey opens them: then a device of theirs says yes, or they start over. */
   onOpen: (() => void) | null;
-  /** They are closed here, and a yes from where they are open is the way in. */
+  /** They are closed here, and no passkey opens them. */
   closed?: ClosedChats | null;
   /** They signed in with a passkey of another device: this is the other answer to whether to open them here. */
   onNotNow?: (() => void) | null;
