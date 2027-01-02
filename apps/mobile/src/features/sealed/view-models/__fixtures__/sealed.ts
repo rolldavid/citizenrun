@@ -169,6 +169,8 @@ export const over = {
   addedPhone: withNew({ place: { kind: 'iphone' } }),
   addedRemoving: withNew({ removing: { ...REMOVING, name: NEW.place } }),
   addedRemoved: withNew({ state: 'removed' }),
+  addedLeaving: withNew({ state: 'leaving' }),
+  addedLeavingHour: withNew({ state: 'leaving', waitsUntil: '2026-11-16T17:42:00.000Z' }),
   replaced: {
     arriving: false,
     card: { kind: 'replaced', isBusy: false, onStartOver: noop, ...ON_CARD },
@@ -179,9 +181,15 @@ export const over = {
     card: { kind: 'twoLists', isBusy: false, onStartOver: noop, ...ON_CARD },
     sync: null,
   },
+  wasReplaced: {
+    arriving: false,
+    card: { kind: 'wasReplaced', isBusy: false, onStartOver: noop, ...ON_CARD },
+    sync: null,
+  },
   recovery: { arriving: false, card: { kind: 'chats', ...ON_CARD }, sync: null },
   startsOver: { arriving: false, card: null, startsAt: '2026-11-16T17:42:00.000Z', sync: null },
   missing: { arriving: false, missing: { onClose: noop }, card: null, sync: null },
+  away: { arriving: false, missing: { isAway: true, onClose: noop }, card: null, sync: null },
   arriving: { arriving: true, card: null, sync: null },
 } satisfies Record<string, ChatsSeal>;
 
@@ -265,6 +273,10 @@ export const pages = {
   placesRemovingFailed: page({ removing: { ...REMOVING, passkeys: [PASSKEY], state: 'failed' } }),
   placesLeaving: page({ leaving: LEAVING }),
   placesLeavingFailed: page({ leaving: { ...LEAVING, state: 'failed' } }),
+  placesLeavingHere: page({ leaving: { ...LEAVING, state: 'refused', onHere: noop } }),
+  placesLeavingHereBehind: page({
+    leaving: { ...LEAVING, state: 'refused', isBehind: true, onHere: noop },
+  }),
   placesLeavingBehind: page({ leaving: { ...LEAVING, isBehind: true } }),
   placesLeavingUnkept: page({ passkeys: [], leaving: LEAVING }),
   placesLeavingLost: page({ passkeys: [], leaving: { ...LEAVING, onKeep: null } }),

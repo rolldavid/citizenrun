@@ -12015,3 +12015,3217 @@
     - incorporated village of
   district_from: none
   title: Council
+- state: NE
+  source: ne-county-results
+  office_pattern: ^(?i:(?:for )?(?:(?!public service\b)[a-z.' -]+? )?(?:county |co\.? )?(?:board of )?(?:commissioners?|supervisors?|comm\.?|supr?v?\.?)(?:,| -)? (?<seat>(?:district|dist\.?) (?:no\.? |#)?[0-9]{1,2}|[0-9]{1,2}(?:st|nd|rd|th) (?:district|dist\.?)))$
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: &a1
+    - county
+  district_from: seat
+  title: Board of Commissioners
+- state: NE
+  source: ne-county-results
+  office_pattern: ^(?i:(?:for )?(?:[a-z.' -]+? )?(?:county |co\.? )(?:board of )?(?:commissioners?|supervisors?)(?:,? at[- ]large)?)$
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a1
+  district_from: none
+  title: Board of Commissioners
+- state: NE
+  source: ne-county-results
+  office_pattern: "^(?i:(?:for )?(?:[a-z.' -]+? )?(?:county |co\\.? )clerk(?: (?:and|&|\\/) (?:ex[- ]officio )?(?:register of deeds|clerk of (?:the )?district court|assessor))?)$"
+  office_type_id: county-clerk
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a1
+  district_from: none
+  title: Clerk
+- state: NE
+  source: ne-county-results
+  office_pattern: ^(?i:(?:for )?(?:[a-z.' -]+? )?(?:county |co\.? )treasurer)$
+  office_type_id: county-treasurer
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a1
+  district_from: none
+  title: Treasurer
+- state: NE
+  source: ne-county-results
+  office_pattern: ^(?i:(?:for )?(?:(?:[a-z.' -]+? )?(?:county |co\.? ))?sheriff)$
+  office_type_id: sheriff
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a1
+  district_from: none
+  title: Sheriff
+- state: NE
+  source: ne-county-results
+  office_pattern: ^(?i:(?:for )?(?:[a-z.' -]+? )?(?:county |co\.? )attorney)$
+  office_type_id: district-attorney
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a1
+  district_from: none
+  title: Attorney
+- state: NE
+  source: ne-county-results
+  office_pattern: "^(?i:(?:for )?(?:[a-z.' -]+? )?(?:county |co\\.? )assessor(?: (?:and|&|\\/) register of deeds)?)$"
+  office_type_id: county-assessor
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a1
+  district_from: none
+  title: Assessor
+- state: NE
+  source: ne-county-results
+  office_pattern: ^(?i:(?:for )?(?:(?:[a-z.' -]+? )?(?:county |co\.? ))?(?:register|reg\.?) of deeds)$
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a1
+  district_from: none
+  title: Register of Deeds
+  match_title: true
+- state: NE
+  source: ne-county-results
+  office_pattern: ^(?i:(?:for )?(?:(?:[a-z.' -]+? )?(?:county |co\.? ))?(?:clerk of (?:the )?district court|district court clerk))$
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a1
+  district_from: none
+  title: Clerk of the District Court
+  match_title: true
+- state: NE
+  source: ne-county-results
+  office_pattern: ^(?i:(?:for )?(?:[a-z.' -]+? )?(?:county |co\.? )surveyor)$
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a1
+  district_from: none
+  title: Surveyor
+  match_title: true
+- state: NE
+  source: ne-county-results
+  office_pattern: ^(?i:(?:for )?(?:[a-z.' -]+? )?(?:county |co\.? )engineer)$
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a1
+  district_from: none
+  title: Engineer
+  match_title: true
+- state: NE
+  source: ne-county-results
+  office_pattern: ^(?i:(?:for )?(?:(?:[a-z.' -]+? )?(?:county |co\.? ))?public defender)$
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a1
+  district_from: none
+  title: Public Defender
+  match_title: true
+- state: NE
+  source: ne-county-results
+  office_pattern: "^(?i:(?:for )?(?:(?:[a-z.' -]+? )?(?:county |co\\.? ))?weed(?: control| district)?(?: authority)?(?: board)?(?: (?:rural|urban))?(?: members?)?)$"
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a1
+  district_from: none
+  title: Weed Control Authority Board
+  match_title: true
+- state: NE
+  source: ne-county-results
+  office_pattern: ^(?i:(?:for )?(?:city of |village of )?(?<unit>[a-z][a-z.' -]*?) (?:city )?mayor)$
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: &a2
+    - city of
+    - village of
+    - village
+    - city
+    - vlg
+    - vill
+  district_from: none
+  title: Mayor
+- state: NE
+  source: ne-county-results
+  office_pattern: ^(?i:(?:for )?(?:city )?mayor(?:,| -| of| for)? (?:city of |village of )?(?<unit>[a-z][a-z.' -]*?))$
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a2
+  district_from: none
+  title: Mayor
+- state: NE
+  source: ne-county-results
+  office_pattern: "^(?i:(?:for )?(?:city of )?(?<unit>[a-z][a-z.' -]*?) (?:city )?council(?: members?|man|woman|person)?(?:,| -)? (?<seat>(?:ward|wd\\.?|district|dist\\.?) (?:no\\.? |#)?[0-9]{1,2}|[0-9]{1,2}(?:st|nd|rd|th) (?:ward|district)))$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a2
+  district_from: seat
+  title: City Council
+- state: NE
+  source: ne-county-results
+  office_pattern: "^(?i:(?:for )?(?:city )?council(?: members?)?(?:,| -)? (?<seat>(?:ward|district) (?:no\\.? |#)?[0-9]{1,2})(?:,| -| of| for)? (?:city of )?(?<unit>[a-z][a-z.' -]*?))$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a2
+  district_from: seat
+  title: City Council
+- state: NE
+  source: ne-county-results
+  office_pattern: "^(?i:(?:for )?(?:city of )?(?<unit>[a-z][a-z.' -]*?) city council(?: members?)?(?:,? at[- ]large)?)$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a2
+  district_from: none
+  title: City Council
+- state: NE
+  source: ne-county-results
+  office_pattern: "^(?i:(?:for )?village of (?<unit>[a-z][a-z.' -]*?) (?:village )?(?:board of trustees|board(?: members?)?|trustees?))$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a2
+  district_from: none
+  title: Board of Trustees
+- state: NE
+  source: ne-county-results
+  office_pattern: "^(?i:(?:for )?(?<unit>[a-z][a-z.' -]*?) (?:village|vlg\\.?|vill\\.?) (?:board of trustees|board(?: members?)?|trustees?))$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a2
+  district_from: none
+  title: Board of Trustees
+- state: NE
+  source: ne-county-results
+  office_pattern: ^(?i:(?:for )?(?:village )?board of trustees(?:,| -| of| for)? (?:the )?(?:village of )?(?<unit>[a-z][a-z.' -]*?))$
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a2
+  district_from: none
+  title: Board of Trustees
+- state: NE
+  source: ne-county-results
+  office_pattern: "^(?i:(?:for )?(?<unit>[a-z][a-z.' -]*?) (?:township|twp\\.?) (?:board(?: of (?:trustees|supervisors))?(?: members?)?|officers?|trustees?))$"
+  office_type_id: township-board
+  unit_kind: township
+  unit_from: unit
+  strip_words:
+    - township of
+    - township
+    - twp
+  district_from: none
+  title: Township Board
+- state: NE
+  source: ne-county-results
+  office_pattern: "^(?i:(?:for )?(?<unit>[a-z0-9][a-z0-9.' -]*?) (?:board of education|school board|boe)(?: members?)?(?:,| -)? (?<seat>(?:ward|district|dist\\.?|subdistrict) (?:no\\.? |#)?[0-9]{1,2}))$"
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: &a3
+    - school district
+    - public schools
+    - public school
+    - community schools
+    - consolidated schools
+    - schools
+    - school
+    - district
+  district_from: seat
+  title: Board of Education
+- state: NE
+  source: ne-county-results
+  office_pattern: "^(?i:(?:for )?(?<unit>(?!state\\b)[a-z0-9][a-z0-9.' -]*?) (?:board of education|school board)(?: members?)?(?:,? at[- ]large)?)$"
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *a3
+  district_from: none
+  title: Board of Education
+- state: NE
+  source: ne-county-results
+  office_pattern: "^(?i:(?:for )?(?:board of education|boe|school board)(?:,| -| for| of)? (?<unit>[a-z0-9][a-z0-9.' -]*?(?:school district|schools?)(?: (?:no\\.? |#)?[0-9a-z-]+)?))$"
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *a3
+  district_from: none
+  title: Board of Education
+- state: NE
+  source: ne-county-results
+  office_pattern: "^(?i:(?:for )?(?:member of )?(?:educational serv(?:ice)? unit|esu)(?: no\\.?)? 0*(?<unit>[1-9]|1[0-9])(?: board(?: of (?:directors|education))?)?(?:,| -)? (?<seat>(?:election )?(?:district|dist\\.?) (?:no\\.? |#)?[0-9]{1,2}))$"
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: &a7
+    - educational service unit no
+    - educational service unit
+    - educational serv unit no
+    - educational serv unit
+    - esu no
+    - esu
+  district_from: seat
+  title: Board
+- state: NE
+  source: ne-county-results
+  office_pattern: "^(?i:(?:for )?(?:member of the board of governors )?(?<unit>[a-z][a-z.' &-]*? community college(?: area)?)(?: (?:for )?board of governors)?(?:,| -)? (?<seat>(?:district|dist\\.?) (?:no\\.? |#)?[1-5]))$"
+  office_type_id: community-college-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: &a4
+    - community college area
+    - community college
+    - area
+    - district
+  district_from: seat
+  title: Board of Governors
+- state: NE
+  source: ne-county-results
+  office_pattern: "^(?i:(?:for )?(?:member of the board of governors )?(?<unit>[a-z][a-z.' &-]*? community college(?: area)?)(?: (?:for )?board of governors)?(?:,| -)? at[- ]large)$"
+  office_type_id: community-college-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *a4
+  district_from: none
+  title: Board of Governors
+- state: NE
+  source: ne-county-results
+  office_pattern: "^(?i:(?:for )?(?:director )?(?<unit>[a-z][a-z0-9.' &-]*? (?:natural resources district|nrd))(?: (?:for )?board(?: of directors)?| directors?)?(?:,| -)? (?<seat>(?:subdistrict|subdist\\.?|district|dist\\.?) (?:no\\.? |#)?[0-9]{1,2}))$"
+  office_type_id: soil-water-conservation-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: &a5
+    - natural resources district
+    - nrd
+  district_from: seat
+  title: Board of Directors
+- state: NE
+  source: ne-county-results
+  office_pattern: "^(?i:(?:for )?(?:director )?(?<unit>[a-z][a-z0-9.' &-]*? (?:natural resources district|nrd))(?: (?:for )?board(?: of directors)?| directors?)?(?:(?:,| -)? at[- ]large)?)$"
+  office_type_id: soil-water-conservation-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a5
+  district_from: none
+  title: Board of Directors
+- state: NE
+  source: ne-county-results
+  office_pattern: "^(?i:(?:for )?(?:director )?(?<unit>[a-z][a-z0-9.' &-]*? (?:public power(?: (?:and|&) irrigation)? district|ppd))(?: (?:for )?board(?: of directors)?| directors?)?(?:,| -)? (?<seat>(?:subdivision|subdiv\\.?|subdistrict|subdist\\.?|district|dist\\.?) (?:no\\.? |#)?[0-9]{1,2}))$"
+  office_type_id: public-power-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: &a6
+    - public power and irrigation district
+    - public power district
+    - ppid
+    - ppd
+  district_from: seat
+  title: Board of Directors
+- state: NE
+  source: ne-county-results
+  office_pattern: "^(?i:(?:for )?(?:director )?(?<unit>[a-z][a-z0-9.' &-]*? (?:public power(?: (?:and|&) irrigation)? district|ppd))(?: (?:for )?board(?: of directors)?| directors?)?(?:(?:,| -)? at[- ]large)?)$"
+  office_type_id: public-power-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a6
+  district_from: none
+  title: Board of Directors
+- state: NE
+  source: ne-county-results
+  office_pattern: "^(?i:(?:for )?(?:director )?(?<unit>[a-z][a-z0-9.' &-]*? (?:rural |suburban )?fire(?: protection)? district)(?: board(?: of directors)?| directors?)?)$"
+  office_type_id: fire-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words:
+    - rural fire protection district
+    - suburban fire protection district
+    - fire protection district
+    - fire district
+  district_from: none
+  title: Board of Directors
+- state: NE
+  source: ne-county-results
+  office_pattern: "^(?i:(?:for )?(?:director )?(?<unit>[a-z][a-z0-9.' &-]*? hospital district)(?: board(?: of directors)?| directors?)?)$"
+  office_type_id: hospital-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words:
+    - hospital district
+    - district
+  district_from: none
+  title: Board of Directors
+- state: NE
+  source: ne-county-results
+  office_pattern: "^(?i:(?:for )?(?:director )?(?<unit>(?:[a-z][a-z0-9.' &-]*? reclamation district|(?:omaha )?metropolitan utilities district(?: of omaha)?))(?: board(?: of directors)?| directors?)?(?:,| -)? (?<seat>(?:subdivision|subdiv\\.?|district|dist\\.?) (?:no\\.? |#)?[0-9]{1,2}))$"
+  office_type_id: water-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: &a8
+    - of omaha
+    - reclamation district
+    - district
+  district_from: seat
+  title: Board of Directors
+- state: NE
+  source: ne-county-results
+  office_pattern: "^(?i:(?:for )?(?<unit>[a-z][a-z0-9.' &-]*? airport authority)(?: board(?: of (?:directors|members))?| members?)?)$"
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: unit
+  strip_words:
+    - airport authority
+    - authority
+  district_from: none
+  title: Board
+- state: NE
+  source: ne-canvass-book
+  office_pattern: "^(?i:(?:for )?(?:director )?(?<unit>[a-z][a-z0-9.' &-]*? natural resources district)(?: board(?: of directors)?| directors?)?(?:,| -)? (?<seat>(?:subdistrict|district) (?:no\\.? |#)?[0-9]{1,2}))$"
+  office_type_id: soil-water-conservation-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a5
+  district_from: seat
+  title: Board of Directors
+- state: NE
+  source: ne-canvass-book
+  office_pattern: "^(?i:(?:for )?(?:director )?(?<unit>[a-z][a-z0-9.' &-]*? natural resources district)(?: board(?: of directors)?| directors?)?(?:(?:,| -)? at[- ]large)?)$"
+  office_type_id: soil-water-conservation-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a5
+  district_from: none
+  title: Board of Directors
+- state: NE
+  source: ne-canvass-book
+  office_pattern: "^(?i:(?:for )?(?:director )?(?<unit>[a-z][a-z0-9.' &-]*? public power(?: (?:and|&) irrigation)? district)(?: board(?: of directors)?| directors?)?(?:,| -)? (?<seat>(?:subdivision|subdistrict|district) (?:no\\.? |#)?[0-9]{1,2}))$"
+  office_type_id: public-power-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a6
+  district_from: seat
+  title: Board of Directors
+- state: NE
+  source: ne-canvass-book
+  office_pattern: "^(?i:(?:for )?(?:director )?(?<unit>[a-z][a-z0-9.' &-]*? public power(?: (?:and|&) irrigation)? district)(?: board(?: of directors)?| directors?)?(?:(?:,| -)? at[- ]large)?)$"
+  office_type_id: public-power-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a6
+  district_from: none
+  title: Board of Directors
+- state: NE
+  source: ne-canvass-book
+  office_pattern: "^(?i:(?:for )?(?:member of )?(?:educational serv(?:ice)? unit|esu)(?: no\\.?)? 0*(?<unit>[1-9]|1[0-9])(?: board(?: of (?:directors|education))?)?(?:,| -)? (?<seat>(?:election )?district (?:no\\.? |#)?[0-9]{1,2}))$"
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *a7
+  district_from: seat
+  title: Board
+- state: NE
+  source: ne-canvass-book
+  office_pattern: "^(?i:(?:for )?(?:member of the board of governors )?(?<unit>[a-z][a-z.' &-]*? community college(?: area)?)(?: board of governors)?(?:,| -)? (?<seat>district (?:no\\.? |#)?[1-5]))$"
+  office_type_id: community-college-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *a4
+  district_from: seat
+  title: Board of Governors
+- state: NE
+  source: ne-canvass-book
+  office_pattern: "^(?i:(?:for )?(?:member of the board of governors )?(?<unit>[a-z][a-z.' &-]*? community college(?: area)?)(?: board of governors)?(?:,| -)? at[- ]large)$"
+  office_type_id: community-college-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *a4
+  district_from: none
+  title: Board of Governors
+- state: NE
+  source: ne-canvass-book
+  office_pattern: "^(?i:(?:for )?(?:director )?(?<unit>(?:[a-z][a-z0-9.' &-]*? reclamation district|(?:omaha )?metropolitan utilities district(?: of omaha)?))(?: board(?: of directors)?| directors?)?(?:,| -)? (?<seat>(?:subdivision|district) (?:no\\.? |#)?[0-9]{1,2}))$"
+  office_type_id: water-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a8
+  district_from: seat
+  title: Board of Directors
+- state: NE
+  source: ne-sos-results
+  office_pattern: "^(?i:(?:for )?(?:director )?(?<unit>[a-z][a-z0-9.' &-]*? natural resources district)(?: (?:for )?board(?: of directors)?| directors?)?)$"
+  office_type_id: soil-water-conservation-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a5
+  district_from: district
+  title: Board of Directors
+- state: NE
+  source: ne-sos-results
+  office_pattern: "^(?i:(?:for )?(?:director )?(?<unit>[a-z][a-z0-9.' &-]*? public power(?: (?:and|&) irrigation)? district)(?: (?:for )?board(?: of directors)?| directors?)?)$"
+  office_type_id: public-power-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a6
+  district_from: district
+  title: Board of Directors
+- state: NE
+  source: ne-sos-results
+  office_pattern: "^(?i:(?:for )?(?:member of )?(?:educational serv(?:ice)? unit|esu)(?: no\\.?)? 0*(?<unit>[1-9]|1[0-9])(?: board(?: of (?:directors|education))?)?)$"
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *a7
+  district_from: district
+  title: Board
+- state: NE
+  source: ne-sos-results
+  office_pattern: "^(?i:(?:for )?(?:member of the board of governors )?(?<unit>[a-z][a-z.' &-]*? community college(?: area)?)(?: (?:for )?board of governors)?)$"
+  office_type_id: community-college-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *a4
+  district_from: district
+  title: Board of Governors
+- state: MO
+  source: mo-county-results
+  office_pattern: "^(?i:(?:for )?(?:(?:[a-z.' -]+? )?county )?presiding commissioner(?: of (?:the )?county commission)?)$"
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: &a9
+    - county
+  district_from: none
+  title: Presiding Commissioner
+  match_title: true
+- state: MO
+  source: mo-county-results
+  office_pattern: "^(?i:(?:for )?(?:(?:[a-z.' -]+? )?county )?(?:county )?(?:commissioner|legislator|council(?: member)?)(?:,| -)? (?<seat>(?:district|dist\\.?) (?:no\\.? |#)?[1-7]|[1-7](?:st|nd|rd|th) (?:district|dist\\.?)))$"
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a9
+  district_from: seat
+  title: Commissioner
+- state: MO
+  source: mo-county-results
+  office_pattern: ^(?i:(?:for )?(?:[a-z.' -]+? )?county executive)$
+  office_type_id: county-executive
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a9
+  district_from: none
+  title: County Executive
+- state: MO
+  source: mo-county-results
+  office_pattern: ^(?i:(?:for )?(?:(?:[a-z.' -]+? )?county )?(?:clerk of (?:the )?county commission|county clerk))$
+  office_type_id: county-clerk
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a9
+  district_from: none
+  title: Clerk of the County Commission
+- state: MO
+  source: mo-county-results
+  office_pattern: ^(?i:(?:for )?(?:(?:[a-z.' -]+? )?county )?director of elections)$
+  office_type_id: county-clerk
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a9
+  district_from: none
+  title: Director of Elections
+  match_title: true
+- state: MO
+  source: mo-county-results
+  office_pattern: ^(?i:(?:for )?(?:[a-z.' -]+? )?county auditor)$
+  office_type_id: county-clerk
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a9
+  district_from: none
+  title: Auditor
+  match_title: true
+- state: MO
+  source: mo-county-results
+  office_pattern: ^(?i:(?:for )?(?:(?:[a-z.' -]+? )?county )?(?:collector of revenue|county collector))$
+  office_type_id: county-treasurer
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a9
+  district_from: none
+  title: Collector of Revenue
+  match_title: true
+- state: MO
+  source: mo-county-results
+  office_pattern: ^(?i:(?:for )?(?:(?:[a-z.' -]+? )?county )?collector[- ]treasurer)$
+  office_type_id: county-treasurer
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a9
+  district_from: none
+  title: Collector-Treasurer
+  match_title: true
+- state: MO
+  source: mo-county-results
+  office_pattern: ^(?i:(?:for )?(?:[a-z.' -]+? )?county treasurer)$
+  office_type_id: county-treasurer
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a9
+  district_from: none
+  title: Treasurer
+  match_title: true
+- state: MO
+  source: mo-county-results
+  office_pattern: ^(?i:(?:for )?(?:[a-z.' -]+? )?county assessor)$
+  office_type_id: county-assessor
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a9
+  district_from: none
+  title: Assessor
+- state: MO
+  source: mo-county-results
+  office_pattern: ^(?i:(?:for )?(?:(?:[a-z.' -]+? )?county )?prosecuting attorney)$
+  office_type_id: district-attorney
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a9
+  district_from: none
+  title: Prosecuting Attorney
+- state: MO
+  source: mo-county-results
+  office_pattern: ^(?i:(?:for )?(?:(?:[a-z.' -]+? )?county )?sheriff)$
+  office_type_id: sheriff
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a9
+  district_from: none
+  title: Sheriff
+- state: MO
+  source: mo-county-results
+  office_pattern: "^(?i:(?:for )?(?:(?:[a-z.' -]+? )?county )?(?:circuit clerk(?: and ex[- ]officio recorder of deeds)?|clerk of (?:the )?circuit court))$"
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a9
+  district_from: none
+  title: Circuit Clerk
+  match_title: true
+- state: MO
+  source: mo-county-results
+  office_pattern: ^(?i:(?:for )?(?:(?:[a-z.' -]+? )?county )?recorder of deeds)$
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a9
+  district_from: none
+  title: Recorder of Deeds
+  match_title: true
+- state: MO
+  source: mo-county-results
+  office_pattern: ^(?i:(?:for )?(?:(?:[a-z.' -]+? )?county )?public administrator)$
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a9
+  district_from: none
+  title: Public Administrator
+  match_title: true
+- state: MO
+  source: mo-county-results
+  office_pattern: ^(?i:(?:for )?(?:(?:[a-z.' -]+? )?county )?coroner)$
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a9
+  district_from: none
+  title: Coroner
+  match_title: true
+- state: MO
+  source: mo-county-results
+  office_pattern: ^(?i:(?:for )?(?:[a-z.' -]+? )?county surveyor)$
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a9
+  district_from: none
+  title: Surveyor
+  match_title: true
+- state: MO
+  source: mo-county-results
+  office_pattern: "^(?i:(?:for )?(?:(?:[a-z.' -]+? )?county )?emergency services board(?: members?)?)$"
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a9
+  district_from: none
+  title: Emergency Services Board
+  match_title: true
+- state: MO
+  source: mo-county-results
+  office_pattern: ^(?i:(?:for )?(?:city of |town of |village of )?(?<unit>[a-z][a-z.' -]*?) (?:city )?mayor)$
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: &a10
+    - city of
+    - town of
+    - village of
+    - city
+    - town
+    - village
+  district_from: none
+  title: Mayor
+- state: MO
+  source: mo-county-results
+  office_pattern: ^(?i:(?:for )?(?:city )?mayor(?:,| -| of| for)? (?:city of |town of |village of )?(?<unit>[a-z][a-z.' -]*?))$
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a10
+  district_from: none
+  title: Mayor
+- state: MO
+  source: mo-county-results
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )?(?<unit>[a-z][a-z.' -]*?) (?:(?:city )?council(?: members?)?|alder(?:man|men|woman|women|person|persons)|board of aldermen)(?:,| -)? (?<seat>(?:ward|district|dist\\.?) (?:no\\.? |#)?[0-9]{1,2}|[0-9]{1,2}(?:st|nd|rd|th) (?:ward|district)))$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a10
+  district_from: seat
+  title: Council or Board of Aldermen
+- state: MO
+  source: mo-county-results
+  office_pattern: "^(?i:(?:for )?(?:(?:city )?council(?: members?)?|alder(?:man|men|woman|women|person|persons)|board of aldermen)(?:,| -)? (?<seat>(?:ward|district|dist\\.?) (?:no\\.? |#)?[0-9]{1,2})(?:,| -| of| for)? (?:city of |town of )?(?<unit>[a-z][a-z.' -]*?))$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a10
+  district_from: seat
+  title: Council or Board of Aldermen
+- state: MO
+  source: mo-county-results
+  office_pattern: "^(?i:(?:for )?(?:city of |town of |village of )?(?<unit>[a-z][a-z.' -]*?) (?:city council(?: members?)?|alder(?:man|men|person|persons)|board of aldermen|(?:village |town )?board of trustees|village trustees?)(?:,? at[- ]large)?)$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a10
+  district_from: none
+  title: Board of Trustees
+- state: MO
+  source: mo-county-results
+  office_pattern: "^(?i:(?:for )?(?<unit>[a-z0-9][a-z0-9.' -]*?) (?:board of education|school board|school director|directors?)(?: members?)?(?:,| -)? (?<seat>(?:subdistrict|district|dist\\.?|ward) (?:no\\.? |#)?[0-9]{1,2}))$"
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: &a11
+    - reorganized school district
+    - consolidated school district
+    - school district
+    - public schools
+    - schools
+    - district
+  district_from: seat
+  title: Board of Education
+- state: MO
+  source: mo-county-results
+  office_pattern: "^(?i:(?:for )?(?<unit>[a-z0-9][a-z0-9.' -]*?) (?:board of education|school board|school directors?)(?: members?)?(?:,? at[- ]large)?)$"
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *a11
+  district_from: none
+  title: Board of Education
+- state: MO
+  source: mo-county-results
+  office_pattern: "^(?i:(?:for )?(?:school )?(?:board of education|school board|director)(?:,| -| of| for)? (?<unit>[a-z0-9][a-z0-9.' -]*? school district(?: [a-z0-9-]+)?))$"
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *a11
+  district_from: none
+  title: Board of Education
+- state: MO
+  source: mo-county-results
+  office_pattern: "^(?i:(?:for )?(?<unit>[a-z][a-z.' &-]*? community college(?: district)?)(?: board of trustees| trustees?)?)$"
+  office_type_id: community-college-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: &a12
+    - community college district
+    - district
+  district_from: none
+  title: Board of Trustees
+- state: MO
+  source: mo-county-results
+  office_pattern: "^(?i:(?:for )?(?:director(?:,| -| of| for)? )?(?<unit>[a-z][a-z0-9.' &-]*? fire(?: protection)? district)(?: board(?: of directors)?| directors?)?)$"
+  office_type_id: fire-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: &a13
+    - community fire protection district
+    - fire protection district
+    - fire district
+  district_from: none
+  title: Board of Directors
+- state: MO
+  source: mo-county-results
+  office_pattern: "^(?i:(?:for )?(?:director(?:,| -| of| for)? )?(?<unit>[a-z][a-z0-9.' &-]*? ambulance district)(?: board(?: of directors)?| directors?)?)$"
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: &a14
+    - ambulance district
+    - district
+  district_from: none
+  title: Board of Directors
+- state: MO
+  source: mo-county-results
+  office_pattern: "^(?i:(?:for )?(?:director(?:,| -| of| for)? )?(?<unit>[a-z][a-z0-9.' &-]*? nursing home district)(?: board(?: of directors)?| directors?)?)$"
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: &a15
+    - nursing home district
+    - district
+  district_from: none
+  title: Board of Directors
+- state: MO
+  source: mo-county-results
+  office_pattern: "^(?i:(?:for )?(?:director(?:,| -| of| for)? )?(?<unit>[a-z][a-z0-9.' &-]*? (?:public water supply|water supply|sanitary sewer|water|sewer) district(?: (?:no\\.? |#)?[0-9]{1,2})?)(?: board(?: of directors)?| directors?)?)$"
+  office_type_id: water-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: &a16
+    - public water supply district
+    - sanitary sewer district
+    - water supply district
+    - water district
+    - sewer district
+    - district
+  district_from: none
+  title: Board of Directors
+- state: MO
+  source: mo-county-results
+  office_pattern: "^(?i:(?:for )?(?:(?:director|trustee)(?:,| -| of| for)? )?(?<unit>[a-z][a-z0-9.' &-]*? (?:hospital district|county health center))(?: board(?: of (?:directors|trustees))?| directors?| trustees?)?)$"
+  office_type_id: hospital-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: &a17
+    - hospital district
+    - county health center
+    - health center
+    - district
+  district_from: none
+  title: Board of Directors
+- state: MO
+  source: mo-county-results
+  office_pattern: "^(?i:(?:for )?(?:commissioner(?:,| -| of| for)? )?(?<unit>[a-z][a-z0-9.' &-]*? (?:special )?road district(?: (?:no\\.? |#)?[0-9]{1,2})?)(?: board(?: of commissioners)?| commissioners?)?)$"
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: &a18
+    - special road district
+    - road district
+    - district
+  district_from: none
+  title: Board of Commissioners
+- state: MO
+  source: mo-county-results
+  office_pattern: "^(?i:(?:for )?(?:trustee(?:,| -| of| for)? )?(?<unit>[a-z][a-z0-9.' &-]*? (?:public |county )?library district)(?: board(?: of trustees)?| trustees?)?)$"
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: &a19
+    - public library district
+    - county library district
+    - library district
+    - district
+  district_from: none
+  title: Board of Trustees
+- state: MO
+  source: county-local-vote-papers
+  office_pattern: ^(?i:(?:for )?(?:city of |town of |village of )?(?<unit>[a-z][a-z.' -]*?) (?:city )?mayor)$
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a10
+  district_from: none
+  title: Mayor
+- state: MO
+  source: county-local-vote-papers
+  office_pattern: ^(?i:(?:for )?(?:city )?mayor(?:,| -| of| for)? (?:city of |town of |village of )?(?<unit>[a-z][a-z.' -]*?))$
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a10
+  district_from: none
+  title: Mayor
+- state: MO
+  source: county-local-vote-papers
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )?(?<unit>[a-z][a-z.' -]*?) (?:(?:city )?council(?: members?)?|alder(?:man|men|woman|women|person|persons)|board of aldermen)(?:,| -)? (?<seat>(?:ward|district|dist\\.?) (?:no\\.? |#)?[0-9]{1,2}|[0-9]{1,2}(?:st|nd|rd|th) (?:ward|district)))$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a10
+  district_from: seat
+  title: Council or Board of Aldermen
+- state: MO
+  source: county-local-vote-papers
+  office_pattern: "^(?i:(?:for )?(?:(?:city )?council(?: members?)?|alder(?:man|men|woman|women|person|persons)|board of aldermen)(?:,| -)? (?<seat>(?:ward|district|dist\\.?) (?:no\\.? |#)?[0-9]{1,2})(?:,| -| of| for)? (?:city of |town of )?(?<unit>[a-z][a-z.' -]*?))$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a10
+  district_from: seat
+  title: Council or Board of Aldermen
+- state: MO
+  source: county-local-vote-papers
+  office_pattern: "^(?i:(?:for )?(?:city of |town of |village of )?(?<unit>[a-z][a-z.' -]*?) (?:city council(?: members?)?|alder(?:man|men|person|persons)|board of aldermen|(?:village |town )?board of trustees|village trustees?)(?:,? at[- ]large)?)$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a10
+  district_from: none
+  title: Board of Trustees
+- state: MO
+  source: county-local-vote-papers
+  office_pattern: "^(?i:(?:for )?(?<unit>[a-z0-9][a-z0-9.' -]*?) (?:board of education|school board|school director|directors?)(?: members?)?(?:,| -)? (?<seat>(?:subdistrict|district|dist\\.?|ward) (?:no\\.? |#)?[0-9]{1,2}))$"
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *a11
+  district_from: seat
+  title: Board of Education
+- state: MO
+  source: county-local-vote-papers
+  office_pattern: "^(?i:(?:for )?(?<unit>[a-z0-9][a-z0-9.' -]*?) (?:board of education|school board|school directors?)(?: members?)?(?:,? at[- ]large)?)$"
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *a11
+  district_from: none
+  title: Board of Education
+- state: MO
+  source: county-local-vote-papers
+  office_pattern: "^(?i:(?:for )?(?:school )?(?:board of education|school board|director)(?:,| -| of| for)? (?<unit>[a-z0-9][a-z0-9.' -]*? school district(?: [a-z0-9-]+)?))$"
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *a11
+  district_from: none
+  title: Board of Education
+- state: MO
+  source: county-local-vote-papers
+  office_pattern: "^(?i:(?:for )?(?<unit>[a-z][a-z.' &-]*? community college(?: district)?)(?: board of trustees| trustees?)?)$"
+  office_type_id: community-college-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *a12
+  district_from: none
+  title: Board of Trustees
+- state: MO
+  source: county-local-vote-papers
+  office_pattern: "^(?i:(?:for )?(?:director(?:,| -| of| for)? )?(?<unit>[a-z][a-z0-9.' &-]*? fire(?: protection)? district)(?: board(?: of directors)?| directors?)?)$"
+  office_type_id: fire-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a13
+  district_from: none
+  title: Board of Directors
+- state: MO
+  source: county-local-vote-papers
+  office_pattern: "^(?i:(?:for )?(?:director(?:,| -| of| for)? )?(?<unit>[a-z][a-z0-9.' &-]*? ambulance district)(?: board(?: of directors)?| directors?)?)$"
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a14
+  district_from: none
+  title: Board of Directors
+- state: MO
+  source: county-local-vote-papers
+  office_pattern: "^(?i:(?:for )?(?:director(?:,| -| of| for)? )?(?<unit>[a-z][a-z0-9.' &-]*? nursing home district)(?: board(?: of directors)?| directors?)?)$"
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a15
+  district_from: none
+  title: Board of Directors
+- state: MO
+  source: county-local-vote-papers
+  office_pattern: "^(?i:(?:for )?(?:director(?:,| -| of| for)? )?(?<unit>[a-z][a-z0-9.' &-]*? (?:public water supply|water supply|sanitary sewer|water|sewer) district(?: (?:no\\.? |#)?[0-9]{1,2})?)(?: board(?: of directors)?| directors?)?)$"
+  office_type_id: water-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a16
+  district_from: none
+  title: Board of Directors
+- state: MO
+  source: county-local-vote-papers
+  office_pattern: "^(?i:(?:for )?(?:(?:director|trustee)(?:,| -| of| for)? )?(?<unit>[a-z][a-z0-9.' &-]*? (?:hospital district|county health center))(?: board(?: of (?:directors|trustees))?| directors?| trustees?)?)$"
+  office_type_id: hospital-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a17
+  district_from: none
+  title: Board of Directors
+- state: MO
+  source: county-local-vote-papers
+  office_pattern: "^(?i:(?:for )?(?:commissioner(?:,| -| of| for)? )?(?<unit>[a-z][a-z0-9.' &-]*? (?:special )?road district(?: (?:no\\.? |#)?[0-9]{1,2})?)(?: board(?: of commissioners)?| commissioners?)?)$"
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a18
+  district_from: none
+  title: Board of Commissioners
+- state: MO
+  source: county-local-vote-papers
+  office_pattern: "^(?i:(?:for )?(?:trustee(?:,| -| of| for)? )?(?<unit>[a-z][a-z0-9.' &-]*? (?:public |county )?library district)(?: board(?: of trustees)?| trustees?)?)$"
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a19
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: il-county-results
+  office_pattern: "^(?i:(?:for )?(?:[a-z.' -]+? )?county clerk(?: (?:and|&) (?:ex[- ]officio )?recorder)?)$"
+  office_type_id: county-clerk
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: &a20
+    - county
+  district_from: none
+  title: Clerk
+- state: IL
+  source: il-county-results
+  office_pattern: "^(?i:(?:for )?(?:[a-z.' -]+? )?county treasurer(?: (?:and|&) (?:ex[- ]officio )?(?:tax )?collector)?)$"
+  office_type_id: county-treasurer
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a20
+  district_from: none
+  title: Treasurer
+- state: IL
+  source: il-county-results
+  office_pattern: ^(?i:(?:for )?(?:(?:[a-z.' -]+? )?county )?sheriff)$
+  office_type_id: sheriff
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a20
+  district_from: none
+  title: Sheriff
+- state: IL
+  source: il-county-results
+  office_pattern: "^(?i:(?:for )?(?:[a-z.' -]+? )?county (?:board|commissioners?)(?: members?)?(?:,| -)? (?<seat>(?:district|dist\\.?) (?:no\\.? |#)?[0-9]{1,2}|[0-9]{1,2}(?:st|nd|rd|th) (?:district|dist\\.?)))$"
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a20
+  district_from: seat
+  title: Board
+- state: IL
+  source: il-county-results
+  office_pattern: "^(?i:(?:for )?(?:[a-z.' -]+? )?county (?:board(?: members?)?|commissioners?)(?:,? at[- ]large)?)$"
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a20
+  district_from: none
+  title: Board
+- state: IL
+  source: il-county-results
+  office_pattern: ^(?i:(?:for )?(?:county )?(?:circuit clerk|clerk of (?:the )?circuit court))$
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a20
+  district_from: none
+  title: Clerk of the Circuit Court
+  match_title: true
+- state: IL
+  source: il-county-results
+  office_pattern: ^(?i:(?:for )?(?:county )?state'?s attorney)$
+  office_type_id: district-attorney
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a20
+  district_from: none
+  title: State's Attorney
+- state: IL
+  source: il-county-results
+  office_pattern: ^(?i:(?:for )?(?:county )?coroner)$
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a20
+  district_from: none
+  title: Coroner
+  match_title: true
+- state: IL
+  source: il-county-results
+  office_pattern: '^(?i:(?:for )?(?:county )?recorder(?: of deeds)?)$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a20
+  district_from: none
+  title: Recorder
+  match_title: true
+- state: IL
+  source: il-county-results
+  office_pattern: ^(?i:(?:for )?county auditor)$
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a20
+  district_from: none
+  title: Auditor
+  match_title: true
+- state: IL
+  source: il-county-results
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?)(?: for)? (?:city |town )?mayor)$"
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: &a21
+    - city of
+    - town of
+    - village of
+    - city
+    - town
+    - village
+  district_from: none
+  title: Mayor
+- state: IL
+  source: il-county-results
+  office_pattern: ^(?i:(?:for )?(?:city |town )?mayor(?:,| -| of| for)? (?:the )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?))$
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Mayor
+- state: IL
+  source: il-county-results
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?)(?: for)? (?:city |town )?clerk)$"
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Clerk
+  match_title: true
+- state: IL
+  source: il-county-results
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?)(?: for)? (?:city |town )?treasurer)$"
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Treasurer
+  match_title: true
+- state: IL
+  source: il-county-results
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?)(?:,? ward [0-9]{1,2})?(?: for)? (?:alder(?:man|men|woman|women|person|persons)|(?:city )?council(?: members?)?)(?:,+| -)? (?<seat>(?:ward|district) (?:no\\.? |#)?[0-9]{1,2}|[0-9]{1,2}(?:st|nd|rd|th) ward))$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: seat
+  title: Alderperson
+- state: IL
+  source: il-county-results
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?)(?: for)? (?:city council(?: members?)?|commissioners?|council(?: members?)?)(?:,? at[- ]large)?)$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Council
+- state: IL
+  source: il-county-results
+  office_pattern: "^(?i:(?:for )?(?:village of (?<unit>[a-z][a-z.' -]*?)(?: for)? (?:village )?president|(?:village )?president(?:,| -| of| for)? (?:the )?village of (?<unit>[a-z][a-z.' -]*?)))$"
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: President
+- state: IL
+  source: il-county-results
+  office_pattern: "^(?i:(?:for )?(?:village of (?<unit>[a-z][a-z.' -]*?)(?: for)? (?:village )?clerk|(?:village )?clerk(?:,| -| of| for)? (?:the )?village of (?<unit>[a-z][a-z.' -]*?)))$"
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Clerk
+  match_title: true
+- state: IL
+  source: il-county-results
+  office_pattern: "^(?i:(?:for )?(?:village of (?<unit>[a-z][a-z.' -]*?)(?: for)? (?:village )?(?:board of )?trustees?(?: to serve .+)?|(?:village )?trustees?(?:,| -| of| for)? (?:the )?village of (?<unit>[a-z][a-z.' -]*?)))$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: il-county-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z.' -]*?) township(?: for)? supervisor|supervisor(?:,| -| of| for)? (?<unit>[a-z][a-z.' -]*?) township))$"
+  office_type_id: township-board
+  unit_kind: township
+  unit_from: unit
+  strip_words: &a22
+    - township of
+    - township
+    - twp
+  district_from: none
+  title: Supervisor
+  match_title: true
+- state: IL
+  source: il-county-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z.' -]*?) township(?: for)? clerk|clerk(?:,| -| of| for)? (?<unit>[a-z][a-z.' -]*?) township))$"
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a22
+  district_from: none
+  title: Clerk
+  match_title: true
+- state: IL
+  source: il-county-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z.' -]*?) township(?: for)? (?:road district )?highway commissioner|(?:road district )?highway commissioner(?:,| -| of| for)? (?<unit>[a-z][a-z.' -]*?) township))$"
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a22
+  district_from: none
+  title: Highway Commissioner
+  match_title: true
+- state: IL
+  source: il-county-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z.' -]*?) township(?: for)? (?:board of )?trustees?|(?:board of )?trustees?(?:,| -| of| for)? (?<unit>[a-z][a-z.' -]*?) township))$"
+  office_type_id: township-board
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a22
+  district_from: none
+  title: Board of Trustees
+  match_title: true
+- state: IL
+  source: il-county-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z.' -]*?) township(?: for)? assessor|assessor(?:,| -| of| for)? (?<unit>[a-z][a-z.' -]*?) township))$"
+  office_type_id: county-assessor
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a22
+  district_from: none
+  title: Assessor
+- state: IL
+  source: il-county-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z0-9][a-z0-9.' &-]*? (?:school district|cusd|ccsd|chsd|hsd|esd)(?: (?:no\\.? |#)?[a-z0-9-]+)?)(?: for)? (?:members? of (?:the )?)?(?:board of education|school board)(?: to serve .+)?|(?:members? of (?:the )?)?(?:board of education|school board)(?:,| -| of| for)? (?<unit>[a-z0-9][a-z0-9.' &-]*? (?:school district|cusd|ccsd|chsd|hsd|esd)(?: (?:no\\.? |#)?[a-z0-9-]+)?)))$"
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: &a23
+    - community unit school district
+    - community consolidated school district
+    - community high school district
+    - township high school district
+    - consolidated school district
+    - unit school district
+    - high school district
+    - elementary school district
+    - school district
+    - public schools
+    - district
+  district_from: none
+  title: Board of Education
+- state: IL
+  source: il-county-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z0-9][a-z0-9.' &-]*? community college(?: district)?(?: (?:no\\.? |#)?[0-9]{1,3})?)(?: for)? (?:board of )?trustees?(?: to serve .+)?|(?:trustees?)(?:,| -| of| for)? (?<unit>[a-z0-9][a-z0-9.' &-]*? community college(?: district)?(?: (?:no\\.? |#)?[0-9]{1,3})?)))$"
+  office_type_id: community-college-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: &a24
+    - community college district
+    - district
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: il-county-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z0-9.' &-]*? park district)(?: for)? (?:park )?commissioners?(?: to serve .+)?|(?:park )?commissioners?(?:,| -| of| for)? (?<unit>[a-z][a-z0-9.' &-]*? park district)))$"
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: &a25
+    - park district
+    - district
+  district_from: none
+  title: Board of Commissioners
+- state: IL
+  source: il-county-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z0-9.' &-]*? (?:public )?library district)(?: for)? (?:library )?(?:board of )?trustees?(?: to serve .+)?|(?:library )?trustees?(?:,| -| of| for)? (?<unit>[a-z][a-z0-9.' &-]*? (?:public )?library district)))$"
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: &a26
+    - public library district
+    - library district
+    - public library
+    - district
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: il-county-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z0-9.' &-]*? fire(?: protection)? district)(?: for)? (?:fire )?(?:board of )?trustees?(?: to serve .+)?|(?:fire )?trustees?(?:,| -| of| for)? (?<unit>[a-z][a-z0-9.' &-]*? fire(?: protection)? district)))$"
+  office_type_id: fire-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: &a27
+    - fire protection district
+    - fire district
+    - fpd
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: il-county-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z0-9.' &-]*? (?:water reclamation|sanitary|water) district)(?: for)? (?:board of )?trustees?(?: to serve .+)?|trustees?(?:,| -| of| for)? (?<unit>[a-z][a-z0-9.' &-]*? (?:water reclamation|sanitary|water) district)))$"
+  office_type_id: water-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: &a28
+    - water reclamation district
+    - sanitary district
+    - water district
+    - district
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: il-regional-enr
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?)(?: for)? (?:city |town )?mayor)$"
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Mayor
+- state: IL
+  source: il-regional-enr
+  office_pattern: ^(?i:(?:for )?(?:city |town )?mayor(?:,| -| of| for)? (?:the )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?))$
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Mayor
+- state: IL
+  source: il-regional-enr
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?)(?: for)? (?:city |town )?clerk)$"
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Clerk
+  match_title: true
+- state: IL
+  source: il-regional-enr
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?)(?: for)? (?:city |town )?treasurer)$"
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Treasurer
+  match_title: true
+- state: IL
+  source: il-regional-enr
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?)(?:,? ward [0-9]{1,2})?(?: for)? (?:alder(?:man|men|woman|women|person|persons)|(?:city )?council(?: members?)?)(?:,+| -)? (?<seat>(?:ward|district) (?:no\\.? |#)?[0-9]{1,2}|[0-9]{1,2}(?:st|nd|rd|th) ward))$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: seat
+  title: Alderperson
+- state: IL
+  source: il-regional-enr
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?)(?: for)? (?:city council(?: members?)?|commissioners?|council(?: members?)?)(?:,? at[- ]large)?)$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Council
+- state: IL
+  source: il-regional-enr
+  office_pattern: "^(?i:(?:for )?(?:village of (?<unit>[a-z][a-z.' -]*?)(?: for)? (?:village )?president|(?:village )?president(?:,| -| of| for)? (?:the )?village of (?<unit>[a-z][a-z.' -]*?)))$"
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: President
+- state: IL
+  source: il-regional-enr
+  office_pattern: "^(?i:(?:for )?(?:village of (?<unit>[a-z][a-z.' -]*?)(?: for)? (?:village )?clerk|(?:village )?clerk(?:,| -| of| for)? (?:the )?village of (?<unit>[a-z][a-z.' -]*?)))$"
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Clerk
+  match_title: true
+- state: IL
+  source: il-regional-enr
+  office_pattern: "^(?i:(?:for )?(?:village of (?<unit>[a-z][a-z.' -]*?)(?: for)? (?:village )?(?:board of )?trustees?(?: to serve .+)?|(?:village )?trustees?(?:,| -| of| for)? (?:the )?village of (?<unit>[a-z][a-z.' -]*?)))$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: il-regional-enr
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z.' -]*?) township(?: for)? supervisor|supervisor(?:,| -| of| for)? (?<unit>[a-z][a-z.' -]*?) township))$"
+  office_type_id: township-board
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a22
+  district_from: none
+  title: Supervisor
+  match_title: true
+- state: IL
+  source: il-regional-enr
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z.' -]*?) township(?: for)? clerk|clerk(?:,| -| of| for)? (?<unit>[a-z][a-z.' -]*?) township))$"
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a22
+  district_from: none
+  title: Clerk
+  match_title: true
+- state: IL
+  source: il-regional-enr
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z.' -]*?) township(?: for)? (?:road district )?highway commissioner|(?:road district )?highway commissioner(?:,| -| of| for)? (?<unit>[a-z][a-z.' -]*?) township))$"
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a22
+  district_from: none
+  title: Highway Commissioner
+  match_title: true
+- state: IL
+  source: il-regional-enr
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z.' -]*?) township(?: for)? (?:board of )?trustees?|(?:board of )?trustees?(?:,| -| of| for)? (?<unit>[a-z][a-z.' -]*?) township))$"
+  office_type_id: township-board
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a22
+  district_from: none
+  title: Board of Trustees
+  match_title: true
+- state: IL
+  source: il-regional-enr
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z.' -]*?) township(?: for)? assessor|assessor(?:,| -| of| for)? (?<unit>[a-z][a-z.' -]*?) township))$"
+  office_type_id: county-assessor
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a22
+  district_from: none
+  title: Assessor
+- state: IL
+  source: il-regional-enr
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z0-9][a-z0-9.' &-]*? (?:school district|cusd|ccsd|chsd|hsd|esd)(?: (?:no\\.? |#)?[a-z0-9-]+)?)(?: for)? (?:members? of (?:the )?)?(?:board of education|school board)(?: to serve .+)?|(?:members? of (?:the )?)?(?:board of education|school board)(?:,| -| of| for)? (?<unit>[a-z0-9][a-z0-9.' &-]*? (?:school district|cusd|ccsd|chsd|hsd|esd)(?: (?:no\\.? |#)?[a-z0-9-]+)?)))$"
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *a23
+  district_from: none
+  title: Board of Education
+- state: IL
+  source: il-regional-enr
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z0-9][a-z0-9.' &-]*? community college(?: district)?(?: (?:no\\.? |#)?[0-9]{1,3})?)(?: for)? (?:board of )?trustees?(?: to serve .+)?|(?:trustees?)(?:,| -| of| for)? (?<unit>[a-z0-9][a-z0-9.' &-]*? community college(?: district)?(?: (?:no\\.? |#)?[0-9]{1,3})?)))$"
+  office_type_id: community-college-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *a24
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: il-regional-enr
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z0-9.' &-]*? park district)(?: for)? (?:park )?commissioners?(?: to serve .+)?|(?:park )?commissioners?(?:,| -| of| for)? (?<unit>[a-z][a-z0-9.' &-]*? park district)))$"
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a25
+  district_from: none
+  title: Board of Commissioners
+- state: IL
+  source: il-regional-enr
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z0-9.' &-]*? (?:public )?library district)(?: for)? (?:library )?(?:board of )?trustees?(?: to serve .+)?|(?:library )?trustees?(?:,| -| of| for)? (?<unit>[a-z][a-z0-9.' &-]*? (?:public )?library district)))$"
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a26
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: il-regional-enr
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z0-9.' &-]*? fire(?: protection)? district)(?: for)? (?:fire )?(?:board of )?trustees?(?: to serve .+)?|(?:fire )?trustees?(?:,| -| of| for)? (?<unit>[a-z][a-z0-9.' &-]*? fire(?: protection)? district)))$"
+  office_type_id: fire-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a27
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: il-regional-enr
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z0-9.' &-]*? (?:water reclamation|sanitary|water) district)(?: for)? (?:board of )?trustees?(?: to serve .+)?|trustees?(?:,| -| of| for)? (?<unit>[a-z][a-z0-9.' &-]*? (?:water reclamation|sanitary|water) district)))$"
+  office_type_id: water-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a28
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: il-platinum-results
+  office_pattern: "^(?i:(?:for )?(?:[a-z.' -]+? )?county clerk(?: (?:and|&) (?:ex[- ]officio )?recorder)?)$"
+  office_type_id: county-clerk
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a20
+  district_from: none
+  title: Clerk
+- state: IL
+  source: il-platinum-results
+  office_pattern: "^(?i:(?:for )?(?:[a-z.' -]+? )?county treasurer(?: (?:and|&) (?:ex[- ]officio )?(?:tax )?collector)?)$"
+  office_type_id: county-treasurer
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a20
+  district_from: none
+  title: Treasurer
+- state: IL
+  source: il-platinum-results
+  office_pattern: ^(?i:(?:for )?(?:(?:[a-z.' -]+? )?county )?sheriff)$
+  office_type_id: sheriff
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a20
+  district_from: none
+  title: Sheriff
+- state: IL
+  source: il-platinum-results
+  office_pattern: "^(?i:(?:for )?(?:[a-z.' -]+? )?county (?:board|commissioners?)(?: members?)?(?:,| -)? (?<seat>(?:district|dist\\.?) (?:no\\.? |#)?[0-9]{1,2}|[0-9]{1,2}(?:st|nd|rd|th) (?:district|dist\\.?)))$"
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a20
+  district_from: seat
+  title: Board
+- state: IL
+  source: il-platinum-results
+  office_pattern: "^(?i:(?:for )?(?:[a-z.' -]+? )?county (?:board(?: members?)?|commissioners?)(?:,? at[- ]large)?)$"
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a20
+  district_from: none
+  title: Board
+- state: IL
+  source: il-platinum-results
+  office_pattern: ^(?i:(?:for )?(?:county )?(?:circuit clerk|clerk of (?:the )?circuit court))$
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a20
+  district_from: none
+  title: Clerk of the Circuit Court
+  match_title: true
+- state: IL
+  source: il-platinum-results
+  office_pattern: ^(?i:(?:for )?(?:county )?state'?s attorney)$
+  office_type_id: district-attorney
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a20
+  district_from: none
+  title: State's Attorney
+- state: IL
+  source: il-platinum-results
+  office_pattern: ^(?i:(?:for )?(?:county )?coroner)$
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a20
+  district_from: none
+  title: Coroner
+  match_title: true
+- state: IL
+  source: il-platinum-results
+  office_pattern: '^(?i:(?:for )?(?:county )?recorder(?: of deeds)?)$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a20
+  district_from: none
+  title: Recorder
+  match_title: true
+- state: IL
+  source: il-platinum-results
+  office_pattern: ^(?i:(?:for )?county auditor)$
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a20
+  district_from: none
+  title: Auditor
+  match_title: true
+- state: IL
+  source: il-platinum-results
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?)(?: for)? (?:city |town )?mayor)$"
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Mayor
+- state: IL
+  source: il-platinum-results
+  office_pattern: ^(?i:(?:for )?(?:city |town )?mayor(?:,| -| of| for)? (?:the )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?))$
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Mayor
+- state: IL
+  source: il-platinum-results
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?)(?: for)? (?:city |town )?clerk)$"
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Clerk
+  match_title: true
+- state: IL
+  source: il-platinum-results
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?)(?: for)? (?:city |town )?treasurer)$"
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Treasurer
+  match_title: true
+- state: IL
+  source: il-platinum-results
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?)(?:,? ward [0-9]{1,2})?(?: for)? (?:alder(?:man|men|woman|women|person|persons)|(?:city )?council(?: members?)?)(?:,+| -)? (?<seat>(?:ward|district) (?:no\\.? |#)?[0-9]{1,2}|[0-9]{1,2}(?:st|nd|rd|th) ward))$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: seat
+  title: Alderperson
+- state: IL
+  source: il-platinum-results
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?)(?: for)? (?:city council(?: members?)?|commissioners?|council(?: members?)?)(?:,? at[- ]large)?)$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Council
+- state: IL
+  source: il-platinum-results
+  office_pattern: "^(?i:(?:for )?(?:village of (?<unit>[a-z][a-z.' -]*?)(?: for)? (?:village )?president|(?:village )?president(?:,| -| of| for)? (?:the )?village of (?<unit>[a-z][a-z.' -]*?)))$"
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: President
+- state: IL
+  source: il-platinum-results
+  office_pattern: "^(?i:(?:for )?(?:village of (?<unit>[a-z][a-z.' -]*?)(?: for)? (?:village )?clerk|(?:village )?clerk(?:,| -| of| for)? (?:the )?village of (?<unit>[a-z][a-z.' -]*?)))$"
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Clerk
+  match_title: true
+- state: IL
+  source: il-platinum-results
+  office_pattern: "^(?i:(?:for )?(?:village of (?<unit>[a-z][a-z.' -]*?)(?: for)? (?:village )?(?:board of )?trustees?(?: to serve .+)?|(?:village )?trustees?(?:,| -| of| for)? (?:the )?village of (?<unit>[a-z][a-z.' -]*?)))$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: il-platinum-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z.' -]*?) township(?: for)? supervisor|supervisor(?:,| -| of| for)? (?<unit>[a-z][a-z.' -]*?) township))$"
+  office_type_id: township-board
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a22
+  district_from: none
+  title: Supervisor
+  match_title: true
+- state: IL
+  source: il-platinum-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z.' -]*?) township(?: for)? clerk|clerk(?:,| -| of| for)? (?<unit>[a-z][a-z.' -]*?) township))$"
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a22
+  district_from: none
+  title: Clerk
+  match_title: true
+- state: IL
+  source: il-platinum-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z.' -]*?) township(?: for)? (?:road district )?highway commissioner|(?:road district )?highway commissioner(?:,| -| of| for)? (?<unit>[a-z][a-z.' -]*?) township))$"
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a22
+  district_from: none
+  title: Highway Commissioner
+  match_title: true
+- state: IL
+  source: il-platinum-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z.' -]*?) township(?: for)? (?:board of )?trustees?|(?:board of )?trustees?(?:,| -| of| for)? (?<unit>[a-z][a-z.' -]*?) township))$"
+  office_type_id: township-board
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a22
+  district_from: none
+  title: Board of Trustees
+  match_title: true
+- state: IL
+  source: il-platinum-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z.' -]*?) township(?: for)? assessor|assessor(?:,| -| of| for)? (?<unit>[a-z][a-z.' -]*?) township))$"
+  office_type_id: county-assessor
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a22
+  district_from: none
+  title: Assessor
+- state: IL
+  source: il-platinum-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z0-9][a-z0-9.' &-]*? (?:school district|cusd|ccsd|chsd|hsd|esd)(?: (?:no\\.? |#)?[a-z0-9-]+)?)(?: for)? (?:members? of (?:the )?)?(?:board of education|school board)(?: to serve .+)?|(?:members? of (?:the )?)?(?:board of education|school board)(?:,| -| of| for)? (?<unit>[a-z0-9][a-z0-9.' &-]*? (?:school district|cusd|ccsd|chsd|hsd|esd)(?: (?:no\\.? |#)?[a-z0-9-]+)?)))$"
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *a23
+  district_from: none
+  title: Board of Education
+- state: IL
+  source: il-platinum-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z0-9][a-z0-9.' &-]*? community college(?: district)?(?: (?:no\\.? |#)?[0-9]{1,3})?)(?: for)? (?:board of )?trustees?(?: to serve .+)?|(?:trustees?)(?:,| -| of| for)? (?<unit>[a-z0-9][a-z0-9.' &-]*? community college(?: district)?(?: (?:no\\.? |#)?[0-9]{1,3})?)))$"
+  office_type_id: community-college-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *a24
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: il-platinum-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z0-9.' &-]*? park district)(?: for)? (?:park )?commissioners?(?: to serve .+)?|(?:park )?commissioners?(?:,| -| of| for)? (?<unit>[a-z][a-z0-9.' &-]*? park district)))$"
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a25
+  district_from: none
+  title: Board of Commissioners
+- state: IL
+  source: il-platinum-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z0-9.' &-]*? (?:public )?library district)(?: for)? (?:library )?(?:board of )?trustees?(?: to serve .+)?|(?:library )?trustees?(?:,| -| of| for)? (?<unit>[a-z][a-z0-9.' &-]*? (?:public )?library district)))$"
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a26
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: il-platinum-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z0-9.' &-]*? fire(?: protection)? district)(?: for)? (?:fire )?(?:board of )?trustees?(?: to serve .+)?|(?:fire )?trustees?(?:,| -| of| for)? (?<unit>[a-z][a-z0-9.' &-]*? fire(?: protection)? district)))$"
+  office_type_id: fire-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a27
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: il-platinum-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z0-9.' &-]*? (?:water reclamation|sanitary|water) district)(?: for)? (?:board of )?trustees?(?: to serve .+)?|trustees?(?:,| -| of| for)? (?<unit>[a-z][a-z0-9.' &-]*? (?:water reclamation|sanitary|water) district)))$"
+  office_type_id: water-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a28
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: il-electionstats-results
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?)(?: for)? (?:city |town )?mayor)$"
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Mayor
+- state: IL
+  source: il-electionstats-results
+  office_pattern: ^(?i:(?:for )?(?:city |town )?mayor(?:,| -| of| for)? (?:the )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?))$
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Mayor
+- state: IL
+  source: il-electionstats-results
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?)(?: for)? (?:city |town )?clerk)$"
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Clerk
+  match_title: true
+- state: IL
+  source: il-electionstats-results
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?)(?: for)? (?:city |town )?treasurer)$"
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Treasurer
+  match_title: true
+- state: IL
+  source: il-electionstats-results
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?)(?:,? ward [0-9]{1,2})?(?: for)? (?:alder(?:man|men|woman|women|person|persons)|(?:city )?council(?: members?)?)(?:,+| -)? (?<seat>(?:ward|district) (?:no\\.? |#)?[0-9]{1,2}|[0-9]{1,2}(?:st|nd|rd|th) ward))$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: seat
+  title: Alderperson
+- state: IL
+  source: il-electionstats-results
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?)(?: for)? (?:city council(?: members?)?|commissioners?|council(?: members?)?)(?:,? at[- ]large)?)$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Council
+- state: IL
+  source: il-electionstats-results
+  office_pattern: "^(?i:(?:for )?(?:village of (?<unit>[a-z][a-z.' -]*?)(?: for)? (?:village )?president|(?:village )?president(?:,| -| of| for)? (?:the )?village of (?<unit>[a-z][a-z.' -]*?)))$"
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: President
+- state: IL
+  source: il-electionstats-results
+  office_pattern: "^(?i:(?:for )?(?:village of (?<unit>[a-z][a-z.' -]*?)(?: for)? (?:village )?clerk|(?:village )?clerk(?:,| -| of| for)? (?:the )?village of (?<unit>[a-z][a-z.' -]*?)))$"
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Clerk
+  match_title: true
+- state: IL
+  source: il-electionstats-results
+  office_pattern: "^(?i:(?:for )?(?:village of (?<unit>[a-z][a-z.' -]*?)(?: for)? (?:village )?(?:board of )?trustees?(?: to serve .+)?|(?:village )?trustees?(?:,| -| of| for)? (?:the )?village of (?<unit>[a-z][a-z.' -]*?)))$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: il-electionstats-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z.' -]*?) township(?: for)? supervisor|supervisor(?:,| -| of| for)? (?<unit>[a-z][a-z.' -]*?) township))$"
+  office_type_id: township-board
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a22
+  district_from: none
+  title: Supervisor
+  match_title: true
+- state: IL
+  source: il-electionstats-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z.' -]*?) township(?: for)? clerk|clerk(?:,| -| of| for)? (?<unit>[a-z][a-z.' -]*?) township))$"
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a22
+  district_from: none
+  title: Clerk
+  match_title: true
+- state: IL
+  source: il-electionstats-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z.' -]*?) township(?: for)? (?:road district )?highway commissioner|(?:road district )?highway commissioner(?:,| -| of| for)? (?<unit>[a-z][a-z.' -]*?) township))$"
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a22
+  district_from: none
+  title: Highway Commissioner
+  match_title: true
+- state: IL
+  source: il-electionstats-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z.' -]*?) township(?: for)? (?:board of )?trustees?|(?:board of )?trustees?(?:,| -| of| for)? (?<unit>[a-z][a-z.' -]*?) township))$"
+  office_type_id: township-board
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a22
+  district_from: none
+  title: Board of Trustees
+  match_title: true
+- state: IL
+  source: il-electionstats-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z.' -]*?) township(?: for)? assessor|assessor(?:,| -| of| for)? (?<unit>[a-z][a-z.' -]*?) township))$"
+  office_type_id: county-assessor
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a22
+  district_from: none
+  title: Assessor
+- state: IL
+  source: il-electionstats-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z0-9][a-z0-9.' &-]*? (?:school district|cusd|ccsd|chsd|hsd|esd)(?: (?:no\\.? |#)?[a-z0-9-]+)?)(?: for)? (?:members? of (?:the )?)?(?:board of education|school board)(?: to serve .+)?|(?:members? of (?:the )?)?(?:board of education|school board)(?:,| -| of| for)? (?<unit>[a-z0-9][a-z0-9.' &-]*? (?:school district|cusd|ccsd|chsd|hsd|esd)(?: (?:no\\.? |#)?[a-z0-9-]+)?)))$"
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *a23
+  district_from: none
+  title: Board of Education
+- state: IL
+  source: il-electionstats-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z0-9][a-z0-9.' &-]*? community college(?: district)?(?: (?:no\\.? |#)?[0-9]{1,3})?)(?: for)? (?:board of )?trustees?(?: to serve .+)?|(?:trustees?)(?:,| -| of| for)? (?<unit>[a-z0-9][a-z0-9.' &-]*? community college(?: district)?(?: (?:no\\.? |#)?[0-9]{1,3})?)))$"
+  office_type_id: community-college-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *a24
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: il-electionstats-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z0-9.' &-]*? park district)(?: for)? (?:park )?commissioners?(?: to serve .+)?|(?:park )?commissioners?(?:,| -| of| for)? (?<unit>[a-z][a-z0-9.' &-]*? park district)))$"
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a25
+  district_from: none
+  title: Board of Commissioners
+- state: IL
+  source: il-electionstats-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z0-9.' &-]*? (?:public )?library district)(?: for)? (?:library )?(?:board of )?trustees?(?: to serve .+)?|(?:library )?trustees?(?:,| -| of| for)? (?<unit>[a-z][a-z0-9.' &-]*? (?:public )?library district)))$"
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a26
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: il-electionstats-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z0-9.' &-]*? fire(?: protection)? district)(?: for)? (?:fire )?(?:board of )?trustees?(?: to serve .+)?|(?:fire )?trustees?(?:,| -| of| for)? (?<unit>[a-z][a-z0-9.' &-]*? fire(?: protection)? district)))$"
+  office_type_id: fire-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a27
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: il-electionstats-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z0-9.' &-]*? (?:water reclamation|sanitary|water) district)(?: for)? (?:board of )?trustees?(?: to serve .+)?|trustees?(?:,| -| of| for)? (?<unit>[a-z][a-z0-9.' &-]*? (?:water reclamation|sanitary|water) district)))$"
+  office_type_id: water-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a28
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: il-liberty-txt
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?)(?: for)? (?:city |town )?mayor)$"
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Mayor
+- state: IL
+  source: il-liberty-txt
+  office_pattern: ^(?i:(?:for )?(?:city |town )?mayor(?:,| -| of| for)? (?:the )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?))$
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Mayor
+- state: IL
+  source: il-liberty-txt
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?)(?: for)? (?:city |town )?clerk)$"
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Clerk
+  match_title: true
+- state: IL
+  source: il-liberty-txt
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?)(?: for)? (?:city |town )?treasurer)$"
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Treasurer
+  match_title: true
+- state: IL
+  source: il-liberty-txt
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?)(?:,? ward [0-9]{1,2})?(?: for)? (?:alder(?:man|men|woman|women|person|persons)|(?:city )?council(?: members?)?)(?:,+| -)? (?<seat>(?:ward|district) (?:no\\.? |#)?[0-9]{1,2}|[0-9]{1,2}(?:st|nd|rd|th) ward))$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: seat
+  title: Alderperson
+- state: IL
+  source: il-liberty-txt
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?)(?: for)? (?:city council(?: members?)?|commissioners?|council(?: members?)?)(?:,? at[- ]large)?)$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Council
+- state: IL
+  source: il-liberty-txt
+  office_pattern: "^(?i:(?:for )?(?:village of (?<unit>[a-z][a-z.' -]*?)(?: for)? (?:village )?president|(?:village )?president(?:,| -| of| for)? (?:the )?village of (?<unit>[a-z][a-z.' -]*?)))$"
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: President
+- state: IL
+  source: il-liberty-txt
+  office_pattern: "^(?i:(?:for )?(?:village of (?<unit>[a-z][a-z.' -]*?)(?: for)? (?:village )?clerk|(?:village )?clerk(?:,| -| of| for)? (?:the )?village of (?<unit>[a-z][a-z.' -]*?)))$"
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Clerk
+  match_title: true
+- state: IL
+  source: il-liberty-txt
+  office_pattern: "^(?i:(?:for )?(?:village of (?<unit>[a-z][a-z.' -]*?)(?: for)? (?:village )?(?:board of )?trustees?(?: to serve .+)?|(?:village )?trustees?(?:,| -| of| for)? (?:the )?village of (?<unit>[a-z][a-z.' -]*?)))$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: il-liberty-txt
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z.' -]*?) township(?: for)? supervisor|supervisor(?:,| -| of| for)? (?<unit>[a-z][a-z.' -]*?) township))$"
+  office_type_id: township-board
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a22
+  district_from: none
+  title: Supervisor
+  match_title: true
+- state: IL
+  source: il-liberty-txt
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z.' -]*?) township(?: for)? clerk|clerk(?:,| -| of| for)? (?<unit>[a-z][a-z.' -]*?) township))$"
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a22
+  district_from: none
+  title: Clerk
+  match_title: true
+- state: IL
+  source: il-liberty-txt
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z.' -]*?) township(?: for)? (?:road district )?highway commissioner|(?:road district )?highway commissioner(?:,| -| of| for)? (?<unit>[a-z][a-z.' -]*?) township))$"
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a22
+  district_from: none
+  title: Highway Commissioner
+  match_title: true
+- state: IL
+  source: il-liberty-txt
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z.' -]*?) township(?: for)? (?:board of )?trustees?|(?:board of )?trustees?(?:,| -| of| for)? (?<unit>[a-z][a-z.' -]*?) township))$"
+  office_type_id: township-board
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a22
+  district_from: none
+  title: Board of Trustees
+  match_title: true
+- state: IL
+  source: il-liberty-txt
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z.' -]*?) township(?: for)? assessor|assessor(?:,| -| of| for)? (?<unit>[a-z][a-z.' -]*?) township))$"
+  office_type_id: county-assessor
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a22
+  district_from: none
+  title: Assessor
+- state: IL
+  source: il-liberty-txt
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z0-9][a-z0-9.' &-]*? (?:school district|cusd|ccsd|chsd|hsd|esd)(?: (?:no\\.? |#)?[a-z0-9-]+)?)(?: for)? (?:members? of (?:the )?)?(?:board of education|school board)(?: to serve .+)?|(?:members? of (?:the )?)?(?:board of education|school board)(?:,| -| of| for)? (?<unit>[a-z0-9][a-z0-9.' &-]*? (?:school district|cusd|ccsd|chsd|hsd|esd)(?: (?:no\\.? |#)?[a-z0-9-]+)?)))$"
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *a23
+  district_from: none
+  title: Board of Education
+- state: IL
+  source: il-liberty-txt
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z0-9][a-z0-9.' &-]*? community college(?: district)?(?: (?:no\\.? |#)?[0-9]{1,3})?)(?: for)? (?:board of )?trustees?(?: to serve .+)?|(?:trustees?)(?:,| -| of| for)? (?<unit>[a-z0-9][a-z0-9.' &-]*? community college(?: district)?(?: (?:no\\.? |#)?[0-9]{1,3})?)))$"
+  office_type_id: community-college-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *a24
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: il-liberty-txt
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z0-9.' &-]*? park district)(?: for)? (?:park )?commissioners?(?: to serve .+)?|(?:park )?commissioners?(?:,| -| of| for)? (?<unit>[a-z][a-z0-9.' &-]*? park district)))$"
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a25
+  district_from: none
+  title: Board of Commissioners
+- state: IL
+  source: il-liberty-txt
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z0-9.' &-]*? (?:public )?library district)(?: for)? (?:library )?(?:board of )?trustees?(?: to serve .+)?|(?:library )?trustees?(?:,| -| of| for)? (?<unit>[a-z][a-z0-9.' &-]*? (?:public )?library district)))$"
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a26
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: il-liberty-txt
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z0-9.' &-]*? fire(?: protection)? district)(?: for)? (?:fire )?(?:board of )?trustees?(?: to serve .+)?|(?:fire )?trustees?(?:,| -| of| for)? (?<unit>[a-z][a-z0-9.' &-]*? fire(?: protection)? district)))$"
+  office_type_id: fire-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a27
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: il-liberty-txt
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z0-9.' &-]*? (?:water reclamation|sanitary|water) district)(?: for)? (?:board of )?trustees?(?: to serve .+)?|trustees?(?:,| -| of| for)? (?<unit>[a-z][a-z0-9.' &-]*? (?:water reclamation|sanitary|water) district)))$"
+  office_type_id: water-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a28
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: il-kane-results
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?)(?: for)? (?:city |town )?mayor)$"
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Mayor
+- state: IL
+  source: il-kane-results
+  office_pattern: ^(?i:(?:for )?(?:city |town )?mayor(?:,| -| of| for)? (?:the )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?))$
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Mayor
+- state: IL
+  source: il-kane-results
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?)(?: for)? (?:city |town )?clerk)$"
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Clerk
+  match_title: true
+- state: IL
+  source: il-kane-results
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?)(?: for)? (?:city |town )?treasurer)$"
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Treasurer
+  match_title: true
+- state: IL
+  source: il-kane-results
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?)(?:,? ward [0-9]{1,2})?(?: for)? (?:alder(?:man|men|woman|women|person|persons)|(?:city )?council(?: members?)?)(?:,+| -)? (?<seat>(?:ward|district) (?:no\\.? |#)?[0-9]{1,2}|[0-9]{1,2}(?:st|nd|rd|th) ward))$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: seat
+  title: Alderperson
+- state: IL
+  source: il-kane-results
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?)(?: for)? (?:city council(?: members?)?|commissioners?|council(?: members?)?)(?:,? at[- ]large)?)$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Council
+- state: IL
+  source: il-kane-results
+  office_pattern: "^(?i:(?:for )?(?:village of (?<unit>[a-z][a-z.' -]*?)(?: for)? (?:village )?president|(?:village )?president(?:,| -| of| for)? (?:the )?village of (?<unit>[a-z][a-z.' -]*?)))$"
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: President
+- state: IL
+  source: il-kane-results
+  office_pattern: "^(?i:(?:for )?(?:village of (?<unit>[a-z][a-z.' -]*?)(?: for)? (?:village )?clerk|(?:village )?clerk(?:,| -| of| for)? (?:the )?village of (?<unit>[a-z][a-z.' -]*?)))$"
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Clerk
+  match_title: true
+- state: IL
+  source: il-kane-results
+  office_pattern: "^(?i:(?:for )?(?:village of (?<unit>[a-z][a-z.' -]*?)(?: for)? (?:village )?(?:board of )?trustees?(?: to serve .+)?|(?:village )?trustees?(?:,| -| of| for)? (?:the )?village of (?<unit>[a-z][a-z.' -]*?)))$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: il-kane-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z.' -]*?) township(?: for)? supervisor|supervisor(?:,| -| of| for)? (?<unit>[a-z][a-z.' -]*?) township))$"
+  office_type_id: township-board
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a22
+  district_from: none
+  title: Supervisor
+  match_title: true
+- state: IL
+  source: il-kane-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z.' -]*?) township(?: for)? clerk|clerk(?:,| -| of| for)? (?<unit>[a-z][a-z.' -]*?) township))$"
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a22
+  district_from: none
+  title: Clerk
+  match_title: true
+- state: IL
+  source: il-kane-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z.' -]*?) township(?: for)? (?:road district )?highway commissioner|(?:road district )?highway commissioner(?:,| -| of| for)? (?<unit>[a-z][a-z.' -]*?) township))$"
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a22
+  district_from: none
+  title: Highway Commissioner
+  match_title: true
+- state: IL
+  source: il-kane-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z.' -]*?) township(?: for)? (?:board of )?trustees?|(?:board of )?trustees?(?:,| -| of| for)? (?<unit>[a-z][a-z.' -]*?) township))$"
+  office_type_id: township-board
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a22
+  district_from: none
+  title: Board of Trustees
+  match_title: true
+- state: IL
+  source: il-kane-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z.' -]*?) township(?: for)? assessor|assessor(?:,| -| of| for)? (?<unit>[a-z][a-z.' -]*?) township))$"
+  office_type_id: county-assessor
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a22
+  district_from: none
+  title: Assessor
+- state: IL
+  source: il-kane-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z0-9][a-z0-9.' &-]*? (?:school district|cusd|ccsd|chsd|hsd|esd)(?: (?:no\\.? |#)?[a-z0-9-]+)?)(?: for)? (?:members? of (?:the )?)?(?:board of education|school board)(?: to serve .+)?|(?:members? of (?:the )?)?(?:board of education|school board)(?:,| -| of| for)? (?<unit>[a-z0-9][a-z0-9.' &-]*? (?:school district|cusd|ccsd|chsd|hsd|esd)(?: (?:no\\.? |#)?[a-z0-9-]+)?)))$"
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *a23
+  district_from: none
+  title: Board of Education
+- state: IL
+  source: il-kane-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z0-9][a-z0-9.' &-]*? community college(?: district)?(?: (?:no\\.? |#)?[0-9]{1,3})?)(?: for)? (?:board of )?trustees?(?: to serve .+)?|(?:trustees?)(?:,| -| of| for)? (?<unit>[a-z0-9][a-z0-9.' &-]*? community college(?: district)?(?: (?:no\\.? |#)?[0-9]{1,3})?)))$"
+  office_type_id: community-college-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *a24
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: il-kane-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z0-9.' &-]*? park district)(?: for)? (?:park )?commissioners?(?: to serve .+)?|(?:park )?commissioners?(?:,| -| of| for)? (?<unit>[a-z][a-z0-9.' &-]*? park district)))$"
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a25
+  district_from: none
+  title: Board of Commissioners
+- state: IL
+  source: il-kane-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z0-9.' &-]*? (?:public )?library district)(?: for)? (?:library )?(?:board of )?trustees?(?: to serve .+)?|(?:library )?trustees?(?:,| -| of| for)? (?<unit>[a-z][a-z0-9.' &-]*? (?:public )?library district)))$"
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a26
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: il-kane-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z0-9.' &-]*? fire(?: protection)? district)(?: for)? (?:fire )?(?:board of )?trustees?(?: to serve .+)?|(?:fire )?trustees?(?:,| -| of| for)? (?<unit>[a-z][a-z0-9.' &-]*? fire(?: protection)? district)))$"
+  office_type_id: fire-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a27
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: il-kane-results
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z0-9.' &-]*? (?:water reclamation|sanitary|water) district)(?: for)? (?:board of )?trustees?(?: to serve .+)?|trustees?(?:,| -| of| for)? (?<unit>[a-z][a-z0-9.' &-]*? (?:water reclamation|sanitary|water) district)))$"
+  office_type_id: water-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a28
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: enhanced-voting
+  office_pattern: "^(?i:(?:for )?(?:[a-z.' -]+? )?county (?:board|commissioners?)(?: members?)?(?:,| -)? (?<seat>(?:district|dist\\.?) (?:no\\.? |#)?[0-9]{1,2}|[0-9]{1,2}(?:st|nd|rd|th) (?:district|dist\\.?)))$"
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a20
+  district_from: seat
+  title: Board
+- state: IL
+  source: enhanced-voting
+  office_pattern: "^(?i:(?:for )?(?:[a-z.' -]+? )?county (?:board(?: members?)?|commissioners?)(?:,? at[- ]large)?)$"
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a20
+  district_from: none
+  title: Board
+- state: IL
+  source: enhanced-voting
+  office_pattern: ^(?i:(?:for )?(?:county )?(?:circuit clerk|clerk of (?:the )?circuit court))$
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a20
+  district_from: none
+  title: Clerk of the Circuit Court
+  match_title: true
+- state: IL
+  source: enhanced-voting
+  office_pattern: ^(?i:(?:for )?(?:county )?state'?s attorney)$
+  office_type_id: district-attorney
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a20
+  district_from: none
+  title: State's Attorney
+- state: IL
+  source: enhanced-voting
+  office_pattern: ^(?i:(?:for )?(?:county )?coroner)$
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a20
+  district_from: none
+  title: Coroner
+  match_title: true
+- state: IL
+  source: enhanced-voting
+  office_pattern: '^(?i:(?:for )?(?:county )?recorder(?: of deeds)?)$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a20
+  district_from: none
+  title: Recorder
+  match_title: true
+- state: IL
+  source: enhanced-voting
+  office_pattern: ^(?i:(?:for )?county auditor)$
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a20
+  district_from: none
+  title: Auditor
+  match_title: true
+- state: IL
+  source: enhanced-voting
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?)(?: for)? (?:city |town )?mayor)$"
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Mayor
+- state: IL
+  source: enhanced-voting
+  office_pattern: ^(?i:(?:for )?(?:city |town )?mayor(?:,| -| of| for)? (?:the )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?))$
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Mayor
+- state: IL
+  source: enhanced-voting
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?)(?: for)? (?:city |town )?clerk)$"
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Clerk
+  match_title: true
+- state: IL
+  source: enhanced-voting
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?)(?: for)? (?:city |town )?treasurer)$"
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Treasurer
+  match_title: true
+- state: IL
+  source: enhanced-voting
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?)(?:,? ward [0-9]{1,2})?(?: for)? (?:alder(?:man|men|woman|women|person|persons)|(?:city )?council(?: members?)?)(?:,+| -)? (?<seat>(?:ward|district) (?:no\\.? |#)?[0-9]{1,2}|[0-9]{1,2}(?:st|nd|rd|th) ward))$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: seat
+  title: Alderperson
+- state: IL
+  source: enhanced-voting
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?)(?: for)? (?:city council(?: members?)?|commissioners?|council(?: members?)?)(?:,? at[- ]large)?)$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Council
+- state: IL
+  source: enhanced-voting
+  office_pattern: "^(?i:(?:for )?(?:village of (?<unit>[a-z][a-z.' -]*?)(?: for)? (?:village )?president|(?:village )?president(?:,| -| of| for)? (?:the )?village of (?<unit>[a-z][a-z.' -]*?)))$"
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: President
+- state: IL
+  source: enhanced-voting
+  office_pattern: "^(?i:(?:for )?(?:village of (?<unit>[a-z][a-z.' -]*?)(?: for)? (?:village )?clerk|(?:village )?clerk(?:,| -| of| for)? (?:the )?village of (?<unit>[a-z][a-z.' -]*?)))$"
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Clerk
+  match_title: true
+- state: IL
+  source: enhanced-voting
+  office_pattern: "^(?i:(?:for )?(?:village of (?<unit>[a-z][a-z.' -]*?)(?: for)? (?:village )?(?:board of )?trustees?(?: to serve .+)?|(?:village )?trustees?(?:,| -| of| for)? (?:the )?village of (?<unit>[a-z][a-z.' -]*?)))$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: enhanced-voting
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z.' -]*?) township(?: for)? supervisor|supervisor(?:,| -| of| for)? (?<unit>[a-z][a-z.' -]*?) township))$"
+  office_type_id: township-board
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a22
+  district_from: none
+  title: Supervisor
+  match_title: true
+- state: IL
+  source: enhanced-voting
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z.' -]*?) township(?: for)? clerk|clerk(?:,| -| of| for)? (?<unit>[a-z][a-z.' -]*?) township))$"
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a22
+  district_from: none
+  title: Clerk
+  match_title: true
+- state: IL
+  source: enhanced-voting
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z.' -]*?) township(?: for)? (?:road district )?highway commissioner|(?:road district )?highway commissioner(?:,| -| of| for)? (?<unit>[a-z][a-z.' -]*?) township))$"
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a22
+  district_from: none
+  title: Highway Commissioner
+  match_title: true
+- state: IL
+  source: enhanced-voting
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z.' -]*?) township(?: for)? (?:board of )?trustees?|(?:board of )?trustees?(?:,| -| of| for)? (?<unit>[a-z][a-z.' -]*?) township))$"
+  office_type_id: township-board
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a22
+  district_from: none
+  title: Board of Trustees
+  match_title: true
+- state: IL
+  source: enhanced-voting
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z.' -]*?) township(?: for)? assessor|assessor(?:,| -| of| for)? (?<unit>[a-z][a-z.' -]*?) township))$"
+  office_type_id: county-assessor
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a22
+  district_from: none
+  title: Assessor
+- state: IL
+  source: enhanced-voting
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z0-9][a-z0-9.' &-]*? (?:school district|cusd|ccsd|chsd|hsd|esd)(?: (?:no\\.? |#)?[a-z0-9-]+)?)(?: for)? (?:members? of (?:the )?)?(?:board of education|school board)(?: to serve .+)?|(?:members? of (?:the )?)?(?:board of education|school board)(?:,| -| of| for)? (?<unit>[a-z0-9][a-z0-9.' &-]*? (?:school district|cusd|ccsd|chsd|hsd|esd)(?: (?:no\\.? |#)?[a-z0-9-]+)?)))$"
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *a23
+  district_from: none
+  title: Board of Education
+- state: IL
+  source: enhanced-voting
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z0-9][a-z0-9.' &-]*? community college(?: district)?(?: (?:no\\.? |#)?[0-9]{1,3})?)(?: for)? (?:board of )?trustees?(?: to serve .+)?|(?:trustees?)(?:,| -| of| for)? (?<unit>[a-z0-9][a-z0-9.' &-]*? community college(?: district)?(?: (?:no\\.? |#)?[0-9]{1,3})?)))$"
+  office_type_id: community-college-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *a24
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: enhanced-voting
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z0-9.' &-]*? park district)(?: for)? (?:park )?commissioners?(?: to serve .+)?|(?:park )?commissioners?(?:,| -| of| for)? (?<unit>[a-z][a-z0-9.' &-]*? park district)))$"
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a25
+  district_from: none
+  title: Board of Commissioners
+- state: IL
+  source: enhanced-voting
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z0-9.' &-]*? (?:public )?library district)(?: for)? (?:library )?(?:board of )?trustees?(?: to serve .+)?|(?:library )?trustees?(?:,| -| of| for)? (?<unit>[a-z][a-z0-9.' &-]*? (?:public )?library district)))$"
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a26
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: enhanced-voting
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z0-9.' &-]*? fire(?: protection)? district)(?: for)? (?:fire )?(?:board of )?trustees?(?: to serve .+)?|(?:fire )?trustees?(?:,| -| of| for)? (?<unit>[a-z][a-z0-9.' &-]*? fire(?: protection)? district)))$"
+  office_type_id: fire-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a27
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: enhanced-voting
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z0-9.' &-]*? (?:water reclamation|sanitary|water) district)(?: for)? (?:board of )?trustees?(?: to serve .+)?|trustees?(?:,| -| of| for)? (?<unit>[a-z][a-z0-9.' &-]*? (?:water reclamation|sanitary|water) district)))$"
+  office_type_id: water-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a28
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: clarity-enr
+  office_pattern: ^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?) (?:city |town )?mayor)$
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: none
+  title: Mayor
+- state: IL
+  source: clarity-enr
+  office_pattern: "^(?i:(?:for )?(?:city of |town of )(?<unit>[a-z][a-z.' -]*?) (?:alder(?:man|men|woman|women|person|persons)|(?:city )?council(?: members?)?)(?:,| -)? (?<seat>(?:ward|district) (?:no\\.? |#)?[0-9]{1,2}|[0-9]{1,2}(?:st|nd|rd|th) ward))$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a21
+  district_from: seat
+  title: Alderperson
+- state: IL
+  source: clarity-enr
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z0-9][a-z0-9.' &-]*? (?:school district|cusd|ccsd|chsd|hsd|esd)(?: (?:no\\.? |#)?[a-z0-9-]+)?) (?:members? of (?:the )?)?(?:board of education|school board)|(?:members? of (?:the )?)?(?:board of education|school board)(?:,| -| of| for)? (?<unit>[a-z0-9][a-z0-9.' &-]*? (?:school district|cusd|ccsd|chsd|hsd|esd)(?: (?:no\\.? |#)?[a-z0-9-]+)?)))$"
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *a23
+  district_from: none
+  title: Board of Education
+- state: IL
+  source: clarity-enr
+  office_pattern: "^(?i:(?:for )?(?<unit>[a-z0-9][a-z0-9.' &-]*? community college(?: district)?(?: (?:no\\.? |#)?[0-9]{1,3})?) (?:board of )?trustees?)$"
+  office_type_id: community-college-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *a24
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: clarity-enr
+  office_pattern: "^(?i:(?:for )?(?:(?<unit>[a-z][a-z0-9.' &-]*? fire(?: protection)? district) (?:fire )?(?:board of )?trustees?|(?:fire )?trustees?(?:,| -| of| for)? (?<unit>[a-z][a-z0-9.' &-]*? fire(?: protection)? district)))$"
+  office_type_id: fire-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a27
+  district_from: none
+  title: Board of Trustees
+- state: IL
+  source: clarity-enr
+  office_pattern: ^(?i:(?:for )?(?<unit>[a-z][a-z0-9.' &-]*? (?:water reclamation|sanitary|water) district) (?:board of )?trustees?)$
+  office_type_id: water-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: *a28
+  district_from: none
+  title: Board of Trustees
+- state: WI
+  source: wi-county-canvass
+  office_pattern: "^(?i:(?:for )?(?:[a-z.' -]+? )?county executive(?: \\(\\d+\\))?)$"
+  office_type_id: county-executive
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: &a29
+    - county
+  district_from: none
+  title: Executive
+- state: WI
+  source: wi-county-canvass
+  office_pattern: "^(?i:(?:for )?(?:[a-z.' -]+? )?county clerk(?: \\(\\d+\\))?)$"
+  office_type_id: county-clerk
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a29
+  district_from: none
+  title: Clerk
+- state: WI
+  source: wi-county-canvass
+  office_pattern: "^(?i:(?:for )?(?:[a-z.' -]+? )?county treasurer(?: \\(\\d+\\))?)$"
+  office_type_id: county-treasurer
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a29
+  district_from: none
+  title: Treasurer
+- state: WI
+  source: wi-county-canvass
+  office_pattern: "^(?i:(?:for )?(?:(?:[a-z.' -]+? )?county )?register of deeds(?: \\(\\d+\\))?)$"
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a29
+  district_from: none
+  title: Register of Deeds
+  match_title: true
+- state: WI
+  source: wi-county-canvass
+  office_pattern: "^(?i:(?:for )?(?:(?:[a-z.' -]+? )?county )?district attorney(?: \\(\\d+\\))?)$"
+  office_type_id: district-attorney
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a29
+  district_from: none
+  title: District Attorney
+- state: WI
+  source: wi-county-canvass
+  office_pattern: "^(?i:(?:for )?(?:[a-z.' -]+? )?county surveyor(?: \\(\\d+\\))?)$"
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a29
+  district_from: none
+  title: Surveyor
+  match_title: true
+- state: WI
+  source: wi-county-canvass
+  office_pattern: "^(?i:(?:for )?(?:[a-z.' -]+? )?county comptroller(?: \\(\\d+\\))?)$"
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a29
+  district_from: none
+  title: Comptroller
+  match_title: true
+- state: WI
+  source: wi-county-canvass
+  office_pattern: "^(?i:(?:for )?(?:(?:[a-z.' -]+? )?county )?(?:board of supervisors|board supervisor|supervisor)(?:,| -)? (?<seat>(?:district|dist\\.?) (?:no\\.? |#)?[0-9]{1,2}|[0-9]{1,2}(?:st|nd|rd|th) (?:district|dist\\.?))(?: \\(\\d+\\))?)$"
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a29
+  district_from: seat
+  title: Board of Supervisors
+- state: WI
+  source: wi-county-canvass
+  office_pattern: "^(?i:(?:for )?(?:(?:city of )?(?<unit>[a-z][a-z.' -]*?) mayor|mayor(?:,| -| of| for)? city of (?<unit>[a-z][a-z.' -]*?))(?: \\(\\d+\\))?)$"
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: &a30
+    - city of
+    - village of
+    - city
+    - village
+  district_from: none
+  title: Mayor
+- state: WI
+  source: wi-county-canvass
+  office_pattern: "^(?i:(?:for )?(?:city of )?(?<unit>[a-z][a-z.' -]*?) (?:alder(?:man|men|woman|women|person|persons)|common council)(?:,| -)? (?<seat>(?:district|dist\\.?|ward) (?:no\\.? |#)?[0-9]{1,2})(?: \\(\\d+\\))?)$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a30
+  district_from: seat
+  title: Common Council
+- state: WI
+  source: wi-county-canvass
+  office_pattern: "^(?i:(?:for )?(?:city of )?(?<unit>[a-z][a-z.' -]*?) (?:alder(?:man|men|woman|women|person|persons)|common council)(?:,? at[- ]large)?(?: \\(\\d+\\))?)$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a30
+  district_from: none
+  title: Common Council
+- state: WI
+  source: wi-county-canvass
+  office_pattern: "^(?i:(?:for )?(?:village of (?<unit>[a-z][a-z.' -]*?) (?:village )?president|(?<unit>[a-z][a-z.' -]*?) village president|(?:village )?president(?:,| -| of| for)? village of (?<unit>[a-z][a-z.' -]*?))(?: \\(\\d+\\))?)$"
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a30
+  district_from: none
+  title: President
+  match_title: true
+- state: WI
+  source: wi-county-canvass
+  office_pattern: "^(?i:(?:for )?(?:village of (?<unit>[a-z][a-z.' -]*?) (?:village )?trustees?|(?<unit>[a-z][a-z.' -]*?) village trustees?|(?:village )?trustees?(?:,| -| of| for)? village of (?<unit>[a-z][a-z.' -]*?))(?: \\(\\d+\\))?)$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a30
+  district_from: none
+  title: Board of Trustees
+- state: WI
+  source: wi-county-canvass
+  office_pattern: "^(?i:(?:for )?(?:town of (?<unit>[a-z][a-z.' -]*?) (?:town )?(?:board )?(?:chair(?:man|person)?|supervisor)|(?<unit>[a-z][a-z.' -]*?) town (?:board )?(?:chair(?:man|person)?|supervisor))(?: \\(\\d+\\))?)$"
+  office_type_id: township-board
+  unit_kind: township
+  unit_from: unit
+  strip_words: &a31
+    - town of
+    - township of
+    - township
+    - town
+  district_from: none
+  title: Board Supervisor
+- state: WI
+  source: wi-county-canvass
+  office_pattern: "^(?i:(?:for )?(?:town of (?<unit>[a-z][a-z.' -]*?) (?:town )?clerk|(?<unit>[a-z][a-z.' -]*?) town clerk)(?: \\(\\d+\\))?)$"
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a31
+  district_from: none
+  title: Clerk
+  match_title: true
+- state: WI
+  source: wi-county-canvass
+  office_pattern: "^(?i:(?:for )?(?:town of (?<unit>[a-z][a-z.' -]*?) (?:town )?treasurer|(?<unit>[a-z][a-z.' -]*?) town treasurer)(?: \\(\\d+\\))?)$"
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a31
+  district_from: none
+  title: Treasurer
+  match_title: true
+- state: WI
+  source: wi-county-canvass
+  office_pattern: "^(?i:(?:for )?(?<unit>[a-z][a-z.' &-]*? school district) (?:(?:school )?board(?: of (?:education|school directors))?(?: members?)?|board member)(?:,| -)? (?<seat>(?:seat|district|area|zone) (?:no\\.? |#)?[0-9]{1,2})(?: \\(\\d+\\))?)$"
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: &a32
+    - school district of
+    - area school district
+    - unified school district
+    - metropolitan school district
+    - school district
+    - public schools
+    - area schools
+    - district
+  district_from: seat
+  title: School Board
+- state: WI
+  source: wi-county-canvass
+  office_pattern: "^(?i:(?:for )?(?<unit>[a-z][a-z.' &-]*? school district) (?:(?:school )?board(?: of (?:education|school directors))?(?: members?)?|board member)(?:,? at[- ]large)?(?: \\(\\d+\\))?)$"
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *a32
+  district_from: none
+  title: School Board
+- state: WI
+  source: wi-dane-results
+  office_pattern: ^(?i:(?:for )?(?:(?:[a-z.' -]+? )?county )?coroner)$
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a29
+  district_from: none
+  title: Coroner
+  match_title: true
+- state: WI
+  source: wi-dane-results
+  office_pattern: "^(?i:(?:for )?(?:[a-z.' -]+? )?county executive(?: \\(\\d+\\))?)$"
+  office_type_id: county-executive
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a29
+  district_from: none
+  title: Executive
+- state: WI
+  source: wi-dane-results
+  office_pattern: "^(?i:(?:for )?(?:[a-z.' -]+? )?county clerk(?: \\(\\d+\\))?)$"
+  office_type_id: county-clerk
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a29
+  district_from: none
+  title: Clerk
+- state: WI
+  source: wi-dane-results
+  office_pattern: "^(?i:(?:for )?(?:[a-z.' -]+? )?county treasurer(?: \\(\\d+\\))?)$"
+  office_type_id: county-treasurer
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a29
+  district_from: none
+  title: Treasurer
+- state: WI
+  source: wi-dane-results
+  office_pattern: "^(?i:(?:for )?(?:(?:[a-z.' -]+? )?county )?register of deeds(?: \\(\\d+\\))?)$"
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a29
+  district_from: none
+  title: Register of Deeds
+  match_title: true
+- state: WI
+  source: wi-dane-results
+  office_pattern: "^(?i:(?:for )?(?:(?:[a-z.' -]+? )?county )?district attorney(?: \\(\\d+\\))?)$"
+  office_type_id: district-attorney
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a29
+  district_from: none
+  title: District Attorney
+- state: WI
+  source: wi-dane-results
+  office_pattern: "^(?i:(?:for )?(?:[a-z.' -]+? )?county surveyor(?: \\(\\d+\\))?)$"
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a29
+  district_from: none
+  title: Surveyor
+  match_title: true
+- state: WI
+  source: wi-dane-results
+  office_pattern: "^(?i:(?:for )?(?:[a-z.' -]+? )?county comptroller(?: \\(\\d+\\))?)$"
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a29
+  district_from: none
+  title: Comptroller
+  match_title: true
+- state: WI
+  source: wi-dane-results
+  office_pattern: "^(?i:(?:for )?(?:(?:[a-z.' -]+? )?county )?(?:board of supervisors|board supervisor|supervisor)(?:,| -)? (?<seat>(?:district|dist\\.?) (?:no\\.? |#)?[0-9]{1,2}|[0-9]{1,2}(?:st|nd|rd|th) (?:district|dist\\.?))(?: \\(\\d+\\))?)$"
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a29
+  district_from: seat
+  title: Board of Supervisors
+- state: WI
+  source: wi-dane-results
+  office_pattern: "^(?i:(?:for )?(?:(?:city of )?(?<unit>[a-z][a-z.' -]*?) mayor|mayor(?:,| -| of| for)? city of (?<unit>[a-z][a-z.' -]*?))(?: \\(\\d+\\))?)$"
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a30
+  district_from: none
+  title: Mayor
+- state: WI
+  source: wi-dane-results
+  office_pattern: "^(?i:(?:for )?(?:city of )?(?<unit>[a-z][a-z.' -]*?) (?:alder(?:man|men|woman|women|person|persons)|common council)(?:,| -)? (?<seat>(?:district|dist\\.?|ward) (?:no\\.? |#)?[0-9]{1,2})(?: \\(\\d+\\))?)$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a30
+  district_from: seat
+  title: Common Council
+- state: WI
+  source: wi-dane-results
+  office_pattern: "^(?i:(?:for )?(?:city of )?(?<unit>[a-z][a-z.' -]*?) (?:alder(?:man|men|woman|women|person|persons)|common council)(?:,? at[- ]large)?(?: \\(\\d+\\))?)$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a30
+  district_from: none
+  title: Common Council
+- state: WI
+  source: wi-dane-results
+  office_pattern: "^(?i:(?:for )?(?:village of (?<unit>[a-z][a-z.' -]*?) (?:village )?president|(?<unit>[a-z][a-z.' -]*?) village president|(?:village )?president(?:,| -| of| for)? village of (?<unit>[a-z][a-z.' -]*?))(?: \\(\\d+\\))?)$"
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a30
+  district_from: none
+  title: President
+  match_title: true
+- state: WI
+  source: wi-dane-results
+  office_pattern: "^(?i:(?:for )?(?:village of (?<unit>[a-z][a-z.' -]*?) (?:village )?trustees?|(?<unit>[a-z][a-z.' -]*?) village trustees?|(?:village )?trustees?(?:,| -| of| for)? village of (?<unit>[a-z][a-z.' -]*?))(?: \\(\\d+\\))?)$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a30
+  district_from: none
+  title: Board of Trustees
+- state: WI
+  source: wi-dane-results
+  office_pattern: "^(?i:(?:for )?(?:town of (?<unit>[a-z][a-z.' -]*?) (?:town )?(?:board )?(?:chair(?:man|person)?|supervisor)|(?<unit>[a-z][a-z.' -]*?) town (?:board )?(?:chair(?:man|person)?|supervisor))(?: \\(\\d+\\))?)$"
+  office_type_id: township-board
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a31
+  district_from: none
+  title: Board Supervisor
+- state: WI
+  source: wi-dane-results
+  office_pattern: "^(?i:(?:for )?(?:town of (?<unit>[a-z][a-z.' -]*?) (?:town )?clerk|(?<unit>[a-z][a-z.' -]*?) town clerk)(?: \\(\\d+\\))?)$"
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a31
+  district_from: none
+  title: Clerk
+  match_title: true
+- state: WI
+  source: wi-dane-results
+  office_pattern: "^(?i:(?:for )?(?:town of (?<unit>[a-z][a-z.' -]*?) (?:town )?treasurer|(?<unit>[a-z][a-z.' -]*?) town treasurer)(?: \\(\\d+\\))?)$"
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a31
+  district_from: none
+  title: Treasurer
+  match_title: true
+- state: WI
+  source: wi-dane-results
+  office_pattern: "^(?i:(?:for )?(?<unit>[a-z][a-z.' &-]*? school district) (?:(?:school )?board(?: of (?:education|school directors))?(?: members?)?|board member)(?:,| -)? (?<seat>(?:seat|district|area|zone) (?:no\\.? |#)?[0-9]{1,2})(?: \\(\\d+\\))?)$"
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *a32
+  district_from: seat
+  title: School Board
+- state: WI
+  source: wi-dane-results
+  office_pattern: "^(?i:(?:for )?(?<unit>[a-z][a-z.' &-]*? school district) (?:(?:school )?board(?: of (?:education|school directors))?(?: members?)?|board member)(?:,? at[- ]large)?(?: \\(\\d+\\))?)$"
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *a32
+  district_from: none
+  title: School Board
+- state: WI
+  source: county-local-vote-papers
+  office_pattern: "^(?i:(?:for )?(?:(?:[a-z.' -]+? )?county )?(?:board of supervisors|board supervisor|supervisor)(?:,| -)? (?<seat>(?:district|dist\\.?) (?:no\\.? |#)?[0-9]{1,2}|[0-9]{1,2}(?:st|nd|rd|th) (?:district|dist\\.?))(?: \\(\\d+\\))?)$"
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a29
+  district_from: seat
+  title: Board of Supervisors
+- state: WI
+  source: county-local-vote-papers
+  office_pattern: "^(?i:(?:for )?(?:(?:city of )?(?<unit>[a-z][a-z.' -]*?) mayor|mayor(?:,| -| of| for)? city of (?<unit>[a-z][a-z.' -]*?))(?: \\(\\d+\\))?)$"
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a30
+  district_from: none
+  title: Mayor
+- state: WI
+  source: county-local-vote-papers
+  office_pattern: "^(?i:(?:for )?(?:city of )?(?<unit>[a-z][a-z.' -]*?) (?:alder(?:man|men|woman|women|person|persons)|common council)(?:,| -)? (?<seat>(?:district|dist\\.?|ward) (?:no\\.? |#)?[0-9]{1,2})(?: \\(\\d+\\))?)$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a30
+  district_from: seat
+  title: Common Council
+- state: WI
+  source: county-local-vote-papers
+  office_pattern: "^(?i:(?:for )?(?:city of )?(?<unit>[a-z][a-z.' -]*?) (?:alder(?:man|men|woman|women|person|persons)|common council)(?:,? at[- ]large)?(?: \\(\\d+\\))?)$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a30
+  district_from: none
+  title: Common Council
+- state: WI
+  source: county-local-vote-papers
+  office_pattern: "^(?i:(?:for )?(?:village of (?<unit>[a-z][a-z.' -]*?) (?:village )?president|(?<unit>[a-z][a-z.' -]*?) village president|(?:village )?president(?:,| -| of| for)? village of (?<unit>[a-z][a-z.' -]*?))(?: \\(\\d+\\))?)$"
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a30
+  district_from: none
+  title: President
+  match_title: true
+- state: WI
+  source: county-local-vote-papers
+  office_pattern: "^(?i:(?:for )?(?:village of (?<unit>[a-z][a-z.' -]*?) (?:village )?trustees?|(?<unit>[a-z][a-z.' -]*?) village trustees?|(?:village )?trustees?(?:,| -| of| for)? village of (?<unit>[a-z][a-z.' -]*?))(?: \\(\\d+\\))?)$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: *a30
+  district_from: none
+  title: Board of Trustees
+- state: WI
+  source: county-local-vote-papers
+  office_pattern: "^(?i:(?:for )?(?:town of (?<unit>[a-z][a-z.' -]*?) (?:town )?(?:board )?(?:chair(?:man|person)?|supervisor)|(?<unit>[a-z][a-z.' -]*?) town (?:board )?(?:chair(?:man|person)?|supervisor))(?: \\(\\d+\\))?)$"
+  office_type_id: township-board
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a31
+  district_from: none
+  title: Board Supervisor
+- state: WI
+  source: county-local-vote-papers
+  office_pattern: "^(?i:(?:for )?(?:town of (?<unit>[a-z][a-z.' -]*?) (?:town )?clerk|(?<unit>[a-z][a-z.' -]*?) town clerk)(?: \\(\\d+\\))?)$"
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a31
+  district_from: none
+  title: Clerk
+  match_title: true
+- state: WI
+  source: county-local-vote-papers
+  office_pattern: "^(?i:(?:for )?(?:town of (?<unit>[a-z][a-z.' -]*?) (?:town )?treasurer|(?<unit>[a-z][a-z.' -]*?) town treasurer)(?: \\(\\d+\\))?)$"
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: unit
+  strip_words: *a31
+  district_from: none
+  title: Treasurer
+  match_title: true
+- state: WI
+  source: county-local-vote-papers
+  office_pattern: "^(?i:(?:for )?(?<unit>[a-z][a-z.' &-]*? school district) (?:(?:school )?board(?: of (?:education|school directors))?(?: members?)?|board member)(?:,| -)? (?<seat>(?:seat|district|area|zone) (?:no\\.? |#)?[0-9]{1,2})(?: \\(\\d+\\))?)$"
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *a32
+  district_from: seat
+  title: School Board
+- state: WI
+  source: county-local-vote-papers
+  office_pattern: "^(?i:(?:for )?(?<unit>[a-z][a-z.' &-]*? school district) (?:(?:school )?board(?: of (?:education|school directors))?(?: members?)?|board member)(?:,? at[- ]large)?(?: \\(\\d+\\))?)$"
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *a32
+  district_from: none
+  title: School Board
+- state: AK
+  source: ak-county-results
+  office_pattern: "^(?i:(?:(?:[a-z.' -]+? )?borough )?assembly(?: member)?(?:,| -)? (?<seat>(?:district|dist\\.?|seat) (?:no\\.? |#)?(?:[0-9]{1,2}|[a-z])))$"
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: &a33
+    - city and borough of
+    - city and borough
+    - borough
+    - municipality
+  district_from: seat
+  title: Assembly Member
+- state: AK
+  source: ak-county-results
+  office_pattern: "^(?i:(?:[a-z.' -]+? )?borough assembly(?: member)?)$"
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a33
+  district_from: none
+  title: Assembly
+- state: AK
+  source: ak-county-results
+  office_pattern: ^(?i:(?:[a-z.' -]+? )?borough mayor)$
+  office_type_id: county-executive
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: *a33
+  district_from: none
+  title: Mayor
+- state: AK
+  source: ak-county-results
+  office_pattern: ^(?i:(?:city |borough )?mayor)$
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: jurisdiction_name
+  strip_words: &a34
+    - city and borough of
+    - city of
+    - city and borough
+    - borough
+    - city
+  district_from: none
+  title: Mayor
+- state: AK
+  source: ak-county-results
+  office_pattern: "^(?i:(?:city council|assembly)(?: member)?(?:,| -)? (?<seat>(?:seat|district|dist\\.?) (?:no\\.? |#)?(?:[0-9]{1,2}|[a-z])))$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: jurisdiction_name
+  strip_words: *a34
+  district_from: seat
+  title: City Council
+- state: AK
+  source: ak-county-results
+  office_pattern: '^(?i:(?:city council|(?:city and borough )?assembly)(?: member)?)$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: jurisdiction_name
+  strip_words: *a34
+  district_from: none
+  title: City Council
+- state: AK
+  source: ak-county-results
+  office_pattern: "^(?i:(?:(?:[a-z.' -]+? )?(?:borough |city )?)?school board(?: member)?(?:,| -)? (?<seat>(?:district|dist\\.?|seat) (?:no\\.? |#)?(?:[0-9]{1,2}|[a-z])))$"
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: jurisdiction_name
+  strip_words: &a35
+    - borough school district
+    - city school district
+    - public school district
+    - school district
+    - city and borough of
+    - city of
+    - city and borough
+    - borough
+    - city
+  district_from: seat
+  title: School Board
+- state: AK
+  source: ak-county-results
+  office_pattern: "^(?i:(?:(?:[a-z.' -]+? )?(?:borough |city )?)?school board(?: member)?)$"
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: jurisdiction_name
+  strip_words: *a35
+  district_from: none
+  title: School Board
+- state: AK
+  source: ak-doe-results
+  office_pattern: "^(?i:(?:reaa (?:#?\\d{1,2} )?)?(?<unit>[a-z][a-z.' /-]*? school district)(?: regional)?(?: school board)?(?:,| -)? (?<seat>(?:seat|district) (?:no\\.? |#)?(?:[0-9]{1,2}|[a-z])))$"
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: &a36
+    - regional educational attendance area
+    - school district
+    - reaa
+  district_from: seat
+  title: Regional School Board
+- state: AK
+  source: ak-doe-results
+  office_pattern: "^(?i:(?:reaa (?:#?\\d{1,2} )?)?(?<unit>[a-z][a-z.' /-]*? school district)(?: regional)?(?: school board)?)$"
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: *a36
+  district_from: none
+  title: Regional School Board

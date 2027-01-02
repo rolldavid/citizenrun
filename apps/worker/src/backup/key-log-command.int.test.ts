@@ -6,7 +6,15 @@ import {
   KeyLogDatabases,
   resetStorage,
 } from '@citizenrun/db/testing';
-import { KeyLog, NameSecret, newSecrets, runLog, StateSigner } from '@citizenrun/key-log';
+import {
+  isSigned,
+  KeyLog,
+  NameSecret,
+  newSecrets,
+  publicKeyOf,
+  runLog,
+  StateSigner,
+} from '@citizenrun/key-log';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { deleteKeys, listKeys } from '../lib/bucket-ops.ts';
 import { openKeyLog } from '../lib/key-log.ts';
@@ -22,11 +30,12 @@ const db = () => getTestDb();
 const START = 1_800_000_000;
 let backups: Bucket;
 let keyLog: WorkerKeyLog;
+let secrets: ReturnType<typeof newSecrets>;
 beforeEach(async () => {
   await resetStorage();
   backups = await getTestBucket('backups');
   const { pool } = await databases.make();
-  const secrets = newSecrets();
+  secrets = newSecrets();
   keyLog = {
     pool,
     names: new NameSecret(secrets.names),
@@ -46,25 +55,36 @@ const pages = async (): Promise<string[]> => {
   for await (const { key } of listKeys(backups, 'key-log/')) keys.push(key);
   return keys;
 };
-async function ask(request: KeyLogRequest): Promise<{ isDone: boolean; lines: string[] }> {
-  const lines: string[] = [];
-  const print = (line: string) => void lines.push(line);
-  return { isDone: await runKeyLogCommand({ db: db(), keyLog, backups, print }, request), lines };
+type Said = { isDone: boolean; lines: string[]; wrong: string[] };
+async function ask(request: KeyLogRequest, log = keyLog): Promise<Said> {
+  const [lines, wrong]: [string[], string[]] = [[], []];
+  const deps = {
+    ...{ db: db(), keyLog: log, backups },
+    print: (line: string) => void lines.push(line),
+    complain: (line: string) => void wrong.push(line),
+  };
+  return { isDone: await runKeyLogCommand(deps, request), lines, wrong };
 }
 
 describe('the key log for the person on duty', () => {
   it('takes one word and no other', () => {
     expect(keyLogRequestOf([])).toBe('status');
     expect(keyLogRequestOf(['--accept-lost-journal'])).toBe('accept');
-    for (const argv of [['--apply'], ['--accept-lost-journal', '--accept-lost-journal'], ['']]) {
+    expect(keyLogRequestOf(['--public-keys'])).toBe('keys');
+    for (const argv of [
+      ['--public-keys', '--accept-lost-journal'],
+      ['--apply'],
+      ['--accept-lost-journal', '--accept-lost-journal'],
+      [''],
+    ]) {
       expect(keyLogRequestOf(argv)).toBeNull();
     }
   });
 
   it('says where the log stands, and names nobody', async () => {
     const lines = ['This database has no key log that was begun.'];
-    expect(await ask('status')).toEqual({ isDone: true, lines });
-    expect(await ask('accept')).toEqual({ isDone: false, lines });
+    expect(await ask('status')).toEqual({ isDone: true, lines, wrong: [] });
+    expect(await ask('accept')).toEqual({ isDone: false, lines, wrong: [] });
     await person('ann_of_the_log');
     await run();
     await person('ben_of_the_log');
@@ -76,6 +96,7 @@ describe('the key log for the person on duty', () => {
         'stands still: no',
         'names that wait: 2, not taken: 0',
       ],
+      wrong: [],
     });
     // Nothing is missing, so there is no loss to accept.
     expect(await ask('accept')).toMatchObject({ isDone: false });
@@ -96,5 +117,62 @@ describe('the key log for the person on duty', () => {
     await person('cat');
     expect(await run()).toMatchObject({ end: 'quiet', epochs: 1 });
     expect((await new KeyLog(keyLog).state())?.state.epoch).toBe(3);
+  });
+
+  it('gives the public keys of a log that they fit, as one line and without a secret', async () => {
+    await person('ann');
+    await run();
+    const { isDone, lines, wrong } = await ask('keys');
+    expect({ isDone, wrong, count: lines.length }).toEqual({ isDone: true, wrong: [], count: 1 });
+    const [line = ''] = lines;
+    const said = JSON.parse(line) as {
+      vrf: string;
+      first: { epoch: number; root: string };
+      signer: string;
+    };
+    const newest = await new KeyLog(keyLog).state();
+    if (newest === null) throw new Error('There is no state.');
+    expect(said).toEqual({
+      vrf: Buffer.from(await publicKeyOf(keyLog.names)).toString('base64'),
+      first: newest.state,
+      signer: keyLog.signer.publicKey,
+    });
+    // As an app uses them, which has nothing else.
+    expect(isSigned(newest, Buffer.from(said.vrf, 'base64'), [said.signer])).toBe(true);
+    for (const secret of Object.values(secrets)) {
+      const bytes = Buffer.from(secret, 'base64');
+      for (const form of ['base64', 'base64url', 'hex'] as const) {
+        expect(line).not.toContain(bytes.toString(form));
+      }
+    }
+    // Asking changed nothing.
+    expect(await new KeyLog(keyLog).state()).toEqual(newest);
+  });
+
+  it('gives no keys that fit no log, and says why', async () => {
+    expect(await ask('keys')).toEqual({
+      ...{ isDone: false, lines: [] },
+      wrong: ['no keys: this database has no key log that was begun.'],
+    });
+    await person('ann');
+    await run();
+    const other = newSecrets();
+    for (const log of [
+      { ...keyLog, signer: new StateSigner(other.signer) },
+      { ...keyLog, names: new NameSecret(other.names) },
+    ]) {
+      expect(await ask('keys', log)).toEqual({
+        ...{ isDone: false, lines: [] },
+        wrong: ['no keys: the secrets set here did not make the newest state of this log.'],
+      });
+    }
+    await person('ben');
+    await run();
+    await deleteKeys(backups, (await pages()).slice(0, 1));
+    await run();
+    expect(await ask('keys')).toEqual({
+      ...{ isDone: false, lines: [] },
+      wrong: ['no keys: the log stands still.'],
+    });
   });
 });

@@ -290,7 +290,12 @@ describe('POST /v1/auth/restore', () => {
       'a logout everywhere from another device',
       async ({ userId }) => {
         const other = await testApp.deps.db.transaction((tx) =>
-          createSession(tx, { userId, platform: 'web', now: testApp.deps.clock.now() }),
+          createSession(tx, {
+            userId,
+            platform: 'web',
+            now: testApp.deps.clock.now(),
+            enqueue: noJobs,
+          }),
         );
         const response = await testApp.request.post('/v1/auth/logout-all', {
           auth: { kind: 'cookie', token: other.token },
@@ -344,7 +349,7 @@ describe('POST /v1/auth/restore', () => {
         const now = shift(testApp.deps.clock.now(), MINUTE_MS);
         for (let index = 0; index < SESSIONS_MAX; index += 1) {
           await testApp.deps.db.transaction((tx) =>
-            createSession(tx, { userId, platform: 'ios', now }),
+            createSession(tx, { userId, platform: 'ios', now, enqueue: noJobs }),
           );
         }
       },
@@ -375,8 +380,14 @@ describe('POST /v1/auth/restore', () => {
     const changes: ReadonlyArray<
       readonly [(phone: SignedInPhone) => Parameters<typeof duringChange>[0], ErrorCode]
     > = [
-      [(phone) => (tx) => deleteSession(tx, phone.sessionId), 'identity_token_invalid'],
-      [(phone) => (tx) => deleteAllSessions(tx, phone.userId), 'identity_token_invalid'],
+      [
+        (phone) => (tx) => deleteSession(tx, phone.sessionId, { enqueue: noJobs }),
+        'identity_token_invalid',
+      ],
+      [
+        (phone) => (tx) => deleteAllSessions(tx, phone.userId, { enqueue: noJobs }),
+        'identity_token_invalid',
+      ],
       [(phone) => (tx) => markAccountDeleting(tx, phone.userId, noJobs), 'account_deleting'],
     ];
     for (const [changeOf, code] of changes) {
@@ -442,6 +453,7 @@ describe('POST /v1/auth/restore', () => {
         userId: other.id,
         platform: 'android',
         now: testApp.deps.clock.now(),
+        enqueue: noJobs,
       }),
     );
     const { info } = await expectRestored(

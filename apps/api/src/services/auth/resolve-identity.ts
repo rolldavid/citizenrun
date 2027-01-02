@@ -1,4 +1,10 @@
-import { authIdentities, bannedIdentities, lockIdentityHashes, users } from '@citizenrun/db';
+import {
+  authIdentities,
+  bannedIdentities,
+  lockIdentityHashes,
+  takesAccountMail,
+  users,
+} from '@citizenrun/db';
 import type { Db, Enqueue, Tx } from '@citizenrun/db';
 import { keyedHashCandidates } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
@@ -254,7 +260,8 @@ export async function applyExistingIdentity(
       .select({ email: users.email, emailStatus: users.emailStatus })
       .from(users)
       .where(eq(users.id, userId));
-    const reachable = holder?.emailStatus === 'ok' ? holder.email : null;
+    const reachable =
+      holder !== undefined && takesAccountMail(holder.emailStatus) ? holder.email : null;
     await tx
       .insert(authIdentities)
       .values({

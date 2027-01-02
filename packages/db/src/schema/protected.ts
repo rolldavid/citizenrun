@@ -18,7 +18,7 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
-import { users } from './accounts.ts';
+import { sessions, users } from './accounts.ts';
 import { conversations } from './messages.ts';
 import { rooms } from './rooms.ts';
 
@@ -91,6 +91,9 @@ export const chatIdentities = pgTable(
     listState: bytea('list_state'),
     /** Whether a recovery key stands on the list. Only the account itself is told. */
     hasRecoveryKey: boolean('has_recovery_key').notNull().default(false),
+    /** The newest device that came back with a passkey, and when: for an hour it alone changes the list. */
+    returnedId: uuid('returned_id'),
+    returnedAt: timestamp('returned_at', { withTimezone: true, mode: 'date' }),
   },
   (table) => [
     foreignKey({
@@ -101,6 +104,10 @@ export const chatIdentities = pgTable(
     primaryKey({ name: 'chat_identities_pkey', columns: [table.accountId, table.identity] }),
     check('chat_identities_state_check', sql`${table.state} in ('current', 'replaced')`),
     check('chat_identities_number_check', sql`${table.listNumber} >= 1`),
+    check(
+      'chat_identities_returned_check',
+      sql`(${table.returnedId} is null) = (${table.returnedAt} is null)`,
+    ),
     uniqueIndex('chat_identities_current')
       .on(table.accountId)
       .where(sql`${table.state} = 'current'`),
@@ -245,10 +252,14 @@ export const chatQueues = pgTable(
     roomId: uuid('room_id'),
     accountId: uuid('account_id'),
     period: integer('period').notNull().default(1),
+    /** The lowest number of the next period where that is not simply one more: after a restore. */
+    nextPeriod: integer('next_period'),
     epoch: bigint('epoch', { mode: 'number' }).notNull().default(0),
     headPlace: bigint('head_place', { mode: 'number' }).notNull().default(0),
     /** The place of the newest text; 0 while there is none. */
     lastText: bigint('last_text', { mode: 'number' }).notNull().default(0),
+    /** Of a group: when it came, for its place in the list of chats. Not on the room, whose row others hold. */
+    lastTextAt: timestamp('last_text_at', { withTimezone: true, mode: 'date' }),
     endedPlace: bigint('ended_place', { mode: 'number' }).notNull().default(0),
     endedChange: bigint('ended_change', { mode: 'number' }).notNull().default(0),
     lists: bigint('lists', { mode: 'number' }).notNull().default(1),
@@ -258,6 +269,9 @@ export const chatQueues = pgTable(
     renewals: integer('renewals').notNull().default(0),
     changesHour: timestamp('changes_hour', { withTimezone: true, mode: 'date' }),
     changes: integer('changes').notNull().default(0),
+    /** Of a group: until a new period has begun, and for two minutes, this device alone writes there. */
+    heldFor: uuid('held_for'),
+    heldSince: timestamp('held_since', { withTimezone: true, mode: 'date' }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
   },
   (table) => [
@@ -320,6 +334,8 @@ export const chatEnvelopes = pgTable(
     messageId: uuid('message_id'),
     removeHash: bytea('remove_hash'),
     bytes: bytea('bytes'),
+    /** Of a change or a start in a group alone: which device sent it. It goes with the envelope. */
+    senderId: uuid('sender_id'),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
   },
   (table) => [
@@ -338,6 +354,7 @@ export const chatEnvelopes = pgTable(
       'chat_envelopes_text_check',
       sql`(${table.kind} = 'text') = (${table.messageId} is not null and ${table.removeHash} is not null)`,
     ),
+    check('chat_envelopes_sender_check', sql`${table.senderId} is null or ${table.kind} <> 'text'`),
     check(
       'chat_envelopes_bytes_check',
       sql`case ${table.kind} when 'change' then ${table.bytes} is not null when 'start' then ${table.bytes} is null else true end`,
@@ -359,6 +376,8 @@ export const chatCursors = pgTable(
     deviceId: uuid('device_id').notNull(),
     status: text('status').notNull().default('active'),
     fetchedPlace: bigint('fetched_place', { mode: 'number' }).notNull().default(0),
+    /** Where the device came in. Nothing of before is given to it. */
+    camePlace: bigint('came_place', { mode: 'number' }).notNull().default(0),
     sendNumber: bigint('send_number', { mode: 'number' }).notNull().default(0),
     pausedPlace: bigint('paused_place', { mode: 'number' }),
     skipped: places('skipped')
@@ -395,6 +414,16 @@ export const chatPeople = pgTable(
     accountId: uuid('account_id').notNull(),
     readMessage: uuid('read_message'),
     clearedPlace: bigint('cleared_place', { mode: 'number' }).notNull().default(0),
+    /** In a group, as the last roster has it: the role in the keys, and which change gave it. */
+    role: text('role'),
+    since: bigint('since', { mode: 'number' }),
+    /** Of what is counted for a whole group, how much was this person's: by the day, and by the hour. */
+    renewals: integer('renewals').notNull().default(0),
+    renewalsSince: timestamp('renewals_since', { withTimezone: true, mode: 'date' }),
+    changes: integer('changes').notNull().default(0),
+    changesSince: timestamp('changes_since', { withTimezone: true, mode: 'date' }),
+    /** In a group: with which number of `lists` something of this person moved last. Null: not known. */
+    moved: bigint('moved', { mode: 'number' }),
   },
   (table) => [
     foreignKey({
@@ -409,6 +438,10 @@ export const chatPeople = pgTable(
     }).onDelete('cascade'),
     primaryKey({ name: 'chat_people_pkey', columns: [table.queueId, table.accountId] }),
     check('chat_people_cleared_check', sql`${table.clearedPlace} >= 0`),
+    check(
+      'chat_people_role_check',
+      sql`case when ${table.role} is null then ${table.since} is null else ${table.role} in ('owner', 'admin', 'member', 'invited') and ${table.since} is not null end`,
+    ),
     index('chat_people_account').on(table.accountId),
   ],
 );
@@ -597,3 +630,264 @@ export const chatLogSeen = pgTable(
     check('chat_log_seen_root_check', sql`octet_length(${table.root}) = 32`),
   ],
 );
+
+/**
+ * The sealed copy of a person's chats (T-chat_copies): one that counts, and those set aside for some weeks.
+ * `identity` is the list of devices it was written under.
+ */
+export const chatCopies = pgTable(
+  'chat_copies',
+  {
+    id: uuid('id').primaryKey(),
+    accountId: uuid('account_id').notNull(),
+    identity: bytea('identity').notNull(),
+    state: text('state').notNull().default('current'),
+    version: integer('version').notNull(),
+    /** Of the public key of that version, which every sealed one names. */
+    keyHash: bytea('key_hash').notNull(),
+    highest: integer('highest').notNull().default(0),
+    bytes: bigint('bytes', { mode: 'number' }).notNull().default(0),
+    turnDue: boolean('turn_due').notNull().default(false),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+    asideAt: timestamp('aside_at', { withTimezone: true, mode: 'date' }),
+  },
+  (table) => [
+    foreignKey({
+      name: 'chat_copies_account_id_fkey',
+      columns: [table.accountId],
+      foreignColumns: [users.id],
+    }).onDelete('cascade'),
+    check('chat_copies_state_check', sql`${table.state} in ('current', 'aside')`),
+    check(
+      'chat_copies_aside_check',
+      sql`(${table.state} = 'aside') = (${table.asideAt} is not null)`,
+    ),
+    check(
+      'chat_copies_size_check',
+      sql`${table.version} >= 1 and ${table.highest} >= 0 and ${table.bytes} >= 0`,
+    ),
+    check('chat_copies_key_hash_check', sql`octet_length(${table.keyHash}) = 48`),
+    uniqueIndex('chat_copies_current')
+      .on(table.accountId)
+      .where(sql`${table.state} = 'current'`),
+    index('chat_copies_aside')
+      .on(table.accountId, table.asideAt)
+      .where(sql`${table.state} = 'aside'`),
+    index('chat_copies_aside_at')
+      .on(table.asideAt)
+      .where(sql`${table.state} = 'aside'`),
+  ],
+);
+
+/**
+ * The key of a copy, sealed once for each device and each passkey on the list (T-chat_copy_keys). Those of a
+ * passkey stay after others took their place, until some weeks after it went.
+ */
+export const chatCopyKeys = pgTable(
+  'chat_copy_keys',
+  {
+    copyId: uuid('copy_id').notNull(),
+    toId: uuid('to_id').notNull(),
+    version: integer('version').notNull(),
+    sealed: bytea('sealed').notNull(),
+    goneAt: timestamp('gone_at', { withTimezone: true, mode: 'date' }),
+  },
+  (table) => [
+    foreignKey({
+      name: 'chat_copy_keys_copy_id_fkey',
+      columns: [table.copyId],
+      foreignColumns: [chatCopies.id],
+    }).onDelete('cascade'),
+    primaryKey({
+      name: 'chat_copy_keys_pkey',
+      columns: [table.copyId, table.toId, table.version],
+    }),
+  ],
+);
+
+/**
+ * The key a passkey signs entries of the list with, sealed with the passkey itself (T-chat_passkey_keys).
+ * `credential` is the id the passkey is known by where people sign in.
+ */
+export const chatPasskeyKeys = pgTable(
+  'chat_passkey_keys',
+  {
+    accountId: uuid('account_id').notNull(),
+    identity: bytea('identity').notNull(),
+    keyId: uuid('key_id').notNull(),
+    credential: bytea('credential').notNull(),
+    sealed: bytea('sealed').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+    goneAt: timestamp('gone_at', { withTimezone: true, mode: 'date' }),
+  },
+  (table) => [
+    foreignKey({
+      name: 'chat_passkey_keys_account_id_fkey',
+      columns: [table.accountId],
+      foreignColumns: [users.id],
+    }).onDelete('cascade'),
+    primaryKey({
+      name: 'chat_passkey_keys_pkey',
+      columns: [table.accountId, table.identity, table.keyId],
+    }),
+    index('chat_passkey_keys_gone')
+      .on(table.goneAt)
+      .where(sql`${table.goneAt} is not null`),
+  ],
+);
+
+/**
+ * The pieces of a copy (T-chat_copy_pieces): a small one in its row, a large one in the store of objects.
+ * Which device wrote one is not known any more once it counts, but for the front (number 0), whose own bytes
+ * name it: each device's last one under a key is kept as long as somebody has that key. Without a copy a piece is one to delete.
+ */
+export const chatCopyPieces = pgTable(
+  'chat_copy_pieces',
+  {
+    id: uuid('id').primaryKey(),
+    copyId: uuid('copy_id'),
+    number: integer('number').notNull(),
+    revision: integer('revision').notNull(),
+    keyVersion: integer('key_version').notNull(),
+    state: text('state').notNull(),
+    deviceId: uuid('device_id'),
+    bytes: integer('bytes').notNull(),
+    data: bytea('data'),
+    objectKey: text('object_key'),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+    replacedAt: timestamp('replaced_at', { withTimezone: true, mode: 'date' }),
+  },
+  (table) => [
+    foreignKey({
+      name: 'chat_copy_pieces_copy_id_fkey',
+      columns: [table.copyId],
+      foreignColumns: [chatCopies.id],
+    }).onDelete('set null'),
+    unique('chat_copy_pieces_object_key_key').on(table.objectKey),
+    check(
+      'chat_copy_pieces_state_check',
+      sql`${table.state} in ('held', 'stored', 'former', 'gone')`,
+    ),
+    check(
+      'chat_copy_pieces_former_check',
+      sql`${table.state} <> 'former' or ${table.replacedAt} is not null`,
+    ),
+    check(
+      'chat_copy_pieces_where_check',
+      sql`(${table.data} is null) <> (${table.objectKey} is null)`,
+    ),
+    check(
+      'chat_copy_pieces_device_check',
+      sql`(${table.state} = 'held' or ${table.number} = 0) = (${table.deviceId} is not null)`,
+    ),
+    check(
+      'chat_copy_pieces_size_check',
+      sql`${table.number} >= 0 and ${table.revision} >= 1 and ${table.bytes} > 0`,
+    ),
+    uniqueIndex('chat_copy_pieces_number')
+      .on(table.copyId, table.number)
+      .where(sql`${table.state} = 'stored'`),
+    uniqueIndex('chat_copy_pieces_held')
+      .on(table.copyId, table.number, table.deviceId)
+      .where(sql`${table.state} = 'held'`),
+    index('chat_copy_pieces_former')
+      .on(table.copyId, table.keyVersion)
+      .where(sql`${table.state} = 'former'`),
+    index('chat_copy_pieces_replaced')
+      .on(table.replacedAt)
+      .where(sql`${table.state} = 'former'`),
+    index('chat_copy_pieces_copy').on(table.copyId),
+    index('chat_copy_pieces_age')
+      .on(table.createdAt)
+      .where(sql`${table.state} = 'held'`),
+    index('chat_copy_pieces_gone')
+      .on(table.id)
+      .where(sql`${table.copyId} is null`),
+  ],
+);
+
+/**
+ * The browsers of an account that keep chats, each by the random id of its store (T-chat_stores).
+ * `session_id` is the session that asked last; it may be over, so it is no reference. A row goes only with
+ * the account: a store the server does not know gets its part again.
+ */
+export const chatStores = pgTable(
+  'chat_stores',
+  {
+    accountId: uuid('account_id').notNull(),
+    id: uuid('id').notNull(),
+    sessionId: uuid('session_id'),
+    /** Since when it is set aside. */
+    asideAt: timestamp('aside_at', { withTimezone: true, mode: 'date' }),
+    /** The list of devices of then: a device of that list may give it back. */
+    asideIdentity: bytea('aside_identity'),
+    /** When a yes was last given since then: it has no end from then on. */
+    openedAt: timestamp('opened_at', { withTimezone: true, mode: 'date' }),
+    /** When the account brought its number in. Null: it came from the log beside the backups. */
+    knownAt: timestamp('known_at', { withTimezone: true, mode: 'date' }),
+    /** Why it is set aside: a fresh start of private chats elsewhere, or null where its person closed it. */
+    asideCause: text('aside_cause').$type<'fresh_start'>(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'chat_stores_account_id_fkey',
+      columns: [table.accountId],
+      foreignColumns: [users.id],
+    }).onDelete('cascade'),
+    primaryKey({ name: 'chat_stores_pkey', columns: [table.accountId, table.id] }),
+    check(
+      'chat_stores_aside_check',
+      sql`${table.asideAt} is not null or (${table.asideIdentity} is null and ${table.openedAt} is null)`,
+    ),
+    check(
+      'chat_stores_aside_cause_check',
+      sql`${table.asideCause} is null or (${table.asideCause} = 'fresh_start' and ${table.asideAt} is not null)`,
+    ),
+  ],
+);
+
+/**
+ * The sessions that asked for the part of a store while it was set aside, and which of them got a yes
+ * (T-chat_store_asks). A row goes with its store and with its session.
+ */
+export const chatStoreAsks = pgTable(
+  'chat_store_asks',
+  {
+    accountId: uuid('account_id').notNull(),
+    storeId: uuid('store_id').notNull(),
+    sessionId: uuid('session_id').notNull(),
+    askedAt: timestamp('asked_at', { withTimezone: true, mode: 'date' }).notNull(),
+    /** One word each from a list of the server's own, for the question on the screen. */
+    browser: text('browser'),
+    system: text('system'),
+    openedAt: timestamp('opened_at', { withTimezone: true, mode: 'date' }),
+  },
+  (table) => [
+    primaryKey({
+      name: 'chat_store_asks_pkey',
+      columns: [table.accountId, table.storeId, table.sessionId],
+    }),
+    foreignKey({
+      name: 'chat_store_asks_store_fkey',
+      columns: [table.accountId, table.storeId],
+      foreignColumns: [chatStores.accountId, chatStores.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      name: 'chat_store_asks_session_id_fkey',
+      columns: [table.sessionId],
+      foreignColumns: [sessions.id],
+    }).onDelete('cascade'),
+    index('chat_store_asks_session').on(table.sessionId),
+  ],
+);
+
+/**
+ * By which the server knows that a key of the stores is the one it always had under this number
+ * (T-chat_store_keys). It gives nothing of the key away.
+ */
+export const chatStoreKeys = pgTable('chat_store_keys', {
+  version: smallint('version').primaryKey(),
+  proof: bytea('proof').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+});

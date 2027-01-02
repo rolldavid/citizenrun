@@ -259,6 +259,8 @@ function isPrivateChatsNote(value: unknown): value is PrivateChatsNote {
     (!('isSettled' in value) || value.isSettled === true) &&
     (!('hasLooked' in value) || value.hasLooked === true) &&
     (!('hasWaiting' in value) || value.hasWaiting === true) &&
+    (!('isLeaving' in value) || value.isLeaving === true) &&
+    (!('isClosed' in value) || value.isClosed === true) &&
     (!('isEndAsked' in value) || value.isEndAsked === true) &&
     (!('saidYes' in value) || (Array.isArray(value.saidYes) && value.saidYes.every(isSaidYes)))
   );
@@ -320,10 +322,9 @@ function isPlacesNote(value: unknown): value is PlacesNote {
   if (!isMatch(value.person, UUID)) return false;
   if ('toldUntil' in value && !isIsoInstant(value.toldUntil)) return false;
   if ('knowsMissing' in value && value.knowsMissing !== true) return false;
-  if (!('asks' in value)) return true;
-  const { asks } = value;
-  if (typeof asks !== 'object' || asks === null || !('passkey' in asks)) return false;
-  return asks.passkey === null || typeof asks.passkey === 'string';
+  if ('backUntil' in value && !isIsoInstant(value.backUntil)) return false;
+  if ('awayTold' in value && !isIsoInstant(value.awayTold)) return false;
+  return !('answeredFor' in value) || isIsoInstant(value.answeredFor);
 }
 
 function isEndingSession(value: unknown): value is EndingSession {

@@ -150,6 +150,8 @@ describe('the settings fixtures of the list, profile, issues, account and appear
         'accountKeepFirst',
         'accountLongText',
         'accountPasskeys',
+        'accountPasskeyNotKept',
+        'accountPasskeyNoChats',
         'accountPasskeyOnly',
         'accountRemoveSignIn',
         'accountWaiting',

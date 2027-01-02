@@ -85,6 +85,11 @@ const CONTACT_PLACEHOLDERS = [
 // The periods the recheck and the retention rules give, word for word.
 const BACKUPS = 'Database backups last up to 27 days';
 const REPLAY_LOG = "A keyed hash of a deleted account's id stays in our restore log for 35 days";
+const REPLAY_SESSIONS = 'When a session ends, a hash of it stays in our restore log for 28 days';
+const REPLAY_DEVICES =
+  'Each change to the list of devices for your private chats stays in our restore log, encrypted, for 28 days';
+const REPLAY_CHATS =
+  'The hashes of your ended sessions and the encrypted changes to the list of devices for your private chats stay in our restore log for 28 days';
 const MEDIA_TRASH =
   'Photos and videos removed by a moderator or by our cleanup are kept for 7 days in a holding area that nobody can view, then deleted. Photos and videos we remove after an intimate-image request or for a legal reason, and an upload we refuse because it matches an image removed after an intimate-image request, are deleted at once, with no copy in the holding area. A photo, video or file our checks block in a message is deleted after 24 hours, and one in a discussion or group goes when its message is cleared, both with no copy in the holding area.';
 const MEDIA_TRASH_ON_DELETION =
@@ -172,6 +177,8 @@ const RETENTION: readonly (readonly [start: string, period: string])[] = [
   ['Photos and videos removed', '7 days'],
   ['Database backups', '27 days'],
   ['A keyed hash of a deleted', '35 days'],
+  ['When a session ends,', '28 days'],
+  ['Each change to the list of devices', '28 days'],
   ['Training files:', 'every week'],
   ['Trained models:', 'permanently'],
   ['The register of models:', '90 days'],
@@ -657,11 +664,11 @@ describe('required content', () => {
     const privacy = draft('privacy.md');
     const kept = section(privacy, 'How long we keep data');
     const deleting = section(privacy, 'Deleting your account');
-    for (const text of [BACKUPS, REPLAY_LOG, MEDIA_TRASH]) {
+    for (const text of [BACKUPS, REPLAY_LOG, REPLAY_SESSIONS, REPLAY_DEVICES, MEDIA_TRASH]) {
       expect(kept, text).toContain(text);
     }
     expect(items(kept)).toContain(MEDIA_TRASH);
-    for (const text of [BACKUPS, REPLAY_LOG, MEDIA_TRASH_ON_DELETION]) {
+    for (const text of [BACKUPS, REPLAY_LOG, REPLAY_CHATS, MEDIA_TRASH_ON_DELETION]) {
       expect(deleting, text).toContain(text);
     }
     for (const text of ['27 days', '35 days', '7 days']) {
@@ -1552,6 +1559,7 @@ describe('the information pages', () => {
     );
     expect(page).toContain('27 days');
     expect(page).toContain('35 days');
+    expect(page).toContain(REPLAY_CHATS);
     const pending = loadWith(NULL_CONTACTS).html['delete-account'];
     expect(pending).not.toContain('If you cannot sign in');
     expect(pending).toContain('is deleted within 7 days.');

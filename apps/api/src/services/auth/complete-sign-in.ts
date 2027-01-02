@@ -1,7 +1,10 @@
 import type { Context } from 'hono';
+import { holdStoresOfYes } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
+import { carryStores } from '@citizenrun/messaging/server/protected';
 import { SessionInfoSchema } from '@citizenrun/shared';
 import type { Confirms, SessionInfo } from '@citizenrun/shared';
+import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { ClientValue } from '../../middleware/client-version.ts';
 import type { AdminEmails } from '../../middleware/gates.ts';
@@ -20,11 +23,12 @@ import type { NewSession } from './sessions.ts';
 /**
  * The session part of every sign-in, inside its transaction: admin elevation (L-admin-elevation),
  * then Replace (the session the request carried is deleted) and Create (L-session). It ends a new way
- * in that waits, and the session that asked for it: who signs in has not lost the old one (D-1248).
+ * in that waits, and the session that asked for it: who signs in with an old one has not lost it (D-1248).
  * `way`: what it signed in with;
  * `confirms`: the one thing it was made for.
  */
 export async function finishSignIn(
+  deps: Deps,
   tx: Tx,
   input: {
     userId: string;
@@ -36,21 +40,31 @@ export async function finishSignIn(
     confirms: Confirms | null;
   },
 ): Promise<{ session: NewSession; promoted: boolean }> {
+  const enqueue = enqueueOf(deps);
   const promoted = await applyAdminElevation(tx, {
     userId: input.userId,
     adminEmails: input.adminEmails,
   });
-  if (input.carriedSessionId !== null) {
-    await deleteSession(tx, input.carriedSessionId);
+  const from = input.carriedSessionId;
+  const had = from === null ? null : await holdStoresOfYes(tx, from);
+  const isSame = had?.accountId === input.userId;
+  if (from !== null) {
+    // Somebody else who signs in over it has signed the first one out there.
+    await deleteSession(tx, from, { isLeft: !isSame, enqueue });
   }
   const session = await createSession(tx, {
     userId: input.userId,
     platform: input.platform,
     now: input.now,
+    enqueue,
   });
-  await answerWaitingWayIn(tx, { userId: input.userId, sessionId: session.sessionId });
   const { userId, way, confirms, now } = input;
-  await noteWay(tx, { userId, sessionId: session.sessionId, way, confirms, now });
+  const { sessionId } = session;
+  if (from !== null && had !== null && isSame) {
+    await carryStores(tx, { ...had, from, to: sessionId, now });
+  }
+  const since = await noteWay(tx, { userId, sessionId, way, confirms, now });
+  await answerWaitingWayIn(deps, tx, { userId, sessionId, since, now });
   return { session, promoted };
 }
 

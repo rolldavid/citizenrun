@@ -57,6 +57,35 @@ describe('user emails', () => {
     expect(freshStart().text).not.toContain(BRAND.displayName);
   });
 
+  it('says when the backup of private chats was changed', () => {
+    const at = '2027-03-05T23:30:00.000Z';
+    const publicUrl = 'https://app.example.test';
+    const data = { at, locale: 'en', contacts: FIXTURE_CONTACTS, publicUrl };
+    const email = renderEmail('chats_copy_aside', data, t);
+    expect(email.subject).toBe("Your private chats' backup was changed");
+    expect(email.text).toContain('This was on March 5, 2027 at 11:30 PM UTC.\n');
+    expect(email.text).toContain('https://app.example.test/settings/account');
+    expect(email.headers).toBeNull();
+    expect(email.text).not.toMatch(/emailChatsCopyAside|\{\{/);
+  });
+
+  it('says when a device came back to private chats with a passkey, and names no device', () => {
+    const at = '2027-03-05T23:30:00.000Z';
+    const publicUrl = 'https://app.example.test';
+    const data = { at, locale: 'en', contacts: FIXTURE_CONTACTS, publicUrl };
+    const email = renderEmail('chats_returned', data, t);
+    expect(email.text).toBe(
+      [
+        'Your private chats were opened with a passkey',
+        'This was on March 5, 2027 at 11:30 PM UTC.',
+        "If this wasn't you, someone else can use one of your passkeys. Remove it, then log out everywhere in Settings.",
+        'Open account settings\nhttps://app.example.test/settings/account',
+        ADDRESS_LINE,
+      ].join('\n\n') + '\n',
+    );
+    expect(email.headers).toBeNull();
+  });
+
   it('renders the sign-in method notice for each provider', () => {
     const sentences = {
       apple: 'Sign in with Apple was added to your account on March 5, 2027.',

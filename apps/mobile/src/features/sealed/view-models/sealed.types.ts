@@ -133,24 +133,23 @@ export type FreshStart = {
 /**
  * What starting over ends, beside what may help without it. 'replaced': another list of devices stands for
  * the account, which can end by itself. 'twoLists': the own list exists twice, and whoever has seen both
- * writes to this person no more.
+ * writes to this person no more. 'wasReplaced': the chats were begun anew, maybe not by this person.
  */
-export type StandingCard = ({ kind: 'replaced' } | { kind: 'twoLists' }) & {
+export type StandingCard = (
+  { kind: 'replaced' } | { kind: 'twoLists' } | { kind: 'wasReplaced' }
+) & {
   /** What the button does is under way. */
   isBusy: boolean;
-  /** Asks anew for 'replaced', and leads to the account for 'twoLists'. */
+  /** Asks anew for 'replaced', and leads to the account for the others. */
   onGo: () => void;
-  onStartOver: () => void;
+  /** Null where it ends nothing, or where the locked part offers it. */
+  onStartOver: (() => void) | null;
   onClose: () => void;
 };
 
 /** The one card over the chats: a line with its button and its way out, or the news of a new place. */
 export type ChatsCard =
-  | ((
-      | { kind: 'sync' }
-      /** It is over, and was not this person. */
-      | { kind: 'wasReplaced' }
-    ) & { onGo: () => void; onClose: () => void })
+  | { kind: 'sync'; onGo: () => void; onClose: () => void }
   | StandingCard
   | KeepCard
   | ({ kind: 'added' } & NewPlace);
@@ -161,8 +160,11 @@ export type ChatsSeal = {
   arriving: boolean;
   /** What stands in the place of the private chats while they are locked here. */
   locked?: LockedChats | null;
-  /** Some of the messages that came back are missing; said until it is closed. */
-  missing?: { onClose: () => void } | null;
+  /**
+   * Some of the messages that came back are missing; said until it is closed. `isAway`: nothing says so, but
+   * what was sent before the chats came back may have gone to a device that is lost.
+   */
+  missing?: { isAway?: boolean; onClose: () => void } | null;
   card: ChatsCard | null;
   /** Starting over was pressed, and goes by itself at that time. Not beside `locked`, which says so itself. */
   startsAt?: string | null;

@@ -404,6 +404,7 @@ describe('the list of chats', () => {
     ['added', inboxes.inboxSealAdded],
     ['replaced', inboxes.inboxSealReplaced],
     ['twoLists', inboxes.inboxSealTwoLists],
+    ['wasReplaced', inboxes.inboxSealWasReplaced],
   ])('has one line at a time for %s', async (_name, vm) => {
     await draw(<InboxScreenView vm={vm} />);
     expect(screen.getAllByTestId('sealed.card')).toHaveLength(1);
@@ -428,6 +429,11 @@ describe('the list of chats', () => {
     await draw(<InboxScreenView vm={inboxes.inboxSealMissing} />);
     expect(screen.getByTestId('messages.missing').textContent).toContain(
       'Some of your messages may be missing.',
+    );
+    cleanup();
+    await draw(<InboxScreenView vm={inboxes.inboxSealAway} />);
+    expect(screen.getByTestId('messages.missing').textContent).toContain(
+      'Messages sent while you were away may be missing.',
     );
   });
 

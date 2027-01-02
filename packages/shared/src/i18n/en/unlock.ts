@@ -6,6 +6,9 @@ export const unlock = {
   notNow: 'Not now',
   locked: 'Your chats are locked',
   open: 'Open my chats',
+  // After a sign-in with the passkey of another device.
+  here: 'Open your chats here?',
+  openHere: 'Open',
   start: 'Start private chats',
   // The passkey gives no secret: another one may, or none does in this browser.
   cannotThis: "This passkey doesn't work for private chats. Try another one.",

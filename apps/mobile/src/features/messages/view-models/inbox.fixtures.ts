@@ -173,7 +173,6 @@ const READY_DATA: InboxReady = {
   rooms: 'open',
   invited: 0,
   zone: 'America/New_York',
-  dmsOpen: { enabled: true, message: null },
   selectedId: null,
   inboxHref: '/chats',
   exploreHref: '/explore',
@@ -187,6 +186,7 @@ const INVITED: InvitationsViewModel = {
       id: fixtureId(140),
       groupName: 'Neighbors for Cedar Bend',
       inviter: RIVERA,
+      ...{ roomId: null, people: null, isFull: null },
       createdAt: '2026-11-16T16:20:00.000Z',
       expiresAt: '2026-12-16T16:20:00.000Z',
     },
@@ -194,6 +194,7 @@ const INVITED: InvitationsViewModel = {
       id: fixtureId(141),
       groupName: 'Library hours',
       inviter: { ...RIVERA, name: null },
+      ...{ roomId: null, people: null, isFull: null },
       createdAt: '2026-11-14T16:20:00.000Z',
       expiresAt: '2026-12-14T16:20:00.000Z',
     },
@@ -239,11 +240,6 @@ export const inboxFilterLoading: InboxViewModel = ready({
 export const inboxFilterFailed: InboxViewModel = ready({
   ...READY_DATA,
   chats: inbox([], 'group', 'moreFailed'),
-});
-
-export const inboxPaused: InboxViewModel = ready({
-  ...READY_DATA,
-  dmsOpen: { enabled: false, message: null },
 });
 
 // An "I'll help" thread is an ordinary row: the viewer's fixed first message, no answer yet.
@@ -354,8 +350,11 @@ export const inboxSealAdded = withSeal(sealedFixtures.over.added);
 export const inboxSealAddedPhone = withSeal(sealedFixtures.over.addedPhone);
 export const inboxSealAddedRemoving = withSeal(sealedFixtures.over.addedRemoving);
 export const inboxSealAddedRemoved = withSeal(sealedFixtures.over.addedRemoved);
+export const inboxSealAddedLeaving = withSeal(sealedFixtures.over.addedLeaving);
+export const inboxSealAddedLeavingHour = withSeal(sealedFixtures.over.addedLeavingHour);
 export const inboxSealReplaced = withSeal(sealedFixtures.over.replaced);
 export const inboxSealTwoLists = withSeal(sealedFixtures.over.twoLists);
+export const inboxSealWasReplaced = withSeal(sealedFixtures.over.wasReplaced);
 export const inboxSealArriving = withSeal(sealedFixtures.over.arriving);
 export const inboxSealArrivingFirst = ready({
   ...READY_DATA,
@@ -364,6 +363,7 @@ export const inboxSealArrivingFirst = ready({
 });
 export const inboxSealStartsOver = withSeal(sealedFixtures.over.startsOver);
 export const inboxSealMissing = withSeal(sealedFixtures.over.missing);
+export const inboxSealAway = withSeal(sealedFixtures.over.away);
 export const inboxFresh = withSeal(sealedFixtures.asking(sealedFixtures.fresh.asked));
 export const inboxFreshBusy = withSeal(sealedFixtures.asking(sealedFixtures.fresh.busy));
 export const inboxFreshBroken = withSeal(sealedFixtures.asking(sealedFixtures.fresh.broken));

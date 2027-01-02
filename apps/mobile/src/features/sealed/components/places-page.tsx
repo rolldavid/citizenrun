@@ -37,8 +37,38 @@ function LeaveDialog({ asked }: { asked: Leaving | null }): JSX.Element | null {
   const shown = asked ?? last;
   if (shown === null) return null;
   const { title, hasPasskey } = shown;
-  const { state, isBehind, onCancel, onKeep, onConfirm } = shown.leaving;
+  const { state, isBehind, onCancel, onKeep, onConfirm, onHere = null } = shown.leaving;
   const isOpen = asked !== null;
+  if (onHere !== null && (state === 'refused' || state === 'failed')) {
+    return (
+      <Dialog
+        open={isOpen}
+        onClose={onCancel}
+        size="sm"
+        title={title}
+        body={t('places:notOffList')}
+        actions={[
+          {
+            label: t('common:cancel'),
+            variant: 'quiet',
+            onPress: onCancel,
+            testID: 'sealed.here-cancel',
+          },
+          {
+            label: t('places:removeHere'),
+            variant: 'destructive',
+            onPress: onHere,
+            testID: 'sealed.here-confirm',
+          },
+        ]}
+        testID="sealed.here-dialog"
+      >
+        {isBehind && hasPasskey ? (
+          <Notice kind="warning" text={t('places:behind')} testID="sealed.here-behind" />
+        ) : null}
+      </Dialog>
+    );
+  }
   if (!hasPasskey && onKeep !== null) {
     return (
       <KeepChatsDialog

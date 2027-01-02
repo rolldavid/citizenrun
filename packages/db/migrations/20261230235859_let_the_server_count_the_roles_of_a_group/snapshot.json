@@ -1,0 +1,96 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "3d1535ab-d5bc-4796-9729-72065b014dde",
+  "prevIds": [
+    "1b1443b6-567c-4347-b8b1-fee715dbd3a0"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chat_cursors",
+        "came_place"
+      ],
+      "writes": [
+        "s|col|public.chat_cursors.came_place",
+        "n|col|public.chat_cursors.came_place",
+        "e|col|public.chat_cursors.came_place"
+      ],
+      "reads": [
+        "n|tbl|public.chat_cursors",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chat_queues",
+        "roster_top"
+      ],
+      "writes": [
+        "s|col|public.chat_queues.roster_top",
+        "n|col|public.chat_queues.roster_top",
+        "e|col|public.chat_queues.roster_top"
+      ],
+      "reads": [
+        "n|tbl|public.chat_queues",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "chat_envelopes"
+      ],
+      "writes": [
+        "s|ck|public.chat_envelopes.chat_envelopes_sender_check"
+      ],
+      "reads": [
+        "n|tbl|public.chat_envelopes",
+        "n|sch|public",
+        "n|col|public.chat_envelopes.sender_id",
+        "n|col|public.chat_envelopes.kind",
+        "e|col|public.chat_envelopes.sender_id",
+        "e|col|public.chat_envelopes.kind"
+      ],
+      "sqlHash": "455ec9b83f432c2e"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_cursors",
+        "name": "came_place",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"chat_queues\",\"roster_top\"]"
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"chat_envelopes\",\"chat_envelopes_sender_check\"]",
+      "set": {
+        "value": "\"sender_id\" is null or \"kind\" <> 'text'"
+      }
+    }
+  ]
+}

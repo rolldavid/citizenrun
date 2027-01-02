@@ -12,11 +12,12 @@ export {
   KEY_LOG_DATABASE,
   KEY_LOG_PASSWORD_PATTERN,
   KEY_LOG_SECRET_PATTERN,
+  KEY_LOG_SIGNER_PATTERN,
   KEY_LOG_WRITER,
   keyLogDatabaseUrl,
 } from './key-log.ts';
-export { createEnqueue, QueueMissingError } from './queue/enqueue.ts';
-export type { Enqueue, EnqueueOptions } from './queue/enqueue.ts';
+export { createEnqueue, createEnqueueEach, QueueMissingError } from './queue/enqueue.ts';
+export type { Enqueue, EnqueueEach, EnqueueOptions } from './queue/enqueue.ts';
 export { bytea, citext, geometry, tsvector } from './types.ts';
 export {
   addUsage,
@@ -47,6 +48,25 @@ export type {
   StateSignup,
 } from './flags.ts';
 export {
+  beginRestoreMark,
+  forgetRestoreMarkCompared,
+  hasComparedMark,
+  isRestoreMarkStuck,
+  readRestoreMark,
+  restoreMarkCountedAt,
+  restoreMarkMissedStart,
+  writeRestoreMark,
+} from './restore-mark.ts';
+export {
+  areChatsPrivate,
+  areGroupsPrivate,
+  isPartBegun,
+  isPartOpen,
+  isPartSaidOpen,
+  partOpen,
+} from './private-parts.ts';
+export type { PrivatePart } from './private-parts.ts';
+export {
   AUTOMATIC_ADMIN_ID,
   insertAdminAction,
   recordSystemAdminAction,
@@ -54,9 +74,11 @@ export {
 } from './admin-actions.ts';
 export {
   endSessions,
+  holdStoresOfYes,
   heldIdentity,
   isHeldIdentity,
   isHeldIdentitySql,
+  holdLiveSession,
   isLateBan,
   closedSession,
   lockIdentityHashes,
@@ -64,6 +86,8 @@ export {
   outlastsAgeFinding,
   plainIdentity,
   recordLateBan,
+  settleStores,
+  takesAccountMail,
 } from './accounts/index.ts';
 export {
   ReportTargetGoneError,

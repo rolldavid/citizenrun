@@ -1,11 +1,15 @@
 import { vi } from 'vitest';
 
-import type { CopyView, DeviceNow, OwnDevice, PasskeyQuestions } from '@/lib/chats-questions';
+import type { DeviceNow, OwnDevice, PasskeyQuestions } from '@/lib/chats-questions';
+import type { OpenChats } from '@/lib/protected-chats';
 import type { PasskeySecret } from '@/platform/passkey';
 
 import { privateChats } from './private-chats';
 
 // A client that answers about passkeys and the sealed copy, as it was agreed with its builder.
+
+/** All that the client says of the copy; the app reads less of it. */
+type CopyView = Awaited<ReturnType<OpenChats['chats']['copy']>>;
 
 /** What the client fails with. */
 export const askedError = (code: string, detail: string | null = null): Error =>
@@ -20,7 +24,7 @@ export const ownDevice = (device: string, fields: Partial<OwnDevice> = {}): OwnD
   lastSeenOn: null,
   isNew: false,
   isLeaving: false,
-  addedBy: null,
+  addedBy: device,
   ...fields,
 });
 
@@ -63,6 +67,9 @@ export function chatsWithPasskeys(
       isBehind: false,
       isDamaged: false,
       needsTouch: false,
+      state: 'ready',
+      isFull: false,
+      closed: 0,
     } as CopyView,
     /** Whether a change wants a touch that was not given yet. */
     wantsTouch: false,
@@ -75,7 +82,7 @@ export function chatsWithPasskeys(
     hasTouch = false;
   };
   const questions = {
-    copy: vi.fn<PasskeyQuestions['copy']>(() =>
+    copy: vi.fn<OpenChats['chats']['copy']>(() =>
       // Without the chats there is no list here that could say anything of it.
       now.device.state === 'new'
         ? Promise.reject(askedError('device_not_active'))
@@ -84,7 +91,8 @@ export function chatsWithPasskeys(
     comeBack: vi.fn<PasskeyQuestions['comeBack']>(({ secret }) => {
       note(secret);
       if (now.touched === null) return Promise.reject(askedError('archive_damaged'));
-      now.device = { ...now.device, state: 'active' };
+      const until = Math.floor(Date.now() / 1_000) + 3_600;
+      now.device = { ...now.device, state: 'active', returned: { until, passkey: now.touched } };
       return Promise.resolve({ passkey: now.touched });
     }),
     addPasskey: vi.fn<PasskeyQuestions['addPasskey']>(async ({ secret }) => {
@@ -107,7 +115,14 @@ export function chatsWithPasskeys(
       return null;
     }),
     leave: vi.fn<PasskeyQuestions['leave']>(() => Promise.resolve(null)),
-    settleReturn: vi.fn<PasskeyQuestions['settleReturn']>(() => Promise.resolve(null)),
+    stay: vi.fn<PasskeyQuestions['stay']>(() => {
+      now.devices = now.devices.map((one) => (one.isThis ? { ...one, isLeaving: false } : one));
+      return Promise.resolve({ isLeaving: false });
+    }),
+    settleReturn: vi.fn<PasskeyQuestions['settleReturn']>(() => {
+      now.device = { ...now.device, returned: null };
+      return Promise.resolve(null);
+    }),
     seeCopy: vi.fn<PasskeyQuestions['seeCopy']>(() =>
       now.device.state === 'new'
         ? Promise.reject(askedError('device_not_active'))

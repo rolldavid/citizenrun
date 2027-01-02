@@ -37,7 +37,7 @@ export const CA_ALAMEDA_YOLO_ROSTERS: DirectorySource = {
   name: 'California Alameda & Yolo County Registrar Elected Officials Rosters',
   publisher: 'Alameda County Registrar of Voters & Yolo County Elections',
   url: 'https://alamedacountyca.gov/rov_app/electedofficials?formLanguage=ENG',
-  hosts: ['alamedacountyca.gov', 'www.yoloelections.org'],
+  hosts: ['alamedacountyca.gov', 'www.alamedacountyca.gov', 'www.yoloelections.org'],
   form: 'html',
   cadence: 'monthly',
   terms: {
@@ -206,10 +206,11 @@ export function parseCaAlamedaRegistrarHtml(
     $(table)
       .find('tr')
       .each((_, tr) => {
+        if ($(tr).children('td').length === 0) return;
         const cells = $(tr)
-          .find('td')
+          .children('th, td')
           .toArray()
-          .map((td) => cleanCellText($(td).text()));
+          .map((cell) => cleanCellText($(cell).text()));
         if (cells.length < 3) return;
         const officeRaw = cells[0] ?? '';
         const nameRaw = cells[1] ?? '';
@@ -302,10 +303,11 @@ export function parseCaYoloRegistrarHtml(
     $(table)
       .find('tr')
       .each((_, tr) => {
+        if ($(tr).children('td').length === 0) return;
         const cells = $(tr)
-          .find('td')
+          .children('th, td')
           .toArray()
-          .map((td) => cleanCellText($(td).text()));
+          .map((cell) => cleanCellText($(cell).text()));
         if (cells.length < 3) return;
         const bodyOffice = cells[0] ?? '';
         const nameRaw = cells[1] ?? '';

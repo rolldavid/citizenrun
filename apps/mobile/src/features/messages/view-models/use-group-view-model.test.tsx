@@ -39,6 +39,7 @@ const DANA_REF = '01890000-0000-7000-8000-000000004911';
 const SENT = {
   id: '01890000-0000-7000-8000-000000004921',
   invitee: JO,
+  account: null,
   createdAt: '2026-12-28T10:00:00.000Z',
   expiresAt: '2027-01-11T10:00:00.000Z',
 };
@@ -131,8 +132,13 @@ async function run(action: () => void): Promise<void> {
 async function open(role: RoomView['role'] = 'owner', entry: GroupEntry = 'members') {
   writeMeToCache(queryClient.get(), ME);
   members = [
-    { ref: '01890000-0000-7000-8000-000000004910', user: fixtureUser({ id: ME.id }), role },
-    { ref: DANA_REF, user: DANA, role: 'member' },
+    {
+      ref: '01890000-0000-7000-8000-000000004910',
+      user: fixtureUser({ id: ME.id }),
+      account: null,
+      role,
+    },
+    { ref: DANA_REF, user: DANA, account: null, role: 'member' },
   ];
   let room = group(role);
   const hook = renderHookWithClient(() =>

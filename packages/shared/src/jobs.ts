@@ -186,6 +186,8 @@ export const OpsAlertKindSchema = z.enum([
   'filings_withdrawal_gate',
   'model_rejected',
   'push_credentials',
+  // The provider of emails refused one about a way in or a code for a reason of ours (D-1257).
+  'email_refused',
   'cost_projection',
   'results_dark_states',
   'legal_hold_expiring',
@@ -203,6 +205,11 @@ export const OpsAlertKindSchema = z.enum([
   'key_log_late',
   'key_log_refused',
   'key_log_dump_stale',
+  'database_put_back',
+  'restore_mark_stuck',
+  'worker_away_at_start',
+  'store_key_changed',
+  'key_log_damaged',
 ]);
 export type OpsAlertKind = z.infer<typeof OpsAlertKindSchema>;
 
@@ -569,6 +576,8 @@ export const NotifyPushSchema = z.discriminatedUnion('kind', [
     .strict(),
   // Something waits in a protected chat. It names no chat, so that no job says who wrote to whom.
   z.object({ kind: z.literal('waiting'), userId: Id, sessionIds: SessionIds }).strict(),
+  // Devices that another one logged out. They are read from closed_sessions, which names no account (D-1257).
+  z.object({ kind: z.literal('signed_out') }).strict(),
 ]);
 export type NotifyPush = z.infer<typeof NotifyPushSchema>;
 
@@ -631,7 +640,7 @@ export const LegalHoldPayloadSchema = z
 export const LegalDestroyPayloadSchema = z.object({ holdId: Id, adminId: Id }).strict();
 
 /** The places of the store J-cleanup.retention W1 reads. */
-export const SWEEP_PLACES = ['chats', 'incoming'] as const;
+export const SWEEP_PLACES = ['chats', 'incoming', 'trees', 'copies'] as const;
 export type SweepPlace = (typeof SWEEP_PLACES)[number];
 export const SweepAllowanceSchema = z
   .object({ place: z.enum(SWEEP_PLACES), objects: z.int().min(1).max(10_000_000) })
@@ -642,7 +651,7 @@ export const ReportsSlaPayloadSchema = z.object({ scope: z.enum(['hourly', 'dige
 
 export const AiLedgerSyncPayloadSchema = Empty;
 
-export const ReplayLogPayloadSchema = z
+const ModerationReplaySchema = z
   .object({
     kind: ReplayKindSchema,
     // The post, comment, message, room message, room or user id; a sanction names the user.
@@ -656,6 +665,56 @@ export const ReplayLogPayloadSchema = z
     under13: z.literal(true).optional(),
   })
   .strict();
+
+/** One more begins another entry. So large, an entry is some 52 KB, and a reader of the log takes 64. */
+export const STORES_PER_ENTRY = 1_000;
+
+export const ReplayLogPayloadSchema = z.discriminatedUnion('kind', [
+  ModerationReplaySchema,
+  // A session that ended before its time, by the hash its token had. `isClosed`: the person asked for it
+  // (D-1200).
+  z
+    .object({
+      kind: z.literal('session_ended'),
+      tokenHash: z.string().regex(/^[0-9a-f]{64}$/),
+      isClosed: z.boolean(),
+      // Why, where its device is told: after a restore it has to hear the same (D-1264).
+      reason: z.literal('way_in_removed').optional(),
+    })
+    .strict(),
+  // One signed entry of a list of devices; the job reads it from its row (D-1200).
+  z
+    .object({
+      kind: z.literal('device_list'),
+      accountId: Id,
+      identity: z.string().regex(/^[0-9a-f]{96}$/),
+      number: z.int32().min(1),
+    })
+    .strict(),
+  // The stores of browsers that "Log out everywhere" or the end of a session set aside (D-1232). `identity`:
+  // the list of devices of then, if there was one.
+  z
+    .object({
+      kind: z.literal('stores_aside'),
+      accountId: Id,
+      stores: z.array(Id).min(1).max(STORES_PER_ENTRY),
+      identity: z
+        .string()
+        .regex(/^[0-9a-f]{96}$/)
+        .nullable(),
+      // A fresh start closed them, and not their person (D-1265).
+      cause: z.literal('fresh_start').optional(),
+    })
+    .strict(),
+  // Those of them that "This wasn't me" gave back (D-1265).
+  z
+    .object({
+      kind: z.literal('stores_back'),
+      accountId: Id,
+      stores: z.array(Id).min(1).max(STORES_PER_ENTRY),
+    })
+    .strict(),
+]);
 
 // The item a `media.process.image` job re-encodes.
 const MediaTargetSchema = z.discriminatedUnion('target', [
@@ -712,8 +771,13 @@ export const JOB_PAYLOADS = {
           .string()
           .regex(/^[0-9a-f]{32}$/)
           .optional(),
+        // The address was new itself when this way was asked for, and so may not take it off (D-1257).
+        withoutLink: z.literal(true).optional(),
       })
       .strict(),
+    // The code of a sign-in to an address that is taken off the provider's list first (D-1257). It names
+    // the challenge, never the address or the code.
+    z.object({ template: z.literal('signin_code'), challengeId: Id }).strict(),
     z
       .object({
         template: z.literal('signin_method_removed'),
@@ -723,6 +787,10 @@ export const JOB_PAYLOADS = {
       .strict(),
     // Private chats began anew, and the devices that were there are out (D-1208).
     z.object({ template: z.literal('chats_fresh_start'), userId: Id }).strict(),
+    // The sealed copy of the private chats was set aside (D-1224).
+    z.object({ template: z.literal('chats_copy_aside'), userId: Id }).strict(),
+    // A device came back to the private chats with a passkey (D-1236).
+    z.object({ template: z.literal('chats_returned'), userId: Id }).strict(),
     z.object({ template: z.literal('deadline_reminder'), notificationId: Id }).strict(),
     z
       .object({

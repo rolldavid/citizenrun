@@ -11,9 +11,16 @@ import type { TestResponse } from './request.ts';
 
 // Two people in a protected chat, for the tests of its routes.
 
-/** Turns the switch of protected chats. */
+/** Turns the switch of protected chats, and with it those of the ways to another device. */
 export const openProtected = (enabled: boolean) =>
-  getTestDb().execute(sql`update app_flags set enabled = ${enabled} where key = 'protected_chats'`);
+  getTestDb().execute(
+    sql`update app_flags set enabled = ${enabled}
+        where key in ('protected_chats', 'protected_linking', 'protected_recovery')`,
+  );
+
+/** Turns every switch there is off. */
+export const closeEverySwitch = () =>
+  getTestDb().execute(sql`update app_flags set enabled = false`);
 
 /** That a request was refused with this code and its status. */
 export async function refused(response: TestResponse, code: ErrorCode): Promise<void> {

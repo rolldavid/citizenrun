@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import {
   captureOsEvents,
+  fakeBytes,
+  fakeHash,
   getTestDb,
   idAt,
   insertBlock,
@@ -26,11 +28,11 @@ import {
   ENTRIES_OF_ACCOUNT_PER_DAY,
   ENTRIES_PER_DAY,
   PERIODS_PER_DAY,
+  REJOINS_PER_DAY,
   WRITTEN_KB_PER_DAY,
 } from '../../services/protected/limits.ts';
-import { fakeBytes, fakeHash } from '../../testing/fakes/signature-checks.ts';
 import { queuedJobs } from '../../testing/jobs.ts';
-import { asking, chatting as chattingOf } from '../../testing/protected-chats.ts';
+import { asking, chatting as chattingOf, openProtected } from '../../testing/protected-chats.ts';
 import { TestPhone, hashOfText, some } from '../../testing/protected-phone.ts';
 import type { TestResponse } from '../../testing/request.ts';
 
@@ -41,9 +43,8 @@ const FLAG_CACHE_MS = 30_000;
 
 let testApp: TestApp;
 
-/** Turns the switch, as somebody who may does it: the processes hear of it a little later. */
-const open = (enabled: boolean) =>
-  getTestDb().execute(sql`update app_flags set enabled = ${enabled} where key = 'protected_chats'`);
+/** Turns the switches, as somebody who may does it: the processes hear of it a little later. */
+const open = openProtected;
 
 beforeEach(async () => {
   await open(true);
@@ -776,7 +777,7 @@ describe('bytes that nobody can read', () => {
     );
     return row?.n ?? 0;
   };
-  const inChatKey = (one: TestPhone, chat: string, what: 'change' | 'period') => {
+  const inChatKey = (one: TestPhone, chat: string, what: 'change' | 'period' | 'rejoin') => {
     const of = { kind: 'pair', from: one.account, to: chat } as const;
     return `cm:${keyedHash(testApp.deps.keyRing, of)}:${what}:1d`;
   };
@@ -845,6 +846,17 @@ describe('bytes that nobody can read', () => {
     await refused(await rejoin(2, 9), 'later');
     // The other one has a number of their own.
     await ben.took(await ben.post(`/chat-queues/${chat}/changes`, changeOf(9, { epoch: 2 })));
+  });
+
+  it('come with so many requests of one person to be taken in again, and repeating one is free', async () => {
+    const { ben, chat } = await chatting();
+    await counted(inChatKey(ben, chat, 'rejoin'), REJOINS_PER_DAY - 1);
+    const ask = () => ben.post(`/chat-queues/${chat}/rejoin`, { package: ben.onePackage() });
+    await ben.took(await ask());
+    await ben.took(await ask());
+    // Taken in, and lost once more.
+    await testApp.deps.db.execute(sql`update chat_cursors set rejoin_package = null`);
+    await refused(await ask(), 'later');
   });
 
   it('never keep somebody from the change that has to come before they can write', async () => {
@@ -1041,6 +1053,7 @@ describe('the devices of others', () => {
   });
 
   it('lose no second key to a request that is sent again because its answer was lost', async () => {
+    testApp.deps.clock.leaveOfDay(20 * 60_000); // an answer is kept for a quarter of an hour, and its count for the day
     const [ada, ben, eve] = [
       await TestPhone.ready(testApp),
       await TestPhone.ready(testApp),
@@ -1461,14 +1474,11 @@ describe('somebody who was turned away', () => {
 });
 
 describe('a lost device', () => {
-  it('leaves its chats also while private messages are stopped', async () => {
+  it('leaves its chats whatever the switch of messages says, which stops no text either', async () => {
     const { ada, chat } = await chatting();
     await getTestDb().execute(sql`update app_flags set enabled = false where key = 'dms_open'`);
     try {
-      await refused(
-        await ada.post(`/chat-queues/${chat}/texts`, ada.text().body),
-        'protected_paused',
-      );
+      await ada.took(await ada.post(`/chat-queues/${chat}/texts`, ada.text().body));
       await ada.took(await ada.post(`/chat-queues/${chat}/changes`, changeOf(9)));
     } finally {
       await getTestDb().execute(sql`update app_flags set enabled = true where key = 'dms_open'`);
@@ -1579,7 +1589,7 @@ describe('readable messages', () => {
       await dee.post('/conversations', { userId: ada.account, message: readable() }),
     ];
     for (const answer of answers) {
-      await refused(answer, 'protected_paused');
+      await refused(answer, 'chat_protected');
     }
     expect(await stored()).toEqual([]);
     // What is there can still be looked at.

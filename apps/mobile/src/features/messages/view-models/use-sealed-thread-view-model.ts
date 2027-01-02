@@ -579,7 +579,6 @@ export function useSealedThreadViewModel(
   const startMode = conversation === null ? (lookup.data?.startMode ?? null) : null;
   const plain = composerState({
     suspended: me?.status === 'suspended',
-    dmsOpen: me?.flags.dmsOpen ?? { enabled: true, message: null },
     // Photos, videos and files of private chats come with a later step.
     uploadsOpen: false,
     conversation,
@@ -589,11 +588,9 @@ export function useSealedThreadViewModel(
   // Whether it is a request is what this device knows: the server's answer may still be the one before.
   const isAsked = chat?.isRequest ?? plain.mode === 'request';
   const asks = isAsked && plain.closedReason !== 'suspended' && shut === null;
-  const isPausedForAll = me?.flags.dmsOpen.enabled === false;
   // The field stays open under somebody who asks: an answer is a yes.
-  const composer: typeof plain = isPausedForAll
-    ? { ...plain, mode: 'closed', closedReason: plain.closedReason ?? 'dms_paused' }
-    : plain.mode === 'request' || (isAsked && plain.closedReason !== 'suspended')
+  const composer: typeof plain =
+    plain.mode === 'request' || (isAsked && plain.closedReason !== 'suspended')
       ? { ...plain, mode: 'open', closedReason: null }
       : plain;
   const seal: ChatSeal = {

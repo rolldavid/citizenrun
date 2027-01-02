@@ -40,7 +40,7 @@ export function messageIdTime(id: string): string {
 
 export type ComposerState = Pick<
   ThreadReady['composer'],
-  'mode' | 'closedReason' | 'canAttach' | 'linksAllowed' | 'pausedMessage'
+  'mode' | 'closedReason' | 'canAttach' | 'linksAllowed'
 >;
 
 type StartMode = ConversationLookup['startMode'];
@@ -54,15 +54,13 @@ function isRequest(conversation: ConversationView | null, startMode: StartMode):
 
 function modeAndReason(input: {
   suspended: boolean;
-  dmsOpen: { enabled: boolean };
   conversation: ConversationView | null;
   startMode: StartMode;
   refusal: 'not_allowed' | 'awaiting_reply' | null;
 }): Pick<ComposerState, 'mode' | 'closedReason'> {
-  const { suspended, dmsOpen, conversation, startMode, refusal } = input;
+  const { suspended, conversation, startMode, refusal } = input;
   if (suspended) return { mode: 'closed', closedReason: 'suspended' };
   if (conversation?.state === 'request_incoming') return { mode: 'request', closedReason: null };
-  if (!dmsOpen.enabled) return { mode: 'closed', closedReason: 'dms_paused' };
   if (refusal !== null) return { mode: 'closed', closedReason: refusal };
   if (conversation === null) {
     return startMode === 'not_allowed'
@@ -85,7 +83,6 @@ export function unverifiedCandidateOf(conversation: ConversationView | null): bo
  */
 export function composerState(input: {
   suspended: boolean;
-  dmsOpen: { enabled: boolean; message: string | null };
   uploadsOpen: boolean;
   conversation: ConversationView | null;
   startMode: StartMode;
@@ -98,7 +95,6 @@ export function composerState(input: {
     closedReason,
     canAttach: mode === 'open' && input.uploadsOpen && !isRequest(conversation, startMode),
     linksAllowed: conversation ? conversation.linksClickable : startMode === 'active',
-    pausedMessage: input.dmsOpen.message,
   };
 }
 
@@ -111,8 +107,7 @@ export function closedComposer(
 ): ComposerState {
   const plain = composerState({ ...input, uploadsOpen: false, refusal: null });
   const { closedReason } = plain;
-  const isSaid =
-    closedReason === 'suspended' || closedReason === 'dms_paused' || closedReason === 'not_allowed';
+  const isSaid = closedReason === 'suspended' || closedReason === 'not_allowed';
   return {
     ...plain,
     mode: 'closed',

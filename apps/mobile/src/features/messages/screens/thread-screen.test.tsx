@@ -305,7 +305,6 @@ describe('ThreadScreenView', () => {
         'threadRequestOutgoing',
         'threadAwaitingReply',
         'threadBlocked',
-        'threadPaused',
         'threadSuspended',
         'threadPending',
         'threadFailed',
@@ -565,18 +564,6 @@ describe('ThreadScreenView', () => {
     expect(await screen.findByText(CLOSED)).toBeTruthy();
     expect(screen.queryByTestId('messages.wait-error')).toBeNull();
     expect(screen.queryByTestId('messages.composer')).toBeNull();
-
-    await draw('threadPaused');
-    expect(await screen.findByText('Messages are paused for now. Try again later.')).toBeTruthy();
-    expect(screen.queryByTestId('messages.wait-error')).toBeNull();
-    // The flag's own message stands in the general sentence's place.
-    await drawView(
-      <ThreadScreenView
-        vm={withComposer('threadPaused', { pausedMessage: 'Messages are back at noon.' })}
-      />,
-    );
-    expect(await screen.findByText('Messages are back at noon.')).toBeTruthy();
-    expect(screen.queryByText('Messages are paused for now. Try again later.')).toBeNull();
 
     await draw('threadSuspended');
     expect(

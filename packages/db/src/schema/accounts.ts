@@ -251,6 +251,8 @@ export const sessions = pgTable(
     /** The one thing this sign-in was made for, until it is done; and since when the account has the way it used. */
     confirms: text('confirms'),
     waySince: timestamp('way_since', { withTimezone: true, mode: 'date' }),
+    /** When that touch gave the key of the sealed copy of the chats, which it does once (D-1232). */
+    passkeyCopyReadAt: timestamp('passkey_copy_read_at', { withTimezone: true, mode: 'date' }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
   },
   (table) => [
@@ -338,9 +340,14 @@ export const closedSessions = pgTable(
     expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'date' }).notNull(),
     /** Why it was ended, where the person is to read it on the device (D-1251). */
     reason: text('reason'),
+    /** Where its device is told of it by push; null once it was, or where nobody is to tell (D-1257). */
+    pushTokens: text('push_tokens').array(),
   },
   (table) => [
     index('closed_sessions_expires').on(table.expiresAt),
+    index('closed_sessions_untold')
+      .on(table.expiresAt)
+      .where(sql`${table.pushTokens} is not null`),
     check('closed_sessions_reason_check', sql`${table.reason} in ('way_in_removed')`),
   ],
 );
@@ -403,12 +410,12 @@ export const authChallenges = pgTable(
     unique('auth_challenges_secret_hash_key').on(table.secretHash),
     check(
       'auth_challenges_kind_check',
-      sql`${table.kind} in ('nonce', 'apple_handoff', 'ws_ticket', 'passkey_sign_in', 'passkey_sign_up', 'passkey_add', 'passkey_prove', 'not_me')`,
+      sql`${table.kind} in ('nonce', 'apple_handoff', 'ws_ticket', 'passkey_sign_in', 'passkey_sign_up', 'passkey_add', 'passkey_prove', 'passkey_wait', 'not_me')`,
     ),
     check('auth_challenges_platform_check', sql`${table.platform} in ('ios', 'android', 'web')`),
     check(
       'auth_challenges_session_id_check',
-      sql`${table.sessionId} is null or ${table.kind} in ('ws_ticket', 'passkey_add', 'passkey_prove')`,
+      sql`${table.sessionId} is null or ${table.kind} in ('ws_ticket', 'passkey_add', 'passkey_prove', 'passkey_wait')`,
     ),
     index('auth_challenges_expires').on(table.expiresAt),
     index('auth_challenges_session')

@@ -397,6 +397,20 @@ export const SELECTORS = {
     fresh: 'sealed.fresh',
     // The one press that tells of an account and blocks it.
     reportConfirm: 'sealed.report-confirm',
+    // The answer to the question whose the other places are.
+    stillDone: 'sealed.still-done',
+  },
+  unlock: {
+    // The two answers in the sheet of a first private chat.
+    continue: 'unlock.continue',
+    notNow: 'unlock.not-now',
+    // The button of the locked part over the list, and the way on without the old chats.
+    open: 'unlock.open',
+    startOver: 'unlock.start-over',
+    startOverConfirm: 'unlock.start-over-confirm',
+    // The locked part itself, and the card that offers a passkey.
+    locked: 'unlock.locked',
+    card: 'unlock.card',
   },
   profile: {
     screen: 'profile.screen',
@@ -503,6 +517,8 @@ export const SELECTORS = {
     rowAppearance: 'settings.row-appearance',
     rowExport: 'settings.row-export',
     rowDeleteAccount: 'settings.row-delete-account',
+    // The page of the places with private chats, which stands there once passkeys keep them.
+    rowPrivateChats: 'settings.row-private-chats',
     removeChats: 'settings.remove-chats',
     removeChatsConfirm: 'settings.remove-chats-confirm',
     rowAbout: 'settings.row-about',
@@ -532,6 +548,8 @@ export const SELECTORS = {
     accountMethodGoogle: 'settings.account-method-google',
     accountPasskey: 'settings.account-passkey',
     accountAddPasskey: 'settings.account-add-passkey',
+    // A passkey was added and keeps no private chats.
+    accountNotKept: 'settings.account-not-kept',
     accountRemovePasskey: 'settings.account-remove-passkey',
     accountRemoveEmail: 'settings.account-remove-email',
     accountRemoveGoogle: 'settings.account-remove-google',

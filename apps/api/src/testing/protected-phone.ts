@@ -1,11 +1,17 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import { idAt, insertUser } from '@citizenrun/db/testing';
+import {
+  fakeBytes,
+  fakeHash,
+  fakePackage,
+  fakeSignatureChecks,
+  idAt,
+  insertUser,
+} from '@citizenrun/db/testing';
 import { CHAT_DEVICE_HEADER } from '@citizenrun/shared';
 import type { ProtectedQueue } from '../services/protected/wire.ts';
 import type { TestApp } from './app.ts';
 import { signIn } from './auth.ts';
-import { fakeBytes, fakeHash, fakePackage, fakeSignatureChecks } from './fakes/signature-checks.ts';
-import type { FakeEntry } from './fakes/signature-checks.ts';
+import type { FakeEntry } from '@citizenrun/db/testing';
 import type { TestAuth, TestRequestOptions, TestResponse } from './request.ts';
 
 // A phone of a test: a session with a device, which makes the bodies of protected chats. What it calls
@@ -63,15 +69,21 @@ export class TestPhone {
   }
 
   /** The same person on another phone, which is on no list yet. */
-  async another(): Promise<TestPhone> {
+  async another(testApp = this.testApp): Promise<TestPhone> {
     const row = { id: this.account, handle: this.handle };
-    return new TestPhone(this.testApp, row, await signIn(this.testApp.deps.db, row, 'bearer'));
+    return new TestPhone(testApp, row, await signIn(testApp.deps.db, row, 'bearer'));
   }
 
   /** From now on its requests name a device: its own, or the one a test gives. */
   naming(device = this.device): this {
     this.headers = { [CHAT_DEVICE_HEADER]: device };
     return this;
+  }
+
+  /** The same person in a session that is there already. */
+  withToken(token: string): TestPhone {
+    const row = { id: this.account, handle: this.handle };
+    return new TestPhone(this.testApp, row, { ...this.auth, token });
   }
 
   get(path: string, options: TestRequestOptions = {}): Promise<TestResponse> {

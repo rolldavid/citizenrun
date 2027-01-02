@@ -396,6 +396,74 @@ describe('the session of a browser over its tabs', () => {
       }
     });
 
+    describe('that do not open without the server', () => {
+      let answers: boolean;
+      beforeEach(() => {
+        answers = true;
+        Object.assign(indexedDB, {
+          databases: () =>
+            answers
+              ? Promise.resolve([
+                  { name: nameOf(A), version: 3 },
+                  { name: nameOf(B), version: 2 },
+                ])
+              : new Promise(() => undefined),
+        });
+      });
+
+      it.each(['session_closed', 'session_closed_way_removed'] as const)(
+        'stay closed after a session that was closed elsewhere (%s), and open for the same person',
+        async (code) => {
+          const tab = await begin({ id: A, signedInAt: A_SIGNED_IN });
+          await signIn(tab, { id: A, signedInAt: A_SIGNED_IN });
+          tab.api.onUnauthorized(code);
+          await settled();
+          expect(databases).toEqual(new Set([nameOf(A)]));
+          expect(until(tab, A)).toBe('9999-12-31T00:00:00.000Z');
+          await signIn(tab, { id: A, signedInAt: B_SIGNED_IN });
+          expect(until(tab, A)).toBeNull();
+        },
+      );
+
+      it('stay as well where the page went before the browser had said how they are kept', async () => {
+        const tab = await begin({ id: A, signedInAt: A_SIGNED_IN });
+        await signIn(tab, { id: A, signedInAt: A_SIGNED_IN });
+        answers = false;
+        tab.api.onUnauthorized('session_closed');
+        await settled();
+        answers = true;
+        const reloaded = await openTab();
+        await reloaded.session.hydrate();
+        await settled();
+        expect(databases).toEqual(new Set([nameOf(A)]));
+        expect(until(reloaded, A)).toBe('9999-12-31T00:00:00.000Z');
+      });
+
+      it('go all the same with the account, and where their person has taken them off', async () => {
+        for (const how of ['account', 'person'] as const) {
+          const tab = await begin({ id: A, signedInAt: A_SIGNED_IN });
+          await signIn(tab, { id: A, signedInAt: A_SIGNED_IN });
+          const { noteRemoving } = await import('@/lib/private-chats-note');
+          if (how === 'account') await tab.session.endLocal('account_deleted');
+          else {
+            noteRemoving(A, true);
+            tab.api.onUnauthorized('session_closed');
+          }
+          await settled();
+          expect(databases.size, how).toBe(0);
+        }
+      });
+
+      it('and those of the layout before go', async () => {
+        const tab = await begin({ id: B, signedInAt: B_SIGNED_IN });
+        await signIn(tab, { id: B, signedInAt: B_SIGNED_IN });
+        tab.api.onUnauthorized('session_closed');
+        await settled();
+        expect(databases.size).toBe(0);
+        expect(until(tab, B)).toBeUndefined();
+      });
+    });
+
     it('which list of devices it was outlasts a session closed elsewhere alone, and for its person alone', async () => {
       const ends = {
         closed: (tab: Tab) => {
@@ -475,6 +543,21 @@ describe('the session of a browser over its tabs', () => {
       expect(tab.storage.signedInPerson()).toBe(A);
       page.dispatchEvent(new Event('storage'));
       expect(reload).toHaveBeenCalled();
+    });
+
+    it('a removal the server has not taken is carried out here as its person logs out', async () => {
+      const tab = await begin({ id: A, signedInAt: A_SIGNED_IN });
+      databases.add(nameOf(A)).add(nameOf(B));
+      const { isRemoving, noteOpen, noteRemoving, noteSettled } =
+        await import('@/lib/private-chats-note');
+      noteOpen(A);
+      noteRemoving(A, true);
+      noteSettled(A);
+      expect(isRemoving(A)).toBe(true);
+      await tab.session.endLocal('logout');
+      await settled();
+      expect(databases).toEqual(new Set([nameOf(B)]));
+      expect(until(tab, A)).toBeUndefined();
     });
 
     it('somebody else who signs in lets those of the person before run out', async () => {

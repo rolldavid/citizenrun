@@ -4,7 +4,12 @@ import {
   ChatRefusedError,
   DeviceIdTakenError,
 } from '@citizenrun/messaging/server/protected';
-import type { WriteRefusal } from '@citizenrun/messaging/server/protected';
+import type {
+  CopyRefusal,
+  NotWritten,
+  WaitAfterReturn,
+  WriteRefusal,
+} from '@citizenrun/messaging/server/protected';
 import { ApiError } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
@@ -35,7 +40,9 @@ type OurWord = keyof typeof IN_OUR_WORDS;
 export type StoreRefusal =
   | Exclude<WriteRefusal['code'], OurWord>
   | OurWord
+  | CopyRefusal
   | 'proof_invalid'
+  | 'passkey_touch_required'
   | 'list_full'
   | 'list_ahead'
   | 'clock_wrong';
@@ -59,10 +66,32 @@ export function refused(code: StoreRefusal, now: Date): ApiError {
   return new ApiError(code);
 }
 
-/** The same for a write into a chat. Whoever asks has a device by then, so it is this chat it is not in. */
-export function refusedInChat(code: StoreRefusal, now: Date): ApiError {
+/** The same for the list of devices and the key of the copy, where one waits after somebody came back. */
+export const refusedOnList = (
+  refusal: { code: StoreRefusal } | WaitAfterReturn,
+  now: Date,
+): ApiError =>
+  refusal.code === 'wait_after_return'
+    ? new ApiError(refusal.code, { retryAfterSeconds: refusal.seconds })
+    : refused(refusal.code, now);
+
+/**
+ * The same for a write into a chat. Whoever asks has a device by then, so it is this chat it is not in.
+ * `afterSeconds`: the store knows for how long it is.
+ */
+export function refusedInChat(
+  { code, afterSeconds }: { code: StoreRefusal; afterSeconds?: number },
+  now: Date,
+): ApiError {
+  if (code === 'later' && afterSeconds !== undefined) {
+    return new ApiError(code, { retryAfterSeconds: afterSeconds });
+  }
   return code === 'device_not_active' ? new ApiError('device_not_in_chat') : refused(code, now);
 }
+
+/** The same for a write to the sealed copy, with what the device needs to go on. */
+export const refusedInCopy = ({ code, state }: NotWritten): ApiError =>
+  new ApiError(code, { copy: state });
 
 /** Two who begin at once: the second finds what the first has made. */
 const RACE_ATTEMPTS = 3;
@@ -95,7 +124,7 @@ export async function writeProtected<T>(
       return await deps.db.transaction((tx) => run(tx, now));
     } catch (error) {
       if (error instanceof ChatRefusedError) {
-        throw refusedInChat(error.refusal.code, now);
+        throw refusedInChat(error.refusal, now);
       }
       if (error instanceof DeviceIdTakenError) {
         throw new ApiError('id_conflict');

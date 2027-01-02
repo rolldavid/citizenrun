@@ -7,7 +7,14 @@ import {
   KeyLogDatabases,
   resetStorage,
 } from '@citizenrun/db/testing';
-import { KeyLog, NameSecret, newSecrets, StateSigner } from '@citizenrun/key-log';
+import {
+  isSigned,
+  KeyLog,
+  NameSecret,
+  newSecrets,
+  publicKeyOf,
+  StateSigner,
+} from '@citizenrun/key-log';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
@@ -155,6 +162,64 @@ describe('J-keylog.run', () => {
     expect((await log.state())?.time).toBe((first?.time ?? 0) + 61 * 60);
     expect((await log.state())?.state.epoch).toBe(0);
     expect(await alerts()).toEqual([]);
+  });
+
+  it('looks once a day whether the names in the log can be proven, and says it of one that cannot', async () => {
+    const [ann, ben] = [await person('ann'), await person('ben')];
+    await run();
+    const pool = keyLog.pool as unknown as Asked;
+    await pool.query('alter table log_values disable trigger user');
+    const row = (account: string) => {
+      const name = Buffer.concat([
+        Buffer.from([0, 16, 0, 1, 0, 32, 1]),
+        Buffer.from(account.replaceAll('-', ''), 'hex'),
+      ]);
+      return keyLog.names.row(name).toString('hex');
+    };
+    const look = async (): Promise<RunJobResult> => {
+      const next = new Date(clock.now().getTime() + 86_400_000);
+      next.setUTCHours(4, 18, 30);
+      clock.set(next);
+      return run();
+    };
+    const sound = await look();
+    expect(lines(sound, 'keylog.done')).toHaveLength(1);
+    expect(lines(sound, 'keylog.damaged')).toEqual([]);
+    expect(await alerts()).toEqual([]);
+
+    // A proof comes of this one, and no phone takes it. The other one looks as if it had never been logged.
+    const { rows } = await pool.query(
+      `update log_values set value = overlay(value placing '\\x00' from octet_length(value))
+       where name = '\\x${row(ann)}' returning 1`,
+    );
+    expect(rows).toHaveLength(1);
+    await pool.query(`delete from log_values where name = '\\x${row(ben)}'`);
+    clock.advance(60_000);
+    expect(lines(await run(), 'keylog.damaged')).toEqual([]);
+    const found = await look();
+    expect(found.outcome).toBe('completed');
+    expect(lines(found, 'keylog.damaged')).toMatchObject([
+      { level: 'error', looked: 4, damaged: 2 },
+    ]);
+    expect(await alerts()).toEqual([{ kind: 'key_log_damaged', values: {} }]);
+    for (const secret of [ann, ben, '"ann"', '"ben"']) {
+      expect(JSON.stringify(found.logs)).not.toContain(secret);
+    }
+  });
+
+  it('goes on under the key in reserve once it knows the one before', async () => {
+    await person();
+    await run();
+    const before = keyLog.signer.publicKey;
+    const reserve: WorkerKeyLog = { ...keyLog, signer: new StateSigner(newSecrets().signer) };
+    expect(lines(await run(reserve), 'keylog.stopped')).toMatchObject([{ why: 'wrong_key' }]);
+    await person('ben');
+    const done = await run({ ...reserve, olderSigners: [before] });
+    expect(lines(done, 'keylog.done')).toMatchObject([{ end: 'quiet', epochs: 1, waiting: 0 }]);
+    const state = await new KeyLog(reserve).state();
+    if (state === null) throw new Error('There is no state.');
+    const vrf = await publicKeyOf(keyLog.names);
+    expect(isSigned(state, vrf, [reserve.signer.publicKey])).toBe(true);
   });
 
   it('says once a day that the switch is on without the secrets, and fails nothing', async () => {
@@ -310,6 +375,7 @@ it('the log\u2019s one connection comes out of the worker\u2019s ten', async () 
   const { names, signer } = newSecrets();
   const env = testWorkerEnv({ KEY_LOG_NAME_SECRET: names, KEY_LOG_SIGNING_KEY: signer });
   const log = createWorkerKeyLog(env);
+  expect(log?.olderSigners).toEqual([]);
   const most = (pool: unknown): number => (pool as { options: { max: number } }).options.max;
   expect(most(log?.pool) + most(createWorkerPool(env))).toBe(10);
   expect(most(createWorkerPool(testWorkerEnv()))).toBe(10);

@@ -25,6 +25,8 @@ export type LockedChats = {
   /** 'opening': they are on their way, and the list's own loading rows stand here. */
   state: UnlockState | 'opening';
   onOpen: () => void;
+  /** They signed in with a passkey of another device: this is the other answer to whether to open them here. */
+  onNotNow?: (() => void) | null;
   /** Null where no other device can open them: the part is whole without it. */
   scan: { code: ScanCode } | null;
   /** Null where the way is not offered. */

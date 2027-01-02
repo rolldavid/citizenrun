@@ -8,6 +8,7 @@ import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import { civicReadContextOf, loadOfficeSummaries } from '../civic/loaders.ts';
 import { helpAvailability } from '../help/eligibility.ts';
+import { messagesOpen } from '../protected/open.ts';
 import { canMessage } from './can-message.ts';
 import { ownedPersonId, resolveVisibleUser } from './resolve-user.ts';
 import { loadUserSummaries } from './user-summary.ts';
@@ -134,7 +135,7 @@ export async function getUserProfile(
   const counts = feed || isSelf ? counted : { ...counted, posts: 0 };
   const running = await loadRunning(deps, user.id, viewerId, now);
   // A logged-out read and one's own profile answer false without reading the switch.
-  const dmsOpen = viewerId !== null && !isSelf && (await flagsOf(deps).isOn('dms_open'));
+  const dmsOpen = viewerId !== null && !isSelf && (await messagesOpen(deps));
   const messageable = await canMessage(deps.db, {
     viewerId,
     profileUserId: user.id,

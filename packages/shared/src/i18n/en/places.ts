@@ -46,6 +46,10 @@ export const places = {
     ipad: 'Remove private chats from this iPad?',
     device: 'Remove private chats from this device?',
   },
+  // The server does not take this place off the list now.
+  notOffList:
+    "We can't update your list of devices right now. You can still remove your chats here.",
+  removeHere: 'Remove here',
   behind: "Your newest messages can't be brought back.",
   scan: 'Scan the code',
   scanWhere: 'Open Chats on your other device.',

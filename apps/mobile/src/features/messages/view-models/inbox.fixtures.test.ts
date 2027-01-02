@@ -18,7 +18,6 @@ const READY = [
   inboxFixtures.inboxDiscussionsEmpty,
   inboxFixtures.inboxFilterLoading,
   inboxFixtures.inboxFilterFailed,
-  inboxFixtures.inboxPaused,
   inboxFixtures.inboxSoon,
   inboxFixtures.inboxSoonEmpty,
   inboxFixtures.inboxSoonGroups,
@@ -46,7 +45,6 @@ describe('the inbox fixtures', () => {
         'inboxDiscussionsEmpty',
         'inboxFilterLoading',
         'inboxFilterFailed',
-        'inboxPaused',
         'inboxSoon',
         'inboxSoonEmpty',
         'inboxSoonGroups',
@@ -57,12 +55,16 @@ describe('the inbox fixtures', () => {
         'inboxSealAddedPhone',
         'inboxSealAddedRemoving',
         'inboxSealAddedRemoved',
+        'inboxSealAddedLeaving',
+        'inboxSealAddedLeavingHour',
         'inboxSealReplaced',
         'inboxSealStartsOver',
         'inboxSealTwoLists',
+        'inboxSealWasReplaced',
         'inboxSealArriving',
         'inboxSealArrivingFirst',
         'inboxSealMissing',
+        'inboxSealAway',
         'inboxFresh',
         'inboxFreshBusy',
         'inboxFreshBroken',
@@ -115,7 +117,6 @@ describe('the inbox fixtures', () => {
     expect(chats.filter(({ unread }) => unread)).toHaveLength(2);
     expect(chats.filter(({ muted }) => muted)).toHaveLength(1);
     expect(dataOf(inboxFixtures.inboxDms).chats.list.items).toHaveLength(2);
-    expect(dataOf(inboxFixtures.inboxPaused).dmsOpen.enabled).toBe(false);
     expect(dataOf(inboxFixtures.inboxExpanded).selectedId).toBe(chats[1]?.id);
     const asked = dataOf(inboxFixtures.inboxAsked).chats.list.items;
     expect(asked).toHaveLength(9);

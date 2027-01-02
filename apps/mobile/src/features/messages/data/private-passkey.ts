@@ -17,6 +17,8 @@ import type { ChatsSecret, PasskeySecret } from '@/platform/passkey';
 // secret goes from the one to the other, and is wiped here as soon as the client has answered.
 
 const SECOND_MS = 1_000;
+/** For so long after a passkey brought a place in, the server takes a change only beside a touch. */
+const HOUR_S = 3_600;
 const isoOf = (seconds: number): string => new Date(seconds * SECOND_MS).toISOString();
 /** A day without an hour, in the middle of it: so it is the same day for everybody who reads it. */
 const noonOf = (day: string): string => `${day}T12:00:00.000Z`;
@@ -44,7 +46,7 @@ export function standingOf(
       device: one.device,
       deviceClass: one.deviceClass,
       since: one.since,
-      addedBy: one.addedBy ?? null,
+      addedBy: one.addedBy,
     })),
     ...copy.passkeys.map((one) => ({
       device: one.device,
@@ -66,9 +68,7 @@ export function standingOf(
           lastSeenOn === null ? null : noonOf(lastSeenOn),
         ]),
       ),
-      leaving: [...devices, ...copy.passkeys].flatMap((one) =>
-        one.isLeaving === true ? [one.device] : [],
-      ),
+      leaving: [...devices, ...copy.passkeys].flatMap((one) => (one.isLeaving ? [one.device] : [])),
       isUnsure: device.isListForged,
       only:
         returned !== null
@@ -76,6 +76,8 @@ export function standingOf(
           : changesFrom !== null
             ? { until: isoOf(changesFrom), isThis: false }
             : null,
+      returned:
+        returned === null ? null : { until: isoOf(returned.until), passkey: returned.passkey },
     },
     copy: { isBehind: copy.isBehind, isDamaged: copy.isDamaged },
   };
@@ -111,6 +113,15 @@ export function createPrivatePasskey({
   let reads = 0;
   let needsTouch = false;
 
+  const become = (next: PasskeyStanding): void => {
+    standing = next;
+    for (const listener of [...listeners]) listener();
+  };
+
+  const isGoing = (id: string): boolean => standing.keys?.leaving?.includes(id) === true;
+  const entryOf = (id: string): ListedKey | null =>
+    standing.keys?.list.find(({ device }) => device === id) ?? null;
+
   async function read(): Promise<void> {
     reads += 1;
     const own = reads;
@@ -126,8 +137,7 @@ export function createPrivatePasskey({
         ? { ...UNKNOWN, hasPasskey: device.hasPasskey }
         : standingOf(device, ...list, mayKeep());
     if (JSON.stringify(next) === JSON.stringify(standing)) return;
-    standing = next;
-    for (const listener of [...listeners]) listener();
+    become(next);
   }
 
   /** Hands the secret over once, and leaves nothing of it here, whatever the answer. */
@@ -161,18 +171,43 @@ export function createPrivatePasskey({
     return window.keep(me);
   }
 
-  const isGoing = (id: string): boolean => standing.keys?.leaving?.includes(id) === true;
-  const entryOf = (id: string): ListedKey | null =>
-    standing.keys?.list.find(({ device }) => device === id) ?? null;
+  /** Whether the server takes it only beside a touch now, and one of their passkeys can give that. */
+  function isInHour({ addedBy, since }: ListedKey): boolean {
+    const { keys } = standing;
+    if (keys === null) return false;
+    const passkeys = keys.list.filter(
+      ({ device, deviceClass }) => deviceClass === 'recovery' && !isGoing(device),
+    );
+    if (passkeys.length === 0 || keys.only?.isThis === true) return false;
+    const now = Date.now();
+    const isOfAnother = keys.only !== null && Date.parse(keys.only.until) > now;
+    const isBack = passkeys.some(({ device }) => device === addedBy);
+    return isOfAnother || (isBack && since + HOUR_S > now / SECOND_MS);
+  }
 
-  async function removeOne(id: string): Promise<'done' | 'closed' | NoSecret> {
+  /** Nothing of the wish is kept: what was not done by the press does not happen later. */
+  async function stay(): Promise<boolean> {
+    const { isLeaving } = await chats.stay(null);
+    const { keys } = standing;
+    if (!isLeaving && keys?.own != null && isGoing(keys.own)) {
+      const leaving = keys.leaving?.filter((id) => id !== keys.own) ?? [];
+      become({ ...standing, keys: { ...keys, leaving } });
+    }
+    await read().catch(() => undefined);
+    return isLeaving;
+  }
+
+  async function removeOne(id: string): Promise<'done' | 'waits' | 'closed' | NoSecret> {
     const entry = entryOf(id);
-    if (entry === null || isGoing(id)) return 'done';
-    const change = async (): Promise<void> => {
+    if (entry === null) return 'done';
+    if (isGoing(id)) return 'waits';
+    /** It is gone only once it is off the list: until then it reads what is written. */
+    const change = async (): Promise<'done' | 'waits'> => {
       try {
         await (entry.deviceClass === 'recovery'
           ? chats.removePasskey({ passkey: id })
           : chats.removeDevice({ device: id }));
+        await read().catch(() => undefined);
       } catch (error) {
         if (codeOf(error) === 'passkey_needed') {
           wantTouch.add(id);
@@ -182,18 +217,20 @@ export function createPrivatePasskey({
         await read();
         if (entryOf(id) !== null && !isGoing(id)) throw error;
       }
+      return entryOf(id) === null ? 'done' : 'waits';
     };
     if (!wantTouch.has(id)) {
+      // With a touch it goes at once. Without one it waits until the hour is over.
+      const before = isInHour(entry) ? await touchOne().catch(() => 'closed' as const) : 'done';
       try {
-        await change();
-        return 'done';
+        return await change();
       } catch (error) {
         if (codeOf(error) !== 'passkey_needed') throw error;
+        if (before !== 'done') return before;
       }
     }
     const touched = await touchOne();
-    if (touched === 'done') await change();
-    return touched;
+    return touched === 'done' ? change() : touched;
   }
 
   async function openWith(
@@ -217,6 +254,53 @@ export function createPrivatePasskey({
     }
   }
 
+  async function addTouched(touched: { secret: ChatsSecret }): Promise<'made'> {
+    try {
+      const { opens } = await handing(touched, (secret) => chats.addPasskey({ secret }));
+      await read();
+      // It is on the list and was not seen to open anything: nobody is told that it keeps the chats.
+      if (!opens) throw new Error('generic');
+    } catch (error) {
+      // Whether one of before is needed is known by now, for the next press.
+      await read();
+      if (codeOf(error) !== 'passkey_cancelled' || standing.hasPasskey !== true) throw error;
+    }
+    return 'made';
+  }
+
+  async function make(): Promise<'made' | 'closed' | NoSecret> {
+    if (needsTouch) {
+      const before = await touchOne();
+      if (before !== 'done') return before;
+    }
+    let touched = await keep();
+    for (let signIns = 0; touched.kind === 'signInFirst'; signIns += 1) {
+      // A way that is too new may be taken again and again; any other sign-in has to do.
+      if (signIns > 0 && touched.refusal === null) throw new Error('generic');
+      // Who closes that sheet has closed the window before it opened.
+      if (!(await signInFirst(touched.refusal))) return 'closed';
+      // The server knows this place in the new session only once it has heard of it.
+      await chats.sync(null);
+      touched = await keep();
+    }
+    return touched.kind === 'given' ? addTouched(touched) : touched.kind;
+  }
+
+  async function keepNew(secret: ChatsSecret | null): Promise<'made' | 'closed' | NoSecret> {
+    if (secret === null) return make();
+    if (needsTouch) {
+      const before = await touchOne().catch((error: unknown) => {
+        secret.drop();
+        throw error;
+      });
+      if (before !== 'done') {
+        secret.drop();
+        return before;
+      }
+    }
+    return addTouched({ secret });
+  }
+
   return {
     now: () => standing,
     onChange: (listener) => {
@@ -233,40 +317,18 @@ export function createPrivatePasskey({
       if (touched.kind === 'signInFirst') throw new Error('generic');
       return touched.kind === 'given' ? openWith(touched.secret) : touched.kind;
     },
-    make: async () => {
-      if (needsTouch) {
-        const before = await touchOne();
-        if (before !== 'done') return before;
-      }
-      let touched = await keep();
-      for (let signIns = 0; touched.kind === 'signInFirst'; signIns += 1) {
-        // A way that is too new may be taken again and again; any other sign-in has to do.
-        if (signIns > 0 && touched.refusal === null) throw new Error('generic');
-        // Who closes that sheet has closed the window before it opened.
-        if (!(await signInFirst(touched.refusal))) return 'closed';
-        touched = await keep();
-      }
-      if (touched.kind !== 'given') return touched.kind;
-      try {
-        const { opens } = await handing(touched, (secret) => chats.addPasskey({ secret }));
-        await read();
-        // It is on the list and was not seen to open anything: nobody is told that it keeps the chats.
-        if (!opens) throw new Error('generic');
-      } catch (error) {
-        // Whether one of before is needed is known by now, for the next press.
-        await read();
-        if (codeOf(error) !== 'passkey_cancelled' || standing.hasPasskey !== true) throw error;
-      }
-      return 'made';
-    },
+    make,
+    keepNew,
     remove: async (ids) => {
+      let isWaiting = false;
       try {
         for (const id of ids) {
           const answer = await removeOne(id);
-          if (answer !== 'done') return answer;
+          if (answer === 'waits') isWaiting = true;
+          else if (answer !== 'done') return answer;
           wantTouch.delete(id);
         }
-        return 'removed';
+        return isWaiting ? 'waits' : 'removed';
       } finally {
         await read().catch(() => undefined);
       }
@@ -276,13 +338,13 @@ export function createPrivatePasskey({
         await chats.leave({ withoutCopy: isSure });
       } catch (error) {
         if (codeOf(error) === 'copy_behind') return 'behind';
-        // Without a connection it waits and goes by itself. The list says that it is under way.
-        await read().catch(() => undefined);
-        const own = standing.keys?.own ?? null;
-        if (own === null || !isGoing(own)) throw error;
+        // What the server does not take at the press is not done later by itself: the person may cancel.
+        if (await stay()) return 'goes';
+        return codeOf(error) === 'offline' ? 'offline' : 'refused';
       }
       return 'left';
     },
+    stay,
     settle: () => {
       // Where it fails the hour ends by itself.
       chats.settleReturn(null).catch(() => undefined);

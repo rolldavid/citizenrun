@@ -1,3 +1,4 @@
+import { openAheadWith } from '@/lib/chats-ahead';
 import { onDemand } from '@/lib/on-demand';
 import { heldPrivately, showFailed, showPrivateChats } from '@/lib/protected-chats';
 import type { PrivateChats } from '@/lib/protected-chats';
@@ -33,11 +34,13 @@ function open(account: string, isPaused: boolean): void {
 }
 
 /** Opens them for somebody who is not in Chats, so that this device can be written to. */
-export function openPrivateChatsAhead(account: string): void {
+export function openPrivateChatsAhead(account: string, isPaused = false): void {
   if (heldPrivately().chats.status !== 'closed') return;
   heldPrivately().isAhead = true;
-  open(account, false);
+  open(account, isPaused);
 }
+
+openAheadWith(openPrivateChatsAhead);
 
 /** Opens them for a page of Chats, or takes them along as they are paused and go on. */
 export function followPrivateChats(account: string, isPaused: boolean): void {

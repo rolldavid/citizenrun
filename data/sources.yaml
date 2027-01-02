@@ -76213,10 +76213,10 @@
   kind: crawl_host
   name: 'Jackson County Election Board School Districts Directory'
   publisher: 'Jackson County Election Board'
-  url: https://jcebmo.org/wp-content/uploads/2024-Elected-Officials-All-School-1.pdf
+  url: https://jcebmo.org/wp-content/uploads/2026-All-School.pdf
   terms_url: null
   terms_read_on: 2026-12-27
-  basis: 'Official Missouri county election board PDF naming K-12 school district directors and community college trustees with explicit term-end years; expired terms and contact pages are filtered out at parse.'
+  basis: 'Official Missouri county election board PDF naming K-12 school district directors and community college trustees with explicit term-end years; reads even pages only, checks the WordPress media index for newer editions, and filters expired terms and contact pages at parse.'
   licence_spdx: null
   attribution: 'Jackson County Election Board'
   robots_checked_on: 2026-12-27
@@ -76225,7 +76225,27 @@
   county_geoid: '29095'
   hosts: [jcebmo.org]
   fetch_class: adapter
-  notes: 'Jackson County Election Board School Districts PDF filtered strictly to active 2027-2030 terms.'
+  notes: 'Jackson County Election Board 2026 School Districts PDF discovered via jcebmo.org WordPress media index; reads even pages only and keeps active terms ending 2027 or later.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mo-jackson-cities
+  kind: crawl_host
+  name: 'Jackson County Election Board Municipal Elected Officials Directory'
+  publisher: 'Jackson County Election Board'
+  url: https://jcebmo.org/wp-content/uploads/2026-All-Cities2.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Missouri county election board PDF naming city and village elected officials across Jackson County with explicit term-end years; reads even pages only, checks the WordPress media index for newer editions, and never reads odd contact pages.'
+  licence_spdx: null
+  attribution: 'Jackson County Election Board'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: MO
+  county_geoid: '29095'
+  hosts: [jcebmo.org]
+  fetch_class: adapter
+  notes: 'Jackson County Election Board 2026 All-Cities PDF discovered via jcebmo.org WordPress media index; reads even pages only and keeps active terms ending 2027 or later.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -84227,6 +84247,46 @@
   hosts: [www.dawsonmt.gov]
   fetch_class: adapter
   notes: 'Table-driven county local directory reader; checked daily and refreshed on change, streamed transiently in memory.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mt-prairie-local-directory
+  kind: crawl_host
+  name: 'Prairie County Elected Officials Directory'
+  publisher: 'Prairie County'
+  url: https://www.prairiecounty.org/elected_officials
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Official Montana county elected officials page listing county officers, commissioners, conservation, sewer, hospital, fire, and school boards with expiry years; public record facts only.'
+  licence_spdx: null
+  attribution: 'Prairie County'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MT
+  county_geoid: '30079'
+  hosts: [www.prairiecounty.org]
+  fetch_class: adapter
+  notes: 'Prairie County Montana elected officials HTML reader; drops expired terms before current year and warns below 35 rows.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mt-daniels-local-directory
+  kind: crawl_host
+  name: 'Daniels County Elected Boards Directory'
+  publisher: 'Daniels County'
+  url: https://www.danielscountymt.gov/county-boards
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Official Montana county boards page scoped strictly to County Commissioners, Conservation District, Hospital District, and Peerless Rural Fire District; public record facts only.'
+  licence_spdx: null
+  attribution: 'Daniels County'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MT
+  county_geoid: '30019'
+  hosts: [www.danielscountymt.gov]
+  fetch_class: adapter
+  notes: 'Daniels County Montana county boards HTML reader; strictly allowlists commissioners, conservation, hospital, and Peerless fire boards.'
   cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 

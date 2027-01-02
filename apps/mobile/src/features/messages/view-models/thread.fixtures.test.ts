@@ -16,7 +16,6 @@ const NAMES = [
   'threadRequestOutgoing',
   'threadAwaitingReply',
   'threadBlocked',
-  'threadPaused',
   'threadSuspended',
   'threadPending',
   'threadFailed',
@@ -163,10 +162,6 @@ describe('the thread fixtures', () => {
     });
     expect(dataOf(threadFixtures.threadAwaitingReply).composer.closedReason).toBe('awaiting_reply');
     expect(dataOf(threadFixtures.threadBlocked).composer.closedReason).toBe('not_allowed');
-    expect(dataOf(threadFixtures.threadPaused).composer).toMatchObject({
-      closedReason: 'dms_paused',
-      pausedMessage: null,
-    });
     expect(dataOf(threadFixtures.threadPending).messages.items.at(-1)?.local).toBe('pending');
     expect(
       dataOf(threadFixtures.threadFailed)

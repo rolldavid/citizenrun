@@ -3,14 +3,15 @@
 //
 // Reads annual disclosure notice PDFs published via WordPress media feeds on district websites
 // administered by Colorado special-district management and legal counsel firms. Each disclosure
-// prints a five-line board roster (name, optional role, term year, and `*` for seats up on the
-// next regular election ballot).
+// prints a five-to-seven-line board roster (name, optional role, term year, and `*` for seats up
+// on the next regular election ballot).
 //
 // Strict acceptance rules:
 // - Take the district name from the PDF heading, never from the filename.
 // - Require the next regular election date printed on the notice to be exactly `2027-05-04`
 //   (`May 4, 2027` / `4 May 2027`); reject stale notices printing older election dates.
-// - Require exactly 5 board lines (filled seats + vacant/blank lines === 5).
+// - Join two-line section or table column headings before counting seats, and allow boards of 5
+//   to 7 members (filled seats + vacant/blank lines in 5..7).
 // - Strictly reject blank form placeholder lines (`Name, Position`, `Vacant`, `TBD`, etc.) so no
 //   placeholder text ever becomes a person.
 // - Use the media feed publication date (`YYYY-MM-DD`) as `filedOn` / `asOf` when the PDF prints
@@ -285,6 +286,31 @@ export function extractCoManagementDistrictHeading(lines: readonly string[]): st
 const BOARD_SECTION_START_RE =
   /^(?:names?\s+(?:and\s+terms?\s+)?of\s+(?:the\s+)?(?:district\s+)?board\s+(?:of\s+directors|members)|board\s+of\s+directors(?:\s+members)?|board\s+members?\s+and\s+re-?election\s+status|directors\s+and\s+terms?)\b/iu;
 
+const BOARD_HEADING_CONTINUATION_RE =
+  /^(?:of\s+directors(?:\s+members)?|members?(?:\s+and\s+(?:terms?|re-?election\s+status))?|and\s+(?:terms?|re-?election\s+status|office|positions?)|\(?\s*(?:and\s+)?(?:whether\s+office|check\s+if|re-?election\s+status|term\s+expir(?:es|ation)|next\s+regular\s+election)[^)]*\)?)$/iu;
+
+const BOARD_COLUMN_HEADER_TOKENS_RE =
+  /^(?:name|names|board|member|members|director|directors|position|positions|title|titles|office|offices|role|roles|term|terms|current|expir(?:es|ation|ing)?|end|ends|ending|date|year|re-?election|election|status|ballot|next|contact|information|check|if|up|for|of|and|the|or|in|on|is|will|be|at|\*|\(|\)|\/|,|:|-|–|—|\s)+$/iu;
+
+const BOARD_COLUMN_TERM_WORD_RE =
+  /\b(?:term|terms|expir(?:es|ation|ing)?|re-?election|election|ballot|status|end(?:s|ing)?|current)\b/iu;
+
+const BOARD_COLUMN_NAME_WORD_RE = /\b(?:names?|board\s+members?|directors?)\b/iu;
+
+function isBoardTableColumnHeader(line: string): boolean {
+  const cleaned = words(line);
+  if (cleaned === '' || /\d/u.test(cleaned)) return false;
+  if (!BOARD_COLUMN_HEADER_TOKENS_RE.test(cleaned)) return false;
+  return BOARD_COLUMN_NAME_WORD_RE.test(cleaned) && BOARD_COLUMN_TERM_WORD_RE.test(cleaned);
+}
+
+function isBoardColumnSecondLine(line: string): boolean {
+  const cleaned = words(line);
+  if (cleaned === '' || /\d/u.test(cleaned)) return false;
+  if (!BOARD_COLUMN_HEADER_TOKENS_RE.test(cleaned)) return false;
+  return BOARD_COLUMN_TERM_WORD_RE.test(cleaned) || BOARD_HEADING_CONTINUATION_RE.test(cleaned);
+}
+
 const BOARD_SECTION_END_RE =
   /^(?:\*?\s*this\s+office\s+will\s+be\s+on\s+the\s+next|date\s+of\s+(?:the\s+)?next\s+regular|regular\s+(?:board\s+)?meetings?(?:\s+schedule)?|meeting\s+schedule|contact(?:\s+(?:information|person|office|us|details))?(?:\s*[:–—-]|$)|office(?:\s+(?:address|location|hours|contact|information|phone))?(?:\s*[:–—-]|$)|principal\s+office|business\s+office|district\s+manager|legal\s+counsel|self-?nomination|research\s+and\s+mill\s+levy|mill\s+levy|total\s+ad\s+valorem|district\s+contact|office\s+contact|posted\s+on|for\s+information\s+regarding)/iu;
 
@@ -379,12 +405,13 @@ function parseSingleSeatLine(rawLine: string): CoManagementSeatLine | null {
 }
 
 /**
- * Parses a Colorado management-firm C.R.S. 32-1-809 annual transparency notice text into five
- * structured board lines. Accepts a board ONLY when:
+ * Parses a Colorado management-firm C.R.S. 32-1-809 annual transparency notice text into five to
+ * seven structured board lines. Accepts a board ONLY when:
  * 1. The district heading is present in the PDF text.
  * 2. The printed next regular election date is exactly `2027-05-04`.
- * 3. Exactly 5 board lines are parsed (members + blank/vacant seats === 5), with >= 1 valid member
- *    and zero duplicate people.
+ * 3. Between 5 and 7 board lines are parsed (members + blank/vacant seats in 5..7) after joining
+ *    any wrapped two-line section or column headings, with >= 1 valid member and zero duplicate
+ *    people.
  */
 export function parseCoManagementNoticeText(
   text: string,
@@ -425,7 +452,16 @@ export function parseCoManagementNoticeText(
     };
   }
 
-  const startIdx = rawLines.findIndex((line) => BOARD_SECTION_START_RE.test(line));
+  let startIdx = rawLines.findIndex((line) => BOARD_SECTION_START_RE.test(line));
+  if (startIdx === -1) {
+    for (let i = 0; i + 1 < rawLines.length; i += 1) {
+      const joined = words(`${rawLines[i] ?? ''} ${rawLines[i + 1] ?? ''}`);
+      if (BOARD_SECTION_START_RE.test(joined)) {
+        startIdx = i + 1;
+        break;
+      }
+    }
+  }
   if (startIdx === -1) {
     return {
       ok: false,
@@ -439,22 +475,33 @@ export function parseCoManagementNoticeText(
     const line = rawLines[i];
     if (line === undefined) break;
     if (BOARD_SECTION_END_RE.test(line)) break;
-    // Skip table column headers inside the board block.
-    if (
-      /^(?:name\s+position\s+term|board\s+member\s+title\s+term|director\s+office\s+term)$/iu.test(
-        line,
-      )
-    ) {
-      continue;
+
+    if (candidateLines.length === 0) {
+      if (BOARD_HEADING_CONTINUATION_RE.test(line)) {
+        continue;
+      }
+      const nextLine = rawLines[i + 1];
+      if (
+        nextLine !== undefined &&
+        !BOARD_SECTION_END_RE.test(nextLine) &&
+        isBoardColumnSecondLine(nextLine) &&
+        isBoardTableColumnHeader(words(`${line} ${nextLine}`))
+      ) {
+        i += 1;
+        continue;
+      }
+      if (isBoardTableColumnHeader(line)) {
+        continue;
+      }
     }
     candidateLines.push(line);
   }
 
-  if (candidateLines.length !== 5) {
+  if (candidateLines.length < 5 || candidateLines.length > 7) {
     return {
       ok: false,
       reason: 'invalid_seat_count',
-      detail: `expected exactly 5 board lines, found ${String(candidateLines.length)}`,
+      detail: `expected 5 to 7 board lines, found ${String(candidateLines.length)}`,
     };
   }
 
@@ -538,7 +585,7 @@ export function coManagementNoticeToRows(
         },
         officeTitle: 'Board of Directors',
         bodyName: `${parsed.districtName} Board of Directors`,
-        bodySize: 5,
+        bodySize: parsed.lines.length,
         holder: {
           full: member.name,
           first: member.first,

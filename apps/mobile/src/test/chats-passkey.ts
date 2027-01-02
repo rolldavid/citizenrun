@@ -31,9 +31,14 @@ export function chatsPasskey(standing: Partial<PasskeyStanding> = {}) {
       become({ hasPasskey: true });
       return Promise.resolve('made');
     }),
+    keepNew: vi.fn<ChatsPasskey['keepNew']>(() => {
+      become({ hasPasskey: true });
+      return Promise.resolve('made' as const);
+    }),
     open: vi.fn<ChatsPasskey['open']>(() => Promise.resolve({ opens: true, passkey: 'used' })),
     remove: vi.fn<ChatsPasskey['remove']>(() => Promise.resolve('removed')),
     leave: vi.fn<ChatsPasskey['leave']>(() => Promise.resolve('left')),
+    stay: vi.fn<ChatsPasskey['stay']>(() => Promise.resolve(false)),
     settle: vi.fn<ChatsPasskey['settle']>(),
     become,
   } satisfies ChatsPasskey & { become: typeof become };

@@ -4,10 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { writeMeToCache } from '@/features/system';
 import type { ChatsPasskey } from '@/lib/chats-passkey';
 import type { DeviceNow } from '@/lib/chats-questions';
-import { lockedChats } from '@/lib/chats-unlock';
+import { askWithSignIn, lockedChats } from '@/lib/chats-unlock';
 import type { DeviceState, OpenChats } from '@/lib/protected-chats';
 import { resetShareHandoff } from '@/lib/share-handoff';
 import { fixtureMe, FIXTURE_USER_ID } from '@/lib/view-models/__fixtures__/common';
+import { ChatsSecret } from '@/platform/passkey/chats-secret';
 import { queryClient } from '@/platform/query-client';
 import { chatsPasskey, listedKey } from '@/test/chats-passkey';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
@@ -228,7 +229,7 @@ describe('the chats with what this device holds', () => {
     act(card().onGo);
     await flush();
     expect(card().isBusy).toBe(false);
-    act(card().onStartOver);
+    act(() => card().onStartOver?.());
     expect(onSync.mock.calls).toEqual([[true]]);
     act(card().onClose);
     expect(data().seal?.card).toBeNull();
@@ -244,7 +245,7 @@ describe('the chats with what this device holds', () => {
     expect(onSync).not.toHaveBeenCalled();
     act(() => {
       const card = data().seal?.card;
-      if (card?.kind === 'twoLists') card.onStartOver();
+      if (card?.kind === 'twoLists') card.onStartOver?.();
     });
     expect(onSync.mock.calls).toEqual([[true]]);
     act(() => data().seal?.card?.onClose());
@@ -257,17 +258,37 @@ describe('the chats with what this device holds', () => {
     const onTold = vi.fn();
     const data = await render({ ...open, place: 'elsewhere', startedFresh: { onTold } });
     expect(data().seal?.card?.kind).toBe('wasReplaced');
+    press(data);
+    expect(routerCalls).toEqual([{ op: 'push', path: '/settings/account' }]);
+    act(() => {
+      const card = data().seal?.card;
+      if (card?.kind === 'wasReplaced') card.onStartOver?.();
+    });
+    expect(onSync.mock.calls).toEqual([[false]]);
     act(() => data().seal?.card?.onClose());
     expect(onTold).toHaveBeenCalledTimes(1);
     const after = await render({ ...open, place: 'elsewhere', startedFresh: null });
     expect(after().seal?.card?.kind).toBe('sync');
+    // A browser that kept its store says the same, and starts over as one that has chats.
+    onSync.mockClear();
+    open.now.device = { ...open.now.device, state: 'replaced' };
+    const kept = await render({ ...open, startedFresh: { onTold } });
+    act(() => {
+      const card = kept().seal?.card;
+      if (card?.kind === 'wasReplaced') card.onStartOver?.();
+    });
+    expect(onSync.mock.calls).toEqual([[true]]);
+    // The person has started over: the list is their own again, and nothing is left to tell.
+    open.now.device = { ...open.now.device, state: 'active', hasOthers: false };
+    const over = await render({ ...open, startedFresh: { onTold } });
+    expect(over().seal?.card).toBeNull();
   });
 
   it('tells once that other devices were named for the account, when it is over', async () => {
     const open = privateChats(FIXTURE_USER_ID);
     open.now.device = { ...open.now.device, listChangedAt: 1_795_000_000 };
     const data = await render(open);
-    expect(data().seal?.card?.kind).toBe('wasReplaced');
+    expect(data().seal?.card).toMatchObject({ kind: 'wasReplaced', onStartOver: null });
     press(data);
     expect(routerCalls).toEqual([{ op: 'push', path: '/settings/account' }]);
     act(() => data().seal?.card?.onClose());
@@ -412,6 +433,48 @@ describe('chats that are locked here', () => {
     expect(data().chats.list.items[0]?.thread.preview).toMatchObject({ text: 'Hello' });
   });
 
+  describe('after a sign-in with the passkey of another device', () => {
+    const asked = async () => {
+      const way = chatsPasskey({ hasPasskey: true });
+      const secret = new ChatsSecret({ type: 'asked', id: 'a name' });
+      const open = vi.fn<ChatsPasskey['open']>(() =>
+        Promise.resolve({ opens: true, passkey: 'pass' }),
+      );
+      askWithSignIn(way, secret, open);
+      const hook = await mount(locked(), INBOX, way);
+      const part = () => ready(hook.result.current.vm).seal?.locked;
+      expect(part()).toMatchObject({ state: 'resting', onNotNow: expect.any(Function) });
+      return { way, secret, open, part, unmount: hook.unmount };
+    };
+
+    it('open with the same touch once the person says so', async () => {
+      const { way, open, part } = await asked();
+      act(() => part()?.onOpen());
+      expect(part()).toMatchObject({ state: 'busy', onNotNow: null });
+      await flush();
+      expect(part()?.state).toBe('opening');
+      expect(open).toHaveBeenCalledOnce();
+      expect(way.open).not.toHaveBeenCalled();
+    });
+
+    it('stay locked where the person says no, and a later press asks for a touch', async () => {
+      const { way, secret, open, part } = await asked();
+      act(() => part()?.onNotNow?.());
+      expect(part()).toMatchObject({ state: 'resting', onNotNow: null, led: 1 });
+      expect(secret.leftMs).toBe(0);
+      act(() => part()?.onOpen());
+      await flush();
+      expect(way.open).toHaveBeenCalledOnce();
+      expect(open).not.toHaveBeenCalled();
+    });
+
+    it('ask no more once the page is left', async () => {
+      const { secret, unmount } = await asked();
+      unmount();
+      expect(secret.leftMs).toBe(0);
+    });
+  });
+
   it('stay locked where the window was closed, and say so where the passkey did not fit', async () => {
     const way = chatsPasskey({ hasPasskey: true });
     way.open.mockResolvedValueOnce('closed');
@@ -518,6 +581,14 @@ describe('the other places of the chats', () => {
     hasPasskey: true,
     keys: { own: 'here', list, names: {}, used: {}, isUnsure: false, only: null },
   });
+  /** As the chats say it until the person has answered. */
+  const backKeys = (...list: ReturnType<typeof listedKey>[]) => {
+    const { keys, ...rest } = keysOf(...list);
+    return {
+      ...rest,
+      keys: { ...keys, returned: { until: '2027-03-10T13:00:00.000Z', passkey: 'used' } },
+    };
+  };
   /** A browser that a passkey has just opened the chats in. */
   const opened = async (standing: Parameters<typeof chatsPasskey>[0]) => {
     const open = privateChats(FIXTURE_USER_ID);
@@ -539,7 +610,7 @@ describe('the other places of the chats', () => {
   });
 
   it('are asked about once, right after a passkey opened the chats here', async () => {
-    const { still, open, way } = await opened(keysOf(HERE, PHONE, USED));
+    const { still, open, way } = await opened(backKeys(HERE, PHONE, USED));
     expect(still()).toMatchObject({ open: true, places: [{ id: 'phone' }], passkeys: [] });
     act(() => still()?.onClose());
     expect(still()?.open).toBe(false);
@@ -549,7 +620,7 @@ describe('the other places of the chats', () => {
 
   it('close the question with the last of them, and take the passkey made there too where it was chosen', async () => {
     const mine = listedKey('mine', { deviceClass: 'recovery', addedBy: 'here' });
-    const { still, way } = await opened(keysOf(HERE, PHONE, USED, mine));
+    const { still, way } = await opened(backKeys(HERE, PHONE, USED, mine));
     expect(still()?.passkeys.map(({ id }) => id)).toEqual(['mine']);
     act(() => still()?.onAskRemove('mine'));
     expect(still()?.removing?.name).toMatchObject({ kind: 'passkey' });
@@ -562,14 +633,14 @@ describe('the other places of the chats', () => {
     await flush();
     expect(way.remove.mock.calls).toEqual([[['mine']], [['phone', 'used']]]);
     act(() => {
-      way.become(keysOf(HERE));
+      way.become(backKeys(HERE));
     });
     await flush();
     expect(still()?.open).toBe(false);
   });
 
   it('wait with the question while the list cannot be relied on', async () => {
-    const standing = keysOf(HERE, PHONE, USED);
+    const standing = backKeys(HERE, PHONE, USED);
     const { still, way } = await opened({
       ...standing,
       keys: { ...standing.keys, isUnsure: true },
@@ -612,7 +683,18 @@ describe('the other places of the chats', () => {
     act(() => card().removing?.onConfirm([]));
     await flush();
     expect(way.remove.mock.calls).toEqual([[['later']]]);
-    expect(card().state).toBe('removed');
+    // It is on the list for as long as the list says so.
+    expect(card()).toMatchObject({ state: 'leaving', waitsUntil: null });
+    const until = new Date(Date.now() + 1_800_000).toISOString();
+    act(() => {
+      const { keys } = keysOf(HERE, LATER);
+      way.become({ keys: { ...keys, leaving: ['later'], only: { until, isThis: false } } });
+    });
+    expect(card()).toMatchObject({ state: 'leaving', waitsUntil: until });
+    act(() => {
+      way.become(keysOf(HERE));
+    });
+    expect(card()).toMatchObject({ state: 'removed', waitsUntil: null });
     act(() => {
       card().onClose();
     });
@@ -623,6 +705,41 @@ describe('the other places of the chats', () => {
     const way = chatsPasskey(keysOf(HERE, { ...LATER, addedBy: 'here' }));
     const data = await render(privateChats(FIXTURE_USER_ID), INBOX, way);
     expect(data().seal?.card).toBeNull();
+  });
+
+  it('say once that what was sent before they came back may be missing, after the question about the other places', async () => {
+    storageFake.reset();
+    const way = chatsPasskey(backKeys(HERE, PHONE, USED));
+    const open = privateChats(FIXTURE_USER_ID);
+    const hook = await mount(open, INBOX, way);
+    const said = () => ready(hook.result.current.vm).seal?.missing;
+    expect(hook.result.current.stillYours?.open).toBe(true);
+    expect(said()).toBeNull();
+    act(() => hook.result.current.stillYours?.onClose());
+    await flush();
+    expect(said()).toMatchObject({ isAway: true });
+    // It is still said where the hour is over and the page was loaded anew.
+    hook.unmount();
+    act(() => {
+      way.become(keysOf(HERE, PHONE, USED));
+    });
+    const data = await render(open, INBOX, way);
+    expect(data().seal?.missing).toMatchObject({ isAway: true });
+    act(() => data().seal?.missing?.onClose());
+    expect(data().seal?.missing).toBeNull();
+    expect((await render(open, INBOX, way))().seal?.missing).toBeNull();
+  });
+
+  it('say that beside no other card', async () => {
+    storageFake.reset();
+    const way = chatsPasskey(backKeys(HERE, USED));
+    const data = await render(privateChats(FIXTURE_USER_ID), INBOX, way);
+    expect(data().seal?.missing).toMatchObject({ isAway: true });
+    act(() => {
+      way.become(keysOf(HERE, LATER));
+    });
+    expect(data().seal?.card).toMatchObject({ kind: 'added' });
+    expect(data().seal?.missing).toBeNull();
   });
 });
 

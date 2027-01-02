@@ -10,6 +10,7 @@ import {
   keyedHash,
   keyedHashCandidates,
   loadKeyRing,
+  challengeEmailCode,
   newEmailCode,
   RefreshTokenDecryptError,
   randomToken,
@@ -37,6 +38,7 @@ const LABELS: readonly KeyLabel[] = [
   'refresh-token-enc',
   'export-hash',
   'calendar-token',
+  'replay-seal',
 ];
 
 function keyHex(keys: KeyRing['current'], label: KeyLabel): string {
@@ -79,6 +81,10 @@ describe('L-keys', () => {
       'calendar-token': [
         'a6267f6908de6ff09bb0f278c9cac316645691eafe5ebe018fb6c8cbc600ff62',
         '44404411',
+      ],
+      'replay-seal': [
+        '9b9d937302ba9ceb747d572781f592542ff937c68fe0321c25f8caa62656dac0',
+        '3cb6b093',
       ],
     };
     for (const label of LABELS) {
@@ -404,6 +410,18 @@ describe('random secrets and comparison', () => {
     for (let i = 0; i < 1000; i += 1) {
       expect(newEmailCode()).toMatch(/^[0-9]{6}$/);
     }
+  });
+
+  it('challengeEmailCode is the same six digits for a challenge, and others for its next sending', () => {
+    const codes = Array.from({ length: 200 }, (_, sendCount) =>
+      challengeEmailCode(ring, { id: 'one', sendCount }),
+    );
+    expect(codes.every((code) => /^[0-9]{6}$/.test(code))).toBe(true);
+    expect(new Set(codes).size).toBeGreaterThan(195);
+    expect(challengeEmailCode(ring, { id: 'one', sendCount: 0 })).toBe(codes[0]);
+    expect(challengeEmailCode(ring, { id: 'two', sendCount: 0 })).not.toBe(codes[0]);
+    const other = loadKeyRing(SECRET_B, null);
+    expect(challengeEmailCode(other, { id: 'one', sendCount: 0 })).not.toBe(codes[0]);
   });
 
   it('sha256Hex is the lower-case hex digest', () => {

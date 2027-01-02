@@ -44,6 +44,8 @@ export type IdentityInput = {
   isPrivateEmail?: boolean | null;
   clientId?: string | null;
   refreshTokenEnc?: Uint8Array | null;
+  createdAt?: Date;
+  agesFrom?: Date | null;
 };
 
 /**
@@ -62,6 +64,8 @@ export function makeIdentity(input: IdentityInput & { subject: string }): NewAut
     isPrivateEmail: input.isPrivateEmail ?? null,
     clientId: input.clientId ?? null,
     refreshTokenEnc: input.refreshTokenEnc ?? null,
+    ...(input.createdAt === undefined ? {} : { createdAt: input.createdAt }),
+    ...(input.agesFrom === undefined ? {} : { agesFrom: input.agesFrom }),
   };
 }
 

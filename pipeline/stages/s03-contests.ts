@@ -27,6 +27,7 @@ import {
   kindFromSource,
   siteCountyFips,
 } from '../sources/state-results/contest.ts';
+import { placeNmContestForInventory } from '../sources/state-results/contest-maps/nm.ts';
 import { STATE_RESULTS_SOURCES } from '../sources/state-results/index.ts';
 import { listReadableExports, readTallies } from '../sources/state-results/store.ts';
 import { ResultsFormatError } from '../sources/state-results/types.ts';
@@ -611,7 +612,12 @@ export function makeS03Contests(overrides: Partial<S03ContestsDeps> = {}): Histo
         }
       }
 
-      const { rows, unplaced } = buildInventory(groups, rules, units, state, { existingKeys });
+      const { rows, unplaced } = buildInventory(groups, rules, units, state, {
+        existingKeys,
+        ...(state === 'NM'
+          ? { fallbackPlace: (group, index) => placeNmContestForInventory(group, index) }
+          : {}),
+      });
       counts.groups = groups.length;
       counts.placed = groups.length - unplaced.length;
       for (const item of unplaced) {

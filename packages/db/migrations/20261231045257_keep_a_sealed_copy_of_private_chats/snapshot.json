@@ -1,0 +1,1652 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "c3daf145-4151-4f8d-838a-f26219c05a03",
+  "prevIds": [
+    "e95b482e-93c2-4a16-b1dd-a274fe57fe18",
+    "3d1535ab-d5bc-4796-9729-72065b014dde"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "chat_copies"
+      ],
+      "writes": [
+        "s|tbl|public.chat_copies",
+        "n|tbl|public.chat_copies",
+        "e|tbl|public.chat_copies",
+        "n|rel|public.chat_copies",
+        "n|type|public.chat_copies",
+        "n|rel|public.chat_copies_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "chat_copy_keys"
+      ],
+      "writes": [
+        "s|tbl|public.chat_copy_keys",
+        "n|tbl|public.chat_copy_keys",
+        "e|tbl|public.chat_copy_keys",
+        "n|rel|public.chat_copy_keys",
+        "n|type|public.chat_copy_keys",
+        "n|rel|public.chat_copy_keys_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "chat_copy_pieces"
+      ],
+      "writes": [
+        "s|tbl|public.chat_copy_pieces",
+        "n|tbl|public.chat_copy_pieces",
+        "e|tbl|public.chat_copy_pieces",
+        "n|rel|public.chat_copy_pieces",
+        "n|type|public.chat_copy_pieces",
+        "n|rel|public.chat_copy_pieces_pkey",
+        "n|rel|public.chat_copy_pieces_object_key_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "chat_passkey_keys"
+      ],
+      "writes": [
+        "s|tbl|public.chat_passkey_keys",
+        "n|tbl|public.chat_passkey_keys",
+        "e|tbl|public.chat_passkey_keys",
+        "n|rel|public.chat_passkey_keys",
+        "n|type|public.chat_passkey_keys",
+        "n|rel|public.chat_passkey_keys_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "sessions",
+        "passkey_copy_read_at"
+      ],
+      "writes": [
+        "s|col|public.sessions.passkey_copy_read_at",
+        "n|col|public.sessions.passkey_copy_read_at",
+        "e|col|public.sessions.passkey_copy_read_at"
+      ],
+      "reads": [
+        "n|tbl|public.sessions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chat_queues",
+        "last_text_at"
+      ],
+      "writes": [
+        "s|col|public.chat_queues.last_text_at",
+        "n|col|public.chat_queues.last_text_at",
+        "e|col|public.chat_queues.last_text_at"
+      ],
+      "reads": [
+        "n|tbl|public.chat_queues",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "chat_copies",
+        "chat_copies_current"
+      ],
+      "writes": [
+        "s|idx|public.chat_copies_current",
+        "n|idx|public.chat_copies_current",
+        "e|idx|public.chat_copies_current",
+        "n|rel|public.chat_copies_current"
+      ],
+      "reads": [
+        "n|tbl|public.chat_copies",
+        "n|sch|public",
+        "n|col|public.chat_copies.account_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "chat_copies",
+        "chat_copies_aside"
+      ],
+      "writes": [
+        "s|idx|public.chat_copies_aside",
+        "n|idx|public.chat_copies_aside",
+        "e|idx|public.chat_copies_aside",
+        "n|rel|public.chat_copies_aside"
+      ],
+      "reads": [
+        "n|tbl|public.chat_copies",
+        "n|sch|public",
+        "n|col|public.chat_copies.account_id",
+        "n|col|public.chat_copies.aside_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "chat_copies",
+        "chat_copies_aside_at"
+      ],
+      "writes": [
+        "s|idx|public.chat_copies_aside_at",
+        "n|idx|public.chat_copies_aside_at",
+        "e|idx|public.chat_copies_aside_at",
+        "n|rel|public.chat_copies_aside_at"
+      ],
+      "reads": [
+        "n|tbl|public.chat_copies",
+        "n|sch|public",
+        "n|col|public.chat_copies.aside_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "chat_copy_pieces",
+        "chat_copy_pieces_number"
+      ],
+      "writes": [
+        "s|idx|public.chat_copy_pieces_number",
+        "n|idx|public.chat_copy_pieces_number",
+        "e|idx|public.chat_copy_pieces_number",
+        "n|rel|public.chat_copy_pieces_number"
+      ],
+      "reads": [
+        "n|tbl|public.chat_copy_pieces",
+        "n|sch|public",
+        "n|col|public.chat_copy_pieces.copy_id",
+        "n|col|public.chat_copy_pieces.number"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "chat_copy_pieces",
+        "chat_copy_pieces_held"
+      ],
+      "writes": [
+        "s|idx|public.chat_copy_pieces_held",
+        "n|idx|public.chat_copy_pieces_held",
+        "e|idx|public.chat_copy_pieces_held",
+        "n|rel|public.chat_copy_pieces_held"
+      ],
+      "reads": [
+        "n|tbl|public.chat_copy_pieces",
+        "n|sch|public",
+        "n|col|public.chat_copy_pieces.copy_id",
+        "n|col|public.chat_copy_pieces.number",
+        "n|col|public.chat_copy_pieces.device_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "chat_copy_pieces",
+        "chat_copy_pieces_former"
+      ],
+      "writes": [
+        "s|idx|public.chat_copy_pieces_former",
+        "n|idx|public.chat_copy_pieces_former",
+        "e|idx|public.chat_copy_pieces_former",
+        "n|rel|public.chat_copy_pieces_former"
+      ],
+      "reads": [
+        "n|tbl|public.chat_copy_pieces",
+        "n|sch|public",
+        "n|col|public.chat_copy_pieces.copy_id",
+        "n|col|public.chat_copy_pieces.key_version"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "chat_copy_pieces",
+        "chat_copy_pieces_replaced"
+      ],
+      "writes": [
+        "s|idx|public.chat_copy_pieces_replaced",
+        "n|idx|public.chat_copy_pieces_replaced",
+        "e|idx|public.chat_copy_pieces_replaced",
+        "n|rel|public.chat_copy_pieces_replaced"
+      ],
+      "reads": [
+        "n|tbl|public.chat_copy_pieces",
+        "n|sch|public",
+        "n|col|public.chat_copy_pieces.replaced_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "chat_copy_pieces",
+        "chat_copy_pieces_copy"
+      ],
+      "writes": [
+        "s|idx|public.chat_copy_pieces_copy",
+        "n|idx|public.chat_copy_pieces_copy",
+        "e|idx|public.chat_copy_pieces_copy",
+        "n|rel|public.chat_copy_pieces_copy"
+      ],
+      "reads": [
+        "n|tbl|public.chat_copy_pieces",
+        "n|sch|public",
+        "n|col|public.chat_copy_pieces.copy_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "chat_copy_pieces",
+        "chat_copy_pieces_age"
+      ],
+      "writes": [
+        "s|idx|public.chat_copy_pieces_age",
+        "n|idx|public.chat_copy_pieces_age",
+        "e|idx|public.chat_copy_pieces_age",
+        "n|rel|public.chat_copy_pieces_age"
+      ],
+      "reads": [
+        "n|tbl|public.chat_copy_pieces",
+        "n|sch|public",
+        "n|col|public.chat_copy_pieces.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "chat_copy_pieces",
+        "chat_copy_pieces_gone"
+      ],
+      "writes": [
+        "s|idx|public.chat_copy_pieces_gone",
+        "n|idx|public.chat_copy_pieces_gone",
+        "e|idx|public.chat_copy_pieces_gone",
+        "n|rel|public.chat_copy_pieces_gone"
+      ],
+      "reads": [
+        "n|tbl|public.chat_copy_pieces",
+        "n|sch|public",
+        "n|col|public.chat_copy_pieces.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "chat_passkey_keys",
+        "chat_passkey_keys_gone"
+      ],
+      "writes": [
+        "s|idx|public.chat_passkey_keys_gone",
+        "n|idx|public.chat_passkey_keys_gone",
+        "e|idx|public.chat_passkey_keys_gone",
+        "n|rel|public.chat_passkey_keys_gone"
+      ],
+      "reads": [
+        "n|tbl|public.chat_passkey_keys",
+        "n|sch|public",
+        "n|col|public.chat_passkey_keys.gone_at"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "chat_copies"
+      ],
+      "writes": [
+        "s|fk|public.chat_copies.chat_copies_account_id_fkey",
+        "n|fk|public.chat_copies.chat_copies_account_id_fkey",
+        "e|fk|public.chat_copies.chat_copies_account_id_fkey",
+        "n|con|public.chat_copies.chat_copies_account_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.chat_copies",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.chat_copies.account_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "chat_copy_keys"
+      ],
+      "writes": [
+        "s|fk|public.chat_copy_keys.chat_copy_keys_copy_id_fkey",
+        "n|fk|public.chat_copy_keys.chat_copy_keys_copy_id_fkey",
+        "e|fk|public.chat_copy_keys.chat_copy_keys_copy_id_fkey",
+        "n|con|public.chat_copy_keys.chat_copy_keys_copy_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.chat_copy_keys",
+        "n|sch|public",
+        "n|tbl|public.chat_copies",
+        "n|sch|public",
+        "n|col|public.chat_copy_keys.copy_id",
+        "n|col|public.chat_copies.id",
+        "e|uniqueness|public.chat_copies.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "chat_copy_pieces"
+      ],
+      "writes": [
+        "s|fk|public.chat_copy_pieces.chat_copy_pieces_copy_id_fkey",
+        "n|fk|public.chat_copy_pieces.chat_copy_pieces_copy_id_fkey",
+        "e|fk|public.chat_copy_pieces.chat_copy_pieces_copy_id_fkey",
+        "n|con|public.chat_copy_pieces.chat_copy_pieces_copy_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.chat_copy_pieces",
+        "n|sch|public",
+        "n|tbl|public.chat_copies",
+        "n|sch|public",
+        "n|col|public.chat_copy_pieces.copy_id",
+        "n|col|public.chat_copies.id",
+        "e|uniqueness|public.chat_copies.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "chat_passkey_keys"
+      ],
+      "writes": [
+        "s|fk|public.chat_passkey_keys.chat_passkey_keys_account_id_fkey",
+        "n|fk|public.chat_passkey_keys.chat_passkey_keys_account_id_fkey",
+        "e|fk|public.chat_passkey_keys.chat_passkey_keys_account_id_fkey",
+        "n|con|public.chat_passkey_keys.chat_passkey_keys_account_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.chat_passkey_keys",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.chat_passkey_keys.account_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "app_flags"
+      ],
+      "writes": [
+        "s|ck|public.app_flags.app_flags_key_check"
+      ],
+      "reads": [
+        "n|tbl|public.app_flags",
+        "n|sch|public",
+        "n|col|public.app_flags.key",
+        "e|col|public.app_flags.key"
+      ],
+      "sqlHash": "a9f2586f5c352ca8"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "chat_copies",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "chat_copy_keys",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "chat_copy_pieces",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "chat_passkey_keys",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sessions",
+        "name": "passkey_copy_read_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copies",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copies",
+        "name": "account_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copies",
+        "name": "identity",
+        "type": "bytea",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copies",
+        "name": "state",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'current'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copies",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copies",
+        "name": "key_hash",
+        "type": "bytea",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copies",
+        "name": "highest",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copies",
+        "name": "bytes",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copies",
+        "name": "turn_due",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copies",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copies",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copies",
+        "name": "aside_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copy_keys",
+        "name": "copy_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copy_keys",
+        "name": "to_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copy_keys",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copy_keys",
+        "name": "sealed",
+        "type": "bytea",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copy_keys",
+        "name": "gone_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copy_pieces",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copy_pieces",
+        "name": "copy_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copy_pieces",
+        "name": "number",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copy_pieces",
+        "name": "revision",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copy_pieces",
+        "name": "key_version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copy_pieces",
+        "name": "state",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copy_pieces",
+        "name": "device_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copy_pieces",
+        "name": "bytes",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copy_pieces",
+        "name": "data",
+        "type": "bytea",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copy_pieces",
+        "name": "object_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copy_pieces",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copy_pieces",
+        "name": "replaced_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_passkey_keys",
+        "name": "account_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_passkey_keys",
+        "name": "identity",
+        "type": "bytea",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_passkey_keys",
+        "name": "key_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_passkey_keys",
+        "name": "credential",
+        "type": "bytea",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_passkey_keys",
+        "name": "sealed",
+        "type": "bytea",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_passkey_keys",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_passkey_keys",
+        "name": "gone_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_queues",
+        "name": "last_text_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copies",
+        "name": "chat_copies_current",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "account_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"state\" = 'current'",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copies",
+        "name": "chat_copies_aside",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "account_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "aside_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"state\" = 'aside'",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copies",
+        "name": "chat_copies_aside_at",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "aside_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"state\" = 'aside'",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copy_pieces",
+        "name": "chat_copy_pieces_number",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "copy_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "number",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"state\" = 'stored'",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copy_pieces",
+        "name": "chat_copy_pieces_held",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "copy_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "number",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "device_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"state\" = 'held'",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copy_pieces",
+        "name": "chat_copy_pieces_former",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "copy_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "key_version",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"state\" = 'former'",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copy_pieces",
+        "name": "chat_copy_pieces_replaced",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "replaced_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"state\" = 'former'",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copy_pieces",
+        "name": "chat_copy_pieces_copy",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "copy_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copy_pieces",
+        "name": "chat_copy_pieces_age",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"state\" = 'held'",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copy_pieces",
+        "name": "chat_copy_pieces_gone",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"copy_id\" is null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_passkey_keys",
+        "name": "chat_passkey_keys_gone",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "gone_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"gone_at\" is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copies",
+        "name": "chat_copies_account_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "account_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copy_keys",
+        "name": "chat_copy_keys_copy_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "copy_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "chat_copies",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copy_pieces",
+        "name": "chat_copy_pieces_copy_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "copy_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "chat_copies",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_passkey_keys",
+        "name": "chat_passkey_keys_account_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "account_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copy_keys",
+        "name": "chat_copy_keys_pkey",
+        "columns": [
+          "copy_id",
+          "to_id",
+          "version"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_passkey_keys",
+        "name": "chat_passkey_keys_pkey",
+        "columns": [
+          "account_id",
+          "identity",
+          "key_id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copies",
+        "name": "chat_copies_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copy_pieces",
+        "name": "chat_copy_pieces_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copy_pieces",
+        "name": "chat_copy_pieces_object_key_key",
+        "nameExplicit": true,
+        "columns": [
+          "object_key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copies",
+        "name": "chat_copies_state_check",
+        "value": "\"state\" in ('current', 'aside')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copies",
+        "name": "chat_copies_aside_check",
+        "value": "(\"state\" = 'aside') = (\"aside_at\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copies",
+        "name": "chat_copies_size_check",
+        "value": "\"version\" >= 1 and \"highest\" >= 0 and \"bytes\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copies",
+        "name": "chat_copies_key_hash_check",
+        "value": "octet_length(\"key_hash\") = 48",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copy_pieces",
+        "name": "chat_copy_pieces_state_check",
+        "value": "\"state\" in ('held', 'stored', 'former', 'gone')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copy_pieces",
+        "name": "chat_copy_pieces_former_check",
+        "value": "\"state\" <> 'former' or \"replaced_at\" is not null",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copy_pieces",
+        "name": "chat_copy_pieces_where_check",
+        "value": "(\"data\" is null) <> (\"object_key\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copy_pieces",
+        "name": "chat_copy_pieces_device_check",
+        "value": "(\"state\" = 'held' or \"number\" = 0) = (\"device_id\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copy_pieces",
+        "name": "chat_copy_pieces_size_check",
+        "value": "\"number\" >= 0 and \"revision\" >= 1 and \"bytes\" > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"app_flags\",\"app_flags_key_check\"]",
+      "set": {
+        "value": "\"key\" in (\n    'signups_open', 'posting_open', 'uploads_open', 'web_video_open', 'dms_open', 'ai_screening_on',\n    'feed_events_on', 'feed_features_on', 'safety_registrations_done', 'outside_media_seen',\n    'funding_on', 'records_on', 'topic_lines_on', 'disclosures_on', 'lobbying_on',\n    'shares_open', 'room_joins_open', 'room_sends_open', 'room_files_open', 'activity_reader_on',\n    'data_engine_on', 'protected_chats', 'protected_files', 'protected_key_log',\n    'protected_groups', 'protected_linking', 'protected_recovery')"
+      }
+    }
+  ]
+}

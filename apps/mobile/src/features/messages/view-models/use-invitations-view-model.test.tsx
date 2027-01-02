@@ -19,6 +19,7 @@ const invitation = (n: number): InvitationView => ({
   id: `01890000-0000-7000-8000-00000000500${String(n)}`,
   groupName: `Group ${String(n)}`,
   inviter: fixtureUser(),
+  ...{ roomId: null, people: null, isFull: null },
   createdAt: '2026-12-28T10:00:00.000Z',
   expiresAt: '2027-01-11T10:00:00.000Z',
 });

@@ -3030,6 +3030,18 @@ export const SCREENS: ScreenEntry[] = [
     prepare: reauthSheetAtRest,
   },
   {
+    id: 'sign-in-reauth-reauth-remove-passkey',
+    path: '/dev/screens/sign-in-reauth/reauthRemovePasskey',
+    auth: 'none',
+    prepare: reauthSheetAtRest,
+  },
+  {
+    id: 'sign-in-reauth-reauth-remove-passkey-chats',
+    path: '/dev/screens/sign-in-reauth/reauthRemovePasskeyChats',
+    auth: 'none',
+    prepare: reauthSheetAtRest,
+  },
+  {
     id: 'sign-in-reauth-reauth-older-way',
     path: '/dev/screens/sign-in-reauth/reauthOlderWay',
     auth: 'none',
@@ -4219,6 +4231,16 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'settings-account-account-passkey-not-kept',
+    path: '/dev/screens/settings-account/accountPasskeyNotKept',
+    auth: 'none',
+  },
+  {
+    id: 'settings-account-account-passkey-no-chats',
+    path: '/dev/screens/settings-account/accountPasskeyNoChats',
+    auth: 'none',
+  },
+  {
     id: 'way-in-requested-way-in-requested',
     path: '/dev/screens/way-in-requested/wayInRequested',
     auth: 'none',
@@ -4402,6 +4424,16 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'settings-private-chats-places-leaving-failed',
     path: '/dev/screens/settings-private-chats/placesLeavingFailed',
+    auth: 'none',
+  },
+  {
+    id: 'settings-private-chats-places-leaving-here',
+    path: '/dev/screens/settings-private-chats/placesLeavingHere',
+    auth: 'none',
+  },
+  {
+    id: 'settings-private-chats-places-leaving-here-behind',
+    path: '/dev/screens/settings-private-chats/placesLeavingHereBehind',
     auth: 'none',
   },
   {
@@ -7813,7 +7845,6 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/messages/inboxFilterFailed',
     auth: 'none',
   },
-  { id: 'messages-inbox-paused', path: '/dev/screens/messages/inboxPaused', auth: 'none' },
   { id: 'messages-inbox-soon', path: '/dev/screens/messages/inboxSoon', auth: 'none' },
   { id: 'messages-inbox-soon-empty', path: '/dev/screens/messages/inboxSoonEmpty', auth: 'none' },
   { id: 'messages-inbox-soon-groups', path: '/dev/screens/messages/inboxSoonGroups', auth: 'none' },
@@ -7855,6 +7886,16 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'messages-inbox-seal-added-leaving',
+    path: '/dev/screens/messages/inboxSealAddedLeaving',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-seal-added-leaving-hour',
+    path: '/dev/screens/messages/inboxSealAddedLeavingHour',
+    auth: 'none',
+  },
+  {
     id: 'messages-inbox-seal-replaced',
     path: '/dev/screens/messages/inboxSealReplaced',
     auth: 'none',
@@ -7862,6 +7903,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'messages-inbox-seal-two-lists',
     path: '/dev/screens/messages/inboxSealTwoLists',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-seal-was-replaced',
+    path: '/dev/screens/messages/inboxSealWasReplaced',
     auth: 'none',
   },
   {
@@ -7884,6 +7930,7 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/messages/inboxSealMissing',
     auth: 'none',
   },
+  { id: 'messages-inbox-seal-away', path: '/dev/screens/messages/inboxSealAway', auth: 'none' },
   { id: 'messages-inbox-fresh', path: '/dev/screens/messages/inboxFresh', auth: 'none' },
   { id: 'messages-inbox-fresh-busy', path: '/dev/screens/messages/inboxFreshBusy', auth: 'none' },
   {
@@ -7951,7 +7998,6 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/messages-id/threadBlocked',
     auth: 'none',
   },
-  { id: 'messages-id-thread-paused', path: '/dev/screens/messages-id/threadPaused', auth: 'none' },
   {
     id: 'messages-id-thread-suspended',
     path: '/dev/screens/messages-id/threadSuspended',
@@ -8269,11 +8315,6 @@ export const SCREENS: ScreenEntry[] = [
   },
   { id: 'messages-new-new-chat', path: '/dev/screens/messages-new/newChat', auth: 'none' },
   {
-    id: 'messages-new-new-chat-paused',
-    path: '/dev/screens/messages-new/newChatPaused',
-    auth: 'none',
-  },
-  {
     id: 'messages-new-new-chat-alone',
     path: '/dev/screens/messages-new/newChatAlone',
     auth: 'none',
@@ -8490,6 +8531,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'chats-locked-opening',
     path: '/dev/screens/chats-locked/lockedOpening',
+    auth: 'none',
+  },
+  {
+    id: 'chats-locked-asked',
+    path: '/dev/screens/chats-locked/lockedAsked',
     auth: 'none',
   },
   {

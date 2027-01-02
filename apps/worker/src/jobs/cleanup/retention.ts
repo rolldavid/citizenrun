@@ -41,12 +41,15 @@ import { HOLD_TODAY_ZONE } from '@citizenrun/db/bundle';
 import { NoticeRunIdSchema } from '@citizenrun/shared/kinds';
 import {
   CHAT_OBJECTS_PREFIX,
+  COPY_OBJECTS_PREFIX,
+  TREE_OBJECTS_PREFIX,
   INCOMING_PREFIX,
   exportKey,
   postPrefix,
   uploadIdOfAvatarKey,
 } from '@citizenrun/shared/storage';
 import {
+  dropCopies,
   dropExpired,
   dropLeftCursors,
   dropPieces,
@@ -212,6 +215,7 @@ export type RetentionRuleId =
   | 'H14'
   | 'H15'
   | 'H16'
+  | 'H17'
   | 'N1'
   | 'N2'
   | 'N3'
@@ -642,7 +646,7 @@ const H16: RetentionRule = {
   run: async (ctx, now) => {
     const cutoff = before(now, HOUR_MS);
     const unreachable = sql`select 1 from users u where u.id = user_id
-                              and (u.email is null or u.email_status <> 'ok')`;
+                              and (u.email is null or u.email_status in ('bounced', 'disabled'))`;
     // index: passkeys_untold
     const keys = await changed(
       ctx,
@@ -682,6 +686,30 @@ const H16: RetentionRule = {
       });
     }
     return keys + providers + untold.length;
+  },
+};
+
+// T-closed_sessions: a device that was logged out and has not been told by push yet (D-1257).
+const H17: RetentionRule = {
+  id: 'H17',
+  scope: 'hourly',
+  tables: ['closed_sessions'],
+  run: async (ctx, now) => {
+    // index: closed_sessions_expires
+    const forgotten = await changed(
+      ctx,
+      sql`update closed_sessions set push_tokens = null
+          where push_tokens is not null and expires_at < ${instant(now)}`,
+    );
+    // index: closed_sessions_untold
+    const untold = await ctx.db.execute<{ one: number }>(
+      sql`select 1 as one from closed_sessions where push_tokens is not null limit 1`,
+      'objects',
+    );
+    if (untold.length > 0) {
+      await ctx.enqueue('notify.push', { kind: 'signed_out' });
+    }
+    return forgotten;
   },
 };
 
@@ -2198,6 +2226,20 @@ async function dropSealedFiles(ctx: JobContext, now: Date): Promise<number> {
   }, ctx);
 }
 
+/**
+ * Copies of private chats whose thirty days aside are over, places nobody uploaded to, and pieces that were
+ * replaced, taken away or belong to nobody any more, with their objects.
+ */
+async function dropSealedCopies(ctx: JobContext, now: Date): Promise<number> {
+  return runBatches(async () => {
+    const { rows, objectKeys } = await ctx.db.transaction((tx) =>
+      dropCopies(tx, { now, limit: PROTECTED_ROWS_BATCH }),
+    );
+    await deleteMediaObjects(ctx.storage.media, objectKeys, 'restricted', mediaOptions(ctx, now));
+    return rows;
+  }, ctx);
+}
+
 // T-chat_envelopes: what every device of the people in a protected chat has fetched, and what nobody
 // fetched for sixty days. T-chat_device_proofs, T-chat_pairings, T-chat_key_packages, T-chat_key_claims,
 // T-chat_invitations: what has run out; T-chat_queues: a request that nobody answered for thirty days. T-chat_sealed_files:
@@ -2214,6 +2256,10 @@ const H14: RetentionRule = {
     'chat_invitations',
     'chat_queues',
     'chat_sealed_files',
+    'chat_copies',
+    'chat_copy_keys',
+    'chat_copy_pieces',
+    'chat_passkey_keys',
   ],
   run: async (ctx, now) => {
     let after: string | null = null;
@@ -2248,7 +2294,13 @@ const H14: RetentionRule = {
         ),
       ctx,
     );
-    return ended + dropped + answers + (await dropSealedFiles(ctx, now));
+    return (
+      ended +
+      dropped +
+      answers +
+      (await dropSealedFiles(ctx, now)) +
+      (await dropSealedCopies(ctx, now))
+    );
   },
 };
 
@@ -2331,6 +2383,36 @@ const SWEEPS: readonly Sweep[] = [
         held: await idsBeingHeld(ctx),
         removedKeepDays: REMOVED_POST_MEDIA_WINDOW_DAYS,
       }),
+  },
+  {
+    // Pieces of trees that no row names: the request failed after they were put there, or somebody else
+    // had brought the same piece meanwhile.
+    place: 'trees',
+    prefix: TREE_OBJECTS_PREFIX,
+    find: async (ctx, keys) => {
+      // index: chat_tree_pieces_object_key_key
+      const rows = await ctx.db.execute<{ key: string }>(
+        sql`select k.key from unnest(${sql.param([...keys])}::text[]) k (key)
+            where not exists (select 1 from chat_tree_pieces p where p.object_key = k.key)`,
+        'objects',
+      );
+      return rows.map(({ key }) => ({ key, uploadId: null, noCopy: true }));
+    },
+  },
+  {
+    // Large pieces of sealed copies that no row names: an upload that came when its place was given to
+    // another one, or the job was cut off after the row was gone.
+    place: 'copies',
+    prefix: COPY_OBJECTS_PREFIX,
+    find: async (ctx, keys) => {
+      // index: chat_copy_pieces_object_key_key
+      const rows = await ctx.db.execute<{ key: string }>(
+        sql`select k.key from unnest(${sql.param([...keys])}::text[]) k (key)
+            where not exists (select 1 from chat_copy_pieces p where p.object_key = k.key)`,
+        'objects',
+      );
+      return rows.map(({ key }) => ({ key, uploadId: null, noCopy: true }));
+    },
   },
 ];
 
@@ -2567,6 +2649,7 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
   H14,
   H15,
   H16,
+  H17,
   // Last of the hour: it throws when the store refused a file, and holds up no other rule.
   H11,
   N1,
