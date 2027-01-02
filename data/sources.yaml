@@ -89288,7 +89288,7 @@
   fetch_class: api
   notes: 'Provides GeoJSON assembly and school board district boundaries for Matanuska-Susitna Borough, Alaska.'
   cadence: yearly
-  schedule: { workflow: pipeline-base.yml, job: base, cron: '11 4 * * 0' }
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: sd-sioux-falls-gis
   kind: crawl_host
@@ -89307,4 +89307,4 @@
   fetch_class: api
   notes: 'Provides GeoJSON city council district boundaries for the City of Sioux Falls, South Dakota.'
   cadence: yearly
-  schedule: { workflow: pipeline-base.yml, job: base, cron: '11 4 * * 0' }
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
