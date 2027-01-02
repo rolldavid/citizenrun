@@ -47,6 +47,7 @@ import {
 import {
   OH_MORROW_VILLAGES_URL,
   parseMahoningHtml,
+  parseMedinaCountyPdfPages,
   parseMorrowTrusteesPdfPages,
   parseMorrowVillagesPdfPages,
   parseOttawaBoePdfPages,
@@ -3237,6 +3238,15 @@ export async function readOhCountyDirectory(
       break;
     case 'oh-trumbull-school-boards':
       rows = parseTrumbullSchoolBoardsPdfPages(
+        pages,
+        fetched.finalUrl,
+        readOn,
+        entry.directory,
+        entry.edition_date,
+      );
+      break;
+    case 'oh-medina-local-directory':
+      rows = parseMedinaCountyPdfPages(
         pages,
         fetched.finalUrl,
         readOn,

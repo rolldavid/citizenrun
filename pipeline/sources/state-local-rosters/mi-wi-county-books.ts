@@ -30,6 +30,7 @@ import {
   streamTransient,
   type PdfLine,
 } from './batch23-shared.ts';
+import { parseMiOttawaBookPages, parseWiOutagamieBookPages } from './mi-wi-extra-books.ts';
 import {
   directoryRow,
   officialUrl,
@@ -4442,6 +4443,12 @@ export async function readMiWiCountyBook(
         break;
       case 'mi-menominee-directory':
         result = parseMiMenomineeBookPages(pages, entry, fetched.finalUrl, readOn);
+        break;
+      case 'wi-outagamie-local-directory':
+        result = parseWiOutagamieBookPages(pages, entry, fetched.finalUrl, readOn);
+        break;
+      case 'mi-ottawa-local-directory':
+        result = parseMiOttawaBookPages(pages, entry, fetched.finalUrl, readOn);
         break;
       default:
         return { kind: 'format', directory: entry.directory, url: fetched.finalUrl };

@@ -13,6 +13,12 @@ import { scheduleBelowTarget } from './freshness.ts';
  * still flagged as an accidental duplicate.
  */
 export const SHARED_CRAWL_ADAPTER_URLS: Readonly<Record<string, readonly string[]>> = {
+  'https://bistateonline.org/documents/administration/5149-public-officials-directory-april-2026/file':
+    [
+      'ia-muscatine-bistate-directory',
+      'ia-scott-bistate-directory',
+      'il-quad-cities-regional-directory',
+    ],
   'https://www.nebraska.gov/auditor/reports/index.cgi': ['ne-auditor-reports', 'ne-budget-minutes'],
   'https://browardvotes.gov/candidates/executive-committee': [
     'fl-broward-democratic-precinct-committee',

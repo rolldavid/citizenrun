@@ -72,6 +72,7 @@ import { readWyCountyDirectory } from './wy-county-directories.ts';
 import { readMiWiCountyBook } from './mi-wi-county-books.ts';
 import { readCountyCellBook } from './county-cell-books.ts';
 import { readMidwestLocalDirectory } from './midwest-local-directories.ts';
+import { parseNyChautauquaPdfPages, parseNyLivingstonPdfPages } from './ny-county-books.ts';
 import { readMnCountyTownPages } from './mn-county-town-pages.ts';
 import { readCountyTownPages, readWiGreenCountyDirectoryPdf } from './county-town-pages.ts';
 import { readMoLocalDirectory } from './mo-local-directories.ts';
@@ -698,6 +699,14 @@ export const SOURCE_IDS = [
   'pa-northumberland-local-directory',
   'pa-fulton-local-directory',
   'pa-luzerne-lwv-directory',
+  'pa-butler-local-directory',
+  'ny-chautauqua-local-directory',
+  'ia-scott-bistate-directory',
+  'ia-muscatine-bistate-directory',
+  'wi-outagamie-local-directory',
+  'ny-livingston-local-directory',
+  'mi-ottawa-local-directory',
+  'oh-medina-local-directory',
 ] as const;
 
 export type CountyLocalDirectoryId = (typeof SOURCE_IDS)[number];
@@ -8981,6 +8990,25 @@ export async function readCountyLocalDirectory(
   );
   if (fetched.kind !== 'ok') return readFailure(entry.directory, fetched);
   documents += 1;
+
+  if (
+    entry.directory === 'ny-chautauqua-local-directory' ||
+    entry.directory === 'ny-livingston-local-directory'
+  ) {
+    if (!isPdfBytes(fetched.bytes)) {
+      return { kind: 'format', directory: entry.directory, url: fetched.finalUrl };
+    }
+    const pages = await pdfPageLines(fetched.bytes);
+    const parsedRows =
+      entry.directory === 'ny-chautauqua-local-directory'
+        ? parseNyChautauquaPdfPages(pages, entry, fetched.finalUrl, readOn)
+        : parseNyLivingstonPdfPages(pages, entry, fetched.finalUrl, readOn);
+    const finalRows =
+      options.previousRows !== undefined && options.previousRows.length > 0
+        ? compareCountyDirectoryEditions(options.previousRows, parsedRows).merged
+        : parsedRows;
+    return finalizeDirectoryRead(entry.directory, fetched.finalUrl, finalRows, documents, []);
+  }
 
   if (entry.directory === 'wi-manitowoc-treasurers') {
     if (!isPdfBytes(fetched.bytes)) {

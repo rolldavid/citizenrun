@@ -4394,20 +4394,21 @@ describe('data/county-local-directories.yaml', () => {
     const nj = byState('NJ');
     const oh = byState('OH');
     const mo = byState('MO');
-    expect(entries).toHaveLength(592);
+    expect(entries).toHaveLength(600);
     expect(ca).toHaveLength(18);
-    expect(wi).toHaveLength(62);
-    expect(ny).toHaveLength(33);
-    expect(mi).toHaveLength(31);
+    expect(wi).toHaveLength(63);
+    expect(ny).toHaveLength(35);
+    expect(mi).toHaveLength(32);
     expect(il).toHaveLength(64);
     expect(mn).toHaveLength(55);
     expect(nd).toHaveLength(25);
     expect(sd).toHaveLength(18);
     expect(ks).toHaveLength(41);
-    expect(pa).toHaveLength(25);
+    expect(pa).toHaveLength(26);
     expect(nj).toHaveLength(9);
-    expect(oh).toHaveLength(35);
+    expect(oh).toHaveLength(36);
     expect(mo).toHaveLength(21);
+    expect(byState('IA')).toHaveLength(2);
     expect(wa).toHaveLength(6);
     expect(tx).toHaveLength(11);
     expect(byState('OR')).toHaveLength(4);
@@ -4428,14 +4429,14 @@ describe('data/county-local-directories.yaml', () => {
     expect(byState('LA')).toHaveLength(1);
     expect(byState('MS')).toHaveLength(1);
     expect(byState('TN')).toHaveLength(23);
-    expect(byState('PA')).toHaveLength(25);
+    expect(byState('PA')).toHaveLength(26);
     expect(byState('NJ')).toHaveLength(9);
-    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(592);
+    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(600);
     expect(entries.filter((entry) => entry.shape === 'county_town_pages')).toHaveLength(9);
     expect(entries.filter((entry) => entry.shape === 'wi_green_directory_pdf')).toHaveLength(1);
     expect(entries.filter((entry) => entry.shape === 'plains_county_book')).toHaveLength(84);
-    expect(entries.filter((entry) => entry.shape === 'oh_county_book')).toHaveLength(35);
-    expect(entries.filter((entry) => entry.shape === 'midwest_local_book')).toHaveLength(2);
+    expect(entries.filter((entry) => entry.shape === 'oh_county_book')).toHaveLength(36);
+    expect(entries.filter((entry) => entry.shape === 'midwest_local_book')).toHaveLength(4);
     expect(entries.filter((entry) => entry.shape === 'mo_local_book')).toHaveLength(20);
     expect(entries.filter((entry) => entry.shape === 'ca_voter_feed')).toHaveLength(2);
     expect(entries.filter((entry) => entry.shape === 'ca_registrar_directory')).toHaveLength(5);
@@ -4444,7 +4445,7 @@ describe('data/county-local-directories.yaml', () => {
       18,
     );
     expect(entries.filter((entry) => entry.shape === 'south_local_directory')).toHaveLength(51);
-    expect(entries.filter((entry) => entry.shape === 'pa_county_directory')).toHaveLength(5);
+    expect(entries.filter((entry) => entry.shape === 'pa_county_directory')).toHaveLength(6);
     expect(entries.filter((entry) => entry.shape === 'tx_county_tax_directory')).toHaveLength(5);
     expect(entries.filter((entry) => entry.shape === 'id_or_local_directory')).toHaveLength(6);
     expect(entries.filter((entry) => entry.shape === 'wy_budget_forms')).toHaveLength(1);
@@ -4484,7 +4485,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(entries.map((entry) => entry.directory)).toContain('mi-wayne-school-boards');
     expect(entries.map((entry) => entry.directory)).toContain('mi-maresa-school-boards');
     expect(entries.map((entry) => entry.directory)).toContain('mi-menominee-directory');
-    expect(entries.filter((entry) => entry.shape === 'mi_wi_county_book')).toHaveLength(37);
+    expect(entries.filter((entry) => entry.shape === 'mi_wi_county_book')).toHaveLength(39);
     expect(entries.map((entry) => entry.directory)).toContain('mi-tuscola-directory');
     expect(entries.map((entry) => entry.directory)).toContain('mi-wexford-townships');
     expect(entries.map((entry) => entry.directory)).toContain('mi-lenawee-directory');
@@ -4589,7 +4590,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(entries.map((entry) => entry.directory)).toContain('ny-jefferson-councils-directory');
     expect(entries.map((entry) => entry.directory)).toContain('ny-cattaraugus-local-directory');
     const wiMunicipalBooks = wi.filter((entry) => !entry.directory.endsWith('-county-board'));
-    expect(wiMunicipalBooks).toHaveLength(45);
+    expect(wiMunicipalBooks).toHaveLength(46);
     expect(wiMunicipalBooks.every((entry) => entry.turnover_hold_on === '2027-04-20')).toBe(true);
     expect(wiMunicipalBooks.every((entry) => entry.expected_refresh_by === '2027-07-31')).toBe(
       true,
