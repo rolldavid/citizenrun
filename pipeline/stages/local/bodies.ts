@@ -31,6 +31,7 @@ import {
 import { discoveredBodiesForState, loadExcludedDiscoveredHosts } from './discovered-bodies.ts';
 import type {
   GoverningBodyEntry,
+  GoverningBodyPage,
   GoverningBodyRole,
   GoverningBodyRow,
 } from '../../crawl/registry-schema.ts';
@@ -75,6 +76,7 @@ import {
   dualWardOfficeMap,
   proveDualWardRosterPage,
 } from './ward-pair-proof.ts';
+import { extractVerifiedPageRouterMembers } from './page-router-seating.ts';
 
 /** The stage the facts are written by unless the caller names another. */
 export const BODY_FACTS_ORIGIN: StageId = 's09-local';
@@ -579,6 +581,8 @@ export type SameNameCountyGuardContext = {
 
 export type BodyFactsInput = {
   readonly bodies: readonly GoverningBodyRow[];
+  /** Two-letter state code, used for four-check page-router verification. */
+  readonly state?: string;
   /** The state's offices. */
   readonly offices: readonly BodyOffice[];
   /** The stored pages by URL: the bodies' pages and their sites' home pages. */
@@ -1977,6 +1981,121 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
         if (earlier === undefined || richness(member) > richness(earlier.member)) {
           chosen.set(key, { member, stored });
         }
+      }
+    }
+
+    // Live promotion of four-check-verified `routeAndCheckPages` outputs for eligible
+    // general-purpose and school-board bodies when template-specific `readBodyPage` extracted
+    // zero members (or to corroborate known official lists without overwriting existing rows).
+    const bodyState =
+      input.state ??
+      input.sameNameCounty?.state ??
+      bodyOffices[0]?.slug.slice(0, 2).toUpperCase() ??
+      unitOffices[0]?.slug.slice(0, 2).toUpperCase();
+    const corroboratedForBody = [
+      ...(input.winnerKeys?.get(body.unit_key)?.winners ?? []),
+      ...(input.certifiedOrStateListNamesByOffice?.get(body.unit_key) ?? []),
+      ...bodyOffices.flatMap((o) => [
+        ...(input.winnerKeys?.get(o.slug)?.winners ?? []),
+        ...(input.certifiedOrStateListNamesByOffice?.get(o.slug) ?? []),
+      ]),
+    ];
+    if (
+      !skipSchool &&
+      bodyState !== undefined &&
+      /^[A-Z]{2}$/u.test(bodyState) &&
+      bodyOffices.length > 0 &&
+      (chosen.size === 0 || corroboratedForBody.length > 0)
+    ) {
+      const storedBodyPages = pages
+        .map((page) => {
+          const stored = storedPage(page.url);
+          return stored === undefined ? null : { page, stored };
+        })
+        .filter(
+          (item): item is { page: GoverningBodyPage; stored: StoredBodyPage } => item !== null,
+        );
+      const onlyBodyOffice = bodyOffices.length === 1 ? bodyOffices[0] : undefined;
+      const isPlaceholderBody =
+        onlyBodyOffice !== undefined &&
+        onlyBodyOffice.seats === 1 &&
+        input.placeholderBodies?.has(onlyBodyOffice.slug) === true;
+      const routerResult = extractVerifiedPageRouterMembers({
+        body,
+        state: bodyState,
+        bodyOffices,
+        unitOffices,
+        storedPages: storedBodyPages,
+        siteHomePage: storedPage(body.site),
+        county: targetCountyForGuard ?? null,
+        sameNameElsewhere: targetCountyForGuard !== undefined,
+        corroboratedNames: corroboratedForBody,
+        isPlaceholder: isPlaceholderBody,
+        placeholderMaxSeats: PLACEHOLDER_BODY_MAX_SEATS,
+        safePlaceholderHtml: isSafePlaceholderRosterPage,
+      });
+      if (routerResult.diagnostics.eligible && routerResult.diagnostics.pagesSent > 0) {
+        bump('page_router_bodies_evaluated');
+        if (routerResult.diagnostics.rowsKept > 0) {
+          bump('page_router_rows_kept', routerResult.diagnostics.rowsKept);
+        }
+        if (routerResult.diagnostics.rejectedHost > 0) {
+          bump('page_router_rejected_host', routerResult.diagnostics.rejectedHost);
+        }
+        if (routerResult.diagnostics.rejectedPii > 0) {
+          bump('page_router_rejected_pii', routerResult.diagnostics.rejectedPii);
+        }
+        if (routerResult.diagnostics.rejectedMenu > 0) {
+          bump('page_router_rejected_menu', routerResult.diagnostics.rejectedMenu);
+        }
+        if (routerResult.diagnostics.rejectedOverSeats > 0) {
+          bump('page_router_rejected_over_seats', routerResult.diagnostics.rejectedOverSeats);
+        }
+        if (routerResult.diagnostics.rejectedUnconfirmed > 0) {
+          bump('page_router_rejected_unconfirmed', routerResult.diagnostics.rejectedUnconfirmed);
+        }
+      }
+      const hadExistingMembers = chosen.size > 0;
+      for (const promoted of routerResult.members) {
+        // Never overwrite template-specific `readBodyPage` rows; only add corroborated rows when
+        // `readBodyPage` already populated the body, or seat open boards when `chosen` was empty.
+        if (hadExistingMembers && !promoted.corroborated) continue;
+        if (input.sameNameCounty !== undefined && targetCountyForGuard !== undefined) {
+          const countyCheck = verifySameNameCountyPage({
+            state: input.sameNameCounty.state,
+            bodyName: body.name,
+            targetCounty: targetCountyForGuard,
+            pageUrl: promoted.stored.url,
+            pageText: extractHtmlText(promoted.stored.html),
+            sameNameIndex: input.sameNameCounty.index,
+            ...(guardProvenHosts !== undefined ? { provenHosts: guardProvenHosts } : {}),
+            ...(input.sameNameCounty.stateCounties !== undefined
+              ? { stateCounties: input.sameNameCounty.stateCounties }
+              : {}),
+          });
+          if (!countyCheck.accepted) {
+            bump('same_name_county_rejected');
+            continue;
+          }
+        }
+        const cleanedFull = cleanBodyMemberName(promoted.member.name.full);
+        let member = promoted.member;
+        if (cleanedFull !== member.name.full) {
+          const reparsed = holderName(cleanedFull);
+          if (reparsed === null) {
+            bump('members_cleaned_unreadable');
+            continue;
+          }
+          member = { ...member, name: reparsed };
+        }
+        if (isUnitDirectionPlaceName(member.name.full, unitNamePool)) {
+          bump('members_place_name_held');
+          continue;
+        }
+        const key = memberKey(member);
+        if (chosen.has(key)) continue;
+        chosen.set(key, { member, stored: promoted.stored });
+        bump('page_router_members_promoted');
       }
     }
     const officeCandidates = new Map<
