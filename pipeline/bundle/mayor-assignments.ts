@@ -275,19 +275,25 @@ function combineLocalPair(
         (kept.term_end !== null && kept.term_end <= addDays(today, TRANSITION_HOLD_DAYS))))
   )
     return 'days_apart';
+  const keptEnded = kept.term_ended_on ?? null;
+  const goneEnded = gone.term_ended_on ?? null;
+  if (keptEnded !== null && goneEnded !== null && !near(keptEnded, goneEnded, DAYS_APART))
+    return 'days_apart';
   if (
     !supports(kept.field_meta['person'], today) ||
     !supports(gone.field_meta['person'], today) ||
-    (kept.term_ended_on ?? null) !== null ||
-    (gone.term_ended_on ?? null) !== null ||
     (gone.since === null && gone.field_meta['since']) ||
     (gone.term_end === null && gone.field_meta['term_end']) ||
+    (goneEnded === null && gone.field_meta['term_ended_on']) ||
     [kept, gone].some(
       (h) =>
         h.seat_label !== null ||
         (h.since !== null &&
           (h.since > today || !supportsTermDate(h.field_meta['since'], today))) ||
         (h.term_end !== null && !supportsTermDate(h.field_meta['term_end'], today)) ||
+        ((h.term_ended_on ?? null) !== null &&
+          h.field_meta['term_ended_on'] !== undefined &&
+          !supportsTermDate(h.field_meta['term_ended_on'], today)) ||
         Object.values(h.field_meta).some((m) => m.conflict?.length),
     )
   )
@@ -310,22 +316,51 @@ function combineLocalPair(
     !canMergeTermLimited
   )
     return 'other_facts';
+  const mergedTermEndedOn =
+    keptEnded !== null && goneEnded !== null
+      ? keptEnded
+      : keptEnded !== null
+        ? gone.term_end !== null && gone.term_end > keptEnded
+          ? null
+          : keptEnded
+        : goneEnded !== null
+          ? kept.term_end !== null && kept.term_end > goneEnded
+            ? null
+            : goneEnded
+          : null;
   const meta = { ...kept.field_meta };
+  if (mergedTermEndedOn === null) delete meta['term_ended_on'];
   for (const [key, proof] of Object.entries(gone.field_meta)) {
     if (key === 'not_running' || key === 'term_limited') {
       if (!isDerivedFlag(gone, key)) return 'other_facts';
       if (!meta[key]) meta[key] = proof;
       continue;
     }
-    if (key !== 'person' && key !== 'since' && key !== 'term_end') return 'other_facts';
-    if (!(key === 'since' || key === 'term_end' ? supportsTermDate : supports)(proof, today))
+    if (key !== 'person' && key !== 'since' && key !== 'term_end' && key !== 'term_ended_on')
+      return 'other_facts';
+    if (
+      !(
+        key === 'since' || key === 'term_end' || key === 'term_ended_on'
+          ? supportsTermDate
+          : supports
+      )(proof, today)
+    )
       return 'proof';
+    if (key === 'term_ended_on') {
+      if (mergedTermEndedOn !== null && !meta[key]) meta[key] = proof;
+      continue;
+    }
     if (!meta[key]) meta[key] = proof;
   }
   return {
     ...kept,
     since: kept.since ?? gone.since,
     term_end: kept.term_end ?? gone.term_end,
+    ...(mergedTermEndedOn === null
+      ? kept.term_ended_on !== undefined
+        ? { term_ended_on: null }
+        : {}
+      : { term_ended_on: mergedTermEndedOn }),
     not_running: kept.not_running ?? gone.not_running,
     term_limited: kept.term_limited ?? gone.term_limited,
     field_meta: meta,
