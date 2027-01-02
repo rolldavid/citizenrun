@@ -85,7 +85,11 @@ export function standingOf(
       returned:
         returned === null ? null : { until: isoOf(returned.until), passkey: returned.passkey },
     },
-    copy: { isBehind: copy.isBehind, isDamaged: copy.isDamaged },
+    copy: {
+      isBehind: copy.isBehind,
+      isDamaged: copy.isDamaged,
+      isWaiting: copy.isFull || (copy.waitsSince ?? null) !== null,
+    },
   };
 }
 

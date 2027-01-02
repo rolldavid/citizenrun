@@ -126,6 +126,9 @@ export type EndingSession = {
   signedInAt: string | null; // ISO 8601 UTC instant of its sign-in, by which the server tells it from a later one
 };
 
+/** "Log out everywhere" that goes on once the page has loaded anew: whether this device stays, and when it was pressed. */
+export type LogoutAllAgain = { others: boolean; at: string };
+
 /** Every key the device may hold, with its value (INV-12). */
 export type StorageEntries = {
   theme: ThemeChoice;
@@ -143,6 +146,7 @@ export type StorageEntries = {
   'privateChats.places': PlacesNote; // what somebody has said and was told of their other places
   'reminders.seen': RemindersSeen; // whose reminders were closed, how often and when
   'passkey.used': true; // a passkey has signed somebody in here, so the button asks for one at once
+  'logoutAll.again': LogoutAllAgain; // web; visit scope; user data; taken as the page comes back
   'wayIn.told': string; // user data; the new way in that this device has told of, by the instant it works from
   'google.redirect': GoogleRedirectRecord; // web; visit scope; taken as the page comes back
   'session.epoch': SessionEpoch; // who signed in here last; on the web, what the other tabs hear a change of the session by

@@ -10,6 +10,7 @@ import type {
   DraftText,
   EndingSession,
   GoogleRedirectRecord,
+  LogoutAllAgain,
   PendingAction,
   PendingActionRecord,
   OwnListNote,
@@ -71,13 +72,7 @@ function isDraftText(value: unknown): value is DraftText {
   if (!('text' in value) || !('savedAt' in value)) {
     return false;
   }
-  const { text, savedAt } = value;
-  return (
-    typeof text === 'string' &&
-    typeof savedAt === 'string' &&
-    ISO_INSTANT.test(savedAt) &&
-    Number.isFinite(Date.parse(savedAt))
-  );
+  return typeof value.text === 'string' && isIsoInstant(value.savedAt);
 }
 
 function draftExpired(value: unknown, now: Date): boolean {
@@ -108,6 +103,25 @@ export const APP_BAR_RETURN_DAYS = 14; // PM-storage
 /** An ISO 8601 UTC instant as Date.prototype.toISOString() writes it, naming a real time. */
 function isIsoInstant(value: unknown): value is string {
   return typeof value === 'string' && ISO_INSTANT.test(value) && Number.isFinite(Date.parse(value));
+}
+
+/** Longer ago than `ms`, or after `now`: a clock that moved back gives no longer life. */
+function isPast(at: string, ms: number, now: Date): boolean {
+  const age = now.getTime() - Date.parse(at);
+  return age < 0 || age > ms;
+}
+
+function isLogoutAllAgain(value: unknown): value is LogoutAllAgain {
+  if (typeof value !== 'object' || value === null) return false;
+  if (!('others' in value) || !('at' in value)) return false;
+  return typeof value.others === 'boolean' && isIsoInstant(value.at);
+}
+
+/** A press goes on right after the page loaded anew, and never later. */
+const LOGOUT_ALL_AGAIN_MS = 60_000;
+
+function againExpired(value: unknown, now: Date): boolean {
+  return !isLogoutAllAgain(value) || isPast(value.at, LOGOUT_ALL_AGAIN_MS, now);
 }
 
 /** An instant that expires more than `days` days after it: a value exactly `days` old is still in force. */
@@ -218,14 +232,10 @@ function pendingRecordOf(value: unknown): PendingActionRecord | null {
   return isMatch(person, UUID) ? { action, from, savedAt, person } : null;
 }
 
-/** Past its hour, or saved after `now`: a clock that moved back gives no longer life. */
+/** Past its hour, or saved after `now`. */
 function pendingExpired(value: unknown, now: Date): boolean {
   const record = pendingRecordOf(value);
-  if (record === null) {
-    return true;
-  }
-  const age = now.getTime() - Date.parse(record.savedAt);
-  return age < 0 || age > PENDING_ACTION_MAX_AGE_MS;
+  return record === null || isPast(record.savedAt, PENDING_ACTION_MAX_AGE_MS, now);
 }
 
 const SESSION_MARK = /^\d+(-\d+){3}$/;
@@ -417,6 +427,13 @@ export const STORAGE_KEY_RULES = {
     isValid: (value) => pendingRecordOf(value) !== null,
     isExpired: pendingExpired,
     normalize: (value) => pendingRecordOf(value) ?? value,
+  },
+  'logoutAll.again': {
+    scope: 'visit',
+    userData: true,
+    isValid: isLogoutAllAgain,
+    isExpired: againExpired,
+    normalize: asIs,
   },
   'wayIn.told': {
     scope: 'persistent',

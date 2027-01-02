@@ -834,6 +834,13 @@ describe('the list of chats', () => {
     );
   });
 
+  it('says in one line, with nothing to press, that not everything is backed up', async () => {
+    await draw(<InboxScreenView vm={inboxes.inboxSealNotBackedUp} />);
+    const line = screen.getByTestId('messages.not-backed-up');
+    expect(line.textContent).toBe('Not everything is backed up.');
+    expect(line.parentElement?.querySelector('button')).toBeNull();
+  });
+
   it('names no other device while none can be connected', async () => {
     await draw(<InboxScreenView vm={inboxes.inboxSealSync} />);
     const card = screen.getByTestId('sealed.card').textContent;

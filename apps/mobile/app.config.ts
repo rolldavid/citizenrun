@@ -379,7 +379,7 @@ export function buildConfig(input: BuildInput): ExpoConfig {
     slug: brand.slug,
     ...(owner === null ? {} : { owner }),
     scheme: v.scheme,
-    version: '1.4.0',
+    version: '1.5.0',
     orientation: 'portrait',
     userInterfaceStyle: 'automatic',
     icon: icons.icon,
