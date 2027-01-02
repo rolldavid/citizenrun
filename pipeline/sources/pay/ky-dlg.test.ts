@@ -9,6 +9,7 @@ import {
   KY_DLG_ARTICLE_URL,
   KY_DLG_REGISTER,
   SOURCE_IDS,
+  defaultKyDlgScanReader,
   findKyDlgPdfUrls,
   ky2026ScaleCents,
   kyDlgPeriodInForce,
@@ -17,6 +18,7 @@ import {
   kyNewOfficerStartStep,
   parseKyDlgSheetText,
 } from './ky-dlg.ts';
+import { PAY_REGISTER_ENTRIES } from './index.ts';
 
 const ARTICLE_HTML = `
 <html><body>
@@ -217,5 +219,12 @@ describe('Kentucky DLG 2026 county salary scale reader', () => {
       /Sample|Example|Fixture|Fiction|Placeholder|Mock|Demo/,
     );
     expect(kyDlgRowsToRegisterRecords([]).length).toBe(0);
+    expect(PAY_REGISTER_ENTRIES.some((e) => e.register.id === KY_DLG_REGISTER)).toBe(true);
+    // defaultKyDlgScanReader gracefully returns empty string on invalid bytes without crashing.
+    expect(
+      await defaultKyDlgScanReader(new Uint8Array(), 'sheriff', {
+        pdftoppmBin: 'nonexistent-pdftoppm-bin',
+      }),
+    ).toBe('');
   });
 });

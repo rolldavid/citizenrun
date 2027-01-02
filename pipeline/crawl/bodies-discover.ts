@@ -43,8 +43,12 @@ import {
   websiteRequestUrl,
 } from '../crawlers/website-validate.ts';
 import { BucketKeyError } from '../lib/bucket.ts';
-import { loadLegistarDiscovery } from '../lib/data-files-local.ts';
-import type { LegistarDiscoveryClient } from '../lib/data-files-local.ts';
+import {
+  loadDiscoveredLegistarClients,
+  loadLegistarDiscovery,
+  resolveDiscoveredLegistarClientsForState,
+} from '../lib/data-files-local.ts';
+import type { DiscoveredLegistarClient, LegistarDiscoveryClient } from '../lib/data-files-local.ts';
 import { loadSources, sourceHosts } from '../lib/data-files.ts';
 import type { SourceEntry } from '../lib/data-files.ts';
 import {
@@ -62,7 +66,14 @@ import { ForbiddenHostError } from '../lib/fetch/errors.ts';
 import { RECORD_HOST_CLASSES } from '../lib/fetch/hosts.ts';
 import type { FetchResult } from '../lib/fetch/types.ts';
 import { officialSiteTableCandidatesForState } from '../lib/official-site-tables.ts';
-import { loadHeldDiscoveriesSync, type HeldDiscoveriesIndex } from '../lib/held-discoveries.ts';
+import {
+  buildHeldBoardUnitKeyIndex,
+  loadHeldDiscoveriesSync,
+  resolveHeldBoardUnitKey,
+  type HeldBoardUnitKeyIndex,
+  type HeldBoardUnitKeyResolverInput,
+  type HeldDiscoveriesIndex,
+} from '../lib/held-discoveries.ts';
 import {
   loadNewEnglandBoardPagesSync,
   newEnglandElectedBoardKindsForState,
@@ -85,6 +96,7 @@ import { DOTGOV_DATASET, storedUnitDomains } from '../sources/dotgov.ts';
 import { unitDomains } from './unit-domains.ts';
 import { baseSchoolAgencies } from '../sources/school-agencies.ts';
 import type { SchoolAgencies } from '../sources/school-agencies.ts';
+import { OFFICE_REFS_FILE, OfficeRefRowSchema } from '../stages/shared/office-ref.ts';
 import { listStageStates, loadStageRows } from '../stages/shared/stage-io.ts';
 import { inBounds, isSignInUrl } from './bounds.ts';
 import type { SiteBounds } from './bounds.ts';
@@ -619,6 +631,7 @@ export function planBodyUnits(
   legistar: readonly LegistarDiscoveryClient[],
   extra: ReadonlyMap<string, readonly SiteCandidate[]>,
   registered: ReadonlyMap<string, string> = new Map(),
+  discoveredLegistar: readonly DiscoveredLegistarClient[] = [],
 ): readonly BodyUnit[] {
   const paths = activeDirectoryEntries(state, jurisdictions);
   const newEnglandElectedKinds = NEW_ENGLAND_TOWN_STATES.has(state.toUpperCase())
@@ -628,6 +641,19 @@ export function planBodyUnits(
   for (const client of legistar) {
     if (client.state === state && client.answer === 'ok' && !clients.has(client.jurisdiction)) {
       clients.set(client.jurisdiction, client.client);
+    }
+  }
+  if (discoveredLegistar.length > 0) {
+    const resolvedDiscovered = resolveDiscoveredLegistarClientsForState(
+      state,
+      discoveredLegistar,
+      jurisdictions,
+      legistar,
+    );
+    for (const client of resolvedDiscovered) {
+      if (!clients.has(client.jurisdiction)) {
+        clients.set(client.jurisdiction, client.client);
+      }
     }
   }
   const order = (via: BodyFoundVia): number => BODY_FOUND_VIA.indexOf(via);
@@ -1558,6 +1584,8 @@ export type BodiesRegisters = {
   readonly verifiedUnits: ReadonlySet<string>;
   /** `data/legistar-discovery.yaml`'s clients. */
   readonly legistarClients: readonly LegistarDiscoveryClient[];
+  /** Net-new US Legistar clients discovered in `data/discovered/exa-vendor-mirrors-and-portals.json`. */
+  readonly discoveredLegistarClients?: readonly DiscoveredLegistarClient[];
   /** Live-verified vendor mirrors & portals from `data/discovered/exa-vendor-mirrors-and-portals.json`. */
   readonly discoveredPortals?: readonly DiscoveredMeetingPortal[];
   /** Live-verified county directories from `data/discovered/exa-county-directories.json`. */
@@ -1586,13 +1614,15 @@ export function discoveredCrawlablePortalsForState(
 
 /** The registers from `data/`. */
 export async function loadBodiesRegisters(): Promise<BodiesRegisters> {
-  const [sources, registries, verified, legistar, discoveredRegistries] = await Promise.all([
-    loadSources(),
-    loadCrawlRegistries(),
-    loadGoverningBodies(),
-    loadLegistarDiscovery(),
-    loadAllDiscoveredRegistries(),
-  ]);
+  const [sources, registries, verified, legistar, discoveredRegistries, discoveredLegistarClients] =
+    await Promise.all([
+      loadSources(),
+      loadCrawlRegistries(),
+      loadGoverningBodies(),
+      loadLegistarDiscovery(),
+      loadAllDiscoveredRegistries(),
+      loadDiscoveredLegistarClients().catch(() => [] as readonly DiscoveredLegistarClient[]),
+    ]);
   return {
     termsDecisions: new Map(registries.termsDecisions.map((row) => [row.host, row.decision])),
     excludedHosts: new Set(
@@ -1600,6 +1630,7 @@ export async function loadBodiesRegisters(): Promise<BodiesRegisters> {
     ),
     verifiedUnits: new Set(verified.map((entry) => entry.unit_key)),
     legistarClients: legistar.clients,
+    discoveredLegistarClients,
     discoveredPortals: discoveredRegistries.meetingPortals,
     discoveredCountyDirectories: discoveredRegistries.countyDirectories,
     discoveredRegistries,
@@ -3189,9 +3220,16 @@ export function heldDiscoveryCandidatesForState(
   state: string,
   index: HeldDiscoveriesIndex = loadHeldDiscoveriesSync(),
   newEnglandBoards: NewEnglandBoardPagesFile = loadNewEnglandBoardPagesSync(),
+  resolver?: HeldBoardUnitKeyResolverInput | HeldBoardUnitKeyIndex,
 ): ReadonlyMap<string, readonly SiteCandidate[]> {
   const upper = state.trim().toUpperCase();
   const byUnit = new Map<string, SiteCandidate[]>();
+  const unitKeyIndex: HeldBoardUnitKeyIndex | undefined =
+    resolver === undefined
+      ? undefined
+      : 'byStateKindName' in resolver
+        ? resolver
+        : buildHeldBoardUnitKeyIndex(resolver);
   const addCandidate = (unitKey: string, url: string, pages?: readonly CandidatePage[]) => {
     if (!url.startsWith('https://') || forbiddenPlatformOfUrl(url) !== null) return;
     let list = byUnit.get(unitKey);
@@ -3221,8 +3259,12 @@ export function heldDiscoveryCandidatesForState(
   };
 
   for (const entry of index.heldBoards.entries) {
-    if (entry.state === upper && entry.unit_key !== undefined) {
-      addCandidate(entry.unit_key, entry.url);
+    if (entry.state !== upper) continue;
+    const unitKey = resolveHeldBoardUnitKey(entry, unitKeyIndex);
+    if (unitKey === null) continue;
+    const safe = safeHttpsUrl(entry.url);
+    if (safe !== null) {
+      addCandidate(unitKey, safe);
     }
   }
   for (const entry of index.singleBoardWatches.entries) {
@@ -3333,9 +3375,63 @@ export function bodiesDiscoverStage(options: BodiesStageOptions = {}): StageModu
       const fromSiteTables = (options.officialSiteTables ?? officialSiteTableCandidatesForState)(
         state,
       );
-      const fromHeldDiscoveries = (options.heldDiscoveries ?? heldDiscoveryCandidatesForState)(
-        state,
-      );
+      let fromHeldDiscoveries: ReadonlyMap<string, readonly SiteCandidate[]>;
+      if (options.heldDiscoveries !== undefined) {
+        fromHeldDiscoveries = options.heldDiscoveries(state);
+      } else {
+        const [expandedRefs, knownRefs] = await Promise.all([
+          loadStageRows(ctx, 's04-expand', state, OFFICE_REFS_FILE, OfficeRefRowSchema).catch(
+            () => null,
+          ),
+          loadStageRows(ctx, 's02-known', state, OFFICE_REFS_FILE, OfficeRefRowSchema).catch(
+            () => null,
+          ),
+        ]);
+        const unitKeyByOfficeSlug = new Map<string, string>();
+        for (const ref of [...(expandedRefs ?? []), ...(knownRefs ?? [])]) {
+          if (!unitKeyByOfficeSlug.has(ref.slug)) {
+            unitKeyByOfficeSlug.set(ref.slug, ref.jurisdiction_key);
+          }
+        }
+        const countyNameByKey = new Map<string, string>();
+        const countyNameByGeoid = new Map<string, string>();
+        for (const unit of jurisdictions) {
+          if (unit.state !== state || unit.kind !== 'county') continue;
+          countyNameByKey.set(unit.source_key, unit.name);
+          if (unit.source_key.startsWith('census:')) {
+            const geoid =
+              listing.get(unit.source_key.slice('census:'.length))?.county_geoid ?? null;
+            if (geoid !== null && !countyNameByGeoid.has(geoid)) {
+              countyNameByGeoid.set(geoid, unit.name);
+            }
+          }
+        }
+        const heldResolver = buildHeldBoardUnitKeyIndex({
+          unitKeyByOfficeSlug,
+          jurisdictions: jurisdictions.map((unit) => {
+            const geoid = unit.source_key.startsWith('census:')
+              ? (listing.get(unit.source_key.slice('census:'.length))?.county_geoid ?? null)
+              : null;
+            const county =
+              (unit.parent_key !== null ? countyNameByKey.get(unit.parent_key) : undefined) ??
+              (geoid !== null ? countyNameByGeoid.get(geoid) : undefined) ??
+              null;
+            return {
+              source_key: unit.source_key,
+              state: unit.state,
+              kind: unit.kind,
+              name: unit.name,
+              county,
+            };
+          }),
+        });
+        fromHeldDiscoveries = heldDiscoveryCandidatesForState(
+          state,
+          undefined,
+          undefined,
+          heldResolver,
+        );
+      }
       let extra = mergeExtraCandidates(
         mergeExtraCandidates(fromExtra, fromSiteTables),
         fromHeldDiscoveries,
@@ -3411,6 +3507,7 @@ export function bodiesDiscoverStage(options: BodiesStageOptions = {}): StageModu
         registers.legistarClients,
         extra,
         registered,
+        registers.discoveredLegistarClients ?? [],
       );
       const previous = {
         bodies: (await loadStoredBodies(ctx, state)) ?? [],

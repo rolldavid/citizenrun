@@ -159,7 +159,14 @@ export function parseVendorSummary(text: string, today: string): VendorFinancial
   ]);
   const reportDate = firstDateField(
     obj,
-    ['reportEndDate', 'periodEndDate', 'endDate', 'lastReportEndDate', 'endingDate'],
+    [
+      'reportEndDate',
+      'periodEndDate',
+      'endDate',
+      'lastReportEndDate',
+      'endingDate',
+      'lastFilingDate',
+    ],
     today,
   );
   return { raisedCents, spentCents, cashOnHandCents, reportDate };

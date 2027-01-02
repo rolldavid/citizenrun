@@ -5,6 +5,12 @@
 import { arSosEntry } from '../../sources/states/ar-sos.ts';
 import { azSosEntry } from '../../sources/states/az-sos.ts';
 import { caCalaccessEntry } from '../../sources/states/ca-calaccess.ts';
+import {
+  parseOaklandF460Rows,
+  parseSfF460SummaryRows,
+  readOaklandF460Summaries,
+  readSfF460Summaries,
+} from '../../sources/states/ca-f460-summary.ts';
 import { caLaethicsEntry } from '../../sources/states/ca-laethics.ts';
 import { caSfethicsEntry } from '../../sources/states/ca-sfethics.ts';
 import { coTracerEntry, readCoTracerRaceSummaries } from '../../sources/states/co-tracer.ts';
@@ -15,6 +21,7 @@ import { gaEthicsEntry } from '../../sources/states/ga-ethics.ts';
 import { hiCscEntry } from '../../sources/states/hi-csc.ts';
 import { iaEcdbEntry } from '../../sources/states/ia-ecdb.ts';
 import { idSosEntry } from '../../sources/states/id-sos.ts';
+import { parseIlSbeBulkTables, readIlSbeFiledReports } from '../../sources/states/il-sbe-cf.ts';
 import { ksSosEntry } from '../../sources/states/ks-sos.ts';
 import {
   fetchKyKrefExemptionMarks,
@@ -35,10 +42,27 @@ import {
   parseNcThresholdCertificates,
   readNcFiledReports,
 } from '../../sources/states/nc-sbe-cf.ts';
+import {
+  parseNdStatementPdfText,
+  readNdFiledStatements,
+} from '../../sources/states/nd-sos-statements.ts';
 import { ndSosEntry } from '../../sources/states/nd-sos.ts';
+import {
+  parseNjEntityFilingRecords,
+  parseNjReportPdfText,
+  readNjElecFilings,
+} from '../../sources/states/nj-elec-filings.ts';
 import { njElecEntry } from '../../sources/states/nj-elec.ts';
 import { nyBoeEntry } from '../../sources/states/ny-boe.ts';
+import {
+  parseNycOpenSummaryRows,
+  readNycOpenSummaries,
+} from '../../sources/states/ny-nyccfb-summary.ts';
 import { nyNyccfbEntry } from '../../sources/states/ny-nyccfb.ts';
+import {
+  computePaCommitteeCashSummaries,
+  readPaComputedCashArchive,
+} from '../../sources/states/pa-dos-cash.ts';
 import { paDosEntry } from '../../sources/states/pa-dos.ts';
 import { scEthicsEntry } from '../../sources/states/sc-ethics.ts';
 import { parseTnReportSummary, readTnFiledReports } from '../../sources/states/tn-tncamp.ts';
@@ -185,15 +209,27 @@ export const STATE_NO_REPORT_MARK_READERS = Object.freeze({
   WA: { parse: parseWaMiniReportingMarks },
   NC: { parse: parseNcThresholdCertificates },
   FL: { parse: parseFlDosWaiverMarks, fetch: fetchFlDosWaiverMarks },
+  NJ: { parse: parseNjEntityFilingRecords },
 });
 
 /**
- * Registry of standalone filed-report summary readers for DN-232 (NC CFDocLkup, TN tncamp,
- * CO TRACER race page, WA PDC C4 dataset `7qr9-q2c9`).
+ * Registry of standalone filed-report and open summary readers for state and city campaign
+ * finance portals.
  */
 export const STATE_FILED_REPORT_READERS = Object.freeze({
   NC: { read: readNcFiledReports },
   TN: { read: readTnFiledReports, parseSummary: parseTnReportSummary },
   CO: { read: readCoTracerRaceSummaries },
   WA: { parseC4: parseWaC4FiledReports },
+  NJ: {
+    read: readNjElecFilings,
+    parseCsv: parseNjEntityFilingRecords,
+    parsePdf: parseNjReportPdfText,
+  },
+  IL: { read: readIlSbeFiledReports, parseBulk: parseIlSbeBulkTables },
+  ND: { read: readNdFiledStatements, parsePdf: parseNdStatementPdfText },
+  PA: { read: readPaComputedCashArchive, computeCash: computePaCommitteeCashSummaries },
+  'CA-SF': { read: readSfF460Summaries, parse: parseSfF460SummaryRows },
+  'CA-OAK': { read: readOaklandF460Summaries, parse: parseOaklandF460Rows },
+  'NY-NYC': { read: readNycOpenSummaries, parse: parseNycOpenSummaryRows },
 });

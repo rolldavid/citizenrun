@@ -821,6 +821,13 @@ export function makeS03Pay(deps: S03PayDeps = defaultS03PayDeps()): S03PayModule
           });
         } else {
           counts[`matched_units:${id}`] = countMatchedUnitsByRegister(result.rows).get(id) ?? 0;
+          if (result.rows.length === 0) {
+            counts[`register_zero_rows:${id}`] = 1;
+            ctx.log.warn('s03_pay.register_zero_rows', {
+              register: id,
+              state,
+            });
+          }
           appendAll(registerOut, result.rows);
         }
         counts[`register_failed:${id}`] = 0;
@@ -949,6 +956,8 @@ export function makeS03Pay(deps: S03PayDeps = defaultS03PayDeps()): S03PayModule
           out[id] = edition;
           if (edition !== null) {
             editions.set(id, edition);
+          } else {
+            ctx.log.warn('s03_pay.fetch_zero_rows', { register: id });
           }
         } catch (error) {
           out[id] = null;

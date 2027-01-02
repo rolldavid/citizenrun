@@ -1,0 +1,5155 @@
+{
+  "schema_version": 1,
+  "table_id": "tn-minimum-2027",
+  "basis": "statutory_floor",
+  "year": 2027,
+  "source": "UT CTAS County Officer Salary Schedule (T.C.A. 8-24-102)",
+  "source_url": "https://county.ctas.tennessee.edu/api/public/salaries/2027",
+  "covers": "Lowest lawful annual salary for FY2027 (July 2026 to June 2027); counties may pay more.",
+  "rows": [
+    {
+      "slug": "tn-anderson-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11774900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-anderson-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11774900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-anderson-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11774900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-anderson-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13600000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-anderson-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11774900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-anderson-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12952400,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-anderson-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11774900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-bedford-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-bedford-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-bedford-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-bedford-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13081500,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-bedford-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-bedford-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12458600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-bedford-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-benton-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-benton-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-benton-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-benton-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11167700,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-benton-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-benton-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10635900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-benton-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-bledsoe-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-bledsoe-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-bledsoe-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-bledsoe-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11167700,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-bledsoe-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-bledsoe-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10635900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-bledsoe-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-blount-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12583000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-blount-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12583000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-blount-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12583000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-blount-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 14533400,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-blount-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12583000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-blount-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13841300,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-blount-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12583000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-bradley-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12044200,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-bradley-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12044200,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-bradley-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12044200,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-bradley-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13911000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-bradley-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12044200,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-bradley-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13248600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-bradley-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12044200,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-campbell-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-campbell-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-campbell-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-campbell-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12044300,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-campbell-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-campbell-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11470800,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-campbell-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-cannon-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-cannon-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-cannon-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-cannon-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11167700,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-cannon-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-cannon-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10635900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-cannon-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-carroll-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-carroll-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-carroll-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-carroll-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11629600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-carroll-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-carroll-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11075800,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-carroll-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-carter-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-carter-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-carter-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-carter-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13081500,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-carter-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-carter-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12458600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-carter-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-cheatham-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-cheatham-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-cheatham-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-cheatham-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12044300,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-cheatham-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-cheatham-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11470800,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-cheatham-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-chester-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-chester-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-chester-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-chester-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11167700,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-chester-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-chester-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10635900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-chester-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-claiborne-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-claiborne-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-claiborne-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-claiborne-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11629600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-claiborne-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-claiborne-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11075800,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-claiborne-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-clay-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-clay-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-clay-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-clay-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10532400,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-clay-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-clay-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10030900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-clay-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-cocke-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-cocke-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-cocke-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-cocke-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12044300,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-cocke-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-cocke-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11470800,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-cocke-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-coffee-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-coffee-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-coffee-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-coffee-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13081500,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-coffee-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-coffee-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12458600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-coffee-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-crockett-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-crockett-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-crockett-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-crockett-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11167700,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-crockett-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-crockett-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10635900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-crockett-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-cumberland-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11774900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-cumberland-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11774900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-cumberland-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11774900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-cumberland-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13600000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-cumberland-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11774900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-cumberland-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12952400,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-cumberland-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11774900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-decatur-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-decatur-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-decatur-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-decatur-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10532400,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-decatur-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-decatur-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10030900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-decatur-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-dekalb-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-dekalb-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-dekalb-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-dekalb-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11167700,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-dekalb-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-dekalb-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10635900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-dekalb-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-dickson-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-dickson-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-dickson-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-dickson-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13081500,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-dickson-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-dickson-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12458600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-dickson-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-dyer-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-dyer-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-dyer-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-dyer-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12044300,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-dyer-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-dyer-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11470800,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-dyer-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-fayette-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-fayette-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-fayette-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-fayette-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12044300,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-fayette-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-fayette-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11470800,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-fayette-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-fentress-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-fentress-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-fentress-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-fentress-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11167700,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-fentress-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-fentress-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10635900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-fentress-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-franklin-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-franklin-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-franklin-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-franklin-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12044300,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-franklin-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-franklin-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11470800,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-franklin-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-gibson-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-gibson-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-gibson-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-gibson-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13081500,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-gibson-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-gibson-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12458600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-gibson-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-giles-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-giles-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-giles-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-giles-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11629600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-giles-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-giles-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11075800,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-giles-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-grainger-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-grainger-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-grainger-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-grainger-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11629600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-grainger-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-grainger-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11075800,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-grainger-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-greene-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11774900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-greene-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11774900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-greene-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11774900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-greene-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13600000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-greene-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11774900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-greene-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12952400,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-greene-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11774900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-grundy-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-grundy-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-grundy-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-grundy-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11167700,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-grundy-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-grundy-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10635900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-grundy-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hamblen-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11774900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hamblen-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11774900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hamblen-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11774900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hamblen-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13600000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hamblen-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11774900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hamblen-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12952400,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hamblen-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11774900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hamilton-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 16264600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hamilton-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 16264600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hamilton-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 16264600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hamilton-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 18785700,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hamilton-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 16264600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hamilton-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 17891100,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hamilton-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 16264600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hancock-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hancock-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hancock-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hancock-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10532400,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hancock-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hancock-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10030900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hancock-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hardeman-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hardeman-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hardeman-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hardeman-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11629600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hardeman-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hardeman-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11075800,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hardeman-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hardin-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hardin-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hardin-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hardin-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11629600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hardin-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hardin-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11075800,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hardin-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hawkins-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hawkins-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hawkins-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hawkins-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13081500,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hawkins-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hawkins-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12458600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hawkins-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-haywood-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-haywood-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-haywood-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-haywood-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11167700,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-haywood-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-haywood-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10635900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-haywood-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-henderson-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-henderson-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-henderson-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-henderson-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11629600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-henderson-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-henderson-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11075800,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-henderson-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-henry-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-henry-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-henry-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-henry-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11629600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-henry-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-henry-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11075800,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-henry-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hickman-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hickman-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hickman-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hickman-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11629600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hickman-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hickman-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11075800,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-hickman-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-houston-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-houston-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-houston-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-houston-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10532400,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-houston-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-houston-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10030900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-houston-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-humphreys-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-humphreys-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-humphreys-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-humphreys-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11167700,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-humphreys-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-humphreys-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10635900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-humphreys-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-jackson-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-jackson-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-jackson-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-jackson-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11167700,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-jackson-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-jackson-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10635900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-jackson-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-jefferson-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-jefferson-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-jefferson-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-jefferson-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13081500,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-jefferson-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-jefferson-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12458600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-jefferson-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-johnson-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-johnson-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-johnson-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-johnson-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11167700,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-johnson-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-johnson-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10635900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-johnson-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-knox-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 17431900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-knox-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 17431900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-knox-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 17431900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-knox-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 20133900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-knox-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 17431900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-knox-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 19175100,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-knox-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 17431900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-lake-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-lake-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-lake-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-lake-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10532400,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-lake-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-lake-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10030900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-lake-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-lauderdale-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-lauderdale-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-lauderdale-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-lauderdale-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11629600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-lauderdale-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-lauderdale-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11075800,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-lauderdale-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-lawrence-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-lawrence-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-lawrence-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-lawrence-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12044300,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-lawrence-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-lawrence-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11470800,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-lawrence-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-lewis-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-lewis-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-lewis-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-lewis-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11167700,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-lewis-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-lewis-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10635900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-lewis-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-lincoln-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-lincoln-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-lincoln-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-lincoln-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12044300,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-lincoln-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-lincoln-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11470800,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-lincoln-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-loudon-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-loudon-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-loudon-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-loudon-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13081500,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-loudon-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-loudon-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12458600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-loudon-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-macon-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-macon-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-macon-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-macon-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11629600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-macon-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-macon-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11075800,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-macon-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-madison-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12044200,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-madison-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12044200,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-madison-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12044200,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-madison-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13911000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-madison-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12044200,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-madison-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13248600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-madison-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12044200,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-marion-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-marion-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-marion-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-marion-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11629600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-marion-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-marion-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11075800,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-marion-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-marshall-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-marshall-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-marshall-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-marshall-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12044300,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-marshall-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-marshall-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11470800,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-marshall-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-maury-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12044200,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-maury-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12044200,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-maury-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12044200,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-maury-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13911000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-maury-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12044200,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-maury-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13248600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-maury-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12044200,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-mcminn-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-mcminn-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-mcminn-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-mcminn-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13081500,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-mcminn-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-mcminn-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12458600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-mcminn-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-mcnairy-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-mcnairy-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-mcnairy-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-mcnairy-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11629600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-mcnairy-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-mcnairy-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11075800,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-mcnairy-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-meigs-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-meigs-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-meigs-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-meigs-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11167700,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-meigs-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-meigs-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10635900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-meigs-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-monroe-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-monroe-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-monroe-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-monroe-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12044300,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-monroe-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-monroe-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11470800,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-monroe-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-montgomery-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 14738000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-montgomery-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 14738000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-montgomery-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 14738000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-montgomery-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 17022400,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-montgomery-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 14738000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-montgomery-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 16211800,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-montgomery-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 14738000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-morgan-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-morgan-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-morgan-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-morgan-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11167700,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-morgan-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-morgan-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10635900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-morgan-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-obion-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-obion-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-obion-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-obion-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11629600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-obion-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-obion-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11075800,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-obion-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-overton-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-overton-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-overton-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-overton-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11629600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-overton-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-overton-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11075800,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-overton-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-perry-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-perry-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-perry-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-perry-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10532400,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-perry-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-perry-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10030900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-perry-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-pickett-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-pickett-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-pickett-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-pickett-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10532400,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-pickett-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-pickett-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10030900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-pickett-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-polk-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-polk-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-polk-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-polk-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11167700,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-polk-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-polk-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10635900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-polk-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-putnam-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11774900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-putnam-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11774900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-putnam-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11774900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-putnam-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13600000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-putnam-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11774900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-putnam-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12952400,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-putnam-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11774900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-rhea-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-rhea-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-rhea-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-rhea-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11629600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-rhea-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-rhea-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11075800,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-rhea-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-roane-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-roane-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-roane-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-roane-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13081500,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-roane-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-roane-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12458600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-roane-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-robertson-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11774900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-robertson-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11774900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-robertson-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11774900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-robertson-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13600000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-robertson-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11774900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-robertson-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12952400,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-robertson-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11774900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-rutherford-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 16264600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-rutherford-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 16264600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-rutherford-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 16264600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-rutherford-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 18785700,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-rutherford-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 16264600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-rutherford-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 17891100,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-rutherford-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 16264600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-scott-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-scott-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-scott-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-scott-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11167700,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-scott-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-scott-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10635900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-scott-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-sequatchie-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-sequatchie-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-sequatchie-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-sequatchie-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11167700,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-sequatchie-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-sequatchie-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10635900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-sequatchie-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-sevier-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12044200,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-sevier-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12044200,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-sevier-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12044200,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-sevier-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13911000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-sevier-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12044200,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-sevier-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13248600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-sevier-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12044200,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-shelby-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 17431900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-shelby-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 17431900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-shelby-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 20133900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-shelby-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 17431900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-shelby-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 19175100,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-shelby-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 17431900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-smith-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-smith-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-smith-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-smith-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11167700,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-smith-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-smith-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10635900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-smith-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-stewart-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-stewart-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-stewart-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-stewart-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11167700,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-stewart-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-stewart-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10635900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-stewart-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-sullivan-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13122000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-sullivan-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13122000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-sullivan-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13122000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-sullivan-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 15155900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-sullivan-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13122000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-sullivan-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 14434200,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-sullivan-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13122000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-sumner-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 14199300,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-sumner-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 14199300,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-sumner-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 14199300,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-sumner-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 16400200,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-sumner-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 14199300,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-sumner-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 15619200,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-sumner-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 14199300,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-tipton-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-tipton-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-tipton-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-tipton-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13081500,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-tipton-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-tipton-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12458600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-tipton-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11326000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-unicoi-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-unicoi-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-unicoi-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-unicoi-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11167700,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-unicoi-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-unicoi-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10635900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-unicoi-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-union-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-union-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-union-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-union-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11167700,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-union-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-union-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10635900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-union-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-van-buren-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-van-buren-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-van-buren-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-van-buren-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10532400,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-van-buren-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-van-buren-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10030900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-van-buren-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9119000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-warren-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-warren-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-warren-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-warren-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12044300,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-warren-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-warren-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11470800,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-warren-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10428000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-washington-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12583000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-washington-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12583000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-washington-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12583000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-washington-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 14533400,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-washington-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12583000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-washington-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13841300,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-washington-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 12583000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-wayne-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-wayne-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-wayne-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-wayne-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11167700,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-wayne-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-wayne-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10635900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-wayne-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 9669000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-weakley-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-weakley-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-weakley-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-weakley-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11629600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-weakley-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-weakley-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11075800,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-weakley-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-white-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-white-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-white-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-white-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11629600,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-white-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-white-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 11075800,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-white-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 10068900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-williamson-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 15276800,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-williamson-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 15276800,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-williamson-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 15276800,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-williamson-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 17644700,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-williamson-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 15276800,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-williamson-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 16804500,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-williamson-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 15276800,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-wilson-county-assessor-of-property",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13122000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-wilson-county-circuit-court-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13122000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-wilson-county-clerk",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13122000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-wilson-county-mayor",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 15155900,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-wilson-county-register-of-deeds",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13122000,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-wilson-county-sheriff",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 14434200,
+      "period": "year",
+      "year": 2027
+    },
+    {
+      "slug": "tn-wilson-county-trustee",
+      "state": "TN",
+      "form": "minimum",
+      "amount_cents": 13122000,
+      "period": "year",
+      "year": 2027
+    }
+  ]
+}

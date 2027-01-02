@@ -1,0 +1,6723 @@
+{
+  "schema_version": 1,
+  "table_id": "ny-board-lines-2025",
+  "basis": "board_average_paid",
+  "year": 2025,
+  "source": "New York Office of the State Comptroller Local Government Financial Data (2025)",
+  "source_url": "https://wwe1.osc.state.ny.us/localgov/findata/level3zip/2025_all_classes.zip",
+  "covers": "Board expenditure line divided by seat count; board average only, never single-person pay.",
+  "rows": [
+    {
+      "slug": "ny-adams-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 208600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-addison-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 97500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-afton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 296100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-alabama-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 241500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-albion-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 469200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-albion-town-council-2",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 255000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-alden-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1350600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-alexander-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 258500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-alexandria-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 385700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-alfred-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 146200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-allegany-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 675000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-allen-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 51600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-alma-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 124800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-almond-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 162300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-altona-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 490200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-amboy-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 250000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-amenia-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 511600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-amherst-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 5240500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-amity-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 150000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-amsterdam-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 675000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-ancram-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 330500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-andes-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 400000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-angelica-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 150000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-annsville-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 349400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-antwerp-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 240000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-arcade-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 152400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-arcadia-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 687400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-argyle-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 225400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-arietta-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 708300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-arkwright-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 150000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-ashford-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 336600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-ashland-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 125000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-ashland-town-council-2",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 468300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-athens-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 482700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-attica-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 287100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-augusta-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 250000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-aurelius-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 287800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-aurora-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1197900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-austerlitz-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 265700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-ava-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 372000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-avoca-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 300000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-avon-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 731400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-babylon-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 13763400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-bainbridge-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 287300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-ballston-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1220500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-bangor-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 350000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-barker-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 406900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-barre-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 247700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-barrington-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 200000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-barton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 368000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-batavia-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1475000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-bath-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 486300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-bedford-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1906400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-beekman-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 751400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-beekmantown-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1022600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-belfast-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 100000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-bellmont-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 300000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-benson-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 334200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-benton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 205000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-bergen-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 411700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-berkshire-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 150000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-berlin-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 200000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-berne-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 256500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-bethany-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 141900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-bethel-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1934500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-bethlehem-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1832800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-big-flats-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 717900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-binghamton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 750000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-birdsall-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 51200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-black-brook-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 667400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-bleecker-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 197800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-blenheim-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 189000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-blooming-grove-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2321400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-bolivar-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 121900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-bolton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1021400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-bombay-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 256200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-boonville-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 345600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-boston-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1003300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-bovina-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 327200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-boylston-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 150000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-bradford-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 150000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-brandon-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 250000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-brasher-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 500000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-bridgewater-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 321100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-brighton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 590800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-brighton-town-council-2",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2673800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-bristol-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 341400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-brookfield-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 253300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-brookhaven-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 37356800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-broome-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 230000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-brownville-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 400000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-brunswick-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1375500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-brutus-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 361200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-burke-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 262500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-burlington-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 100000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-burns-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 128300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-busti-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 530800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-butler-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 257500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-byron-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 310100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-caledonia-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 520600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-callicoon-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 519000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-cambria-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 867100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-camden-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 400000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-cameron-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 150000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-camillus-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2173400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-campbell-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 222400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-canaan-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 190000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-canadice-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 264800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-canajoharie-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 179500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-canandaigua-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 444500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-candor-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 312000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-caneadea-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 125000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-canisteo-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 250000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-canton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 624500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-cape-vincent-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 372100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-carlisle-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 207400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-carlton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 374200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-carmel-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2482600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-caroga-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-caroline-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 309700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-carroll-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 156700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-castile-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 312200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-catharine-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 100000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-catlin-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 275000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-cato-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 156200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-caton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 130400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-catskill-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 875500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-cayuta-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 100000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-cazenovia-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 459700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-centerville-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 100000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-champion-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 410000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-champlain-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 652500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-charleston-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 213500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-charlotte-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 156000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-charlton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1742000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-chateaugay-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 468800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-chatham-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 480000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-chautauqua-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 651000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-chazy-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 500000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-cheektowaga-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 5675800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-chemung-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 320000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-chenango-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1379000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-cherry-creek-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 150000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-cherry-valley-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 300000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-chester-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1811600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-chester-town-council-2",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 642600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-chesterfield-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 624600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-chili-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2347500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-cicero-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1155200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-cincinnatus-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 90000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-clarence-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2457100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-clarendon-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 384000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-clarkson-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 887200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-clarkstown-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 6109500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-clarksville-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 168000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-claverack-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 760000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-clay-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 3170600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-clayton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 500000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-clermont-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 280000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-clifton-park-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1876200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-clifton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 318800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-clinton-town-council-2",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 800700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-clymer-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-cochecton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 634100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-coeymans-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1350000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-cohocton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 288100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-colchester-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 387500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-colden-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 752300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-coldspring-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 87000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-colesville-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 638000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-collins-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 737700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-colonie-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 3653000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-colton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 354600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-columbia-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 200000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-columbus-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 233400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-concord-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1108100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-conesus-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 260000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-conesville-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 180000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-conewango-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 110000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-conklin-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1150000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-constable-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 275000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-constantia-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 400000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-copake-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 475000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-corinth-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 762500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-corning-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 429000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-cornwall-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1502200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-cortlandt-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2922600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-cortlandville-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1380400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-covert-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 160000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-covington-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 150000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-coxsackie-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 627700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-crawford-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1092000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-croghan-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 340000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-crown-point-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 526900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-cuba-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 91700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-cuyler-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 100000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-dannemora-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 687500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-dansville-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 160000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-danube-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 305000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-darien-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 450700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-davenport-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 181600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-day-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 650600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-dayton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 225100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-de-kalb-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 297500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-de-peyster-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 150000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-deerfield-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 575000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-deerpark-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1200000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-delaware-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 421900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-delhi-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 296000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-denmark-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 233000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-denning-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 159200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-deposit-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 306000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-dewitt-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2594200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-diana-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 200000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-dickinson-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1581600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-dickinson-town-council-2",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 270000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-dix-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 300000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-dover-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 746200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-dryden-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1091000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-duane-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 248900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-duanesburg-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 723600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-dunkirk-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 565200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-eagle-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 132000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-east-bloomfield-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 370700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-east-fishkill-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2272400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-east-greenbush-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1243600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-east-hampton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 11236900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-east-otto-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 148500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-eastchester-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2200000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-easton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 472800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-eaton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 240500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-eden-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1401000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-edwards-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 250000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-elba-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 210000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-elbridge-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 757600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-elizabethtown-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 389800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-ellery-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 410000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-ellicott-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 412000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-ellicottville-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 649900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-ellington-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 150000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-ellisburg-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 347100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-elmira-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 994900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-enfield-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 292100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-ephratah-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 247500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-erin-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 149900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-erwin-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1088300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-esopus-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 754200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-esperance-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 510000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-essex-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 291300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-evans-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1553200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-exeter-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 161200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-fabius-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 310000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-fallsburg-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1934800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-farmersville-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 169100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-farmington-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 689400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-fenner-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 227600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-fenton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1136000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-fine-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 281600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-fishkill-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1480200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-fleming-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 431700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-florida-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 527800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-floyd-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 868100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-forestburgh-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 730000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-forestport-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 688600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-fort-ann-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 360000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-fort-covington-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 500000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-fort-edward-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 533000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-fowler-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 151800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-frankfort-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 760600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-franklin-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-franklin-town-council-2",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 575000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-franklinville-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 325500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-freedom-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 388800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-fremont-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 275000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-fremont-town-council-2",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 307400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-french-creek-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 150000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-friendship-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 270300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-fulton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 172500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-gainesville-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 160000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-galen-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 232400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-gallatin-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 275000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-gardiner-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 728000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-gates-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1755800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-geddes-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1688400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-genesee-falls-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 110000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-genesee-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 125000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-geneseo-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 758100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-geneva-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 573000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-genoa-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 447400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-georgetown-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 204000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-german-flatts-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 831200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-german-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 92000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-germantown-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 300000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-gerry-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 250000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-ghent-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 389500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-gilboa-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 510000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-glen-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 267800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-glenville-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1000100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-gorham-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 485000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-goshen-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1841000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-gouverneur-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 401700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-grafton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 300000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-granby-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 379900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-grand-island-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2541000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-granger-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 80000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-granville-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 346400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-great-valley-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 275000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-greece-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1254800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-green-island-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 119600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-greenburgh-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 6069400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-greene-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 519100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-greenport-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 697200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-greenville-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 867400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-greenville-town-council-2",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 575000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-greenwich-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 400000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-greenwood-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 178000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-greig-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 348000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-groton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 443800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-grove-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 80000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-groveland-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 139000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-guilderland-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2933000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-guilford-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 261900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-hadley-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 458600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-hague-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 666600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-halcott-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 100000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-halfmoon-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2742900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-hamburg-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2608700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-hamden-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 200000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-hamilton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 677800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-hamlin-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 846200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-hammond-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 225200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-hampton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 63000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-hamptonburgh-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1209000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-hancock-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 434400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-hannibal-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 258900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-hanover-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 820100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-hardenburgh-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 268500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-harford-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 150000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-harmony-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 165000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-harpersfield-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 212500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-harrietstown-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 737000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-harrisburg-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 285400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-harrison-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2101400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-hartford-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 154400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-hartland-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 689800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-hastings-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 581800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-haverstraw-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 3427400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-hebron-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 93700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-hector-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 500000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-hempstead-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 72966400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-henderson-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 623100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-henrietta-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2007700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-herkimer-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 819400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-hermon-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 190000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-highland-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 627400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-highlands-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 524600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-hillsdale-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 636400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-hinsdale-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 237500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-holland-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 743700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-homer-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 250800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-hoosick-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 613200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-hope-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 419300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-hopewell-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-hopkinton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 282200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-horicon-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 665500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-hornellsville-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 639100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-horseheads-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1336400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-hounsfield-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 450000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-howard-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 225000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-humphrey-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-hunter-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 437000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-huntington-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 9476800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-hurley-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1078600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-huron-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 500000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-hyde-park-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1035400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-independence-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 109900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-indian-lake-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 605100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-ira-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 400000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-irondequoit-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1422400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-ischua-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 110000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-islip-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 19624100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-italy-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 219700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-ithaca-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2650600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-jackson-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 55000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-jasper-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 150000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-java-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 175000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-jay-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 649000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-jefferson-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 250000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-jerusalem-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 505900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-jewett-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 452900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-johnsburg-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 375000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-johnstown-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 358800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-junius-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 326100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-keene-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 591600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-kendall-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 385000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-kent-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1847000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-kiantone-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 190000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-kinderhook-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 337500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-kingsbury-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 721000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-kingston-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 457600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-kirkland-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 786600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-kirkwood-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 814400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-kortright-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 207000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-lafayette-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 357000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-lake-george-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2512200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-lake-luzerne-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 795500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-lake-pleasant-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 330800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-lancaster-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2229800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-lansing-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 974100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-laurens-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 239100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-lawrence-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 313500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-le-ray-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 980000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-le-roy-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 542400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-lebanon-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 212200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-ledyard-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 155000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-lee-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 892500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-leicester-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 386400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-lenox-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 750000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-leon-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 130000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-lewis-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 406600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-lewis-town-council-2",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 216500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-lewisboro-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1668300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-lewiston-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1651700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-lexington-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 300000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-leyden-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 220000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-liberty-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 950000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-lima-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 500000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-lincklaen-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 103000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-lincoln-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 136500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-lindley-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 153500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-lisbon-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 327800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-lisle-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 275000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-litchfield-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 150000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-little-falls-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 210000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-little-valley-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 200000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-livingston-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 391300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-livonia-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 906900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-locke-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 300000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-lockport-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1329700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-lodi-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 167800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-long-lake-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 454300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-lorraine-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 214500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-louisville-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 550000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-lowville-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 400000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-lumberland-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 889300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-lyme-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 607800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-lyndon-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 100000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-lyons-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 752500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-lyonsdale-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 235000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-lysander-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 800600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-macedon-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 909400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-machias-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 280000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-macomb-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 125000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-madison-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 240800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-madrid-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 291700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-maine-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 850600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-malone-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 832300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-malta-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1849300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-mamakating-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2070800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-mamaroneck-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 657400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-manchester-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 420100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-manheim-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 262600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-manlius-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2272200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-marathon-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 117500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-marbletown-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 835100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-marcellus-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 612000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-marcy-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1000000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-marilla-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1224000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-marion-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 640700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-marlborough-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 778800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-martinsburg-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 470000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-maryland-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 250000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-masonville-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 285400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-mayfield-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 517500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-mendon-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1122000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-mentz-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 240000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-meredith-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 165000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-mexico-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 283400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-middleburgh-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 250000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-middlebury-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 150000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-middlefield-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 262500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-middlesex-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 281700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-middletown-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 574400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-milan-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 780000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-milford-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 267800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-milo-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 425100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-milton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1305100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-mina-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 150000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-minden-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 304200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-minerva-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 486400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-minetto-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 422700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-minisink-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 556300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-mohawk-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 331400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-moira-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 182100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-montague-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 82500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-montezuma-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 321900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-montgomery-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1837200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-montour-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 150000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-moravia-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 373600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-moreau-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1362300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-morehouse-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 400000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-moriah-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 787000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-morristown-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 532500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-mount-hope-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1448100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-mount-morris-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 612000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-mount-pleasant-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 3391000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-murray-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 305400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-nanticoke-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 262500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-naples-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 504200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-napoli-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 120500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-nassau-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 400000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-neversink-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 738900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-new-albion-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 300000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-new-baltimore-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 525300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-new-berlin-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 489000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-new-bremen-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 300000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-new-castle-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1025000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-new-hartford-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1600000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-new-haven-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 315800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-new-hudson-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 100000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-new-lebanon-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 374500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-new-lisbon-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 158800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-new-paltz-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 799400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-new-scotland-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1167900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-new-windsor-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2087000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-newark-valley-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 422900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-newburgh-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 4498300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-newcomb-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1118400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-newfane-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 749700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-newfield-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 343800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-newport-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 240000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-newstead-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1295000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-niagara-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1597800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-nichols-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 721000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-niles-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 381700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-niskayuna-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 836000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-norfolk-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 537100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-north-castle-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1826100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-north-collins-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 691600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-north-dansville-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 402000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-north-east-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 603000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-north-elba-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1016100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-north-greenbush-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1101600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-north-harmony-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 239200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-north-hempstead-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 20103100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-north-norwich-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 90000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-north-salem-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1947100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-northampton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 411800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-northumberland-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 650000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-norwich-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 257100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-nunda-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 75000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-oakfield-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 329600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-ogden-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1490500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-ohio-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 224000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-olean-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 428600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-olive-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 995900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-oneonta-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 375600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-onondaga-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1359700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-ontario-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 771000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-oppenheim-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 216200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-orange-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 150000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-orangetown-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 3450000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-orangeville-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 225000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-orchard-park-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2347900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-orleans-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 639700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-ossian-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 165000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-ossining-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1308000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-oswegatchie-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 400000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-oswego-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 459700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-otego-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 330000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-otisco-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 340000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-otsego-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 168700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-otselic-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 96300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-otto-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 290000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-ovid-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 517500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-owego-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 831500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-oyster-bay-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 53981900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-palatine-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 283000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-palmyra-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 540800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-paris-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 399200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-parishville-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 281200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-parma-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 976300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-patterson-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 4206200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-pavilion-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 380000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-pawling-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1742700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-pelham-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 100000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-pembroke-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 625000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-pendleton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1236000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-penfield-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2375000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-perinton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1846000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-perry-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 270000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-perrysburg-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 311500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-persia-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 372400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-perth-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 328900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-peru-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 963900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-petersburgh-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 185400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-pharsalia-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 125000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-phelps-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 706400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-philadelphia-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 250000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-philipstown-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2929600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-piercefield-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 150000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-pike-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 73900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-pinckney-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 135000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-pine-plains-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 680000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-pitcairn-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 181500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-pitcher-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 104000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-pittsfield-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 186000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-pittsford-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2552500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-pittstown-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 975000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-plainfield-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 100000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-plattekill-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 715300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-plattsburgh-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1837200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-pleasant-valley-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 884000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-plymouth-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 210900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-poestenkill-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 315200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-poland-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 162500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-pomfret-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 426600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-pompey-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 470500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-portage-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 125000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-porter-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 826200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-portland-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 337500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-portville-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 210000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-potsdam-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 521500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-potter-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 200000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-poughkeepsie-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2150000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-pound-ridge-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1124800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-prattsburgh-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 157500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-prattsville-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 156000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-preble-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 180000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-preston-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-princetown-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 618000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-pulteney-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 250000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-putnam-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 299000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-putnam-valley-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1705800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-queensbury-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2123200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-ramapo-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 6027800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-randolph-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 133000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-rathbone-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 120000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-red-hook-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1006500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-red-house-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 57500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-redfield-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 250000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-remsen-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 210000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-rensselaerville-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 490000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-rhinebeck-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1350000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-richfield-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 227500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-richford-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 133800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-richland-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 574600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-richmond-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 373900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-richmondville-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 262400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-ridgeway-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 515000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-riga-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 922400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-ripley-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 290500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-riverhead-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 6930000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-rochester-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 776200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-rodman-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 325200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-romulus-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 391700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-root-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 158500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-roseboom-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 282000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-rosendale-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 921400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-rossie-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 59800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-rush-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 840400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-rushford-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 88700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-rutland-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 273000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-rye-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 658400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-salamanca-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 200000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-salem-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 142100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-salina-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1213400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-sand-lake-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 863600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-sanford-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 292500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-sangerfield-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 118100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-santa-clara-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 441200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-sardinia-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 858000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-saugerties-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1450000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-savannah-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 300000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-schaghticoke-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 694500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-schodack-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1250000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-schoharie-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 319000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-schroeppel-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 406800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-schroon-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 696500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-schuyler-falls-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 701100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-schuyler-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 532800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-scio-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 185000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-scipio-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 225000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-scott-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 100000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-scriba-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 802100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-sempronius-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 80000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-seneca-falls-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 3804800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-seneca-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 483100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-sharon-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 180000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-shawangunk-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1402000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-shelby-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 389800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-sheldon-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 315900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-shelter-island-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 5454600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-sherburne-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 243600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-sheridan-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 382200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-sherman-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 160000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-sidney-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 304900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-skaneateles-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 600400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-smithfield-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 165000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-smithtown-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 11378700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-smithville-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 130000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-smyrna-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 114200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-sodus-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 622200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-solon-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 200000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-somers-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1547600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-somerset-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 679500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-south-bristol-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 343600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-southampton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 11957900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-southeast-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2186800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-southold-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 4559500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-southport-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1125100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-spafford-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 300000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-sparta-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 260800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-spencer-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 274300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-springfield-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 180000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-springport-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 200000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-springwater-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 315700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-st-armand-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 608600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-st-johnsville-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 269400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-stafford-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 595200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-stanford-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 603800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-stark-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 250000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-starkey-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 240000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-stephentown-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 486900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-sterling-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 299800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-steuben-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 272500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-stillwater-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1010700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-stockbridge-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 370000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-stockholm-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 480000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-stockport-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 422700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-stockton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 464000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-stony-point-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2039200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-stratford-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 120900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-stuyvesant-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 311600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-sullivan-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1225500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-summit-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 168800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-sweden-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 967800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-taghkanic-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 300000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-theresa-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 139500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-thompson-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2237600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-throop-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 425200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-thurman-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 355000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-thurston-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 150000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-ticonderoga-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1278700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-tioga-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 256800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-tompkins-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 267900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-tonawanda-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2325100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-torrey-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 218600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-trenton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 720000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-triangle-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 309600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-troupsburg-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 114600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-truxton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 140000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-tully-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 333000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-tupper-lake-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 500000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-turin-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 250000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-tuscarora-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 120800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-tyre-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 500000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-tyrone-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 310000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-ulster-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 985800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-ulysses-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 558800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-unadilla-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 400000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-union-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1349000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-union-vale-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 616500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-urbana-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 253400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-van-buren-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1240600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-van-etten-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 346800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-varick-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 186400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-venice-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 140000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-vernon-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1000000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-verona-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 771200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-vestal-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1060100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-veteran-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 763100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-victor-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2115600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-victory-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 156100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-vienna-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 432000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-villenova-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 145000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-virgil-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 272500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-wales-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 798000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-walton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 315700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-walworth-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 527900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-wappinger-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1593400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-ward-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 60000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-warren-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 183800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-warrensburg-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 650400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-warsaw-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 219500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-warwick-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1287500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-washington-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 522000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-watson-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 468000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-wawarsing-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2250700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-wawayanda-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1345000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-wayland-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 315300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-wayne-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 183700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-webb-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 667400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-webster-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2231800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-wells-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 480100,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-wellsville-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 280700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-west-almond-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 73400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-west-bloomfield-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 350000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-west-monroe-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 400000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-west-seneca-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2114300,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-west-sparta-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 214200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-west-turin-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 400000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-west-union-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 157000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-westerlo-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 450000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-western-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 330000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-westfield-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 300000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-westford-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 130000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-westmoreland-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 500000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-westport-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 604600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-westville-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 250000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-wethersfield-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 153000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-wheatfield-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1914600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-wheatland-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 897600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-wheeler-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 95900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-white-creek-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 153200,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-whitehall-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 288800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-whitestown-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1136600,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-willet-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 130000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-williamson-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 683700,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-willing-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 186500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-willsboro-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 600000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-wilmington-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 578500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-wilna-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 750000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-wilson-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 683800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-wilton-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1659800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-windham-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1125000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-windsor-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 593900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-winfield-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 280900,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-wirt-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 132000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-wolcott-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 424800,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-woodbury-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1157000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-woodhull-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 200000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-woodstock-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 1279000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-worcester-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 251400,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-wright-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 145500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-yates-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 327500,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-york-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 618000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-yorkshire-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 439000,
+      "period": "year",
+      "year": 2025
+    },
+    {
+      "slug": "ny-yorktown-town-council",
+      "state": "NY",
+      "form": "board_average",
+      "amount_cents": 2517600,
+      "period": "year",
+      "year": 2025
+    }
+  ]
+}
