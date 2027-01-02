@@ -126,9 +126,9 @@
   topic_lines_live: false
   window_rule: two_year_dated
   topics_matched_on: null
-  official_hosts: [dos.elections.myflorida.com]
+  official_hosts: [dos.elections.myflorida.com, dos.fl.gov]
   totals_as_filed: false
-  state_site_url: https://dos.elections.myflorida.com/cgi-bin/TreSel.exe
+  state_site_url: https://dos.fl.gov/elections/candidates-committees/campaign-finance/
   itemisation_threshold_cents: 0
   itemisation_rule_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0106/Sections/0106.07.html
 - scope: GA
@@ -245,9 +245,9 @@
   topic_lines_live: false
   window_rule: two_year_dated
   topics_matched_on: null
-  official_hosts: [cers-ext.mt.gov]
+  official_hosts: [cers-ext.mt.gov, politicalpractices.mt.gov]
   totals_as_filed: false
-  state_site_url: https://cers-ext.mt.gov/CampaignTracker/public/search
+  state_site_url: https://politicalpractices.mt.gov/
   itemisation_threshold_cents: 5000
   itemisation_rule_url: https://mca.legmt.gov/bills/mca/title_0130/chapter_0370/part_0020/section_0060/0130-0370-0020-0060.html
 - scope: ND
@@ -267,7 +267,7 @@
   topics_matched_on: null
   official_hosts: [nadc-e.nebraska.gov, nadc.nebraska.gov]
   totals_as_filed: false
-  state_site_url: https://nadc-e.nebraska.gov/PublicSite/SearchPages/PoliticalRaceSearch.aspx
+  state_site_url: https://nadc.nebraska.gov/
   itemisation_threshold_cents: 25000
   itemisation_rule_url: https://nadc.nebraska.gov/
 - scope: NJ
@@ -318,9 +318,9 @@
   topic_lines_live: false
   window_rule: two_year_dated
   topics_matched_on: null
-  official_hosts: [apps.tn.gov]
+  official_hosts: [apps.tn.gov, www.tn.gov]
   totals_as_filed: false
-  state_site_url: https://apps.tn.gov/tncamp/public/cpsearch.htm
+  state_site_url: https://www.tn.gov/tref
   itemisation_threshold_cents: 10000
   itemisation_rule_url: https://www.tn.gov/tref/tref-candidates/tref-candidate-faqs.html
   auto_link: true
