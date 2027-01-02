@@ -67,6 +67,12 @@ export type FeedFormat =
   | 'nv_governor_orders'
   | 'sc_governor_orders'
   | 'fl_governor_orders'
+  | 'wa_governor_orders'
+  | 'va_governor_orders'
+  | 'il_governor_orders'
+  | 'wi_governor_orders'
+  | 'nc_governor_orders'
+  | 'de_governor_orders'
   | 'tx_ag_opinions'
   | 'rss'
   | 'sd_puc_orders';
@@ -100,6 +106,41 @@ const NY_ORDERS_PAGES = 30;
 const CA_ORDERS_PAGES = 10;
 const AL_ORDERS_PAGES = 15;
 const FL_ORDERS_PAGES = 30;
+const NC_ORDERS_PAGES = 20;
+
+/** Extracts official Illinois executive order detail HTML links from the listing page. */
+export function parseIlGovernorOrderLinks(html: string, pageUrl: string): string[] {
+  const $ = load(html);
+  const seen = new Set<string>();
+  const out: string[] = [];
+  $('body')
+    .first()
+    .find('a[href]')
+    .each((_, el) => {
+      const href = $(el).attr('href');
+      if (href === undefined) return;
+      let resolved: URL;
+      try {
+        resolved = new URL(href.trim(), pageUrl);
+      } catch {
+        return;
+      }
+      if (resolved.hostname.toLowerCase() !== 'www.illinois.gov') return;
+      if (
+        !/^\/government\/executive-orders\/executive-order\.executive-order-\d{4}-\d+[a-z]?\.[^/]+\.html$/iu.test(
+          resolved.pathname,
+        )
+      ) {
+        return;
+      }
+      resolved.protocol = 'https:';
+      resolved.hash = '';
+      if (seen.has(resolved.href)) return;
+      seen.add(resolved.href);
+      out.push(resolved.href);
+    });
+  return out;
+}
 
 /** Extracts official Nevada executive order detail links from a year index page. */
 export function parseNvGovernorOrderLinks(html: string, pageUrl: string): string[] {
@@ -236,6 +277,74 @@ export const REGULATORY_FEEDS: readonly RegulatoryFeed[] = [
         (_, page) =>
           `https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=${String(page)}`,
       ),
+  },
+  {
+    id: 'wa-governor-executive-orders',
+    family: 'governor_executive_order',
+    state: 'WA',
+    officeTypeId: GOVERNOR_OFFICE_TYPE,
+    format: 'wa_governor_orders',
+    hosts: ['governor.wa.gov'],
+    paged: false,
+    pages: () => [
+      'https://governor.wa.gov/office-governor/office/official-actions/executive-orders',
+    ],
+  },
+  {
+    id: 'va-governor-executive-orders',
+    family: 'governor_executive_order',
+    state: 'VA',
+    officeTypeId: GOVERNOR_OFFICE_TYPE,
+    format: 'va_governor_orders',
+    hosts: ['www.governor.virginia.gov'],
+    paged: false,
+    pages: () => ['https://www.governor.virginia.gov/executive-actions/'],
+  },
+  {
+    id: 'il-governor-executive-orders',
+    family: 'governor_executive_order',
+    state: 'IL',
+    officeTypeId: GOVERNOR_OFFICE_TYPE,
+    format: 'il_governor_orders',
+    hosts: ['www.illinois.gov'],
+    paged: false,
+    pages: () => ['https://www.illinois.gov/government/executive-orders.html'],
+    followLinks: parseIlGovernorOrderLinks,
+  },
+  {
+    id: 'wi-governor-executive-orders',
+    family: 'governor_executive_order',
+    state: 'WI',
+    officeTypeId: GOVERNOR_OFFICE_TYPE,
+    format: 'wi_governor_orders',
+    hosts: ['evers.wi.gov'],
+    paged: false,
+    pages: () => ['https://evers.wi.gov/Pages/Newsroom/Executive-Orders.aspx'],
+  },
+  {
+    id: 'nc-governor-executive-orders',
+    family: 'governor_executive_order',
+    state: 'NC',
+    officeTypeId: GOVERNOR_OFFICE_TYPE,
+    format: 'nc_governor_orders',
+    hosts: ['governor.nc.gov'],
+    paged: true,
+    pages: () =>
+      Array.from(
+        { length: NC_ORDERS_PAGES },
+        (_, page) =>
+          `https://governor.nc.gov/news/executive-orders${page === 0 ? '' : `?page=${String(page)}`}`,
+      ),
+  },
+  {
+    id: 'de-governor-executive-orders',
+    family: 'governor_executive_order',
+    state: 'DE',
+    officeTypeId: GOVERNOR_OFFICE_TYPE,
+    format: 'de_governor_orders',
+    hosts: ['governor.delaware.gov'],
+    paged: false,
+    pages: () => ['https://governor.delaware.gov/executive-orders/'],
   },
   {
     id: 'tx-ag-opinions',
@@ -1106,6 +1215,333 @@ export function parseFlGovernorOrders(html: string, pageUrl: string): ParsedPage
   return { acts, skipped: done() };
 }
 
+/**
+ * Washington Governor executive orders table: columns Number (`26-09`), Issued Date (`MM/DD/YYYY`),
+ * Title (linking the official PDF), Status, and Governor.
+ */
+export function parseWaGovernorOrders(html: string, pageUrl: string): ParsedPage {
+  const $ = load(html);
+  const { bump, done } = counter();
+  const acts: ListedAct[] = [];
+  $('body')
+    .first()
+    .find('table tbody tr, table tr')
+    .each((_, tr) => {
+      const cells = $(tr).children('td');
+      if (cells.length < 3) return;
+      const number = cleanSourceText(cells.eq(0).text());
+      const dateText = cleanSourceText(cells.eq(1).text());
+      const titleCell = cells.eq(2);
+      const link = titleCell.find('a[href]').first();
+      const title = cleanSourceText(link.length > 0 ? link.text() : titleCell.text());
+      if (!/^\d{2,4}-\d+[A-Za-z]?$/u.test(number) || title === '') {
+        bump('order_heading_unread');
+        return;
+      }
+      const date = parseUsSlashDate(dateText);
+      if (date === null) {
+        bump('order_date_unread');
+        return;
+      }
+      const href = link.attr('href');
+      const resolved = href !== undefined && href.trim() !== '' ? absolute(href, pageUrl) : pageUrl;
+      acts.push({
+        number,
+        identifier: number,
+        docket: null,
+        title,
+        actionText: title,
+        dateText,
+        date,
+        url: resolved,
+        documentUrl: /\.pdf(?:\?|$)/iu.test(resolved) ? resolved : null,
+      });
+    });
+  return { acts, skipped: done() };
+}
+
+const VA_ORDER_LINK_RE = /^(EO-\d+[A-Za-z]?)\s+(.+)$/su;
+
+/**
+ * Governor of Virginia executive actions page: each order entry links an official `/eo/*.pdf`
+ * (`EO-27 <title>`) followed by `~ <em>Month D, YYYY</em>`.
+ */
+export function parseVaGovernorOrders(html: string, pageUrl: string): ParsedPage {
+  const $ = load(html);
+  const { bump, done } = counter();
+  const acts: ListedAct[] = [];
+  $('body')
+    .first()
+    .find('a[href*="/eo/"]')
+    .each((_, a) => {
+      const heading = cleanSourceText($(a).text());
+      const match = VA_ORDER_LINK_RE.exec(heading);
+      if (match === null) {
+        bump('order_heading_unread');
+        return;
+      }
+      const container = $(a).closest('li, p, div');
+      const emDate = cleanSourceText(container.find('em').first().text());
+      const containerDateMatch =
+        emDate !== ''
+          ? emDate
+          : (/\b([A-Za-z]{3,9}\.?\s+\d{1,2},\s*\d{4})\b/u.exec(
+              cleanSourceText(container.text()),
+            )?.[1] ?? '');
+      const date = parseMonthDate(containerDateMatch);
+      if (date === null) {
+        bump('order_date_unread');
+        return;
+      }
+      const resolved = absolute($(a).attr('href') ?? '', pageUrl);
+      const code = match[1] ?? '';
+      acts.push({
+        number: code,
+        identifier: code,
+        docket: null,
+        title: (match[2] ?? '').trim(),
+        actionText: heading,
+        dateText: containerDateMatch,
+        date,
+        url: resolved,
+        documentUrl: /\.pdf(?:\?|$)/iu.test(resolved) ? resolved : null,
+      });
+    });
+  return { acts, skipped: done() };
+}
+
+const IL_ORDER_HEADING_RE = /\b(Executive\s+Order\s+(\d{4}-\d+[A-Za-z]?))\b/iu;
+const IL_DATE_RE = /\b([A-Za-z]{3,9}\.?\s+\d{1,2},\s*\d{4})\b/u;
+
+/**
+ * Governor of Illinois individual executive order HTML page: extracts `Executive Order YYYY-NN`,
+ * title, and signing date (`Month DD, YYYY`), plus optional official PDF link.
+ */
+export function parseIlGovernorOrderPage(html: string, pageUrl: string): ParsedPage {
+  const $ = load(html);
+  const { bump, done } = counter();
+  const root = $('main').length > 0 ? $('main').first() : $('body').first();
+  const clone = load(`<div>${root.html() ?? ''}</div>`);
+  clone('script, style, noscript, template').remove();
+  const text = cleanSourceText(clone('div').first().text());
+
+  const numMatch = IL_ORDER_HEADING_RE.exec(text);
+  if (numMatch === null) {
+    bump('order_heading_unread');
+    return { acts: [], skipped: done() };
+  }
+  const dateMatch = IL_DATE_RE.exec(text);
+  const dateText = dateMatch?.[1] !== undefined ? cleanSourceText(dateMatch[1]) : '';
+  const date = parseMonthDate(dateText);
+  if (date === null) {
+    bump('order_date_unread');
+    return { acts: [], skipped: done() };
+  }
+
+  // Extract title from h2/h3 or the text segment between the order heading and signing date.
+  const h2 = cleanSourceText(root.find('h2, h3').first().text());
+  let title = h2 !== '' && !IL_ORDER_HEADING_RE.test(h2) ? h2 : '';
+  if (title === '' && dateMatch !== null) {
+    const between = cleanSourceText(
+      text.slice(numMatch.index + numMatch[0].length, dateMatch.index),
+    );
+    if (between !== '' && between.length <= 400) title = between;
+  }
+  if (title === '') title = numMatch[1] ?? '';
+
+  let pdfUrl: string | null = null;
+  const pdfHref = root.find('a[href$=".pdf"]').first().attr('href');
+  if (pdfHref !== undefined && pdfHref.trim() !== '') {
+    pdfUrl = absolute(pdfHref, pageUrl);
+  }
+
+  return {
+    acts: [
+      {
+        number: numMatch[2] ?? '',
+        identifier: numMatch[1] ?? '',
+        docket: null,
+        title,
+        actionText: numMatch[1] ?? title,
+        dateText,
+        date,
+        url: pageUrl,
+        documentUrl: pdfUrl,
+      },
+    ],
+    skipped: done(),
+  };
+}
+
+const WI_ORDER_TITLE_RE = /Executive\s+Order\s*#?(\d+[A-Za-z]?)(?:\s*[:–—-]\s*(.+))?$/iu;
+
+/**
+ * Governor of Wisconsin executive orders SharePoint table: extracts each order's number (`#309`),
+ * title, official PDF URL, and `M/D/YYYY` signing date.
+ */
+export function parseWiGovernorOrders(html: string, pageUrl: string): ParsedPage {
+  const $ = load(html);
+  const { bump, done } = counter();
+  const acts: ListedAct[] = [];
+  const seen = new Set<string>();
+
+  $('body')
+    .first()
+    .find('table tr')
+    .each((_, tr) => {
+      const cells = $(tr).children('td');
+      if (cells.length < 4) return;
+      const cellTexts = cells.toArray().map((td) => cleanSourceText($(td).text()));
+      const titleIdx = cellTexts.findIndex((t) => WI_ORDER_TITLE_RE.test(t));
+      if (titleIdx < 0) return;
+
+      const rawTitle = cellTexts[titleIdx] ?? '';
+      const match = WI_ORDER_TITLE_RE.exec(rawTitle);
+      if (match === null) {
+        bump('order_heading_unread');
+        return;
+      }
+
+      // Locate official URL cell and M/D/YYYY date cell near the title cell.
+      const urlCandidate =
+        cellTexts.find((t) => /^https?:\/\/|^\/Documents\/|^\/Pages\//iu.test(t)) ??
+        $(tr).find('a[href*=".pdf"]').first().attr('href') ??
+        '';
+      const dateText = cellTexts.find((t) => parseUsSlashDate(t) !== null) ?? '';
+      const date = parseUsSlashDate(dateText);
+      if (date === null) {
+        bump('order_date_unread');
+        return;
+      }
+
+      const num = match[1] ?? '';
+      const dedupeKey = `${num}|${date}`;
+      if (seen.has(dedupeKey)) return;
+      seen.add(dedupeKey);
+
+      const resolved = urlCandidate !== '' ? absolute(urlCandidate, pageUrl) : pageUrl;
+      acts.push({
+        number: num,
+        identifier: `#${num}`,
+        docket: null,
+        title: (match[2] ?? '').trim() || rawTitle,
+        actionText: rawTitle,
+        dateText,
+        date,
+        url: resolved,
+        documentUrl: /\.pdf(?:\?|$)/iu.test(resolved) ? resolved : null,
+      });
+    });
+  return { acts, skipped: done() };
+}
+
+const NC_ORDER_HEADING_RE = /^(Executive\s+Order\s+(?:No\.?\s*)?(\d+[A-Za-z]?))\s*[:–—-]\s*(.+)$/su;
+
+/**
+ * Governor of North Carolina executive orders table (`?page=N`): each row links
+ * `Executive Order <n>: <title>` and carries a `Month D, YYYY` date column.
+ */
+export function parseNcGovernorOrders(html: string, pageUrl: string): ParsedPage {
+  const $ = load(html);
+  const { bump, done } = counter();
+  const acts: ListedAct[] = [];
+  $('body')
+    .first()
+    .find('table tbody tr, table tr')
+    .each((_, tr) => {
+      const cells = $(tr).children('td');
+      if (cells.length < 2) return;
+      const link = cells.eq(0).find('a[href]').first();
+      if (link.length === 0) return;
+      const heading = cleanSourceText(link.text());
+      const match = NC_ORDER_HEADING_RE.exec(heading);
+      if (match === null) {
+        bump('order_heading_unread');
+        return;
+      }
+      const dateText = cleanSourceText(cells.eq(1).text());
+      const date = parseMonthDate(dateText);
+      if (date === null) {
+        bump('order_date_unread');
+        return;
+      }
+      acts.push({
+        number: match[2] ?? '',
+        identifier: match[1] ?? '',
+        docket: null,
+        title: (match[3] ?? '').trim(),
+        actionText: heading,
+        dateText,
+        date,
+        url: absolute(link.attr('href') ?? '', pageUrl),
+        documentUrl: null,
+      });
+    });
+  return { acts, skipped: done() };
+}
+
+const DE_ORDER_HEADING_RE = /^(Executive\s+Order\s*#?(\d+[A-Za-z]?))$/iu;
+
+/**
+ * Governor of Delaware executive orders listing: each order card links `Executive Order #<n>` to
+ * its detail page, prints its title in `.my-1`, its signing date in `<span>Month D, YYYY</span>`,
+ * and an optional official PDF link.
+ */
+export function parseDeGovernorOrders(html: string, pageUrl: string): ParsedPage {
+  const $ = load(html);
+  const { bump, done } = counter();
+  const acts: ListedAct[] = [];
+  const seen = new Set<string>();
+
+  $('body')
+    .first()
+    .find('a[href*="/executive-orders/executive-order-"]')
+    .each((_, a) => {
+      const heading = cleanSourceText($(a).text());
+      const match = DE_ORDER_HEADING_RE.exec(heading);
+      if (match === null) return;
+
+      const resolved = absolute($(a).attr('href') ?? '', pageUrl);
+      if (seen.has(resolved)) return;
+      seen.add(resolved);
+
+      const card = $(a).parent();
+      const title = cleanSourceText(card.find('.my-1').first().text());
+      if (title === '') {
+        bump('order_heading_unread');
+        return;
+      }
+      let dateText = '';
+      let date: string | null = null;
+      for (const span of card.find('span').toArray()) {
+        const candidate = cleanSourceText($(span).text());
+        const parsed = parseMonthDate(candidate);
+        if (parsed !== null) {
+          dateText = candidate;
+          date = parsed;
+          break;
+        }
+      }
+      if (date === null) {
+        bump('order_date_unread');
+        return;
+      }
+      const pdfHref = card.find('a[href$=".pdf"]').first().attr('href') ?? null;
+      acts.push({
+        number: match[2] ?? '',
+        identifier: match[1] ?? heading,
+        docket: null,
+        title,
+        actionText: heading,
+        dateText,
+        date,
+        url: resolved,
+        documentUrl: pdfHref === null ? null : absolute(pdfHref, pageUrl),
+      });
+    });
+  return { acts, skipped: done() };
+}
+
 /** The parser of a feed's format. */
 export function parseFeedPage(feed: RegulatoryFeed, body: string, pageUrl: string): ParsedPage {
   switch (feed.format) {
@@ -1123,6 +1559,18 @@ export function parseFeedPage(feed: RegulatoryFeed, body: string, pageUrl: strin
       return parseScGovernorOrders(body, pageUrl);
     case 'fl_governor_orders':
       return parseFlGovernorOrders(body, pageUrl);
+    case 'wa_governor_orders':
+      return parseWaGovernorOrders(body, pageUrl);
+    case 'va_governor_orders':
+      return parseVaGovernorOrders(body, pageUrl);
+    case 'il_governor_orders':
+      return parseIlGovernorOrderPage(body, pageUrl);
+    case 'wi_governor_orders':
+      return parseWiGovernorOrders(body, pageUrl);
+    case 'nc_governor_orders':
+      return parseNcGovernorOrders(body, pageUrl);
+    case 'de_governor_orders':
+      return parseDeGovernorOrders(body, pageUrl);
     case 'tx_ag_opinions':
       return parseTxAgOpinions(body, pageUrl);
     case 'rss':

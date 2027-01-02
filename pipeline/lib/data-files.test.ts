@@ -3030,6 +3030,10 @@ describe('the state, local and lobbying reference files', () => {
     expect(records.legistarClients?.map((c) => c.client)).toEqual([
       'socrata-austin',
       'socrata-dallas',
+      'seattle',
+      'phoenix',
+      'oakland',
+      'sanantonio',
     ]);
     expect(records.priorOffice).toEqual([]);
     expect(records.localSalience?.length).toBe(4);

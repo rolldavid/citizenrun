@@ -864,6 +864,7 @@ export function enforcePartisanByLawOnDerivedHolders(input: {
   };
 
   const keptFacts: DerivedFact[] = [];
+  const keptPartyFactKeys = new Set<string>();
   for (const fact of input.partyFacts) {
     if (fact.table !== 'people' || fact.field !== 'party') {
       keptFacts.push(fact);
@@ -874,6 +875,7 @@ export function enforcePartisanByLawOnDerivedHolders(input: {
       if (decision.reason === 'appointment') preservedAppointment += 1;
       else preservedPartisan += 1;
       keptFacts.push(fact);
+      keptPartyFactKeys.add(fact.key);
     } else if (
       decision.reason === 'disagreement' ||
       decision.reason === 'transitioned' ||
@@ -892,11 +894,7 @@ export function enforcePartisanByLawOnDerivedHolders(input: {
     }
     const decision = evaluatePersonOffices(person.source_key, person.field_meta?.['party']);
     if (decision.allow) {
-      if (
-        !keptFacts.some(
-          (f) => f.table === 'people' && f.field === 'party' && f.key === person.source_key,
-        )
-      ) {
+      if (!keptPartyFactKeys.has(person.source_key)) {
         if (decision.reason === 'appointment') preservedAppointment += 1;
         else preservedPartisan += 1;
       }

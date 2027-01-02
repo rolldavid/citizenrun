@@ -89217,6 +89217,93 @@
   publication:
     { name: 'Tennessee County Election Commission certified canvass reports', every_days: 730 }
 
+- id: tn-ctas-county-salaries
+  kind: dataset
+  name: 'Tennessee CTAS County Officials Statutory Minimum Salary Schedule API'
+  publisher: 'University of Tennessee County Technical Assistance Service (CTAS)'
+  url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+  terms_url: https://www.ctas.tennessee.edu/privacy-statement
+  terms_read_on: 2027-01-02
+  basis: 'Public JSON API published by the University of Tennessee County Technical Assistance Service (CTAS) providing the annual statutory minimum county officer salary schedule under T.C.A. § 8-24-102 across all 17 population classes.'
+  licence_spdx: null
+  attribution: 'University of Tennessee County Technical Assistance Service (CTAS)'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: TN
+  hosts: [county.ctas.tennessee.edu]
+  fetch_class: api
+  fields: [fiscal_year, population_class, county_mayor, highway, sheriff, fee_official, assessor]
+  notes: 'Fetches the live CTAS JSON schedule for the active Tennessee fiscal year and emits statutory minimum base salaries for elected county officials across Tennessee counties without any personal names.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: nj-dca-ufb-salaries
+  kind: dataset
+  name: 'New Jersey DCA User-Friendly Budget Municipal Governing Body Compensation Database'
+  publisher: 'New Jersey Department of Community Affairs, Division of Local Government Services'
+  url: https://www.nj.gov/dca/dlgs/programs/mc_budget_docs/UFB%20Database%20-%20FINAL.xlsm
+  terms_url: https://www.nj.gov/nj/legal.html
+  terms_read_on: 2027-01-02
+  basis: 'Official statewide municipal budget summary workbook published by the New Jersey Department of Community Affairs, Division of Local Government Services, reporting budgeted governing body headcounts, base pay, pension, and health benefit totals.'
+  licence_spdx: null
+  attribution: 'New Jersey Department of Community Affairs, Division of Local Government Services'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: NJ
+  hosts: [www.nj.gov]
+  fetch_class: adapter
+  fields:
+    [
+      municipality,
+      county,
+      governing_body_headcount,
+      governing_body_base_pay,
+      governing_body_benefits,
+    ]
+  notes: 'Reads the newest annual Summary sheet of the NJ DCA User-Friendly Budget workbook to emit per-member average budgeted governing body base pay and employer benefits for New Jersey municipalities with zero personal names.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: ia-state-salary-book
+  kind: dataset
+  name: 'State of Iowa Salary Book (Dataset 1001)'
+  publisher: 'Iowa Department of Administrative Services'
+  url: https://idh-be.iowa.gov/api/v1/datasets/1001/rows.json
+  terms_url: https://data.iowa.gov/catalog/dataset/1001
+  terms_read_on: 2027-01-02
+  basis: 'Official open-data State of Iowa Salary Book published under CC BY 4.0 by the Iowa Department of Administrative Services through data.iowa.gov (dataset 1001).'
+  licence_spdx: CC-BY-4.0
+  attribution: 'Iowa Department of Administrative Services'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: IA
+  hosts: [idh-be.iowa.gov]
+  fetch_class: api
+  fields: [fiscal_year, department_name, employee_position, employee_base_salary, employee_salary]
+  notes: 'Streams the zipped NDJSON export for the newest fiscal year, drops employee names and gender at parse, and emits only statewide constitutional officers and retained judges.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: mn-mmb-payroll
+  kind: dataset
+  name: 'Minnesota Management and Budget TransparencyMN State Payroll Data'
+  publisher: 'Minnesota Management and Budget'
+  url: https://mn.gov/mmb-stat/transparency/employee-salary-data/fiscal-year-2026.xlsx
+  terms_url: https://mn.gov/mmb/transparency-mn/payrolldata.jsp
+  terms_read_on: 2027-01-02
+  basis: 'Official public annual state employee payroll dataset published by Minnesota Management and Budget on TransparencyMN covering executive constitutional officers and judicial branch officers.'
+  licence_spdx: null
+  attribution: 'Minnesota Management and Budget'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: MN
+  hosts: [mn.gov]
+  fetch_class: adapter
+  fields: [agency_name, job_title, compensation_rate, comp_frequency_code, regular_wages]
+  notes: 'Reads active elected constitutional officers and judges from the annual TransparencyMN payroll workbook while discarding employee names and temporary IDs at parse.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
 - id: mt-leg-api
   kind: crawl_host
   name: Montana Legislature REST API roll calls
@@ -89821,6 +89908,258 @@
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
   notes: 'Configured table/free-list adapter following the 2027 primary candidate PDF link on lycomingcountypa.gov.'
 
+- id: me-roll-calls
+  kind: crawl_host
+  name: Maine House of Representatives roll-call PDFs
+  publisher: Maine Legislature
+  url: https://legislature.maine.gov/house/Documents/RollCallPDF
+  terms_url: https://legislature.maine.gov/disclaimer.htm
+  terms_read_on: 2027-01-02
+  basis: 'Official public House roll-call PDF sheets published by the Maine Legislature outside disallowed LawMakerWeb paths.'
+  licence_spdx: null
+  attribution: Maine Legislature
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: ME
+  hosts: [legislature.maine.gov]
+  fetch_class: adapter
+  notes: 'Read by the native roll-call parser me-rollcalls. Reads /house/Documents/RollCallPDF and per-roll-call PDFs under /house/Repository/Documents/<leg>/RollCalls/ with stated tally verification; robots.txt allows /house/ paths.'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
+
+- id: mi-leg-journals
+  kind: crawl_host
+  name: Michigan Legislature daily House and Senate journals
+  publisher: Michigan Legislature
+  url: https://legislature.mi.gov/Legislature/Journals
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official public daily House and Senate journal HTML documents published by the Michigan Legislature.'
+  licence_spdx: null
+  attribution: Michigan Legislature
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: MI
+  hosts: [legislature.mi.gov]
+  fetch_class: adapter
+  notes: 'Read by the native roll-call parser mi-journals. Reads /Legislature/Journals and static daily HTM journals under /documents/<session>/Journal/<House|Senate>/htm/ (allowed under robots.txt; /Home/GetObject is never requested) with stated tally verification.'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
+
+- id: co-leg-votes
+  kind: crawl_host
+  name: Colorado General Assembly floor vote records
+  publisher: Colorado General Assembly
+  url: https://leg.colorado.gov/bills/bill-search
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official public bill search and per-bill HTML floor vote pages published by the Colorado General Assembly.'
+  licence_spdx: null
+  attribution: Colorado General Assembly
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: CO
+  hosts: [leg.colorado.gov]
+  fetch_class: adapter
+  notes: 'Read by the native roll-call parser co-votes. Reads /bills/bill-search, per-bill pages, and /bill_votes/<id> HTML floor vote pages with stated tally verification; robots.txt allows /bills/ and /bill_votes/.'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
+
+- id: la-leg-votes
+  kind: crawl_host
+  name: Louisiana State Legislature roll-call vote PDFs
+  publisher: Louisiana State Legislature
+  url: https://legis.la.gov/legis/BillSearch.aspx?sid=current
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official public House and Senate floor roll-call PDF documents published by the Louisiana State Legislature.'
+  licence_spdx: null
+  attribution: Louisiana State Legislature
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: LA
+  hosts: [legis.la.gov]
+  fetch_class: adapter
+  notes: 'Read by the native roll-call parser la-votes. Reads BillInfo.aspx, BillDocs.aspx?t=votes, and ViewDocument.aspx roll-call PDFs with stated tally verification; legis.la.gov has no disallowing robots.txt.'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
+
+- id: ut-leg-journals
+  kind: crawl_host
+  name: Utah State Legislature House and Senate journal PDFs
+  publisher: Utah State Legislature
+  url: https://le.utah.gov/asp/schedule/journal.asp
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official public House and Senate certified journal PDF documents published by the Utah State Legislature.'
+  licence_spdx: null
+  attribution: Utah State Legislature
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: UT
+  hosts: [le.utah.gov]
+  fetch_class: adapter
+  notes: 'Read by the native roll-call parser ut-journals. Reads /asp/schedule/journal.asp and linked House and Senate journal PDFs under /interim/ with stated tally verification; robots.txt allows /asp/schedule/journal.asp and /interim/ (Crawl-delay 10).'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
+
+- id: ma-leg-journals
+  kind: crawl_host
+  name: Massachusetts General Court House and Senate roll-call journals
+  publisher: Massachusetts General Court
+  url: https://malegislature.gov/Journal/House
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official public House daily RollCalls PDFs and Senate daily Journal PDFs published by the Massachusetts General Court.'
+  licence_spdx: null
+  attribution: Massachusetts General Court
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: MA
+  hosts: [malegislature.gov]
+  fetch_class: adapter
+  notes: 'Read by the native roll-call parser ma-journals. Reads /Journal/House RollCalls PDFs and /Journal/Senate daily Journal PDFs with stated tally verification; robots.txt on malegislature.gov allows all paths.'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
+
+- id: ak-leg-journals
+  kind: crawl_host
+  name: Alaska State Legislature BASIS daily journals
+  publisher: Alaska State Legislature
+  url: https://www.akleg.gov/basis/Home/BillsandLaws
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official public BASIS bill action histories and House and Senate journal roll-call pages published by the Alaska State Legislature.'
+  licence_spdx: null
+  attribution: Alaska State Legislature
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: AK
+  hosts: [www.akleg.gov]
+  fetch_class: adapter
+  notes: 'Read by the native roll-call parser ak-journals. Reads BASIS ActionsByDate, Bill/Detail, and Journal/Pages HTML roll calls with stated tally verification; robots.txt on www.akleg.gov allows /.'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
+
+- id: wa-governor-executive-orders
+  kind: dataset
+  name: Governor of Washington, executive orders table
+  publisher: Office of the Governor of Washington
+  url: https://governor.wa.gov/office-governor/office/official-actions/executive-orders
+  terms_url: https://governor.wa.gov/privacy-notice
+  terms_read_on: 2027-01-02
+  basis: 'Official public table of executive orders and signed PDFs published by the Office of the Governor of Washington.'
+  licence_spdx: null
+  attribution: 'Office of the Governor of Washington, governor.wa.gov'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: WA
+  hosts: [governor.wa.gov]
+  notes: 'Read by records-executive for scope WA. Robots on governor.wa.gov allow /office-governor/office/official-actions/executive-orders; each table row carries number, date, title, and PDF link.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+
+- id: va-governor-executive-orders
+  kind: dataset
+  name: Governor of Virginia, executive actions list
+  publisher: Office of the Governor of Virginia
+  url: https://www.governor.virginia.gov/executive-actions/
+  terms_url: https://www.governor.virginia.gov/privacy-policy/
+  terms_read_on: 2027-01-02
+  basis: 'Official public listing of executive orders and signed PDFs published by the Office of the Governor of Virginia.'
+  licence_spdx: null
+  attribution: 'Office of the Governor of Virginia, governor.virginia.gov'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: VA
+  hosts: [www.governor.virginia.gov]
+  notes: 'Read by records-executive for scope VA. Robots on www.governor.virginia.gov allow /executive-actions/ and /media/.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+
+- id: il-governor-executive-orders
+  kind: dataset
+  name: Governor of Illinois, executive orders index
+  publisher: Office of the Governor of Illinois
+  url: https://www.illinois.gov/government/executive-orders.html
+  terms_url: https://www.illinois.gov/about/privacy.html
+  terms_read_on: 2027-01-02
+  basis: 'Official public executive orders listing and HTML detail pages published by the State of Illinois.'
+  licence_spdx: null
+  attribution: 'Office of the Governor of Illinois, illinois.gov'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: IL
+  hosts: [www.illinois.gov]
+  notes: 'Read by records-executive for scope IL. Robots on www.illinois.gov allow /government/executive-orders.html and individual order HTML detail pages.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+
+- id: wi-governor-executive-orders
+  kind: dataset
+  name: Governor of Wisconsin, executive orders list
+  publisher: Office of the Governor of Wisconsin
+  url: https://evers.wi.gov/Pages/Newsroom/Executive-Orders.aspx
+  terms_url: https://www.wisconsin.gov/Pages/Policies.aspx
+  terms_read_on: 2027-01-02
+  basis: 'Official public executive orders table and PDF documents published by the Office of the Governor of Wisconsin.'
+  licence_spdx: null
+  attribution: 'Office of the Governor of Wisconsin, evers.wi.gov'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: WI
+  hosts: [evers.wi.gov]
+  notes: 'Read by records-executive for scope WI. evers.wi.gov has no disallowing robots.txt; each table row carries order number, title, PDF URL, and signing date.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+
+- id: nc-governor-executive-orders
+  kind: dataset
+  name: Governor of North Carolina, executive orders list
+  publisher: Office of the Governor of North Carolina
+  url: https://governor.nc.gov/news/executive-orders
+  terms_url: https://www.nc.gov/privacy
+  terms_read_on: 2027-01-02
+  basis: 'Official public paginated executive orders listing published by the Office of the Governor of North Carolina.'
+  licence_spdx: null
+  attribution: 'Office of the Governor of North Carolina, governor.nc.gov'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: NC
+  hosts: [governor.nc.gov]
+  notes: 'Read newest first by records-executive for scope NC. Robots on governor.nc.gov allow /news/executive-orders.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+
+- id: de-governor-executive-orders
+  kind: dataset
+  name: Governor of Delaware, executive orders archive
+  publisher: Office of the Governor of Delaware
+  url: https://governor.delaware.gov/executive-orders/
+  terms_url: https://delaware.gov/help/privacy-policy/
+  terms_read_on: 2027-01-02
+  basis: 'Official public executive orders listing, detail pages, and signed PDFs published by the Office of the Governor of Delaware.'
+  licence_spdx: null
+  attribution: 'Office of the Governor of Delaware, governor.delaware.gov'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: DE
+  hosts: [governor.delaware.gov]
+  notes: 'Read by records-executive for scope DE. Robots on governor.delaware.gov disallow only /wp-admin.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
 - id: pa-butler-local-directory
   kind: crawl_host
   name: 'Butler County 2026 Legislative and Elected Officials Reference Guide'

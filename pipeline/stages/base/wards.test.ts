@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { loadBoundarySources } from '../../lib/data-files.ts';
 import type { BoundarySource } from '../../lib/data-files.ts';
 import { scriptedRun } from '../../sources/dataset.fixtures.ts';
+import { targetWardUnitGeoid } from '../expand/offices.ts';
 import {
   GEOJSON,
   buildWardDistricts,
@@ -1347,6 +1348,86 @@ describe('wards', () => {
     const msCousub = byKey.get('ms-county-supervisor-districts');
     for (const geoid of ['28019', '28025', '28087', '28103', '28105', '28155', '28159']) {
       expect(msCousub?.exclude_geoids, geoid).toContain(geoid);
+    }
+  });
+
+  it('registers WI, NJ, and TN statewide GIS layers and resolves RI 10-digit cousub town wards', async () => {
+    const entries = await loadBoundarySources();
+    const byKey = new Map(entries.map((e) => [e.key, e]));
+
+    // RI 5 warded towns resolve 10-digit cousub GEOIDs through targetWardUnitGeoid.
+    const riDist = byKey.get('ri-district-municipalities-council-districts');
+    expect(riDist).toBeDefined();
+    expect(riDist?.unit_map).toMatchObject({
+      Coventry: '4400318640',
+      Cumberland: '4400720080',
+      Johnston: '4400737720',
+      Lincoln: '4400741500',
+      'North Providence': '4400751760',
+      Pawtucket: '4454640',
+    });
+    for (const geoid of ['4400318640', '4400720080', '4400737720', '4400741500', '4400751760']) {
+      expect(
+        targetWardUnitGeoid({
+          jurisdictionKind: 'township',
+          countyGeoid: geoid.slice(0, 5),
+          placeGeoid: null,
+          ownDistrictKey: `tiger:cousub:${geoid}`,
+        }),
+      ).toBe(geoid);
+    }
+
+    // Houston 11 council districts format cleanly to District A..K.
+    const houston = byKey.get('tx-houston-council-districts');
+    expect(houston).toBeDefined();
+    if (houston !== undefined) {
+      expect(formatWardLabel('A', houston)).toBe('District A');
+      expect(formatWardLabel('K', houston)).toBe('District K');
+    }
+
+    // WI statewide county supervisory + municipal aldermanic layers.
+    const wiSup = byKey.get('wi-county-supervisory-districts');
+    expect(wiSup).toBeDefined();
+    if (wiSup !== undefined) {
+      expect(wiSup.state_fips).toBe('55');
+      expect(wiSup.unit_field).toBe('CNTY_FIPS');
+      expect(formatWardLabel('01', wiSup)).toBe('District 1');
+      expect(formatWardLabel('18', wiSup)).toBe('District 18');
+    }
+    const wiAlder = byKey.get('wi-municipal-aldermanic-districts');
+    expect(wiAlder).toBeDefined();
+    if (wiAlder !== undefined) {
+      expect(wiAlder.state_fips).toBe('55');
+      expect(wiAlder.dissolve_field).toBe('ALDERID');
+      expect(Object.keys(wiAlder.unit_map ?? {})).toHaveLength(165);
+      expect(formatWardLabel('05', wiAlder)).toBe('District 5');
+    }
+
+    // NJ statewide numbered/lettered and cardinal municipal ward layers.
+    const njWards = byKey.get('nj-municipal-wards');
+    expect(njWards).toBeDefined();
+    if (njWards !== undefined) {
+      expect(njWards.state_fips).toBe('34');
+      expect(Object.keys(njWards.unit_map ?? {})).toHaveLength(79);
+      expect(formatWardLabel('01', njWards)).toBe('Ward 1');
+      expect(formatWardLabel('A', njWards)).toBe('Ward A');
+    }
+    const njCard = byKey.get('nj-municipal-cardinal-wards');
+    expect(njCard).toBeDefined();
+    if (njCard !== undefined) {
+      expect(njCard.state_fips).toBe('34');
+      expect(Object.keys(njCard.unit_map ?? {})).toHaveLength(5);
+      expect(formatWardLabel('Central', njCard)).toBe('Central Ward');
+      expect(formatWardLabel('East', njCard)).toBe('East Ward');
+    }
+
+    // TN statewide county commission districts (all 95 counties).
+    const tnComm = byKey.get('tn-county-commission-districts');
+    expect(tnComm).toBeDefined();
+    if (tnComm !== undefined) {
+      expect(tnComm.state_fips).toBe('47');
+      expect(new Set(Object.values(tnComm.unit_map ?? {})).size).toBe(95);
+      expect(formatWardLabel('3', tnComm)).toBe('District 3');
     }
   });
 });
