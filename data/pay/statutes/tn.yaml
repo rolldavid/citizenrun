@@ -91,3 +91,1290 @@ entries:
     full_time: null
     hours_per_week: null
     note: null
+  - key: tn-district-attorney-general-floor
+    office_types:
+      - district-attorney
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^district-attorney-general-\d+$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 20532800
+      period: year
+      annual_floor_cents: 20532800
+      source_url: https://www.capitol.tn.gov/Bills/113/Bill/HB1659.pdf
+      quote: On June 30, 2024, the base salary for district attorneys general shall be two hundred five thousand three hundred twenty-eight dollars ($205,328) and shall be adjusted on July 1 to reflect the average percentage pay increase provided for state employees by the general appropriations act.
+      citation: Tenn. Code Ann. § 8-7-105(a) (2024 Tenn. Pub. Acts ch. 974 / HB 1659, § 1)
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Statutory base salary floor ($205,328 as of June 30, 2024), adjusted each July 1 by the average state-employee percentage pay increase under the General Appropriations Act.
+  - key: tn-district-public-defender-floor
+    office_types:
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^district-public-defender-\d+$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 20532800
+      period: year
+      annual_floor_cents: 20532800
+      source_url: https://www.capitol.tn.gov/Bills/113/Bill/HB1659.pdf
+      quote: On June 30, 2024, the base salary for the district public defenders shall be two hundred five thousand three hundred twenty-eight dollars ($205,328) and shall be adjusted on July 1 to reflect the average percentage pay increase provided for state employees by the general appropriations act.
+      citation: Tenn. Code Ann. § 8-14-107(a) (2024 Tenn. Pub. Acts ch. 974 / HB 1659, § 2)
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Statutory base salary floor ($205,328 as of June 30, 2024) for state-funded district public defenders, adjusted each July 1 by the average state-employee percentage pay increase under the General Appropriations Act.
+  - key: tn-county-mayor-class-01
+    office_types:
+      - county-executive
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: ^county-mayor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: 920000
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 21170600
+      period: year
+      annual_floor_cents: 21170600
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":920000,"populationUpper":999999999,"countyMayor":211706,"highway":201625,"sheriff":201625,"feeOfficial":183295,"assessor":183295'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 920,000+, County Mayor minimum $211,706/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102; counties may pay more.'
+  - key: tn-county-sheriff-highway-class-01
+    office_types:
+      - sheriff
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: ^(?:(?:metro-)?sheriff|road-commissioner)$
+      special_district_functions: null
+      name_pattern: null
+      population_min: 920000
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 20162500
+      period: year
+      annual_floor_cents: 20162500
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":920000,"populationUpper":999999999,"countyMayor":211706,"highway":201625,"sheriff":201625,"feeOfficial":183295,"assessor":183295'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 920,000+, Sheriff and Highway minimum $201,625/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102; counties may pay more.'
+  - key: tn-county-general-officer-class-01
+    office_types:
+      - county-clerk
+      - county-treasurer
+      - county-assessor
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: '^(?:(?:metro-|shelby-|hamilton-)?(?:trustee|county-clerk|register-of-deeds|assessor-of-property|(?:circuit|criminal|juvenile|probate|general-sessions)-court-clerk))$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 920000
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 18329500
+      period: year
+      annual_floor_cents: 18329500
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":920000,"populationUpper":999999999,"countyMayor":211706,"highway":201625,"sheriff":201625,"feeOfficial":183295,"assessor":183295'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 920,000+, general county officer and assessor minimum $183,295/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102 for county clerk, trustee, register of deeds, assessor of property, and court clerks; counties may pay more.'
+  - key: tn-county-mayor-class-02
+    office_types:
+      - county-executive
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: ^county-mayor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: 500000
+      population_max: 919999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 20133900
+      period: year
+      annual_floor_cents: 20133900
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":500000,"populationUpper":919999,"countyMayor":201339,"highway":191751,"sheriff":191751,"feeOfficial":174319,"assessor":174319'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 500,000-919,999, County Mayor minimum $201,339/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102; counties may pay more.'
+  - key: tn-county-sheriff-highway-class-02
+    office_types:
+      - sheriff
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: ^(?:(?:metro-)?sheriff|road-commissioner)$
+      special_district_functions: null
+      name_pattern: null
+      population_min: 500000
+      population_max: 919999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 19175100
+      period: year
+      annual_floor_cents: 19175100
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":500000,"populationUpper":919999,"countyMayor":201339,"highway":191751,"sheriff":191751,"feeOfficial":174319,"assessor":174319'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 500,000-919,999, Sheriff and Highway minimum $191,751/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102; counties may pay more.'
+  - key: tn-county-general-officer-class-02
+    office_types:
+      - county-clerk
+      - county-treasurer
+      - county-assessor
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: '^(?:(?:metro-|shelby-|hamilton-)?(?:trustee|county-clerk|register-of-deeds|assessor-of-property|(?:circuit|criminal|juvenile|probate|general-sessions)-court-clerk))$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 500000
+      population_max: 919999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 17431900
+      period: year
+      annual_floor_cents: 17431900
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":500000,"populationUpper":919999,"countyMayor":201339,"highway":191751,"sheriff":191751,"feeOfficial":174319,"assessor":174319'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 500,000-919,999, general county officer and assessor minimum $174,319/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102 for county clerk, trustee, register of deeds, assessor of property, and court clerks; counties may pay more.'
+  - key: tn-county-mayor-class-03
+    office_types:
+      - county-executive
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: ^county-mayor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: 400000
+      population_max: 499999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 19303800
+      period: year
+      annual_floor_cents: 19303800
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":400000,"populationUpper":499999,"countyMayor":193038,"highway":183846,"sheriff":183846,"feeOfficial":167133,"assessor":167133'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 400,000-499,999, County Mayor minimum $193,038/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102; counties may pay more.'
+  - key: tn-county-sheriff-highway-class-03
+    office_types:
+      - sheriff
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: ^(?:(?:metro-)?sheriff|road-commissioner)$
+      special_district_functions: null
+      name_pattern: null
+      population_min: 400000
+      population_max: 499999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 18384600
+      period: year
+      annual_floor_cents: 18384600
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":400000,"populationUpper":499999,"countyMayor":193038,"highway":183846,"sheriff":183846,"feeOfficial":167133,"assessor":167133'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 400,000-499,999, Sheriff and Highway minimum $183,846/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102; counties may pay more.'
+  - key: tn-county-general-officer-class-03
+    office_types:
+      - county-clerk
+      - county-treasurer
+      - county-assessor
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: '^(?:(?:metro-|shelby-|hamilton-)?(?:trustee|county-clerk|register-of-deeds|assessor-of-property|(?:circuit|criminal|juvenile|probate|general-sessions)-court-clerk))$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 400000
+      population_max: 499999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 16713300
+      period: year
+      annual_floor_cents: 16713300
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":400000,"populationUpper":499999,"countyMayor":193038,"highway":183846,"sheriff":183846,"feeOfficial":167133,"assessor":167133'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 400,000-499,999, general county officer and assessor minimum $167,133/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102 for county clerk, trustee, register of deeds, assessor of property, and court clerks; counties may pay more.'
+  - key: tn-county-mayor-class-04
+    office_types:
+      - county-executive
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: ^county-mayor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: 275000
+      population_max: 399999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 18785700
+      period: year
+      annual_floor_cents: 18785700
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":275000,"populationUpper":399999,"countyMayor":187857,"highway":178911,"sheriff":178911,"feeOfficial":162646,"assessor":162646'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 275,000-399,999, County Mayor minimum $187,857/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102; counties may pay more.'
+  - key: tn-county-sheriff-highway-class-04
+    office_types:
+      - sheriff
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: ^(?:(?:metro-)?sheriff|road-commissioner)$
+      special_district_functions: null
+      name_pattern: null
+      population_min: 275000
+      population_max: 399999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 17891100
+      period: year
+      annual_floor_cents: 17891100
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":275000,"populationUpper":399999,"countyMayor":187857,"highway":178911,"sheriff":178911,"feeOfficial":162646,"assessor":162646'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 275,000-399,999, Sheriff and Highway minimum $178,911/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102; counties may pay more.'
+  - key: tn-county-general-officer-class-04
+    office_types:
+      - county-clerk
+      - county-treasurer
+      - county-assessor
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: '^(?:(?:metro-|shelby-|hamilton-)?(?:trustee|county-clerk|register-of-deeds|assessor-of-property|(?:circuit|criminal|juvenile|probate|general-sessions)-court-clerk))$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 275000
+      population_max: 399999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 16264600
+      period: year
+      annual_floor_cents: 16264600
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":275000,"populationUpper":399999,"countyMayor":187857,"highway":178911,"sheriff":178911,"feeOfficial":162646,"assessor":162646'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 275,000-399,999, general county officer and assessor minimum $162,646/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102 for county clerk, trustee, register of deeds, assessor of property, and court clerks; counties may pay more.'
+  - key: tn-county-mayor-class-05
+    office_types:
+      - county-executive
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: ^county-mayor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: 250000
+      population_max: 274999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 17644700
+      period: year
+      annual_floor_cents: 17644700
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":250000,"populationUpper":274999,"countyMayor":176447,"highway":168045,"sheriff":168045,"feeOfficial":152768,"assessor":152768'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 250,000-274,999, County Mayor minimum $176,447/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102; counties may pay more.'
+  - key: tn-county-sheriff-highway-class-05
+    office_types:
+      - sheriff
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: ^(?:(?:metro-)?sheriff|road-commissioner)$
+      special_district_functions: null
+      name_pattern: null
+      population_min: 250000
+      population_max: 274999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 16804500
+      period: year
+      annual_floor_cents: 16804500
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":250000,"populationUpper":274999,"countyMayor":176447,"highway":168045,"sheriff":168045,"feeOfficial":152768,"assessor":152768'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 250,000-274,999, Sheriff and Highway minimum $168,045/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102; counties may pay more.'
+  - key: tn-county-general-officer-class-05
+    office_types:
+      - county-clerk
+      - county-treasurer
+      - county-assessor
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: '^(?:(?:metro-|shelby-|hamilton-)?(?:trustee|county-clerk|register-of-deeds|assessor-of-property|(?:circuit|criminal|juvenile|probate|general-sessions)-court-clerk))$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 250000
+      population_max: 274999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 15276800
+      period: year
+      annual_floor_cents: 15276800
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":250000,"populationUpper":274999,"countyMayor":176447,"highway":168045,"sheriff":168045,"feeOfficial":152768,"assessor":152768'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 250,000-274,999, general county officer and assessor minimum $152,768/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102 for county clerk, trustee, register of deeds, assessor of property, and court clerks; counties may pay more.'
+  - key: tn-county-mayor-class-06
+    office_types:
+      - county-executive
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: ^county-mayor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: 225000
+      population_max: 249999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 17022400
+      period: year
+      annual_floor_cents: 17022400
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":225000,"populationUpper":249999,"countyMayor":170224,"highway":162118,"sheriff":162118,"feeOfficial":147380,"assessor":147380'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 225,000-249,999, County Mayor minimum $170,224/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102; counties may pay more.'
+  - key: tn-county-sheriff-highway-class-06
+    office_types:
+      - sheriff
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: ^(?:(?:metro-)?sheriff|road-commissioner)$
+      special_district_functions: null
+      name_pattern: null
+      population_min: 225000
+      population_max: 249999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 16211800
+      period: year
+      annual_floor_cents: 16211800
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":225000,"populationUpper":249999,"countyMayor":170224,"highway":162118,"sheriff":162118,"feeOfficial":147380,"assessor":147380'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 225,000-249,999, Sheriff and Highway minimum $162,118/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102; counties may pay more.'
+  - key: tn-county-general-officer-class-06
+    office_types:
+      - county-clerk
+      - county-treasurer
+      - county-assessor
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: '^(?:(?:metro-|shelby-|hamilton-)?(?:trustee|county-clerk|register-of-deeds|assessor-of-property|(?:circuit|criminal|juvenile|probate|general-sessions)-court-clerk))$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 225000
+      population_max: 249999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 14738000
+      period: year
+      annual_floor_cents: 14738000
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":225000,"populationUpper":249999,"countyMayor":170224,"highway":162118,"sheriff":162118,"feeOfficial":147380,"assessor":147380'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 225,000-249,999, general county officer and assessor minimum $147,380/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102 for county clerk, trustee, register of deeds, assessor of property, and court clerks; counties may pay more.'
+  - key: tn-county-mayor-class-07
+    office_types:
+      - county-executive
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: ^county-mayor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: 200000
+      population_max: 224999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 16400200
+      period: year
+      annual_floor_cents: 16400200
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":200000,"populationUpper":224999,"countyMayor":164002,"highway":156192,"sheriff":156192,"feeOfficial":141993,"assessor":141993'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 200,000-224,999, County Mayor minimum $164,002/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102; counties may pay more.'
+  - key: tn-county-sheriff-highway-class-07
+    office_types:
+      - sheriff
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: ^(?:(?:metro-)?sheriff|road-commissioner)$
+      special_district_functions: null
+      name_pattern: null
+      population_min: 200000
+      population_max: 224999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 15619200
+      period: year
+      annual_floor_cents: 15619200
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":200000,"populationUpper":224999,"countyMayor":164002,"highway":156192,"sheriff":156192,"feeOfficial":141993,"assessor":141993'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 200,000-224,999, Sheriff and Highway minimum $156,192/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102; counties may pay more.'
+  - key: tn-county-general-officer-class-07
+    office_types:
+      - county-clerk
+      - county-treasurer
+      - county-assessor
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: '^(?:(?:metro-|shelby-|hamilton-)?(?:trustee|county-clerk|register-of-deeds|assessor-of-property|(?:circuit|criminal|juvenile|probate|general-sessions)-court-clerk))$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 200000
+      population_max: 224999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 14199300
+      period: year
+      annual_floor_cents: 14199300
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":200000,"populationUpper":224999,"countyMayor":164002,"highway":156192,"sheriff":156192,"feeOfficial":141993,"assessor":141993'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 200,000-224,999, general county officer and assessor minimum $141,993/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102 for county clerk, trustee, register of deeds, assessor of property, and court clerks; counties may pay more.'
+  - key: tn-county-mayor-class-08
+    office_types:
+      - county-executive
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: ^county-mayor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: 175000
+      population_max: 199999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 15778000
+      period: year
+      annual_floor_cents: 15778000
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":175000,"populationUpper":199999,"countyMayor":157780,"highway":150267,"sheriff":150267,"feeOfficial":136606,"assessor":136606'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 175,000-199,999, County Mayor minimum $157,780/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102; counties may pay more.'
+  - key: tn-county-sheriff-highway-class-08
+    office_types:
+      - sheriff
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: ^(?:(?:metro-)?sheriff|road-commissioner)$
+      special_district_functions: null
+      name_pattern: null
+      population_min: 175000
+      population_max: 199999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 15026700
+      period: year
+      annual_floor_cents: 15026700
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":175000,"populationUpper":199999,"countyMayor":157780,"highway":150267,"sheriff":150267,"feeOfficial":136606,"assessor":136606'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 175,000-199,999, Sheriff and Highway minimum $150,267/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102; counties may pay more.'
+  - key: tn-county-general-officer-class-08
+    office_types:
+      - county-clerk
+      - county-treasurer
+      - county-assessor
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: '^(?:(?:metro-|shelby-|hamilton-)?(?:trustee|county-clerk|register-of-deeds|assessor-of-property|(?:circuit|criminal|juvenile|probate|general-sessions)-court-clerk))$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 175000
+      population_max: 199999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 13660600
+      period: year
+      annual_floor_cents: 13660600
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":175000,"populationUpper":199999,"countyMayor":157780,"highway":150267,"sheriff":150267,"feeOfficial":136606,"assessor":136606'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 175,000-199,999, general county officer and assessor minimum $136,606/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102 for county clerk, trustee, register of deeds, assessor of property, and court clerks; counties may pay more.'
+  - key: tn-county-mayor-class-09
+    office_types:
+      - county-executive
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: ^county-mayor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: 150000
+      population_max: 174999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 15155900
+      period: year
+      annual_floor_cents: 15155900
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":150000,"populationUpper":174999,"countyMayor":151559,"highway":144342,"sheriff":144342,"feeOfficial":131220,"assessor":131220'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 150,000-174,999, County Mayor minimum $151,559/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102; counties may pay more.'
+  - key: tn-county-sheriff-highway-class-09
+    office_types:
+      - sheriff
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: ^(?:(?:metro-)?sheriff|road-commissioner)$
+      special_district_functions: null
+      name_pattern: null
+      population_min: 150000
+      population_max: 174999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 14434200
+      period: year
+      annual_floor_cents: 14434200
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":150000,"populationUpper":174999,"countyMayor":151559,"highway":144342,"sheriff":144342,"feeOfficial":131220,"assessor":131220'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 150,000-174,999, Sheriff and Highway minimum $144,342/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102; counties may pay more.'
+  - key: tn-county-general-officer-class-09
+    office_types:
+      - county-clerk
+      - county-treasurer
+      - county-assessor
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: '^(?:(?:metro-|shelby-|hamilton-)?(?:trustee|county-clerk|register-of-deeds|assessor-of-property|(?:circuit|criminal|juvenile|probate|general-sessions)-court-clerk))$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 150000
+      population_max: 174999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 13122000
+      period: year
+      annual_floor_cents: 13122000
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":150000,"populationUpper":174999,"countyMayor":151559,"highway":144342,"sheriff":144342,"feeOfficial":131220,"assessor":131220'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 150,000-174,999, general county officer and assessor minimum $131,220/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102 for county clerk, trustee, register of deeds, assessor of property, and court clerks; counties may pay more.'
+  - key: tn-county-mayor-class-10
+    office_types:
+      - county-executive
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: ^county-mayor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: 125000
+      population_max: 149999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 14533400
+      period: year
+      annual_floor_cents: 14533400
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":125000,"populationUpper":149999,"countyMayor":145334,"highway":138413,"sheriff":138413,"feeOfficial":125830,"assessor":125830'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 125,000-149,999, County Mayor minimum $145,334/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102; counties may pay more.'
+  - key: tn-county-sheriff-highway-class-10
+    office_types:
+      - sheriff
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: ^(?:(?:metro-)?sheriff|road-commissioner)$
+      special_district_functions: null
+      name_pattern: null
+      population_min: 125000
+      population_max: 149999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 13841300
+      period: year
+      annual_floor_cents: 13841300
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":125000,"populationUpper":149999,"countyMayor":145334,"highway":138413,"sheriff":138413,"feeOfficial":125830,"assessor":125830'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 125,000-149,999, Sheriff and Highway minimum $138,413/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102; counties may pay more.'
+  - key: tn-county-general-officer-class-10
+    office_types:
+      - county-clerk
+      - county-treasurer
+      - county-assessor
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: '^(?:(?:metro-|shelby-|hamilton-)?(?:trustee|county-clerk|register-of-deeds|assessor-of-property|(?:circuit|criminal|juvenile|probate|general-sessions)-court-clerk))$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 125000
+      population_max: 149999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 12583000
+      period: year
+      annual_floor_cents: 12583000
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":125000,"populationUpper":149999,"countyMayor":145334,"highway":138413,"sheriff":138413,"feeOfficial":125830,"assessor":125830'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 125,000-149,999, general county officer and assessor minimum $125,830/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102 for county clerk, trustee, register of deeds, assessor of property, and court clerks; counties may pay more.'
+  - key: tn-county-mayor-class-11
+    office_types:
+      - county-executive
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: ^county-mayor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: 100000
+      population_max: 124999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 13911000
+      period: year
+      annual_floor_cents: 13911000
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":100000,"populationUpper":124999,"countyMayor":139110,"highway":132486,"sheriff":132486,"feeOfficial":120442,"assessor":120442'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 100,000-124,999, County Mayor minimum $139,110/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102; counties may pay more.'
+  - key: tn-county-sheriff-highway-class-11
+    office_types:
+      - sheriff
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: ^(?:(?:metro-)?sheriff|road-commissioner)$
+      special_district_functions: null
+      name_pattern: null
+      population_min: 100000
+      population_max: 124999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 13248600
+      period: year
+      annual_floor_cents: 13248600
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":100000,"populationUpper":124999,"countyMayor":139110,"highway":132486,"sheriff":132486,"feeOfficial":120442,"assessor":120442'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 100,000-124,999, Sheriff and Highway minimum $132,486/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102; counties may pay more.'
+  - key: tn-county-general-officer-class-11
+    office_types:
+      - county-clerk
+      - county-treasurer
+      - county-assessor
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: '^(?:(?:metro-|shelby-|hamilton-)?(?:trustee|county-clerk|register-of-deeds|assessor-of-property|(?:circuit|criminal|juvenile|probate|general-sessions)-court-clerk))$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 100000
+      population_max: 124999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 12044200
+      period: year
+      annual_floor_cents: 12044200
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":100000,"populationUpper":124999,"countyMayor":139110,"highway":132486,"sheriff":132486,"feeOfficial":120442,"assessor":120442'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 100,000-124,999, general county officer and assessor minimum $120,442/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102 for county clerk, trustee, register of deeds, assessor of property, and court clerks; counties may pay more.'
+  - key: tn-county-mayor-class-12
+    office_types:
+      - county-executive
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: ^county-mayor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: 65000
+      population_max: 99999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 13600000
+      period: year
+      annual_floor_cents: 13600000
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":65000,"populationUpper":99999,"countyMayor":136000,"highway":129524,"sheriff":129524,"feeOfficial":117749,"assessor":117749'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 65,000-99,999, County Mayor minimum $136,000/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102; counties may pay more.'
+  - key: tn-county-sheriff-highway-class-12
+    office_types:
+      - sheriff
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: ^(?:(?:metro-)?sheriff|road-commissioner)$
+      special_district_functions: null
+      name_pattern: null
+      population_min: 65000
+      population_max: 99999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 12952400
+      period: year
+      annual_floor_cents: 12952400
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":65000,"populationUpper":99999,"countyMayor":136000,"highway":129524,"sheriff":129524,"feeOfficial":117749,"assessor":117749'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 65,000-99,999, Sheriff and Highway minimum $129,524/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102; counties may pay more.'
+  - key: tn-county-general-officer-class-12
+    office_types:
+      - county-clerk
+      - county-treasurer
+      - county-assessor
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: '^(?:(?:metro-|shelby-|hamilton-)?(?:trustee|county-clerk|register-of-deeds|assessor-of-property|(?:circuit|criminal|juvenile|probate|general-sessions)-court-clerk))$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 65000
+      population_max: 99999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 11774900
+      period: year
+      annual_floor_cents: 11774900
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":65000,"populationUpper":99999,"countyMayor":136000,"highway":129524,"sheriff":129524,"feeOfficial":117749,"assessor":117749'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 65,000-99,999, general county officer and assessor minimum $117,749/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102 for county clerk, trustee, register of deeds, assessor of property, and court clerks; counties may pay more.'
+  - key: tn-county-mayor-class-13
+    office_types:
+      - county-executive
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: ^county-mayor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: 50000
+      population_max: 64999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 13081500
+      period: year
+      annual_floor_cents: 13081500
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":50000,"populationUpper":64999,"countyMayor":130815,"highway":124586,"sheriff":124586,"feeOfficial":113260,"assessor":113260'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 50,000-64,999, County Mayor minimum $130,815/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102; counties may pay more.'
+  - key: tn-county-sheriff-highway-class-13
+    office_types:
+      - sheriff
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: ^(?:(?:metro-)?sheriff|road-commissioner)$
+      special_district_functions: null
+      name_pattern: null
+      population_min: 50000
+      population_max: 64999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 12458600
+      period: year
+      annual_floor_cents: 12458600
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":50000,"populationUpper":64999,"countyMayor":130815,"highway":124586,"sheriff":124586,"feeOfficial":113260,"assessor":113260'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 50,000-64,999, Sheriff and Highway minimum $124,586/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102; counties may pay more.'
+  - key: tn-county-general-officer-class-13
+    office_types:
+      - county-clerk
+      - county-treasurer
+      - county-assessor
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: '^(?:(?:metro-|shelby-|hamilton-)?(?:trustee|county-clerk|register-of-deeds|assessor-of-property|(?:circuit|criminal|juvenile|probate|general-sessions)-court-clerk))$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 50000
+      population_max: 64999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 11326000
+      period: year
+      annual_floor_cents: 11326000
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":50000,"populationUpper":64999,"countyMayor":130815,"highway":124586,"sheriff":124586,"feeOfficial":113260,"assessor":113260'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 50,000-64,999, general county officer and assessor minimum $113,260/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102 for county clerk, trustee, register of deeds, assessor of property, and court clerks; counties may pay more.'
+  - key: tn-county-mayor-class-14
+    office_types:
+      - county-executive
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: ^county-mayor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: 35000
+      population_max: 49999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 12044300
+      period: year
+      annual_floor_cents: 12044300
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":35000,"populationUpper":49999,"countyMayor":120443,"highway":114708,"sheriff":114708,"feeOfficial":104280,"assessor":104280'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 35,000-49,999, County Mayor minimum $120,443/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102; counties may pay more.'
+  - key: tn-county-sheriff-highway-class-14
+    office_types:
+      - sheriff
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: ^(?:(?:metro-)?sheriff|road-commissioner)$
+      special_district_functions: null
+      name_pattern: null
+      population_min: 35000
+      population_max: 49999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 11470800
+      period: year
+      annual_floor_cents: 11470800
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":35000,"populationUpper":49999,"countyMayor":120443,"highway":114708,"sheriff":114708,"feeOfficial":104280,"assessor":104280'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 35,000-49,999, Sheriff and Highway minimum $114,708/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102; counties may pay more.'
+  - key: tn-county-general-officer-class-14
+    office_types:
+      - county-clerk
+      - county-treasurer
+      - county-assessor
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: '^(?:(?:metro-|shelby-|hamilton-)?(?:trustee|county-clerk|register-of-deeds|assessor-of-property|(?:circuit|criminal|juvenile|probate|general-sessions)-court-clerk))$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 35000
+      population_max: 49999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 10428000
+      period: year
+      annual_floor_cents: 10428000
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":35000,"populationUpper":49999,"countyMayor":120443,"highway":114708,"sheriff":114708,"feeOfficial":104280,"assessor":104280'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 35,000-49,999, general county officer and assessor minimum $104,280/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102 for county clerk, trustee, register of deeds, assessor of property, and court clerks; counties may pay more.'
+  - key: tn-county-mayor-class-15
+    office_types:
+      - county-executive
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: ^county-mayor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: 23000
+      population_max: 34999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 11629600
+      period: year
+      annual_floor_cents: 11629600
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":23000,"populationUpper":34999,"countyMayor":116296,"highway":110758,"sheriff":110758,"feeOfficial":100689,"assessor":100689'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 23,000-34,999, County Mayor minimum $116,296/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102; counties may pay more.'
+  - key: tn-county-sheriff-highway-class-15
+    office_types:
+      - sheriff
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: ^(?:(?:metro-)?sheriff|road-commissioner)$
+      special_district_functions: null
+      name_pattern: null
+      population_min: 23000
+      population_max: 34999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 11075800
+      period: year
+      annual_floor_cents: 11075800
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":23000,"populationUpper":34999,"countyMayor":116296,"highway":110758,"sheriff":110758,"feeOfficial":100689,"assessor":100689'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 23,000-34,999, Sheriff and Highway minimum $110,758/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102; counties may pay more.'
+  - key: tn-county-general-officer-class-15
+    office_types:
+      - county-clerk
+      - county-treasurer
+      - county-assessor
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: '^(?:(?:metro-|shelby-|hamilton-)?(?:trustee|county-clerk|register-of-deeds|assessor-of-property|(?:circuit|criminal|juvenile|probate|general-sessions)-court-clerk))$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 23000
+      population_max: 34999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 10068900
+      period: year
+      annual_floor_cents: 10068900
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":23000,"populationUpper":34999,"countyMayor":116296,"highway":110758,"sheriff":110758,"feeOfficial":100689,"assessor":100689'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 23,000-34,999, general county officer and assessor minimum $100,689/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102 for county clerk, trustee, register of deeds, assessor of property, and court clerks; counties may pay more.'
+  - key: tn-county-mayor-class-16
+    office_types:
+      - county-executive
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: ^county-mayor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: 12000
+      population_max: 22999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 11167700
+      period: year
+      annual_floor_cents: 11167700
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":12000,"populationUpper":22999,"countyMayor":111677,"highway":106359,"sheriff":106359,"feeOfficial":96690,"assessor":96690'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 12,000-22,999, County Mayor minimum $111,677/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102; counties may pay more.'
+  - key: tn-county-sheriff-highway-class-16
+    office_types:
+      - sheriff
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: ^(?:(?:metro-)?sheriff|road-commissioner)$
+      special_district_functions: null
+      name_pattern: null
+      population_min: 12000
+      population_max: 22999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 10635900
+      period: year
+      annual_floor_cents: 10635900
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":12000,"populationUpper":22999,"countyMayor":111677,"highway":106359,"sheriff":106359,"feeOfficial":96690,"assessor":96690'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 12,000-22,999, Sheriff and Highway minimum $106,359/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102; counties may pay more.'
+  - key: tn-county-general-officer-class-16
+    office_types:
+      - county-clerk
+      - county-treasurer
+      - county-assessor
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: '^(?:(?:metro-|shelby-|hamilton-)?(?:trustee|county-clerk|register-of-deeds|assessor-of-property|(?:circuit|criminal|juvenile|probate|general-sessions)-court-clerk))$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 12000
+      population_max: 22999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 9669000
+      period: year
+      annual_floor_cents: 9669000
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":12000,"populationUpper":22999,"countyMayor":111677,"highway":106359,"sheriff":106359,"feeOfficial":96690,"assessor":96690'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 12,000-22,999, general county officer and assessor minimum $96,690/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102 for county clerk, trustee, register of deeds, assessor of property, and court clerks; counties may pay more.'
+  - key: tn-county-mayor-class-17
+    office_types:
+      - county-executive
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: ^county-mayor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: 0
+      population_max: 11999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 10532400
+      period: year
+      annual_floor_cents: 10532400
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":0,"populationUpper":11999,"countyMayor":105324,"highway":100309,"sheriff":100309,"feeOfficial":91190,"assessor":91190'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 0-11,999, County Mayor minimum $105,324/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102; counties may pay more.'
+  - key: tn-county-sheriff-highway-class-17
+    office_types:
+      - sheriff
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: ^(?:(?:metro-)?sheriff|road-commissioner)$
+      special_district_functions: null
+      name_pattern: null
+      population_min: 0
+      population_max: 11999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 10030900
+      period: year
+      annual_floor_cents: 10030900
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":0,"populationUpper":11999,"countyMayor":105324,"highway":100309,"sheriff":100309,"feeOfficial":91190,"assessor":91190'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 0-11,999, Sheriff and Highway minimum $100,309/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102; counties may pay more.'
+  - key: tn-county-general-officer-class-17
+    office_types:
+      - county-clerk
+      - county-treasurer
+      - county-assessor
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: '^(?:(?:metro-|shelby-|hamilton-)?(?:trustee|county-clerk|register-of-deeds|assessor-of-property|(?:circuit|criminal|juvenile|probate|general-sessions)-court-clerk))$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 0
+      population_max: 11999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 9119000
+      period: year
+      annual_floor_cents: 9119000
+      source_url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+      quote: '"populationLower":0,"populationUpper":11999,"countyMayor":105324,"highway":100309,"sheriff":100309,"feeOfficial":91190,"assessor":91190'
+      citation: 'Tenn. Code Ann. § 8-24-102; UT CTAS FY2027 County Officer Minimum Salary Schedule (pop. 0-11,999, general county officer and assessor minimum $91,190/year)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY2027 (July 1, 2026 - June 30, 2027) statutory minimum annual base salary floor under Tenn. Code Ann. § 8-24-102 for county clerk, trustee, register of deeds, assessor of property, and court clerks; counties may pay more.'

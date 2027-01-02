@@ -331,7 +331,142 @@ describe('data/pay/authority-rules.yaml', () => {
     const withStructuredNumbers = rules.filter(
       (r) => r.amount_cents != null || r.amount_min_cents != null,
     );
-    expect(withStructuredNumbers.length).toBeGreaterThanOrEqual(54);
+    expect(withStructuredNumbers.length).toBeGreaterThanOrEqual(55);
+
+    // Newly promoted official-text structured unpaid and cap rules resolve cleanly.
+    const nyLibrary = findPayAuthorityStructuredPay(
+      {
+        state: 'NY',
+        jurisdiction_kind: 'special_district',
+        office_type_id: 'library-board',
+        special_district_function: '52 - LIBRARIES',
+        unit_name: 'Fixture Public Library District',
+        population: null,
+        placeholder: false,
+      },
+      rules,
+      NOW,
+    );
+    expect(nyLibrary?.kind).toBe('unpaid');
+    expect(nyLibrary?.meta.rule_citation).toBe('Education Law 226(7)');
+
+    const txHospital = findPayAuthorityStructuredPay(
+      {
+        state: 'TX',
+        jurisdiction_kind: 'special_district',
+        office_type_id: 'hospital-district-board',
+        special_district_function: '36 - HOSPITALS',
+        unit_name: 'Fixture Hospital District',
+        population: null,
+        placeholder: false,
+      },
+      rules,
+      NOW,
+    );
+    expect(txHospital?.kind).toBe('unpaid');
+    expect(txHospital?.meta.source_url).toBe(
+      'https://tcss.legis.texas.gov/resources/HS/htm/HS.286.htm',
+    );
+
+    const txFire = findPayAuthorityStructuredPay(
+      {
+        state: 'TX',
+        jurisdiction_kind: 'special_district',
+        office_type_id: 'fire-district-board',
+        special_district_function: '24 - LOCAL FIRE PROTECTION',
+        unit_name: 'Fixture Emergency Services District No. 1',
+        population: null,
+        placeholder: false,
+      },
+      rules,
+      NOW,
+    );
+    expect(txFire).toMatchObject({
+      kind: 'max',
+      amount_cents: 720_000,
+      period: 'year',
+      annual_cap_cents: 720_000,
+    });
+
+    const txGroundwater = findPayAuthorityStructuredPay(
+      {
+        state: 'TX',
+        jurisdiction_kind: 'special_district',
+        office_type_id: 'special-district-other',
+        special_district_function: '59 - NATURAL RESOURCES',
+        unit_name: 'Fixture Groundwater Conservation District',
+        population: null,
+        placeholder: false,
+      },
+      rules,
+      NOW,
+    );
+    expect(txGroundwater).toMatchObject({
+      kind: 'max',
+      amount_cents: 25_000,
+      period: 'day',
+      annual_cap_cents: 900_000,
+    });
+
+    const wyWater = findPayAuthorityStructuredPay(
+      {
+        state: 'WY',
+        jurisdiction_kind: 'special_district',
+        office_type_id: 'water-district-board',
+        special_district_function: '91 - WATER SUPPLY',
+        unit_name: 'Fixture Improvement and Service District',
+        population: null,
+        placeholder: false,
+      },
+      rules,
+      NOW,
+    );
+    expect(wyWater?.kind).toBe('unpaid');
+    expect(wyWater?.meta.rule_citation).toBe('W.S. 18-12-114(a)');
+
+    const ohSchool = findPayAuthorityStructuredPay(
+      {
+        state: 'OH',
+        jurisdiction_kind: 'school_district',
+        office_type_id: 'school-board',
+        special_district_function: null,
+        unit_name: 'Fixture City School District',
+        population: null,
+        placeholder: false,
+      },
+      rules,
+      NOW,
+    );
+    expect(ohSchool).toMatchObject({
+      kind: 'max',
+      amount_cents: 12_500,
+      period: 'meeting',
+      annual_cap_cents: 500_000,
+    });
+
+    // End-to-end officePay resolution for a TX fire district using authority-rules cap.
+    const txFireOffice: DraftOfficeForPay = {
+      state: 'TX',
+      source_key: 'tx-esd-fire',
+      jurisdiction_key: 'census:480001',
+      jurisdiction_kind: 'special_district',
+      special_district_function: '24 - LOCAL FIRE PROTECTION',
+      unit_name: 'Fixture Emergency Services District No. 1',
+      population: null,
+      office_type_id: 'fire-district-board',
+      title: 'Commissioner',
+      placeholder: false,
+    };
+    const resolvedTxFire = officePay({
+      office: txFireOffice,
+      template: [],
+      county: null,
+      inputs: { ...NO_PAY_INPUTS, authorityRules: rules },
+      now: NOW,
+    });
+    expect(resolvedTxFire.columns.pay_max_cents).toBe(720_000);
+    expect(resolvedTxFire.columns.pay_max_period).toBe('year');
+    expect(resolvedTxFire.columns.pay_max_annual_cents).toBe(720_000);
   });
 });
 

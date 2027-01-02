@@ -57,3 +57,145 @@ entries:
       citation: AS 22.07.080
     hours_per_week: null
     note: Statutory monthly base salary floor ($13,007/month) subject to statutory Step E Range 28 COLA increases under AS 22.07.090(c). Court of Appeals judges may not practice law under AS 22.07.080.
+  - key: ak-governor
+    office_types:
+      - governor
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^governor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 17600000
+      period: year
+      source_url: https://www.akleg.gov/basis/get_documents.asp?docid=2002&session=34
+      quote: As a result, the commission recommended the Governor’s salary be increased from $145,000 to approximately $176,000 and the Lieutenant Governor's salary be increased from $125,000 to approximately $140,000.
+      citation: AS 39.20.010; AS 39.23.540; Alaska State Officers Compensation Commission Final Findings and Recommendations (Jan. 29, 2025), pp. 2-3
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Annual salary established under AS 39.20.010 and AS 39.23.540(d) via the 2023 Alaska State Officers Compensation Commission Amended Final Findings, not rejected by the Legislature.
+  - key: ak-lieutenant-governor
+    office_types:
+      - statewide-executive-other
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^lieutenant-governor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 14000000
+      period: year
+      source_url: https://www.akleg.gov/basis/get_documents.asp?docid=2002&session=34
+      quote: As a result, the commission recommended the Governor’s salary be increased from $145,000 to approximately $176,000 and the Lieutenant Governor's salary be increased from $125,000 to approximately $140,000.
+      citation: AS 39.20.030; AS 39.23.540; Alaska State Officers Compensation Commission Final Findings and Recommendations (Jan. 29, 2025), pp. 2-3
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Annual salary established under AS 39.20.030 and AS 39.23.540(d) via the 2023 Alaska State Officers Compensation Commission Amended Final Findings, not rejected by the Legislature.
+  - key: ak-state-senate
+    office_types:
+      - state-senate
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^state-senate$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 8400000
+      period: year
+      source_url: https://www.akleg.gov/basis/get_documents.asp?docid=2002&session=34
+      quote: commission also recommended that legislators’ salaries be increased to $84,000. These increases were not rejected by the legislature and subsequently became law.
+      citation: AS 24.10.100; AS 39.23.540; Alaska State Officers Compensation Commission Final Findings and Recommendations (Jan. 29, 2025), p. 3
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Ordinary legislator annual salary under AS 24.10.100 and AS 39.23.540; excludes session per diem and presiding-officer additional compensation.
+  - key: ak-state-house
+    office_types:
+      - state-house
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^state-house$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 8400000
+      period: year
+      source_url: https://www.akleg.gov/basis/get_documents.asp?docid=2002&session=34
+      quote: commission also recommended that legislators’ salaries be increased to $84,000. These increases were not rejected by the legislature and subsequently became law.
+      citation: AS 24.10.100; AS 39.23.540; Alaska State Officers Compensation Commission Final Findings and Recommendations (Jan. 29, 2025), p. 3
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Ordinary legislator annual salary under AS 24.10.100 and AS 39.23.540; excludes session per diem and presiding-officer additional compensation.
+  - key: ak-superior-court-judge
+    office_types:
+      - trial-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^superior-court-judge(?:-.+)?$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 1273000
+      period: month
+      annual_floor_cents: 15276000
+      source_url: https://www.akleg.gov/basis/statutes.asp?media=print&secStart=22.10.180&secEnd=22.10.190
+      quote: '(a) Except as provided in (d) of this section, the monthly base salary for each superior court judge is $12,730.'
+      citation: AS 22.10.190(a)
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://www.akleg.gov/basis/statutes.asp?media=print&secStart=22.10.180&secEnd=22.10.190
+      quote: A superior court judge while holding office may not practice law, nor engage in the conduct of any other profession, vocation, or business for profit or compensation, which conduct would interfere with the performance of the judicial duties of the judge, nor may a judge hold office in a political party, or hold any other office or position of profit under the United States, the state or its political subdivisions.
+      citation: AS 22.10.180
+    hours_per_week: null
+    note: Statutory monthly base salary floor ($12,730/month) subject to Step E Range 28 COLA increases under AS 22.10.190(d) and geographic differentials under AS 22.10.190(c). Superior Court judges may not practice law under AS 22.10.180.
+  - key: ak-district-court-judge
+    office_types:
+      - trial-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^district-court-judge(?:-.+)?$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 1079300
+      period: month
+      annual_floor_cents: 12951600
+      source_url: https://www.akleg.gov/basis/statutes.asp?media=print&secStart=22.15.210&secEnd=22.15.220
+      quote: '(a) Except as provided in (e) of this section, the monthly base salary for each district court judge is $10,793.'
+      citation: AS 22.15.220(a)
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://www.akleg.gov/basis/statutes.asp?media=print&secStart=22.15.210&secEnd=22.15.220
+      quote: (a) A district judge while holding office may not practice law, nor engage in the conduct of any other profession, vocation, or business for profit or compensation, which conduct would interfere with the performance of the judicial duties of the judge, nor may a judge hold office in a political party, or hold any other office or position of profit under the United States, the state or its political subdivisions, except that, with the approval of the chief justice of the Alaska Supreme Court, a district judge may be appointed deputy clerk of the superior court and may hold the office of United States magistrate.
+      citation: AS 22.15.210(a)
+    hours_per_week: null
+    note: Statutory monthly base salary floor ($10,793/month) subject to Step E Range 28 COLA increases under AS 22.15.220(e) and geographic differentials under AS 22.15.220(d). District Court judges may not practice law under AS 22.15.210(a).

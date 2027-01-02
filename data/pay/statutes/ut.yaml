@@ -90,3 +90,152 @@ entries:
     full_time: null
     hours_per_week: null
     note: null
+  - key: ut-governor
+    office_types: ['governor']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^governor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 19795000
+      period: year
+      source_url: https://le.utah.gov/Session/2026/bills/enrolled/SB0008.pdf#page=71
+      quote: "The Legislature intends that the Governor's 2405 salary for the fiscal year beginning July 1, 2026, and 2406 ending June 30, 2027, shall be $197,950."
+      citation: 'Utah S.B. 8 (2026), item 224, lines 2404–2406. Annual Governor salary for July 1, 2026 through June 30, 2027.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ut-lieutenant-governor
+    office_types: ['statewide-executive-other']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^lieutenant-governor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 17815000
+      period: year
+      source_url: https://le.utah.gov/xcode/Title67/Chapter22/C67-22-S1_2026050620260701.html
+      quote: "Constitutional office salaries shall be based on the following percentages of the salary of the governor: (i) lieutenant governor: 90% of the governor's salary; (ii) attorney general: 95% of the governor's salary; (iii) state auditor: 90% of the governor's salary; and (iv) state treasurer: 90% of the governor's salary."
+      citation: 'Utah Code § 67-22-1(1)(b)(i) (90% of FY 2027 Governor salary $197,950, rounded to the nearest $50 under S.B. 8 (2026), item 224)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ut-attorney-general
+    office_types: ['attorney-general']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^attorney-general$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 18805000
+      period: year
+      source_url: https://le.utah.gov/xcode/Title67/Chapter22/C67-22-S1_2026050620260701.html
+      quote: "Constitutional office salaries shall be based on the following percentages of the salary of the governor: (i) lieutenant governor: 90% of the governor's salary; (ii) attorney general: 95% of the governor's salary; (iii) state auditor: 90% of the governor's salary; and (iv) state treasurer: 90% of the governor's salary."
+      citation: 'Utah Code § 67-22-1(1)(b)(ii) (95% of FY 2027 Governor salary $197,950, rounded to the nearest $50 under S.B. 8 (2026), item 224)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ut-state-auditor
+    office_types: ['statewide-executive-other']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^state-auditor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 17815000
+      period: year
+      source_url: https://le.utah.gov/xcode/Title67/Chapter22/C67-22-S1_2026050620260701.html
+      quote: "Constitutional office salaries shall be based on the following percentages of the salary of the governor: (i) lieutenant governor: 90% of the governor's salary; (ii) attorney general: 95% of the governor's salary; (iii) state auditor: 90% of the governor's salary; and (iv) state treasurer: 90% of the governor's salary."
+      citation: 'Utah Code § 67-22-1(1)(b)(iii) (90% of FY 2027 Governor salary $197,950, rounded to the nearest $50 under S.B. 8 (2026), item 224)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ut-state-treasurer
+    office_types: ['state-treasurer']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^state-treasurer$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 17815000
+      period: year
+      source_url: https://le.utah.gov/xcode/Title67/Chapter22/C67-22-S1_2026050620260701.html
+      quote: "Constitutional office salaries shall be based on the following percentages of the salary of the governor: (i) lieutenant governor: 90% of the governor's salary; (ii) attorney general: 95% of the governor's salary; (iii) state auditor: 90% of the governor's salary; and (iv) state treasurer: 90% of the governor's salary."
+      citation: 'Utah Code § 67-22-1(1)(b)(iv) (90% of FY 2027 Governor salary $197,950, rounded to the nearest $50 under S.B. 8 (2026), item 224)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ut-state-senate
+    office_types: ['state-senate']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^state-senate$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 1354500
+      period: year
+      annual_floor_cents: 1354500
+      source_url: https://le.utah.gov/interim/2026/pdf/00000488.pdf
+      quote: 'For the 45-day general session, all legislators receive a lump sum payment of $13,545($301 x 45 days). This payment is made in January before the start of the legislative session.'
+      citation: 'Utah Code §§ 36-2-2, 36-2-3; Report of the Utah Legislative Compensation Commission (Nov. 13, 2025), p. 7 (45-day general session lump-sum floor at $301/day)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Guaranteed annual general-session lump-sum floor ($13,545 = 45 days x $301/day); legislators also earn daily pay for interim, special-session, and training days plus leadership stipends ($3,000-$5,000).
+  - key: ut-state-house
+    office_types: ['state-house']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^state-house$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 1354500
+      period: year
+      annual_floor_cents: 1354500
+      source_url: https://le.utah.gov/interim/2026/pdf/00000488.pdf
+      quote: 'For the 45-day general session, all legislators receive a lump sum payment of $13,545($301 x 45 days). This payment is made in January before the start of the legislative session.'
+      citation: 'Utah Code §§ 36-2-2, 36-2-3; Report of the Utah Legislative Compensation Commission (Nov. 13, 2025), p. 7 (45-day general session lump-sum floor at $301/day)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Guaranteed annual general-session lump-sum floor ($13,545 = 45 days x $301/day); legislators also earn daily pay for interim, special-session, and training days plus leadership stipends ($3,000-$5,000).

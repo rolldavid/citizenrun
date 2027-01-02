@@ -442,10 +442,10 @@ rules:
     form: none
     set_by: null
     who_sets_summary: $0
-    citation: 10-225, chapter 170
-    source_url: null
-    quote: null
-    verified: plan_verified
+    citation: Conn. Gen. Stat. § 10-225
+    source_url: https://www.cga.ct.gov/current/pub/chap_170.htm
+    quote: provided no member of the board of education shall receive any compensation for services rendered as such member, but such member may be paid necessary expenses when performing a duty delegated by said board.
+    verified: official_text
     open_offices_answered: 17
     note: null
     amount_cents: 0
@@ -493,10 +493,10 @@ rules:
     form: none
     set_by: null
     who_sets_summary: $0
-    citation: 14 Del.C. 1046
-    source_url: null
-    quote: null
-    verified: plan_verified
+    citation: 14 Del. C. § 1046
+    source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+    quote: A school board member shall receive no compensation for that member’s services.
+    verified: official_text
     open_offices_answered: 11
     note: null
     amount_cents: 0
@@ -635,10 +635,10 @@ rules:
     form: none
     set_by: null
     who_sets_summary: $0
-    citation: '277.27'
-    source_url: null
-    quote: null
-    verified: plan_verified
+    citation: Iowa Code § 277.27
+    source_url: https://www.legis.iowa.gov/docs/code/277.pdf
+    quote: Notwithstanding any contrary provision of the Code, a member of the board of directors of a school district shall not receive compensation directly from the school board unless the compensation is for part-time or temporary employment and does not exceed the limitation set forth in section 279.7A.
+    verified: official_text
     open_offices_answered: 31
     note: null
     amount_cents: 0
@@ -818,9 +818,9 @@ rules:
     set_by: null
     who_sets_summary: $0
     citation: 105 ILCS 5/10-10
-    source_url: null
-    quote: null
-    verified: plan_verified
+    source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K10-10.htm
+    quote: shall be governed by a board of education consisting of 7 members, serving without compensation except as herein provided.
+    verified: official_text
     open_offices_answered: 4
     note: null
     amount_cents: 0
@@ -1074,9 +1074,9 @@ rules:
     set_by: null
     who_sets_summary: no pay
     citation: K.S.A. 2-1907
-    source_url: null
-    quote: null
-    verified: plan_verified
+    source_url: https://www.ksrevisor.gov/statutes/chapters/ch02/002_019_0007.html
+    quote: A supervisor shall receive no compensation for services, but may be entitled to expenses, including traveling expenses, necessarily incurred in the discharge of duties.
+    verified: official_text
     open_offices_answered: 5
     note: null
     amount_cents: 0
@@ -1138,10 +1138,10 @@ rules:
     form: cap
     set_by: school_board
     who_sets_summary: $150 a day, at most $6,000 a year
-    citation: KRS 160.280
-    source_url: null
-    quote: null
-    verified: plan_verified
+    citation: KRS 160.280(1)
+    source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=49406
+    quote: Members of boards of education shall receive no salaries, but members of boards of education may receive, for each day a regular or special meeting is attended, a per diem of one hundred fifty dollars ($150) and their actual expenses. Members shall receive this same per diem for training required by KRS 160.180. In no case shall the expenses incurred within the district or per diem of any member exceed six thousand dollars ($6,000) in any calendar year.
+    verified: official_text
     open_offices_answered: 15
     note: null
     amount_cents: 15000
@@ -1548,10 +1548,10 @@ rules:
     form: none
     set_by: null
     who_sets_summary: $0
-    citation: '162.013'
-    source_url: null
-    quote: null
-    verified: plan_verified
+    citation: RSMo 162.013
+    source_url: https://revisor.mo.gov/main/OneSection.aspx?section=162.013
+    quote: Notwithstanding other sections of the school laws which provide that members of school boards shall serve without compensation, the school board of any school district in the state
+    verified: official_text
     open_offices_answered: 13
     note: null
     amount_cents: 0
@@ -1728,10 +1728,10 @@ rules:
     form: none
     set_by: null
     who_sets_summary: $0
-    citation: 20-3-311
-    source_url: null
-    quote: null
-    verified: plan_verified
+    citation: MCA § 20-3-311
+    source_url: https://archive.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0110/0200-0030-0030-0110.html
+    quote: The members of the trustees of any district may not receive compensation for their services as trustees, except that the secretary of the trustees of a high school district operating a county high school or the secretary of a joint board of trustees may be compensated for services as the secretary.
+    verified: official_text
     open_offices_answered: 57
     note: null
     amount_cents: 0
@@ -2262,7 +2262,7 @@ rules:
     who_sets_summary: no pay for trustees
     citation: Education Law 226(7)
     source_url: https://legislation.nysenate.gov/pdf/laws/EDN226/
-    quote: null
+    quote: Appoint and fix the salaries of such officers and employees as they shall deem necessary who, unless employed under special contract, shall hold their offices during the pleasure of the trustees; but no trustee shall receive compensation as such.
     verified: official_text
     open_offices_answered: 207
     note: null
@@ -2338,10 +2338,10 @@ rules:
     form: cap
     set_by: school_board
     who_sets_summary: $125 a meeting, at most $5,000 a year
-    citation: R.C. 3313.12
+    citation: R.C. 3313.12(B)
     source_url: https://codes.ohio.gov/ohio-revised-code/section-3313.12
-    quote: null
-    verified: plan_verified
+    quote: The board of education of any city, local, or exempted village school district may provide by resolution for compensation of its members, provided that such compensation shall not exceed one hundred twenty-five dollars per member for meetings attended. No member of a school district board of education shall receive in compensation under this division a total amount greater than five thousand dollars per year for service on the board of education.
+    verified: official_text
     open_offices_answered: 5
     note: null
     amount_cents: 12500
@@ -2626,10 +2626,10 @@ rules:
     form: none
     set_by: null
     who_sets_summary: $0
-    citation: 24 P.S. 3-321
-    source_url: null
-    quote: null
-    verified: plan_verified
+    citation: 24 P.S. § 3-321
+    source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1949/0/0014..HTM
+    quote: All persons elected or appointed as school directors shall serve without pay except as hereinafter provided.
+    verified: official_text
     open_offices_answered: 2
     note: null
     amount_cents: 0
@@ -2956,9 +2956,9 @@ rules:
     form: none
     set_by: null
     who_sets_summary: no pay (general law districts)
-    citation: Health and Safety Code 286.050
+    citation: Tex. Health & Safety Code § 286.050(a)
     source_url: https://tcss.legis.texas.gov/resources/HS/htm/HS.286.htm
-    quote: null
+    quote: (a) Directors and officers serve without compensation but may be reimbursed for actual expenses incurred in the performance of official duties.
     verified: official_text
     open_offices_answered: 118
     note: null
@@ -2981,6 +2981,9 @@ rules:
     verified: official_text
     open_offices_answered: 38
     note: null
+    amount_cents: 720000
+    period: year
+    annual_limit_cents: 720000
   - key: tx-special-district-natural
     state: TX
     office_kind: special_district
@@ -2989,16 +2992,16 @@ rules:
     population_max: null
     form: cap
     set_by: district_board
-    who_sets_summary: $250 a day (groundwater)
-    citation: Water Code 36.060
-    source_url: null
-    quote: null
-    verified: plan_verified
+    who_sets_summary: $250 a day, at most $9,000 a year (groundwater)
+    citation: Tex. Water Code § 36.060(a)
+    source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.36.htm
+    quote: (a) A director is entitled to receive fees of office of not more than $250 a day for each day the director actually spends performing the duties of a director. The fees of office may not exceed $9,000 a year.
+    verified: official_text
     open_offices_answered: 18
     note: null
     amount_cents: 25000
     period: day
-    annual_limit_cents: null
+    annual_limit_cents: 900000
   - key: tx-special-district-water-utility
     state: TX
     office_kind: special_district
@@ -3508,10 +3511,10 @@ rules:
     form: none
     set_by: null
     who_sets_summary: no pay
-    citation: W.S. 18-12-114
-    source_url: null
-    quote: null
-    verified: plan_verified
+    citation: W.S. 18-12-114(a)
+    source_url: https://wyoleg.gov/statutes/compress/title18.pdf
+    quote: (a) The members of the board shall serve without compensation but shall receive reimbursement for actual and necessary expenses incurred in connection with the performance of their duties.
+    verified: official_text
     open_offices_answered: 72
     note: null
     amount_cents: 0
@@ -3526,10 +3529,10 @@ rules:
     form: none
     set_by: null
     who_sets_summary: no pay
-    citation: W.S. 18-12-114
-    source_url: null
-    quote: null
-    verified: plan_verified
+    citation: W.S. 18-12-114(a)
+    source_url: https://wyoleg.gov/statutes/compress/title18.pdf
+    quote: (a) The members of the board shall serve without compensation but shall receive reimbursement for actual and necessary expenses incurred in connection with the performance of their duties.
+    verified: official_text
     open_offices_answered: 92
     note: null
     amount_cents: 0

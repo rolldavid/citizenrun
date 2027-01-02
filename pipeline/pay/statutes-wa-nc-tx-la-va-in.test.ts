@@ -242,6 +242,88 @@ const EXPECTED: Readonly<Record<(typeof STATES)[number], Readonly<Record<string,
       pay_max: { amount_cents: 160000, period: 'month', annual_cap_cents: null },
       citation: 'La. R.S. 33:1233(A)(2)(b)(ii)',
     },
+    'la-governor': {
+      office_types: ['governor'],
+      pay: { kind: 'salary', amount_cents: 13_000_000, period: 'year' },
+      pay_max: null,
+      citation: 'La. R.S. 36:10(A)',
+    },
+    'la-lieutenant-governor': {
+      office_types: ['statewide-executive-other'],
+      pay: { kind: 'salary', amount_cents: 11_500_000, period: 'year' },
+      pay_max: null,
+      citation: 'La. R.S. 36:10(B)',
+    },
+    'la-secretary-of-state': {
+      office_types: ['secretary-of-state'],
+      pay: { kind: 'salary', amount_cents: 11_500_000, period: 'year' },
+      pay_max: null,
+      citation: 'La. R.S. 36:10(B)',
+    },
+    'la-attorney-general': {
+      office_types: ['attorney-general'],
+      pay: { kind: 'salary', amount_cents: 11_500_000, period: 'year' },
+      pay_max: null,
+      citation: 'La. R.S. 36:10(B)',
+    },
+    'la-treasurer': {
+      office_types: ['state-treasurer'],
+      pay: { kind: 'salary', amount_cents: 11_500_000, period: 'year' },
+      pay_max: null,
+      citation: 'La. R.S. 36:10(B)',
+    },
+    'la-commissioner-of-insurance': {
+      office_types: ['insurance-commissioner'],
+      pay: { kind: 'salary', amount_cents: 11_500_000, period: 'year' },
+      pay_max: null,
+      citation: 'La. R.S. 36:10(B)',
+    },
+    'la-public-service-commission': {
+      office_types: ['utility-commission'],
+      pay: { kind: 'salary', amount_cents: 4_500_000, period: 'year' },
+      pay_max: null,
+      citation: 'La. R.S. 45:1162',
+    },
+    'la-state-senate': {
+      office_types: ['state-senate'],
+      pay: { kind: 'salary', amount_cents: 1_680_000, period: 'year' },
+      pay_max: null,
+      citation: 'La. R.S. 24:31.1(A)',
+    },
+    'la-state-house': {
+      office_types: ['state-house'],
+      pay: { kind: 'salary', amount_cents: 1_680_000, period: 'year' },
+      pay_max: null,
+      citation: 'La. R.S. 24:31.1(A)',
+    },
+    'la-supreme-court-justice': {
+      office_types: ['state-appellate-judge'],
+      pay: { kind: 'salary', amount_cents: 19_706_000, period: 'year' },
+      pay_max: null,
+      citation:
+        '2026 La. Acts No. 910 (HB 983) and R.S. 13:102 (FY 2026-27 Associate Justice rate $197,060; Chief Justice receives up to 5% differential)',
+    },
+    'la-district-court-judge': {
+      office_types: ['trial-judge'],
+      pay: { kind: 'salary', amount_cents: 17_706_400, period: 'year' },
+      pay_max: null,
+      citation:
+        '2026 La. Acts No. 910 (HB 983) and R.S. 13:691 (FY 2026-27 uniform state district judge salary $177,064)',
+    },
+    'la-district-attorney-state-base': {
+      office_types: ['district-attorney'],
+      pay: null,
+      pay_max: null,
+      pay_min: { amount_cents: 5_500_000, period: 'year', annual_floor_cents: 5_500_000 },
+      citation: 'La. R.S. 16:10(A)(2)',
+    },
+    'la-clerk-of-court-statutory-minimum': {
+      office_types: ['county-clerk'],
+      pay: null,
+      pay_max: null,
+      pay_min: { amount_cents: 90_000, period: 'month', annual_floor_cents: 1_080_000 },
+      citation: 'La. R.S. 13:782(D)',
+    },
   },
   VA: {
     'soil-water-director-unpaid': {
@@ -332,6 +414,85 @@ const EXPECTED: Readonly<Record<(typeof STATES)[number], Readonly<Record<string,
       pay_max: null,
       pay_min: { amount_cents: 11050000, period: 'year', annual_floor_cents: 11050000 },
       citation: 'IC 33-38-5-6(a)',
+    },
+    'in-governor': {
+      office_types: ['governor'],
+      pay: { kind: 'salary', amount_cents: 22_102_400, period: 'year' },
+      pay_max: null,
+      citation:
+        'IC 4-2-1-1(a) (Governor annual salary equals 100% of a Supreme Court Justice beginning January 13, 2025) and Chief Justice letter to State Budget Agency (March 5, 2024)',
+    },
+    'in-lieutenant-governor': {
+      office_types: ['statewide-executive-other'],
+      pay: { kind: 'salary', amount_cents: 19_450_112, period: 'year' },
+      pay_max: null,
+      citation:
+        'IC 4-2-1-1.5(a)(1) (Lieutenant Governor: 88% of Supreme Court justice salary $221,024)',
+    },
+    'in-attorney-general': {
+      office_types: ['attorney-general'],
+      pay: { kind: 'salary', amount_cents: 18_344_992, period: 'year' },
+      pay_max: null,
+      citation:
+        'IC 4-2-1-1.5(a)(2) (Attorney General: 83% of Supreme Court justice salary $221,024)',
+    },
+    'in-state-comptroller': {
+      office_types: ['statewide-executive-other'],
+      pay: { kind: 'salary', amount_cents: 14_587_584, period: 'year' },
+      pay_max: null,
+      citation:
+        'IC 4-2-1-1.5(a)(3) (State Comptroller: 66% of Supreme Court justice salary $221,024)',
+    },
+    'in-treasurer-of-state': {
+      office_types: ['state-treasurer'],
+      pay: { kind: 'salary', amount_cents: 14_587_584, period: 'year' },
+      pay_max: null,
+      citation:
+        'IC 4-2-1-1.5(a)(4) (Treasurer of State: 66% of Supreme Court justice salary $221,024)',
+    },
+    'in-secretary-of-state': {
+      office_types: ['secretary-of-state'],
+      pay: { kind: 'salary', amount_cents: 14_587_584, period: 'year' },
+      pay_max: null,
+      citation:
+        'IC 4-2-1-1.5(a)(5) (Secretary of State: 66% of Supreme Court justice salary $221,024)',
+    },
+    'in-state-senate': {
+      office_types: ['state-senate'],
+      pay: { kind: 'salary', amount_cents: 3_303_234, period: 'year' },
+      pay_max: null,
+      citation:
+        'IC 2-3-1-1(a), (c) (18% of FY2025 trial judge salary $183,513; frozen for FY2026 and FY2027 by P.L. 213-2025, SEC. 35)',
+    },
+    'in-state-house': {
+      office_types: ['state-house'],
+      pay: { kind: 'salary', amount_cents: 3_303_234, period: 'year' },
+      pay_max: null,
+      citation:
+        'IC 2-3-1-1(a), (c) (18% of FY2025 trial judge salary $183,513; frozen for FY2026 and FY2027 by P.L. 213-2025, SEC. 35)',
+    },
+    'in-supreme-court-justice': {
+      office_types: ['state-appellate-judge'],
+      pay: { kind: 'salary', amount_cents: 22_102_400, period: 'year' },
+      pay_max: null,
+      pay_min: { amount_cents: 13_360_000, period: 'year', annual_floor_cents: 13_360_000 },
+      citation:
+        'IC 33-38-5-8(a), as adjusted under IC 33-38-5-8.1; Chief Justice of Indiana letter to State Budget Agency (March 5, 2024)',
+    },
+    'in-court-of-appeals-judge': {
+      office_types: ['state-appellate-judge'],
+      pay: { kind: 'salary', amount_cents: 21_485_200, period: 'year' },
+      pay_max: null,
+      pay_min: { amount_cents: 12_980_000, period: 'year', annual_floor_cents: 12_980_000 },
+      citation:
+        'IC 33-38-5-8(b), as adjusted under IC 33-38-5-8.1; Chief Justice of Indiana letter to State Budget Agency (March 5, 2024)',
+    },
+    'in-tax-court-judge': {
+      office_types: ['state-appellate-judge'],
+      pay: { kind: 'salary', amount_cents: 21_485_200, period: 'year' },
+      pay_max: null,
+      citation:
+        'IC 33-26-2-5 and IC 33-38-5-8(b), as adjusted under IC 33-38-5-8.1; Chief Justice of Indiana letter to State Budget Agency (March 5, 2024)',
     },
   },
 };
