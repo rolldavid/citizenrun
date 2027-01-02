@@ -3150,6 +3150,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://www.nyc.gov/assets/brooklyncb9/downloads/pdf/newyorkcity-ny-1.pdf',
     'https://www.portlandmaps.com/od/rest/services/COP_OpenData_Boundary/MapServer/1413',
     'https://www.sedgwickcounty.org/media/74722/2026-general-official-results-election-summary.pdf',
+    'https://www.senate.gov/senators/SenateSalariesSince1789.htm',
     'https://www.sos.wa.gov/elections/data-research/election-data-and-maps/reports-data-and-statistics/precinct-shapefiles',
     'https://www.southernminn.com/faribault_daily_news/community/two-ties-and-a-date-change-2026-township-election-results/article_b7083caa-2629-4327-8b57-e7cdb47105b6.html',
     'https://www2.census.gov/geo/docs/maps-data/data/baf2020/',
