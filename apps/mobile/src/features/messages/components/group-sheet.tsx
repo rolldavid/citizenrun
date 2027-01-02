@@ -258,7 +258,7 @@ function Person({ vm, person }: { vm: GroupViewModel; person: GroupPerson }): JS
         <PersonLine user={person.user} note={note} />
         {vm.onAnswer === undefined ? null : (
           <ListRow
-            title={person.isDeclined === true ? t('sealed:ask.letIn') : t('sealed:ask.answer')}
+            title={person.isDeclined === true ? t('question:letIn') : t('sealed:ask.answer')}
             onPress={vm.onAnswer}
             testID="messages.member-answer"
           />
@@ -327,7 +327,7 @@ function Question({ vm, name }: { vm: GroupViewModel; name: string }): JSX.Eleme
   const { t } = useInboxT();
   const words = {
     remove: [
-      vm.isSealed === true ? t('sealed:ask.goesMeans') : t('messages:members.removeBody'),
+      vm.isSealed === true ? t('question:goesMeans') : t('messages:members.removeBody'),
       t('messages:members.removeConfirm'),
     ],
     owner: [t('messages:members.ownerBody'), t('messages:members.makeOwner')],

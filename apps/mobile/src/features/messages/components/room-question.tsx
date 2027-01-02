@@ -96,7 +96,7 @@ function ChangesSheet({
   const { t } = useInboxT();
   const isSheet = useKeptForm(open);
   const lines = changeLines(changes, t);
-  const title = t('sealed:ask.listTitle');
+  const title = t('question:listTitle');
   return (
     <Sheet
       open={open}

@@ -51,18 +51,18 @@ function hasBackList(back: GroupChanges['back']): boolean {
 /** One change that comes with what is asked, by name. */
 function alsoText(kind: Kind, somebody: GroupSomebody, t: TFunction): string {
   if (somebody === 'viewer') {
-    return kind === 'admins' ? t('sealed:ask.alsoAdminYou') : t('sealed:ask.alsoNoAdminYou');
+    return kind === 'admins' ? t('question:alsoAdminYou') : t('question:alsoNoAdminYou');
   }
   const who = whoOf(somebody, t);
   switch (kind) {
     case 'comeIn':
-      return t('sealed:ask.alsoIn', { who });
+      return t('question:alsoIn', { who });
     case 'admins':
-      return t('sealed:ask.alsoAdmin', { who });
+      return t('question:alsoAdmin', { who });
     case 'noAdmins':
-      return t('sealed:ask.alsoNoAdmin', { who });
+      return t('question:alsoNoAdmin', { who });
     case 'gone':
-      return t('sealed:ask.alsoGoes', { who });
+      return t('question:alsoGoes', { who });
   }
 }
 
@@ -71,11 +71,9 @@ function moreText(changes: GroupChanges, kinds: readonly Kind[], ctx: Ctx): stri
   const sizeOf = (kind: Kind): number => (kinds.includes(kind) ? changes[kind].length : 0);
   const roles = sizeOf('admins') + sizeOf('noAdmins');
   return [
-    sizeOf('comeIn') === 0
-      ? null
-      : ctx.t('sealed:ask.moreIn', countOf(sizeOf('comeIn'), ctx.locale)),
-    roles === 0 ? null : ctx.t('sealed:ask.moreRoles', countOf(roles, ctx.locale)),
-    sizeOf('gone') === 0 ? null : ctx.t('sealed:ask.moreGo', countOf(sizeOf('gone'), ctx.locale)),
+    sizeOf('comeIn') === 0 ? null : ctx.t('question:moreIn', countOf(sizeOf('comeIn'), ctx.locale)),
+    roles === 0 ? null : ctx.t('question:moreRoles', countOf(roles, ctx.locale)),
+    sizeOf('gone') === 0 ? null : ctx.t('question:moreGo', countOf(sizeOf('gone'), ctx.locale)),
   ]
     .filter(isText)
     .join(' ');
@@ -88,22 +86,22 @@ function aboutLead({ now, next }: NonNullable<RoomQuestion['lead']>, t: TFunctio
     now === 'nobody'
       ? null
       : now === 'viewer'
-        ? t('sealed:ask.youLead')
-        : t('sealed:ask.leads', { who: whoOf(now, t) });
+        ? t('question:youLead')
+        : t('question:leads', { who: whoOf(now, t) });
   const means = (then: string): string => [today, then].filter(isText).join(' ');
-  const answers = { yes: t('sealed:ask.yes'), no: t('sealed:ask.noLead') };
+  const answers = { yes: t('question:yes'), no: t('question:noLead') };
   return next === 'viewer'
     ? {
         ...answers,
         face: undefined,
-        question: t('sealed:ask.leadYou'),
-        meaning: means(t('sealed:ask.leadYouMeans')),
+        question: t('question:leadYou'),
+        meaning: means(t('question:leadYouMeans')),
       }
     : {
         ...answers,
         face: next,
-        question: t('sealed:ask.lead', { who: whoOf(next, t) }),
-        meaning: means(t('sealed:ask.leadMeans', { name: calledOf(next, t) })),
+        question: t('question:lead', { who: whoOf(next, t) }),
+        meaning: means(t('question:leadMeans', { name: calledOf(next, t) })),
       };
 }
 
@@ -116,14 +114,14 @@ function aboutPeople(kind: 'comeIn' | 'gone', people: GroupChanges['comeIn'], ct
     face: isOne ? first : undefined,
     question: isOne
       ? comes
-        ? t('sealed:ask.comesIn', { who: whoOf(first, t) })
-        : t('sealed:ask.goes', { who: whoOf(first, t) })
+        ? t('question:comesIn', { who: whoOf(first, t) })
+        : t('question:goes', { who: whoOf(first, t) })
       : comes
-        ? t('sealed:ask.comeIn', countOf(people.length, ctx.locale))
-        : t('sealed:ask.go', countOf(people.length, ctx.locale)),
-    meaning: comes ? t('sealed:ask.comesInMeans') : t('sealed:ask.goesMeans'),
-    yes: comes ? t('sealed:ask.letIn') : t('sealed:ask.remove'),
-    no: t('sealed:ask.no'),
+        ? t('question:comeIn', countOf(people.length, ctx.locale))
+        : t('question:go', countOf(people.length, ctx.locale)),
+    meaning: comes ? t('question:comesInMeans') : t('question:goesMeans'),
+    yes: comes ? t('question:letIn') : t('question:remove'),
+    no: t('question:no'),
   };
 }
 
@@ -134,47 +132,47 @@ function aboutRoles({ admins, noAdmins }: GroupChanges, ctx: Ctx): Asked {
   if (count > 1) {
     return {
       face: undefined,
-      question: ctx.t('sealed:ask.roles', countOf(count, ctx.locale)),
-      meaning: t('sealed:ask.adminMeans'),
-      yes: t('sealed:ask.change'),
-      no: t('sealed:ask.no'),
+      question: ctx.t('question:roles', countOf(count, ctx.locale)),
+      meaning: t('question:adminMeans'),
+      yes: t('question:change'),
+      no: t('question:no'),
     };
   }
   const gets = admins.length === 1;
   return first === 'viewer'
     ? {
         face: undefined,
-        question: gets ? t('sealed:ask.adminYou') : t('sealed:ask.noAdminYou'),
-        meaning: gets ? t('sealed:ask.adminMeans') : t('sealed:ask.noAdminYouMeans'),
-        yes: t('sealed:ask.yes'),
-        no: t('sealed:ask.noLead'),
+        question: gets ? t('question:adminYou') : t('question:noAdminYou'),
+        meaning: gets ? t('question:adminMeans') : t('question:noAdminYouMeans'),
+        yes: t('question:yes'),
+        no: t('question:noLead'),
       }
     : {
         face: first,
         question: gets
-          ? t('sealed:ask.admin', { who: whoOf(first, t) })
-          : t('sealed:ask.noAdmin', { who: whoOf(first, t) }),
-        meaning: gets ? t('sealed:ask.adminMeans') : t('sealed:ask.noAdminMeans'),
-        yes: gets ? t('messages:members.makeAdmin') : t('sealed:ask.remove'),
-        no: t('sealed:ask.no'),
+          ? t('question:admin', { who: whoOf(first, t) })
+          : t('question:noAdmin', { who: whoOf(first, t) }),
+        meaning: gets ? t('question:adminMeans') : t('question:noAdminMeans'),
+        yes: gets ? t('messages:members.makeAdmin') : t('question:remove'),
+        no: t('question:no'),
       };
 }
 
 function aboutBack(changes: GroupChanges, { t, locale }: Ctx): Asked {
   const { returns, people } = saidOf(changes);
   const [first = null] = people;
-  const answers = { meaning: null, yes: t('sealed:ask.yes'), no: t('sealed:ask.noLead') };
+  const answers = { meaning: null, yes: t('question:yes'), no: t('question:noLead') };
   if (people.length > 1) {
     const n = formatNumber(people.length, locale);
-    const question = returns ? t('sealed:ask.backs', { n }) : t('sealed:ask.missings', { n });
+    const question = returns ? t('question:backs', { n }) : t('question:missings', { n });
     return { ...answers, face: undefined, question };
   }
   if (first === 'viewer') {
-    const question = returns ? t('sealed:ask.backYou') : t('sealed:ask.missingYou');
+    const question = returns ? t('question:backYou') : t('question:missingYou');
     return { ...answers, face: undefined, question };
   }
   const who = whoOf(first, t);
-  const question = returns ? t('sealed:ask.back', { who }) : t('sealed:ask.missing', { who });
+  const question = returns ? t('question:back', { who }) : t('question:missing', { who });
   return { ...answers, face: first, question };
 }
 
@@ -185,13 +183,13 @@ function alsoBack(changes: GroupChanges, { t, locale }: Ctx): string | null {
   const [first = null] = people;
   if (people.length > 1) {
     const n = formatNumber(people.length, locale);
-    return returns ? t('sealed:ask.moreBack', { n }) : t('sealed:ask.moreMissing', { n });
+    return returns ? t('question:moreBack', { n }) : t('question:moreMissing', { n });
   }
   if (first === 'viewer') {
-    return returns ? t('sealed:ask.alsoBackYou') : t('sealed:ask.alsoMissingYou');
+    return returns ? t('question:alsoBackYou') : t('question:alsoMissingYou');
   }
   const who = whoOf(first, t);
-  return returns ? t('sealed:ask.alsoBack', { who }) : t('sealed:ask.alsoMissing', { who });
+  return returns ? t('question:alsoBack', { who }) : t('question:alsoMissing', { who });
 }
 
 /**
@@ -233,8 +231,8 @@ export function presentQuestion(
     toList:
       more.length > 1 || isAboutMany || hasBackList(changes.back)
         ? isAboutOwnDevices
-          ? ctx.t('sealed:ask.seeDevices')
-          : ctx.t('sealed:ask.see')
+          ? ctx.t('question:seeDevices')
+          : ctx.t('question:see')
         : null,
   };
 }
@@ -248,10 +246,10 @@ export type ChangeLine =
 /** Everybody whom a yes is about, group by group; a group with nobody is left out. */
 export function changeLines(changes: GroupChanges, t: TFunction): ChangeLine[] {
   const headings: Record<Kind, string> = {
-    comeIn: t('sealed:ask.listIn'),
-    admins: t('sealed:ask.listAdmins'),
-    noAdmins: t('sealed:ask.listNoAdmins'),
-    gone: t('sealed:ask.listGone'),
+    comeIn: t('question:listIn'),
+    admins: t('question:listAdmins'),
+    noAdmins: t('question:listNoAdmins'),
+    gone: t('question:listGone'),
   };
   const people = KINDS.flatMap((kind): ChangeLine[] =>
     changes[kind].length === 0
@@ -270,7 +268,7 @@ export function changeLines(changes: GroupChanges, t: TFunction): ChangeLine[] {
   const missing = back.filter(({ devices }) => devices.length === 0);
   const above: ChangeLine[] = [
     ...people,
-    ...(returning.length === 0 ? [] : [{ key: 'back', heading: t('sealed:ask.listBack') }]),
+    ...(returning.length === 0 ? [] : [{ key: 'back', heading: t('question:listBack') }]),
     ...returning.flatMap(({ key, somebody, devices }): ChangeLine[] => [
       { key, heading: null, somebody },
       ...devices.filter(isText).map((device, index) => ({
@@ -285,7 +283,7 @@ export function changeLines(changes: GroupChanges, t: TFunction): ChangeLine[] {
     // Alone they are whom the question names, and nothing more is said of them.
     ...(missing.length === 0 || above.length === 0
       ? []
-      : [{ key: 'missing', heading: t('sealed:ask.listMissing') }]),
+      : [{ key: 'missing', heading: t('question:listMissing') }]),
     ...missing.map(({ key, somebody }) => ({ key, heading: null, somebody })),
   ];
 }

@@ -157,6 +157,7 @@ const FIXED_NAMESPACES: ReadonlySet<string> = new Set([
   'desks', // the desks of contact points, a catalog apart so that it can load with their block
   'unlock', // the way into private chats, a catalog apart so that it loads with its parts
   'places', // where private chats are open, the same
+  'question', // what is asked about the people of a private group, the same
 ]);
 /** The namespaces a second locale reads in English: exempt from its completeness rule. */
 // OI-records-spanish
