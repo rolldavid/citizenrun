@@ -4840,10 +4840,12 @@ export function placeDirectoryRows(input: {
     );
     const pinnedKeyUnmatched =
       !districtKey || districtCounts.get(row.unit_name + '|' + districtKey) !== 1;
+    const legacyVtdKeyOnMigratedUnit =
+      districtKey === null || districtKey === undefined || districtKey.startsWith('tiger:vtd:');
     const migratedPinnedPrecinct =
       numbered !== undefined &&
       !texasPrecinct &&
-      pinnedKeyUnmatched &&
+      legacyVtdKeyOnMigratedUnit &&
       unitHasPrecinctKeys &&
       !unitHasLegacy2020VtdKeys;
     if (numbered && !migratedPinnedPrecinct && pinnedKeyUnmatched) {
