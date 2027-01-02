@@ -51,11 +51,11 @@ function assertCleanRows(rows: readonly DirectoryRow[]): void {
   }
 }
 
-describe('Ohio 35 county local directory register', () => {
-  it('registers all 35 verified Ohio county lists with oh_county_book shape and 2028 turnover guard', () => {
+describe('Ohio 36 county local directory register', () => {
+  it('registers all 36 verified Ohio county lists with oh_county_book shape and 2028 turnover guard', () => {
     const ohEntries = countyLocalDirectories('OH');
-    expect(ohEntries).toHaveLength(35);
-    expect(countyLocalDirectoryReaders('OH')).toHaveLength(35);
+    expect(ohEntries).toHaveLength(36);
+    expect(countyLocalDirectoryReaders('OH')).toHaveLength(36);
 
     const counties = ohEntries.map((e) => e.county).sort();
     expect(counties).toEqual([
@@ -76,6 +76,7 @@ describe('Ohio 35 county local directory register', () => {
       'Logan',
       'Mahoning',
       'Marion',
+      'Medina',
       'Morrow',
       'Muskingum',
       'Muskingum',
