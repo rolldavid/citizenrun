@@ -119,7 +119,11 @@ async function somebody(browser: Browser, sent: string[]): Promise<Person> {
         const { protectedChats, protectedRecovery } = (await me(page)).flags;
         return { isOpen: protectedChats.enabled, hasPasskeys: protectedRecovery.enabled };
       },
-      { timeout: SWITCHED_MS },
+      {
+        timeout: SWITCHED_MS,
+        message:
+          'private chats are open and no passkey keeps any; where one does, private-passkey.spec.ts has run before on this stack, and a new stack is needed',
+      },
     )
     .toEqual({ isOpen: true, hasPasskeys: false });
   return { id: (await me(page)).id, handle, email, context, page };
@@ -1395,9 +1399,13 @@ async function stayOpen(browser: Browser): Promise<void> {
   for (const { context } of [a, b]) await context.close();
 }
 
-test.beforeAll(() => {
-  test.setTimeout(SWITCHING_MS);
+test.beforeAll(async ({ browser }) => {
+  test.setTimeout(SWITCHING_MS + SWITCHED_MS);
   privateChats();
+  // Once a passkey has kept chats on this stack no switch takes that back, and the first private chat asks
+  // for one: every journey here would wait for what never comes.
+  const { context } = await somebody(browser, []);
+  await context.close();
 });
 test.afterAll(() => {
   test.setTimeout(SWITCHING_MS);

@@ -16,9 +16,10 @@ const DESKTOP = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }
 const ONCE = ['rooms.spec.ts', 'made-up-money.spec.ts', 'tablet.spec.ts'];
 /**
  * The last of all: they open private chats for the whole stack. They run in the order of their names: first
- * with a passkey that keeps the chats, then without, and the second one closes them.
+ * without a passkey that keeps the chats, then with one. Once one has kept any, the server goes on with it
+ * whatever its switch says, so nothing that needs it closed may come after.
  */
-const LAST = ['private-chats-passkey.spec.ts', 'private-chats.spec.ts'];
+const LAST = ['private-chats.spec.ts', 'private-passkey.spec.ts'];
 
 export default defineConfig({
   testDir: './e2e/web',
