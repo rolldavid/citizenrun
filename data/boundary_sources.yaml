@@ -1549,6 +1549,86 @@
   label_field: WARD
   label_prefix: 'Ward '
   format: geojson
+- key: ms-ackerman-wards
+  place_geoid: '2800300'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/ChoctawMS/FeatureServer/18/query?where=1%3D1&outFields=DistName&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Choctaw County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Choctaw County GIS via Golden Triangle Planning and Development District as public open data (ChoctawMS layer 18, AckermanWards).
+  retrieved_on: 2027-01-02
+  label_field: DistName
+  label_extract: last_integer
+  label_prefix: 'Ward '
+  format: geojson
+- key: ms-choctaw-county-justice-court-districts
+  county_geoid: '28019'
+  voters: district
+  office_types:
+    - trial-judge
+    - county-row-other
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/ChoctawMS/FeatureServer/19/query?where=1%3D1&outFields=DistName&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Choctaw County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Choctaw County GIS via Golden Triangle Planning and Development District as public open data (ChoctawMS layer 19, Justice Court).
+  retrieved_on: 2027-01-02
+  label_field: DistName
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ms-choctaw-county-supervisor-districts
+  county_geoid: '28019'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/ChoctawMS/FeatureServer/21/query?where=1%3D1&outFields=DistName&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Choctaw County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Choctaw County GIS via Golden Triangle Planning and Development District as public open data (ChoctawMS layer 21, Supervisor).
+  retrieved_on: 2027-01-02
+  label_field: DistName
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ms-clay-county-justice-court-districts
+  county_geoid: '28025'
+  voters: district
+  office_types:
+    - trial-judge
+    - county-row-other
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/ClayCoMS/FeatureServer/14/query?where=1%3D1&outFields=DistName&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Clay County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Clay County GIS via Golden Triangle Planning and Development District as public open data (ClayCoMS layer 14, Justice Court).
+  retrieved_on: 2027-01-02
+  label_field: DistName
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ms-clay-county-supervisor-districts
+  county_geoid: '28025'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/ClayCoMS/FeatureServer/13/query?where=1%3D1&outFields=DistName&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Clay County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Clay County GIS via Golden Triangle Planning and Development District as public open data (ClayCoMS layer 13, Supervisors).
+  retrieved_on: 2027-01-02
+  label_field: DistName
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ms-columbus-wards
+  place_geoid: '2815380'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/Lowndes_Website/FeatureServer/23/query?where=1%3D1&outFields=Ward&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Lowndes County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Lowndes County GIS via Golden Triangle Planning and Development District as public open data (Lowndes_Website layer 23, ColumbusWards2024).
+  retrieved_on: 2027-01-02
+  label_field: Ward
+  label_extract: last_integer
+  label_prefix: 'Ward '
+  format: geojson
 - key: ms-copiah-county-supervisor-districts
   county_geoid: '28029'
   voters: district
@@ -1569,14 +1649,20 @@
     - county-commission
   exclude_geoids:
     - '28001'
+    - '28019'
+    - '28025'
     - '28027'
     - '28029'
     - '28051'
     - '28073'
     - '28087'
+    - '28103'
+    - '28105'
     - '28109'
     - '28119'
+    - '28155'
     - '28157'
+    - '28159'
   url: https://www2.census.gov/geo/tiger/TIGER2025/COUSUB/tl_2025_28_cousub.zip
   publisher: U.S. Census Bureau
   licence_text: Copyright protection is not available for any work of the United States Government (Title 17 U.S.C., Section 105).
@@ -1584,6 +1670,19 @@
   label_field: NAME
   label_prefix: 'District '
   format: tiger_cousub
+- key: ms-eupora-wards
+  place_geoid: '2823420'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/WebsterCo/FeatureServer/10/query?where=1%3D1&outFields=DistName&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Webster County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Webster County GIS via Golden Triangle Planning and Development District as public open data (WebsterCo layer 10, Eupora Ward).
+  retrieved_on: 2027-01-02
+  label_field: DistName
+  label_extract: last_integer
+  label_prefix: 'Ward '
+  format: geojson
 - key: ms-lamar-county-justice-court-districts
   county_geoid: '28073'
   voters: district
@@ -1611,6 +1710,34 @@
   label_extract: last_integer
   label_prefix: 'District '
   format: geojson
+- key: ms-louisville-wards
+  place_geoid: '2842280'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/Winston/FeatureServer/11/query?where=1%3D1&outFields=DistName&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Winston County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Winston County GIS via Golden Triangle Planning and Development District as public open data (Winston layer 11, LouisvilleWARD_2020).
+  retrieved_on: 2027-01-02
+  label_field: DistName
+  label_extract: last_integer
+  label_prefix: 'Ward '
+  format: geojson
+- key: ms-lowndes-county-justice-court-districts
+  county_geoid: '28087'
+  dissolve_field: DIST_ID
+  voters: district
+  office_types:
+    - trial-judge
+    - county-row-other
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/Lowndes_Website/FeatureServer/19/query?where=1%3D1&outFields=DIST_ID%2CDIST_NAME&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Lowndes County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Lowndes County GIS via Golden Triangle Planning and Development District as public open data (Lowndes_Website layer 19, JusticeCourt_Dist2020).
+  retrieved_on: 2027-01-02
+  label_field: DIST_ID
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
 - key: ms-lowndes-county-supervisor-districts
   county_geoid: '28087'
   voters: district
@@ -1624,6 +1751,114 @@
   label_extract: last_integer
   label_prefix: 'District '
   format: geojson
+- key: ms-macon-wards
+  place_geoid: '2844240'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/Noxubee_Co/FeatureServer/7/query?where=1%3D1&outFields=DistName&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Noxubee County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Noxubee County GIS via Golden Triangle Planning and Development District as public open data (Noxubee_Co layer 7, MaconWards).
+  retrieved_on: 2027-01-02
+  label_field: DistName
+  label_extract: last_integer
+  label_prefix: 'Ward '
+  format: geojson
+- key: ms-noxubee-county-justice-court-districts
+  county_geoid: '28103'
+  voters: district
+  office_types:
+    - trial-judge
+    - county-row-other
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/Noxubee_Co/FeatureServer/8/query?where=1%3D1&outFields=JC&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Noxubee County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Noxubee County GIS via Golden Triangle Planning and Development District as public open data (Noxubee_Co layer 8, JusticeCourt).
+  retrieved_on: 2027-01-02
+  label_field: JC
+  label_map:
+    N: North
+    S: South
+  label_prefix: 'District '
+  format: geojson
+- key: ms-noxubee-county-supervisor-districts
+  county_geoid: '28103'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/Noxubee_Co/FeatureServer/10/query?where=1%3D1&outFields=DistName&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Noxubee County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Noxubee County GIS via Golden Triangle Planning and Development District as public open data (Noxubee_Co layer 10, Supervisors).
+  retrieved_on: 2027-01-02
+  label_field: DistName
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ms-oktibbeha-county-justice-court-districts
+  county_geoid: '28105'
+  voters: district
+  office_types:
+    - trial-judge
+    - county-row-other
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/Oktibbeha/FeatureServer/11/query?where=1%3D1&outFields=DistName&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Oktibbeha County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Oktibbeha County GIS via Golden Triangle Planning and Development District as public open data (Oktibbeha layer 11, JusticeCt).
+  retrieved_on: 2027-01-02
+  label_field: DistName
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ms-oktibbeha-county-supervisor-districts
+  county_geoid: '28105'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/Oktibbeha/FeatureServer/10/query?where=1%3D1&outFields=DistName&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Oktibbeha County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Oktibbeha County GIS via Golden Triangle Planning and Development District as public open data (Oktibbeha layer 10, Supervisor).
+  retrieved_on: 2027-01-02
+  label_field: DistName
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ms-starkville-wards
+  place_geoid: '2870240'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/StarkvilleWards/FeatureServer/0/query?where=1%3D1&outFields=DistName&returnGeometry=true&outSR=4326&f=geojson
+  publisher: City of Starkville / Golden Triangle Planning and Development District
+  licence_text: Published by the City of Starkville via Golden Triangle Planning and Development District as public open data (StarkvilleWards layer 0, Stark_ward2020).
+  retrieved_on: 2027-01-02
+  label_field: DistName
+  label_extract: last_integer
+  label_prefix: 'Ward '
+  format: geojson
+- key: ms-webster-county-supervisor-districts
+  county_geoid: '28155'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/WebsterCo/FeatureServer/15/query?where=1%3D1&outFields=DistName&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Webster County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Webster County GIS via Golden Triangle Planning and Development District as public open data (WebsterCo layer 15, Supervisor).
+  retrieved_on: 2027-01-02
+  label_field: DistName
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ms-west-point-wards
+  place_geoid: '2879120'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/ClayCoMS/FeatureServer/11/query?where=1%3D1&outFields=DistName&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Clay County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Clay County GIS via Golden Triangle Planning and Development District as public open data (ClayCoMS layer 11, WP Wards).
+  retrieved_on: 2027-01-02
+  label_field: DistName
+  label_extract: last_integer
+  label_prefix: 'Ward '
+  format: geojson
 - key: ms-wilkinson-county-supervisor-districts
   county_geoid: '28157'
   voters: district
@@ -1634,6 +1869,33 @@
   licence_text: Published by Wilkinson County GIS as public open data (Wilkinson_Service layer 21, SUPERVISOR_DISTRICT_2023).
   retrieved_on: 2027-01-01
   label_field: DISTRICT
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ms-winston-county-justice-court-districts
+  county_geoid: '28159'
+  voters: district
+  office_types:
+    - trial-judge
+    - county-row-other
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/Winston/FeatureServer/12/query?where=1%3D1&outFields=ABDistrict&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Winston County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Winston County GIS via Golden Triangle Planning and Development District as public open data (Winston layer 12, JusticeCt_2020).
+  retrieved_on: 2027-01-02
+  label_field: ABDistrict
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
+- key: ms-winston-county-supervisor-districts
+  county_geoid: '28159'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services2.arcgis.com/kQPfxbSKhIDcSFXL/arcgis/rest/services/Winston/FeatureServer/14/query?where=1%3D1&outFields=DistName&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Winston County GIS / Golden Triangle Planning and Development District
+  licence_text: Published by Winston County GIS via Golden Triangle Planning and Development District as public open data (Winston layer 14, Supervisor).
+  retrieved_on: 2027-01-02
+  label_field: DistName
   label_extract: last_integer
   label_prefix: 'District '
   format: geojson
@@ -2162,6 +2424,63 @@
   label_extract: last_integer
   label_prefix: 'District '
   format: geojson
+- key: sc-municipal-council-districts
+  state_fips: '45'
+  unit_field: Municipali
+  unit_map:
+    AIKEN: '4500550'
+    BARNWELL: '4504060'
+    BATESBURG-LEESVILLE: '4504300'
+    BENNETTSVILLE: '4505680'
+    CHARLESTON: '4513330'
+    CHERAW: '4513600'
+    CHESTERFIELD: '4514140'
+    COLUMBIA: '4516000'
+    DILLON: '4519420'
+    EASLEY: '4521985'
+    FLORENCE: '4525810'
+    FORTMILL: '4526890'
+    FOUNTAIN INN: '4527070'
+    GAFFNEY: '4528060'
+    GREENVILLE: '4530850'
+    GREENWOOD: '4530895'
+    GREER: '4530985'
+    HARTSVILLE: '4532560'
+    HILTON HEAD: '4534045'
+    LANCASTER: '4539895'
+    LAURENS: '4540615'
+    LIBERTY: '4541380'
+    MANNING: '4544350'
+    MCCORMICK: '4543720'
+    NEWBERRY: '4549570'
+    NORTH CHARLESTON: '4550875'
+    NORTH MYRTLE BEACH: '4551280'
+    ORANGEBURG: '4553080'
+    PENDLETON: '4555645'
+    ROCK HILL: '4561405'
+    SIMPSONVILLE: '4566580'
+    SPARTANBURG: '4568290'
+    ST. GEORGE: '4562530'
+    ST. MATTHEWS: '4562620'
+    SUMMERVILLE: '4570270'
+    SUMTER: '4570405'
+    UNION: '4573105'
+    WEST COLUMBIA: '4575850'
+    WINNSBORO: '4578460'
+    YORK: '4579630'
+  voters: district
+  office_types:
+    - city-council
+  exclude_geoids:
+    - '4513330'
+    - '4550875'
+  url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0/query?where=1%3D1&outFields=Municipali%2CDISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: South Carolina Revenue and Fiscal Affairs Office (SC GIS)
+  licence_text: Published by the South Carolina Revenue and Fiscal Affairs Office on its public map server (gis.state.sc.us, Boundaries_Districts/Municipal_Council_Districts).
+  retrieved_on: 2027-01-02
+  label_field: DISTRICT
+  label_prefix: 'District '
+  format: geojson
 - key: sc-north-charleston-council-districts
   place_geoid: '4550875'
   url: https://services3.arcgis.com/BLrzoqoB28p9t3a7/arcgis/rest/services/Council_Districts/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&f=geojson
@@ -2169,6 +2488,75 @@
   licence_text: The City does not warranty the completeness, accuracy, content or fitness for any particular purpose or use of any public data set made available on the GIS portal, nor are any such warranties to be implied or inferred with respect to the public data sets furnished therein. The City is not liable for any deficiencies in the completeness, accuracy, content or fitness for any particular purpose or use of any public data set, or application utilizing such data set, provided by any third party.
   retrieved_on: 2026-12-14
   label_field: DISTRICT
+  label_prefix: 'District '
+  format: geojson
+- key: sc-school-board-districts
+  state_fips: '45'
+  unit_field: SchoolDist
+  unit_map:
+    Abbeville County School District: '4500690'
+    Aiken County School District: '4500720'
+    Allendale County School District: '4500750'
+    Anderson School District 1: '4500780'
+    Anderson School District 2: '4500810'
+    Anderson School District 3: '4500840'
+    Anderson School District 4: '4500870'
+    Anderson School District 5: '4500900'
+    Bamberg County School District: '4503916'
+    Barnwell County School District: '4501080'
+    Beaufort County School District: '4501110'
+    Berkeley County School District: '4501170'
+    Calhoun County Public Schools: '4501250'
+    Charleston County School District: '4501440'
+    Cherokee County School District: '4501500'
+    Chester County School District: '4501530'
+    Chesterfield County School District: '4501560'
+    Clarendon County School District: '4503915'
+    Colleton County School District: '4501830'
+    Darlington County School District: '4501860'
+    Dorchester County School District 2: '4502010'
+    Dorchester School District 4: '4500002'
+    Edgefield County School District: '4502070'
+    Fairfield County School District: '4502100'
+    Florence County School District 1: '4502130'
+    Florence County School District 3: '4502190'
+    Florence County School District 5: '4502250'
+    Georgetown County School District: '4502280'
+    Greenville County School District: '4502310'
+    Greenwood County School District 50: '4502340'
+    Hampton County School District: '4503912'
+    Horry County School District: '4502490'
+    Jasper County School District: '4502520'
+    Kershaw County School District: '4502550'
+    Lancaster County School District: '4502580'
+    Laurens County School District 55: '4502610'
+    Laurens County School District 56: '4502640'
+    Lee County School District: '4502670'
+    Marion County School District: '4503908'
+    Marlboro County School District: '4502970'
+    Newberry County School District: '4503030'
+    Oconee County School District: '4503060'
+    Orangeburg County School District: '4503910'
+    Pickens County School District: '4503330'
+    Richland County School District 1: '4503360'
+    Saluda County School District: '4503460'
+    Spartanburg County School District 5: '4503600'
+    Spartanburg County School District 7: '4503660'
+    Sumter County County School District: '4503902'
+    Union County School District: '4503750'
+    Williamsburg County School District: '4503780'
+    York County School District 1: '4503810'
+    York County School District 2: '4503840'
+    York County School District 3: '4503870'
+  voters: district
+  office_types:
+    - school-board
+  url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/School_Board_Districts/FeatureServer/0/query?where=SchoolBoar+NOT+LIKE+%27%25At+Large%25%27&outFields=SchoolDist%2CSchoolBoar&returnGeometry=true&outSR=4326&f=geojson
+  publisher: South Carolina Revenue and Fiscal Affairs Office (SC GIS)
+  licence_text: Published by the South Carolina Revenue and Fiscal Affairs Office on its public map server (gis.state.sc.us, Boundaries_Districts/School_Board_Districts).
+  retrieved_on: 2027-01-02
+  label_field: SchoolBoar
+  label_extract: last_integer
   label_prefix: 'District '
   format: geojson
 - key: tx-austin-council-districts

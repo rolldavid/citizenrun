@@ -546,6 +546,7 @@ type BlockEmittedRecord = {
   readonly holderFull: string;
   readonly rawLine: string;
   readonly fresh: number;
+  termEnd?: string | null;
 };
 
 function blockBodyNameFor(officeTitle: string, kind: DirectoryUnitKind): string | null {
@@ -584,10 +585,11 @@ export function parseCensusAnchoredBlockDirectory(options: {
 }): {
   readonly rows: readonly DirectoryRow[];
   readonly placesPrinted: number;
+  readonly expiredTermRows: number;
 } {
   const { entry, lines: lines0, placeNames, sourceUrl, readOn, editionDate, undated } = options;
   if (BLOCK_HEADING_READER_EXCLUDED_DIRECTORIES.has(entry.directory)) {
-    return { rows: [], placesPrinted: 0 };
+    return { rows: [], placesPrinted: 0, expiredTermRows: 0 };
   }
 
   const st = entry.state.toUpperCase();
@@ -612,7 +614,7 @@ export function parseCensusAnchoredBlockDirectory(options: {
     .filter((u) => MUNICIPAL_KINDS.has(u.kind) && allowedKinds.has(u.kind));
 
   if (normalizedUnits.length === 0) {
-    return { rows: [], placesPrinted: 0 };
+    return { rows: [], placesPrinted: 0, expiredTermRows: 0 };
   }
 
   // Repair PDFs that split every word into its own ` | ` cell.
@@ -758,6 +760,7 @@ export function parseCensusAnchoredBlockDirectory(options: {
 
   // 2. Line-by-line block, table-header, repeated-cell, title-above-name, and dotted-title pass.
   let tableHeader: string[] | null = null;
+  let lastTableRowRecords: (BlockEmittedRecord | null)[] | null = null;
   let sectionKind: DirectoryUnitKind | null = null;
   let activeUnit: BlockExpectedUnit | null = null;
   let candidateUnits: readonly BlockExpectedUnit[] = [];
@@ -781,6 +784,7 @@ export function parseCensusAnchoredBlockDirectory(options: {
     activeRepeatingTitle = null;
     pendingSingleTitle = null;
     firstOrder = null;
+    lastTableRowRecords = null;
     headCount += 1;
     if (activeUnit !== null) seenUnits.add(activeUnit.source_key);
   };
@@ -849,14 +853,16 @@ export function parseCensusAnchoredBlockDirectory(options: {
       }
     }
 
-    emitted.push({
+    const rec: BlockEmittedRecord = {
       u: resolvedUnit,
       wait: resolvedUnit !== null ? null : candidateUnits,
       spec,
       holderFull: person,
       rawLine,
       fresh: headCount,
-    });
+    };
+    emitted.push(rec);
+    return rec;
   };
 
   for (const raw of lines) {
@@ -927,6 +933,7 @@ export function parseCensusAnchoredBlockDirectory(options: {
     }
 
     // Multi-column title header row (at least 3 pure non-skipped titles).
+    // Trim trailing non-title metadata flags (e.g., `MB` mail-ballot tag) so aligned name rows match.
     const titleCells = cells.map(
       (c) =>
         classifyBlockTitle(c, 'township', st) ??
@@ -937,8 +944,35 @@ export function parseCensusAnchoredBlockDirectory(options: {
       (x) => x !== null && !x.spec.skip && x.rest.trim() === '',
     ).length;
     if (pureTitleCount >= 3) {
-      tableHeader = cells;
+      let endIdx = cells.length;
+      while (endIdx > 0 && titleCells[endIdx - 1] === null) {
+        endIdx -= 1;
+      }
+      tableHeader = cells.slice(0, endIdx);
       continue;
+    }
+
+    // Per-column term expiration row (`term expires | 2028 | 2026 | ...` or `Current Term | 2016-2028 | ...`)
+    // aligned to the most recent multi-column name row in the active unit.
+    if (
+      lastTableRowRecords !== null &&
+      cells.length >= 2 &&
+      /^(?:term\s+expires?|current\s+term)$/iu.test(cells[0] ?? '')
+    ) {
+      const termCells = cells.slice(1);
+      if (termCells.length === lastTableRowRecords.length) {
+        for (let idx = 0; idx < termCells.length; idx++) {
+          const rec = lastTableRowRecords[idx];
+          if (rec === null || rec === undefined) continue;
+          const cell = (termCells[idx] ?? '').trim();
+          const yearRange = /^(?:20\d\d\s*[-–—]\s*)?(20\d\d)$/u.exec(cell);
+          if (yearRange?.[1] !== undefined) {
+            rec.termEnd = yearRange[1];
+          }
+        }
+        lastTableRowRecords = null;
+        continue;
+      }
     }
 
     // Multi-column name row underneath a remembered title header row.
@@ -958,26 +992,44 @@ export function parseCensusAnchoredBlockDirectory(options: {
             ? tableHeader
             : tableHeader.slice(1);
         if (names.length === headers.length) {
+          const rowRecords: (BlockEmittedRecord | null)[] = [];
           for (let idx = 0; idx < names.length; idx++) {
             const person = parsePerson(names[idx] ?? '');
             const classified = classifyBlockTitle(headers[idx] ?? '', activeKind, st);
             if (person !== null && classified !== null && !classified.spec.skip) {
-              recordMatch(classified.spec, person, line);
+              rowRecords.push(recordMatch(classified.spec, person, line) ?? null);
+            } else {
+              rowRecords.push(null);
             }
           }
+          lastTableRowRecords = rowRecords;
         }
         continue;
       }
 
-      if ((activeUnit !== null || candidateUnits.length > 0) && personCount >= 3 && offset === 0) {
+      const trailingBlankTreasurerAfterCombined =
+        offset === 1 &&
+        cells.length >= 3 &&
+        /\bclerk\s*[/&-]\s*treasurer\b/iu.test(tableHeader[tableHeader.length - 2] ?? '') &&
+        /^treasurer$/iu.test((tableHeader[tableHeader.length - 1] ?? '').trim());
+
+      if (
+        (activeUnit !== null || candidateUnits.length > 0) &&
+        personCount >= 3 &&
+        (offset === 0 || trailingBlankTreasurerAfterCombined)
+      ) {
         const activeKind = activeUnit?.kind ?? candidateUnits[0]?.kind ?? 'township';
+        const rowRecords: (BlockEmittedRecord | null)[] = [];
         for (let idx = 0; idx < cells.length; idx++) {
           const person = parsePerson(cells[idx] ?? '');
           const classified = classifyBlockTitle(tableHeader[idx] ?? '', activeKind, st);
           if (person !== null && classified !== null && !classified.spec.skip) {
-            recordMatch(classified.spec, person, line);
+            rowRecords.push(recordMatch(classified.spec, person, line) ?? null);
+          } else {
+            rowRecords.push(null);
           }
         }
+        lastTableRowRecords = rowRecords;
         tableHeader = null;
         continue;
       }
@@ -1157,12 +1209,18 @@ export function parseCensusAnchoredBlockDirectory(options: {
   const rows: DirectoryRow[] = [];
   const dedup = new Set<string>();
   const undatedNote = undated ? formatUndatedProvenanceNote(readOn) : null;
+  let expiredTermRows = 0;
 
   for (const rec of emitted) {
     if (rec.u === null) continue;
     const holder = holderName(rec.holderFull);
     if (holder === null || holder.first === null || holder.last === null) continue;
     if (isNonPersonDirectoryPhrase(holder.full)) continue;
+    const termEnd = rec.termEnd ?? null;
+    if (termEnd !== null && !isTermCurrentForElection(termEnd, entry.last_election_date, readOn)) {
+      expiredTermRows += 1;
+      continue;
+    }
 
     const unitName = normalizeCase(words(corePlaceName(rec.u.name) || rec.u.name));
     const dedupKey = `${rec.u.kind}|${unitName.toLowerCase()}|${rec.spec.officeTitle.toLowerCase()}|${holder.full.toLowerCase()}`;
@@ -1174,6 +1232,7 @@ export function parseCensusAnchoredBlockDirectory(options: {
       rec.spec.officeTitle,
       rec.spec.role ?? null,
       holder.full,
+      termEnd !== null ? `term ends ${termEnd}` : null,
       undatedNote,
     ].filter((p): p is string => p !== null && p !== '');
 
@@ -1190,6 +1249,7 @@ export function parseCensusAnchoredBlockDirectory(options: {
       seat: null,
       holder,
       role: rec.spec.role ?? null,
+      termEnd,
       selection: 'elected',
       sourceUrl,
       quote: words(quoteParts.join(' | ')),
@@ -1201,7 +1261,7 @@ export function parseCensusAnchoredBlockDirectory(options: {
     }
   }
 
-  return { rows, placesPrinted: seenUnits.size };
+  return { rows, placesPrinted: seenUnits.size, expiredTermRows };
 }
 
 // --- Part 7 & Part 9: County-scoped unit aliaser + 4-layout district table reader ---

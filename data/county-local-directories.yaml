@@ -8225,11 +8225,10 @@
   effective_from: null
   expected_kinds:
     - township
-    - city
   column_split: false
   name_order: first_last
-  enabled: false
-  notes: Disabled pending layout repair; the current tabular PDF reader extracts office labels such as Supervisor B instead of officer names.
+  enabled: true
+  notes: Roseau County 2026 Township Officers Listing PDF covering 33 townships in 5-column horizontal blocks with per-column term expiration years.
 
 - directory: mn-swift-local-directory
   state: MN
