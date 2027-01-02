@@ -402,6 +402,7 @@ export * from './locationResultTerritory.ts';
 export * from './locationState.ts';
 export * from './locationStatePrecision.ts';
 export * from './logoutAllBody.ts';
+export * from './logoutAllResult.ts';
 export * from './logoutBody.ts';
 export * from './logoutResult.ts';
 export * from './lookupZipBody.ts';

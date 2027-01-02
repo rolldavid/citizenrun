@@ -10,7 +10,7 @@ import type { ChatNote, ChatSeal, FirstChat } from '@/features/sealed';
 import { useMe } from '@/features/system';
 import { useAppFocused } from '@/lib/app-activity';
 import { CHATS_PATH, dmPath } from '@/lib/chat-paths';
-import { usePasskeyStanding } from '@/lib/chats-passkey';
+import { passkeysKeepChats, usePasskeyStanding } from '@/lib/chats-passkey';
 import type { ChatsPasskey } from '@/lib/chats-passkey';
 import { withoutChats } from '@/lib/chats-questions';
 import { useOpening } from '@/lib/chats-unlock';
@@ -88,6 +88,7 @@ import {
 } from './thread.build';
 import type { ThreadReady, ThreadToast, ThreadViewModel } from './thread.types';
 import type { FilesNotice } from './use-chat-files';
+import { useChatInFront } from './use-chat-in-front';
 import type { Starting } from './use-fresh-start';
 import { useOldMessages } from './use-old-messages';
 
@@ -346,6 +347,7 @@ export function useSealedThreadViewModel(
   const opened: ChatOnScreen | null = listed ?? begun?.chat ?? null;
   const { lost, timesLost, drawnAs } = local;
   const thread = useSealedThread(open, lost === null ? opened : null, timesLost);
+  useChatInFront(chats, lost === null ? opened : null);
   // The lines may be the first to say that the chat is with somebody else, or the list.
   if (lost === null) {
     if (isSomebodyElse(thread.error) || isGivenAway(drawnAs, list.data)) setLocal(losing);
@@ -568,7 +570,7 @@ export function useSealedThreadViewModel(
       : shutHere({ device: device.data, chat, lines, isOld: place === 'nextVersion' });
   const hasThemHere = place === 'here' && device.data?.state !== 'new';
   const { hasPasskey } = usePasskeyStanding(way);
-  const opening = useOpening(way, account);
+  const opening = useOpening(way, account, passkeysKeepChats(me));
   const onFresh = useCallback(() => {
     onSync(hasThemHere);
   }, [hasThemHere, onSync]);

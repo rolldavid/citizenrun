@@ -170,6 +170,11 @@ export const over = {
   addedRemoving: withNew({ removing: { ...REMOVING, name: NEW.place } }),
   addedRemoved: withNew({ state: 'removed' }),
   addedLeaving: withNew({ state: 'leaving' }),
+  addedLeavingNow: withNew({
+    state: 'leaving',
+    waitsUntil: '2026-11-16T17:42:00.000Z',
+    onNow: { isBusy: false, onPress: noop },
+  }),
   addedLeavingHour: withNew({ state: 'leaving', waitsUntil: '2026-11-16T17:42:00.000Z' }),
   replaced: {
     arriving: false,
@@ -189,7 +194,6 @@ export const over = {
   recovery: { arriving: false, card: { kind: 'chats', ...ON_CARD }, sync: null },
   startsOver: { arriving: false, card: null, startsAt: '2026-11-16T17:42:00.000Z', sync: null },
   missing: { arriving: false, missing: { onClose: noop }, card: null, sync: null },
-  away: { arriving: false, missing: { isAway: true, onClose: noop }, card: null, sync: null },
   arriving: { arriving: true, card: null, sync: null },
 } satisfies Record<string, ChatsSeal>;
 
@@ -225,11 +229,13 @@ const PLACES: PlacesReady = {
   scan: null,
   onScan: null,
   onAskRemove: noop,
+  onRemoveNow: noop,
   onAskLeave: noop,
 };
 const LEAVING = {
   state: 'resting',
   isBehind: false,
+  hasUnsent: false,
   onCancel: noop,
   onKeep: noop,
   onConfirm: noop,
@@ -267,6 +273,11 @@ export const pages = {
   }),
   placesUnsure: page({ isUnsure: true }),
   placesWaiting: onPhone({ waitsUntil: '2026-11-16T17:42:00.000Z' }),
+  placesLeavingNow: page({
+    places: [THIS_BROWSER, { ...PHONE, isLeaving: true, now: 'resting' }, LAPTOP],
+    passkeys: [PASSKEY, { ...OLD_PASSKEY, isLeaving: true, now: 'resting' }],
+    waitsUntil: '2026-11-16T17:42:00.000Z',
+  }),
   placesRemoving: page({ removing: REMOVING }),
   placesRemovingPasskey: page({ removing: { ...REMOVING, passkeys: [PASSKEY] } }),
   placesRemovingBusy: page({ removing: { ...REMOVING, passkeys: [PASSKEY], state: 'busy' } }),
@@ -279,6 +290,7 @@ export const pages = {
   }),
   placesLeavingBehind: page({ leaving: { ...LEAVING, isBehind: true } }),
   placesLeavingUnkept: page({ passkeys: [], leaving: LEAVING }),
+  placesLeavingUnsent: page({ passkeys: [], leaving: { ...LEAVING, hasUnsent: true } }),
   placesLeavingLost: page({ passkeys: [], leaving: { ...LEAVING, onKeep: null } }),
   placesLeavingUnkeptFailed: page({ passkeys: [], leaving: { ...LEAVING, state: 'failed' } }),
   scanCamera: camera({}),

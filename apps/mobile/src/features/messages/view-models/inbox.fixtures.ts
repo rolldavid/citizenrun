@@ -352,6 +352,7 @@ export const inboxSealAddedRemoving = withSeal(sealedFixtures.over.addedRemoving
 export const inboxSealAddedRemoved = withSeal(sealedFixtures.over.addedRemoved);
 export const inboxSealAddedLeaving = withSeal(sealedFixtures.over.addedLeaving);
 export const inboxSealAddedLeavingHour = withSeal(sealedFixtures.over.addedLeavingHour);
+export const inboxSealAddedLeavingNow = withSeal(sealedFixtures.over.addedLeavingNow);
 export const inboxSealReplaced = withSeal(sealedFixtures.over.replaced);
 export const inboxSealTwoLists = withSeal(sealedFixtures.over.twoLists);
 export const inboxSealWasReplaced = withSeal(sealedFixtures.over.wasReplaced);
@@ -363,7 +364,6 @@ export const inboxSealArrivingFirst = ready({
 });
 export const inboxSealStartsOver = withSeal(sealedFixtures.over.startsOver);
 export const inboxSealMissing = withSeal(sealedFixtures.over.missing);
-export const inboxSealAway = withSeal(sealedFixtures.over.away);
 export const inboxFresh = withSeal(sealedFixtures.asking(sealedFixtures.fresh.asked));
 export const inboxFreshBusy = withSeal(sealedFixtures.asking(sealedFixtures.fresh.busy));
 export const inboxFreshBroken = withSeal(sealedFixtures.asking(sealedFixtures.fresh.broken));

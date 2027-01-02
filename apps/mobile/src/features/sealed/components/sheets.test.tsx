@@ -283,6 +283,17 @@ describe('PlacesPage', () => {
     expect(onConfirm).toHaveBeenCalledWith([]);
   });
 
+  it('takes off at once what waits for the hour, and nothing else meanwhile', async () => {
+    const onRemoveNow = vi.fn();
+    await draw(pageOf('placesLeavingNow', { onRemoveNow }));
+    expect(isOff('sealed.remove')).toBe(true);
+    const buttons = screen.getAllByTestId('sealed.remove-now');
+    expect(buttons.map((button) => button.textContent)).toEqual(['Remove now', 'Remove now']);
+    for (const button of buttons) fireEvent.click(button);
+    const { places, passkeys } = dataOf('placesLeavingNow');
+    expect(onRemoveNow.mock.calls).toEqual([[places[1]?.id], [passkeys[1]?.id]]);
+  });
+
   it('asks before the chats leave this place', async () => {
     const [onConfirm, onKeep] = [vi.fn(), vi.fn()];
     const leaving = { ...must(dataOf('placesLeaving').leaving), onConfirm, onKeep };
@@ -298,6 +309,25 @@ describe('PlacesPage', () => {
     press('sealed.keep-chats');
     expect(onKeep).toHaveBeenCalledTimes(1);
     expect(onConfirm).toHaveBeenCalledTimes(1);
+  });
+
+  it('says that a text still waits to be sent in each of the questions that take it along', async () => {
+    const unsent = "A message hasn't been sent yet.";
+    await draw(pageOf('placesLeavingUnkept', {}));
+    expect(text()).not.toContain(unsent);
+    cleanup();
+    await draw(pageOf('placesLeavingUnsent', {}));
+    expect(screen.getByTestId('sealed.keep-dialog').textContent).toContain(unsent);
+    cleanup();
+    for (const [name, dialog] of [
+      ['placesLeavingLost', 'sealed.leave-dialog'],
+      ['placesLeavingHere', 'sealed.here-dialog'],
+    ] as const) {
+      const leaving = { ...must(dataOf(name).leaving), hasUnsent: true };
+      await draw(pageOf(name, { leaving }));
+      expect(screen.getByTestId(dialog).textContent).toContain(unsent);
+      cleanup();
+    }
   });
 
   it('says what is lost where nothing can keep the chats, and leaves two answers', async () => {
@@ -412,7 +442,8 @@ describe('a new place, on the others', () => {
       | 'addedRemoving'
       | 'addedRemoved'
       | 'addedLeaving'
-      | 'addedLeavingHour',
+      | 'addedLeavingHour'
+      | 'addedLeavingNow',
   ) => fixtures.over[name].card;
 
   it('asks once more before no takes anything away', async () => {
@@ -439,6 +470,15 @@ describe('a new place, on the others', () => {
     expect(plain(text())).toMatch(/Being removed.*You can change this again at/u);
     expect(text()).not.toContain('was removed');
     expect(screen.queryByTestId('sealed.card-no')).toBeNull();
+  });
+
+  it('takes it off at once beside that, with one press', async () => {
+    const onPress = vi.fn();
+    const card = { ...must(cardOf('addedLeavingNow')), onNow: { isBusy: false, onPress } };
+    await draw(<ChatsCardRow card={card} />);
+    expect(plain(text())).toBe('Chrome on a MacBeing removedRemove now');
+    press('sealed.card-now');
+    expect(onPress).toHaveBeenCalledOnce();
   });
 
   it('says on what it was opened, and that it is gone', async () => {

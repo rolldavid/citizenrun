@@ -39,6 +39,7 @@ export const SELECTORS = {
     reauthSheet: 'auth.reauth-sheet',
     reauthEmail: 'auth.reauth-email',
     reauthLost: 'auth.reauth-lost',
+    reauthLogoutOthers: 'auth.reauth-logout-others',
     lostEmail: 'auth.lost-email',
     wayInRequested: 'auth.way-in-requested',
     wayInRequestedSignIn: 'auth.way-in-requested-sign-in',
@@ -399,6 +400,11 @@ export const SELECTORS = {
     reportConfirm: 'sealed.report-confirm',
     // The answer to the question whose the other places are.
     stillDone: 'sealed.still-done',
+    // A new place on the others: whose it is, the question before it goes, and taking it off at once.
+    cardNo: 'sealed.card-no',
+    removeConfirm: 'sealed.remove-confirm',
+    cardLeaving: 'sealed.card-leaving',
+    cardNow: 'sealed.card-now',
   },
   unlock: {
     // The two answers in the sheet of a first private chat.
@@ -551,6 +557,9 @@ export const SELECTORS = {
     // A passkey was added and keeps no private chats.
     accountNotKept: 'settings.account-not-kept',
     accountRemovePasskey: 'settings.account-remove-passkey',
+    // One other device is still logged in, and the button that touches a passkey for it.
+    accountStays: 'settings.account-stays',
+    accountStaysPasskey: 'settings.account-stays-passkey',
     accountRemoveEmail: 'settings.account-remove-email',
     accountRemoveGoogle: 'settings.account-remove-google',
     accountWaiting: 'settings.account-waiting',

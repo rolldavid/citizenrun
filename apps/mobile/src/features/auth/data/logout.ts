@@ -1,5 +1,5 @@
 import { isSignedOutCode } from '@citizenrun/shared';
-import type { ErrorCode } from '@citizenrun/shared';
+import type { ErrorCode, LogoutAllResult } from '@citizenrun/shared';
 import { logoutAll } from '@citizenrun/shared/api';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -30,14 +30,6 @@ export async function logout(): Promise<void> {
 export function useLogout(): { status: 'idle' | 'sending'; run: () => void } {
   const [status, setStatus] = useState<'idle' | 'sending'>('idle');
   const sending = useRef(false);
-  const mounted = useRef(true);
-
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
 
   const run = useCallback(() => {
     if (sending.current) return;
@@ -46,7 +38,7 @@ export function useLogout(): { status: 'idle' | 'sending'; run: () => void } {
     void (async () => {
       await logout();
       sending.current = false;
-      if (mounted.current) setStatus('idle');
+      setStatus('idle');
     })();
   }, []);
 
@@ -56,10 +48,25 @@ export function useLogout(): { status: 'idle' | 'sending'; run: () => void } {
 export type LogoutEverywhereResult = { ok: true } | { ok: false; code: ErrorCode };
 
 /**
+ * The private chats of this browser by their number, which the server leaves open; null where there are none
+ * that it knows. They are always named, for the server closes every other one (D-1271). Where the browser does
+ * not say, nothing may be ended: it would close the chats of whoever asks.
+ */
+const ownStoreNow = (): Promise<{ store: string | null } | null> =>
+  session.ownStore(namedPerson() ?? sessionOwner()).then(
+    (store) => ({ store }),
+    () => null,
+  );
+/** What is answered where the browser does not say. */
+const UNSAID = { ok: false, code: 'internal' } as const;
+
+/**
  * E-AUTH-10; only its 204 ends this device's session (CTL-11). A refusal, a network failure or no answer
  * within LOGOUT_TIMEOUT_MS ends nothing.
  */
 export async function logoutEverywhere(): Promise<LogoutEverywhereResult> {
+  const own = await ownStoreNow();
+  if (own === null) return UNSAID;
   const controller = new AbortController();
   const timer = setTimeout(() => {
     controller.abort();
@@ -71,7 +78,7 @@ export async function logoutEverywhere(): Promise<LogoutEverywhereResult> {
     noteEndAsked(person); // the other tabs read it, and this one after a reload
     noteEndedHere(person);
   }
-  const outcome = await attempt(() => logoutAll({}, { signal: controller.signal }));
+  const outcome = await attempt(() => logoutAll(own, { signal: controller.signal }));
   clearTimeout(timer);
   if (!outcome.ok) {
     const code = failureCode(outcome.failure);
@@ -91,10 +98,26 @@ export async function logoutEverywhere(): Promise<LogoutEverywhereResult> {
   return { ok: true };
 }
 
-/** E-AUTH-10 for every device but this one, which goes on as it is (D-1251). */
-async function logoutOthers(): Promise<LogoutEverywhereResult> {
-  const outcome = await attempt(() => logoutAll({ keepThis: true }));
-  return outcome.ok ? { ok: true } : { ok: false, code: failureCode(outcome.failure) };
+type OthersResult =
+  { ok: true; keptUntil: string | null } | { ok: false; code: ErrorCode | 'closed' };
+
+/** What comes before it, as the touch of a passkey: null once it is done, else why nothing was. */
+type Before = () => Promise<ErrorCode | 'closed' | null>;
+
+/**
+ * E-AUTH-10 for every device but this one, which goes on as it is (D-1251). One that has just come back into its
+ * private chats stays until `keptUntil` (D-1262).
+ */
+async function logoutOthers(before?: Before): Promise<OthersResult> {
+  const refused = before === undefined ? null : await before();
+  if (refused !== null) return { ok: false, code: refused };
+  const own = await ownStoreNow();
+  if (own === null) return UNSAID;
+  const outcome = await attempt(() => logoutAll({ keepThis: true, ...own }));
+  if (!outcome.ok) return { ok: false, code: failureCode(outcome.failure) };
+  // Nothing comes with a 204.
+  const left = outcome.value as LogoutAllResult | undefined;
+  return { ok: true, keptUntil: left?.keptUntil ?? null };
 }
 
 /**
@@ -106,13 +129,16 @@ export function useLogoutEverywhere(onSignInFirst?: (again: () => void) => void)
   errorCode: ErrorCode | null;
   /** The other devices were logged out just now. */
   othersOut: boolean;
+  /** One of them is still logged in, and until then only a passkey logs it out from here. */
+  keptUntil: string | null;
   run: () => void;
-  runOthers: () => void;
+  runOthers: (before?: Before) => void;
 } {
   const online = useIsOnline();
   const [status, setStatus] = useState<'idle' | 'sending'>('idle');
   const [errorCode, setErrorCode] = useState<ErrorCode | null>(null);
   const [othersOut, setOthersOut] = useState(false);
+  const [keptUntil, setKeptUntil] = useState<string | null>(null);
   const signInFirst = useRef(onSignInFirst);
   const again = useRef<() => void>(() => undefined);
   const sending = useRef(false);
@@ -126,7 +152,7 @@ export function useLogoutEverywhere(onSignInFirst?: (again: () => void) => void)
   }, []);
 
   const send = useCallback(
-    (ending: () => Promise<LogoutEverywhereResult>, isOthers: boolean) => {
+    (ending: () => Promise<LogoutEverywhereResult | OthersResult>) => {
       if (sending.current || !online) return;
       sending.current = true;
       setStatus('sending');
@@ -138,9 +164,12 @@ export function useLogoutEverywhere(onSignInFirst?: (again: () => void) => void)
         if (!mounted.current) return;
         setStatus('idle');
         if (result.ok) {
-          setOthersOut(isOthers);
+          if (!('keptUntil' in result)) return;
+          setOthersOut(result.keptUntil === null);
+          setKeptUntil(result.keptUntil);
           return;
         }
+        if (result.code === 'closed') return;
         // A 401 has already taken the app's 401 path.
         if (isSignedOutCode(result.code)) return;
         if (result.code === 'recent_sign_in_required' && signInFirst.current !== undefined) {
@@ -153,15 +182,18 @@ export function useLogoutEverywhere(onSignInFirst?: (again: () => void) => void)
     [online],
   );
   const run = useCallback(() => {
-    send(logoutEverywhere, false);
+    send(logoutEverywhere);
   }, [send]);
-  const runOthers = useCallback(() => {
-    send(logoutOthers, true);
-  }, [send]);
+  const runOthers = useCallback(
+    (before?: Before) => {
+      send(() => logoutOthers(before));
+    },
+    [send],
+  );
   useEffect(() => {
     signInFirst.current = onSignInFirst;
     again.current = run;
   });
 
-  return { status, errorCode, othersOut, run, runOthers };
+  return { status, errorCode, othersOut, keptUntil, run, runOthers };
 }

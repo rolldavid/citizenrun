@@ -35,6 +35,8 @@ const state: {
   ends: readonly UnconfirmedEnd[];
   /** Whose private chats this device holds. */
   withChats: string | null;
+  /** What ownStore answers; an error is thrown. */
+  ownStore: string | Error | null;
 } = {
   credential: 'bearer',
   client: DEFAULT_CLIENT,
@@ -44,6 +46,7 @@ const state: {
   openThrows: null,
   ends: [],
   withChats: null,
+  ownStore: null,
 };
 
 function endOf(
@@ -92,6 +95,10 @@ export const session: Session = {
     return Promise.resolve();
   },
   hasPrivateChats: (person) => Promise.resolve(state.withChats === person),
+  ownStore: () =>
+    state.ownStore instanceof Error
+      ? Promise.reject(state.ownStore)
+      : Promise.resolve(state.ownStore),
   removePrivateChats: () => {
     state.withChats = null;
     calls.push({ op: 'removePrivateChats' });
@@ -110,6 +117,10 @@ export const session: Session = {
 
 export const sessionFake = {
   calls: calls as readonly SessionFakeCall[],
+  /** The number of the private chats that are kept here, or why it cannot be read. */
+  setOwnStore: (store: string | Error | null): void => {
+    state.ownStore = store;
+  },
   setClient: (info: ClientInfo): void => {
     state.client = info;
   },
@@ -155,6 +166,7 @@ export const sessionFake = {
     state.openThrows = null;
     state.ends = [];
     state.withChats = null;
+    state.ownStore = null;
     sockets.length = 0;
   },
 };

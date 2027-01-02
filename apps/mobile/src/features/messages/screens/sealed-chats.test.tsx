@@ -430,11 +430,6 @@ describe('the list of chats', () => {
     expect(screen.getByTestId('messages.missing').textContent).toContain(
       'Some of your messages may be missing.',
     );
-    cleanup();
-    await draw(<InboxScreenView vm={inboxes.inboxSealAway} />);
-    expect(screen.getByTestId('messages.missing').textContent).toContain(
-      'Messages sent while you were away may be missing.',
-    );
   });
 
   it('names no other device while none can be connected', async () => {

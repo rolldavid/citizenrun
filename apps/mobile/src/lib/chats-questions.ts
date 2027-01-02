@@ -108,6 +108,12 @@ export function codeOf(error: unknown): string | null {
   return typeof code === 'string' ? code : null;
 }
 
+const PAUSES: ReadonlySet<unknown> = new Set(['protected_paused', 'copy_paused']);
+
+/** The server lets no passkey open any chats now, and will again: after a start of its database, for one. */
+export const isPausedNow = (error: unknown): boolean =>
+  PAUSES.has((error as { detail?: unknown } | null)?.detail);
+
 /**
  * Begins the chats anew. `hasNone`: the page says that the account has no list yet. Then none is replaced: where
  * another place has begun one since, it fails with `begun_elsewhere` and changes nothing.

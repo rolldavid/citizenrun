@@ -73,7 +73,10 @@ const setAside = async () =>
     .filter(({ kind }) => kind === 'stores_aside');
 const codeOf = async (response: { json: () => Promise<unknown> }): Promise<unknown> =>
   ((await response.json()) as { error: { code: unknown } }).error.code;
-const signsOutEverywhere = async (phone: TestPhone, store?: string): Promise<void> => {
+/** What a page in a browser says of itself. */
+const OLD_PAGE = { client: 'web/1.4.0' };
+/** `store`: what the page says of its own one, which is null where it has none. */
+const signsOutEverywhere = async (phone: TestPhone, store: string | null = null): Promise<void> => {
   expect((await phone.post('/auth/logout-all', { store })).status).toBe(204);
 };
 /** A sign-in in the same browser, which had this session, as each way to sign in ends. */
@@ -624,6 +627,52 @@ describe('"Log out everywhere" of a page that names no store', () => {
     await signsOutEverywhere(await signsInOver(ann, ann));
     expect(await asks(await ann.another(), store)).toMatchObject({ state: 'open' });
   });
+
+  it('ends nothing for a page that says nothing of its store, where there are several', async () => {
+    const ann = await TestPhone.ready(testApp);
+    const [mine, other] = [randomUUID(), randomUUID()];
+    const before = await ann.another();
+    await asks(before, mine);
+    // The only one there is, is its own.
+    expect((await before.post('/auth/logout-all', { keepThis: true }, OLD_PAGE)).status).toBe(204);
+    expect(await setAside()).toEqual([]);
+    expect((await before.post('/auth/logout', {})).status).toBe(204);
+    // Right after the next sign-in there, before the page has asked for the part: nothing ties the store to it.
+    const page = await ann.another();
+    const tablet = await ann.another();
+    await asks(tablet, other);
+    for (const keepThis of [true, false]) {
+      await refused(
+        await page.post('/auth/logout-all', { keepThis }, OLD_PAGE),
+        'upgrade_required',
+      );
+    }
+    expect((await tablet.get('/me')).status).toBe(200);
+    expect((await page.get('/me')).status).toBe(200);
+    expect(await setAside()).toEqual([]);
+    expect((await page.post('/auth/logout-all', { keepThis: true, store: mine })).status).toBe(204);
+    expect(await setAside()).toMatchObject([{ stores: [other] }]);
+  });
+
+  it.each(['ios/1.4.0', 'android/1.4.0'])(
+    'ends everything for an app on a phone that says nothing of a store: %s',
+    async (client) => {
+      const ann = await TestPhone.ready(testApp);
+      for (const body of [{ keepThis: true }, {}]) {
+        const [one, two] = [randomUUID(), randomUUID()];
+        const [laptop, tablet] = [await ann.another(), await ann.another()];
+        await asks(laptop, one);
+        await asks(tablet, two);
+        const before = (await setAside()).length;
+        const phone = await ann.another();
+        expect((await phone.post('/auth/logout-all', body, { client })).status).toBe(204);
+        expect((await laptop.get('/me')).status).toBe(401);
+        expect((await tablet.get('/me')).status).toBe(401);
+        const jobs = (await setAside()).slice(before) as { stores?: string[] }[];
+        expect(jobs.flatMap(({ stores }) => stores ?? []).sort()).toEqual([one, two].sort());
+      }
+    },
+  );
 
   it('keeps the named one alone where it names one', async () => {
     const ann = await TestPhone.signedIn(testApp);
