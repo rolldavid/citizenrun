@@ -36,8 +36,8 @@ describe('data/records/bodies.yaml', () => {
       ['va-house', 510],
       ['va-senate', 520],
     ]);
-    // 2 Congress chambers + 49 bicameral states (98) + 2 unicameral (DC, NE) + 2 local Socrata councils = 104 bodies.
-    expect(entries).toHaveLength(104);
+    // 2 Congress chambers + 49 bicameral states (98) + 2 unicameral (DC, NE) + 9 direct local councils = 111 bodies.
+    expect(entries).toHaveLength(111);
     expect(entries.map((entry) => entry.key)).toContain('ne-legislature');
     expect(entries.map((entry) => entry.key)).toContain('dc-legislature');
     const sorts = entries.map((entry) => entry.sort);
@@ -77,7 +77,7 @@ describe('data/records/bodies.yaml', () => {
       if (entry.tier === 'local') {
         expect(entry.jurisdiction).not.toBeNull();
         expect(entry.legistar_client).not.toBeNull();
-        expect(['legistar', 'civicclerk', 'socrata']).toContain(entry.source);
+        expect(['legistar', 'civicclerk', 'socrata', 'chicago-elms']).toContain(entry.source);
       } else {
         expect(entry.jurisdiction).toBeNull();
         expect(entry.legistar_client).toBeNull();

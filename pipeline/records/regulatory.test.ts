@@ -18,16 +18,26 @@ import {
   isGovernmentHost,
   officialUrl,
   pageText,
+  parseAkGovernorOrders,
   parseAlGovernorOrders,
+  parseArGovernorOrders,
+  parseAzGovernorOrders,
   parseCaGovernorOrders,
+  parseCtGovernorOrders,
   parseDeGovernorOrders,
   parseDotDate,
   parseFlGovernorOrders,
+  parseHiGovernorOrders,
+  parseIdGovernorOrders,
   parseIlGovernorOrderLinks,
   parseIlGovernorOrderPage,
+  parseIsoSlashDate,
+  parseMdGovernorOrders,
   parseMeGovernorOrders,
+  parseMoGovernorOrders,
   parseMonthDate,
   parseNcGovernorOrders,
+  parseNjGovernorOrders,
   parseNvGovernorOrderLinks,
   parseNvGovernorOrderPage,
   parseNyGovernorOrders,
@@ -38,9 +48,12 @@ import {
   parseShortDate,
   parseTxAgOpinions,
   parseUsSlashDate,
+  parseUtGovernorOrders,
   parseVaGovernorOrders,
+  parseVtGovernorOrders,
   parseWaGovernorOrders,
   parseWiGovernorOrders,
+  parseWvGovernorOrders,
   readFeed,
   readRegulatoryFeeds,
   verifyPage,
@@ -1145,6 +1158,327 @@ describe('expanded governor executive order feeds', () => {
       url: detailUrl,
       documentUrl:
         'https://www.illinois.gov/content/dam/soi/en/web/illinois/documents/government/executive-orders/2026/eo-2026-08.pdf',
+    });
+  });
+
+  it('parses and verifies AR, HI, UT, ID, and AK WordPress JSON executive order feeds', () => {
+    const arFeed = feed('ar-governor-executive-orders');
+    const arUrl = arFeed.pages(WINDOW)[0] ?? '';
+    const arJson = JSON.stringify([
+      {
+        id: 5705,
+        date: '2026-12-09T16:53:39',
+        title: { rendered: 'Governor Authorizes Synthetic Storm Relief Funds' },
+        link: 'https://governor.arkansas.gov/executive_orders/synthetic-storm-relief/',
+        content: {
+          rendered:
+            '<p>TO ALL TO WHOM THESE PRESENTS COME: DR 26-17: EXECUTIVE ORDER AMENDING RELIEF.</p>',
+        },
+      },
+      {
+        id: 5215,
+        date: '2026-10-18T19:30:35',
+        title: { rendered: 'Governor Orders Flags to Half-Staff on October 19, 2026' },
+        link: 'https://governor.arkansas.gov/executive_orders/synthetic-half-staff/',
+        content: { rendered: '<p>WHEREAS a synthetic remembrance day is observed.</p>' },
+      },
+    ]);
+    const arParsed = parseArGovernorOrders(arJson, arUrl);
+    expect(arParsed.skipped).toEqual({ post_not_order: 1 });
+    const arVer = verifyPage(arFeed, { finalUrl: arUrl, body: arJson }, arParsed, WINDOW);
+    expect(arVer.acts).toHaveLength(1);
+    expect(arVer.acts[0]).toMatchObject({
+      number: 'DR-26-17',
+      identifier: 'DR 26-17',
+      date: '2026-12-09',
+      url: 'https://governor.arkansas.gov/executive_orders/synthetic-storm-relief/',
+    });
+
+    const hiFeed = feed('hi-governor-executive-orders');
+    const hiUrl = hiFeed.pages(WINDOW)[0] ?? '';
+    const hiJson = JSON.stringify([
+      {
+        id: 12484,
+        date: '2026-06-12T14:17:01',
+        guid: { rendered: 'https://governor.hawaii.gov/?p=12484' },
+        link: 'https://governor.hawaii.gov/wp-content/uploads/2026/06/EO-26-02-Synthetic.pdf',
+        title: { rendered: 'Executive Order 26-02: Clarifying Synthetic Renewable Credits' },
+        content: { rendered: '' },
+      },
+      {
+        id: 15455,
+        date: '2026-11-24T02:05:41',
+        guid: { rendered: 'https://governor.hawaii.gov/?p=15455' },
+        link: 'https://redirect.example.invalid/offhost',
+        title: { rendered: 'Executive Order No. 26-04 – Synthetic Harbor Emergency' },
+        content: { rendered: '' },
+      },
+    ]);
+    const hiVer = verifyPage(
+      hiFeed,
+      { finalUrl: hiUrl, body: hiJson },
+      parseHiGovernorOrders(hiJson, hiUrl),
+      WINDOW,
+    );
+    expect(hiVer.acts).toHaveLength(2);
+    expect(hiVer.acts[0]).toMatchObject({
+      number: '26-02',
+      date: '2026-06-12',
+      documentUrl: 'https://governor.hawaii.gov/wp-content/uploads/2026/06/EO-26-02-Synthetic.pdf',
+    });
+    expect(hiVer.acts[1]).toMatchObject({
+      number: '26-04',
+      date: '2026-11-24',
+      url: 'https://governor.hawaii.gov/?p=15455',
+      documentUrl: null,
+    });
+
+    const utFeed = feed('ut-governor-executive-orders');
+    const utUrl = utFeed.pages(WINDOW)[0] ?? '';
+    const utJson = JSON.stringify([
+      {
+        id: 22165,
+        date: '2026-11-06T14:34:45',
+        link: 'https://governor.utah.gov/uncategorized/synthetic-flood-emergency/',
+        title: { rendered: 'Governor declares synthetic state of emergency' },
+        content: {
+          rendered:
+            '<p>Signed Executive Order 2026-09 <a href="https://governor.utah.gov/wp-content/uploads/2026.11.06-EXECUTIVE-ORDER-2026-09.pdf">PDF</a></p>',
+        },
+      },
+      {
+        id: 22107,
+        date: '2026-10-01T22:55:27',
+        link: 'https://governor.utah.gov/uncategorized/synthetic-award/',
+        title: { rendered: 'Governor honors synthetic employees for excellence' },
+        content: { rendered: '<p>Award ceremony text.</p>' },
+      },
+    ]);
+    const utParsed = parseUtGovernorOrders(utJson, utUrl);
+    expect(utParsed.skipped).toEqual({ post_not_order: 1 });
+    const utVer = verifyPage(utFeed, { finalUrl: utUrl, body: utJson }, utParsed, WINDOW);
+    expect(utVer.acts).toHaveLength(1);
+    expect(utVer.acts[0]).toMatchObject({
+      number: '2026-09',
+      identifier: '2026-09',
+      date: '2026-11-06',
+      documentUrl:
+        'https://governor.utah.gov/wp-content/uploads/2026.11.06-EXECUTIVE-ORDER-2026-09.pdf',
+    });
+
+    const idFeed = feed('id-governor-executive-orders');
+    const idUrl = idFeed.pages(WINDOW)[0] ?? '';
+    const idJson = JSON.stringify([
+      {
+        id: 225881,
+        date: '2026-12-08T09:53:35',
+        title: { rendered: 'eo-2026-08' },
+        source_url: 'https://gov.idaho.gov/wp-content/uploads/2026/12/eo-2026-08.pdf',
+      },
+      {
+        id: 225000,
+        date: '2026-12-01T09:00:00',
+        title: { rendered: 'press-photo' },
+        source_url: 'https://gov.idaho.gov/wp-content/uploads/2026/12/photo.jpg',
+      },
+    ]);
+    const idParsed = parseIdGovernorOrders(idJson, idUrl);
+    expect(idParsed.skipped).toEqual({ post_not_order: 1 });
+    const idVer = verifyPage(idFeed, { finalUrl: idUrl, body: idJson }, idParsed, WINDOW);
+    expect(idVer.acts).toHaveLength(1);
+    expect(idVer.acts[0]).toMatchObject({
+      number: '2026-08',
+      date: '2026-12-08',
+      documentUrl: 'https://gov.idaho.gov/wp-content/uploads/2026/12/eo-2026-08.pdf',
+    });
+
+    const akFeed = feed('ak-governor-executive-orders');
+    const akUrl = akFeed.pages(WINDOW)[0] ?? '';
+    const akJson = JSON.stringify([
+      {
+        id: 29061,
+        date: '2026-09-21T09:50:37',
+        link: 'https://gov.alaska.gov/admin-orders/administrative-order-no-364/',
+        title: { rendered: 'Administrative Order No. 364' },
+        excerpt: { rendered: '<p>Revoking synthetic order 358.</p>' },
+      },
+    ]);
+    const akVer = verifyPage(
+      akFeed,
+      { finalUrl: akUrl, body: akJson },
+      parseAkGovernorOrders(akJson, akUrl),
+      WINDOW,
+    );
+    expect(akVer.acts).toHaveLength(1);
+    expect(akVer.acts[0]).toMatchObject({
+      number: '364',
+      identifier: 'Administrative Order No. 364',
+      date: '2026-09-21',
+      url: 'https://gov.alaska.gov/admin-orders/administrative-order-no-364/',
+    });
+  });
+
+  it('parses and verifies AZ, MD, MO, WV, VT, NJ, and CT HTML executive order pages', () => {
+    expect(parseIsoSlashDate('2026/01/16')).toBe('2026-01-16');
+
+    const azFeed = feed('az-governor-executive-orders');
+    const azUrl = azFeed.pages(WINDOW)[0] ?? '';
+    const azHtml = `<html><body><div class="item-box-desc">
+      <h4 class="wrap"><a href="https://azgovernor.gov/office-arizona-governor/executive-order/2026-03">Reducing Synthetic Supply Costs</a></h4>
+      <h3 class="category col-xs-6">Executive Order: 2026-03</h3>
+      <div class="date col-xs-12">October 13, 2026</div>
+    </div></body></html>`;
+    const azVer = verifyPage(
+      azFeed,
+      { finalUrl: azUrl, body: azHtml },
+      parseAzGovernorOrders(azHtml, azUrl),
+      WINDOW,
+    );
+    expect(azVer.acts).toHaveLength(1);
+    expect(azVer.acts[0]).toMatchObject({
+      number: '2026-03',
+      date: '2026-10-13',
+      title: 'Reducing Synthetic Supply Costs',
+    });
+
+    const mdFeed = feed('md-governor-executive-orders');
+    const mdUrl = mdFeed.pages(WINDOW)[0] ?? '';
+    const mdHtml = `<html><body><ul>
+      <li class="maryland-listing-item"><article class="maryland-listing-item__container">
+        <a class="maryland-listing-item__title" href="/media/1172">
+          <h3><span class="maryland-link__document-title">EO 01.01.2026.26 Synthetic Community Initiative</span></h3>
+        </a>
+        <div class="maryland-listing-item__date">November 12, 2026</div>
+      </article></li>
+      <li class="maryland-listing-item"><article class="maryland-listing-item__container">
+        <a class="maryland-listing-item__title" href="/media/1100">
+          <h3><span class="maryland-link__document-title">Renewal of Executive Order 01.01.2024.09 (EO# 01.01.2025.03)</span></h3>
+        </a>
+        <div class="maryland-listing-item__date">January 14, 2025</div>
+      </article></li>
+    </ul></body></html>`;
+    const mdVer = verifyPage(
+      mdFeed,
+      { finalUrl: mdUrl, body: mdHtml },
+      parseMdGovernorOrders(mdHtml, mdUrl),
+      WINDOW,
+    );
+    expect(mdVer.acts.map((a) => [a.number, a.date])).toEqual([
+      ['01.01.2026.26', '2026-11-12'],
+      ['01.01.2025.03', '2025-01-14'],
+    ]);
+
+    const moFeed = feed('mo-governor-executive-orders');
+    const moUrl = moFeed.pages(WINDOW)[0] ?? '';
+    const moHtml = `<html><body><div class="views-row">
+      <div class="views-field-field-execord-description"><div class="field-content">
+        <strong><time datetime="2026-12-15T20:00:00Z">12/15/2026</time></strong> &ndash;
+        <a href="https://www.sos.mo.gov/library/reference/orders/2026/eo23">Executive Order 26-23</a> &mdash;
+        Declares a synthetic state of emergency for cybersecurity readiness.
+      </div></div>
+    </div></body></html>`;
+    const moVer = verifyPage(
+      moFeed,
+      { finalUrl: moUrl, body: moHtml },
+      parseMoGovernorOrders(moHtml, moUrl),
+      WINDOW,
+    );
+    expect(moVer.acts).toHaveLength(1);
+    expect(moVer.acts[0]).toMatchObject({
+      number: '26-23',
+      date: '2026-12-15',
+      title: 'Declares a synthetic state of emergency for cybersecurity readiness.',
+      url: 'https://www.sos.mo.gov/library/reference/orders/2026/eo23',
+    });
+
+    const wvFeed = feed('wv-governor-executive-orders');
+    const wvUrl = wvFeed.pages(WINDOW)[0] ?? '';
+    const wvHtml = `<html><body>
+      <p><a href="https://apps.sos.wv.gov/adlaw/executivejournal/readpdf.aspx?DocID=97519">Executive Order 1-25:</a> Establishing a synthetic competitiveness review (1/14/2025)</p>
+    </body></html>`;
+    const wvVer = verifyPage(
+      wvFeed,
+      { finalUrl: wvUrl, body: wvHtml },
+      parseWvGovernorOrders(wvHtml, wvUrl),
+      WINDOW,
+    );
+    expect(wvVer.acts).toHaveLength(1);
+    expect(wvVer.acts[0]).toMatchObject({
+      number: '1-25',
+      date: '2025-01-14',
+      title: 'Establishing a synthetic competitiveness review',
+      url: 'https://apps.sos.wv.gov/adlaw/executivejournal/readpdf.aspx?DocID=97519',
+    });
+
+    const vtFeed = feed('vt-governor-executive-orders');
+    const vtUrl = vtFeed.pages(WINDOW)[0] ?? '';
+    const vtHtml = `<html><body><div class="views-row"><article>
+      <h2><a href="/document/eo-06-26-synthetic"><span>EXECUTIVE ORDER NO. 06-26</span></a></h2>
+      <div class="field--name-field-date">July 23, 2026</div>
+    </article></div></body></html>`;
+    const vtVer = verifyPage(
+      vtFeed,
+      { finalUrl: vtUrl, body: vtHtml },
+      parseVtGovernorOrders(vtHtml, vtUrl),
+      WINDOW,
+    );
+    expect(vtVer.acts).toHaveLength(1);
+    expect(vtVer.acts[0]).toMatchObject({
+      number: '06-26',
+      date: '2026-07-23',
+      url: 'https://governor.vermont.gov/document/eo-06-26-synthetic',
+    });
+
+    const njFeed = feed('nj-governor-executive-orders');
+    const njUrl = njFeed.pages(WINDOW)[0] ?? '';
+    const njHtml = `<html><body><table id="eo"><tbody>
+      <tr>
+        <td><a href="/infobank/eo/057sherrill/pdf/EO-34.pdf">34</a></td>
+        <td>Establishing a Synthetic Workforce Governance Council</td>
+        <td>12/16/2026</td>
+      </tr>
+      <tr>
+        <td><a href="/infobank/eo/056murphy/pdf/EO-415.pdf">415</a></td>
+        <td>Terminating Synthetic Emergency Orders</td>
+        <td>2026/01/16</td>
+      </tr>
+    </tbody></table></body></html>`;
+    const njVer = verifyPage(
+      njFeed,
+      { finalUrl: njUrl, body: njHtml },
+      parseNjGovernorOrders(njHtml, njUrl),
+      WINDOW,
+    );
+    expect(njVer.acts.map((a) => [a.number, a.date, a.documentUrl])).toEqual([
+      ['2026-34', '2026-12-16', 'https://www.nj.gov/infobank/eo/057sherrill/pdf/EO-34.pdf'],
+      ['2026-415', '2026-01-16', 'https://www.nj.gov/infobank/eo/056murphy/pdf/EO-415.pdf'],
+    ]);
+
+    const ctFeed = feed('ct-governor-executive-orders');
+    const ctUrl = ctFeed.pages(WINDOW)[0] ?? '';
+    const ctHtml = `<html><body><article class="new-cg-c-press-rel__item">
+      <div class="new-cg-c-press-rel__date">4/16/2026</div>
+      <div class="new-cg-c-press-rel__body">
+        <div class="new-cg-c-press-rel__title">
+          <a href="https://portal.ct.gov/governor/-/media/office-of-the-governor/executive-orders/executive-order-no-26-3.pdf">Executive Order No. 26-3</a>
+        </div>
+        <div class="new-cg-c-press-rel__desc">Establishes the Synthetic Education Accountability Commission</div>
+      </div>
+    </article></body></html>`;
+    const ctVer = verifyPage(
+      ctFeed,
+      { finalUrl: ctUrl, body: ctHtml },
+      parseCtGovernorOrders(ctHtml, ctUrl),
+      WINDOW,
+    );
+    expect(ctVer.acts).toHaveLength(1);
+    expect(ctVer.acts[0]).toMatchObject({
+      number: '26-3',
+      identifier: 'Executive Order No. 26-3',
+      date: '2026-04-16',
+      title: 'Establishes the Synthetic Education Accountability Commission',
+      documentUrl:
+        'https://portal.ct.gov/governor/-/media/office-of-the-governor/executive-orders/executive-order-no-26-3.pdf',
     });
   });
 });

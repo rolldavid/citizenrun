@@ -137,6 +137,8 @@ export function localDatasetId(
       return 'legistar';
     case 'civicclerk':
       return 'civicclerk-votes';
+    case 'chicago-elms':
+      return 'chicago-elms';
     case 'minutes':
       return MINUTES_SOURCE_ID;
     case 'socrata': {

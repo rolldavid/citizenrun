@@ -89874,3 +89874,263 @@
   credit: false
   cadence: daily
   schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+
+- id: ar-governor-executive-orders
+  kind: dataset
+  name: Governor of Arkansas, executive orders WordPress feed
+  publisher: Office of the Governor of Arkansas
+  url: https://governor.arkansas.gov/wp-json/wp/v2/executive_orders?per_page=100
+  terms_url: https://portal.arkansas.gov/policy/
+  terms_read_on: 2027-01-02
+  basis: 'Official public WordPress REST API custom post type of executive orders published by the Office of the Governor of Arkansas.'
+  licence_spdx: null
+  attribution: 'Office of the Governor of Arkansas, governor.arkansas.gov'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: AR
+  hosts: [governor.arkansas.gov]
+  notes: 'Read newest first by records-executive for scope AR. Robots on governor.arkansas.gov allow all paths.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+
+- id: hi-governor-executive-orders
+  kind: dataset
+  name: Governor of Hawaii, executive orders WordPress feed
+  publisher: Office of the Governor of Hawaii
+  url: https://governor.hawaii.gov/wp-json/wp/v2/posts?categories=13&per_page=100
+  terms_url: https://portal.ehawaii.gov/page/terms-of-use/
+  terms_read_on: 2027-01-02
+  basis: 'Official public WordPress REST API Executive Orders category feed published by the Office of the Governor of Hawaii.'
+  licence_spdx: null
+  attribution: 'Office of the Governor of Hawaii, governor.hawaii.gov'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: HI
+  hosts: [governor.hawaii.gov]
+  notes: 'Read newest first by records-executive for scope HI. Robots on governor.hawaii.gov allow /wp-json/wp/v2/posts.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+
+- id: ut-governor-executive-orders
+  kind: dataset
+  name: Governor of Utah, executive orders WordPress feed
+  publisher: Office of the Governor of Utah
+  url: https://governor.utah.gov/wp-json/wp/v2/posts?per_page=100&search=Executive+Order
+  terms_url: https://www.utah.gov/disclaimer.html
+  terms_read_on: 2027-01-02
+  basis: 'Official public WordPress REST API executive order announcements and PDFs published by the Office of the Governor of Utah.'
+  licence_spdx: null
+  attribution: 'Office of the Governor of Utah, governor.utah.gov'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: UT
+  hosts: [governor.utah.gov]
+  notes: 'Read newest first by records-executive for scope UT. Robots on governor.utah.gov disallow only /wp-admin/.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+
+- id: az-governor-executive-orders
+  kind: dataset
+  name: Governor of Arizona, executive orders list
+  publisher: Office of the Governor of Arizona
+  url: https://azgovernor.gov/executive-orders
+  terms_url: https://az.gov/policies
+  terms_read_on: 2027-01-02
+  basis: 'Official public paginated executive orders listing published by the Office of the Governor of Arizona.'
+  licence_spdx: null
+  attribution: 'Office of the Governor of Arizona, azgovernor.gov'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: AZ
+  hosts: [azgovernor.gov]
+  notes: 'Read newest first by records-executive for scope AZ. Robots on azgovernor.gov allow /executive-orders.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+
+- id: md-governor-executive-orders
+  kind: dataset
+  name: Governor of Maryland, executive orders list
+  publisher: Office of the Governor of Maryland
+  url: https://governor.maryland.gov/official-actions/executive-orders
+  terms_url: https://www.maryland.gov/pages/terms.aspx
+  terms_read_on: 2027-01-02
+  basis: 'Official public paginated executive orders archive published by the Office of the Governor of Maryland.'
+  licence_spdx: null
+  attribution: 'Office of the Governor of Maryland, governor.maryland.gov'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: MD
+  hosts: [governor.maryland.gov]
+  notes: 'Read newest first by records-executive for scope MD. Robots on governor.maryland.gov allow /official-actions/executive-orders.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+
+- id: mo-governor-executive-orders
+  kind: dataset
+  name: Governor of Missouri, executive orders list
+  publisher: Office of the Governor of Missouri
+  url: https://governor.mo.gov/actions/executive-orders
+  terms_url: https://www.mo.gov/privacy-policy/
+  terms_read_on: 2027-01-02
+  basis: 'Official public paginated executive orders listing published by the Office of the Governor of Missouri linking official Missouri Secretary of State order pages.'
+  licence_spdx: null
+  attribution: 'Office of the Governor of Missouri, governor.mo.gov'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: MO
+  hosts: [governor.mo.gov, www.sos.mo.gov]
+  notes: 'Read newest first by records-executive for scope MO. Robots on governor.mo.gov allow /actions/executive-orders; order links reference www.sos.mo.gov.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+
+- id: id-governor-executive-orders
+  kind: dataset
+  name: Governor of Idaho, executive orders media feed
+  publisher: Office of the Governor of Idaho
+  url: https://gov.idaho.gov/wp-json/wp/v2/media?search=eo-&per_page=100
+  terms_url: https://www.idaho.gov/about-idaho/privacy-policy/
+  terms_read_on: 2027-01-02
+  basis: 'Official public WordPress media index of signed executive order PDFs published by the Office of the Governor of Idaho.'
+  licence_spdx: null
+  attribution: 'Office of the Governor of Idaho, gov.idaho.gov'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: ID
+  hosts: [gov.idaho.gov]
+  notes: 'Read newest first by records-executive for scope ID. Robots on gov.idaho.gov disallow only /wp-admin/.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+
+- id: wv-governor-executive-orders
+  kind: dataset
+  name: Governor of West Virginia, executive orders list
+  publisher: Office of the Governor of West Virginia
+  url: https://governor.wv.gov/executive-orders
+  terms_url: https://www.wv.gov/Pages/privacy.aspx
+  terms_read_on: 2027-01-02
+  basis: 'Official public executive orders listing published by the Office of the Governor of West Virginia linking official West Virginia Secretary of State executive journal PDFs.'
+  licence_spdx: null
+  attribution: 'Office of the Governor of West Virginia, governor.wv.gov'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: WV
+  hosts: [governor.wv.gov, apps.sos.wv.gov]
+  notes: 'Read by records-executive for scope WV. Robots on governor.wv.gov allow /executive-orders and robots on apps.sos.wv.gov allow /adlaw/executivejournal/readpdf.aspx.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+
+- id: ak-governor-executive-orders
+  kind: dataset
+  name: Governor of Alaska, administrative orders WordPress feed
+  publisher: Office of the Governor of Alaska
+  url: https://gov.alaska.gov/wp-json/wp/v2/admin-orders?per_page=100
+  terms_url: https://alaska.gov/privacy.html
+  terms_read_on: 2027-01-02
+  basis: 'Official public WordPress REST API administrative orders feed published by the Office of the Governor of Alaska.'
+  licence_spdx: null
+  attribution: 'Office of the Governor of Alaska, gov.alaska.gov'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: AK
+  hosts: [gov.alaska.gov]
+  notes: 'Read newest first by records-executive for scope AK. Robots on gov.alaska.gov allow all paths.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+
+- id: vt-governor-executive-orders
+  kind: dataset
+  name: Governor of Vermont, executive orders list
+  publisher: Office of the Governor of Vermont
+  url: https://governor.vermont.gov/document-types/executive-orders
+  terms_url: https://www.vermont.gov/policies/accessibility
+  terms_read_on: 2027-01-02
+  basis: 'Official public paginated executive orders listing published by the Office of the Governor of Vermont.'
+  licence_spdx: null
+  attribution: 'Office of the Governor of Vermont, governor.vermont.gov'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: VT
+  hosts: [governor.vermont.gov]
+  notes: 'Read newest first by records-executive for scope VT. Robots on governor.vermont.gov allow /document-types/executive-orders.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+
+- id: nj-governor-executive-orders
+  kind: dataset
+  name: Governor of New Jersey, executive orders archive
+  publisher: Office of the Governor of New Jersey
+  url: https://www.nj.gov/infobank/eo/057sherrill/approved/eo_archive.shtml
+  terms_url: https://www.nj.gov/nj/legal.html
+  terms_read_on: 2027-01-02
+  basis: 'Official public executive orders archive tables and PDFs maintained by the State of New Jersey on nj.gov.'
+  licence_spdx: null
+  attribution: 'State of New Jersey, nj.gov'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: NJ
+  hosts: [www.nj.gov]
+  notes: 'Read by records-executive for scope NJ across both the 2026 Sherrill archive and the 2018-2026 Murphy archive. Robots on www.nj.gov allow /infobank/eo/.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+
+- id: ct-governor-executive-orders
+  kind: dataset
+  name: Governor of Connecticut, executive orders list
+  publisher: Office of the Governor of Connecticut
+  url: https://portal.ct.gov/governor/governors-actions/executive-orders
+  terms_url: https://portal.ct.gov/policies/state-privacy-policy
+  terms_read_on: 2027-01-02
+  basis: 'Official public executive orders listing and signed PDFs published by the Office of the Governor of Connecticut.'
+  licence_spdx: null
+  attribution: 'Office of the Governor of Connecticut, portal.ct.gov'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: CT
+  hosts: [portal.ct.gov]
+  notes: 'Read by records-executive for scope CT. Robots on portal.ct.gov allow /governor/governors-actions/executive-orders.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+
+- id: chicago-elms
+  kind: dataset
+  name: Chicago City Council ELMS legislative roll-call voting record
+  publisher: Office of the City Clerk of Chicago
+  url: https://api.chicityclerkelms.chicago.gov/matter
+  terms_url: https://www.chicago.gov/city/en/narr/foia/data_disclaimer.html
+  terms_read_on: 2027-01-02
+  basis: 'Official public legislative management API published by the Office of the City Clerk of Chicago providing City Council matter histories and alderperson roll-call votes.'
+  licence_spdx: null
+  attribution: 'Office of the City Clerk of Chicago'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: IL
+  hosts: [api.chicityclerkelms.chicago.gov, chicityclerkelms.chicago.gov]
+  notes: 'Verified 2027-01-02: /robots.txt on api.chicityclerkelms.chicago.gov returns 404 (no disallows). Pages /matter newest-first without date filters and fetches /matter/{matterId} for actions[].votes[] with voterName, vote, and personId.'
+  fetch_class: api
+  credit: false
+  cadence: weekly
+  schedule: { none: 'Read by the local records stage, whose workflow is not yet in place.' }
