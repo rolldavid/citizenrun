@@ -229,7 +229,7 @@ describe('the chats with what this device holds', () => {
     act(card().onGo);
     await flush();
     expect(card().isBusy).toBe(false);
-    act(card().onStartOver);
+    act(() => card().onStartOver?.());
     expect(onSync.mock.calls).toEqual([[true]]);
     act(card().onClose);
     expect(data().seal?.card).toBeNull();
@@ -245,7 +245,7 @@ describe('the chats with what this device holds', () => {
     expect(onSync).not.toHaveBeenCalled();
     act(() => {
       const card = data().seal?.card;
-      if (card?.kind === 'twoLists') card.onStartOver();
+      if (card?.kind === 'twoLists') card.onStartOver?.();
     });
     expect(onSync.mock.calls).toEqual([[true]]);
     act(() => data().seal?.card?.onClose());
@@ -258,17 +258,37 @@ describe('the chats with what this device holds', () => {
     const onTold = vi.fn();
     const data = await render({ ...open, place: 'elsewhere', startedFresh: { onTold } });
     expect(data().seal?.card?.kind).toBe('wasReplaced');
+    press(data);
+    expect(routerCalls).toEqual([{ op: 'push', path: '/settings/account' }]);
+    act(() => {
+      const card = data().seal?.card;
+      if (card?.kind === 'wasReplaced') card.onStartOver?.();
+    });
+    expect(onSync.mock.calls).toEqual([[false]]);
     act(() => data().seal?.card?.onClose());
     expect(onTold).toHaveBeenCalledTimes(1);
     const after = await render({ ...open, place: 'elsewhere', startedFresh: null });
     expect(after().seal?.card?.kind).toBe('sync');
+    // A browser that kept its store says the same, and starts over as one that has chats.
+    onSync.mockClear();
+    open.now.device = { ...open.now.device, state: 'replaced' };
+    const kept = await render({ ...open, startedFresh: { onTold } });
+    act(() => {
+      const card = kept().seal?.card;
+      if (card?.kind === 'wasReplaced') card.onStartOver?.();
+    });
+    expect(onSync.mock.calls).toEqual([[true]]);
+    // The person has started over: the list is their own again, and nothing is left to tell.
+    open.now.device = { ...open.now.device, state: 'active', hasOthers: false };
+    const over = await render({ ...open, startedFresh: { onTold } });
+    expect(over().seal?.card).toBeNull();
   });
 
   it('tells once that other devices were named for the account, when it is over', async () => {
     const open = privateChats(FIXTURE_USER_ID);
     open.now.device = { ...open.now.device, listChangedAt: 1_795_000_000 };
     const data = await render(open);
-    expect(data().seal?.card?.kind).toBe('wasReplaced');
+    expect(data().seal?.card).toMatchObject({ kind: 'wasReplaced', onStartOver: null });
     press(data);
     expect(routerCalls).toEqual([{ op: 'push', path: '/settings/account' }]);
     act(() => data().seal?.card?.onClose());

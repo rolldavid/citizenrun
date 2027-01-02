@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { writeMeToCache } from '@/features/system';
 import { withoutChats } from '@/lib/chats-questions';
 import { holdForChats, takeForChats } from '@/lib/chats-secret';
-import { noteMadeHere } from '@/lib/made-here';
+import { forgetOwnList, noteOwnList } from '@/lib/own-list-note';
 import { hasOnlyLooked, isSettled, noteOpen } from '@/lib/private-chats-note';
 import { privateChatsNow, showPrivateChats } from '@/lib/protected-chats';
 import type { OpenChats } from '@/lib/protected-chats';
@@ -214,21 +214,22 @@ describe('beginning the list of an account', () => {
     return engine.given?.mayBegin;
   };
 
-  it('is left to the person, as nobody can check what the server says', async () => {
-    expect(await given()).toBe(false);
+  it('goes by itself, with nothing pressed', async () => {
+    expect(await given()).toBe(true);
   });
 
-  it('goes by itself only on the page that has just made the account', async () => {
-    noteMadeHere(FIXTURE_USER_ID);
-    expect(await given()).toBe(true);
-    endSession();
-    readSessionPersonWith(() => ({ id: FIXTURE_USER_ID, signedInAt: '2026-11-16T12:00:00.000Z' }));
+  it('is left to the person where this browser knew of one', async () => {
+    await noteOwnList({ account: FIXTURE_USER_ID, starts: 'the-list' });
     expect(await given()).toBe(false);
+    forgetOwnList();
+    await noteOwnList({ account: 'somebody-else', starts: 'the-list' });
+    expect(await given()).toBe(true);
+    forgetOwnList();
   });
 });
 
-describe('a client that lets nobody begin who was not told to', () => {
-  /** How the chats stand for somebody whose account was made long ago and never had any. */
+describe('somebody whose account was made long ago and never had any', () => {
+  /** How the chats stand for them. */
   const standing = async () => {
     const { chats, now } = client({ device: { state: 'new', hasNoList: true } });
     chats.sync.mockImplementation(async () => {
@@ -247,14 +248,20 @@ describe('a client that lets nobody begin who was not told to', () => {
     passkeys.areOpen = true;
   });
 
-  it('begins by itself, as ever, while passkeys are closed', async () => {
+  it('has them at once while passkeys are closed', async () => {
     passkeys.areOpen = false;
     stub.use([{ method: 'GET', path: '/v1/chat-devices', reply: NO_DEVICES }]);
     expect(await standing()).toEqual(['here', null]);
   });
 
-  it('asks the person once they are open', async () => {
+  it('has them at once as well once passkeys are open', async () => {
+    expect(await standing()).toEqual(['here', null]);
+  });
+
+  it('is asked where this browser knew of some', async () => {
+    await noteOwnList({ account: FIXTURE_USER_ID, starts: 'the-list' });
     expect(await standing()).toEqual(['elsewhere', 'first']);
+    forgetOwnList();
   });
 });
 

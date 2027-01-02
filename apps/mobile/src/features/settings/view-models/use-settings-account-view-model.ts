@@ -4,14 +4,15 @@ import { useEffect, useRef } from 'react';
 import { useEmailCodeFlow, useLogoutEverywhere, useReauth, useWaysIn } from '@/features/auth';
 import type { WaysIn } from '@/features/auth';
 import { useMe, writeMeToCache } from '@/features/system';
-import { passkeyOf, usePasskeyStanding } from '@/lib/chats-passkey';
-import { usePrivateChats } from '@/lib/protected-chats';
+import { CHATS_PASSKEY_OPEN } from '@/lib/chats-passkey-open';
 import { useKeepFirst } from '@/lib/use-keep-first';
 import { useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import { queryClient } from '@/platform/query-client';
 
 import { useChatsElsewhere } from '../data/chats-elsewhere';
+import { keepWithNewPasskey } from '../data/keep-new-passkey';
 import type { SettingsAccountViewModel } from './settings-account.types';
+import { useChatsHere } from './use-chats-here';
 import { removableWays } from './ways-in.build';
 
 /** What the sign-in before logging out of every device is made for (D-1251). */
@@ -48,6 +49,10 @@ function waysOf(me: Me, waysIn: WaysIn): AccountData['ways'] {
     change,
     error,
     removed,
+    notKept:
+      waysIn.notKept === null
+        ? null
+        : { onAgain: waysIn.notKept === 'failed' ? waysIn.keepChats : null },
     waiting:
       waiting === null
         ? null
@@ -80,12 +85,11 @@ export function useSettingsAccountViewModel(): SettingsAccountViewModel {
   });
   // With a passkey the other devices open their private chats again; without one they lose them.
   const isElsewhere = useChatsElsewhere(me);
-  const chats = usePrivateChats();
-  const way = chats.status === 'open' ? passkeyOf(chats.open) : null;
-  const { hasPasskey } = usePasskeyStanding(way);
+  const { way, standing } = useChatsHere(me);
+  const { hasPasskey } = standing;
   const leaving = hasPasskey === true ? 'needPasskey' : 'removed';
   const { vm: keeping, onAsk } = useKeepFirst(way, logoutAll.run);
-  const waysIn = useWaysIn(me, reauth);
+  const waysIn = useWaysIn(me, reauth, CHATS_PASSKEY_OPEN ? keepWithNewPasskey : null);
 
   useEffect(() => {
     closeFlow.current = flow.close;

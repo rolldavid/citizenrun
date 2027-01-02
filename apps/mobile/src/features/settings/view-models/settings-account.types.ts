@@ -30,6 +30,8 @@ export type SettingsAccountViewModel = ViewState<{
     error: WaysIn['error'];
     /** What was taken off last: a short line says so. */
     removed: WaysIn['removed'];
+    /** A passkey was added and keeps no private chats; `onAgain` is null where it never can. */
+    notKept: { onAgain: (() => void) | null } | null;
     /** A new way in that does not work yet (D-1235). */
     waiting: { kind: 'passkey' | 'email'; startsAt: string; onCancel: () => void } | null;
   };

@@ -70,6 +70,8 @@ export const settings = {
     addPasskey: 'Add a passkey',
     addAnotherPasskey: 'Add another passkey',
     passkeyHere: 'This device already has your passkey.',
+    passkeyNotKept: "Your private chats aren't kept with this passkey yet.",
+    passkeyNoChats: "This passkey signs you in, but can't keep your private chats.",
     remove: 'Remove',
     removeNamed: 'Remove {{name}}',
     removeTitle: 'Remove {{name}}?',

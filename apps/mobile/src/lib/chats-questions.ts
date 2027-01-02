@@ -61,8 +61,6 @@ export type PasskeyQuestions = {
 };
 
 export type DeviceNow = ThisDevice & {
-  /** The server says that the account has no list, and nobody can check that: the person begins one. */
-  hasNoList?: boolean;
   /** Another device came back with a passkey: what was pressed here waits until then, and goes by itself. */
   changesFrom?: number | null;
   /** The same for starting over. */
@@ -84,10 +82,10 @@ export type WithoutChats =
 export function withoutChats(device: DeviceNow | undefined): WithoutChats | null {
   if (device?.state !== 'new') return null;
   // A passkey for chats that were never begun makes no sense: then there were some.
-  if (device.hasOthers || (device.hasNoList === true && device.hasPasskey === true)) {
+  if (device.hasOthers || (device.hasNoList && device.hasPasskey === true)) {
     return 'elsewhere';
   }
-  return device.hasNoList === true ? 'first' : null;
+  return device.hasNoList ? 'first' : null;
 }
 
 export type OwnDevice = Awaited<ReturnType<ProtectedChats['devices']>>[number] & {
@@ -109,3 +107,12 @@ export function codeOf(error: unknown): string | null {
   const code = (error as { code?: unknown } | null)?.code;
   return typeof code === 'string' ? code : null;
 }
+
+/**
+ * Begins the chats anew. `hasNone`: the page says that the account has no list yet. Then none is replaced: where
+ * another place has begun one since, it fails with `begun_elsewhere` and changes nothing.
+ */
+export const startOver = (
+  chats: Pick<ProtectedChats, 'startFresh'>,
+  hasNone: boolean,
+): Promise<null> => chats.startFresh(hasNone ? { isFirst: true } : null);

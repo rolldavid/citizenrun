@@ -83,6 +83,7 @@ export const sealed = {
     wasReplaced:
       "Your private chats were started fresh. If that wasn't you, check how you sign in.",
     account: 'Open Account',
+    check: 'Check',
     missing: 'Some of your messages may be missing.',
     away: 'Messages sent while you were away may be missing.',
     signOut: 'Log out',

@@ -358,6 +358,7 @@ export const inboxSealAddedLeaving = withSeal(sealedFixtures.over.addedLeaving);
 export const inboxSealAddedLeavingHour = withSeal(sealedFixtures.over.addedLeavingHour);
 export const inboxSealReplaced = withSeal(sealedFixtures.over.replaced);
 export const inboxSealTwoLists = withSeal(sealedFixtures.over.twoLists);
+export const inboxSealWasReplaced = withSeal(sealedFixtures.over.wasReplaced);
 export const inboxSealArriving = withSeal(sealedFixtures.over.arriving);
 export const inboxSealArrivingFirst = ready({
   ...READY_DATA,
