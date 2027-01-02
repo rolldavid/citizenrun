@@ -8,6 +8,7 @@
 import { IsoDateSchema, SOURCE_URL_MAX, looksPersonal, parseSafeUrl } from '@citizenrun/shared';
 import { load } from 'cheerio';
 import type { RunContext } from '../lib/runner.ts';
+import { rememberEditionRecord } from './dataset.ts';
 import type { LegislatorRoles } from './openstates-legislature.ts';
 import type { OpenStatesChamber, OpenStatesPerson } from './openstates.ts';
 
@@ -430,6 +431,15 @@ export async function readMeLegislature(
   const house = parseMeHouse(housePage.html, housePage.finalUrl);
   const senate = parseMeSenate(senatePage.html, senatePage.finalUrl);
   if (house === null || senate === null) return null;
+
+  rememberEditionRecord(ctx, {
+    dataset: 'me-legislature-members',
+    edition: ctx.today,
+    downloaded_on: ctx.today,
+    source_url: housePage.finalUrl,
+    seeded: false,
+    files: [],
+  });
 
   return {
     house,
