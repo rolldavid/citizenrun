@@ -211,7 +211,7 @@ describe('SettingsLayout', () => {
     expect(document.activeElement).toBe(heading);
   });
 
-  it('asks before it leaves a page with an unsaved change', () => {
+  it('asks before it leaves a page with an unsaved change', async () => {
     draw(profile);
     const bio = screen.getByTestId('settings.profile-bio');
     // Nothing is typed: the row opens at once.
@@ -220,7 +220,7 @@ describe('SettingsLayout', () => {
 
     fireEvent.change(bio, { target: { value: 'Another line about me.' } });
     expect(fireEvent.click(screen.getByTestId('settings.row-about'))).toBe(false);
-    const dialog = screen.getByTestId(DIALOG);
+    const dialog = await screen.findByTestId(DIALOG);
     expect(dialog.textContent).toContain('Discard your changes?');
     fireEvent.click(within(dialog).getByTestId('settings.unsaved-keep'));
     expect(replaced).toEqual([]);
@@ -230,7 +230,7 @@ describe('SettingsLayout', () => {
     expect(replaced).toEqual(['/settings/about']);
   });
 
-  it('asks about issues picked and not saved', () => {
+  it('asks about issues picked and not saved', async () => {
     setRoute('/settings/issues');
     draw(<SettingsIssuesScreenView vm={issuesFixtures.settingsIssuesFive} />);
     const page = screen.getByTestId('settings.issues');
@@ -243,7 +243,7 @@ describe('SettingsLayout', () => {
     }
     fireEvent.click(chip);
     fireEvent.click(screen.getByTestId('settings.row-about'));
-    expect(screen.getByTestId(DIALOG)).toBeTruthy();
+    expect(await screen.findByTestId(DIALOG)).toBeTruthy();
   });
 });
 

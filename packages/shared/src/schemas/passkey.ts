@@ -52,12 +52,15 @@ export const PasskeyAssertionSchema = z
 
 export type PasskeyAssertion = z.infer<typeof PasskeyAssertionSchema>;
 
-/** What a challenge is for; one made for one purpose is good for no other. */
-export const PasskeyPurposeSchema = z.enum(['sign_in', 'sign_up', 'add', 'prove']);
+/**
+ * What a challenge is for; one made for one purpose is good for no other. `wait`: a passkey that signs in
+ * only after the wait, so the way that signed in may be new (D-1257).
+ */
+export const PasskeyPurposeSchema = z.enum(['sign_in', 'sign_up', 'add', 'prove', 'wait']);
 
 export type PasskeyPurpose = z.infer<typeof PasskeyPurposeSchema>;
 
-/** The body of `POST /v1/auth/passkey/challenge`; `add` and `prove` need a session. */
+/** The body of `POST /v1/auth/passkey/challenge`; `add`, `prove` and `wait` need a session. */
 export const StartPasskeyBodySchema = z
   .strictObject({ purpose: PasskeyPurposeSchema })
   .meta({ id: 'StartPasskeyBody' });

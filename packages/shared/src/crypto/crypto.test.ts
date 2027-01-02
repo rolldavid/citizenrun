@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { assertNever } from '../errors.ts';
 import {
@@ -10,6 +11,7 @@ import {
   keyedHash,
   keyedHashCandidates,
   loadKeyRing,
+  challengeEmailCode,
   newEmailCode,
   RefreshTokenDecryptError,
   randomToken,
@@ -33,10 +35,12 @@ const FIXTURE_EMAIL = 'person@example.test';
 const LABELS: readonly KeyLabel[] = [
   'identity-hash',
   'email-code',
+  'device-mark',
   'link-signing',
   'refresh-token-enc',
   'export-hash',
   'calendar-token',
+  'replay-seal',
 ];
 
 function keyHex(keys: KeyRing['current'], label: KeyLabel): string {
@@ -64,6 +68,10 @@ describe('L-keys', () => {
         '8280e7225e9c7f4d168d2e437624d98cf1f01758fcaa82ca14078d614790b239',
         'b8b3007b',
       ],
+      'device-mark': [
+        'de6e173437ac4b2ab7771bef79db333e01ea3449ab45e3d2c878020a8f10822c',
+        '489da90c',
+      ],
       'link-signing': [
         'df8cd14dc2a9b16a330cd8f26ae0bf9ff6a9f3962350a2a4bdc386141bd6ddf7',
         'c29a95ea',
@@ -79,6 +87,10 @@ describe('L-keys', () => {
       'calendar-token': [
         'a6267f6908de6ff09bb0f278c9cac316645691eafe5ebe018fb6c8cbc600ff62',
         '44404411',
+      ],
+      'replay-seal': [
+        '9b9d937302ba9ceb747d572781f592542ff937c68fe0321c25f8caa62656dac0',
+        '3cb6b093',
       ],
     };
     for (const label of LABELS) {
@@ -112,6 +124,20 @@ describe('L-keys', () => {
     expect(keyedHash(ring, { kind: 'user', userId: FIXTURE_USER })).toBe(
       'e579ca6e83ec953bde9f9fdd188f3f50f677894972878b4f88d04a9a910954e6',
     );
+  });
+
+  it('the mark of a device is a hash of its number, the time and the address under a key of its own', () => {
+    const made = { kind: 'device_mark', device: 'one', seconds: 5, email: FIXTURE_EMAIL } as const;
+    const mark = keyedHash(ring, made);
+    expect(mark).toBe(
+      createHmac('sha256', ring.current['device-mark'].bytes)
+        .update(`one:5:${FIXTURE_EMAIL}`)
+        .digest('hex'),
+    );
+    expect(keyedHash(ring, { ...made, email: 'PERSON@example.test' })).toBe(mark);
+    for (const other of [{ device: 'two' }, { seconds: 6 }, { email: 'of-another@example.test' }]) {
+      expect(keyedHash(ring, { ...made, ...other })).not.toBe(mark);
+    }
   });
 
   it('the address date is the UTC date of now', () => {
@@ -404,6 +430,18 @@ describe('random secrets and comparison', () => {
     for (let i = 0; i < 1000; i += 1) {
       expect(newEmailCode()).toMatch(/^[0-9]{6}$/);
     }
+  });
+
+  it('challengeEmailCode is the same six digits for a challenge, and others for its next sending', () => {
+    const codes = Array.from({ length: 200 }, (_, sendCount) =>
+      challengeEmailCode(ring, { id: 'one', sendCount }),
+    );
+    expect(codes.every((code) => /^[0-9]{6}$/.test(code))).toBe(true);
+    expect(new Set(codes).size).toBeGreaterThan(195);
+    expect(challengeEmailCode(ring, { id: 'one', sendCount: 0 })).toBe(codes[0]);
+    expect(challengeEmailCode(ring, { id: 'two', sendCount: 0 })).not.toBe(codes[0]);
+    const other = loadKeyRing(SECRET_B, null);
+    expect(challengeEmailCode(other, { id: 'one', sendCount: 0 })).not.toBe(codes[0]);
   });
 
   it('sha256Hex is the lower-case hex digest', () => {

@@ -116,7 +116,7 @@ describe('Midwest 36 additional county directories register wiring', () => {
     for (const key of expectedKeys) {
       expect(byId.has(key)).toBe(true);
     }
-    expect(countyLocalDirectoryReaders('MO')).toHaveLength(20);
+    expect(countyLocalDirectoryReaders('MO')).toHaveLength(21);
     expect(byId.get('mn-olmsted-march-2024-townships')?.turnover_hold_on).toBe('2027-03-09');
     expect(byId.get('mo-knox-municipal-directory')?.turnover_hold_on).toBe('2027-04-06');
     expect(byId.get('nd-walsh-cities-directory')?.last_election_date).toBe('2026-06-09');

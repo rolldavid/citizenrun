@@ -83,8 +83,7 @@ export type ThreadViewModel = ViewState<{
   seenMessageId: string | null; // the newest of one's own messages at or before otherLastReadId; null when a delivered message from the other member is newer than it, and in a request or a declined conversation
   composer: {
     mode: 'open' | 'request' | 'closed'; // 'request': an incoming request of a private chat, answered with Accept
-    closedReason:
-      'awaiting_reply' | 'not_allowed' | 'dms_paused' | 'suspended' | 'unavailable' | null; // 'unavailable': private chats are not open, and nothing else is written between two people
+    closedReason: 'awaiting_reply' | 'not_allowed' | 'suspended' | 'unavailable' | null; // 'unavailable': private chats are not open, and nothing else is written between two people
     canAttach: boolean; // a photo, a video or a file; false in a request and when Me.flags.uploadsOpen is off
     linksAllowed: boolean; // conversation.linksClickable; a typed link in a request is refused by the API (links_not_allowed)
     readDraft: () => string; // what is typed and not sent, asked for as a bar is drawn; '' while conversation is null (no draft is stored for a pair with no conversation)
@@ -100,7 +99,6 @@ export type ThreadViewModel = ViewState<{
     returned?: number; // how often words that were sent came back into the draft: the bar is drawn anew with them
     onAccept: () => void; // E-MSG-07
     answering: 'accept' | null; // the answer to a request while its call is in flight: that button is busy and none can be pressed
-    pausedMessage: string | null; // Me.flags.dmsOpen.message: the closed line when closedReason is 'dms_paused'; null draws errors:dms_paused
   };
   seal?: ChatSeal | undefined; // what a private chat adds; without it nothing is said of it, and nothing can be written
   muted: boolean;

@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import { emitEvent } from '../realtime.ts';
+import { noteMembersMoved } from './moved.ts';
 import { uuidArray } from './subjects.ts';
 
 // The ways out of a room. A seat is freed exactly with the change from `active`, under the row of the
@@ -83,6 +84,15 @@ export async function releaseMemberships(tx: Tx, userId: string, limit: number):
         )
         select 1 from gone`,
   );
+  // In the order in which every other change holds several chats.
+  // index: chat_queues_room
+  const chats = await tx.execute<{ roomId: string }>(
+    sql`select room_id as "roomId" from chat_queues where room_id = any(${ids}) order by id`,
+    'objects',
+  );
+  for (const { roomId } of chats) {
+    await noteMembersMoved(tx, roomId, [userId]);
+  }
   return gone.rowCount ?? 0;
 }
 

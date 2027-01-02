@@ -1,9 +1,13 @@
 import type { Context } from 'hono';
+import { holdStoresOfYes } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
+import { carryStores } from '@citizenrun/messaging/server/protected';
 import { SessionInfoSchema } from '@citizenrun/shared';
 import type { Confirms, SessionInfo } from '@citizenrun/shared';
+import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { ClientValue } from '../../middleware/client-version.ts';
+import { markedDevice, newMark, readMarks, writeMark } from '../../middleware/device-marks.ts';
 import type { AdminEmails } from '../../middleware/gates.ts';
 import { writeSessionCookie } from '../../middleware/session-cookie.ts';
 import { publicSessionOptions } from '../../middleware/session.ts';
@@ -20,11 +24,12 @@ import type { NewSession } from './sessions.ts';
 /**
  * The session part of every sign-in, inside its transaction: admin elevation (L-admin-elevation),
  * then Replace (the session the request carried is deleted) and Create (L-session). It ends a new way
- * in that waits, and the session that asked for it: who signs in has not lost the old one (D-1248).
+ * in that waits, and the session that asked for it: who signs in with an old one has not lost it (D-1248).
  * `way`: what it signed in with;
  * `confirms`: the one thing it was made for.
  */
 export async function finishSignIn(
+  deps: Deps,
   tx: Tx,
   input: {
     userId: string;
@@ -36,21 +41,31 @@ export async function finishSignIn(
     confirms: Confirms | null;
   },
 ): Promise<{ session: NewSession; promoted: boolean }> {
+  const enqueue = enqueueOf(deps);
   const promoted = await applyAdminElevation(tx, {
     userId: input.userId,
     adminEmails: input.adminEmails,
   });
-  if (input.carriedSessionId !== null) {
-    await deleteSession(tx, input.carriedSessionId);
+  const from = input.carriedSessionId;
+  const had = from === null ? null : await holdStoresOfYes(tx, from);
+  const isSame = had?.accountId === input.userId;
+  if (from !== null) {
+    // Somebody else who signs in over it has signed the first one out there.
+    await deleteSession(tx, from, { isLeft: !isSame, enqueue });
   }
   const session = await createSession(tx, {
     userId: input.userId,
     platform: input.platform,
     now: input.now,
+    enqueue,
   });
-  await answerWaitingWayIn(tx, { userId: input.userId, sessionId: session.sessionId });
   const { userId, way, confirms, now } = input;
-  await noteWay(tx, { userId, sessionId: session.sessionId, way, confirms, now });
+  const { sessionId } = session;
+  if (from !== null && had !== null && isSame) {
+    await carryStores(tx, { ...had, from, to: sessionId, now });
+  }
+  const since = await noteWay(tx, { userId, sessionId, way, confirms, now });
+  await answerWaitingWayIn(deps, tx, { userId, sessionId, since, now });
   return { session, promoted };
 }
 
@@ -71,6 +86,7 @@ export async function buildSessionInfo(
 ): Promise<SessionInfo> {
   return {
     token: input.platform === 'web' ? null : input.token,
+    mark: null,
     expiresAt: input.expiresAt.toISOString(),
     created: input.created,
     me: await loadMe(deps, {
@@ -84,7 +100,8 @@ export async function buildSessionInfo(
 
 /**
  * Answers a finished sign-in: a new session's cookie on the web, then `SessionInfo`. A kept
- * session (E-AUTH-02 `add_email`) writes no cookie and sends no token.
+ * session (E-AUTH-02 `add_email`) writes no cookie and sends no token. The device gets the mark of an
+ * address proved on it just now; one it has of the account's address is made new (D-1242).
  */
 export async function answerSignIn(
   c: Context<RouterEnv>,
@@ -94,6 +111,7 @@ export async function answerSignIn(
     session: NewSession | null;
     keptSession: { id: string; expiresAt: Date } | null;
     created: boolean;
+    provedEmail: string | null;
     platform: Platform;
     now: Date;
     adminEmails: AdminEmails;
@@ -129,5 +147,20 @@ export async function answerSignIn(
     adminEmails: input.adminEmails,
     client: c.get('client')?.value ?? null,
   });
-  return respond(c, SessionInfoSchema, info);
+  const { publicUrl, provedEmail } = input;
+  const own = info.me.email;
+  const email = provedEmail ?? own;
+  const held =
+    email === null
+      ? null
+      : markedDevice(deps.keyRing, { email, marks: readMarks(c, publicUrl), now: input.now });
+  if (email === null || (held === null && provedEmail === null)) {
+    return respond(c, SessionInfoSchema, info);
+  }
+  const mark = newMark(deps.keyRing, { email, device: held, now: input.now });
+  if (input.platform === 'web') {
+    writeMark(c, publicUrl, mark);
+    return respond(c, SessionInfoSchema, info);
+  }
+  return respond(c, SessionInfoSchema, { ...info, mark });
 }

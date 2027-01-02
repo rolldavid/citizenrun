@@ -8,7 +8,11 @@ import type {
 import { accountDeletedParts } from './account-deleted.ts';
 import { accountNoticeParts } from './account-notice.ts';
 import { adminAlertParts } from './admin-alert.ts';
-import { chatsFreshStartParts } from './chats-fresh-start.ts';
+import {
+  chatsCopyAsideParts,
+  chatsFreshStartParts,
+  chatsReturnedParts,
+} from './chats-fresh-start.ts';
 import { deadlineChangedParts } from './deadline-changed.ts';
 import { deadlineReminderParts } from './deadline-reminder.ts';
 import { governmentEndsParts } from './government-ends.ts';
@@ -16,6 +20,7 @@ import { renderLayout, renderLayoutText } from './layout.ts';
 import type { FooterLine, LayoutInput } from './layout.ts';
 import type { RenderedEmail, TFunction } from './ops-alert.ts';
 import { removalOutcomeParts } from './removal-outcome.ts';
+import { signinCodeParts } from './signin-code.ts';
 import { signinMethodAddedParts, signinMethodRemovedParts } from './signin-method-added.ts';
 
 /** The translate function a user email is rendered with, for the recipient's locale. */
@@ -30,6 +35,7 @@ export type EmailContacts = { supportEmail: string | null; postalAddress: string
  * form of a private declaration.
  */
 export type EmailTemplateData = {
+  signin_code: { code: string; locale: string; contacts: EmailContacts };
   signin_method_added: {
     provider: 'email' | 'apple' | 'google' | 'passkey';
     /** The link "This wasn't me" of a way that is not the address itself. */
@@ -46,6 +52,8 @@ export type EmailTemplateData = {
   };
   // `at` is the instant of the start, in ISO form.
   chats_fresh_start: { at: string; locale: string; contacts: EmailContacts; publicUrl: string };
+  chats_copy_aside: { at: string; locale: string; contacts: EmailContacts; publicUrl: string };
+  chats_returned: { at: string; locale: string; contacts: EmailContacts; publicUrl: string };
   account_deleted: { locale: string; contacts: EmailContacts };
   deadline_reminder: {
     locale: string;
@@ -116,6 +124,7 @@ export type EmailParts = {
   paragraphs: readonly string[];
   footer: string | null;
   button?: { label: string; url: string };
+  code?: { shown: string; said: string };
   footerLines?: readonly FooterLine[];
   headers?: Record<string, string>;
 };
@@ -130,12 +139,18 @@ function partsOf<T extends EmailTemplate>(
 ): EmailParts {
   const name: EmailTemplate = template;
   switch (name) {
+    case 'signin_code':
+      return signinCodeParts(data as EmailTemplateData['signin_code'], t); // T is this member here
     case 'signin_method_added':
       return signinMethodAddedParts(data as EmailTemplateData['signin_method_added'], t); // T is this member here
     case 'signin_method_removed':
       return signinMethodRemovedParts(data as EmailTemplateData['signin_method_removed'], t); // T is this member here
     case 'chats_fresh_start':
       return chatsFreshStartParts(data as EmailTemplateData['chats_fresh_start'], t); // T is this member here
+    case 'chats_copy_aside':
+      return chatsCopyAsideParts(data as EmailTemplateData['chats_copy_aside'], t); // T is this member here
+    case 'chats_returned':
+      return chatsReturnedParts(data as EmailTemplateData['chats_returned'], t); // T is this member here
     case 'account_deleted':
       // Every template's data holds the locale and the contacts, all this one reads.
       return accountDeletedParts(data, t);
@@ -175,6 +190,7 @@ export function renderEmail<T extends EmailTemplate>(
     footer: parts.footer,
     lang: data.locale,
     ...(parts.button === undefined ? {} : { button: parts.button }),
+    ...(parts.code === undefined ? {} : { code: parts.code }),
     ...(parts.footerLines === undefined ? {} : { footerLines: parts.footerLines }),
   };
   return {

@@ -3,11 +3,13 @@ import { useListPasskeys } from '@citizenrun/shared/api';
 import { useEffect, useState } from 'react';
 
 import { useMe } from '@/features/system';
+import type { NoSecret } from '@/lib/chats-passkey';
 import { takeConfirmed } from '@/lib/google-answer';
 import { notePasskeyOwner } from '@/lib/passkey-name';
 import { failureCode, querySource } from '@/lib/view-models/query';
 import type { ApiFailure, QuerySource } from '@/lib/view-models/query';
 import { passkey } from '@/platform/passkey';
+import type { ChatsSecret } from '@/platform/passkey';
 import { storage } from '@/platform/storage';
 
 import { retryAfterOf } from '../data/sign-in-requests';
@@ -30,6 +32,9 @@ type WayError = {
   retryAfterSeconds: number | null;
 };
 
+/** Why a passkey that was just added keeps no private chats: it never can, or it did not work this time. */
+type NotKept = 'cannot' | 'failed';
+
 /** What is under way: a new passkey, or one of the ways in by its id or its name. */
 export type WayChange =
   | { kind: 'adding' }
@@ -51,7 +56,11 @@ export type WaysIn = {
   error: WayError | null;
   /** Null until one was taken off, and while the next change is under way. */
   removed: RemovedWay | null;
+  /** The passkey signs in, and the private chats are not kept with it. */
+  notKept: NotKept | null;
   addPasskey: () => void;
+  /** Touches it once more for the private chats. */
+  keepChats: () => void;
   /** Takes one off after a sign-in made for it (D-1235); nothing else is asked. */
   removePasskey: (id: string) => void;
   removeMethod: (method: 'email' | 'google') => void;
@@ -96,19 +105,34 @@ export function removalOf(confirms: string | null): Removal | null {
     : null;
 }
 
+/**
+ * `given`: what the passkey gave as it was made; null where a touch is needed for that, and 'never' where it
+ * gives nothing. Null: there was nothing to keep.
+ */
+export type KeepChats = (
+  me: Me,
+  given: ChatsSecret | 'never' | null,
+) => Promise<'made' | 'closed' | NoSecret | null>;
+
 type FlowOptions = {
   me: Me | null;
   reauth: Pick<Reauth, 'run' | 'openFor'>;
   /** Those that sign in. */
   passkeys: readonly PasskeyView[];
+  /** Keeps the private chats with a passkey that was just made; null where the app keeps none so. */
+  keepChats: KeepChats | null;
   readList: () => unknown;
   readMe: () => unknown;
   onChange: (change: WayChange | null) => void;
   onEnded: (error: WayError | null) => void;
   onRemoved: (way: RemovedWay) => void;
+  onNotKept: (why: NotKept) => void;
 };
 
-type WaysFlow = Pick<WaysIn, 'addPasskey' | 'removePasskey' | 'removeMethod' | 'cancelWaiting'> & {
+type WaysFlow = Pick<
+  WaysIn,
+  'addPasskey' | 'keepChats' | 'removePasskey' | 'removeMethod' | 'cancelWaiting'
+> & {
   setOptions: (next: FlowOptions) => void;
   /** Takes one off with the sign-in that was just made for it. */
   remove: (way: Removal) => void;
@@ -149,21 +173,43 @@ function createWaysFlow(initial: FlowOptions): WaysFlow {
     options.reauth.run(options.me?.session.sensitiveActionsUntil ?? null, action);
   }
 
+  /** It signs in whatever comes of this. */
+  async function keepWith(
+    keepChats: KeepChats,
+    me: Me,
+    given: Parameters<KeepChats>[1],
+  ): Promise<void> {
+    const kept = await keepChats(me, given).catch(() => 'failed' as const);
+    if (kept !== 'made' && kept !== null) {
+      options.onNotKept(kept === 'cannotThis' || kept === 'cannotHere' ? 'cannot' : 'failed');
+    }
+  }
+
   async function add(): Promise<Ending> {
     const { me } = options;
     if (me === null) return null;
     const asked = await addChallenge.take();
     if (!asked.ok) return endingOf(asked.failure);
     const { challenge, rpId, userHandle } = asked.value;
-    const made = await passkey.make(asked.value, me.handle);
+    const { keepChats } = options;
+    const made =
+      keepChats === null
+        ? { ...(await passkey.make(asked.value, me.handle)), secret: null }
+        : await passkey.makeForChats(asked.value, me.handle);
     if (made.kind === 'closed') return null;
     if (made.kind === 'here') return errorOf('passkey_here');
     if (made.kind === 'failed') return errorOf('generic');
-    const { credential, givesSecret } = made;
+    const { credential, givesSecret, secret } = made;
     const added = await postAddedPasskey({ challenge, credential, givesSecret });
-    if (!added.ok) return endingOf(added.failure);
+    if (!added.ok) {
+      secret?.drop();
+      return endingOf(added.failure);
+    }
     notePasskeyUsed();
     if (userHandle !== null) notePasskeyOwner(me.id, { rpId, userHandle });
+    if (keepChats !== null) {
+      await keepWith(keepChats, me, givesSecret === false ? 'never' : secret);
+    }
     await readAgain();
     return null;
   }
@@ -208,6 +254,14 @@ function createWaysFlow(initial: FlowOptions): WaysFlow {
         run({ kind: 'adding' }, add);
       });
     },
+    keepChats: () => {
+      run({ kind: 'adding' }, async () => {
+        const { keepChats, me } = options;
+        if (keepChats === null || me === null) return errorOf('generic');
+        await keepWith(keepChats, me, null);
+        return null;
+      });
+    },
     remove,
     removePasskey: (id) => {
       askToRemove({ kind: 'passkey', id });
@@ -227,7 +281,11 @@ function createWaysFlow(initial: FlowOptions): WaysFlow {
 }
 
 /** The ways the person signs in, and what changes them (D-1231). */
-export function useWaysIn(me: Me | null, reauth: Pick<Reauth, 'run' | 'openFor'>): WaysIn {
+export function useWaysIn(
+  me: Me | null,
+  reauth: Pick<Reauth, 'run' | 'openFor'>,
+  keepChats: KeepChats | null = null,
+): WaysIn {
   const { source: meSource } = useMe();
   const hasPasskey = (me?.passkeyCount ?? 0) > 0;
   const list = useListPasskeys({ query: { enabled: hasPasskey } });
@@ -235,23 +293,27 @@ export function useWaysIn(me: Me | null, reauth: Pick<Reauth, 'run' | 'openFor'>
   const [change, setChange] = useState<WayChange | null>(null);
   const [error, setError] = useState<WayError | null>(null);
   const [removed, setRemoved] = useState<RemovedWay | null>(null);
+  const [notKept, setNotKept] = useState<NotKept | null>(null);
 
   const passkeys = hasPasskey ? (list.data?.passkeys ?? NONE) : NONE;
   const options: FlowOptions = {
     me,
     passkeys,
     reauth,
+    keepChats,
     readList: list.refetch,
     readMe: meSource.refetch,
     onChange: (next) => {
       if (next !== null) {
         setError(null);
         setRemoved(null);
+        setNotKept(null);
       }
       setChange(next);
     },
     onEnded: setError,
     onRemoved: setRemoved,
+    onNotKept: setNotKept,
   };
   const [flow] = useState(() => createWaysFlow(options));
   useEffect(() => {
@@ -274,7 +336,9 @@ export function useWaysIn(me: Me | null, reauth: Pick<Reauth, 'run' | 'openFor'>
     change,
     error,
     removed,
+    notKept,
     addPasskey,
+    keepChats: flow.keepChats,
     removePasskey,
     removeMethod,
     cancelWaiting,

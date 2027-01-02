@@ -51,11 +51,19 @@ function sign(testApp: TestApp, secret: string, event: unknown, timestamp?: numb
   });
 }
 
-function event(type: string, to: string[]): unknown {
+const PERMANENT = { type: 'Permanent', subType: 'General', message: 'No such mailbox.' };
+
+function event(type: string, to: string[], bounce: object | null = PERMANENT): unknown {
   return {
     type,
     created_at: '2027-03-02T12:00:00.000Z',
-    data: { email_id: 'fixture-email', from: 'from@example.test', to, subject: 'Fixture' },
+    data: {
+      email_id: 'fixture-email',
+      from: 'from@example.test',
+      to,
+      subject: 'Fixture',
+      ...(type === 'email.bounced' && bounce !== null ? { bounce } : {}),
+    },
   };
 }
 
@@ -164,6 +172,28 @@ describe('POST /v1/webhooks/resend', () => {
     });
   });
 
+  it('a bounce that may pass, or that the provider made itself, marks nothing', async () => {
+    const { testApp, secret } = await appWithSecret();
+    const { first, second, to } = await recipients(testApp);
+    for (const bounce of [
+      { type: 'Transient', subType: 'MailboxFull' },
+      { type: 'Undetermined', subType: 'Undetermined' },
+      { type: 'Permanent', subType: 'Suppressed' },
+      {},
+      null,
+    ]) {
+      await expectOk(
+        await send(testApp, sign(testApp, secret, event('email.bounced', to, bounce))),
+      );
+    }
+    await expectOk(await send(testApp, sign(testApp, secret, event('email.suppressed', to))));
+    const statuses = await statusOf(testApp, [first.id, second.id]);
+    expect(Object.values(statuses)).toEqual(['ok', 'ok']);
+    const gone = { type: 'Permanent', subType: 'NoEmail' };
+    await expectOk(await send(testApp, sign(testApp, secret, event('email.bounced', to, gone))));
+    expect((await statusOf(testApp, [first.id]))[first.id]).toBe('bounced');
+  });
+
   it('a signed complaint marks it complained', async () => {
     const { testApp, secret } = await appWithSecret();
     const { to, ids, first, second, disabled, other } = await recipients(testApp);
@@ -268,7 +298,7 @@ describe('POST /v1/webhooks/resend', () => {
   it('the signature covers the raw body', async () => {
     const { testApp, secret } = await appWithSecret();
     const { to, first, second } = await recipients(testApp);
-    const raw = `{ "data" :  {"to":[ "${to[0] ?? ''}" , "${to[1] ?? ''}" ], "email_id" : "x"},
+    const raw = `{ "data" :  {"to":[ "${to[0] ?? ''}" , "${to[1] ?? ''}" ], "bounce" : {"type":"Permanent"}},
       "created_at":"2027-03-02T12:00:00.000Z",   "type" : "email.bounced" }`;
     const timestamp = String(nowSeconds(testApp));
     const headers = {

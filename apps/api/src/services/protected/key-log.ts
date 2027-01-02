@@ -1,7 +1,7 @@
 import { Buffer } from 'node:buffer';
 import { users } from '@citizenrun/db';
 import { LogError } from '@citizenrun/key-log';
-import type { KeyLog, LogName, Proof, SignedState } from '@citizenrun/key-log';
+import type { KeyLog, LogErrorCode, LogName, Proof, SignedState } from '@citizenrun/key-log';
 import { ApiError } from '@citizenrun/shared';
 import { eq, sql } from 'drizzle-orm';
 import { enqueueOf, flagsOf } from '../../deps.ts';
@@ -86,7 +86,9 @@ async function ask<T>(
     deps.logger.warn('keylog.unavailable', { why });
     // The job in the worker tells of everything else. Only the API sees that its own secret is not there.
     if (log === null || why === 'wrong_key') {
-      await tellOfSecret(deps);
+      await tellOnce(deps, 'key_log_unset');
+    } else if (why === 'damaged') {
+      await tellOnce(deps, 'key_log_damaged');
     }
     throw new ApiError('unavailable');
   } finally {
@@ -95,21 +97,22 @@ async function ask<T>(
 }
 
 const TELL_ONCE_SECONDS = 86_400;
-// The day in which this process told of it, so that not every request writes a job.
-let toldAt = Number.NEGATIVE_INFINITY;
+type Told = 'key_log_unset' | 'key_log_damaged';
+// The day in which this process told of each, so that not every request writes a job.
+const toldAt = new Map<Told, number>();
 
-async function tellOfSecret(deps: Deps): Promise<void> {
+async function tellOnce(deps: Deps, kind: Told): Promise<void> {
   const now = deps.clock.now().getTime();
-  if (Math.abs(now - toldAt) < TELL_ONCE_SECONDS * 1000) {
+  if (Math.abs(now - (toldAt.get(kind) ?? Number.NEGATIVE_INFINITY)) < TELL_ONCE_SECONDS * 1000) {
     return;
   }
   try {
     await enqueueOf(deps)(
       'ops.alert',
-      { kind: 'key_log_unset', values: {} },
-      { throttle: { seconds: TELL_ONCE_SECONDS, key: 'key_log_unset' } },
+      { kind, values: {} },
+      { throttle: { seconds: TELL_ONCE_SECONDS, key: kind } },
     );
-    toldAt = now;
+    toldAt.set(kind, now);
   } catch {
     // The answer matters more. The line above is there.
     deps.logger.warn('keylog.alert_failed', {});
@@ -199,6 +202,23 @@ function keptFor(log: KeyLog, newest: SignedState | null): Kept['proofs'] {
   return proofs;
 }
 
+/** What says that the log as a whole gives out nothing. Anything else is about the one name. */
+const OF_ALL: ReadonlySet<LogErrorCode> = new Set(['stopped', 'no_log', 'wrong_key']);
+
+/** The proof of a name, or null also when the log is damaged at this very name: the others have theirs. */
+async function lookup(deps: Deps, log: KeyLog, name: LogName): Promise<Proof | null> {
+  try {
+    return await log.lookup(name);
+  } catch (error) {
+    if (!(error instanceof LogError) || OF_ALL.has(error.code)) {
+      throw error;
+    }
+    deps.logger.warn('keylog.unavailable', { why: error.code });
+    await tellOnce(deps, 'key_log_damaged');
+    return null;
+  }
+}
+
 type Proofs = Pick<ProtectedDeviceList, 'proof' | 'handleProof' | 'provenHandle'>;
 
 /** What the proofs of so many people take in an answer. */
@@ -247,7 +267,7 @@ export async function proofsOf(
         if (before !== undefined) {
           return before;
         }
-        const read = await log.lookup(name);
+        const read = await lookup(deps, log, name);
         answeredAt.set(log, performance.now());
         if (read === null) {
           // Not kept: it may be in the log with the next question.

@@ -792,7 +792,7 @@ describe('a room for its review', () => {
     // Nobody is put out by it.
     expect(await activeCount(room.id)).toBe(2);
     await expect(seats(room.id, 100_001)).rejects.toThrow(RangeError);
-    await expect(seats(group.id, 257)).rejects.toThrow(RangeError);
+    await expect(seats(group.id, 1_001)).rejects.toThrow(RangeError);
     expect(await seats(newId(), 5)).toBe('not_found');
     expect((await actions()).map(({ action }) => action)).toEqual([
       'room.set_slow_mode',

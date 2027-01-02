@@ -138,7 +138,7 @@ describe('session on the web', () => {
     }
   });
 
-  it('takes them away where the server says that the session was closed on purpose, and for no other reason', () => {
+  it('takes them away where the server says that the session was closed on purpose, and for no other reason', async () => {
     const deleteDatabase = vi.fn();
     vi.stubGlobal('indexedDB', { deleteDatabase, open: vi.fn(() => ({})) });
     vi.stubGlobal('navigator', {});
@@ -160,14 +160,18 @@ describe('session on the web', () => {
       elsewhere.mockReturnValue(false);
       refuse('session_closed');
       expect(announceSession.mock.calls).toEqual([[null]]);
-      expect(deleteDatabase.mock.calls).toEqual([
-        [privateStoreName('an-account')],
-        [SESSION_STORE_NAME],
-      ]);
+      // As soon as the browser has said how they are kept.
+      await vi.waitFor(() => {
+        expect(deleteDatabase.mock.calls).toEqual([
+          [privateStoreName('an-account')],
+          [SESSION_STORE_NAME],
+        ]);
+      });
       // Somebody who has none here: there is nothing to take away.
       deleteDatabase.mockClear();
       noted.mockReturnValue([]);
       refuse('session_closed');
+      await new Promise((resolve) => setTimeout(resolve, 5));
       expect(deleteDatabase).not.toHaveBeenCalled();
       expect(onUnauthorized).toHaveBeenCalledTimes(4);
       refuse('session_closed_way_removed');

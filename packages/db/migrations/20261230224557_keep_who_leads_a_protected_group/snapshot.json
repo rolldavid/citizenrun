@@ -1,0 +1,345 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "1b1443b6-567c-4347-b8b1-fee715dbd3a0",
+  "prevIds": [
+    "04abfb63-febd-40ea-8b10-c05e1cb46df2"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chat_envelopes",
+        "sender_id"
+      ],
+      "writes": [
+        "s|col|public.chat_envelopes.sender_id",
+        "n|col|public.chat_envelopes.sender_id",
+        "e|col|public.chat_envelopes.sender_id"
+      ],
+      "reads": [
+        "n|tbl|public.chat_envelopes",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chat_people",
+        "role"
+      ],
+      "writes": [
+        "s|col|public.chat_people.role",
+        "n|col|public.chat_people.role",
+        "e|col|public.chat_people.role"
+      ],
+      "reads": [
+        "n|tbl|public.chat_people",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chat_people",
+        "since"
+      ],
+      "writes": [
+        "s|col|public.chat_people.since",
+        "n|col|public.chat_people.since",
+        "e|col|public.chat_people.since"
+      ],
+      "reads": [
+        "n|tbl|public.chat_people",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chat_people",
+        "renewals"
+      ],
+      "writes": [
+        "s|col|public.chat_people.renewals",
+        "n|col|public.chat_people.renewals",
+        "e|col|public.chat_people.renewals"
+      ],
+      "reads": [
+        "n|tbl|public.chat_people",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chat_people",
+        "renewals_since"
+      ],
+      "writes": [
+        "s|col|public.chat_people.renewals_since",
+        "n|col|public.chat_people.renewals_since",
+        "e|col|public.chat_people.renewals_since"
+      ],
+      "reads": [
+        "n|tbl|public.chat_people",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chat_people",
+        "changes"
+      ],
+      "writes": [
+        "s|col|public.chat_people.changes",
+        "n|col|public.chat_people.changes",
+        "e|col|public.chat_people.changes"
+      ],
+      "reads": [
+        "n|tbl|public.chat_people",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chat_people",
+        "changes_since"
+      ],
+      "writes": [
+        "s|col|public.chat_people.changes_since",
+        "n|col|public.chat_people.changes_since",
+        "e|col|public.chat_people.changes_since"
+      ],
+      "reads": [
+        "n|tbl|public.chat_people",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chat_queues",
+        "roster_top"
+      ],
+      "writes": [
+        "s|col|public.chat_queues.roster_top",
+        "n|col|public.chat_queues.roster_top",
+        "e|col|public.chat_queues.roster_top"
+      ],
+      "reads": [
+        "n|tbl|public.chat_queues",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "chat_envelopes"
+      ],
+      "writes": [
+        "s|ck|public.chat_envelopes.chat_envelopes_sender_check",
+        "n|ck|public.chat_envelopes.chat_envelopes_sender_check",
+        "e|ck|public.chat_envelopes.chat_envelopes_sender_check",
+        "n|con|public.chat_envelopes.chat_envelopes_sender_check"
+      ],
+      "reads": [
+        "n|tbl|public.chat_envelopes",
+        "n|sch|public",
+        "n|col|public.chat_envelopes.sender_id",
+        "n|col|public.chat_envelopes.kind"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "chat_people"
+      ],
+      "writes": [
+        "s|ck|public.chat_people.chat_people_role_check",
+        "n|ck|public.chat_people.chat_people_role_check",
+        "e|ck|public.chat_people.chat_people_role_check",
+        "n|con|public.chat_people.chat_people_role_check"
+      ],
+      "reads": [
+        "n|tbl|public.chat_people",
+        "n|sch|public",
+        "n|col|public.chat_people.role",
+        "n|col|public.chat_people.since"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_envelopes",
+        "name": "sender_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_people",
+        "name": "role",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_people",
+        "name": "since",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_people",
+        "name": "renewals",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_people",
+        "name": "renewals_since",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_people",
+        "name": "changes",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_people",
+        "name": "changes_since",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_queues",
+        "name": "roster_top",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_envelopes",
+        "name": "chat_envelopes_sender_check",
+        "value": "\"sender_id\" is null or \"kind\" = 'change'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_people",
+        "name": "chat_people_role_check",
+        "value": "case when \"role\" is null then \"since\" is null else \"role\" in ('owner', 'admin', 'member', 'invited') and \"since\" is not null end",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

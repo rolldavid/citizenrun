@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "df514e97-e0e0-4324-9701-8ebf266c5375",
+  "prevIds": [
+    "c3daf145-4151-4f8d-838a-f26219c05a03"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chat_queues",
+        "next_period"
+      ],
+      "writes": [
+        "s|col|public.chat_queues.next_period",
+        "n|col|public.chat_queues.next_period",
+        "e|col|public.chat_queues.next_period"
+      ],
+      "reads": [
+        "n|tbl|public.chat_queues",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_queues",
+        "name": "next_period",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

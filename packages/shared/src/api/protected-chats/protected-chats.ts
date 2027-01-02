@@ -28,12 +28,25 @@ import type {
   KeyLogOwn,
   KeyLogState,
   KeyLogSteps,
+  ListChatCopyFrontsParams,
+  ListChatCopyKeysParams,
+  ListChatCopyPiecesParams,
   ListChatPeopleParams,
   ListChatQueuesParams,
   ProtectedChangeBody,
   ProtectedChatBody,
   ProtectedClaimBody,
   ProtectedClaimed,
+  ProtectedCopies,
+  ProtectedCopyArrivedBody,
+  ProtectedCopyBody,
+  ProtectedCopyFronts,
+  ProtectedCopyKeys,
+  ProtectedCopyPieces,
+  ProtectedCopyPiecesBody,
+  ProtectedCopyRemovedBody,
+  ProtectedCopyUpload,
+  ProtectedCopyUploadBody,
   ProtectedDevices,
   ProtectedEntryBody,
   ProtectedEntryTaken,
@@ -44,6 +57,7 @@ import type {
   ProtectedFileLinks,
   ProtectedFileLinksBody,
   ProtectedFileTicket,
+  ProtectedGroupReportBody,
   ProtectedIdentities,
   ProtectedIdentitiesBody,
   ProtectedInvitation,
@@ -68,8 +82,13 @@ import type {
   ProtectedReportTaken,
   ProtectedResetBody,
   ProtectedStartBody,
+  ProtectedStoreOpenBody,
+  ProtectedStorePart,
+  ProtectedStorePartBody,
+  ProtectedStoresAside,
   ProtectedTextBody,
   ProtectedTextTaken,
+  ProtectedTreesBody,
   ReadChatLogStateParams,
   ReadOwnChatLogParams,
 } from '../model';
@@ -127,6 +146,901 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
+export const getGetChatCopyUrl = () => {
+  return `/v1/chat-copy`;
+};
+
+export const getChatCopy = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ProtectedCopies> => {
+  return apiFetch<ProtectedCopies>(getGetChatCopyUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetChatCopyQueryKey = () => {
+  return [`/v1/chat-copy`] as const;
+};
+
+export const getGetChatCopyQueryOptions = <
+  TData = Awaited<ReturnType<typeof getChatCopy>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getChatCopy>>, TError, TData>>;
+  request?: SecondParameter<typeof apiFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetChatCopyQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getChatCopy>>> = ({ signal }) =>
+    getChatCopy({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getChatCopy>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetChatCopyQueryResult = NonNullable<Awaited<ReturnType<typeof getChatCopy>>>;
+export type GetChatCopyQueryError = ErrorType<ErrorEnvelope>;
+
+export function useGetChatCopy<
+  TData = Awaited<ReturnType<typeof getChatCopy>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getChatCopy>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getChatCopy>>,
+          TError,
+          Awaited<ReturnType<typeof getChatCopy>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetChatCopy<
+  TData = Awaited<ReturnType<typeof getChatCopy>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getChatCopy>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getChatCopy>>,
+          TError,
+          Awaited<ReturnType<typeof getChatCopy>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetChatCopy<
+  TData = Awaited<ReturnType<typeof getChatCopy>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getChatCopy>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetChatCopy<
+  TData = Awaited<ReturnType<typeof getChatCopy>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getChatCopy>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetChatCopyQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getBeginChatCopyUrl = () => {
+  return `/v1/chat-copy`;
+};
+
+export const beginChatCopy = async (
+  protectedCopyBody: ProtectedCopyBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getBeginChatCopyUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(protectedCopyBody),
+  });
+};
+
+export const getBeginChatCopyMutationKey = () => ['beginChatCopy'] as const;
+
+export const getBeginChatCopyMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof beginChatCopy>>,
+    TError,
+    BeginChatCopyMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof beginChatCopy>>,
+  TError,
+  BeginChatCopyMutationVariables,
+  TContext
+> => {
+  const mutationKey = getBeginChatCopyMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof beginChatCopy>>,
+    BeginChatCopyMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return beginChatCopy(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type BeginChatCopyMutationResult = NonNullable<Awaited<ReturnType<typeof beginChatCopy>>>;
+export type BeginChatCopyMutationBody = ProtectedCopyBody;
+export type BeginChatCopyMutationError = ErrorType<ErrorEnvelope>;
+export type BeginChatCopyMutationVariables = { data: ProtectedCopyBody };
+
+export const useBeginChatCopy = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof beginChatCopy>>,
+      TError,
+      BeginChatCopyMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof beginChatCopy>>,
+  TError,
+  BeginChatCopyMutationVariables,
+  TContext
+> => {
+  return useMutation(getBeginChatCopyMutationOptions(options), queryClient);
+};
+export const getListChatCopyFrontsUrl = (params: ListChatCopyFrontsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/chat-copy/fronts?${stringifiedParams}`
+    : `/v1/chat-copy/fronts`;
+};
+
+export const listChatCopyFronts = async (
+  params: ListChatCopyFrontsParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ProtectedCopyFronts> => {
+  return apiFetch<ProtectedCopyFronts>(getListChatCopyFrontsUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListChatCopyFrontsQueryKey = (params?: ListChatCopyFrontsParams) => {
+  return [`/v1/chat-copy/fronts`, ...(params ? [params] : [])] as const;
+};
+
+export const getListChatCopyFrontsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listChatCopyFronts>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params: ListChatCopyFrontsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listChatCopyFronts>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListChatCopyFrontsQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listChatCopyFronts>>> = ({ signal }) =>
+    listChatCopyFronts(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listChatCopyFronts>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListChatCopyFrontsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listChatCopyFronts>>
+>;
+export type ListChatCopyFrontsQueryError = ErrorType<ErrorEnvelope>;
+
+export function useListChatCopyFronts<
+  TData = Awaited<ReturnType<typeof listChatCopyFronts>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params: ListChatCopyFrontsParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listChatCopyFronts>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listChatCopyFronts>>,
+          TError,
+          Awaited<ReturnType<typeof listChatCopyFronts>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListChatCopyFronts<
+  TData = Awaited<ReturnType<typeof listChatCopyFronts>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params: ListChatCopyFrontsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listChatCopyFronts>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listChatCopyFronts>>,
+          TError,
+          Awaited<ReturnType<typeof listChatCopyFronts>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListChatCopyFronts<
+  TData = Awaited<ReturnType<typeof listChatCopyFronts>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params: ListChatCopyFrontsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listChatCopyFronts>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListChatCopyFronts<
+  TData = Awaited<ReturnType<typeof listChatCopyFronts>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params: ListChatCopyFrontsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listChatCopyFronts>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListChatCopyFrontsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getListChatCopyKeysUrl = (params: ListChatCopyKeysParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/chat-copy/keys?${stringifiedParams}`
+    : `/v1/chat-copy/keys`;
+};
+
+export const listChatCopyKeys = async (
+  params: ListChatCopyKeysParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ProtectedCopyKeys> => {
+  return apiFetch<ProtectedCopyKeys>(getListChatCopyKeysUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListChatCopyKeysQueryKey = (params?: ListChatCopyKeysParams) => {
+  return [`/v1/chat-copy/keys`, ...(params ? [params] : [])] as const;
+};
+
+export const getListChatCopyKeysQueryOptions = <
+  TData = Awaited<ReturnType<typeof listChatCopyKeys>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params: ListChatCopyKeysParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listChatCopyKeys>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListChatCopyKeysQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listChatCopyKeys>>> = ({ signal }) =>
+    listChatCopyKeys(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listChatCopyKeys>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListChatCopyKeysQueryResult = NonNullable<Awaited<ReturnType<typeof listChatCopyKeys>>>;
+export type ListChatCopyKeysQueryError = ErrorType<ErrorEnvelope>;
+
+export function useListChatCopyKeys<
+  TData = Awaited<ReturnType<typeof listChatCopyKeys>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params: ListChatCopyKeysParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listChatCopyKeys>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listChatCopyKeys>>,
+          TError,
+          Awaited<ReturnType<typeof listChatCopyKeys>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListChatCopyKeys<
+  TData = Awaited<ReturnType<typeof listChatCopyKeys>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params: ListChatCopyKeysParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listChatCopyKeys>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listChatCopyKeys>>,
+          TError,
+          Awaited<ReturnType<typeof listChatCopyKeys>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListChatCopyKeys<
+  TData = Awaited<ReturnType<typeof listChatCopyKeys>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params: ListChatCopyKeysParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listChatCopyKeys>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListChatCopyKeys<
+  TData = Awaited<ReturnType<typeof listChatCopyKeys>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params: ListChatCopyKeysParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listChatCopyKeys>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListChatCopyKeysQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getListChatCopyPiecesUrl = (params: ListChatCopyPiecesParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/chat-copy/pieces?${stringifiedParams}`
+    : `/v1/chat-copy/pieces`;
+};
+
+export const listChatCopyPieces = async (
+  params: ListChatCopyPiecesParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ProtectedCopyPieces> => {
+  return apiFetch<ProtectedCopyPieces>(getListChatCopyPiecesUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListChatCopyPiecesQueryKey = (params?: ListChatCopyPiecesParams) => {
+  return [`/v1/chat-copy/pieces`, ...(params ? [params] : [])] as const;
+};
+
+export const getListChatCopyPiecesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listChatCopyPieces>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params: ListChatCopyPiecesParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listChatCopyPieces>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListChatCopyPiecesQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listChatCopyPieces>>> = ({ signal }) =>
+    listChatCopyPieces(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listChatCopyPieces>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListChatCopyPiecesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listChatCopyPieces>>
+>;
+export type ListChatCopyPiecesQueryError = ErrorType<ErrorEnvelope>;
+
+export function useListChatCopyPieces<
+  TData = Awaited<ReturnType<typeof listChatCopyPieces>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params: ListChatCopyPiecesParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listChatCopyPieces>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listChatCopyPieces>>,
+          TError,
+          Awaited<ReturnType<typeof listChatCopyPieces>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListChatCopyPieces<
+  TData = Awaited<ReturnType<typeof listChatCopyPieces>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params: ListChatCopyPiecesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listChatCopyPieces>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listChatCopyPieces>>,
+          TError,
+          Awaited<ReturnType<typeof listChatCopyPieces>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListChatCopyPieces<
+  TData = Awaited<ReturnType<typeof listChatCopyPieces>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params: ListChatCopyPiecesParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listChatCopyPieces>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListChatCopyPieces<
+  TData = Awaited<ReturnType<typeof listChatCopyPieces>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params: ListChatCopyPiecesParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listChatCopyPieces>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListChatCopyPiecesQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getWriteChatCopyPiecesUrl = () => {
+  return `/v1/chat-copy/pieces`;
+};
+
+export const writeChatCopyPieces = async (
+  protectedCopyPiecesBody: ProtectedCopyPiecesBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getWriteChatCopyPiecesUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(protectedCopyPiecesBody),
+  });
+};
+
+export const getWriteChatCopyPiecesMutationKey = () => ['writeChatCopyPieces'] as const;
+
+export const getWriteChatCopyPiecesMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof writeChatCopyPieces>>,
+    TError,
+    WriteChatCopyPiecesMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof writeChatCopyPieces>>,
+  TError,
+  WriteChatCopyPiecesMutationVariables,
+  TContext
+> => {
+  const mutationKey = getWriteChatCopyPiecesMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof writeChatCopyPieces>>,
+    WriteChatCopyPiecesMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return writeChatCopyPieces(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type WriteChatCopyPiecesMutationResult = NonNullable<
+  Awaited<ReturnType<typeof writeChatCopyPieces>>
+>;
+export type WriteChatCopyPiecesMutationBody = ProtectedCopyPiecesBody;
+export type WriteChatCopyPiecesMutationError = ErrorType<ErrorEnvelope>;
+export type WriteChatCopyPiecesMutationVariables = { data: ProtectedCopyPiecesBody };
+
+export const useWriteChatCopyPieces = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof writeChatCopyPieces>>,
+      TError,
+      WriteChatCopyPiecesMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof writeChatCopyPieces>>,
+  TError,
+  WriteChatCopyPiecesMutationVariables,
+  TContext
+> => {
+  return useMutation(getWriteChatCopyPiecesMutationOptions(options), queryClient);
+};
+export const getRemoveChatCopyPiecesUrl = () => {
+  return `/v1/chat-copy/pieces/removed`;
+};
+
+export const removeChatCopyPieces = async (
+  protectedCopyRemovedBody: ProtectedCopyRemovedBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getRemoveChatCopyPiecesUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(protectedCopyRemovedBody),
+  });
+};
+
+export const getRemoveChatCopyPiecesMutationKey = () => ['removeChatCopyPieces'] as const;
+
+export const getRemoveChatCopyPiecesMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof removeChatCopyPieces>>,
+    TError,
+    RemoveChatCopyPiecesMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof removeChatCopyPieces>>,
+  TError,
+  RemoveChatCopyPiecesMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRemoveChatCopyPiecesMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof removeChatCopyPieces>>,
+    RemoveChatCopyPiecesMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return removeChatCopyPieces(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RemoveChatCopyPiecesMutationResult = NonNullable<
+  Awaited<ReturnType<typeof removeChatCopyPieces>>
+>;
+export type RemoveChatCopyPiecesMutationBody = ProtectedCopyRemovedBody;
+export type RemoveChatCopyPiecesMutationError = ErrorType<ErrorEnvelope>;
+export type RemoveChatCopyPiecesMutationVariables = { data: ProtectedCopyRemovedBody };
+
+export const useRemoveChatCopyPieces = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof removeChatCopyPieces>>,
+      TError,
+      RemoveChatCopyPiecesMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof removeChatCopyPieces>>,
+  TError,
+  RemoveChatCopyPiecesMutationVariables,
+  TContext
+> => {
+  return useMutation(getRemoveChatCopyPiecesMutationOptions(options), queryClient);
+};
+export const getHoldChatCopyPieceUrl = (number: number) => {
+  return `/v1/chat-copy/pieces/${number}`;
+};
+
+export const holdChatCopyPiece = async (
+  number: number,
+  protectedCopyUploadBody: ProtectedCopyUploadBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ProtectedCopyUpload> => {
+  return apiFetch<ProtectedCopyUpload>(getHoldChatCopyPieceUrl(number), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(protectedCopyUploadBody),
+  });
+};
+
+export const getHoldChatCopyPieceMutationKey = () => ['holdChatCopyPiece'] as const;
+
+export const getHoldChatCopyPieceMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof holdChatCopyPiece>>,
+    TError,
+    HoldChatCopyPieceMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof holdChatCopyPiece>>,
+  TError,
+  HoldChatCopyPieceMutationVariables,
+  TContext
+> => {
+  const mutationKey = getHoldChatCopyPieceMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof holdChatCopyPiece>>,
+    HoldChatCopyPieceMutationVariables
+  > = (props) => {
+    const { number, data } = props ?? {};
+
+    return holdChatCopyPiece(number, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type HoldChatCopyPieceMutationResult = NonNullable<
+  Awaited<ReturnType<typeof holdChatCopyPiece>>
+>;
+export type HoldChatCopyPieceMutationBody = ProtectedCopyUploadBody;
+export type HoldChatCopyPieceMutationError = ErrorType<ErrorEnvelope>;
+export type HoldChatCopyPieceMutationVariables = { number: number; data: ProtectedCopyUploadBody };
+
+export const useHoldChatCopyPiece = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof holdChatCopyPiece>>,
+      TError,
+      HoldChatCopyPieceMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof holdChatCopyPiece>>,
+  TError,
+  HoldChatCopyPieceMutationVariables,
+  TContext
+> => {
+  return useMutation(getHoldChatCopyPieceMutationOptions(options), queryClient);
+};
+export const getSettleChatCopyPieceUrl = (number: number) => {
+  return `/v1/chat-copy/pieces/${number}/arrived`;
+};
+
+export const settleChatCopyPiece = async (
+  number: number,
+  protectedCopyArrivedBody: ProtectedCopyArrivedBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getSettleChatCopyPieceUrl(number), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(protectedCopyArrivedBody),
+  });
+};
+
+export const getSettleChatCopyPieceMutationKey = () => ['settleChatCopyPiece'] as const;
+
+export const getSettleChatCopyPieceMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof settleChatCopyPiece>>,
+    TError,
+    SettleChatCopyPieceMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof settleChatCopyPiece>>,
+  TError,
+  SettleChatCopyPieceMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSettleChatCopyPieceMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof settleChatCopyPiece>>,
+    SettleChatCopyPieceMutationVariables
+  > = (props) => {
+    const { number, data } = props ?? {};
+
+    return settleChatCopyPiece(number, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SettleChatCopyPieceMutationResult = NonNullable<
+  Awaited<ReturnType<typeof settleChatCopyPiece>>
+>;
+export type SettleChatCopyPieceMutationBody = ProtectedCopyArrivedBody;
+export type SettleChatCopyPieceMutationError = ErrorType<ErrorEnvelope>;
+export type SettleChatCopyPieceMutationVariables = {
+  number: number;
+  data: ProtectedCopyArrivedBody;
+};
+
+export const useSettleChatCopyPiece = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof settleChatCopyPiece>>,
+      TError,
+      SettleChatCopyPieceMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof settleChatCopyPiece>>,
+  TError,
+  SettleChatCopyPieceMutationVariables,
+  TContext
+> => {
+  return useMutation(getSettleChatCopyPieceMutationOptions(options), queryClient);
+};
 export const getListChatDevicesUrl = () => {
   return `/v1/chat-devices`;
 };
@@ -2937,6 +3851,84 @@ export const useSendChatText = <TError = ErrorType<ErrorEnvelope>, TContext = un
 > => {
   return useMutation(getSendChatTextMutationOptions(options), queryClient);
 };
+export const getKeepChatTreeUrl = () => {
+  return `/v1/chat-trees`;
+};
+
+export const keepChatTree = async (
+  protectedTreesBody: ProtectedTreesBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getKeepChatTreeUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(protectedTreesBody),
+  });
+};
+
+export const getKeepChatTreeMutationKey = () => ['keepChatTree'] as const;
+
+export const getKeepChatTreeMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof keepChatTree>>,
+    TError,
+    KeepChatTreeMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof keepChatTree>>,
+  TError,
+  KeepChatTreeMutationVariables,
+  TContext
+> => {
+  const mutationKey = getKeepChatTreeMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof keepChatTree>>,
+    KeepChatTreeMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return keepChatTree(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type KeepChatTreeMutationResult = NonNullable<Awaited<ReturnType<typeof keepChatTree>>>;
+export type KeepChatTreeMutationBody = ProtectedTreesBody;
+export type KeepChatTreeMutationError = ErrorType<ErrorEnvelope>;
+export type KeepChatTreeMutationVariables = { data: ProtectedTreesBody };
+
+export const useKeepChatTree = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof keepChatTree>>,
+      TError,
+      KeepChatTreeMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof keepChatTree>>,
+  TError,
+  KeepChatTreeMutationVariables,
+  TContext
+> => {
+  return useMutation(getKeepChatTreeMutationOptions(options), queryClient);
+};
 export const getGetMessageStateUrl = (id: string) => {
   return `/v1/messages/${id}/state`;
 };
@@ -3213,4 +4205,347 @@ export const useReportFromProtectedChat = <TError = ErrorType<ErrorEnvelope>, TC
   TContext
 > => {
   return useMutation(getReportFromProtectedChatMutationOptions(options), queryClient);
+};
+export const getReportPrivateGroupUrl = () => {
+  return `/v1/protected-reports/groups`;
+};
+
+export const reportPrivateGroup = async (
+  protectedGroupReportBody: ProtectedGroupReportBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ProtectedReportTaken> => {
+  return apiFetch<ProtectedReportTaken>(getReportPrivateGroupUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(protectedGroupReportBody),
+  });
+};
+
+export const getReportPrivateGroupMutationKey = () => ['reportPrivateGroup'] as const;
+
+export const getReportPrivateGroupMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof reportPrivateGroup>>,
+    TError,
+    ReportPrivateGroupMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof reportPrivateGroup>>,
+  TError,
+  ReportPrivateGroupMutationVariables,
+  TContext
+> => {
+  const mutationKey = getReportPrivateGroupMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof reportPrivateGroup>>,
+    ReportPrivateGroupMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return reportPrivateGroup(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ReportPrivateGroupMutationResult = NonNullable<
+  Awaited<ReturnType<typeof reportPrivateGroup>>
+>;
+export type ReportPrivateGroupMutationBody = ProtectedGroupReportBody;
+export type ReportPrivateGroupMutationError = ErrorType<ErrorEnvelope>;
+export type ReportPrivateGroupMutationVariables = { data: ProtectedGroupReportBody };
+
+export const useReportPrivateGroup = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof reportPrivateGroup>>,
+      TError,
+      ReportPrivateGroupMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof reportPrivateGroup>>,
+  TError,
+  ReportPrivateGroupMutationVariables,
+  TContext
+> => {
+  return useMutation(getReportPrivateGroupMutationOptions(options), queryClient);
+};
+export const getListStoresAsideUrl = () => {
+  return `/v1/protected-stores/aside`;
+};
+
+export const listStoresAside = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ProtectedStoresAside> => {
+  return apiFetch<ProtectedStoresAside>(getListStoresAsideUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListStoresAsideQueryKey = () => {
+  return [`/v1/protected-stores/aside`] as const;
+};
+
+export const getListStoresAsideQueryOptions = <
+  TData = Awaited<ReturnType<typeof listStoresAside>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listStoresAside>>, TError, TData>>;
+  request?: SecondParameter<typeof apiFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListStoresAsideQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listStoresAside>>> = ({ signal }) =>
+    listStoresAside({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listStoresAside>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListStoresAsideQueryResult = NonNullable<Awaited<ReturnType<typeof listStoresAside>>>;
+export type ListStoresAsideQueryError = ErrorType<ErrorEnvelope>;
+
+export function useListStoresAside<
+  TData = Awaited<ReturnType<typeof listStoresAside>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listStoresAside>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listStoresAside>>,
+          TError,
+          Awaited<ReturnType<typeof listStoresAside>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListStoresAside<
+  TData = Awaited<ReturnType<typeof listStoresAside>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listStoresAside>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listStoresAside>>,
+          TError,
+          Awaited<ReturnType<typeof listStoresAside>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListStoresAside<
+  TData = Awaited<ReturnType<typeof listStoresAside>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listStoresAside>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListStoresAside<
+  TData = Awaited<ReturnType<typeof listStoresAside>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listStoresAside>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListStoresAsideQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGiveStorePartUrl = () => {
+  return `/v1/protected-stores/part`;
+};
+
+export const giveStorePart = async (
+  protectedStorePartBody: ProtectedStorePartBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ProtectedStorePart> => {
+  return apiFetch<ProtectedStorePart>(getGiveStorePartUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(protectedStorePartBody),
+  });
+};
+
+export const getGiveStorePartMutationKey = () => ['giveStorePart'] as const;
+
+export const getGiveStorePartMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof giveStorePart>>,
+    TError,
+    GiveStorePartMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof giveStorePart>>,
+  TError,
+  GiveStorePartMutationVariables,
+  TContext
+> => {
+  const mutationKey = getGiveStorePartMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof giveStorePart>>,
+    GiveStorePartMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return giveStorePart(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type GiveStorePartMutationResult = NonNullable<Awaited<ReturnType<typeof giveStorePart>>>;
+export type GiveStorePartMutationBody = ProtectedStorePartBody;
+export type GiveStorePartMutationError = ErrorType<ErrorEnvelope>;
+export type GiveStorePartMutationVariables = { data: ProtectedStorePartBody };
+
+export const useGiveStorePart = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof giveStorePart>>,
+      TError,
+      GiveStorePartMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof giveStorePart>>,
+  TError,
+  GiveStorePartMutationVariables,
+  TContext
+> => {
+  return useMutation(getGiveStorePartMutationOptions(options), queryClient);
+};
+export const getOpenStoreUrl = (id: string) => {
+  return `/v1/protected-stores/${id}/open`;
+};
+
+export const openStore = async (
+  id: string,
+  protectedStoreOpenBody: ProtectedStoreOpenBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getOpenStoreUrl(id), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(protectedStoreOpenBody),
+  });
+};
+
+export const getOpenStoreMutationKey = () => ['openStore'] as const;
+
+export const getOpenStoreMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof openStore>>,
+    TError,
+    OpenStoreMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof openStore>>,
+  TError,
+  OpenStoreMutationVariables,
+  TContext
+> => {
+  const mutationKey = getOpenStoreMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof openStore>>,
+    OpenStoreMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return openStore(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type OpenStoreMutationResult = NonNullable<Awaited<ReturnType<typeof openStore>>>;
+export type OpenStoreMutationBody = ProtectedStoreOpenBody;
+export type OpenStoreMutationError = ErrorType<ErrorEnvelope>;
+export type OpenStoreMutationVariables = { id: string; data: ProtectedStoreOpenBody };
+
+export const useOpenStore = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof openStore>>,
+      TError,
+      OpenStoreMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof openStore>>,
+  TError,
+  OpenStoreMutationVariables,
+  TContext
+> => {
+  return useMutation(getOpenStoreMutationOptions(options), queryClient);
 };

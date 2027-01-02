@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import * as fixtures from '@/features/settings/view-models/settings.fixtures';
 import type { SettingsViewModel } from '@/features/settings/view-models/settings.types';
+import { noteOpen, noteWaiting } from '@/lib/private-chats-note';
 import { renderWithProviders, setViewport } from '@/test/render';
 import { color } from '@/ui/tokens';
 
@@ -172,14 +173,14 @@ describe('SettingsScreenView', () => {
     expect(calendar.getAttribute('href')).toBe('/settings/calendar');
   });
 
-  it('asks once before the private chats go, and offers it only where there are any', () => {
+  it('asks once before the private chats go, and offers it only where there are any', async () => {
     draw(fixtures.settingsDefault);
     expect(screen.queryByTestId('settings.remove-chats')).toBeNull();
     cleanup();
     const onRemoveChats = vi.fn();
     draw(withData({ onRemoveChats }));
     fireEvent.click(screen.getByTestId('settings.remove-chats'));
-    expect(screen.getByTestId('settings.remove-chats-dialog').textContent).toContain(
+    expect((await screen.findByTestId('settings.remove-chats-dialog')).textContent).toContain(
       "They can't be brought back.",
     );
     fireEvent.click(screen.getByTestId('settings.remove-chats-cancel'));
@@ -187,6 +188,22 @@ describe('SettingsScreenView', () => {
     fireEvent.click(screen.getByTestId('settings.remove-chats'));
     fireEvent.click(screen.getByTestId('settings.remove-chats-confirm'));
     expect(onRemoveChats).toHaveBeenCalledOnce();
+  });
+
+  it('says before the private chats go that a text still waits to be sent', async () => {
+    const person = fixtures.settingsDefault.data.me.id;
+    const unsent = "A message hasn't been sent yet.";
+    const ask = async () => {
+      cleanup();
+      draw(withData({ onRemoveChats: vi.fn() }));
+      fireEvent.click(screen.getByTestId('settings.remove-chats'));
+      return (await screen.findByTestId('settings.remove-chats-dialog')).textContent;
+    };
+    noteOpen(person);
+    expect(await ask()).not.toContain(unsent);
+    noteWaiting(person, true);
+    expect(await ask()).toContain(unsent);
+    noteWaiting(person, false);
   });
 
   it('leads to the page of the private chats where this browser is one of their places', () => {
@@ -224,7 +241,7 @@ describe('SettingsScreenView', () => {
     expect(ways.onLeave).toHaveBeenCalledOnce();
   });
 
-  it('says nothing of a loss where a passkey brings the private chats back', () => {
+  it('says nothing of a loss where a passkey brings the private chats back', async () => {
     const shut = {
       ...{ open: false, busy: null, isFailed: false },
       ...{ onClose: vi.fn(), onKeep: vi.fn(), onLeave: vi.fn() },
@@ -232,7 +249,7 @@ describe('SettingsScreenView', () => {
     const keepFirst = { signOut: shut, remove: shut, onAskRemove: null, isKept: true };
     draw(withData({ onRemoveChats: vi.fn(), keepFirst }));
     fireEvent.click(screen.getByTestId('settings.remove-chats'));
-    expect(screen.getByTestId('settings.remove-chats-dialog').textContent).toBe(
+    expect((await screen.findByTestId('settings.remove-chats-dialog')).textContent).toBe(
       'Remove your private chats?CancelRemove',
     );
   });

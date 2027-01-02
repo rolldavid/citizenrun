@@ -628,4 +628,667 @@ describe('placement of the measured local contests', () => {
       });
     }
   });
+
+  it('resolves NE, MO, IL, WI, and AK local contest fixture titles to template offices with zero ambiguous collisions', () => {
+    const neUnits = units([
+      {
+        key: 'census:980101',
+        kind: 'county',
+        name: 'Adams County',
+        county_geoids: ['31001'],
+        active: true,
+      },
+      {
+        key: 'census:980102',
+        kind: 'city',
+        name: 'Hastings city',
+        county_geoids: ['31001'],
+        active: true,
+      },
+      {
+        key: 'census:980103',
+        kind: 'city',
+        name: 'Ayr village',
+        county_geoids: ['31001'],
+        active: true,
+      },
+      {
+        key: 'census:980104',
+        kind: 'school_district',
+        name: 'Hastings Public Schools',
+        county_geoids: ['31001'],
+        active: true,
+      },
+      {
+        key: 'census:980105',
+        kind: 'school_district',
+        name: 'Educational Serv Unit 9',
+        county_geoids: ['31001'],
+        active: true,
+      },
+      {
+        key: 'census:980106',
+        kind: 'school_district',
+        name: 'Central Community College Area',
+        county_geoids: ['31001'],
+        active: true,
+      },
+      {
+        key: 'census:980107',
+        kind: 'special_district',
+        name: 'Central Platte Natural Resources District',
+        county_geoids: ['31001'],
+        active: true,
+      },
+      {
+        key: 'census:980108',
+        kind: 'special_district',
+        name: 'Southern Public Power District',
+        county_geoids: ['31001'],
+        active: true,
+      },
+      {
+        key: 'census:980109',
+        kind: 'special_district',
+        name: 'Juniata Rural Fire Protection District',
+        county_geoids: ['31001'],
+        active: true,
+      },
+    ]);
+    const neOffices: InventoryOfficeRef[] = [
+      {
+        slug: 'ne-adams-commissioner-d1',
+        identity: 'census:980101|county-commissioners|parent_fallback:census:980101:district-1',
+        jurisdiction_key: 'census:980101',
+        office_type_id: 'county-commission',
+        district_key: 'parent_fallback:census:980101:district-1',
+        title: 'Adams County Board of Commissioners, District 1',
+      },
+      {
+        slug: 'ne-adams-register-of-deeds',
+        identity: 'census:980101|register-of-deeds|census:980101',
+        jurisdiction_key: 'census:980101',
+        office_type_id: 'county-row-other',
+        district_key: 'census:980101',
+        title: 'Adams County Register of Deeds',
+      },
+      {
+        slug: 'ne-adams-surveyor',
+        identity: 'census:980101|surveyor|census:980101',
+        jurisdiction_key: 'census:980101',
+        office_type_id: 'county-row-other',
+        district_key: 'census:980101',
+        title: 'Adams County Surveyor',
+      },
+      {
+        slug: 'ne-hastings-mayor',
+        identity: 'census:980102|mayor|census:980102',
+        jurisdiction_key: 'census:980102',
+        office_type_id: 'mayor',
+        district_key: 'census:980102',
+        title: 'Hastings city Mayor',
+      },
+      {
+        slug: 'ne-ayr-trustees',
+        identity: 'census:980103|village-board|census:980103',
+        jurisdiction_key: 'census:980103',
+        office_type_id: 'city-council',
+        district_key: 'census:980103',
+        title: 'Ayr village Board of Trustees',
+      },
+      {
+        slug: 'ne-hastings-school-board',
+        identity: 'census:980104|school-board|census:980104',
+        jurisdiction_key: 'census:980104',
+        office_type_id: 'school-board',
+        district_key: 'census:980104',
+        title: 'Hastings Public Schools Board of Education',
+      },
+      {
+        slug: 'ne-esu-9-d2',
+        identity: 'census:980105|esu-board|parent_fallback:census:980105:district-2',
+        jurisdiction_key: 'census:980105',
+        office_type_id: 'school-board',
+        district_key: 'parent_fallback:census:980105:district-2',
+        title: 'Educational Serv Unit 9 Board, District 2',
+      },
+      {
+        slug: 'ne-central-cc-d3',
+        identity: 'census:980106|cc-board|parent_fallback:census:980106:district-3',
+        jurisdiction_key: 'census:980106',
+        office_type_id: 'community-college-board',
+        district_key: 'parent_fallback:census:980106:district-3',
+        title: 'Central Community College Area Board of Governors, District 3',
+      },
+      {
+        slug: 'ne-cpnrd-s8',
+        identity: 'census:980107|nrd|parent_fallback:census:980107:subdistrict-8',
+        jurisdiction_key: 'census:980107',
+        office_type_id: 'soil-water-conservation-board',
+        district_key: 'parent_fallback:census:980107:subdistrict-8',
+        title: 'Central Platte Natural Resources District Board of Directors, Subdistrict 8',
+      },
+      {
+        slug: 'ne-southern-ppd-al',
+        identity: 'census:980108|ppd|census:980108',
+        jurisdiction_key: 'census:980108',
+        office_type_id: 'public-power-board',
+        district_key: 'census:980108',
+        title: 'Southern Public Power District Board of Directors, At Large',
+      },
+      {
+        slug: 'ne-juniata-fire',
+        identity: 'census:980109|fire|census:980109',
+        jurisdiction_key: 'census:980109',
+        office_type_id: 'fire-district-board',
+        district_key: 'census:980109',
+        title: 'Juniata Rural Fire Protection District Board of Directors',
+      },
+    ];
+    const resolveNe = (source: string, officeText: string) =>
+      resolveInventoryContest(
+        group({
+          source,
+          office_text: officeText,
+          district_text: null,
+          jurisdiction_text: 'Adams County',
+          county_fips: '31001',
+        }),
+        { state: 'NE', rules: RULES, units: neUnits, offices: neOffices },
+      );
+    expect(resolveNe('ne-county-results', 'Commissioner District 1')).toMatchObject({
+      officeSlug: 'ne-adams-commissioner-d1',
+    });
+    expect(resolveNe('ne-county-results', 'Register of Deeds')).toMatchObject({
+      officeSlug: 'ne-adams-register-of-deeds',
+    });
+    expect(resolveNe('ne-county-results', 'County Surveyor')).toMatchObject({
+      officeSlug: 'ne-adams-surveyor',
+    });
+    expect(resolveNe('ne-county-results', 'Hastings Mayor')).toMatchObject({
+      officeSlug: 'ne-hastings-mayor',
+    });
+    expect(resolveNe('ne-county-results', 'Ayr Village Board')).toMatchObject({
+      officeSlug: 'ne-ayr-trustees',
+    });
+    expect(
+      resolveNe('ne-county-results', 'Hastings Public Schools Board of Education'),
+    ).toMatchObject({ officeSlug: 'ne-hastings-school-board' });
+    expect(
+      resolveNe('ne-canvass-book', 'Educational Service Unit No. 9 - District 2'),
+    ).toMatchObject({ officeSlug: 'ne-esu-9-d2' });
+    expect(resolveNe('ne-canvass-book', 'Central Community College - District 3')).toMatchObject({
+      officeSlug: 'ne-central-cc-d3',
+    });
+    expect(
+      resolveNe('ne-canvass-book', 'Central Platte Natural Resources District - Subdistrict 8'),
+    ).toMatchObject({ officeSlug: 'ne-cpnrd-s8' });
+    expect(
+      resolveNe('ne-county-results', 'Southern Public Power District - At Large'),
+    ).toMatchObject({ officeSlug: 'ne-southern-ppd-al' });
+    expect(resolveNe('ne-county-results', 'Juniata Rural Fire Protection District')).toMatchObject({
+      officeSlug: 'ne-juniata-fire',
+    });
+    expect(resolveNe('ne-county-results', 'State Treasurer')).toMatchObject({ reason: 'no_rule' });
+
+    const moUnits = units([
+      {
+        key: 'census:980201',
+        kind: 'county',
+        name: 'Boone County',
+        county_geoids: ['29019'],
+        active: true,
+      },
+      {
+        key: 'census:980202',
+        kind: 'city',
+        name: 'Columbia city',
+        county_geoids: ['29019'],
+        active: true,
+      },
+      {
+        key: 'census:980203',
+        kind: 'school_district',
+        name: 'Columbia 93 School District',
+        county_geoids: ['29019'],
+        active: true,
+      },
+      {
+        key: 'census:980204',
+        kind: 'special_district',
+        name: 'Boone County Fire Protection District',
+        county_geoids: ['29019'],
+        active: true,
+      },
+      {
+        key: 'census:980205',
+        kind: 'special_district',
+        name: 'Barton County Ambulance District',
+        county_geoids: ['29019'],
+        active: true,
+      },
+    ]);
+    const moOffices: InventoryOfficeRef[] = [
+      {
+        slug: 'mo-boone-presiding',
+        identity: 'census:980201|presiding|census:980201',
+        jurisdiction_key: 'census:980201',
+        office_type_id: 'county-commission',
+        district_key: 'census:980201',
+        title: 'Boone County Presiding Commissioner',
+      },
+      {
+        slug: 'mo-boone-collector',
+        identity: 'census:980201|collector|census:980201',
+        jurisdiction_key: 'census:980201',
+        office_type_id: 'county-treasurer',
+        district_key: 'census:980201',
+        title: 'Boone County Collector of Revenue',
+      },
+      {
+        slug: 'mo-boone-treasurer',
+        identity: 'census:980201|treasurer|census:980201',
+        jurisdiction_key: 'census:980201',
+        office_type_id: 'county-treasurer',
+        district_key: 'census:980201',
+        title: 'Boone County Treasurer',
+      },
+      {
+        slug: 'mo-boone-clerk',
+        identity: 'census:980201|clerk|census:980201',
+        jurisdiction_key: 'census:980201',
+        office_type_id: 'county-clerk',
+        district_key: 'census:980201',
+        title: 'Boone County Clerk of the County Commission',
+      },
+      {
+        slug: 'mo-boone-auditor',
+        identity: 'census:980201|auditor|census:980201',
+        jurisdiction_key: 'census:980201',
+        office_type_id: 'county-clerk',
+        district_key: 'census:980201',
+        title: 'Boone County Auditor',
+      },
+      {
+        slug: 'mo-columbia-mayor',
+        identity: 'census:980202|mayor|census:980202',
+        jurisdiction_key: 'census:980202',
+        office_type_id: 'mayor',
+        district_key: 'census:980202',
+        title: 'Columbia city Mayor',
+      },
+      {
+        slug: 'mo-columbia-school',
+        identity: 'census:980203|school|census:980203',
+        jurisdiction_key: 'census:980203',
+        office_type_id: 'school-board',
+        district_key: 'census:980203',
+        title: 'Columbia 93 School District Board of Education',
+      },
+      {
+        slug: 'mo-boone-fire',
+        identity: 'census:980204|fire|census:980204',
+        jurisdiction_key: 'census:980204',
+        office_type_id: 'fire-district-board',
+        district_key: 'census:980204',
+        title: 'Boone County Fire Protection District Board',
+      },
+      {
+        slug: 'mo-barton-ambulance',
+        identity: 'census:980205|ambulance|census:980205',
+        jurisdiction_key: 'census:980205',
+        office_type_id: 'special-district-other',
+        district_key: 'census:980205',
+        title: 'Barton County Ambulance District Board of Directors',
+      },
+    ];
+    const resolveMo = (officeText: string) =>
+      resolveInventoryContest(
+        group({
+          source: 'mo-county-results',
+          office_text: officeText,
+          district_text: null,
+          jurisdiction_text: 'Boone County',
+          county_fips: '29019',
+        }),
+        { state: 'MO', rules: RULES, units: moUnits, offices: moOffices },
+      );
+    expect(resolveMo('Presiding Commissioner')).toMatchObject({ officeSlug: 'mo-boone-presiding' });
+    expect(resolveMo('Collector of Revenue')).toMatchObject({ officeSlug: 'mo-boone-collector' });
+    expect(resolveMo('County Treasurer')).toMatchObject({ officeSlug: 'mo-boone-treasurer' });
+    expect(resolveMo('County Clerk')).toMatchObject({ officeSlug: 'mo-boone-clerk' });
+    expect(resolveMo('County Auditor')).toMatchObject({ officeSlug: 'mo-boone-auditor' });
+    expect(resolveMo('City of Columbia Mayor')).toMatchObject({ officeSlug: 'mo-columbia-mayor' });
+    expect(resolveMo('Columbia 93 School District Board of Education')).toMatchObject({
+      officeSlug: 'mo-columbia-school',
+    });
+    expect(resolveMo('Boone County Fire Protection District')).toMatchObject({
+      officeSlug: 'mo-boone-fire',
+    });
+    expect(resolveMo('Barton County Ambulance District')).toMatchObject({
+      officeSlug: 'mo-barton-ambulance',
+    });
+    expect(resolveMo('Missouri State Auditor')).toMatchObject({ reason: 'no_rule' });
+
+    const ilUnits = units([
+      {
+        key: 'census:980301',
+        kind: 'city',
+        name: 'Batavia city',
+        county_geoids: ['17089'],
+        active: true,
+      },
+      {
+        key: 'census:980302',
+        kind: 'township',
+        name: 'Aurora township',
+        county_geoids: ['17089'],
+        active: true,
+      },
+      {
+        key: 'census:980303',
+        kind: 'special_district',
+        name: 'Batavia Park District',
+        county_geoids: ['17089'],
+        active: true,
+      },
+      {
+        key: 'census:980304',
+        kind: 'special_district',
+        name: 'Elburn & Countryside Fire Protection District',
+        county_geoids: ['17089'],
+        active: true,
+      },
+    ]);
+    const ilOffices: InventoryOfficeRef[] = [
+      {
+        slug: 'il-batavia-mayor',
+        identity: 'census:980301|mayor|census:980301',
+        jurisdiction_key: 'census:980301',
+        office_type_id: 'mayor',
+        district_key: 'census:980301',
+        title: 'Batavia city Mayor',
+      },
+      {
+        slug: 'il-batavia-w6',
+        identity: 'census:980301|alderperson|parent_fallback:census:980301:ward-6',
+        jurisdiction_key: 'census:980301',
+        office_type_id: 'city-council',
+        district_key: 'parent_fallback:census:980301:ward-6',
+        title: 'Batavia city Alderperson, Ward 6',
+      },
+      {
+        slug: 'il-aurora-twp-supervisor',
+        identity: 'census:980302|supervisor|census:980302',
+        jurisdiction_key: 'census:980302',
+        office_type_id: 'township-board',
+        district_key: 'census:980302',
+        title: 'Aurora township Supervisor',
+      },
+      {
+        slug: 'il-aurora-twp-trustees',
+        identity: 'census:980302|trustees|census:980302',
+        jurisdiction_key: 'census:980302',
+        office_type_id: 'township-board',
+        district_key: 'census:980302',
+        title: 'Aurora township Board of Trustees',
+      },
+      {
+        slug: 'il-batavia-park',
+        identity: 'census:980303|park|census:980303',
+        jurisdiction_key: 'census:980303',
+        office_type_id: 'special-district-other',
+        district_key: 'census:980303',
+        title: 'Batavia Park District Board of Commissioners',
+      },
+      {
+        slug: 'il-elburn-fire',
+        identity: 'census:980304|fire|census:980304',
+        jurisdiction_key: 'census:980304',
+        office_type_id: 'fire-district-board',
+        district_key: 'census:980304',
+        title: 'Elburn & Countryside Fire Protection District Board of Trustees',
+      },
+    ];
+    const resolveIl = (source: string, officeText: string) =>
+      resolveInventoryContest(
+        group({
+          source,
+          office_text: officeText,
+          district_text: null,
+          jurisdiction_text: 'Kane County',
+          county_fips: '17089',
+        }),
+        { state: 'IL', rules: RULES, units: ilUnits, offices: ilOffices },
+      );
+    expect(resolveIl('il-kane-results', 'CITY OF BATAVIA FOR MAYOR')).toMatchObject({
+      officeSlug: 'il-batavia-mayor',
+    });
+    expect(
+      resolveIl('il-kane-results', 'CITY OF BATAVIA, WARD 6 FOR ALDERPERSON,, WARD 6'),
+    ).toMatchObject({ officeSlug: 'il-batavia-w6' });
+    expect(resolveIl('il-kane-results', 'AURORA TOWNSHIP FOR SUPERVISOR')).toMatchObject({
+      officeSlug: 'il-aurora-twp-supervisor',
+    });
+    expect(resolveIl('il-kane-results', 'AURORA TOWNSHIP FOR TRUSTEE')).toMatchObject({
+      officeSlug: 'il-aurora-twp-trustees',
+    });
+    expect(
+      resolveIl(
+        'il-kane-results',
+        'BATAVIA PARK DISTRICT FOR PARK COMMISSIONER TO SERVE A FULL 6-YEAR TERM',
+      ),
+    ).toMatchObject({ officeSlug: 'il-batavia-park' });
+    expect(
+      resolveIl('il-county-results', 'Elburn & Countryside Fire Protection District Trustee'),
+    ).toMatchObject({ officeSlug: 'il-elburn-fire' });
+
+    const wiUnits = units([
+      {
+        key: 'census:980401',
+        kind: 'county',
+        name: 'Dane County',
+        county_geoids: ['55025'],
+        active: true,
+      },
+      {
+        key: 'census:980402',
+        kind: 'city',
+        name: 'Madison city',
+        county_geoids: ['55025'],
+        active: true,
+      },
+      {
+        key: 'census:980403',
+        kind: 'school_district',
+        name: 'Madison Metropolitan School District',
+        county_geoids: ['55025'],
+        active: true,
+      },
+    ]);
+    const wiOffices: InventoryOfficeRef[] = [
+      {
+        slug: 'wi-dane-supervisors',
+        identity: 'census:980401|supervisors|census:980401',
+        jurisdiction_key: 'census:980401',
+        office_type_id: 'county-commission',
+        district_key: 'census:980401',
+        title: 'Dane County Board of Supervisors',
+        seats: 37,
+      },
+      {
+        slug: 'wi-madison-mayor',
+        identity: 'census:980402|mayor|census:980402',
+        jurisdiction_key: 'census:980402',
+        office_type_id: 'mayor',
+        district_key: 'census:980402',
+        title: 'Madison city Mayor',
+      },
+      {
+        slug: 'wi-madison-school-board',
+        identity: 'census:980403|school|census:980403',
+        jurisdiction_key: 'census:980403',
+        office_type_id: 'school-board',
+        district_key: 'census:980403',
+        title: 'Madison Metropolitan School District School Board',
+        seats: 7,
+      },
+    ];
+    const resolveWi = (source: string, officeText: string) =>
+      resolveInventoryContest(
+        group({
+          source,
+          office_text: officeText,
+          district_text: null,
+          jurisdiction_text: 'Dane County',
+          county_fips: '55025',
+        }),
+        { state: 'WI', rules: RULES, units: wiUnits, offices: wiOffices },
+      );
+    expect(
+      resolveWi('wi-dane-results', 'Dane County Board of Supervisors, District 6'),
+    ).toMatchObject({ officeSlug: 'wi-dane-supervisors', seatLabel: 'district-6' });
+    expect(
+      resolveWi('wi-dane-results', 'Madison Metropolitan School District Board Member (2)'),
+    ).toMatchObject({ officeSlug: 'wi-madison-school-board' });
+    expect(resolveWi('wi-county-canvass', 'City of Madison Mayor')).toMatchObject({
+      officeSlug: 'wi-madison-mayor',
+    });
+
+    const akUnits = units([
+      {
+        key: 'census:980501',
+        kind: 'county',
+        name: 'Matanuska-Susitna Borough',
+        county_geoids: ['02170'],
+        active: true,
+      },
+      {
+        key: 'census:980502',
+        kind: 'school_district',
+        name: 'Matanuska-Susitna Borough School District',
+        county_geoids: ['02170'],
+        active: true,
+      },
+      {
+        key: 'census:980503',
+        kind: 'city',
+        name: 'Wrangell city and borough',
+        county_geoids: ['02275'],
+        active: true,
+      },
+      {
+        key: 'census:980504',
+        kind: 'school_district',
+        name: 'Lower Kuskokwim School District',
+        county_geoids: ['02050'],
+        active: true,
+      },
+    ]);
+    const akOffices: InventoryOfficeRef[] = [
+      {
+        slug: 'ak-matsu-assembly-d1',
+        identity: 'census:980501|assembly|parent_fallback:census:980501:district-1',
+        jurisdiction_key: 'census:980501',
+        office_type_id: 'county-commission',
+        district_key: 'parent_fallback:census:980501:district-1',
+        title: 'Matanuska-Susitna Borough Assembly Member, District 1',
+      },
+      {
+        slug: 'ak-matsu-school-board',
+        identity: 'census:980502|school|census:980502',
+        jurisdiction_key: 'census:980502',
+        office_type_id: 'school-board',
+        district_key: 'census:980502',
+        title: 'Matanuska-Susitna Borough School District School Board',
+        seats: 7,
+      },
+      {
+        slug: 'ak-wrangell-mayor',
+        identity: 'census:980503|mayor|census:980503',
+        jurisdiction_key: 'census:980503',
+        office_type_id: 'mayor',
+        district_key: 'census:980503',
+        title: 'Wrangell city and borough Mayor',
+      },
+      {
+        slug: 'ak-wrangell-assembly',
+        identity: 'census:980503|assembly|census:980503',
+        jurisdiction_key: 'census:980503',
+        office_type_id: 'city-council',
+        district_key: 'census:980503',
+        title: 'Wrangell city and borough Governing Body',
+        seats: 6,
+      },
+      {
+        slug: 'ak-lower-kuskokwim-reaa',
+        identity: 'census:980504|reaa|census:980504',
+        jurisdiction_key: 'census:980504',
+        office_type_id: 'school-board',
+        district_key: 'census:980504',
+        title: 'Lower Kuskokwim School District Regional School Board',
+        seats: 7,
+      },
+    ];
+    expect(
+      resolveInventoryContest(
+        group({
+          source: 'ak-county-results',
+          office_text: 'Assembly District No. 1',
+          district_text: null,
+          jurisdiction_text: 'Matanuska-Susitna Borough',
+          county_fips: '02170',
+        }),
+        { state: 'AK', rules: RULES, units: akUnits, offices: akOffices },
+      ),
+    ).toMatchObject({ officeSlug: 'ak-matsu-assembly-d1' });
+    expect(
+      resolveInventoryContest(
+        group({
+          source: 'ak-county-results',
+          office_text: 'School Board District No. 3',
+          district_text: null,
+          jurisdiction_text: 'Matanuska-Susitna Borough',
+          county_fips: '02170',
+        }),
+        { state: 'AK', rules: RULES, units: akUnits, offices: akOffices },
+      ),
+    ).toMatchObject({ officeSlug: 'ak-matsu-school-board', seatLabel: 'district-3' });
+    expect(
+      resolveInventoryContest(
+        group({
+          source: 'ak-county-results',
+          office_text: 'BOROUGH MAYOR',
+          district_text: null,
+          jurisdiction_text: 'Wrangell City and Borough',
+          county_fips: '02275',
+        }),
+        { state: 'AK', rules: RULES, units: akUnits, offices: akOffices },
+      ),
+    ).toMatchObject({ officeSlug: 'ak-wrangell-mayor' });
+    expect(
+      resolveInventoryContest(
+        group({
+          source: 'ak-county-results',
+          office_text: 'ASSEMBLY',
+          district_text: null,
+          jurisdiction_text: 'Wrangell City and Borough',
+          county_fips: '02275',
+        }),
+        { state: 'AK', rules: RULES, units: akUnits, offices: akOffices },
+      ),
+    ).toMatchObject({ officeSlug: 'ak-wrangell-assembly' });
+    expect(
+      resolveInventoryContest(
+        group({
+          source: 'ak-doe-results',
+          office_text: 'REAA #4 Lower Kuskokwim School District Seat A',
+          district_text: null,
+          jurisdiction_text: null,
+          county_fips: '02050',
+        }),
+        { state: 'AK', rules: RULES, units: akUnits, offices: akOffices },
+      ),
+    ).toMatchObject({ officeSlug: 'ak-lower-kuskokwim-reaa', seatLabel: 'seat-a' });
+  });
 });

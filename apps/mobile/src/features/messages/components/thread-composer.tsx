@@ -32,15 +32,13 @@ function ClosedComposer({
   const text =
     reason === 'awaiting_reply'
       ? t('errors:awaiting_reply')
-      : reason === 'dms_paused'
-        ? (composer.pausedMessage ?? t('errors:dms_paused'))
-        : reason === 'suspended'
-          ? t('errors:account_suspended')
-          : reason === 'not_allowed'
-            ? t('messages:thread.closed')
-            : hasMessages
-              ? t('messages:thread.onlyRead')
-              : t('messages:thread.unavailable');
+      : reason === 'suspended'
+        ? t('errors:account_suspended')
+        : reason === 'not_allowed'
+          ? t('messages:thread.closed')
+          : hasMessages
+            ? t('messages:thread.onlyRead')
+            : t('messages:thread.unavailable');
   return (
     <ClosedBar
       text={text}

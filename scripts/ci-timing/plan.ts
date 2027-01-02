@@ -447,17 +447,40 @@ function git(args: readonly string[]): string {
   return execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
 }
 
-/** The files HEAD changes against its merge base with `base`, renames listed as both sides. */
+function hasSecondParent(run: (args: readonly string[]) => string): boolean {
+  try {
+    return run(['rev-parse', '--verify', '--quiet', 'HEAD^2']).trim() !== '';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The files HEAD changes against its base, renames listed as both sides.
+ * On `pull_request` events, GitHub checks out a synthetic merge commit whose first parent
+ * (`HEAD^1`) is the exact base commit merged and whose second parent (`HEAD^2`) is the PR tip.
+ * Diffing `HEAD^1..HEAD` avoids pulling in unrelated `main` commits when `main` moves ahead of
+ * `PR_BASE_SHA`; non-merge checkouts fall back to `merge-base(base, HEAD)..HEAD`.
+ */
 export function changedFiles(
   base: string,
   run: (args: readonly string[]) => string = git,
+  event = '',
 ): string[] | null {
   try {
-    const mergeBase = run(['merge-base', base, 'HEAD']).trim();
-    if (mergeBase === '') {
-      return null;
+    let diffBase: string;
+    if (event === 'pull_request' && hasSecondParent(run)) {
+      diffBase = 'HEAD^1';
+    } else {
+      if (base === '') {
+        return null;
+      }
+      diffBase = run(['merge-base', base, 'HEAD']).trim();
+      if (diffBase === '') {
+        return null;
+      }
     }
-    return run(['diff', '--name-only', '--no-renames', mergeBase, 'HEAD'])
+    return run(['diff', '--name-only', '--no-renames', diffBase, 'HEAD'])
       .split('\n')
       .map((line) => line.trim())
       .filter((line) => line !== '');
@@ -480,7 +503,7 @@ async function main(env: NodeJS.ProcessEnv): Promise<number> {
   let changed: string[] | null = null;
   if (!isFullRun(event, branch) && !inputs.full) {
     const base = event === 'pull_request' ? (env.PR_BASE_SHA ?? '') : 'origin/main';
-    changed = base === '' ? null : changedFiles(base);
+    changed = changedFiles(base, git, event);
   }
   let reuseRun: number | null = null;
   const notes: string[] = [];

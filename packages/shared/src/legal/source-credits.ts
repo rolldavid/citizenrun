@@ -163,6 +163,7 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'Wyoming Secretary of State', url: 'https://www.wycampaignfinance.gov/' },
   { name: 'Alabama Secretary of State', url: 'https://fcpa.alabamavotes.gov/' },
   { name: 'Maine Commission on Governmental Ethics and Election Practices', url: 'https://maplight.atlassian.net/' },
+  { name: 'Nebraska Accountability and Disclosure Commission', url: 'https://nadc.nebraska.gov/' },
   { name: 'New Jersey Election Law Enforcement Commission', url: 'https://www.njelecefilesearch.com/' },
   { name: 'New Mexico Secretary of State', url: 'https://login.cfis.sos.state.nm.us/' },
   { name: 'Oklahoma Ethics Commission', url: 'https://guardian.ok.gov/' },
@@ -212,4 +213,7 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'Oregon Secretary of State', url: 'https://data.oregon.gov/' },
   { name: 'U.S. Department of the Interior, Bureau of Indian Affairs', url: 'https://services1.arcgis.com/' },
   { name: 'North Carolina State Board of Elections', url: 'https://s3.amazonaws.com/' },
+  { name: 'Tennessee Registry of Election Finance', url: 'https://apps.tn.gov/' },
+  { name: 'Montana Commissioner of Political Practices', url: 'https://cers-ext.mt.gov/' },
+  { name: 'Florida Department of State, Division of Elections', url: 'https://dos.elections.myflorida.com/' },
 ] as const;

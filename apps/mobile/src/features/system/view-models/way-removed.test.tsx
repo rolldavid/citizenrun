@@ -46,7 +46,7 @@ describe('WayRemovedNotice', () => {
     expect(said()).toBeNull();
     setSessionPresence('present');
     await act(() => handleUnauthorized('session_closed_way_removed'));
-    expect(said()).toContain('You were signed out because a way to sign in was removed.');
+    expect(said()).toContain('You were logged out because a way to sign in was removed.');
     expect(isWayRemoved()).toBe(false);
   });
 });

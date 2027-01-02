@@ -6,10 +6,15 @@
 import type { AllowedFilingRow } from '@citizenrun/shared';
 import { isSubUnitDistrictKey } from '../../../lib/district-keys.ts';
 import { ordinal } from '../../../filings/adapters/ks-sos/contest-map.ts';
-import { resolveOffice as resolveFilingOffice } from '../../../filings/adapters/nm-sos/contest-map.ts';
+import {
+  resolveOffice as resolveFilingOffice,
+  resolveOfficeWithSeat as resolveFilingOfficeWithSeat,
+} from '../../../filings/adapters/nm-sos/contest-map.ts';
 import { normaliseOfficeText } from '../../../filings/filing-key.ts';
 import type { ContestOffice, ParseContext } from '../../../filings/types.ts';
+import type { UnitIndexEntry } from '../../../stages/contests/resolve.ts';
 import { senateSeatOfYear } from './senate.ts';
+import type { ResolvedOfficeWithSeat } from './sole-board.ts';
 
 const STATE_KEY = 'state:NM';
 
@@ -543,7 +548,8 @@ function parseNmCollegeArea(raw: string): { readonly place: string; readonly sea
   return { place: cleaned, seat: null };
 }
 
-const NM_TERM_TAIL = /(?:\s*-\s*|\s+)[246][- ]year term$/u;
+const NM_TERM_TAIL =
+  /(?:\s*[-,(]\s*|\s+)(?:(?:unexpired\s+|partial\s+|short\s+)?[246][- ]year(?:\s+unexpired)?\s+term|(?:unexpired|partial|short)[- ]term|to\s+fill\s+(?:a\s+|the\s+)?vacancy)\)?$/u;
 const JUDICIAL_ORDINALS = [
   'first',
   'second',
@@ -573,14 +579,94 @@ function sameCountyText(a: string, b: string): boolean {
   return x !== '' && x === norm(b);
 }
 
-/** The slug of the one New Mexico office a results contest places; null otherwise. */
-export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
+function parseCountyCommissionDistrictNumber(
+  text: string,
+  districtText: string | null,
+  jurisdictionText: string | null,
+): string | null {
+  const countyCommMatch =
+    /^county commissioner(?:(?:\s*[-,:]\s*|\s+)(?:by commissioner district|(?:commissioner\s+)?dist(?:rict)?\.?\s+0*(?<inline>[1-9]\d?)))?$/u.exec(
+      text,
+    );
+  if (countyCommMatch === null || jurisdictionText === null) {
+    return null;
+  }
+  const inlineNumber = countyCommMatch.groups?.['inline'];
+  if (inlineNumber !== undefined) {
+    return String(Number(inlineNumber));
+  }
+  if (districtText === null) return null;
+  const trimmed = districtText.trim();
+  const withCounty = /^(?<county>.+?)\s*-\s*(?:district\s+)?0*(?<number>[1-9]\d?)$/iu.exec(trimmed);
+  if (withCounty?.groups?.['number'] !== undefined) {
+    const county = withCounty.groups['county'];
+    if (county !== undefined && !sameCountyText(county, jurisdictionText)) {
+      return null;
+    }
+    return String(Number(withCounty.groups['number']));
+  }
+  const countyDistNoDash =
+    /^(?<county>.+?)\s+county\s+commission(?:er)?\s+dist(?:rict)?\.?\s+0*(?<number>[1-9]\d?)$/iu.exec(
+      trimmed,
+    );
+  if (countyDistNoDash?.groups?.['number'] !== undefined) {
+    const county = countyDistNoDash.groups['county'];
+    if (county !== undefined && !sameCountyText(county, jurisdictionText)) {
+      return null;
+    }
+    return String(Number(countyDistNoDash.groups['number']));
+  }
+  const bareDist =
+    /^(?:(?:county\s+)?commission(?:er)?\s+)?(?:dist(?:rict)?\.?\s+)?0*(?<number>[1-9]\d?)$/iu.exec(
+      trimmed,
+    );
+  return bareDist?.groups?.['number'] === undefined
+    ? null
+    : String(Number(bareDist.groups['number']));
+}
+
+/** The slug (and optional seat label) of the one New Mexico office a results contest places; null otherwise. */
+export function resolveOfficeWithSeat(
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ResolvedOfficeWithSeat | null {
   if (parse.state !== 'NM') {
     return null;
   }
   const rawText = normaliseOfficeText(row.office_text);
   const text = stripTermLength(rawText);
+  const countyCommNumber = parseCountyCommissionDistrictNumber(
+    text,
+    row.district_text,
+    row.jurisdiction_text,
+  );
+  if (countyCommNumber !== null) {
+    if (row.election_date < '2022-01-01') {
+      return null;
+    }
+    return resolveFilingOfficeWithSeat(
+      {
+        ...row,
+        office_text: `County Commissioner District ${countyCommNumber}`,
+        district_text: `District ${countyCommNumber}`,
+      },
+      parse,
+    );
+  }
+  const slug = resolveOfficePlain(row, parse, text);
+  return slug === null ? null : { officeSlug: slug, seatLabel: null };
+}
 
+/** The slug of the one New Mexico office a results contest places; null otherwise. */
+export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
+  return resolveOfficeWithSeat(row, parse)?.officeSlug ?? null;
+}
+
+function resolveOfficePlain(
+  row: AllowedFilingRow,
+  parse: ParseContext,
+  text: string,
+): string | null {
   const usHouse =
     /^united states representative(?:(?:\s*-\s*|\s+)(?:congressional\s+)?dist(?:rict)?\.?\s+0*(?<inline>[1-3]))?$/u.exec(
       text,
@@ -675,42 +761,6 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
       );
     }
     return null;
-  }
-
-  const countyCommMatch =
-    /^county commissioner(?: by commissioner district| district (?<inline>[1-9]\d?))?$/u.exec(text);
-  if (countyCommMatch !== null) {
-    if (row.election_date < '2022-01-01' || row.jurisdiction_text === null) {
-      return null;
-    }
-    const inlineNumber = countyCommMatch.groups?.['inline'];
-    let number: string | undefined = inlineNumber;
-    if (number === undefined) {
-      if (row.district_text === null) return null;
-      const trimmed = row.district_text.trim();
-      const withCounty = /^(?<county>.+?)\s*-\s*(?:district\s+)?(?<number>[1-9]\d?)$/iu.exec(
-        trimmed,
-      );
-      const bareDist = /^(?:county\s+commission(?:er)?\s+)?district\s+(?<number>[1-9]\d?)$/iu.exec(
-        trimmed,
-      );
-      number = withCounty?.groups?.['number'] ?? bareDist?.groups?.['number'];
-      const county = withCounty?.groups?.['county'];
-      if (county !== undefined && !sameCountyText(county, row.jurisdiction_text)) {
-        return null;
-      }
-    }
-    if (number === undefined) {
-      return null;
-    }
-    return resolveFilingOffice(
-      {
-        ...row,
-        office_text: `County Commissioner District ${number}`,
-        district_text: `District ${number}`,
-      },
-      parse,
-    );
   }
 
   if (text === 'county commissioner at large' || text === 'county councilor') {
@@ -1061,4 +1111,341 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
     return placed;
   }
   return senateSeatOfYear(row, parse);
+}
+
+/** Local contest placement produced by New Mexico's state contest map for Stage 3b inventory fallback. */
+export type NmInventoryPlacement = {
+  readonly unitKey: string;
+  readonly officeTypeId: string;
+  readonly label: string | null;
+  readonly title: string;
+};
+
+function matchInventoryUnit(
+  units: readonly UnitIndexEntry[],
+  kind: UnitIndexEntry['kind'],
+  rawName: string,
+  suffixes: readonly string[],
+  aliases?: Readonly<Record<string, string>>,
+): string | null {
+  const wanted = stripSuffixes(rawName, suffixes);
+  if (wanted === '') return null;
+  const direct = units.filter(
+    (u) => u.active && u.kind === kind && stripSuffixes(u.name, suffixes) === wanted,
+  );
+  if (direct.length === 1) return direct[0]?.key ?? null;
+  if (direct.length > 1) return null;
+  const alias = aliases?.[wanted];
+  if (alias !== undefined) {
+    const aliasWanted = stripSuffixes(alias, suffixes);
+    const viaAlias = units.filter(
+      (u) => u.active && u.kind === kind && stripSuffixes(u.name, suffixes) === aliasWanted,
+    );
+    if (viaAlias.length === 1) return viaAlias[0]?.key ?? null;
+  }
+  return null;
+}
+
+function matchInventoryCounty(
+  units: readonly UnitIndexEntry[],
+  rawCounty: string | null,
+): string | null {
+  if (rawCounty === null || rawCounty.trim() === '') return null;
+  const wanted = plain(rawCounty)
+    .replace(/\s+county$/u, '')
+    .trim();
+  if (wanted === '') return null;
+  const found = units.filter(
+    (u) =>
+      u.active &&
+      u.kind === 'county' &&
+      plain(u.name)
+        .replace(/\s+county$/u, '')
+        .trim() === wanted,
+  );
+  return found.length === 1 ? (found[0]?.key ?? null) : null;
+}
+
+const NM_INVENTORY_COUNTY_ROW: Readonly<
+  Record<string, { readonly officeTypeId: string; readonly title: string }>
+> = {
+  'county sheriff': { officeTypeId: 'sheriff', title: 'Sheriff' },
+  sheriff: { officeTypeId: 'sheriff', title: 'Sheriff' },
+  'county assessor': { officeTypeId: 'county-assessor', title: 'Assessor' },
+  'county clerk': { officeTypeId: 'county-clerk', title: 'Clerk' },
+  'county treasurer': { officeTypeId: 'county-treasurer', title: 'Treasurer' },
+  'probate judge': { officeTypeId: 'trial-judge', title: 'Probate Judge' },
+  'county probate judge': { officeTypeId: 'trial-judge', title: 'Probate Judge' },
+};
+
+/**
+ * Resolves a New Mexico `nm-sos-results` local or county contest for Stage 3b's contest inventory
+ * using the same state contest-map rules that Stage 7 uses on official Secretary of State canvass
+ * files (e.g. `Councilor At Large | WAGON MOUND`, bare `Mayor`, school district area codes, SWCD
+ * and special-district headings, and county commissioners). Never places statewide, federal, or
+ * state-legislative contests.
+ */
+export function placeNmContestForInventory(
+  group: {
+    readonly source: string;
+    readonly officeText: string;
+    readonly districtText: string | null;
+    readonly jurisdictionText: string | null;
+  },
+  units: readonly UnitIndexEntry[],
+): NmInventoryPlacement | null {
+  if (group.source !== 'nm-sos-results') {
+    return null;
+  }
+  const text = stripTermLength(normaliseOfficeText(group.officeText));
+  if (text === '') return null;
+
+  // County Commissioner (by district or at-large).
+  const countyCommNumber = parseCountyCommissionDistrictNumber(
+    text,
+    group.districtText,
+    group.jurisdictionText,
+  );
+  if (countyCommNumber !== null) {
+    const countyKey = matchInventoryCounty(units, group.jurisdictionText);
+    return countyKey === null
+      ? null
+      : {
+          unitKey: countyKey,
+          officeTypeId: 'county-commission',
+          label: `DISTRICT ${countyCommNumber}`,
+          title: 'Board of County Commissioners',
+        };
+  }
+  if (text === 'county commissioner at large' || text === 'county councilor') {
+    const countyKey = matchInventoryCounty(units, group.jurisdictionText);
+    return countyKey === null
+      ? null
+      : {
+          unitKey: countyKey,
+          officeTypeId: 'county-commission',
+          label: null,
+          title: 'Board of County Commissioners',
+        };
+  }
+
+  // County row offices (`County Sheriff`, `County Assessor`, `County Clerk`, `County Treasurer`, `Probate Judge`).
+  const countyRowText =
+    group.jurisdictionText !== null &&
+    !(text in NM_INVENTORY_COUNTY_ROW) &&
+    text.startsWith(
+      `${plain(group.jurisdictionText)
+        .replace(/\s+county$/u, '')
+        .trim()} county `,
+    )
+      ? text.slice(
+          `${plain(group.jurisdictionText)
+            .replace(/\s+county$/u, '')
+            .trim()} `.length,
+        )
+      : text;
+  const countyRow = NM_INVENTORY_COUNTY_ROW[countyRowText];
+  if (countyRow !== undefined) {
+    if (group.jurisdictionText === null) return null;
+    if (
+      group.districtText !== null &&
+      !sameCountyText(group.districtText, group.jurisdictionText)
+    ) {
+      return null;
+    }
+    const countyKey = matchInventoryCounty(units, group.jurisdictionText);
+    return countyKey === null
+      ? null
+      : {
+          unitKey: countyKey,
+          officeTypeId: countyRow.officeTypeId,
+          label: null,
+          title: countyRow.title,
+        };
+  }
+
+  if (group.districtText === null) {
+    return null;
+  }
+  const rawDistrict = group.districtText.trim();
+  const foldedDistrict = plain(rawDistrict);
+  if (foldedDistrict === '') return null;
+
+  // Municipal Mayor.
+  const inlineMayor = /^(?:(?:city|town|village) of )?(?<city>.+?) mayor$/u.exec(text);
+  if (
+    text === 'mayor' ||
+    text === 'city mayor' ||
+    text === 'town mayor' ||
+    text === 'village mayor' ||
+    inlineMayor !== null
+  ) {
+    const parsedCity = parseNmCityArea(rawDistrict, group.jurisdictionText);
+    const cityKey =
+      matchInventoryUnit(units, 'city', parsedCity.place, CITY_SUFFIXES) ??
+      (inlineMayor?.groups?.['city'] !== undefined
+        ? matchInventoryUnit(units, 'city', inlineMayor.groups['city'], CITY_SUFFIXES)
+        : null);
+    return cityKey === null
+      ? null
+      : { unitKey: cityKey, officeTypeId: 'mayor', label: null, title: 'Mayor' };
+  }
+
+  // Municipal Judge.
+  if (
+    /^(?:(?:full[- ]?time |part[- ]?time )?municipal judge(?: division [1-9]\d?)?)$/u.test(text)
+  ) {
+    const parsedCity = parseNmCityArea(rawDistrict, group.jurisdictionText);
+    const cityKey = matchInventoryUnit(units, 'city', parsedCity.place, CITY_SUFFIXES);
+    return cityKey === null
+      ? null
+      : { unitKey: cityKey, officeTypeId: 'trial-judge', label: null, title: 'Municipal Judge' };
+  }
+
+  // Community College Board.
+  const collegeMatch = COLLEGE_BOARD.exec(text);
+  const looksLikeCollegeDistrict =
+    /\b(?:community college|junior college|san juan college)\b/u.test(foldedDistrict);
+  if (collegeMatch !== null && (looksLikeCollegeDistrict || !/^board of trustees/u.test(text))) {
+    const parsedCollege = parseNmCollegeArea(rawDistrict);
+    const collegeKey = matchInventoryUnit(
+      units,
+      'school_district',
+      parsedCollege.place,
+      COLLEGE_SUFFIXES,
+    );
+    if (collegeKey !== null) {
+      return {
+        unitKey: collegeKey,
+        officeTypeId: 'community-college-board',
+        label: null,
+        title: 'Board',
+      };
+    }
+  }
+
+  // School Board.
+  if (SCHOOL_BOARD.test(text)) {
+    const parsedSchool = parseNmSchoolArea(rawDistrict);
+    const schoolKey = matchInventoryUnit(
+      units,
+      'school_district',
+      parsedSchool.place,
+      SCHOOL_SUFFIXES,
+      NM_SCHOOL_ALIASES,
+    );
+    return schoolKey === null
+      ? null
+      : {
+          unitKey: schoolKey,
+          officeTypeId: 'school-board',
+          label: null,
+          title: 'Board of Education',
+        };
+  }
+
+  // Soil and Water Conservation District.
+  const isSoilDistrict =
+    /\bsoil\b/u.test(foldedDistrict) && /\bconservation\b/u.test(foldedDistrict);
+  if (
+    SOIL_SUPERVISOR.test(text) ||
+    (isSoilDistrict &&
+      /^(?:(?:soil[- ]?(?:and|&)?[- ]?water )?supervisor\b|board member$)/u.test(text))
+  ) {
+    const cleanedSwcd = foldedDistrict.replace(/\s+position\s+\d+$/u, '').trim();
+    const swcdKey = matchInventoryUnit(
+      units,
+      'special_district',
+      cleanedSwcd,
+      SWCD_SUFFIXES,
+      NM_SWCD_ALIASES,
+    );
+    return swcdKey === null
+      ? null
+      : {
+          unitKey: swcdKey,
+          officeTypeId: 'soil-water-conservation-board',
+          label: null,
+          title: 'Board of Supervisors',
+        };
+  }
+
+  // Water and Sanitation / Public Water Works Authority.
+  if (WATER_DIRECTOR.test(text)) {
+    const isPublicWaterWorks = /^public water works authority director$/u.test(text);
+    const cleanedWater = foldedDistrict.replace(/\s+\d+$/u, '').trim();
+    const key = matchInventoryUnit(
+      units,
+      'special_district',
+      cleanedWater,
+      SPECIAL_SUFFIXES,
+      NM_WATER_ALIASES,
+    );
+    return key === null
+      ? null
+      : {
+          unitKey: key,
+          officeTypeId: isPublicWaterWorks ? 'special-district-other' : 'water-district-board',
+          label: null,
+          title: 'Board of Directors',
+        };
+  }
+
+  // Special Hospital District.
+  if (HOSPITAL_BOARD.test(text)) {
+    const cleanedHospital = foldedDistrict
+      .replace(/\s+district\s+\d+$/u, '')
+      .replace(/\s+\d+$/u, '')
+      .trim();
+    const key = matchInventoryUnit(units, 'special_district', cleanedHospital, SPECIAL_SUFFIXES);
+    return key === null
+      ? null
+      : {
+          unitKey: key,
+          officeTypeId: 'hospital-district-board',
+          label: null,
+          title: 'Board of Trustees',
+        };
+  }
+
+  // Flood Control Authority / District.
+  const floodLead = /^(?:district (?<leadPos>[1-9]\d?) )?director$/u.exec(text);
+  const isFloodDistrict = /\b(?:flood|amafca|sscafca|escafca)\b/u.test(foldedDistrict);
+  if (FLOOD_DIRECTOR.test(text) || (floodLead !== null && isFloodDistrict)) {
+    const cleanedFlood = foldedDistrict
+      .replace(/\s+director\s+district\s+\d+$/u, '')
+      .replace(/\s+district\s+\d+$/u, '')
+      .replace(/\s+\d+$/u, '')
+      .trim();
+    const key = matchInventoryUnit(
+      units,
+      'special_district',
+      cleanedFlood,
+      SPECIAL_SUFFIXES,
+      NM_FLOOD_ALIASES,
+    );
+    return key === null
+      ? null
+      : {
+          unitKey: key,
+          officeTypeId: 'special-district-other',
+          label: null,
+          title: 'Board of Directors',
+        };
+  }
+
+  // Municipal Council / Councilor / Commissioner / Trustee.
+  if (
+    COUNCIL_AT_LARGE.test(text) ||
+    COUNCIL_ANY.test(text) ||
+    LEADING_DISTRICT_COUNCIL.test(text)
+  ) {
+    const parsedCity = parseNmCityArea(rawDistrict, group.jurisdictionText);
+    const cityKey = matchInventoryUnit(units, 'city', parsedCity.place, CITY_SUFFIXES);
+    return cityKey === null
+      ? null
+      : { unitKey: cityKey, officeTypeId: 'city-council', label: null, title: 'Council' };
+  }
+
+  return null;
 }

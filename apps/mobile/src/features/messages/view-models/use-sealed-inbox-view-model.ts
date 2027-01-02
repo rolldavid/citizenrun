@@ -5,7 +5,7 @@ import { useNeedsEmail } from '@/features/auth';
 import { useOtherPlaces } from '@/features/sealed';
 import type { ChatsCard, ChatsSeal, LockedChats, StillYours } from '@/features/sealed';
 import { useMe } from '@/features/system';
-import { usePasskeyStanding } from '@/lib/chats-passkey';
+import { passkeysKeepChats, usePasskeyStanding } from '@/lib/chats-passkey';
 import type { ChatsPasskey } from '@/lib/chats-passkey';
 import { noteMissingKnown, placesNoteOf } from '@/lib/chats-places-note';
 import { withoutChats } from '@/lib/chats-questions';
@@ -103,15 +103,18 @@ function useLocked({
   way,
   person,
   device,
+  isKept,
   fresh: { sync, onSync, starting },
 }: {
   way: ChatsPasskey | null;
   person: string | null;
   device: DeviceNow | undefined;
+  /** Whether the server lets passkeys open chats now. */
+  isKept: boolean;
   fresh: Fresh;
 }): { locked: LockedChats | null; onLed: () => void } {
   const { hasPasskey } = usePasskeyStanding(way);
-  const { state, onOpen, onArrived } = useOpening(way, person);
+  const { state, isAsked, onOpen, onNotNow, onArrived } = useOpening(way, person, isKept);
   const [led, setLed] = useState(0);
   // While the chats are on their way the server may know this place before its own list does.
   const without = withoutChats(device);
@@ -142,24 +145,49 @@ function useLocked({
           : {
               state,
               onOpen,
+              onNotNow: isAsked
+                ? () => {
+                    onNotNow();
+                    // The button that stands there then takes the focus.
+                    onLed();
+                  }
+                : null,
               // The code for another device comes with connecting two of them.
               scan: null,
-              startOver: {
-                isAsking: sync?.open === true,
-                startsAt,
-                isBusy: sync?.isBusy === true,
-                isFailed: sync?.isBroken === true,
-                onAsk: () => {
-                  // The question was answered before the hour; now the server wants to see who it is.
-                  if (wantsSignIn) starting.onStart();
-                  else onSync(false);
-                },
-                onCancel: () => sync?.onClose(),
-                onConfirm: () => sync?.onFresh(),
-              },
+              // Waiting is enough then: nobody gives their chats up for it.
+              startOver:
+                state === 'paused' && startsAt === null
+                  ? null
+                  : {
+                      isAsking: sync?.open === true,
+                      startsAt,
+                      isBusy: sync?.isBusy === true,
+                      isFailed: sync?.isBroken === true,
+                      onAsk: () => {
+                        // The question was answered before the hour; now the server wants to see who it is.
+                        if (wantsSignIn) starting.onStart();
+                        else onSync(false);
+                      },
+                      onCancel: () => sync?.onClose(),
+                      onConfirm: () => sync?.onFresh(),
+                    },
               led,
             },
-    [isFirst, isLocked, led, onOpen, onSync, starting, startsAt, state, sync, wantsSignIn],
+    [
+      isAsked,
+      isFirst,
+      isLocked,
+      led,
+      onLed,
+      onNotNow,
+      onOpen,
+      onSync,
+      starting,
+      startsAt,
+      state,
+      sync,
+      wantsSignIn,
+    ],
   );
   return { locked, onLed };
 }
@@ -185,7 +213,10 @@ export function useSealedInboxViewModel(
   const { me } = useMe();
   const person = me?.id ?? null;
   const { hasPasskey, canMake } = usePasskeyStanding(way);
-  const { locked, onLed } = useLocked({ way, person, device, fresh });
+  const { locked, onLed } = useLocked({
+    ...{ way, person, device, fresh },
+    isKept: passkeysKeepChats(me),
+  });
   const { stillYours, added } = useOtherPlaces(way, person, state === 'active');
   const missing = useMissing(way, person);
   const { failures, onKeep } = useKeep(way);
@@ -198,7 +229,7 @@ export function useSealedInboxViewModel(
   const startedFresh = open.startedFresh ?? null;
   // It is told once for each time it happened, and only when it is over.
   const isNews =
-    startedFresh !== null ||
+    (startedFresh !== null && state !== 'active') ||
     (state === 'active' && listChangedAt !== null && (toldOf === null || toldOf < listChangedAt));
   const onGo = useCallback(() => {
     const path: string = ACCOUNT_PATH;
@@ -235,6 +266,10 @@ export function useSealedInboxViewModel(
       if (wantsSignIn) starting.onStart();
       else onSync(true);
     };
+    const onBegin = (): void => {
+      if (wantsSignIn) starting.onStart();
+      else onSync(false);
+    };
     const lasting: ChatsCard | null =
       startsAt !== null
         ? null
@@ -245,14 +280,24 @@ export function useSealedInboxViewModel(
             : isElsewhere && locked === null
               ? {
                   kind: 'sync',
-                  onGo: () => {
-                    if (wantsSignIn) starting.onStart();
-                    else onSync(false);
-                  },
+                  onGo: onBegin,
                   onClose,
                 }
               : null;
-    const news: ChatsCard | null = isNews ? { kind: 'wasReplaced', onGo, onClose: onTold } : null;
+    // Starting over takes whoever began them off the list. Where this place is on it, there is nobody to take off.
+    const mayStartOver = startsAt === null && locked === null;
+    const news: ChatsCard | null = isNews
+      ? {
+          ...{ kind: 'wasReplaced', isBusy: false, onGo, onClose: onTold },
+          onStartOver: !mayStartOver
+            ? null
+            : isElsewhere
+              ? onBegin
+              : state === 'replaced'
+                ? onStartOver
+                : null,
+        }
+      : null;
     const reminding: ChatsCard | null =
       reminder === null
         ? null
@@ -267,7 +312,8 @@ export function useSealedInboxViewModel(
           };
     const other: ChatsCard | null = added === null ? null : { kind: 'added', ...added };
     // What may have been somebody else comes before the way on.
-    const card = news ?? (isClosed ? null : lasting) ?? other ?? reminding;
+    const first = news ?? (isClosed ? null : lasting) ?? other;
+    const card = first ?? reminding;
     // The locked part holds the question before starting over itself.
     return {
       arriving: state === 'waiting',

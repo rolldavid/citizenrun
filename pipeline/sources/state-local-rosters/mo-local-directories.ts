@@ -16,6 +16,8 @@
 // caps, per-row term-end filtering, and the statutory April 6, 2027 municipal turnover guard.
 import { inflateRawSync } from 'node:zlib';
 import { load } from 'cheerio';
+import { getDocumentProxy } from 'unpdf';
+import { z } from 'zod';
 import type { CountyLocalDirectoryEntry } from '../../lib/data-files.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import {
@@ -1385,15 +1387,146 @@ export function parseScocogRosterPdfPages(
 }
 
 // ============================================================================
-// 10. JACKSON COUNTY — School Boards PDF (2024 edition; strictly Term Ends >= 2027)
+// 10. JACKSON COUNTY — Schools & Cities PDFs (2026 editions; even pages only; Term Ends >= 2027)
 // ============================================================================
+
+export const MO_JACKSON_MEDIA_INDEX_URL =
+  'https://jcebmo.org/wp-json/wp/v2/media?search=All&per_page=100';
+
+export type MoJacksonMediaCategory = 'cities' | 'schools' | 'water' | 'fire';
+
+export type MoJacksonMediaFile = {
+  readonly category: MoJacksonMediaCategory;
+  readonly url: string;
+  readonly publishedDate: string;
+};
+
+const MoJacksonMediaItemSchema = z.object({
+  date: z.string().optional(),
+  source_url: z.string().optional(),
+});
+
+const MoJacksonMediaFeedSchema = z.array(MoJacksonMediaItemSchema);
+
+function classifyMoJacksonMediaUrl(url: string): MoJacksonMediaCategory | null {
+  if (!/^https:\/\/jcebmo\.org\/.+\.pdf(?:\?.*)?$/iu.test(url)) return null;
+  const filename = decodeURIComponent(url.split('/').at(-1) ?? '');
+  if (/All[-_ ]?Cit/iu.test(filename)) return 'cities';
+  if (/All[-_ ]?School/iu.test(filename)) return 'schools';
+  if (/All[-_ ]?Water/iu.test(filename)) return 'water';
+  if (/All[-_ ]?Fire/iu.test(filename)) return 'fire';
+  return null;
+}
+
+function subtractMonthsIso(isoDate: string, months: number): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(isoDate);
+  if (!m?.[1] || !m[2] || !m[3]) return isoDate;
+  const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1 - months, Number(m[3])));
+  return dt.toISOString().slice(0, 10);
+}
+
+/**
+ * Selects the newest Jackson County Election Board PDFs (`All-Cit`, `All-School`, `All-Water`,
+ * `All-Fire`) from the WordPress media feed and flags `staleWarning: true` when no matched `All-*`
+ * file is younger than 13 months relative to `readOn`.
+ */
+export function selectNewestMoJacksonMediaFiles(
+  items: readonly {
+    readonly date?: string | undefined;
+    readonly source_url?: string | undefined;
+  }[],
+  readOn: string,
+): {
+  readonly byCategory: Partial<Record<MoJacksonMediaCategory, MoJacksonMediaFile>>;
+  readonly newestDate: string | null;
+  readonly staleWarning: boolean;
+} {
+  const byCategory: Partial<Record<MoJacksonMediaCategory, MoJacksonMediaFile>> = {};
+  let newestDate: string | null = null;
+
+  for (const item of items) {
+    const url = item.source_url?.trim() ?? '';
+    const category = classifyMoJacksonMediaUrl(url);
+    if (category === null) continue;
+    const publishedDate = /^\d{4}-\d{2}-\d{2}/u.exec(item.date?.trim() ?? '')?.[0];
+    if (publishedDate === undefined) continue;
+
+    if (newestDate === null || publishedDate > newestDate) {
+      newestDate = publishedDate;
+    }
+
+    const prev = byCategory[category];
+    if (
+      prev === undefined ||
+      publishedDate > prev.publishedDate ||
+      (publishedDate === prev.publishedDate && url.localeCompare(prev.url) > 0)
+    ) {
+      byCategory[category] = { category, url, publishedDate };
+    }
+  }
+
+  const cutoff = subtractMonthsIso(readOn, 13);
+  const staleWarning = newestDate === null || newestDate < cutoff;
+  return { byCategory, newestDate, staleWarning };
+}
+
+/**
+ * Extracts text lines from EVEN 1-indexed PDF pages ONLY (2, 4, 6, ...), leaving odd 1-indexed
+ * pages as empty arrays WITHOUT ever calling `getPage()` on odd pages. Used for Jackson County
+ * Election Board PDFs where odd pages contain personal contact information.
+ */
+export async function extractEvenPdfPagesOnly(
+  bytes: Uint8Array,
+  yTolerance = 2,
+): Promise<readonly (readonly PdfLine[])[]> {
+  const doc = await getDocumentProxy(new Uint8Array(bytes), { verbosity: 0 });
+  const result: PdfLine[][] = [];
+  for (let p = 1; p <= doc.numPages; p += 1) {
+    // Odd pages hold contacts — NEVER read them.
+    if (p % 2 === 1) {
+      result.push([]);
+      continue;
+    }
+    const page = await doc.getPage(p);
+    const content = await page.getTextContent();
+    const seen = new Set<string>();
+    const items: { x: number; y: number; width: number; str: string }[] = [];
+    for (const raw of content.items) {
+      if (!('str' in raw)) continue;
+      const x: unknown = raw.transform[4];
+      const y: unknown = raw.transform[5];
+      if (typeof x !== 'number' || typeof y !== 'number') continue;
+      const str = words(raw.str);
+      if (str === '') continue;
+      const key = `${String(Math.round(x))}:${String(Math.round(y))}:${str}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      items.push({ x, y, width: typeof raw.width === 'number' ? raw.width : 0, str });
+    }
+    items.sort((a, b) => b.y - a.y || a.x - b.x);
+    const rows: { x: number; y: number; width: number; str: string }[][] = [];
+    for (const item of items) {
+      const last = rows.at(-1);
+      if (last?.[0] !== undefined && Math.abs(last[0].y - item.y) <= yTolerance) {
+        last.push(item);
+      } else {
+        rows.push([item]);
+      }
+    }
+    for (const row of rows) row.sort((a, b) => a.x - b.x);
+    result.push(rows);
+  }
+  return result;
+}
 
 const JACKSON_SCHOOL_ALIASES: readonly (readonly [RegExp, string])[] = [
   [
     /JUNIOR\s+COLLEGE\s+DISTRICT.*METROPOLITAN\s+KANSAS\s+CITY/iu,
     'Metropolitan Community College District',
   ],
+  [/METROPOLITAN\s+COMMUNITY\s+COLLEGE/iu, 'Metropolitan Community College District'],
   [/SCHOOL\s+DISTRICT\s+OF\s+THE\s+CITY\s+OF\s+INDEPENDENCE/iu, 'Independence 30 School District'],
+  [/INDEPENDENCE\s+(?:30|SCHOOL\s+DISTRICT)/iu, 'Independence 30 School District'],
   [/HICKMAN\s+MILLS/iu, 'Hickman Mills C-1 School District'],
   [/RAYTOWN/iu, 'Raytown C-2 School District'],
   [/GRANDVIEW/iu, 'Grandview C-4 School District'],
@@ -1405,22 +1538,154 @@ const JACKSON_SCHOOL_ALIASES: readonly (readonly [RegExp, string])[] = [
   [/LEE'?S\s+SUMMIT/iu, "Lee's Summit R-VII School District"],
 ];
 
+const JACKSON_CITY_ALIASES: readonly (readonly [RegExp, string, DirectoryUnitKind])[] = [
+  [/\bBLUE\s+SPRINGS\b/iu, 'Blue Springs', 'city'],
+  [/\bBUCKNER\b/iu, 'Buckner', 'city'],
+  [/\bGRAIN\s+VALLEY\b/iu, 'Grain Valley', 'city'],
+  [/\bGRANDVIEW\b/iu, 'Grandview', 'city'],
+  [/\bGREENWOOD\b/iu, 'Greenwood', 'city'],
+  [/\bINDEPENDENCE\b/iu, 'Independence', 'city'],
+  [/\bKANSAS\s+CITY\b/iu, 'Kansas City', 'city'],
+  [/\bLAKE\s+LOTAWANA\b/iu, 'Lake Lotawana', 'city'],
+  [/\bLAKE\s+TAPAWINGO\b/iu, 'Lake Tapawingo', 'city'],
+  [/\bLEE'?S\s+SUMMIT\b/iu, "Lee's Summit", 'city'],
+  [/\bLEVASY\b/iu, 'Levasy', 'city'],
+  [/\bLONE\s+JACK\b/iu, 'Lone Jack', 'city'],
+  [/\bOAK\s+GROVE\b/iu, 'Oak Grove', 'city'],
+  [/\bRAYTOWN\b/iu, 'Raytown', 'city'],
+  [/\bRIVER\s+BEND\b/iu, 'River Bend', 'village'],
+  [/\bSIBLEY\b/iu, 'Sibley', 'village'],
+  [/\bSUGAR\s+CREEK\b/iu, 'Sugar Creek', 'city'],
+  [/\bUNITY\s+VILLAGE\b/iu, 'Unity Village', 'village'],
+];
+
+function extractMoJacksonYear(raw: string): number | null {
+  const clean = words(raw)
+    .replace(/\bUNEXPIRED(?:\s+TERM)?\b/giu, ' ')
+    .trim();
+  const four = /\b(20\d{2})\b/u.exec(clean)?.[1];
+  if (four !== undefined) return Number(four);
+  const two = /\b(\d{2})\b/u.exec(clean)?.[1];
+  if (two !== undefined) return 2000 + Number(two);
+  return null;
+}
+
+function moJacksonMinEndYear(readOn: string): number {
+  const yr = Number(readOn.slice(0, 4));
+  return Number.isFinite(yr) ? Math.max(2027, yr) : 2027;
+}
+
+function parseMoJacksonNameAndRole(rawName: string): {
+  readonly holder: HolderName | null;
+  readonly role: string | null;
+} {
+  let text = words(rawName)
+    .replace(/\(\s*UNEXPIRED(?:\s+TERM)?\s*\)/giu, ' ')
+    .replace(/\bUNEXPIRED(?:\s+TERM)?\b/giu, ' ')
+    .trim();
+  if (text === '' || MO_VACANT_RE.test(text)) return { holder: null, role: null };
+
+  let role: string | null = null;
+  const namedRole = /[-–—]\s*(PRES(?:IDENT)?|VICE\s*PRES(?:IDENT)?|VP|SEC(?:RETARY)?)\s*$/iu.exec(
+    text,
+  );
+  if (namedRole?.[1] !== undefined) {
+    role = /^PRES/iu.test(namedRole[1])
+      ? 'President'
+      : /^(?:VICE\s*PRES|VP)/iu.test(namedRole[1])
+        ? 'Vice President'
+        : 'Secretary';
+    text = text.slice(0, namedRole.index).trim();
+  } else if (/(?:\s+[-–—,]?\s*|\s*\()P\)?$/u.test(text)) {
+    // Jackson County PDFs print a trailing `P` behind the board president's name.
+    role = 'President';
+    text = text.replace(/(?:\s+[-–—,]?\s*|\s*\()P\)?$/u, '').trim();
+  }
+
+  return { holder: cleanMoPerson(text), role };
+}
+
+function normalizeMoJacksonCityOffice(
+  rawOffice: string,
+  unitKind: DirectoryUnitKind,
+): {
+  readonly officeTitle: string;
+  readonly bodyName: string | null;
+  readonly seat: string | null;
+  readonly role: string | null;
+} | null {
+  const clean = words(
+    rawOffice
+      .replace(/\(\s*UNEXPIRED(?:\s+TERM)?\s*\)/giu, ' ')
+      .replace(/\bUNEXPIRED(?:\s+TERM)?\b/giu, ' ')
+      .replace(/\b\d+\s*YR\.?\s*TERM\b/giu, ' '),
+  );
+  if (clean === '' || MO_STAFF_TITLE_RE.test(clean)) return null;
+
+  const wardMatch =
+    /\b(?:WARD|WD\.?)\s*#?\s*(\d+[A-Za-z]?)\b|\b(\d+)(?:st|nd|rd|th)?\s+WARD\b/iu.exec(clean);
+  const distMatch = /\b(?:DIST(?:RICT)?|SUBDIST(?:RICT)?)\s*#?\s*(\d+[A-Za-z]?)\b/iu.exec(clean);
+  const seat =
+    wardMatch?.[1] !== undefined || wardMatch?.[2] !== undefined
+      ? `Ward ${wardMatch[1] ?? wardMatch[2] ?? ''}`
+      : distMatch?.[1] !== undefined
+        ? `District ${distMatch[1]}`
+        : /\bAT[- ]LARGE\b/iu.test(clean)
+          ? 'At-Large'
+          : null;
+
+  if (/\bMAYOR\b/iu.test(clean)) {
+    return {
+      officeTitle: 'Mayor',
+      bodyName: null,
+      seat: null,
+      role: /\bPRO[- ]?TEM\b/iu.test(clean) ? 'Mayor Pro Tem' : null,
+    };
+  }
+  if (/\bALDER(?:MAN|WOMAN|PERSON|MEN)\b/iu.test(clean)) {
+    return { officeTitle: 'Alderman', bodyName: 'Board of Aldermen', seat, role: null };
+  }
+  if (/\bCOUNCIL/iu.test(clean)) {
+    return { officeTitle: 'Councilmember', bodyName: 'City Council', seat, role: null };
+  }
+  if (/\bTRUSTEE/iu.test(clean) || (unitKind === 'village' && /\bCHAIR/iu.test(clean))) {
+    return {
+      officeTitle: 'Trustee',
+      bodyName: 'Board of Trustees',
+      seat,
+      role: /\bCHAIR/iu.test(clean) ? 'Chair' : null,
+    };
+  }
+  if (/\bMUNICIPAL\s+JUDGE\b/iu.test(clean)) {
+    return { officeTitle: 'Municipal Judge', bodyName: null, seat: null, role: null };
+  }
+  if (/\bTREASURER\b/iu.test(clean)) {
+    return { officeTitle: 'Treasurer', bodyName: null, seat: null, role: null };
+  }
+  return null;
+}
+
 /**
- * Parses Jackson County Election Board `2024-Elected-Officials-All-School-1.pdf`.
- * Reads ONLY the `ELECTED OFFICIALS / SCHOOLS` table pages (even pages) and filters every row
- * strictly by `Term Ends > readOn`, keeping only active 2027–2030 seats and discarding all
- * expired 2025–2026 terms and all contact/staff odd pages.
+ * Parses Jackson County Election Board `2026-All-School.pdf` (and compatible editions).
+ * Reads EVEN 1-indexed pages ONLY (skipping odd contact pages whenever multi-page input is passed)
+ * and keeps only rows whose term end year is `>= max(2027, readYear)`.
  */
 export function parseMoJacksonSchoolsPdfPages(
   pages: readonly (readonly PdfLine[])[],
   sourceUrl: string,
   readOn: string,
   directory = 'mo-jackson-school-boards',
-  asOf: string | null = '2024-04-22',
+  asOf: string | null = '2026-04-29',
 ): DirectoryRow[] {
   const rows: DirectoryRow[] = [];
+  const minEndYear = moJacksonMinEndYear(readOn);
 
-  for (const page of pages) {
+  for (let pageIdx = 0; pageIdx < pages.length; pageIdx += 1) {
+    // Multi-page Jackson County PDFs place contacts on odd 1-indexed pages (idx 0, 2, 4...): NEVER read them.
+    if (pages.length > 1 && pageIdx % 2 === 0) continue;
+    const page = pages[pageIdx];
+    if (page === undefined || page.length === 0) continue;
+
     const headText = page
       .slice(0, 6)
       .map((l) => words(l.map((it) => it.str).join(' ')))
@@ -1443,28 +1708,20 @@ export function parseMoJacksonSchoolsPdfPages(
       const officeCol = rangeX(line, 370, 445);
       const nameCol = rangeX(line, 440, 635);
       const electedCol = rangeX(line, 635, 690);
-      const endCol = rangeX(line, 690, 760);
+      const endCol = rangeX(line, 690, 770);
 
-      if (!/^\d{2}$/u.test(endCol) || nameCol === '') continue;
-      const endYear = `20${endCol}`;
-      const termEnd = moAprilIso(endYear);
+      const endYearNum = extractMoJacksonYear(endCol);
+      if (endYearNum === null || endYearNum < minEndYear || nameCol === '') continue;
+      const termEnd = moAprilIso(String(endYearNum));
       if (isTermEndBeyondReaderFloor(termEnd, readOn)) continue;
 
-      const termStart = /^\d{2}$/u.test(electedCol) ? `20${electedCol}-04` : null;
-      const holder = cleanMoPerson(nameCol);
+      const electedYearNum = extractMoJacksonYear(electedCol);
+      const termStart = electedYearNum !== null ? `${String(electedYearNum)}-04` : null;
+      const { holder, role } = parseMoJacksonNameAndRole(nameCol);
       if (holder === null) continue;
 
       const subMatch = /^Subdistrict\s+(\d+)$/iu.exec(officeCol);
       const seat = subMatch?.[1] ? `Subdistrict ${subMatch[1]}` : null;
-      const roleMatch = /[-–—]\s*(PRES|VICE\s*PRES|VP|SEC)\s*$/iu.exec(nameCol)?.[1];
-      const role =
-        roleMatch === undefined
-          ? null
-          : /^PRES$/iu.test(roleMatch)
-            ? 'President'
-            : /^(?:VICE\s*PRES|VP)$/iu.test(roleMatch)
-              ? 'Vice President'
-              : 'Secretary';
 
       const row = makeMoRow({
         directory,
@@ -1475,6 +1732,114 @@ export function parseMoJacksonSchoolsPdfPages(
         bodyName: isCollege ? 'Board of Trustees' : 'Board of Education',
         seat,
         role,
+        holder,
+        termStart,
+        termEnd,
+        asOf: pageAsOf,
+        readOn,
+        sourceUrl,
+      });
+      if (row !== null) rows.push(row);
+    }
+  }
+
+  return finalizeMoRows(rows);
+}
+
+/**
+ * Parses Jackson County Election Board `2026-All-Cities2.pdf` (and compatible editions).
+ * Strictly reads EVEN 1-indexed pages only (odd contact pages are never read), keeps only rows
+ * with term end year >= max(2027, readYear), honors per-page dates such as Buckner's 5/13/2025,
+ * ignores `N/A` vacancies (e.g., Levasy), strips `UNEXPIRED` markers, and maps trailing `P` to
+ * `role: 'President'`.
+ */
+export function parseMoJacksonCitiesPdfPages(
+  pages: readonly (readonly PdfLine[])[],
+  sourceUrl: string,
+  readOn: string,
+  directory = 'mo-jackson-cities',
+  asOf: string | null = '2026-04-29',
+): DirectoryRow[] {
+  const rows: DirectoryRow[] = [];
+  const minEndYear = moJacksonMinEndYear(readOn);
+
+  for (let pageIdx = 0; pageIdx < pages.length; pageIdx += 1) {
+    // Odd 1-indexed pages hold contacts — NEVER read them.
+    if (pages.length > 1 && pageIdx % 2 === 0) continue;
+    const page = pages[pageIdx];
+    if (page === undefined || page.length === 0) continue;
+
+    const headText = page
+      .slice(0, 6)
+      .map((l) => words(l.map((it) => it.str).join(' ')))
+      .join(' ');
+    if (
+      !/ELECTED\s+OFFICIALS/iu.test(headText) ||
+      !/(?:CITIES|MUNICIPAL|VILLAGE)/iu.test(headText)
+    ) {
+      continue;
+    }
+
+    const pageDateMatch = /\b(\d{1,2}\/\d{1,2}\/20\d{2})\b/u.exec(headText);
+    const pageAsOf = pageDateMatch?.[1] ? (parseUsDate(pageDateMatch[1]) ?? asOf) : asOf;
+
+    const entityLines = page
+      .map((l) => rangeX(l, 40, 370))
+      .filter((s) => s !== '' && !/^(?:ENTITY|All\s+|ELECTED|\*\*)/iu.test(s));
+    const pageEntityText = words(entityLines.join(' '));
+    const pageCityMatch = JACKSON_CITY_ALIASES.find(([re]) => re.test(pageEntityText));
+
+    let currentCity: { readonly name: string; readonly kind: DirectoryUnitKind } | null =
+      pageCityMatch !== undefined ? { name: pageCityMatch[1], kind: pageCityMatch[2] } : null;
+    let lastOfficeCol = '';
+
+    for (const line of page) {
+      const entityCol = rangeX(line, 40, 370);
+      if (entityCol !== '' && !/^(?:ENTITY|All\s+|ELECTED|\*\*)/iu.test(entityCol)) {
+        const inlineCity = JACKSON_CITY_ALIASES.find(([re]) => re.test(entityCol));
+        if (
+          inlineCity !== undefined &&
+          (currentCity === null || inlineCity[1] !== currentCity.name)
+        ) {
+          currentCity = { name: inlineCity[1], kind: inlineCity[2] };
+          lastOfficeCol = '';
+        }
+      }
+      if (currentCity === null) continue;
+
+      const officeCol = rangeX(line, 370, 445);
+      const nameCol = rangeX(line, 440, 635);
+      const electedCol = rangeX(line, 635, 690);
+      const endCol = rangeX(line, 690, 770);
+
+      if (officeCol !== '' && !/^OFFICE$/iu.test(officeCol)) {
+        lastOfficeCol = officeCol;
+      }
+
+      const endYearNum = extractMoJacksonYear(endCol);
+      if (endYearNum === null || endYearNum < minEndYear || nameCol === '') continue;
+      const termEnd = moAprilIso(String(endYearNum));
+      if (isTermEndBeyondReaderFloor(termEnd, readOn)) continue;
+
+      const effectiveOffice = officeCol !== '' ? officeCol : lastOfficeCol;
+      const office = normalizeMoJacksonCityOffice(effectiveOffice, currentCity.kind);
+      if (office === null) continue;
+
+      const { holder, role: nameRole } = parseMoJacksonNameAndRole(nameCol);
+      if (holder === null) continue;
+
+      const electedYearNum = extractMoJacksonYear(electedCol);
+      const termStart = electedYearNum !== null ? `${String(electedYearNum)}-04` : null;
+
+      const row = makeMoRow({
+        directory,
+        county: 'Jackson',
+        unitName: currentCity.name,
+        unitKind: currentCity.kind,
+        officeTitle: office.officeTitle,
+        bodyName: office.bodyName,
+        seat: office.seat,
+        role: nameRole ?? office.role,
         holder,
         termStart,
         termEnd,
@@ -2442,6 +2807,66 @@ export async function readMoLocalDirectory(
     (entry.edition_date === null || entry.edition_date < entry.turnover_hold_on)
   ) {
     return finalizeDirectoryRead(entry.directory, entry.edition_link.direct_url, [], 0, []);
+  }
+
+  // --- Jackson County MO (Schools & Cities): WordPress media index lookup + even pages ONLY ---
+  if (entry.directory === 'mo-jackson-school-boards' || entry.directory === 'mo-jackson-cities') {
+    const category: MoJacksonMediaCategory =
+      entry.directory === 'mo-jackson-cities' ? 'cities' : 'schools';
+    let pdfUrl = entry.edition_link.direct_url;
+    let editionDate = entry.edition_date;
+    let documents = 0;
+
+    const mediaRes = await streamTransient(ctx, MO_JACKSON_MEDIA_INDEX_URL, 'MO', 2_000_000);
+    if (mediaRes.kind === 'ok') {
+      documents += 1;
+      try {
+        const parsedJson: unknown = JSON.parse(mediaRes.bytes.toString('utf8'));
+        const validated = MoJacksonMediaFeedSchema.safeParse(parsedJson);
+        if (validated.success) {
+          const selected = selectNewestMoJacksonMediaFiles(validated.data, readOn);
+          if (selected.staleWarning) {
+            ctx.log.warn('mo_jackson_media_stale', {
+              directory: entry.directory,
+              newestDate: selected.newestDate,
+              readOn,
+            });
+          }
+          const matched = selected.byCategory[category];
+          if (matched !== undefined) {
+            pdfUrl = matched.url;
+            editionDate = matched.publishedDate;
+          }
+        }
+      } catch {
+        // Fall back to configured direct_url when media feed JSON is unreadable.
+      }
+    }
+
+    const pdfFetch = await streamTransient(ctx, pdfUrl, 'MO', entry.max_bytes ?? undefined);
+    if (pdfFetch.kind !== 'ok') return readFailure(entry.directory, pdfFetch);
+    documents += 1;
+    if (!isPdfBytes(pdfFetch.bytes)) {
+      return { kind: 'format', directory: entry.directory, url: pdfFetch.finalUrl };
+    }
+    const evenPages = await extractEvenPdfPagesOnly(pdfFetch.bytes);
+    const rows =
+      entry.directory === 'mo-jackson-cities'
+        ? parseMoJacksonCitiesPdfPages(
+            evenPages,
+            pdfFetch.finalUrl,
+            readOn,
+            entry.directory,
+            editionDate,
+          )
+        : parseMoJacksonSchoolsPdfPages(
+            evenPages,
+            pdfFetch.finalUrl,
+            readOn,
+            entry.directory,
+            editionDate,
+          );
+    return finalizeDirectoryRead(entry.directory, pdfFetch.finalUrl, rows, documents, []);
   }
 
   const fetched = await streamTransient(

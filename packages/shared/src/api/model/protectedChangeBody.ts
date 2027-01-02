@@ -29,4 +29,11 @@ export interface ProtectedChangeBody {
   /** @minimum 0 */
   lists: number;
   isRenewal: boolean;
+  /**
+   * @minLength 1
+   * @maxLength 131072
+   * @nullable
+   * @pattern ^[A-Za-z0-9_-]*$
+   */
+  roster?: string | null;
 }

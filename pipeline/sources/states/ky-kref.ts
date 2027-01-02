@@ -25,6 +25,7 @@ import { createHash } from 'node:crypto';
 import { pipeline } from 'node:stream';
 import type { Readable } from 'node:stream';
 import { parse } from 'csv-parse';
+import { parse as parseCsvSync } from 'csv-parse/sync';
 import { IsoDateSchema, looksLikePersonName, looksPersonal } from '@citizenrun/shared';
 import type { SourceEntry } from '../../lib/data-files.ts';
 import { loadSources } from '../../lib/data-files.ts';
@@ -1336,4 +1337,63 @@ export function parseKyKrefExemptionMarks(
     }
   }
   return { marks, held, notExempt };
+}
+
+/**
+ * Fetches Kentucky KREF candidate search export CSV in memory via `ctx.fetcher` and parses
+ * per-person exemption marks (`Exemption Status`), holding any exempt row showing > $5,000.
+ */
+export async function fetchKyKrefExemptionMarks(
+  ctx: RunContext,
+  opts: { readonly electionYear?: number; readonly url?: string } = {},
+): Promise<{
+  readonly marks: StateNoReportRegisterMark[];
+  readonly held: HeldNoReportMark[];
+  readonly notExempt: number;
+}> {
+  const url =
+    opts.url ??
+    (opts.electionYear !== undefined
+      ? `${KY_EXPORT_SEARCH_URL}?ElectionYear=${String(opts.electionYear)}`
+      : KY_EXPORT_SEARCH_URL);
+  let body = '';
+  const maxBytes = KY_LIST_MAX_BYTES * 16;
+  const result = await ctx.fetcher.stream(
+    { url, class: 'adapter', state: 'KY' },
+    async (stream) => {
+      const chunks: Buffer[] = [];
+      let bytes = 0;
+      for await (const chunk of stream) {
+        const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as Uint8Array);
+        bytes += buf.length;
+        if (bytes > maxBytes) {
+          stream.destroy();
+          return 'abort';
+        }
+        chunks.push(buf);
+      }
+      body = Buffer.concat(chunks).toString('utf8');
+      return 'done';
+    },
+  );
+  if (
+    result.kind !== 'streamed' ||
+    result.status < 200 ||
+    result.status > 299 ||
+    body.trim() === ''
+  ) {
+    return { marks: [], held: [], notExempt: 0 };
+  }
+  let rows: KyKrefExportRow[];
+  try {
+    rows = parseCsvSync<Record<string, string>>(body, {
+      columns: true,
+      skip_empty_lines: true,
+      relax_column_count: true,
+      bom: true,
+    });
+  } catch {
+    return { marks: [], held: [], notExempt: 0 };
+  }
+  return parseKyKrefExemptionMarks(rows, { asOfDate: ctx.today, sourceUrl: url });
 }

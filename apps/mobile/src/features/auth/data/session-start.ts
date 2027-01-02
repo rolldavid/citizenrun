@@ -2,8 +2,8 @@ import type { SessionInfo } from '@citizenrun/shared';
 import type { QueryClient } from '@tanstack/react-query';
 
 import { adoptMe, readMeFromCache, renewRestoreKey } from '@/features/system';
+import { passkeysKeepChats } from '@/lib/chats-passkey';
 import { holdForChats } from '@/lib/chats-secret';
-import { noteMadeHere } from '@/lib/made-here';
 import { duringSignIn } from '@/lib/session-generation';
 import { getSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { VIEWER_LISTS } from '@/lib/viewer-lists';
@@ -37,6 +37,7 @@ async function takeOver(
   try {
     await session.adopt({
       token: info.token,
+      mark: info.mark,
       expiresAt: info.expiresAt,
       person: { id: info.me.id, signedInAt: info.me.session.authenticatedAt },
     });
@@ -44,8 +45,10 @@ async function takeOver(
     secret?.drop();
     return 'store_failed';
   }
-  holdForChats(info.me.id, secret);
-  if (info.created) noteMadeHere(info.me.id);
+  // While no passkey keeps any chats, nothing is done with what it gave.
+  const isUsed = passkeysKeepChats(info.me);
+  if (!isUsed) secret?.drop();
+  holdForChats(info.me.id, isUsed ? secret : null);
   if (wasUnknown) {
     // The app never learned who was here, so what it had loaded may be theirs.
     void client.resetQueries();

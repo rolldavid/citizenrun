@@ -84,7 +84,10 @@ import {
   resolveOffice as resolveNj,
   resolveOfficeWithSeat as resolveNjWithSeat,
 } from './contest-maps/nj.ts';
-import { resolveOffice as resolveNm } from './contest-maps/nm.ts';
+import {
+  resolveOffice as resolveNm,
+  resolveOfficeWithSeat as resolveNmWithSeat,
+} from './contest-maps/nm.ts';
 import {
   resolveOffice as resolveNv,
   resolveOfficeWithSeat as resolveNvWithSeat,
@@ -187,6 +190,37 @@ const CONTEST_MAP_EXCLUDED_SOURCES: ReadonlySet<StateResultsSource['id']> = new 
   'wi-wec-results',
 ]);
 
+/**
+ * Office types that span the nation, state, state legislative districts, or party committees.
+ * Single-county partial returns must never place contests onto these offices.
+ */
+const COUNTY_SCOPED_EXCLUDED_OFFICE_TYPES: ReadonlySet<string> = new Set([
+  'us-president',
+  'us-vice-president',
+  'us-senate',
+  'us-house',
+  'governor',
+  'statewide-executive-other',
+  'attorney-general',
+  'secretary-of-state',
+  'state-treasurer',
+  'state-senate',
+  'state-house',
+  'utility-commission',
+  'oil-gas-land-commission',
+  'insurance-commissioner',
+  'labor-commissioner',
+  'state-education-board',
+  'university-regent',
+  'state-appellate-judge',
+  'party-precinct-committee',
+  'party-committee',
+]);
+
+/** Party-office and precinct-committee titles excluded from county-scoped state contest-map fallback. */
+const COUNTY_SCOPED_PARTY_OR_PRECINCT_TITLE =
+  /\b(?:precinct\s+committee(?:man|woman|person|member)?|ward\s+committee(?:man|woman|person|member)?|county\s+(?:central|executive)\s+committee|state\s+(?:central|executive)\s+committee|delegate\s+to\s+(?:the\s+)?(?:national|state)\s+convention)\b/iu;
+
 const MARYLAND_BALLOTS = new Map<
   StateResultsSource['id'],
   { kind: ElectionKind; party: string | null }
@@ -272,6 +306,7 @@ export const CONTEST_MAPS_WITH_SEAT: Readonly<
   MN: resolveMnWithSeat,
   NE: resolveNeWithSeat,
   NJ: resolveNjWithSeat,
+  NM: resolveNmWithSeat,
   NV: resolveNvWithSeat,
   OH: resolveOhWithSeat,
   OR: resolveOrWithSeat,
@@ -1021,6 +1056,105 @@ function resolveWithSeatHeadingVariants(
   return agreed;
 }
 
+/**
+ * Resolves a local contest on a county-scoped source through the state's contest map while
+ * enforcing strict reporting-county containment:
+ * - Requires a uniquely resolved reporting county FIPS in `inventory.units`.
+ * - Excludes party/precinct committee titles and federal/statewide/legislative office types.
+ * - Narrows `parse.jurisdictions` and `parse.offices` to units belonging to the reporting county
+ *   (plus units with unknown county membership so duplicate names cannot collapse blindly).
+ * - Accepts only an active, non-placeholder unit whose `countyGeoids` is strictly `[county]`,
+ *   keeping statewide offices, multi-county districts, unknown-county units, and cross-county
+ *   namesake municipalities strictly out.
+ */
+function resolveCountyScopedStateMap(
+  state: ResultsState,
+  tally: ContestTally,
+  electionDate: string,
+  sourceUrl: string,
+  parse: ParseContext,
+  inventory: InventoryResolveContext,
+): { readonly officeSlug: string; readonly seatLabel: string | null } | null {
+  if (COUNTY_SCOPED_PARTY_OR_PRECINCT_TITLE.test(tally.contestName)) {
+    return null;
+  }
+  const county = siteCountyFips(tally.jurisdictionText, inventory.units);
+  if (county === null) {
+    return null;
+  }
+  const inCountyKeys = new Set<string>();
+  for (const unit of inventory.units) {
+    if (unit.active && (unit.countyGeoids.length === 0 || unit.countyGeoids.includes(county))) {
+      inCountyKeys.add(unit.key);
+    }
+  }
+  if (inCountyKeys.size === 0) {
+    return null;
+  }
+  const countyParse: ParseContext = {
+    ...parse,
+    jurisdictions: parse.jurisdictions.filter((j) => inCountyKeys.has(j.key)),
+    offices: parse.offices.filter((o) => !o.placeholder && inCountyKeys.has(o.jurisdictionKey)),
+  };
+
+  let placed: ResolvedOfficeWithSeat | null = null;
+  const mapWithSeat = CONTEST_MAPS_WITH_SEAT[state];
+  if (mapWithSeat !== undefined) {
+    placed = resolveWithSeatHeadingVariants(
+      state,
+      tally,
+      electionDate,
+      sourceUrl,
+      countyParse,
+      mapWithSeat,
+    );
+    if (placed === null && tally.jurisdictionText !== null) {
+      placed = resolveWithSeatHeadingVariants(
+        state,
+        { ...tally, jurisdictionText: null },
+        electionDate,
+        sourceUrl,
+        countyParse,
+        mapWithSeat,
+      );
+    }
+  } else {
+    const map = CONTEST_MAPS[state];
+    if (map === undefined) return null;
+    let slug = resolveWithHeadingVariants(state, tally, electionDate, sourceUrl, countyParse, map);
+    if (slug === null && tally.jurisdictionText !== null) {
+      slug = resolveWithHeadingVariants(
+        state,
+        { ...tally, jurisdictionText: null },
+        electionDate,
+        sourceUrl,
+        countyParse,
+        map,
+      );
+    }
+    placed = slug === null ? null : { officeSlug: slug, seatLabel: null };
+  }
+
+  if (placed === null) {
+    return null;
+  }
+  const office = parse.offices.find((o) => o.slug === placed.officeSlug && !o.placeholder);
+  if (
+    office === undefined ||
+    office.jurisdictionKey === `state:${state}` ||
+    office.jurisdictionKey.startsWith('state:') ||
+    office.jurisdictionKey === 'us' ||
+    COUNTY_SCOPED_EXCLUDED_OFFICE_TYPES.has(office.officeTypeId)
+  ) {
+    return null;
+  }
+  const unit = inventory.units.find((u) => u.key === office.jurisdictionKey && u.active);
+  if (unit === undefined || unit.countyGeoids.length !== 1 || unit.countyGeoids[0] !== county) {
+    return null;
+  }
+  return { officeSlug: office.slug, seatLabel: placed.seatLabel };
+}
+
 /** The office slug (and optional board seat label) of a tally through the source's resolver; null when it places none. */
 function officeOf(
   state: ResultsState,
@@ -1396,15 +1530,17 @@ function officeOf(
       ) {
         return null;
       }
-      // A contest the inventory does not place (or when no inventory context is passed for a
-      // statewide source) goes to the state's results contest map, when the state has one.
-      // County-scoped sources hold only one county's vote slice and stay off the statewide map;
-      // Wisconsin stays excluded because its statewide slices carry party placeholders rather than
-      // candidate names; Kentucky's statewide PDF carries statewide totals while its county recaps
-      // merge/hold multi-county cities in `aggregateDateExports`, so county or recap tallies never
-      // resolve state-level (`state:KY`) offices.
-      if (isCountyScopedSource(source) || CONTEST_MAP_EXCLUDED_SOURCES.has(source.id)) {
+      // A contest the inventory does not place goes to the state's results contest map when the
+      // state has one. County-scoped sources fall back through `resolveCountyScopedStateMap` with
+      // hard reporting-county containment (never statewide, federal, multi-county, or cross-county
+      // offices); Wisconsin's statewide export stays excluded because its slices carry party
+      // placeholders rather than candidate names; Kentucky's county recaps stay off `state:KY`.
+      if (CONTEST_MAP_EXCLUDED_SOURCES.has(source.id)) {
         return null;
+      }
+      if (isCountyScopedSource(source)) {
+        if (inventory === null) return null;
+        return resolveCountyScopedStateMap(state, tally, electionDate, sourceUrl, parse, inventory);
       }
       const mapWithSeat = CONTEST_MAPS_WITH_SEAT[state];
       if (mapWithSeat !== undefined) {

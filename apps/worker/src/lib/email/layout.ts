@@ -16,6 +16,8 @@ export type LayoutInput = {
   footer: string | null;
   lang?: string;
   button?: { label: string; url: string };
+  /** A code to type in, before the paragraphs: alone and large on the page, in a sentence in plain text. */
+  code?: { shown: string; said: string };
   footerLines?: readonly FooterLine[];
 };
 
@@ -55,6 +57,8 @@ export function renderLayout(input: LayoutInput): string {
   const paragraphs = input.paragraphs
     .map((text) => `<p ${style('paragraph')}>${escapeHtml(text)}</p>`)
     .join('');
+  const code =
+    input.code === undefined ? '' : `<p ${style('code')}>${escapeHtml(input.code.shown)}</p>`;
   const button =
     input.button === undefined
       ? ''
@@ -65,6 +69,7 @@ export function renderLayout(input: LayoutInput): string {
     `<body ${style('body')}><div ${style('container')}>` +
     emailLockup(escapeHtml(BRAND.displayName)) +
     `<h1 ${style('heading')}>${escapeHtml(input.heading)}</h1>` +
+    code +
     paragraphs +
     button +
     footerHtml(input) +
@@ -78,7 +83,8 @@ export function renderLayout(input: LayoutInput): string {
  * URL on the next, so no sentence is joined to a URL.
  */
 export function renderLayoutText(input: LayoutInput): string {
-  const blocks = [input.heading, ...input.paragraphs];
+  const said = input.code === undefined ? [] : [input.code.said];
+  const blocks = [input.heading, ...said, ...input.paragraphs];
   if (input.button !== undefined) {
     blocks.push(`${input.button.label}\n${input.button.url}`);
   }

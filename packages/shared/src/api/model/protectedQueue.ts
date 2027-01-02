@@ -16,6 +16,12 @@ export interface ProtectedQueue {
    * @maximum 2147483647
    */
   period: number;
+  /**
+   * @minimum 1
+   * @maximum 2147483647
+   * @nullable
+   */
+  nextPeriod?: number | null;
   /** @minimum 0 */
   epoch: number;
   /** @minimum 0 */

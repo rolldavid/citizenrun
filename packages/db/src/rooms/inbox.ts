@@ -54,7 +54,12 @@ type InboxDbRow = {
   lastAt: string | null;
   lastOwn: boolean;
   lastShown: boolean;
+  /** Of a protected group: when the newest text came, if this person was in it by then. */
+  protectedAt: string | null;
 };
+
+const laterOf = (one: string, other: string | null): string =>
+  other !== null && other > one ? other : one;
 
 type Found = { id: string; position: string; at: string; own: boolean };
 
@@ -93,7 +98,7 @@ export async function readInboxRooms(
   input: { viewerId: string; kind: 'group' | 'discussion' | null; now: Date },
 ): Promise<InboxRoom[]> {
   const { viewerId, kind, now } = input;
-  // index: room_members_user, rooms_pkey, users_pkey
+  // index: room_members_user, rooms_pkey, users_pkey, chat_queues_room
   const rows = await db.execute<InboxDbRow>(
     sql`select r.id, r.kind, r.subject_kind as "subjectKind", r.subject_id as "subjectId",
                me.muted, me.history_floor as floor, me.last_read_position as "readPosition",
@@ -102,7 +107,9 @@ export async function readInboxRooms(
                r.last_message_id as "lastId", r.last_position as "lastPosition",
                ${microInstant(sql`r.last_message_at`)} as "lastAt",
                (r.last_sender_id is not null and r.last_sender_id = ${viewerId}::uuid) as "lastOwn",
-               ${roomAuthorShown(viewerId, sql`r.last_sender_id`, au)} is true as "lastShown"
+               ${roomAuthorShown(viewerId, sql`r.last_sender_id`, au)} is true as "lastShown",
+               (select ${microInstant(sql`q.last_text_at`)} from chat_queues q
+                where q.room_id = r.id and q.last_text_at > me.joined_at) as "protectedAt"
         from room_members me
         join rooms r on r.id = me.room_id
         left join lateral (select * from users where id = r.last_sender_id limit 1) au on true
@@ -145,7 +152,7 @@ export async function readInboxRooms(
         floor: Number(row.floor),
         joinedAt: row.joinedAt,
         addedByFollow: row.entry === 'fill_in',
-        activityAt: last?.at ?? row.visibleAt ?? row.joinedAt,
+        activityAt: laterOf(last?.at ?? row.visibleAt ?? row.joinedAt, row.protectedAt),
         lastMessageId: last?.id ?? null,
         unread: last !== undefined && !last.own && Number(last.position) > Number(row.readPosition),
       },

@@ -28,6 +28,7 @@ export function fixtureMe(overrides: Partial<Me> = {}): Me {
     signInMethods: ['email'],
     passkeyCount: 0,
     waitingWayIn: null,
+    mayAskForWayIn: false,
     role: 'user',
     status: 'active',
     suspension: null,
@@ -80,6 +81,9 @@ export function fixtureMe(overrides: Partial<Me> = {}): Me {
       sharesOpen: { enabled: true, message: null },
       protectedChats: { enabled: false, message: null },
       protectedFiles: { enabled: false, message: null },
+      protectedGroups: { enabled: false, message: null },
+      protectedLinking: { enabled: false, message: null },
+      protectedRecovery: { enabled: false, message: null },
       protectedOnly: { enabled: false, message: null },
     },
     personalize: true,
@@ -87,6 +91,12 @@ export function fixtureMe(overrides: Partial<Me> = {}): Me {
     acceptsHelp: false,
     ...overrides,
   };
+}
+
+/** The same once passkeys keep private chats. */
+export function fixtureMeKeeping(overrides: Partial<Me> = {}): Me {
+  const me = fixtureMe(overrides);
+  return { ...me, flags: { ...me.flags, protectedRecovery: { enabled: true, message: null } } };
 }
 
 // 03a 2.1, the avatar form
@@ -107,6 +117,7 @@ export function fixtureAvatar(): Media {
 export function fixtureSessionInfo(overrides: Partial<SessionInfo> = {}): SessionInfo {
   return {
     token: 'f'.repeat(43),
+    mark: null,
     expiresAt: '2027-04-15T12:00:00.000Z',
     created: false,
     me: fixtureMe(),

@@ -120,7 +120,7 @@ describe('renders every fixture with named controls', () => {
 
 describe('SettingsAccountScreenView', () => {
   it('renders every fixture', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(19);
+    expect(Object.keys(FIXTURES)).toHaveLength(23);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       const root = draw(vm);
       expect(root.textContent, name).not.toContain('{{');
@@ -260,6 +260,41 @@ describe('SettingsAccountScreenView', () => {
     expect(onAddPasskey).toHaveBeenCalledTimes(1);
   });
 
+  it('says of a new passkey that it keeps no private chats, and offers another try where one helps', () => {
+    const onAgain = vi.fn();
+    const { ways } = fixtures.accountPasskeyNotKept.data;
+    draw(withData(fixtures.accountPasskeyNotKept, { ways: { ...ways, notKept: { onAgain } } }));
+    expect(screen.getByTestId('settings.account-not-kept').textContent).toContain(
+      "Your private chats aren't kept with this passkey yet.",
+    );
+    fireEvent.click(screen.getByTestId('settings.account-keep-again'));
+    expect(onAgain).toHaveBeenCalledTimes(1);
+    draw(fixtures.accountPasskeyNoChats);
+    expect(screen.getByTestId('settings.account-not-kept').textContent).toBe(
+      "This passkey signs you in, but can't keep your private chats.",
+    );
+    expect(screen.queryByTestId('settings.account-keep-again')).toBeNull();
+  });
+
+  it('says until when one device stays logged in, and offers the passkey where there is one', () => {
+    const onTouch = vi.fn();
+    const { logoutAll } = fixtures.accountOneStays.data;
+    const stays = { until: '2027-01-15T19:04:20.000Z', onTouch };
+    draw(withData(fixtures.accountOneStays, { logoutAll: { ...logoutAll, stays } }));
+    const said = () => screen.getByTestId('settings.account-stays').textContent;
+    // The minute after, for at the full one it still stays.
+    const time = new Date('2027-01-15T19:05:00.000Z');
+    const at = time.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    expect(said()).toContain(
+      `One device is still logged in. You can log that device out at ${at}, or with your passkey.`,
+    );
+    fireEvent.click(screen.getByTestId('settings.account-stays-passkey'));
+    expect(onTouch).toHaveBeenCalledTimes(1);
+    draw(fixtures.accountOneStaysNoPasskey);
+    expect(said()).toBe(`One device is still logged in. You can log that device out at ${at}.`);
+    expect(screen.queryByTestId('settings.account-stays-passkey')).toBeNull();
+  });
+
   it('says why a way in was not changed', () => {
     const { ways } = fixtures.accountPasskeys.data;
     const say = (
@@ -318,7 +353,7 @@ describe('SettingsAccountScreenView', () => {
       within(draw(withMe(fixtures.accountWithEmail, { emailStatus: 'complained' }))).getByRole(
         'alert',
       ).textContent,
-    ).toBe('Email to this address was marked as spam. Add another address or contact support.');
+    ).toBe('Email to this address was marked as spam. It now gets only emails about signing in.');
     expect(
       within(draw(withMe(fixtures.accountWithEmail, { emailStatus: 'disabled' }))).getByRole(
         'alert',

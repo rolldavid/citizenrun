@@ -76,4 +76,87 @@ describe('mi-courts-directory', () => {
     expect(built.rows.some((r) => r.holder?.full.includes('Unmatched'))).toBe(false);
     expect(built.rows.some((r) => r.holder?.full.includes('Staff'))).toBe(false);
   });
+
+  it('parses live Michigan courts directory JSON using courts[].name and locations[].judges[].name/title', () => {
+    const livePayload = {
+      id: 63,
+      name: 'Oakland',
+      courts: [
+        {
+          name: '6th Circuit Court',
+          locations: [
+            {
+              name: 'Oakland County Courthouse',
+              address: '1200 N Telegraph Rd, Pontiac, MI 48341',
+              phone: '248-555-0100',
+              judges: [
+                { name: 'Hon. Avery Mercer', title: 'Circuit Judge' },
+                { name: 'Hon. Jordan Ellis', title: '' },
+                { name: 'Morgan Staff', title: 'Court Administrator' },
+              ],
+            },
+          ],
+        },
+        {
+          name: '52nd District Court',
+          locations: [
+            {
+              name: 'Division 1 - Novi',
+              judges: [{ name: 'Hon. Casey Brooks', title: 'Chief Judge' }],
+            },
+          ],
+        },
+        {
+          name: 'Probate Court',
+          locations: [
+            {
+              name: 'Probate Division',
+              judges: [{ name: 'Hon. Devon Park', title: 'Probate Judge' }],
+            },
+          ],
+        },
+      ],
+    };
+
+    const records = parseMiCountyDirectoryJson(livePayload);
+    expect(records).toEqual([
+      {
+        countyName: 'Oakland',
+        courtLabel: '6th Circuit Court',
+        title: 'Circuit Judge',
+        judgeName: 'Hon. Avery Mercer',
+      },
+      {
+        countyName: 'Oakland',
+        courtLabel: '6th Circuit Court',
+        title: '',
+        judgeName: 'Hon. Jordan Ellis',
+      },
+      {
+        countyName: 'Oakland',
+        courtLabel: '52nd District Court',
+        title: 'Chief Judge',
+        judgeName: 'Hon. Casey Brooks',
+      },
+      {
+        countyName: 'Oakland',
+        courtLabel: 'Probate Court',
+        title: 'Probate Judge',
+        judgeName: 'Hon. Devon Park',
+      },
+    ]);
+
+    const built = buildMiCourtDirectoryRows({
+      records,
+      sourceUrl: `${MI_COURTS_DIRECTORY_BASE_URL}63`,
+      readOn: '2026-12-30',
+    });
+    expect(built.rows.map((r) => [r.officeTitle, r.holder?.full, r.role])).toEqual([
+      ['Circuit Judge, 6th Judicial Circuit', 'Avery Mercer', null],
+      ['Circuit Judge, 6th Judicial Circuit', 'Jordan Ellis', null],
+      ['District Judge, 52nd District', 'Casey Brooks', 'Chief Judge'],
+      ['Judge of Probate, Oakland County', 'Devon Park', null],
+    ]);
+    expect(JSON.stringify(built.rows)).not.toMatch(/Telegraph|555-0100|Staff|Courthouse/i);
+  });
 });

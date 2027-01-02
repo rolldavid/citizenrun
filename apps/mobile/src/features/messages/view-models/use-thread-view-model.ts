@@ -185,7 +185,6 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
     composer: {
       ...closedComposer({
         suspended: me.status === 'suspended',
-        dmsOpen: me.flags.dmsOpen,
         conversation,
         startMode,
       }),

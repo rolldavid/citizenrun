@@ -67,6 +67,7 @@ const SAMPLES = {
   },
   model_rejected: { name: 'feed_engage', version: '20270104-aaaaaaa', reason: 'parity_failed' },
   push_credentials: {},
+  email_refused: {},
   cost_projection: { line: 'storage', value: 700_000_000_000, projected: 1050, threshold: 1000 },
   visitor_reading_high: { reading: 'list', value: 250_000, usual: 40_000, threshold: 200_000 },
   reads_degraded: { read: 'last_good', minutes: 15, threshold: 15 },
@@ -113,6 +114,11 @@ const SAMPLES = {
   key_log_late: { waiting: 1200, minutes: 75, signedMinutes: 12 },
   key_log_refused: { count: 2 },
   key_log_dump_stale: { hoursSinceNewest: 40 },
+  database_put_back: {},
+  restore_mark_stuck: {},
+  worker_away_at_start: { lastCounted: '2027-01-01T10:00:00.123Z' },
+  store_key_changed: { version: 2 },
+  key_log_damaged: {},
 } as const satisfies Record<OpsAlertKind, Readonly<Record<string, string | number | null>>>;
 
 class RejectingMailer extends CaptureMailer {

@@ -223,7 +223,6 @@ const OPEN_COMPOSER: ThreadReady['composer'] = {
   onSend: noop,
   onAccept: noop,
   answering: null,
-  pausedMessage: null,
 };
 
 const CLOSED_COMPOSER: ThreadReady['composer'] = {
@@ -473,11 +472,6 @@ export const threadAwaitingReply: ThreadViewModel = ready(
 export const threadBlocked: ThreadViewModel = ready({
   ...ACTIVE_DATA,
   composer: { ...CLOSED_COMPOSER, closedReason: 'not_allowed' },
-});
-
-export const threadPaused: ThreadViewModel = ready({
-  ...ACTIVE_DATA,
-  composer: { ...CLOSED_COMPOSER, closedReason: 'dms_paused', pausedMessage: null },
 });
 
 export const threadSuspended: ThreadViewModel = ready({
@@ -810,7 +804,6 @@ function composerFor(thread: ConversationView): ThreadReady['composer'] {
     ...OPEN_COMPOSER,
     ...composerState({
       suspended: false,
-      dmsOpen: { enabled: true, message: null },
       uploadsOpen: true,
       conversation: thread,
       startMode: null,

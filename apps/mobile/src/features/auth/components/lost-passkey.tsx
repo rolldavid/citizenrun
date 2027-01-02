@@ -39,14 +39,16 @@ export function LostPasskeyChoice({ vm }: { vm: LostPasskeyViewModel }): JSX.Ele
           testID="auth.lost-new-passkey"
         />
       )}
-      <Button
-        variant="secondary"
-        fullWidth={true}
-        label={t('auth:lost.email')}
-        onPress={vm.onEmail}
-        disabled={vm.busy}
-        testID="auth.lost-email"
-      />
+      {vm.onEmail === null ? null : (
+        <Button
+          variant="secondary"
+          fullWidth={true}
+          label={t('auth:lost.email')}
+          onPress={vm.onEmail}
+          disabled={vm.busy}
+          testID="auth.lost-email"
+        />
+      )}
     </View>
   );
 }

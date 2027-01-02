@@ -52,6 +52,8 @@ type ViewToken<T> = FlashListModule.ViewToken<T>;
 const flash = vi.hoisted(() => ({
   /** True: a stand-in that draws every item takes the library's place. */
   standIn: false,
+  /** The scroll element of the stand-in, which draws none of its own. */
+  node: null as HTMLElement | null,
   props: [] as unknown[],
   scrollToOffset: vi.fn(),
   scrollToEnd: vi.fn(),
@@ -89,7 +91,7 @@ vi.mock('@shopify/flash-list', async (importOriginal) => {
       ListFooterComponent: footer,
       onCommitLayoutEffect,
     } = props;
-    // The list calls these nine methods of the library's list. The stand-in draws no scroll element.
+    // The list calls these nine methods of the library's list.
     useImperativeHandle(
       ref,
       () =>
@@ -99,7 +101,7 @@ vi.mock('@shopify/flash-list', async (importOriginal) => {
           scrollToIndex: flash.scrollToIndex,
           recomputeViewableItems: flash.recomputeViewableItems,
           getAbsoluteLastScrollOffset: () => flash.offset,
-          getScrollableNode: () => null,
+          getScrollableNode: () => flash.node,
           getFirstItemOffset: () => flash.over,
           getLayout: (index: number) =>
             flash.layouts[index] ??
@@ -404,6 +406,7 @@ beforeAll(async () => {
 
 afterEach(() => {
   flash.standIn = false;
+  flash.node = null;
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
@@ -1394,6 +1397,101 @@ describe('List', () => {
     contentGrows(992);
     layOut(STATES.ready.testID, 300);
     expect(flash.scrollToEnd).not.toHaveBeenCalled();
+  });
+
+  it('the scroll of a page that gave it more room is not a reader who went up', () => {
+    setViewport(...COMPACT);
+    const { testID } = STATES.anchoredBottom;
+    const box = { height: 600 };
+    const node = document.createElement('div');
+    Object.defineProperty(node, 'clientHeight', { get: () => box.height });
+    flash.standIn = true;
+    flash.node = node;
+    const watchers: { changed: () => void; seen: Element[] }[] = [];
+    class Sizes {
+      readonly #watcher: { changed: () => void; seen: Element[] };
+      constructor(changed: () => void) {
+        this.#watcher = { changed, seen: [] };
+        watchers.push(this.#watcher);
+      }
+      observe(seen: Element): void {
+        this.#watcher.seen.push(seen);
+      }
+      unobserve(): void {}
+      disconnect(): void {}
+    }
+    vi.stubGlobal('ResizeObserver', Sizes);
+    vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] });
+    /** The box takes this height in a frame, which is then drawn. */
+    const sized = (height: number): void => {
+      box.height = height;
+      act(() => {
+        for (const { changed, seen } of watchers) if (seen.includes(node)) changed();
+      });
+    };
+    const frames = (count: number): void => {
+      for (let frame = 0; frame < count; frame += 1) vi.advanceTimersToNextFrame();
+    };
+    /** At its end at this height, and whether it follows its end from there, after `steps`. */
+    const follows = (steps: () => void): boolean => {
+      cleanup();
+      renderWithProviders(<List<Row> {...STATES.anchoredBottom} />);
+      act(() => {
+        handed().onLoad?.({ elapsedTimeInMs: 1 });
+      });
+      layOut(testID, 600);
+      sized(600);
+      frames(3);
+      scrollThread(2800, 600, 3400);
+      steps();
+      flash.scrollToEnd.mockClear();
+      contentGrows(3500);
+      return flash.scrollToEnd.mock.calls.length > 0;
+    };
+    try {
+      // Taller for a frame: the page took it up by 336, and tells of it at the old height.
+      const moment = (): void => {
+        sized(936);
+        frames(1);
+        sized(600);
+        flash.scrollToEnd.mockClear();
+        scrollThread(2464, 600, 3400);
+        // It goes back to its end at once: its height is the one it had.
+        expect(flash.scrollToEnd).toHaveBeenCalledTimes(1);
+      };
+      expect(follows(moment)).toBe(true);
+      // Taller for good, told with the scroll itself, as a phone does.
+      expect(
+        follows(() => {
+          scrollThread(2200, 700, 3400);
+        }),
+      ).toBe(true);
+      // One scroll is passed over: the next one up is the reader's.
+      expect(
+        follows(() => {
+          moment();
+          scrollThread(2300, 600, 3400);
+        }),
+      ).toBe(false);
+      // It grew and nothing moved: what comes later is the reader's.
+      expect(
+        follows(() => {
+          sized(620);
+          frames(3);
+          scrollThread(2300, 620, 3400);
+        }),
+      ).toBe(false);
+      // A list that became lower moves nothing by itself.
+      expect(
+        follows(() => {
+          sized(500);
+          scrollThread(2300, 500, 3400);
+        }),
+      ).toBe(false);
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
   });
 
   it('an item that arrives takes a reader a little above the end to it, and no one from further up', () => {

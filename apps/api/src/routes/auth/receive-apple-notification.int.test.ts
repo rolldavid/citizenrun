@@ -189,7 +189,7 @@ describe('POST /v1/auth/apple/notifications', () => {
     const remembered = await db.select().from(closedSessions);
     expect(remembered).toHaveLength(2);
     expect(remembered).toEqual(
-      expect.arrayContaining(held.map((row) => ({ ...row, reason: null }))),
+      expect.arrayContaining(held.map((row) => ({ ...row, reason: null, pushTokens: null }))),
     );
   });
 

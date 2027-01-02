@@ -1,6 +1,8 @@
-import type { Db, Tx } from '@citizenrun/db';
+import type { Db, PrivatePart, Tx } from '@citizenrun/db';
 import {
   authIdentities,
+  areChatsPrivate,
+  isPartSaidOpen,
   passkeys,
   issues,
   sessions,
@@ -27,8 +29,8 @@ import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { ClientValue } from '../../middleware/client-version.ts';
 import { toAvatarMedia } from '../../lib/media.ts';
+import { hasOldOtherWay } from '../auth/confirmations.ts';
 import { waitingWayInOf } from '../auth/waiting-way-in.ts';
-import { readableState } from '../messages/readable.ts';
 import { noticeReaderOf } from '../notifications/reader.ts';
 import { countUnreadNotifications } from '../notifications/unread.ts';
 import { loadLocationState } from './location-state.ts';
@@ -87,9 +89,10 @@ export async function loadConsentState(db: Db | Tx, userId: string): Promise<Con
 }
 
 /**
- * The user-facing kill switches, read only through the server flag helper and its 30-second cache, and
- * whether readable private messages are over, which is asked anew. `ai_screening_on`, the logging
- * switches and the notice rows are never sent.
+ * The user-facing kill switches, read only through the server flag helper and its 30-second cache. What
+ * is open of private chats is asked anew: no switch closes them again, and with them open the one of
+ * messages closes nothing, which an installed app of before is told by its own switch.
+ * `ai_screening_on`, the logging switches and the notice rows are never sent.
  */
 async function loadKillSwitches(deps: Deps): Promise<KillSwitches> {
   const flags = await flagsOf(deps).clientFlags();
@@ -97,16 +100,24 @@ async function loadKillSwitches(deps: Deps): Promise<KillSwitches> {
     enabled: flags[key].enabled,
     message: flags[key].message,
   });
+  const OPEN: FlagState = { enabled: true, message: null };
+  const part = async (key: PrivatePart): Promise<FlagState> =>
+    (await isPartSaidOpen(deps.db, key)) ? OPEN : { enabled: false, message: state(key).message };
+  const chats = await part('protected_chats');
   return {
     signupsOpen: state('signups_open'),
     postingOpen: state('posting_open'),
     uploadsOpen: state('uploads_open'),
     webVideoOpen: state('web_video_open'),
-    dmsOpen: state('dms_open'),
+    dmsOpen: chats.enabled ? OPEN : state('dms_open'),
     sharesOpen: state('shares_open'),
-    protectedChats: state('protected_chats'),
-    protectedFiles: state('protected_files'),
-    protectedOnly: { enabled: (await readableState(deps.db)) !== 'taken', message: null },
+    protectedChats: chats,
+    protectedFiles: await part('protected_files'),
+    protectedGroups: await part('protected_groups'),
+    protectedLinking: await part('protected_linking'),
+    protectedRecovery: await part('protected_recovery'),
+    // True also while a database that was put back waits for its lists: nothing goes in plain words then.
+    protectedOnly: { enabled: await areChatsPrivate(deps.db), message: null },
   };
 }
 
@@ -223,6 +234,7 @@ export async function loadMe(
   const handleChangeAvailableAt =
     user.handleChangedAt === null ? null : addMs(user.handleChangedAt, HANDLE_CHANGE_DAYS * DAY_MS);
 
+  const waitingWayIn = await waitingWayInOf(db, { userId, sessionId });
   return MeSchema.parse({
     id: user.id,
     handle: user.handle,
@@ -236,7 +248,9 @@ export async function loadMe(
     emailStatus: user.emailStatus,
     signInMethods: methods.map((row) => row.provider),
     passkeyCount,
-    waitingWayIn: await waitingWayInOf(db, { userId, sessionId }),
+    waitingWayIn,
+    mayAskForWayIn:
+      passkeyCount > 0 && waitingWayIn === null && !(await hasOldOtherWay(db, { userId, now })),
     role: user.role,
     status: user.status,
     suspension:

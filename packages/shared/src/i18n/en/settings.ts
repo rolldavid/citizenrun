@@ -29,6 +29,7 @@ export const settings = {
     remove: 'Remove private chats from this browser',
     title: 'Remove your private chats?',
     body: "They can't be brought back.",
+    unsent: "A message hasn't been sent yet.",
     confirm: 'Remove',
   },
   unsaved: {
@@ -70,6 +71,8 @@ export const settings = {
     addPasskey: 'Add a passkey',
     addAnotherPasskey: 'Add another passkey',
     passkeyHere: 'This device already has your passkey.',
+    passkeyNotKept: "Your private chats aren't kept with this passkey yet.",
+    passkeyNoChats: "This passkey signs you in, but can't keep your private chats.",
     remove: 'Remove',
     removeNamed: 'Remove {{name}}',
     removeTitle: 'Remove {{name}}?',
@@ -78,7 +81,7 @@ export const settings = {
     emailStatus: {
       bounced: 'Email to this address is bouncing. Add another address or contact support.',
       complained:
-        'Email to this address was marked as spam. Add another address or contact support.',
+        'Email to this address was marked as spam. It now gets only emails about signing in.',
       disabled: 'We stopped sending email to this address. Add another address or contact support.',
     },
     sessions: 'Sessions',
@@ -91,6 +94,10 @@ export const settings = {
       'Every phone and browser signed in to this account is logged out, this one too. Your other devices need your passkey to open private chats again.',
     logoutAllConfirm: 'Log out everywhere',
     othersOut: 'Your other devices were logged out.',
+    oneStays: 'One device is still logged in. You can log that device out at {{time}}.',
+    oneStaysPasskey:
+      'One device is still logged in. You can log that device out at {{time}}, or with your passkey.',
+    usePasskey: 'Use your passkey',
   },
   notifications: {
     groupDevice: 'This device',
@@ -183,7 +190,7 @@ export const settings = {
     keptBan:
       'If the account was suspended or is under a legal hold, a keyed fingerprint of its sign-in, so it cannot sign up again.',
     keptBackups:
-      'Backups for up to 27 days, and a keyed fingerprint of the account id in our recovery log for 35 days.',
+      'Backups for up to 27 days. In our recovery log, a keyed fingerprint of the account id for 35 days, and fingerprints of your sign-ins and the encrypted list of your chat devices for 28 days.',
     keptTrash:
       'Copies of photos and videos that a moderator or our cleanup removed before you deleted your account, for 7 days and until the nightly cleanup after that.',
     exportFirst: 'Export your data first',

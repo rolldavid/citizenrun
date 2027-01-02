@@ -150,7 +150,94 @@ describe('co-management-notices', () => {
     expect(classifyCoManagementEmptyLine('Drew Mercer, President, May 2027*')).toBeNull();
   });
 
-  it('rejects boards whose section does not contain exactly 5 lines', () => {
+  it('joins two-line column and section headings before counting members and allows 5 to 7 member boards', () => {
+    const twoLineColumnHeader = parseCoManagementNoticeText(
+      [
+        'ANNUAL TRANSPARENCY NOTICE - C.R.S. 32-1-809',
+        'Transport Metropolitan District No. 1',
+        'Date of Next Regular Election: May 4, 2027',
+        'Names of District Board Members',
+        'Name Position Current Term',
+        'Expiration Date',
+        'Avery Mercer, President, May 2027*',
+        'Jordan Ellis, Vice President, May 2029',
+        'Morgan Vance, Secretary/Treasurer, May 2027*',
+        'Casey Brooks, Director, May 2029',
+        'Devon Park, Director, May 2027*',
+        '* This office will be on the next regular election ballot.',
+      ].join('\n'),
+      {
+        sourceUrl: 'https://transportmetrodistrict.com/wp-content/uploads/2026/01/Disclosure.pdf',
+        filedOn: '2026-01-14',
+      },
+    );
+    expect(twoLineColumnHeader.ok).toBe(true);
+    if (twoLineColumnHeader.ok) {
+      expect(twoLineColumnHeader.lines).toHaveLength(5);
+      expect(twoLineColumnHeader.members).toHaveLength(5);
+      const rows = coManagementNoticeToRows(twoLineColumnHeader, '2026-12-29');
+      expect(rows).toHaveLength(5);
+      expect(rows[0]?.bodySize).toBe(5);
+    }
+
+    const wrappedSectionHeadingSevenSeats = parseCoManagementNoticeText(
+      [
+        'ANNUAL TRANSPARENCY NOTICE - C.R.S. 32-1-809',
+        'Highland Pines Metropolitan District No. 2',
+        'Next Regular Election: May 4, 2027',
+        'Names of District Board',
+        'Members and Re-Election Status',
+        'Name Office Term',
+        'Expires',
+        'Avery Mercer, President, May 2027*',
+        'Jordan Ellis, Vice President, May 2029',
+        'Morgan Vance, Secretary, May 2027*',
+        'Casey Brooks, Treasurer, May 2029',
+        'Devon Park, Director, May 2027*',
+        'Robin Chen, Director, May 2029',
+        'Taylor Finch, Director, May 2027*',
+        'Regular meeting schedule',
+      ].join('\n'),
+      {
+        sourceUrl: 'https://highlandpinesmd.example.org/wp-content/uploads/2026/01/Disclosure.pdf',
+        filedOn: '2026-01-14',
+      },
+    );
+    expect(wrappedSectionHeadingSevenSeats.ok).toBe(true);
+    if (wrappedSectionHeadingSevenSeats.ok) {
+      expect(wrappedSectionHeadingSevenSeats.lines).toHaveLength(7);
+      expect(wrappedSectionHeadingSevenSeats.members).toHaveLength(7);
+      const rows = coManagementNoticeToRows(wrappedSectionHeadingSevenSeats, '2026-12-29');
+      expect(rows).toHaveLength(7);
+      expect(rows[0]?.bodySize).toBe(7);
+    }
+
+    const tooMany = parseCoManagementNoticeText(
+      [
+        'Red Mesa Metropolitan District No. 4',
+        'Next Regular Election: 4 May 2027',
+        'Board of Directors',
+        'Avery Mercer, President, May 2027*',
+        'Jordan Ellis, Vice President, May 2029',
+        'Morgan Vance, Secretary, May 2027*',
+        'Casey Brooks, Treasurer, May 2029',
+        'Devon Park, Director, May 2027*',
+        'Robin Chen, Director, May 2029',
+        'Taylor Finch, Director, May 2027*',
+        'Quinn Harrow, Director, May 2029',
+      ].join('\n'),
+      {
+        sourceUrl: 'https://fixture-metro.example.org/eight.pdf',
+        filedOn: '2026-01-12',
+      },
+    );
+    expect(tooMany.ok).toBe(false);
+    if (!tooMany.ok) {
+      expect(tooMany.reason).toBe('invalid_seat_count');
+    }
+  });
+
+  it('rejects boards whose section has fewer than 5 or more than 7 lines', () => {
     const short = parseCoManagementNoticeText(
       [
         'Red Mesa Metropolitan District No. 4',
