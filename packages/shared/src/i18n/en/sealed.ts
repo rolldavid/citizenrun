@@ -13,6 +13,8 @@ export const sealed = {
     compare: 'Compare',
     compareNamed: 'Compare with {{name}}',
     renamed: '{{from}} is now {{to}}.',
+    named: 'This group is now called {{name}}.',
+    away: 'Messages sent while you were away may be missing.',
     alsoNamed: 'More than one account has gone by @{{handle}} here.',
     formerDevice: 'This may be from somebody else.',
     notOpened: 'This chat could not be opened.',

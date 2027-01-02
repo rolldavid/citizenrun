@@ -208,7 +208,8 @@ export type RoomOutside = {
 /** A private group as somebody sees it who is invited: nothing that is written in it is here. */
 export type RoomInvited = {
   access: 'invited';
-  name: string;
+  /** Null where nobody whose word counts has said what it is called. */
+  name: string | null;
   /** Null for somebody who is hidden; not there where nobody knows who put this person in. */
   inviter?: UserSummary | null;
   /** Who let this person in, where that was not the one who invited; null for somebody who is hidden. */
@@ -216,7 +217,7 @@ export type RoomInvited = {
   people: number;
   isFull: boolean;
   answering: 'join' | 'notNow' | null;
-  /** Null while it is not known to whom the yes would be said. */
+  /** Null while it is not known to whom the yes would be said, or to which group. */
   onJoin: (() => void) | null;
   onNotNow: () => void;
 };

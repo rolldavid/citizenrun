@@ -71,11 +71,11 @@ export function useSealedDevice({ chats }: OpenChats): UseQueryResult<ThisDevice
   });
 }
 
-export function useSealedList({ chats }: OpenChats): UseQueryResult<readonly ChatView[]> {
+export function useSealedList(open: OpenChats | null): UseQueryResult<readonly ChatView[]> {
   return useQuery<readonly ChatView[]>({
     ...LOCAL,
     queryKey: keys.list,
-    queryFn: () => chats.list(null),
+    queryFn: open === null ? skipToken : () => open.chats.list(null),
   });
 }
 

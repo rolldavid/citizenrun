@@ -19,14 +19,27 @@ import type { PrivateChatsStub } from './private-chats';
 /** The one chat of a room, by its id. */
 export const chatIn = (room: string): string => `chat-of-${room}`;
 
-/** A group this device is in, with the bar open. */
+/** What a group is called in here where a test signs no other name. */
+export const SIGNED = 'Neighbors for Cedar Bend';
+
+/** Nobody whose word counts has signed a name while a group stands like this. */
+function isNameless(stand: GroupStand): boolean {
+  return (
+    stand.is === 'joining' ||
+    stand.is === 'notBegun' ||
+    (stand.is === 'invited' && stand.letInBy === null)
+  );
+}
+
+/** A group this device is in, with the bar open and a signed name. */
 export function groupView(fields: Partial<GroupView> = {}): GroupView {
+  const stand = fields.stand ?? { is: 'open', declined: [] };
   return {
-    stand: { is: 'open', declined: [] },
+    stand,
     role: 'member',
     leads: null,
     count: 1,
-    name: null,
+    name: isNameless(stand) ? null : SIGNED,
     ...fields,
   };
 }
@@ -86,9 +99,9 @@ export function privateGroups(
   };
 
   const groups: ProtectedGroups = {
-    beginGroup: vi.fn<ProtectedGroups['beginGroup']>(({ room, chosen, people: named }) =>
-      call('beginGroup', `begin ${chosen.join(' ')} | ${named.join(' ')}`, () => {
-        stands(room, groupView({ role: 'owner', leads: account, count: 1 }));
+    beginGroup: vi.fn<ProtectedGroups['beginGroup']>(({ room, name, chosen, people: named }) =>
+      call('beginGroup', `begin "${name}" ${chosen.join(' ')} | ${named.join(' ')}`, () => {
+        stands(room, groupView({ role: 'owner', leads: account, count: 1, name }));
         return { kind: 'group', chat: chatIn(room) };
       }),
     ),
@@ -106,6 +119,12 @@ export function privateGroups(
         // The yes waits for somebody of the group; a no takes the keys with it.
         if (isTaken && ask?.do === 'join') standsOutside(ask.room, { is: 'joining' });
         if (isTaken && ask?.do === 'decline') standsOutside(ask.room, { is: 'out', how: 'left' });
+        // This device signs the new name.
+        if (isTaken && ask?.do === 'rename') {
+          const room = roomOf(ask.chat);
+          const held = base.now.chats.find((one) => one.room === room)?.group;
+          if (held != null) stands(room, { ...held, name: ask.name });
+        }
         return null;
       }),
     ),
@@ -121,28 +140,17 @@ export function privateGroups(
     peopleOfGroup: vi.fn<ProtectedGroups['peopleOfGroup']>(({ chat }) =>
       Promise.resolve(people.get(roomOf(chat)) ?? NOBODY),
     ),
-    sawGroup: vi.fn<ProtectedGroups['sawGroup']>(({ room, name }) => {
-      const held = base.now.chats.find((one) => one.room === room);
-      if (held?.group != null && held.group.name !== name) {
-        held.group = { ...held.group, name };
-        base.tell();
-      }
-      return Promise.resolve(null);
+    // The name of the room is shown nowhere.
+    sawGroup: vi.fn<ProtectedGroups['sawGroup']>(() => Promise.resolve(null)),
+    groupOf: vi.fn<ProtectedGroups['groupOf']>(({ room, isOwner }) => {
+      const stand: GroupStand =
+        outside.get(room) ?? (isOwner ? { is: 'notBegun' } : { is: 'invited', letInBy: null });
+      return Promise.resolve(groupView({ stand, role: null, count: null }));
     }),
-    groupOf: vi.fn<ProtectedGroups['groupOf']>(({ room, isOwner }) =>
-      Promise.resolve({
-        stand:
-          outside.get(room) ?? (isOwner ? { is: 'notBegun' } : { is: 'invited', letInBy: null }),
-        role: null,
-        leads: null,
-        count: null,
-        name: null,
-      }),
-    ),
   };
   return {
     ...base,
-    chats: { ...base.chats, ...groups },
+    chats: Object.assign({}, base.chats, groups),
     asked,
     people,
     failing,
@@ -162,7 +170,9 @@ function saidOf(ask: GroupAct): string {
     case 'handOver':
       return `handOver ${ask.person}`;
     case 'join':
-      return `join ${ask.inviter}${ask.letInBy === null ? '' : ` in by ${ask.letInBy}`}`;
+      return `join "${ask.name}" ${ask.inviter}${ask.letInBy === null ? '' : ` in by ${ask.letInBy}`}`;
+    case 'rename':
+      return `rename "${ask.name}"`;
     case 'decline':
       return 'decline';
   }

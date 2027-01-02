@@ -5,18 +5,19 @@ import type { PlacesNote } from '@/platform/storage';
 
 // What this device keeps of the questions about the other places of somebody's private chats: for which
 // return to their chats they have said which ones are theirs, up to when they were told of new ones, and that
-// they have read that something is missing. Whether there is something to ask is for the chats to say.
+// they have read that something is missing, and when a passkey opened them here. Whether there is something to ask is for the chats to say.
 
 export type { PlacesNote } from '@/platform/storage';
 
 export function placesNoteOf(person: string): Omit<PlacesNote, 'person'> {
   const held = storage.get('privateChats.places');
   if (held?.person !== person) return {};
-  const { answeredFor, toldUntil, knowsMissing } = held;
+  const { answeredFor, toldUntil, knowsMissing, backAt } = held;
   return {
     ...(answeredFor === undefined ? {} : { answeredFor }),
     ...(toldUntil === undefined ? {} : { toldUntil }),
     ...(knowsMissing === undefined ? {} : { knowsMissing }),
+    ...(backAt === undefined ? {} : { backAt }),
   };
 }
 
@@ -47,7 +48,7 @@ export function usePlacesWrites(): number {
 /** A passkey has just opened the chats here: what they lacked before says nothing of these. */
 export function noteChatsBack(person: string): void {
   const { knowsMissing: _, ...note } = placesNoteOf(person);
-  write(person, note);
+  write(person, { ...note, backAt: new Date().toISOString() });
 }
 
 /** They were asked after the return that counts up to then, or there is nothing to ask. */

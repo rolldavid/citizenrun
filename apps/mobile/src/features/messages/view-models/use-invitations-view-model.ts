@@ -4,12 +4,13 @@ import { useIsFocused, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useMe } from '@/features/system';
-import { useOpenGroups } from '@/lib/private-groups-here';
+import { chatOfRoom, groupOfChat, useOpenGroups } from '@/lib/private-groups-here';
 import { privateInvitation } from '@/lib/private-rooms';
 import { assertRouterPath } from '@/lib/router-path';
 
 import { useChosen } from '../data/private-groups';
 import { useGroupActions, useInvitations } from '../data/use-groups';
+import { useSealedList } from '../data/use-sealed-chats';
 
 import { chatPath } from './chat-paths';
 import type { InvitationEntry, InvitationsViewModel } from './inbox.types';
@@ -24,15 +25,23 @@ export function useInvitationsViewModel(): InvitationsViewModel {
   const groups = useOpenGroups(useMe().me);
   const press = useChosen(groups);
   const isPrivate = groups !== null;
+  const chats = useSealedList(groups).data;
   const items = useMemo(
     () =>
       (data?.pages.flatMap((page) => page.invitations) ?? []).map((invitation): InvitationEntry => {
         const own = isPrivate ? privateInvitation(invitation) : null;
-        return own === null
-          ? invitation
-          : { ...invitation, seal: { people: own.people, isFull: own.isFull } };
+        if (own === null) return invitation;
+        // As whoever invites has signed it, where their device was here already.
+        const group = groupOfChat(chatOfRoom(chats, own.room));
+        const isTheirs =
+          group?.stand.is === 'invited' && group.stand.letInBy === invitation.inviter.id;
+        return {
+          ...invitation,
+          groupName: (isTheirs ? group.name : null) ?? invitation.groupName,
+          seal: { people: own.people, isFull: own.isFull },
+        };
       }),
-    [data, isPrivate],
+    [chats, data, isPrivate],
   );
   const [answering, setAnswering] = useState<InvitationsViewModel['answering']>(null);
   const [toast, setToast] = useState<SheetToast | null>(null);
@@ -57,8 +66,15 @@ export function useInvitationsViewModel(): InvitationsViewModel {
       const accept = (): ReturnType<typeof actions.accept> =>
         room === null || held === undefined
           ? actions.accept(id)
-          : press({ do: 'join', room, inviter: held.inviter.id, letInBy: null }, () =>
-              actions.accept(id),
+          : press(
+              {
+                do: 'join',
+                room,
+                name: held.groupName,
+                inviter: held.inviter.id,
+                letInBy: null,
+              },
+              () => actions.accept(id),
             );
       const decline = (): Promise<void> =>
         room === null

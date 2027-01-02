@@ -30,7 +30,7 @@ import {
 
 import { withAskingNear } from './inbox.build';
 import type { InboxRouteInput, InboxViewModel } from './inbox.types';
-import { asSilent, unnamedIn, withSealedRows } from './sealed-inbox.build';
+import { asSilent, byOwnNames, unnamedIn, withSealedRows } from './sealed-inbox.build';
 import type { Starting } from './use-fresh-start';
 import { useInboxViewModel } from './use-inbox-view-model';
 
@@ -351,19 +351,22 @@ export function useSealedInboxViewModel(
     added,
   ]);
 
-  const rows = vm.status === 'ready' ? vm.data.chats.list.items : NO_CHATS;
+  const ofServer = vm.status === 'ready' ? vm.data.chats.list.items : NO_CHATS;
   const askers = vm.status === 'ready' ? vm.data.askers : NO_CHATS;
   const filter = vm.status === 'ready' ? vm.data.chats.filter : 'all';
   useGroupNames(
     groups,
     held,
-    rows.flatMap(({ thread }) => (thread.kind === 'group' ? [thread] : [])),
+    ofServer.flatMap(({ thread }) => (thread.kind === 'group' ? [thread] : [])),
   );
   const isHere = open.place === 'here';
   // A reload forgets whom the person pressed on. The device has their name.
   const named = useNamesHere(open, unnamedIn(list, recipientFor)).data;
   const isLocked = locked !== null;
   const items = useMemo(() => {
+    // Until this device has answered nothing else is known.
+    const rows =
+      hasGroups && (held !== undefined || !isHere) ? byOwnNames(ofServer, list) : ofServer;
     // Their place is taken by the way to open them; the discussions stand under it.
     if (isLocked) {
       return rows.filter(
@@ -376,7 +379,7 @@ export function useSealedInboxViewModel(
     const takesGroups = hasGroups && (filter === 'all' || filter === 'group');
     const withTexts = withSealedRows(rows, list, { takesDms, hasGroups, takesGroups, personOf });
     return asSilent(withAskingNear(withTexts), hasGroups);
-  }, [rows, list, filter, hasGroups, isHere, isLocked, named]);
+  }, [ofServer, held, list, filter, hasGroups, isHere, isLocked, named]);
   useSeenNames(open, askers, null);
   const onFilter = vm.status === 'ready' ? vm.data.chats.onFilter : null;
   useEffect(() => {

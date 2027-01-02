@@ -11,7 +11,8 @@ import type { ChatNote, ChatSeal } from '@/features/sealed';
 import { useMe } from '@/features/system';
 import { useAppFocused } from '@/lib/app-activity';
 import { CHATS_PATH } from '@/lib/chat-paths';
-import { chatOfRoom, groupOfChat, outOf } from '@/lib/private-groups-here';
+import { placesNoteOf, usePlacesWrites } from '@/lib/chats-places-note';
+import { chatOfRoom, groupOfChat, isGroupExists, outOf } from '@/lib/private-groups-here';
 import type { OpenGroups } from '@/lib/private-groups-here';
 import { accountOf, privateInvitation } from '@/lib/private-rooms';
 import { privateStandingOf } from '@/lib/protected-chats';
@@ -60,6 +61,7 @@ import {
 import { closedOf, newestSeen } from './room.build';
 import type { RoomInvited, RoomMember, RoomToast, RoomViewModel } from './room.types';
 import {
+  awayNote,
   seenTo as newestStand,
   linesOf,
   placedTexts,
@@ -148,7 +150,11 @@ const mustHandOver = (error: unknown): boolean => codeIn(error) === 'owner_must_
  * Begins the encrypted group of a room that has none yet, once it is known who is in it. Its owner asked for
  * it when they made the group; what came between is made up for here, without a word.
  */
-function useBeginning({ chats }: OpenGroups, room: string, people: readonly string[] | null): void {
+function useBeginning(
+  { chats }: OpenGroups,
+  { room, name, people }: { room: string; name: string; people: readonly string[] | null },
+  onFailed: (error: unknown) => void,
+): void {
   const client = useQueryClient();
   const [tries, setTries] = useState(0);
   const isBusy = useRef(false);
@@ -159,11 +165,16 @@ function useBeginning({ chats }: OpenGroups, room: string, people: readonly stri
     let isLive = true;
     let timer: ReturnType<typeof setTimeout> | null = null;
     chats
-      .beginGroup({ room, chosen: [], people: now === '' ? [] : now.split(' ') })
+      .beginGroup({ room, name, chosen: [], people: now === '' ? [] : now.split(' ') })
       .then(
         () => void refreshSealed(client),
-        () => {
+        (error: unknown) => {
           if (!isLive) return;
+          // Another group has this room here. Asked again, it would be the same.
+          if (isGroupExists(error)) {
+            onFailed(error);
+            return;
+          }
           timer = setTimeout(() => {
             setTries((count) => count + 1);
           }, AGAIN_MS);
@@ -176,7 +187,12 @@ function useBeginning({ chats }: OpenGroups, room: string, people: readonly stri
       isLive = false;
       if (timer !== null) clearTimeout(timer);
     };
-  }, [chats, client, now, room, tries]);
+  }, [chats, client, name, now, onFailed, room, tries]);
+}
+
+/** When somebody came back to their chats here. It is read again with each note that is written. */
+function backAtOf(account: string | null, _writes: number): string | undefined {
+  return account === null ? undefined : placesNoteOf(account).backAt;
 }
 
 /** As `usePrivateRoomViewModel`, without what its sheet knows. */
@@ -243,11 +259,13 @@ function usePrivateRoom(
   // Out of the group, or out of its room with a device that has not heard so yet: what was written up to then
   // is on this device, and the room is as it was last seen from here.
   const isOut = chat !== null && spot?.page === 'chat' && (outOf(stand) !== null || isShut);
-  const called = ofServer?.title ?? group?.name ?? null;
-  const room = useMemo(
-    () => (isOut ? roomLeft(roomId, ofServer, called ?? '') : ofServer),
-    [called, isOut, ofServer, roomId],
-  );
+  // Somebody whose word counts has signed what it is called. What the room says counts only where its owner
+  // begins it from here, and signs just that. Empty where nobody knows.
+  const called = group?.name ?? (spot?.page === 'begins' ? ofServer?.title : null) ?? '';
+  const room = useMemo(() => {
+    const held = isOut ? roomLeft(roomId, ofServer) : ofServer;
+    return held === null ? null : { ...held, title: called };
+  }, [called, isOut, ofServer, roomId]);
   useGroupNames(open, list.data, isOut || ofServer === null ? NO_NAMES : [ofServer]);
 
   // The invitation of this room, where there is one: whoever was put in without one has none.
@@ -277,6 +295,12 @@ function usePrivateRoom(
     invitation === null &&
     invitations.data !== undefined &&
     !hasMoreInvitations;
+
+  // Nothing of the group is known for sure yet, so nothing of it can be changed from here.
+  const isComing = isJoining || (spot?.page === 'chat' && spot.shut === 'joining');
+  if (panel?.open === true && (isComing || spot?.page === 'invited')) {
+    setPanel({ ...panel, open: false });
+  }
 
   const isIn = room !== null && (spot?.page === 'chat' || spot?.page === 'begins');
   const members = useMembers(roomId, ofServer !== null && ((isIn && !isOut) || isLetIn));
@@ -331,7 +355,7 @@ function usePrivateRoom(
     () => (begins && isWhole ? memberRows.flatMap((one) => accountOf(one) ?? []) : null),
     [begins, isWhole, memberRows],
   );
-  useBeginning(open, roomId, inRoom);
+  useBeginning(open, { room: roomId, name: called, people: inRoom }, showFailure);
 
   // What the server calls them now, for the lines of a day on which it says nothing.
   const told = useMemo(() => {
@@ -384,10 +408,10 @@ function usePrivateRoom(
   }, [leave, toList]);
   const onLeaveFailed = useCallback(
     (error: unknown) => {
-      if (mustHandOver(error)) onHandOver();
+      if (mustHandOver(error) && !isComing) onHandOver();
       else showFailure(error);
     },
-    [onHandOver, showFailure],
+    [isComing, onHandOver, showFailure],
   );
   const onLeave = useCallback(() => {
     leaveNow().catch(onLeaveFailed);
@@ -525,11 +549,14 @@ function usePrivateRoom(
     setLocal((now) => ({ ...now, removing: null }));
   }, []);
   const isClockWrong = device.data?.isClockWrong === true;
+  const backAt = backAtOf(account, usePlacesWrites());
+  const away = useMemo(() => awayNote(lines, backAt), [backAt, lines]);
   const isEncrypted = spot?.page === 'chat' && stand?.is !== 'notBegun';
   const notes = useMemo<ChatNote[]>(
     () => [
       ...(isEncrypted ? [{ key: 'encrypted', after: null, kind: 'encrypted' } as const] : []),
       ...drawn.notes,
+      ...(away === null ? [] : [away]),
       ...standingNotes({
         chat,
         lines,
@@ -539,7 +566,7 @@ function usePrivateRoom(
         hasWaitedLong: false,
       }),
     ],
-    [chat, drawn.notes, isClockWrong, isEncrypted, lines],
+    [away, chat, drawn.notes, isClockWrong, isEncrypted, lines],
   );
   const seal: ChatSeal = {
     notes,
@@ -744,6 +771,7 @@ function usePrivateRoom(
   const named = invitation === null ? null : privateInvitation(invitation);
   // Never who the group itself says leads it: a stranger may have written that.
   const inviter = invitation?.inviter.id ?? letIn;
+  const joins = group?.name ?? invitation?.groupName ?? null;
   const invitationId = invitation?.id ?? null;
   const decide = useCallback(
     (way: 'join' | 'notNow', ask: () => Promise<unknown>, then: () => void) => {
@@ -760,16 +788,16 @@ function usePrivateRoom(
     [client, showFailure],
   );
   const onJoin = useCallback(() => {
-    if (inviter === null) return;
+    if (inviter === null || joins === null) return;
     decide(
       'join',
       () =>
-        press({ do: 'join', room: roomId, inviter, letInBy: letIn }, async () => {
+        press({ do: 'join', room: roomId, name: joins, inviter, letInBy: letIn }, async () => {
           if (invitationId !== null) await groups.accept(invitationId);
         }),
       nothing,
     );
-  }, [decide, groups, invitationId, inviter, letIn, press, roomId]);
+  }, [decide, groups, invitationId, inviter, joins, letIn, press, roomId]);
   const onNotNow = useCallback(() => {
     decide(
       'notNow',
@@ -832,13 +860,13 @@ function usePrivateRoom(
     }
     const data: RoomInvited = {
       access: 'invited',
-      name: invitation?.groupName ?? title,
+      name: joins,
       ...(invitation === null ? {} : { inviter: invitation.inviter }),
       ...(isLetIn ? { letInBy } : {}),
       people: named?.people ?? room?.memberCount ?? 0,
       isFull: named?.isFull === true,
       answering: busy === 'join' || busy === 'notNow' ? busy : null,
-      onJoin: inviter === null ? null : onJoin,
+      onJoin: inviter === null || joins === null ? null : onJoin,
       onNotNow,
     };
     return { status: 'ready', data: { ...data, ...around }, refreshing, stale: state.stale };
@@ -850,7 +878,7 @@ function usePrivateRoom(
   }
   if (opened !== null && pages === undefined) return { status: 'loading' };
   // By the keys, where this device is in the group.
-  const role = group?.role ?? room.role;
+  const role = group?.role ?? (begins ? room.role : 'member');
   const memberCount = group?.count ?? room.memberCount;
   const data: RoomMember = {
     access: 'member',
@@ -920,9 +948,11 @@ function usePrivateRoom(
     onLeave,
     onDelete: outOf(stand) === null ? null : onDelete,
     leaving: busy === 'leaving',
-    onOpenGroup: () => {
-      openPanel('members');
-    },
+    onOpenGroup: isComing
+      ? null
+      : () => {
+          openPanel('members');
+        },
     onHandOver: role === 'owner' && memberCount !== 1 ? onHandOver : null,
     group:
       panel === null
@@ -956,11 +986,12 @@ export function usePrivateRoomViewModel(
 ): { vm: RoomViewModel; byKeys: GroupByKeys } {
   const vm = usePrivateRoom(routeId, open, onSync, keeping);
   const view = chatOfRoom(useSealedList(open).data, routeId.toLowerCase());
-  // Of a group that is left, or not entered yet, nothing can be changed from here.
-  const isIn = view !== null && (groupOfChat(view)?.role ?? null) !== null;
-  const chat = isIn ? view.onScreen : null;
+  const group = groupOfChat(view);
+  // Of a group that is left, not entered yet, or without a signed name, nothing can be changed from here.
+  const isIn = group !== null && group.role !== null && group.name !== null;
+  const chat = isIn ? (view?.onScreen ?? null) : null;
   const people = useGroupPeople(open, chat).data ?? null;
   const press = useChosen(open);
-  const stand = groupOfChat(view)?.stand ?? null;
+  const stand = group?.stand ?? null;
   return { vm, byKeys: { chat, people, stand, press } };
 }

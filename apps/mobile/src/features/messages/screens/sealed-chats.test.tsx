@@ -697,6 +697,25 @@ describe('a private group', () => {
     expect(screen.getByTestId('messages.invited-not-now')).toBeTruthy();
   });
 
+  it('calls a group without a signed name a group, and offers no Join into it', async () => {
+    const vm = rooms.roomInvitedLetIn;
+    if (vm.status !== 'ready' || vm.data.access !== 'invited') throw new Error('not invited');
+    await draw(<PrivateRoom vm={{ ...vm, data: { ...vm.data, name: null, onJoin: null } }} />);
+    expect(screen.getByTestId('messages.room-title').textContent).toBe('Group');
+    expect(screen.queryByTestId('messages.invited-join')).toBeNull();
+    expect(screen.getByTestId('messages.invited-not-now')).toBeTruthy();
+  });
+
+  it('asks about such a group without a name when it is reported', async () => {
+    const report = {
+      ...sealedFixtures.sealIn({}).report,
+      target: { kind: 'group', name: '' },
+    } as const;
+    await draw(<PrivateRoom vm={member(sealedFixtures.sealIn({ report }))} />);
+    expect(text()).not.toContain('Report ?');
+    expect(screen.getByRole('alertdialog', { name: 'Report' })).toBeTruthy();
+  });
+
   it('says who is not in the group, and leads from there to the question', async () => {
     await draw(<GroupSheet vm={groups.groupSealedNotIn} />);
     expect(text()).toContain('Not let in');

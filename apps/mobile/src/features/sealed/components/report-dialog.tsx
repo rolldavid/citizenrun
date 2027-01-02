@@ -1,3 +1,4 @@
+import type { TFunction } from '@citizenrun/shared';
 import { useEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
 
@@ -8,6 +9,14 @@ import { showToast } from '@/ui/components/toast';
 import type { AccountReport } from '../view-models/sealed.types';
 
 import { useSealedT } from './use-sealed-t';
+
+/** A private group whose name nobody has signed yet has none to ask by. */
+function titleOf(asked: AccountReport['target'], t: TFunction): string {
+  if (asked === null) return '';
+  return asked.name === ''
+    ? t('sealed:report.report')
+    : t('sealed:report.title', { name: asked.name });
+}
 
 /**
  * The one question before somebody of a private chat, or a private group, is reported: what is told
@@ -39,7 +48,7 @@ export function ReportDialog({ report }: { report: AccountReport }): JSX.Element
       open={target !== null}
       onClose={onClose}
       size="sm"
-      title={asked === null ? '' : t('sealed:report.title', { name })}
+      title={titleOf(asked, t)}
       body={isGroup ? t('sealed:report.bodyGroup') : t('sealed:report.body', { name })}
       dismissible={status !== 'sending'}
       actions={[

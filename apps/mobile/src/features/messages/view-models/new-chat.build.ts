@@ -102,12 +102,17 @@ export function pickOutcome(lookup: ConversationLookup, userId: string): PickOut
   }
 }
 
+/** A name as the server keeps it. */
+export function nameOf(raw: string): string {
+  return raw.normalize('NFC').replace(/\s+/gu, ' ').trim();
+}
+
 /**
  * Why a name cannot stand, as far as the app can tell: it is empty, or too long. The server knows
  * the rest, and its answer is read by `refusedName`.
  */
 export function nameErrorOf(raw: string): GroupNameError | null {
-  const name = raw.normalize('NFC').replace(/\s+/gu, ' ').trim();
+  const name = nameOf(raw);
   if (!/[\p{L}\p{N}\p{P}\p{S}]/u.test(name)) return 'required';
   return Array.from(name).length > NAME_MAX ? 'too_long' : null;
 }

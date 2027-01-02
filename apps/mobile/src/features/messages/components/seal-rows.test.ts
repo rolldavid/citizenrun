@@ -71,23 +71,27 @@ describe('withNotes', () => {
         { key: '3', ...at, kind: 'formerDevice' },
         { key: '4', ...at, kind: 'notOpened' },
         { key: '5', ...at, kind: 'unreachable' },
+        { key: '6', ...at, kind: 'named', name: 'Library hours' },
+        { key: '7', ...at, kind: 'away' },
       ],
       idOf,
       false,
       CTX,
     );
-    const notes = rows.slice(-5) as NoteRow[];
+    const notes = rows.slice(-7) as NoteRow[];
     expect(notes.map(({ text }) => text)).toEqual([
       '@old is now @new.',
       'More than one account has gone by @ben here.',
       'This may be from somebody else.',
       'This chat could not be opened.',
       "This person can't be reached right now.",
+      'This group is now called Library hours.',
+      'Messages sent while you were away may be missing.',
     ]);
     expect(notes.map(({ compare }) => compare?.label ?? null)).toEqual([
       null,
       'Compare with Ben',
-      ...Array.from({ length: 3 }, () => null),
+      ...Array.from({ length: 5 }, () => null),
     ]);
   });
 

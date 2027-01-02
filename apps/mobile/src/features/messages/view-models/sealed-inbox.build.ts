@@ -6,7 +6,7 @@ import type { ChatThread } from '../data/chat-types';
 import type { ChatOnScreen, ChatView, ProtectedContent } from '@/lib/protected-chats';
 import { dmPath } from '@/lib/chat-paths';
 import type { GroupView } from '@/lib/private-groups';
-import { outOf } from '@/lib/private-groups-here';
+import { chatOfRoom, groupOfChat, outOf } from '@/lib/private-groups-here';
 
 import { chatPath } from './chat-paths';
 import type { ChatEntry } from './inbox.types';
@@ -14,6 +14,27 @@ import { wordsOf } from './sealed-thread.build';
 
 // SCR-messages with private chats: the server says who a chat is with and in which order, and this
 // device what stands in it. No React, no clock, no wording.
+
+/**
+ * Each private group by the name that is signed in it, and not by what the server calls it. One whose name
+ * this device does not know for sure is called a group.
+ */
+export function byOwnNames(
+  rows: readonly ChatEntry[],
+  chats: readonly ChatView[],
+): readonly ChatEntry[] {
+  return rows.map((row) =>
+    row.thread.kind !== 'group'
+      ? row
+      : {
+          ...row,
+          thread: {
+            ...row.thread,
+            title: groupOfChat(chatOfRoom(chats, row.thread.id))?.name ?? '',
+          },
+        },
+  );
+}
 
 /** What a row needs of a chat; how a page names it is no part of that. */
 type ListedChat = Omit<ChatView, 'onScreen' | 'group'> & { group?: GroupView | null };

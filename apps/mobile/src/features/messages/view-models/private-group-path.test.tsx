@@ -11,7 +11,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { writeMeToCache } from '@/features/system';
 import { CHATS_PATH } from '@/lib/chat-paths';
-import type { GroupQuestion, GroupRenamed } from '@/lib/private-groups';
+import { noteChatsBack } from '@/lib/chats-places-note';
+import type { GroupQuestion } from '@/lib/private-groups';
 import { showPrivateChats } from '@/lib/protected-chats';
 import type { LineView } from '@/lib/protected-chats';
 import { endSession } from '@/lib/session-generation';
@@ -21,13 +22,15 @@ import { queryClient } from '@/platform/query-client';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubMethod, StubReply } from '@/test/api-stub';
 import { privatePerson, privateText } from '@/test/private-chats';
-import { groupView, privateGroups } from '@/test/private-groups';
+import { SIGNED, groupView, privateGroups } from '@/test/private-groups';
 import type { PrivateGroupsStub } from '@/test/private-groups';
 import { renderHookWithClient } from '@/test/render-hook';
+import { storageFake } from '@/test/platform/storage';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
 import { ROOM_ID, roomServer } from '../data/__fixtures__/room-server';
 import { chatsKeys } from '../data/use-chats';
+import { useSealedNews } from '../data/use-sealed-chats';
 
 import type { RoomInvited, RoomMember, RoomViewModel } from './room.types';
 import { useGroupViewModel } from './use-group-view-model';
@@ -151,6 +154,7 @@ function serve(): void {
     }),
     route('POST', `${AT}/invitations`, () => json(201, { invitations: [] })),
     route('DELETE', `${AT}/members/${DANA_REF}`, () => DONE),
+    route('PATCH', AT, () => json(200, room)),
     route('POST', `${AT}/leave`, () => {
       isIn = false;
       return json(200, { epoch: 2 });
@@ -193,6 +197,10 @@ async function openRoom() {
     vm,
     member: (): RoomMember => data('member'),
     invited: (): RoomInvited => data('invited'),
+    toast: () => {
+      const now = vm();
+      return now.status === 'ready' ? now.data.toast : null;
+    },
     byKeys: () => hook.result.current.byKeys,
     close: hook.unmount,
   };
@@ -200,13 +208,14 @@ async function openRoom() {
 const last = (): string | null | undefined => routerCalls.at(-1)?.path;
 
 beforeEach(() => {
+  storageFake.reset();
   stub = installApiStub([]);
   configureTestApiClient();
   open = privateGroups(FIXTURE_USER_ID);
   room = roomServer(0, {
     kind: 'group',
     subject: null,
-    title: 'Neighbors for Cedar Bend',
+    title: SIGNED,
     role: 'owner',
     memberCount: 1,
   }).room;
@@ -287,18 +296,72 @@ describe('whoever makes a private group', () => {
       hook.result.current.onName('Neighbors for Cedar Bend');
     });
     await run(hook.result.current.onCreate);
-    expect(open.asked).toEqual(['POST /v1/groups', `begin ${DANA.id} | ${FIXTURE_USER_ID}`]);
+    expect(open.asked).toEqual([
+      'POST /v1/groups',
+      `begin "${SIGNED}" ${DANA.id} | ${FIXTURE_USER_ID}`,
+    ]);
     expect(last()).toBe(`${CHATS_PATH}/group/${ROOM_ID}`);
     const page = await openRoom();
     expect(page.member().seal?.shut).toBeNull();
     expect(page.member().seal?.notes.map(({ kind }) => kind)).toEqual(['encrypted']);
   });
 
+  async function create(name: string) {
+    const hook = renderHookWithClient(() =>
+      useNewChatViewModel({ open: true, sharing: null, onClose: () => undefined }),
+    );
+    await settle();
+    await run(() => {
+      hook.result.current.onGroup();
+    });
+    await run(() => {
+      hook.result.current.chosen.onToggle(DANA.id);
+    });
+    await run(() => {
+      hook.result.current.onName(name);
+    });
+    await run(hook.result.current.onCreate);
+    return hook.result;
+  }
+
+  it('begins it with the name as the room has taken it', async () => {
+    await create('  Neighbors  for Cedar Bend ');
+    expect(open.asked[1]).toBe(`begin "${SIGNED}" ${DANA.id} | ${FIXTURE_USER_ID}`);
+  });
+
+  it('is told that it was not made, and is led to no other group, where the room is that of another', async () => {
+    open.failing.beginGroup = 'group_exists';
+    const made = await create(SIGNED);
+    expect(routerCalls).toEqual([]);
+    expect(made.current).toMatchObject({ creating: false, toast: { seq: 1, code: 'internal' } });
+    // The next try asks for a room of its own.
+    await run(made.current.onCreate);
+    const keys = stub.requests
+      .filter(({ path }) => path === '/v1/groups')
+      .map(({ body }) => (body as { createKey: string }).createKey);
+    expect(new Set(keys).size).toBe(2);
+    expect(last()).toBe(`${CHATS_PATH}/group/${ROOM_ID}`);
+  });
+
+  it('does not begin it over and over on its page where the room is that of another', async () => {
+    isIn = true;
+    open.failing.beginGroup = 'group_exists';
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'], shouldAdvanceTime: true });
+    try {
+      const page = await openRoom();
+      expect(page.toast()).toMatchObject({ kind: 'error' });
+      await act(() => vi.advanceTimersByTimeAsync(30_000));
+      expect(open.asked).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('begins it on its page where the app closed before, with everybody who is in the room', async () => {
     isIn = true;
     members = [own('owner'), dana('member')];
     const page = await openRoom();
-    expect(open.asked).toEqual([`begin  | ${FIXTURE_USER_ID} ${DANA.id}`]);
+    expect(open.asked).toEqual([`begin "${SIGNED}"  | ${FIXTURE_USER_ID} ${DANA.id}`]);
     expect(page.member().seal?.shut).toBeNull();
   });
 
@@ -440,7 +503,7 @@ describe('whoever is invited to a private group', () => {
       hook.result.current.onAccept(INVITED_BY_DANA);
     });
     expect(open.asked).toEqual([
-      `act join ${DANA.id}`,
+      `act join "${SIGNED}" ${DANA.id}`,
       `POST /v1/invitations/${INVITED_BY_DANA}/accept`,
       'acted yes',
     ]);
@@ -466,6 +529,64 @@ describe('whoever is invited to a private group', () => {
       open.stands(ROOM_ID, groupView({ leads: DANA.id, count: 2 }));
     });
     expect(page.member().seal?.shut).toBeNull();
+  });
+
+  it('is asked once more on the same page where the signed name is another one', async () => {
+    asInvited();
+    const page = await openRoom();
+    await run(() => {
+      page.invited().onJoin?.();
+    });
+    open.asked.length = 0;
+    const signed = { stand: { is: 'invited', letInBy: DANA.id }, role: null, count: null } as const;
+    await run(() => {
+      open.stands(ROOM_ID, groupView({ ...signed, name: 'Work' }));
+    });
+    expect(page.invited()).toMatchObject({ name: 'Work', answering: null });
+    expect(open.asked).toEqual([]);
+    await run(() => {
+      page.invited().onJoin?.();
+    });
+    expect(open.asked).toEqual([`act join "Work" ${DANA.id} in by ${DANA.id}`, 'acted yes']);
+  });
+
+  it('can say no yes to a group without a name', async () => {
+    asInvited();
+    invitations = [];
+    isIn = true;
+    open.stands(
+      ROOM_ID,
+      groupView({ stand: { is: 'invited', letInBy: DANA.id }, role: null, name: null }),
+    );
+    const page = await openRoom();
+    expect(page.invited()).toMatchObject({ name: null, onJoin: null });
+  });
+
+  it('reads the signed name in the list as well, and says yes to that one', async () => {
+    asInvited();
+    const hook = renderHookWithClient(() => {
+      // As the inbox around it does.
+      useSealedNews(open);
+      return useInvitationsViewModel();
+    });
+    await settle();
+    const names = () => hook.result.current.items.map(({ groupName }) => groupName);
+    const signedBy = (letInBy: string): Promise<void> =>
+      run(() => {
+        open.stands(
+          ROOM_ID,
+          groupView({ stand: { is: 'invited', letInBy }, role: null, name: 'Work' }),
+        );
+      });
+    // It is the word of somebody else than the one whose name stands there.
+    await signedBy(SAM.id);
+    expect(names()).toEqual([SIGNED]);
+    await signedBy(DANA.id);
+    expect(names()).toEqual(['Work']);
+    await run(() => {
+      hook.result.current.onAccept(INVITED_BY_DANA);
+    });
+    expect(open.asked[0]).toBe(`act join "Work" ${DANA.id}`);
   });
 
   it('turns it down, and is back at the list', async () => {
@@ -511,7 +632,7 @@ describe('whoever is invited to a private group', () => {
     await run(() => {
       page.invited().onJoin?.();
     });
-    expect(open.asked).toEqual([`act join ${SAM.id} in by ${SAM.id}`, 'acted yes']);
+    expect(open.asked).toEqual([`act join "${SIGNED}" ${SAM.id} in by ${SAM.id}`, 'acted yes']);
     expect(page.member().seal?.shut).toEqual({ reason: 'joining' });
   });
 
@@ -527,7 +648,7 @@ describe('whoever is invited to a private group', () => {
     await run(() => {
       page.invited().onJoin?.();
     });
-    expect(open.asked[0]).toBe(`act join ${DANA.id} in by ${DANA.id}`);
+    expect(open.asked[0]).toBe(`act join "${SIGNED}" ${DANA.id} in by ${DANA.id}`);
   });
 
   it('says that the person is hidden where the room does not name who let them in', async () => {
@@ -545,6 +666,109 @@ describe('whoever is invited to a private group', () => {
       page.invited().onNotNow();
     });
     expect(open.asked).toEqual(['act decline', 'POST /room/leave', 'acted yes']);
+  });
+});
+
+describe('a private group that has no signed name here yet', () => {
+  const asComing = (): void => {
+    asInvited();
+    invitations = [];
+    isIn = true;
+    // As the server would have it.
+    room = { ...room, role: 'owner' };
+    open.standsOutside(ROOM_ID, { is: 'joining' });
+  };
+
+  it('takes neither its name nor a role from the server, and offers nothing to change', async () => {
+    asComing();
+    const page = await openRoom();
+    const { room: shown, onOpenGroup, onHandOver, seal } = page.member();
+    expect(seal?.shut).toEqual({ reason: 'joining' });
+    expect(shown).toMatchObject({ title: '', role: 'member' });
+    expect([onOpenGroup, onHandOver]).toEqual([null, null]);
+    expect(page.byKeys().chat).toBeNull();
+  });
+
+  it('opens no sheet where the room says that they lead and have to hand it over', async () => {
+    asComing();
+    instead[`POST ${AT}/leave`] = apiError(409, 'owner_must_transfer');
+    const page = await openRoom();
+    await run(page.member().onLeave);
+    expect(page.member().group).toBeNull();
+    expect(page.toast()).toMatchObject({ kind: 'error', code: 'owner_must_transfer' });
+  });
+
+  it('closes the sheet that was open, and does not open it again by itself', async () => {
+    asComing();
+    open.stands(ROOM_ID, groupView({ role: 'owner', leads: FIXTURE_USER_ID, count: 2 }));
+    const page = await openRoom();
+    await run(() => {
+      page.member().onOpenGroup?.();
+    });
+    expect(page.member().group?.open).toBe(true);
+    await run(() => {
+      open.stands(
+        ROOM_ID,
+        groupView({ stand: { is: 'joining' }, role: null, leads: null, count: null }),
+      );
+    });
+    expect(page.member().group?.open).toBe(false);
+    await run(() => {
+      open.stands(ROOM_ID, groupView({ role: 'owner', leads: FIXTURE_USER_ID, count: 2 }));
+    });
+    expect(page.member().room.title).toBe(SIGNED);
+    expect(page.member().group?.open).toBe(false);
+  });
+});
+
+describe('the name of a private group', () => {
+  const asNamed = (): void => {
+    isIn = true;
+    room = { ...room, title: 'As the server says' };
+    members = [own('owner'), dana('member')];
+    open.stands(ROOM_ID, groupView({ role: 'owner', leads: FIXTURE_USER_ID, count: 2 }));
+  };
+
+  it('is the signed one on its page and in its report; the device alone hears that of the room', async () => {
+    asNamed();
+    const page = await openRoom();
+    expect(page.member().room.title).toBe(SIGNED);
+    await run(() => {
+      page.member().onReportRoom?.();
+    });
+    expect(page.member().seal?.report.target).toEqual({ kind: 'group', name: SIGNED });
+    expect(open.chats.sawGroup).toHaveBeenCalledWith({
+      room: ROOM_ID,
+      name: 'As the server says',
+    });
+  });
+
+  it('is changed by the device first, then in the room, and is then signed', async () => {
+    asNamed();
+    const page = await openRoom();
+    const sheet = renderHookWithClient(() =>
+      useGroupViewModel({
+        room: page.member().room,
+        open: true,
+        entry: 'members',
+        onClose: () => undefined,
+        onLeave: () => undefined,
+        byKeys: page.byKeys(),
+      }),
+    );
+    await settle();
+    await run(sheet.result.current.onRename);
+    expect(sheet.result.current.name).toBe(SIGNED);
+    await run(() => {
+      sheet.result.current.onName(' Neighbors of  Cedar Bend');
+    });
+    await run(sheet.result.current.onSaveName);
+    expect(open.asked).toEqual([
+      'act rename "Neighbors of Cedar Bend"',
+      'PATCH /room',
+      'acted yes',
+    ]);
+    expect(page.member().room.title).toBe('Neighbors of Cedar Bend');
   });
 });
 
@@ -793,7 +1017,7 @@ describe('whoever is out of a private group', () => {
     open.stands(ROOM_ID, groupView({ leads: DANA.id, count: 2 }));
     const page = await openRoom();
     expect(page.member().onDelete).toBeNull();
-    expect(open.now.chats[0]?.group?.name).toBe('Neighbors for Cedar Bend');
+    expect(page.member().room.title).toBe(SIGNED);
     await run(() => {
       isIn = false;
       open.stands(
@@ -806,28 +1030,52 @@ describe('whoever is out of a private group', () => {
     expect(page.member().room.title).toBe('Neighbors for Cedar Bend');
   });
 
-  it("says in one line what the group was called before, and by nobody's name", async () => {
+  const asIn = (): void => {
     asInvited();
     invitations = [];
     isIn = true;
-    const renamed: GroupRenamed = {
-      ...(texts[0] as LineView),
-      key: 'renamed/1',
-      type: 'renamed',
-      at: 2_000,
-      before: 'Neighbors',
-      name: 'Neighbors for Cedar Bend',
-    };
-    open.now.lines = [texts[0], renamed, texts[1]] as LineView[];
     open.stands(ROOM_ID, groupView({ leads: DANA.id, count: 2 }));
-    const page = await openRoom();
-    expect(page.member().seal?.notes).toContainEqual({
-      key: 'renamed/1',
+  };
+  const named = (name: string): LineView => ({
+    ...(({ key, order, stands }) => ({ key, order, stands }))(texts[0] as LineView),
+    key: 'named/1',
+    type: 'named',
+    at: 2_000,
+    by: DANA.id,
+    name,
+  });
+
+  it("says in one line what the group is called from there on, and by nobody's name", async () => {
+    asIn();
+    open.now.lines = [texts[0] as LineView, named('Library hours'), texts[1] as LineView];
+    const notes = async () => (await openRoom()).member().seal?.notes;
+    expect(await notes()).toContainEqual({
+      key: 'named/1',
       after: 'one',
-      kind: 'renamed',
-      from: 'Neighbors',
-      to: 'Neighbors for Cedar Bend',
+      kind: 'named',
+      name: 'Library hours',
     });
+    // The name a blocked person gave it is not here.
+    open.now.lines = [texts[0] as LineView, named('')];
+    await run(open.tell);
+    expect((await notes())?.map(({ kind }) => kind)).toEqual(['encrypted']);
+  });
+
+  it('says that what was sent while somebody was away may be missing, where they came back', async () => {
+    asIn();
+    const [before, after] = [Date.now() / 1_000 - 3_600, Date.now() / 1_000 + 3_600];
+    const at = (message: string, time: number, place: number) =>
+      privateText({ message, body: message, from: DANA.id, place, time });
+    open.now.lines = [at('old', before - 60, 1), at('kept', before, 2), at('new', after, 3)];
+    const away = async () =>
+      (await openRoom()).member().seal?.notes.filter(({ kind }) => kind === 'away');
+    expect(await away()).toEqual([]);
+    noteChatsBack(FIXTURE_USER_ID);
+    expect(await away()).toEqual([{ key: 'away', after: 'kept', kind: 'away' }]);
+    // A group of after that lacks nothing.
+    open.now.lines = [at('new', after, 3)];
+    await run(open.tell);
+    expect(await away()).toEqual([]);
   });
 
   it('says only that it is closed while this device has not heard why', async () => {
@@ -858,7 +1106,7 @@ describe('a choice and the answer of the room', () => {
     instead[`POST /v1/invitations/${INVITED_BY_DANA}/accept`] = { kind: 'network_error' };
     await press();
     expect(open.asked).toEqual([
-      `act join ${DANA.id}`,
+      `act join "${SIGNED}" ${DANA.id}`,
       `POST /v1/invitations/${INVITED_BY_DANA}/accept`,
     ]);
   });
@@ -866,7 +1114,7 @@ describe('a choice and the answer of the room', () => {
   it('asks the server for nothing where the device could not keep it', async () => {
     open.failing.act = 'not_allowed';
     await press();
-    expect(open.asked).toEqual([`act join ${DANA.id}`]);
+    expect(open.asked).toEqual([`act join "${SIGNED}" ${DANA.id}`]);
   });
 });
 

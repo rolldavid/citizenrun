@@ -1,4 +1,4 @@
-import type { ChatOnScreen, LineView } from './protected-chats';
+import type { ChatOnScreen } from './protected-chats';
 
 // What the client of private chats says of groups and takes for them, as it was agreed on. The package
 // has these types itself from the version on that can hold groups: then this file goes, and its importers
@@ -14,11 +14,14 @@ export type GroupAct =
   | { do: 'role'; chat: ChatOnScreen; person: Uuid; role: 'admin' | 'member' }
   /** The one who led is an admin from then on. */
   | { do: 'handOver'; chat: ChatOnScreen; person: Uuid }
+  /** First this, then the request to the room. Once the room has taken it, this device signs the name. */
+  | { do: 'rename'; chat: ChatOnScreen; name: string }
   /**
-   * "Join". `inviter`: whose name stood there. The yes counts for a group they are in, and for no other.
+   * "Join". `name`: what the group was called on the screen: as it is signed, or else as the invitation says.
+   * The yes counts only for a group of that name by the word of `inviter`, whose name stood there.
    * `letInBy`: as the stand had it that was on the screen; null where there was no stand yet.
    */
-  | { do: 'join'; room: Uuid; inviter: Uuid; letInBy: Uuid | null }
+  | { do: 'join'; room: Uuid; name: string; inviter: Uuid; letInBy: Uuid | null }
   /** "Not now", and with it the keys of a group that somebody put this person into go from this device. */
   | { do: 'decline'; room: Uuid };
 
@@ -26,10 +29,13 @@ export interface ProtectedGroups {
   /**
    * After `POST /groups` was answered, and whenever the owner opens a group whose `stand` is `notBegun`.
    * `chosen`: whom the person has picked with this very press. `people`: whom the room names; whoever is
-   * not in `chosen` is asked about. The same room again gives the same chat.
+   * not in `chosen` is asked about. `name`: as the person has typed it and the room has taken it. The same
+   * room and name again give the same chat. Fails with `group_exists` where this device has a group of that
+   * room already: nothing is begun then, and nobody is invited.
    */
   beginGroup: (ask: {
     room: Uuid;
+    name: string;
     chosen: readonly Uuid[];
     people: readonly Uuid[];
   }) => Promise<ChatOnScreen>;
@@ -57,7 +63,7 @@ export interface ProtectedGroups {
    */
   answerGroup: (ask: { chat: ChatOnScreen; key: string; isYes: boolean }) => Promise<null>;
 
-  /** The name the room has now. Kept beside the chat, and gone with it. */
+  /** The name the room has now. Never shown: it tells this device that a new name was taken. */
   sawGroup: (ask: { room: Uuid; name: string }) => Promise<null>;
 
   // These two ask the server nothing: a page may ask them as often as it is drawn.
@@ -67,14 +73,6 @@ export interface ProtectedGroups {
   /** The group of a room, for its page before the list has it. */
   groupOf: (ask: { room: Uuid; isOwner: boolean }) => Promise<GroupView>;
 }
-
-/** A line of a group: it was called `before` up to here, and is called `name` from here on. */
-export type GroupRenamed = Pick<LineView, 'key' | 'order' | 'stands'> & {
-  type: 'renamed';
-  at: number;
-  before: string;
-  name: string;
-};
 
 export type GroupView = {
   stand: GroupStand;
@@ -87,7 +85,10 @@ export type GroupView = {
   leads: Uuid | null;
   /** Without the invited. Null before this device is in the group: the page has the room's number then. */
   count: number | null;
-  /** What the app last called it, for a group the server names no more. */
+  /**
+   * As it is signed in the group: the one to show, whatever the room is called. While the group waits for the
+   * yes it is the word of whoever is in `letInBy`. Null: nobody whose word counts has signed one.
+   */
   name: string | null;
 };
 

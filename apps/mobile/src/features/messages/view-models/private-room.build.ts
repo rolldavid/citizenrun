@@ -119,12 +119,12 @@ export const withoutRemoval = (entries: readonly RoomEntry[]): RoomEntry[] =>
  * The room of a group this person is out of. The server tells them nothing of it any more: what it said last
  * holds, and where this device has none of that, the name it was given alone.
  */
-export function roomLeft(id: string, held: RoomView | null, title: string): RoomView {
+export function roomLeft(id: string, held: RoomView | null): RoomView {
   if (held !== null) return held;
   return {
     id,
     kind: 'group',
-    title,
+    title: '',
     subject: null,
     movedTo: null,
     audience: 'invited_members',

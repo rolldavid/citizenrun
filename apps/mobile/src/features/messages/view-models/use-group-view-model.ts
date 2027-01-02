@@ -16,7 +16,7 @@ import { useGroupActions, useMembers, useSentInvitations } from '../data/use-gro
 
 import { canChange, groupPeople, membersByKeys } from './group.build';
 import type { GroupEntry, GroupQuestion, GroupStep, GroupViewModel } from './group.types';
-import { nameErrorOf, newPeopleADay, refusedName, refusedPeople } from './new-chat.build';
+import { nameErrorOf, nameOf, newPeopleADay, refusedName, refusedPeople } from './new-chat.build';
 import type { SheetToast } from './new-chat.types';
 import { useChosenPeople } from './use-chosen-people';
 import { usePeopleSearch } from './use-people-search';
@@ -341,7 +341,7 @@ export function useGroupViewModel({
       setNameError(wrong);
       if (wrong !== null) return;
       run(
-        () => actions.rename(roomId, raw),
+        () => choose({ do: 'rename', name: nameOf(raw) }, () => actions.rename(roomId, raw)),
         toMembers,
         (error) => {
           const refusal = refusedName(error);
@@ -349,7 +349,7 @@ export function useGroupViewModel({
           return refusal !== null;
         },
       );
-    }, [actions, roomId, run, toMembers]),
+    }, [actions, choose, roomId, run, toMembers]),
     onBack:
       before === null
         ? null

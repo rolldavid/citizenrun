@@ -50,9 +50,9 @@ export function InvitedRoom({
       testID="messages.thread-screen"
     >
       <View style={BODY} testID="messages.invited-room">
-        <ChatPictureView picture={{ kind: 'group', name: vm.name }} />
+        <ChatPictureView picture={{ kind: 'group', name: vm.name ?? '' }} />
         <Text role="heading" heading={1} align="center" testID="messages.room-title">
-          {vm.name}
+          {vm.name ?? t('messages:row.group')}
         </Text>
         <View style={KIND}>
           <Icon name="lock" size="small" tone="secondary" />

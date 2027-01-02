@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
 import type { GroupStand, GroupView } from '@/lib/private-groups';
+import type { ChatView } from '@/lib/protected-chats';
 import { privateChat } from '@/test/private-chats';
 import { groupView } from '@/test/private-groups';
 
@@ -11,7 +12,7 @@ import { presentChatRow } from '../components/present-chat-row';
 import type { ChatThread } from '../data/chat-types';
 
 import type { ChatEntry } from './inbox.types';
-import { asSilent, withSealedRows } from './sealed-inbox.build';
+import { asSilent, byOwnNames, withSealedRows } from './sealed-inbox.build';
 
 vi.mock('react-native-safe-area-context', () =>
   vi.importActual('react-native-safe-area-context/lib/module/index.js'),
@@ -94,6 +95,30 @@ describe('a group somebody is out of', () => {
     expect(withSealedRows([], [out], { ...GROUPS, takesGroups: false })).toEqual([]);
     expect(withSealedRows([], [out], OPTIONS)).toEqual([]);
   });
+});
+
+it('calls each group what is signed in it, and a group where this device knows of no such name', () => {
+  const inList = (id: string, name: string | null) =>
+    ({
+      ...privateChat({ chat: id, kind: 'group', room: id, other: null }),
+      onScreen: { kind: 'group', chat: id },
+      group: groupView({ name }),
+    }) as ChatView;
+  const rows = [
+    row({}),
+    row({ kind: 'discussion', id: 'd', title: 'Ward 3' }),
+    ...['signed', 'unsigned', 'unknown'].map((id) =>
+      row({ kind: 'group', id, title: 'As the server says', personId: null }),
+    ),
+  ];
+  const named = byOwnNames(rows, [inList('signed', 'Library hours'), inList('unsigned', null)]);
+  expect(named.map((entry) => presentChatRow(entry, t, CTX, false).title)).toEqual([
+    'Dana Okafor',
+    'Ward 3',
+    'Library hours',
+    'Group',
+    'Group',
+  ]);
 });
 
 describe('the list with private chats', () => {

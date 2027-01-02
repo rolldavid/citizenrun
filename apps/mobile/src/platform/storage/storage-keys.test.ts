@@ -146,6 +146,7 @@ describe('storage keys', () => {
       { person },
       { person, answeredFor: toldUntil },
       { person, answeredFor: toldUntil, toldUntil, knowsMissing: true },
+      { person, backAt: toldUntil },
     ]) {
       expect(isValid(value)).toBe(true);
     }
@@ -156,6 +157,7 @@ describe('storage keys', () => {
       { person, answeredFor: null },
       { person, toldUntil: 'yesterday' },
       { person, knowsMissing: false },
+      { person, backAt: 'yesterday' },
     ]) {
       expect(isValid(value)).toBe(false);
     }

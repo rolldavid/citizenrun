@@ -23,6 +23,10 @@ function noteText(note: ChatNote, ctx: StampCtx): string {
       return t('sealed:line.newDevice', { name: note.name });
     case 'renamed':
       return t('sealed:line.renamed', { from: note.from, to: note.to });
+    case 'named':
+      return t('sealed:line.named', { name: note.name });
+    case 'away':
+      return t('sealed:line.away');
     case 'alsoNamed':
       return t('sealed:line.alsoNamed', { handle: note.handle });
     case 'formerDevice':

@@ -56,6 +56,11 @@ export function outOf(stand: GroupStand | null): GroupOut | null {
   return stand?.is === 'out' ? stand.how : null;
 }
 
+/** This device has a group of that room already, and none was begun. */
+export function isGroupExists(error: unknown): boolean {
+  return (error as { code?: unknown } | null)?.code === 'group_exists';
+}
+
 /** The chat of a room, on this device. */
 export function chatOfRoom(chats: readonly ChatView[] | undefined, room: string): ChatView | null {
   return chats?.find((chat) => chat.kind === 'group' && chat.room === room) ?? null;

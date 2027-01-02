@@ -14,7 +14,6 @@ import type {
   ThreadView,
 } from '@/lib/protected-chats';
 import type { FileOpening, FileView } from '@/lib/private-files';
-import type { GroupRenamed } from '@/lib/private-groups';
 import type { Href } from '@/lib/view-models/common.types';
 
 import { withFile } from './sealed-files.build';
@@ -179,7 +178,7 @@ export type SealedFiles = {
 };
 
 type Input = {
-  lines: readonly (LineView | GroupRenamed)[];
+  lines: readonly LineView[];
   conversationId: string;
   /** The texts that stood there as the chat was opened: what comes after them has just arrived. */
   openedWith: ReadonlySet<string>;
@@ -364,19 +363,30 @@ export function sealedLines(input: Input): {
         });
         break;
       }
-      // The name of a group is the room's. Nobody is said to have changed it: that is the server's word alone.
-      case 'renamed':
-        notes.push({ key: line.key, after, kind: 'renamed', from: line.before, to: line.name });
+      // The name somebody blocked has given a group is not read out here: it is empty.
+      case 'named':
+        if (line.name !== '') {
+          notes.push({ key: line.key, after, kind: 'named', name: line.name });
+        }
         break;
-      // Nothing was lost where it restarted. Who came, left and named a group is of groups alone.
+      // Nothing was lost where it restarted. Who came and left is of groups alone.
       case 'restarted':
       case 'people':
-      case 'named':
       case 'left':
         break;
     }
   }
   return { messages, standing, notes };
+}
+
+/**
+ * In a group, where somebody has come back to their chats with a passkey: behind the last text from before. What
+ * was sent from then until they were let in again reaches them from nobody. Null where none of before is held.
+ */
+export function awayNote(lines: readonly LineView[], backAt: string | undefined): ChatNote | null {
+  if (backAt === undefined) return null;
+  const before = lines.findLast((line) => line.type === 'text' && isoOf(line.time) < backAt);
+  return before?.type === 'text' ? { key: 'away', after: before.message, kind: 'away' } : null;
 }
 
 /** What a person is called: by handle where that is another one, else by name. */

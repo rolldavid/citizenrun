@@ -117,6 +117,8 @@ export type PlacesNote = {
   toldUntil?: string;
   /** They know that some of the messages are missing. */
   knowsMissing?: true;
+  /** A passkey opened their chats on this device then. */
+  backAt?: string;
 };
 
 /** A session that ended on this device and that the server may still keep. */

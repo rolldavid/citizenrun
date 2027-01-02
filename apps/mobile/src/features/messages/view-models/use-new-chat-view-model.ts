@@ -5,7 +5,7 @@ import { useIsFocused, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useMe } from '@/features/system';
-import { canMakeGroups, groupsNow } from '@/lib/private-groups-here';
+import { canMakeGroups, groupsNow, isGroupExists } from '@/lib/private-groups-here';
 import { assertRouterPath } from '@/lib/router-path';
 import { addressPendingShare, clearPendingShare, rememberRecipient } from '@/lib/share-handoff';
 import type { Href } from '@/lib/view-models/common.types';
@@ -16,7 +16,7 @@ import { useGroupActions } from '../data/use-groups';
 import { refreshSealed } from '../data/use-sealed-chats';
 
 import { EXPLORE_PATH, chatPath } from './chat-paths';
-import { nameErrorOf, pickOutcome, refusedName, refusedPeople } from './new-chat.build';
+import { nameErrorOf, nameOf, pickOutcome, refusedName, refusedPeople } from './new-chat.build';
 import type { NewChatStep, NewChatViewModel, SheetToast } from './new-chat.types';
 import { useChosenPeople } from './use-chosen-people';
 import { usePeopleSearch } from './use-people-search';
@@ -127,11 +127,18 @@ export function useNewChatViewModel({
       .then(async (room) => {
         const open = groupsNow(me);
         if (open === null || me === null) return room;
-        // Where it does not begin now, the page of the group begins it.
         await open.chats
-          .beginGroup({ room: room.id, chosen: inviteeIds, people: [me.id] })
-          .then(() => refreshSealed(client))
-          .catch(() => undefined);
+          .beginGroup({ room: room.id, name: nameOf(raw), chosen: inviteeIds, people: [me.id] })
+          .then(
+            () => refreshSealed(client),
+            (error: unknown) => {
+              // Where it does not begin now, the page of the group begins it. The room of another group is no
+              // new one: nothing is opened, and the next try asks for a room of its own.
+              if (!isGroupExists(error)) return;
+              lastTry.current = null;
+              throw error;
+            },
+          );
         return room;
       })
       .then(

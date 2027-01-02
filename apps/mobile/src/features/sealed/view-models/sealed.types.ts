@@ -18,6 +18,8 @@ export type ChatNote = { key: string; after: string | null } &
     | { kind: 'newDevice'; name: string; onCompare: () => void }
     /** The person goes by another name now than when this device first saw them. */
     | { kind: 'renamed'; from: string; to: string }
+    /** A group is called that from here on. */
+    | { kind: 'named'; name: string }
     /** Two accounts are known here by one name. It is true for both, and says nothing against either. */
     | { kind: 'alsoNamed'; handle: string; name: string; onCompare: () => void }
     /** The first text came from a device that is not on the person's list any more. */
@@ -33,6 +35,8 @@ export type ChatNote = { key: string; after: string | null } &
     /** From here on nobody but the people in the chat can read it. It stands once, over the first of it. */
     | { kind: 'encrypted' }
     | { kind: 'missed'; from: string; to: string }
+    /** In a group: its people send nothing again that went to a device somebody has lost. */
+    | { kind: 'away' }
   );
 
 /** How one message stands, where that is more than sent, on its way or failed. */
