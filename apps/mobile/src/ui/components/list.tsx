@@ -1020,6 +1020,18 @@ export function List<T>({
     // An older item that takes another height moves nobody who has gone up, however little.
     if (arrived ? reader.current.near : reader.current.resting) stayAtEnd();
   };
+  // The library tells once that the top was reached. Where a list that had ended there goes on after all,
+  // what is above is asked for without another scroll.
+  const reachedEnd = useRef(false);
+  const startReached = (): void => {
+    reachedEnd.current = status === 'end';
+    if (canLoadMore(status)) onEndReached?.();
+  };
+  useEffect(() => {
+    if (!canLoadMore(status) || !reachedEnd.current) return;
+    reachedEnd.current = false;
+    onEndReached?.();
+  }, [status, onEndReached]);
   const itemCount = useRef(items.length);
   const endFrame = useRef(0);
   useEffect(
@@ -1195,9 +1207,7 @@ export function List<T>({
               : {}),
             // Asked for a view ahead: who reads on seldom sees that something loads.
             onStartReachedThreshold: 1,
-            onStartReached: (): void => {
-              if (canLoadMore(status)) onEndReached?.();
-            },
+            onStartReached: startReached,
             onLoad: (): void => {
               opened.current = true;
             },

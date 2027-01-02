@@ -102,9 +102,13 @@ describe('how the passkey of the private chats stands', () => {
       await way.read();
       expect(way.now().copy?.isWaiting).toBe(true);
     }
-    now.copy = quiet;
-    await way.read();
-    expect(way.now().copy?.isWaiting).toBe(false);
+    // A tab of the version before answers without the time.
+    const { waitsSince: _, ...ofBefore } = quiet;
+    for (const waits of [quiet, ofBefore]) {
+      now.copy = waits as typeof quiet;
+      await way.read();
+      expect(way.now().copy?.isWaiting).toBe(false);
+    }
   });
 
   it('tells only of what changed, and keeps the newest answer', async () => {
