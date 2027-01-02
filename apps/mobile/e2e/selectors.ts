@@ -376,6 +376,10 @@ export const SELECTORS = {
     encrypted: 'messages.encrypted',
     // What stands in the place of the message bar where nothing can be written.
     barClosed: 'messages.composer-closed',
+    // A question in the place of the message bar, with its two answers.
+    question: 'messages.question',
+    questionYes: 'messages.question-yes',
+    questionNo: 'messages.question-no',
     // The sheet of a group: its members, what can be done about one, and the question before it.
     group: 'messages.group',
     groupBody: 'messages.group-body',
@@ -383,6 +387,9 @@ export const SELECTORS = {
     groupSave: 'messages.group-save',
     member: 'messages.member',
     memberRemove: 'messages.member-remove',
+    memberAdmin: 'messages.member-admin',
+    memberAnswer: 'messages.member-answer',
+    groupInvite: 'messages.group-invite',
     groupStay: 'messages.group-stay',
     groupConfirm: 'messages.group-confirm',
     // The unread count on the Messages entry point: Home's app bar, or the rail.

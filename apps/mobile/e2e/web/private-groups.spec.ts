@@ -9,7 +9,7 @@ import type { Browser, BrowserContext, Locator, Page } from '@playwright/test';
 import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
 import { signUpThroughApi } from './helpers/accounts.ts';
-import { apiHeaders, operationPath } from './helpers/api.ts';
+import { apiHeaders, operationPath, pathOf as pathOfOperation } from './helpers/api.ts';
 import { t } from './helpers/catalog.ts';
 import { clientAddress, newRunId } from './helpers/run-id.ts';
 
@@ -17,7 +17,7 @@ import { clientAddress, newRunId } from './helpers/run-id.ts';
 // server: it is made, joined from the list and from its page, written in by all of them, and left. Groups are
 // private for the whole stack once there is one, so this runs after everything else (playwright.config.ts).
 
-const { messages } = SELECTORS;
+const { messages, sealed } = SELECTORS;
 const ROOT = resolve(import.meta.dirname, '../../../..');
 /** The server keeps its switches for 30 seconds. */
 const SWITCHED_MS = 45_000;
@@ -49,7 +49,7 @@ const SIZES = {
   desktop: { viewport: { width: 1440, height: 900 }, colorScheme: 'dark' },
 } as const;
 
-type Person = { handle: string; context: BrowserContext; page: Page };
+type Person = { id: string; handle: string; context: BrowserContext; page: Page };
 
 function privateGroups(word: '--groups' | '--close'): void {
   const done = spawnSync('pnpm', ['exec', 'tsx', 'scripts/e2e-protected-chats.ts', word], {
@@ -69,11 +69,14 @@ async function somebody(browser: Browser, sent: string[]): Promise<Person> {
   const page = context.pages()[0] ?? (await context.newPage());
   context.on('request', (request) => sent.push(request.postData() ?? ''));
   const headers = await apiHeaders(page);
+  let id = '';
   await expect
     .poll(
       async () => {
         const answer = await page.request.get(operationPath('getMe'), { headers });
-        return MeSchema.parse(await answer.json()).flags.protectedGroups.enabled;
+        const me = MeSchema.parse(await answer.json());
+        ({ id } = me);
+        return me.flags.protectedGroups.enabled;
       },
       { timeout: SWITCHED_MS },
     )
@@ -88,7 +91,7 @@ async function somebody(browser: Browser, sent: string[]): Promise<Person> {
       { timeout: OPENED_MS },
     )
     .toBeGreaterThan(0);
-  return { handle, context, page };
+  return { id, handle, context, page };
 }
 
 /** On a phone a page under the one in view is kept, out of sight. */
@@ -179,6 +182,115 @@ async function presses(browser: Browser): Promise<void> {
     await expect(bubble(page, BEFORE)).toBeVisible({ timeout: OPENED_MS });
   });
   for (const { context } of [a, b]) await context.close();
+}
+
+async function joins({ page }: Person, path: string): Promise<void> {
+  await page.goto(path);
+  await seen(page, messages.invitedJoin).click({ timeout: OPENED_MS });
+  await expect(seen(page, messages.invitedRoom)).toHaveCount(0);
+}
+
+async function opensPeople({ page }: Person): Promise<void> {
+  await seen(page, messages.menu).click();
+  await page.getByRole('menuitem', { name: t('messages:members.title') }).click();
+  await expect(page.getByTestId(messages.member).first()).toBeVisible();
+}
+
+const closesPeople = ({ page }: Person): Promise<void> =>
+  page.getByRole('button', { name: t('common:done') }).click();
+
+/** What only a person can say of a group, and who runs it after its owner. */
+async function questions(browser: Browser): Promise<void> {
+  const a = await somebody(browser, []);
+  const b = await somebody(browser, []);
+  const c = await somebody(browser, []);
+  await a.page.goto('/chats');
+  await makes(a.page, [b], GROUP);
+  const path = pathOf(a.page);
+  const room = path.split('/').at(-1) ?? '';
+  const row = (of: Person, who: Person): Locator =>
+    of.page.getByTestId(messages.member).filter({ hasText: who.handle });
+  await expect(seen(a.page, messages.composer)).toBeVisible({ timeout: OPENED_MS });
+  await joins(b, path);
+  await looksAgain(a.page);
+  await expect(seen(b.page, messages.composer)).toBeVisible({ timeout: OPENED_MS });
+
+  await test.step('somebody whom no device has chosen is asked about, and a no keeps them outside', async () => {
+    // The room is told, and the device of the one who invites hears nothing of it.
+    const answer = await a.page.request.post(pathOfOperation('inviteToGroup', room), {
+      headers: await apiHeaders(a.page),
+      data: { inviteeIds: [c.id] },
+    });
+    expect(answer.ok()).toBe(true);
+    await joins(c, path);
+    await looksAgain(a.page);
+    const question = seen(a.page, messages.question);
+    await expect(question).toContainText(c.handle, { timeout: OPENED_MS });
+    await expectNoA11yViolations(a.page);
+    await picture(a.page, '21-asked');
+    await seen(a.page, messages.questionNo).click();
+    await expect(question).toHaveCount(0, { timeout: LIVE_MS });
+    await say(a.page, BEFORE, [b.page]);
+    await expect(seen(c.page, messages.barClosed)).toHaveText(t('sealed:shut.joining'));
+  });
+
+  await test.step('their row leads back to the question, and a yes lets them in', async () => {
+    await opensPeople(a);
+    await expect(row(a, c)).toContainText(t('sealed:group.notIn'));
+    await picture(a.page, '22-not-in');
+    await row(a, c).click();
+    await picture(a.page, '23-person');
+    await a.page.getByTestId(messages.memberAnswer).click();
+    await expect(seen(a.page, messages.question)).toContainText(c.handle);
+    // A question that has just come takes no press for a moment.
+    await a.page.waitForTimeout(REST_MS);
+    await seen(a.page, messages.questionYes).click();
+    await expect(seen(c.page, messages.composer)).toBeVisible({ timeout: OPENED_MS });
+    await say(c.page, HELLO, [a.page, b.page]);
+    await expect(bubble(c.page, BEFORE)).toHaveCount(0);
+  });
+
+  await test.step('an admin can invite, by the keys as well', async () => {
+    await opensPeople(a);
+    await row(a, b).click();
+    await a.page.getByTestId(messages.memberAdmin).click();
+    await expect(row(a, b)).toContainText(t('messages:members.admin'), { timeout: LIVE_MS });
+    await closesPeople(a);
+    await opensPeople(b);
+    await expect(b.page.getByTestId(messages.groupInvite)).toBeVisible({ timeout: OPENED_MS });
+    await closesPeople(b);
+    for (const { page } of [a, b, c]) await expect(seen(page, messages.question)).toHaveCount(0);
+  });
+
+  await test.step('the owner chooses who takes over, and is out', async () => {
+    await seen(a.page, messages.menu).click();
+    await a.page.getByRole('menuitem', { name: t('sealed:group.leave') }).click();
+    await picture(a.page, '24-successor');
+    await row(a, b).click();
+    await a.page.getByTestId(messages.groupConfirm).click();
+    await expect.poll(() => pathOf(a.page), { timeout: LIVE_MS }).toBe('/chats');
+    await expect(seen(a.page, messages.row)).toContainText(t('sealed:group.left'), {
+      timeout: OPENED_MS,
+    });
+    await opensPeople(b);
+    await expect(row(b, b)).toContainText(t('messages:members.owner'), { timeout: OPENED_MS });
+    await expect(row(b, a)).toHaveCount(0, { timeout: OPENED_MS });
+    await picture(b.page, '25-owner');
+    await closesPeople(b);
+    await say(b.page, AFTER, [c.page]);
+  });
+
+  await test.step('whoever reports the group leaves it', async () => {
+    await seen(c.page, messages.menu).click();
+    await c.page.getByRole('menuitem', { name: t('messages:room.report') }).click();
+    await picture(c.page, '26-report');
+    await c.page.getByTestId(sealed.reportConfirm).click();
+    await expect.poll(() => pathOf(c.page), { timeout: LIVE_MS }).toBe('/chats');
+    await expect(seen(c.page, messages.row)).toContainText(t('sealed:group.left'), {
+      timeout: OPENED_MS,
+    });
+  });
+  for (const { context } of [a, b, c]) await context.close();
 }
 
 async function journey(browser: Browser): Promise<void> {
@@ -320,6 +432,10 @@ test.describe('private groups', () => {
       test('three people, from making it to leaving it', async ({ browser }) => {
         test.setTimeout(JOURNEY_MS);
         await journey(browser);
+      });
+      test('a question, an admin, another owner and a report', async ({ browser }) => {
+        test.setTimeout(JOURNEY_MS);
+        await questions(browser);
       });
       test('a press before everything is known is not lost', async ({ browser }) => {
         test.setTimeout(JOURNEY_MS);
