@@ -5741,4 +5741,34 @@ describe('arrangement district bridge and four-way district-line coverage breakd
     expect(byKey.get('WI|census:115067|city-council')?.arrangement).toBe('mixed'); // Platteville
     expect(byKey.get('WI|census:184094|city-council')?.arrangement).toBe('at_large'); // Monroe
   });
+
+  it('verifies grounded board shapes for newly mapped CT, ME, WA, PA, NY, MO, CO, NC, VA, and HI jurisdictions', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const byKey = new Map(
+      file.sizes.map((r) => [`${r.state}|${r.unit_key}|${r.office_type_id}`, r] as const),
+    );
+
+    for (const [key, seats, arrangement] of [
+      ['CT|census:161447|city-council', 30, 'district'], // New Haven
+      ['CT|census:161438|city-council', 21, 'mixed'], // Danbury (14 ward + 7 at-large)
+      ['ME|census:166160|city-council', 9, 'mixed'], // Portland (5 district + 3 at-large + mayor)
+      ['ME|census:166152|county-commission', 5, 'district'], // Franklin County (2024 expansion)
+      ['WA|census:184255|city-council', 9, 'mixed'], // Seattle (7 district + 2 at-large)
+      ['WA|census:209716|county-commission', 9, 'district'], // King County
+      ['PA|census:133470|city-council', 9, 'district'], // Pittsburgh
+      ['PA|census:193970|county-commission', 15, 'mixed'], // Allegheny County (13 district + 2 at-large)
+      ['NY|census:186634|city-council', 9, 'district'], // Buffalo
+      ['NY|census:131239|city-council', 9, 'mixed'], // Rochester (4 district + 5 at-large)
+      ['MO|census:186236|city-council', 12, 'mixed'], // Kansas City (6 district + 6 at-large)
+      ['MO|census:168767|county-commission', 7, 'district'], // St. Louis County
+      ['MN|census:167605|city-council', 7, 'district'], // Saint Paul
+      ['CO|census:194644|city-council', 10, 'mixed'], // Aurora (6 ward + 4 at-large)
+      ['NC|census:194744|city-council', 8, 'district'], // Winston-Salem
+      ['VA|census:114514|county-commission', 10, 'mixed'], // Fairfax County (9 district + 1 at-large Chair)
+      ['HI|census:189877|county-commission', 9, 'at_large'], // Maui County (9 residency areas elected countywide at-large)
+    ] as const) {
+      expect(byKey.get(key), key).toMatchObject({ seats, arrangement });
+    }
+    expect(byKey.get('ME|census:166160|city-council')?.mayor_in_number).toBe(true);
+  });
 });

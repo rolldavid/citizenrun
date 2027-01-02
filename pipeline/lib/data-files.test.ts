@@ -5470,7 +5470,7 @@ describe('data/non-census-units.yaml', () => {
     expect(byKey.get('ri-district-municipalities-council-districts')?.unit_map?.['Coventry']).toBe(
       '4400318640',
     );
-    expect(sources.filter((entry) => entry.state_geoid !== undefined)).toHaveLength(12);
+    expect(sources.filter((entry) => entry.state_geoid !== undefined)).toHaveLength(13);
 
     const wholeUnits = await loadWholeUnitDistricts();
     expect(wholeUnits.filter((row) => row.state === 'KY')).toHaveLength(13);

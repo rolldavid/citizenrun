@@ -1512,4 +1512,80 @@ describe('wards', () => {
       expect(formatWardLabel('Central District', sdSf)).toBe('Central District');
     }
   });
+
+  it('covers all 50 US states plus DC and registers CT, ME, and multi-state city, county, and regional GIS layers cleanly', async () => {
+    const entries = await loadBoundarySources();
+    const byKey = new Map(entries.map((e) => [e.key, e]));
+
+    // Confirm 50/50 US states + DC are represented in data/boundary_sources.yaml.
+    const stateFipsSet = new Set<string>();
+    for (const entry of entries) {
+      const fips = (
+        entry.place_geoid ??
+        entry.county_geoid ??
+        entry.school_geoid ??
+        entry.cousub_geoid ??
+        entry.state_geoid ??
+        entry.state_fips ??
+        ''
+      ).slice(0, 2);
+      if (fips !== '') stateFipsSet.add(fips);
+    }
+    expect(stateFipsSet.size).toBe(51);
+    expect(stateFipsSet.has('09')).toBe(true); // CT
+    expect(stateFipsSet.has('23')).toBe(true); // ME
+
+    // CT municipal wards (New Haven 30 wards, Danbury 7 wards).
+    const nh = byKey.get('ct-new-haven-wards');
+    expect(nh?.place_geoid).toBe('0952000');
+    if (nh !== undefined) expect(formatWardLabel('30', nh)).toBe('Ward 30');
+    const danbury = byKey.get('ct-danbury-wards');
+    expect(danbury?.place_geoid).toBe('0918430');
+    if (danbury !== undefined) expect(formatWardLabel('7', danbury)).toBe('Ward 7');
+
+    // ME county commissioners (16 counties; Franklin superseded by 2024 5-district map) + Portland.
+    const meCounty = byKey.get('me-county-commissioner-districts');
+    expect(meCounty?.state_fips).toBe('23');
+    expect(Object.keys(meCounty?.unit_map ?? {})).toHaveLength(16);
+    expect(meCounty?.exclude_geoids).toEqual(['23007']);
+    const meFranklin = byKey.get('me-franklin-county-commissioner-districts');
+    expect(meFranklin?.county_geoid).toBe('23007');
+    if (meFranklin !== undefined) expect(formatWardLabel('5', meFranklin)).toBe('District 5');
+    const mePortland = byKey.get('me-portland-council-districts');
+    expect(mePortland?.place_geoid).toBe('2360545');
+    if (mePortland !== undefined) expect(formatWardLabel('5', mePortland)).toBe('District 5');
+
+    // Multi-state city, county, and regional GIS layers.
+    for (const [key, expectedGeoid, sampleRaw, expectedLabel] of [
+      ['wa-seattle-council-districts', '5363000', '7', 'District 7'],
+      ['wa-king-county-council-districts', '53033', '9', 'District 9'],
+      ['pa-pittsburgh-council-districts', '4261000', '9', 'District 9'],
+      ['pa-allegheny-county-council-districts', '42003', '13', 'District 13'],
+      ['ny-buffalo-council-districts', '3611000', 'DELAWARE', 'Delaware District'],
+      ['ny-rochester-council-districts', '3663000', 'NW', 'Northwest District'],
+      ['mo-kansas-city-council-districts', '2938000', '6', 'District 6'],
+      ['mo-st-louis-county-council-districts', '29189', '7', 'District 7'],
+      ['mn-saint-paul-wards', '2758000', '7', 'Ward 7'],
+      ['co-aurora-wards', '0804000', 'VI', 'Ward VI'],
+      ['nc-winston-salem-wards', '3775000', 'Southeast', 'Southeast Ward'],
+      ['va-fairfax-county-supervisor-districts', '51059', 'MOUNT VERNON', 'Mount Vernon District'],
+      [
+        'hi-maui-county-council-districts',
+        '15009',
+        'West Maui Residency Area',
+        'West Maui Residency Area',
+      ],
+      ['or-metro-council-districts', '41', '6', 'District 6'],
+    ] as const) {
+      const entry = byKey.get(key);
+      expect(entry, key).toBeDefined();
+      if (entry !== undefined) {
+        const geoid =
+          entry.place_geoid ?? entry.county_geoid ?? entry.school_geoid ?? entry.state_geoid;
+        expect(geoid, key).toBe(expectedGeoid);
+        expect(formatWardLabel(sampleRaw, entry), key).toBe(expectedLabel);
+      }
+    }
+    expect(byKey.get('hi-maui-county-council-districts')?.voters).toBe('whole_unit');
+  });
 });

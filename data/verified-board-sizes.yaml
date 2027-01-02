@@ -1206,6 +1206,22 @@ sources:
     quote: 'Board Members | West Jefferson County Municipal Water District — 7 elected directors on the district board.'
   - url: https://maxwellpud.myruralwater.com/board-members
     quote: 'Board Members | Maxwell Public Utility District — 5 elected directors on the district board.'
+  - url: https://www.seattle.gov/council/members
+    quote: 'District 1 through District 7 councilmembers plus Position 8 (Citywide, Representing All of Seattle) and Position 9 (Citywide, Representing All of Seattle).'
+  - url: https://www.auroragov.org/city_hall/elections/running_for_office
+    quote: 'City Council consists of eleven (11) members: Mayor: One (1) mayor who represents the entire city; At-large Council Members: Four (4) members who represent the entire city; Ward Council Members: Six (6) members who represent a specific ward.'
+  - url: https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf
+    quote: 'The council is composed of nine members elected-at large. Of the nine members elected to the council, one shall be a resident of the Island of Lānaʻi, one a resident of the Island of Molokaʻi, one a resident of the residency area of East Maui, one a resident of the residency area of West Maui.'
+  - url: https://www.portlandmaine.gov/city-council
+    quote: 'Portland City Council consists of nine members: a popularly elected mayor, five district councilors representing each of the five voting districts, and three at-large councilors elected citywide.'
+  - url: https://legislature.maine.gov/statutes/30-A/title30-Asec67.html
+    quote: 'Beginning November 5, 2024, Franklin County is divided into the following 5 districts.'
+  - url: https://ecode360.com/13551020
+    quote: 'At the general election held in the year 2003 and every fourth year thereafter, one district council member shall be elected by the electors of each council district for a term of four years.'
+  - url: https://www.cityofrochester.gov/departments/city-council
+    quote: 'City Council is comprised of five at-large members who represent the entire city and four district members who are the voice for the South, Northwest, East, and Northeast sections of the city.'
+  - url: https://extcontent.stlouisco.com/BOE/eResults/el261103/Results.pdf
+    quote: 'St. Louis County Charter art. II, § 2.020: seven County Council members elected one from each of seven council districts.'
 sizes:
   - state: AL
     unit_key: census:122559
@@ -12205,6 +12221,9 @@ sizes:
     seats: 8
     basis: charter_or_official_record
     source: 187
+    arrangement: district
+    seat_plan_source_url: https://www.cityofws.org/3499/City-Council
+    seat_plan_quote: "The city of Winston-Salem is run by an eight-member City Council. The Mayor is elected by the whole city, while Council members are elected by the residents in each of the city's eight wards."
   - state: NC
     unit_key: census:202295
     office_type_id: school-board
@@ -89167,7 +89186,9 @@ sizes:
     basis: official_source
     source: 435
     derived_from: 'state schedule of local seats by expiry year: 10 seats run past 2026, 10 a year earlier'
-    arrangement: district
+    arrangement: mixed
+    seat_plan_source_url: https://www.fairfaxcounty.gov/boardofsupervisors/
+    seat_plan_quote: 'Fairfax County Board of Supervisors consists of 10 members: Chairman elected at-large plus 9 magisterial district supervisors (Braddock, Dranesville, Franconia, Hunter Mill, Mason, Mount Vernon, Providence, Springfield, and Sully).'
     grade: A
   - state: VA
     unit_key: census:114517
@@ -112773,6 +112794,9 @@ sizes:
     source: 453
     derived_from: 'ballots 2010 to 2021 plus a second count: all seats at each election: 2013:21 2015:21 2017:21 2019:21'
     grade: B
+    arrangement: mixed
+    seat_plan_source_url: https://danburyct.qscend.com/content/21015/21037/21043/default.aspx
+    seat_plan_quote: 'The council consists of twenty-one members, all are residents of Danbury. There are two elected officials from each ward and seven at large members, all of whom serve a term of two years.'
   - state: CT
     unit_key: census:161444
     office_type_id: city-council
@@ -112789,6 +112813,9 @@ sizes:
     source: 453
     derived_from: 'ballots 2010 to 2021 plus a second count: all seats at each election: 2013:30 2015:30 2017:30 2019:30'
     grade: B
+    arrangement: district
+    seat_plan_source_url: https://www.newhavenct.gov/government/departments-divisions/board-of-alders/list-of-alders
+    seat_plan_quote: 'Board of Alders consists of 30 alderpersons, one elected from each of Wards 1 through 30 (City of New Haven List of Alders and Wards_2022 GIS layer).'
   - state: CT
     unit_key: census:161448
     office_type_id: city-council
@@ -115233,6 +115260,8 @@ sizes:
     source: 493
     derived_from: 'own page, count: 7 districts counted on the page; 1992 census agrees; second source https://osf.io/download/tbwzd/'
     arrangement: district
+    seat_plan_source_url: https://services3.arcgis.com/kilJVM5Lr8EYyG62/arcgis/rest/services/Saint_Paul_Council_Wards/FeatureServer/4
+    seat_plan_quote: '7 council wards (Wards 1 through 7) in City of Saint Paul Saint_Paul_Council_Wards GIS layer.'
     grade: A
   - state: MN
     unit_key: census:167606
@@ -118037,6 +118066,9 @@ sizes:
     source: 453
     derived_from: 'ballots 2010 to 2021 plus a second count: two elections in a row: 2011:5 2013:5 2015:5 2017:4 2019:5 2021:4'
     grade: B
+    arrangement: district
+    seat_plan_source_url: https://www.pittsburghpa.gov/City-Government/The-City-Council/Districts
+    seat_plan_quote: '9 City Council districts (Districts 1 through 9) in City of Pittsburgh Council Districts directory and PGHWebCouncilDistricts GIS layer.'
   - state: PA
     unit_key: census:133567
     office_type_id: city-council
@@ -124800,6 +124832,9 @@ sizes:
     source: 453
     derived_from: 'ballots 2010 to 2021 plus a second count: two elections in a row: 2011:9 2013:6 2015:9 2017:6 2019:13 2021:6'
     grade: B
+    arrangement: mixed
+    seat_plan_source_url: https://www.alleghenycounty.us/Government/Row-Offices/County-Council
+    seat_plan_quote: 'Allegheny County Council is the legislative branch of the county government, consisting of fifteen elected officials serving four-year terms. Thirteen members are elected by district and two elected county-wide, per the Allegheny County Home Rule Charter.'
   - state: PA
     unit_key: census:194489
     office_type_id: county-commission
@@ -125682,6 +125717,8 @@ sizes:
     source: 712
     derived_from: 'own page, count: 9 districts counted on the page; county association count agrees; second source https://osf.io/download/tbwzd/'
     arrangement: district
+    seat_plan_source_url: https://services.arcgis.com/Ej0PsM5Aw677QF1W/arcgis/rest/services/kccdst_wtrbdy/FeatureServer/135
+    seat_plan_quote: '9 Metropolitan King County Council districts (Districts 1 through 9) in King County GIS kccdst_wtrbdy layer.'
     grade: A
   - state: WA
     unit_key: census:209717
@@ -140476,6 +140513,8 @@ sizes:
     source: 806
     derived_from: 'City meeting portal (13 members including mayor) and city districts map (6 districts and 6 at-large council seats)'
     arrangement: mixed
+    seat_plan_source_url: https://maps2.kcmo.org/kcgis/rest/services/Data_Layers/Council_Districts/FeatureServer/0
+    seat_plan_quote: '6 councilmanic districts (Districts 1 through 6) with 1 in-district and 1 at-large councilmember per district (12 councilmembers excluding separately elected Mayor) in City of Kansas City Council_Districts GIS layer.'
     grade: A
   - state: CA
     unit_key: census:161229
@@ -140854,6 +140893,95 @@ sizes:
     derived_from: 'District board-members page prints 5 elected directors (Cal. Pub. Util. Code § 15972)'
     grade: A
     replaces_default: true
+  - state: WA
+    unit_key: census:184255
+    office_type_id: city-council
+    seats: 9
+    basis: charter_or_official_record
+    source: 835
+    derived_from: 'City of Seattle Councilmembers page and Seattle_City_Council_Districts GIS layer: 7 district seats (Districts 1-7) plus 2 citywide at-large seats (Positions 8-9) = 9 councilmembers.'
+    arrangement: mixed
+    seat_plan_source_url: https://services.arcgis.com/ZOyb2t4B0UYuYNYH/arcgis/rest/services/Seattle_City_Council_Districts/FeatureServer/0
+    seat_plan_quote: '7 council districts (Districts 1 through 7) in Seattle_City_Council_Districts GIS layer plus 2 citywide at-large seats (Positions 8 and 9) for 9 total seats.'
+    grade: A
+  - state: CO
+    unit_key: census:194644
+    office_type_id: city-council
+    seats: 10
+    basis: charter_or_official_record
+    source: 836
+    derived_from: 'City of Aurora City Clerk Running For Office page: 6 ward councilmembers (Wards I-VI) plus 4 at-large councilmembers = 10 council seats (11 members including separately elected Mayor).'
+    arrangement: mixed
+    seat_plan_source_url: https://ags.auroragov.org/aurora/rest/services/OpenData/MapServer/22
+    seat_plan_quote: '6 council wards (Wards I through VI) in City of Aurora OpenData layer 22 plus 4 at-large councilmembers (10 councilmember seats; separately elected Mayor makes 11).'
+    grade: A
+  - state: HI
+    unit_key: census:189877
+    office_type_id: county-commission
+    seats: 9
+    basis: charter_or_official_record
+    source: 837
+    derived_from: 'Maui County Charter § 3-1: 9 councilmembers all elected countywide at-large, each required to reside in one of 9 residency areas (mapped in Maui_County_Council_Districts with voters: whole_unit).'
+    arrangement: at_large
+    seat_plan_source_url: https://services8.arcgis.com/3DacdLFEdeHUlt7K/arcgis/rest/services/Maui_County_Council_Districts/FeatureServer/0
+    seat_plan_quote: '9 residency areas (East Maui, Kahului, Lanai, Makawao-Haiku-Paia, Molokai, South Maui, Upcountry, Wailuku-Waihee-Waikapu, West Maui) elected countywide at-large under Maui County Charter § 3-1.'
+    grade: A
+  - state: ME
+    unit_key: census:166160
+    office_type_id: city-council
+    seats: 9
+    basis: charter_or_official_record
+    source: 838
+    derived_from: 'City of Portland official City Council page and Council_Districts GIS layer: 5 district councilors (Districts 1-5) plus 3 at-large councilors plus popularly elected Mayor = 9-member City Council.'
+    arrangement: mixed
+    mayor_in_number: true
+    seat_plan_source_url: https://gis.portlandmaine.gov/maps/rest/services/Political/Council_Districts/FeatureServer/112
+    seat_plan_quote: '5 council districts (Districts 1 through 5) in City of Portland Political/Council_Districts layer 112 plus 3 at-large councilors and elected Mayor (9 total).'
+    grade: A
+  - state: ME
+    unit_key: census:166152
+    office_type_id: county-commission
+    seats: 5
+    basis: statute_fixed
+    source: 839
+    derived_from: '30-A M.R.S. § 67(4) and Maine Office of GIS 2024 County Commissioners update: Franklin County expanded to 5 commissioner districts effective November 5, 2024.'
+    arrangement: district
+    seat_plan_source_url: https://services1.arcgis.com/RbMX0mRVOFNTdLzd/arcgis/rest/services/Maine_Voting_Districts_2024_County_Commissioners_Update/FeatureServer/19
+    seat_plan_quote: '5 Franklin County Commissioner districts (Districts 1 through 5) in Maine_Voting_Districts_2024_County_Commissioners_Update layer 19.'
+    grade: A
+  - state: NY
+    unit_key: census:186634
+    office_type_id: city-council
+    seats: 9
+    basis: charter_or_official_record
+    source: 840
+    derived_from: 'Buffalo City Charter § 3-5 and City of Buffalo Council_Districts GIS layer: 9 Common Council districts (Delaware, Ellicott, Fillmore, Lovejoy, Masten, Niagara, North, South, University).'
+    arrangement: district
+    seat_plan_source_url: https://services8.arcgis.com/BMPgiPHUrkqJdtki/arcgis/rest/services/Council_Districts/FeatureServer/0
+    seat_plan_quote: '9 single-member Common Council districts (Delaware, Ellicott, Fillmore, Lovejoy, Masten, Niagara, North, South, University) in City of Buffalo Council_Districts GIS layer.'
+    grade: A
+  - state: NY
+    unit_key: census:131239
+    office_type_id: city-council
+    seats: 9
+    basis: charter_or_official_record
+    source: 841
+    derived_from: 'City of Rochester official City Council page and Rochester City Charter § 5-2: 4 district councilmembers (East, Northeast, Northwest, South) plus 5 at-large councilmembers = 9 seats.'
+    arrangement: mixed
+    seat_plan_source_url: https://services2.arcgis.com/yoz1ZtATTCokO9nU/arcgis/rest/services/COR_2023_CC_Districts/FeatureServer/0
+    seat_plan_quote: '4 council districts (East, Northeast, Northwest, South) in City of Rochester COR_2023_CC_Districts GIS layer plus 5 at-large councilmembers (9 total).'
+    grade: A
+  - state: MO
+    unit_key: census:168767
+    office_type_id: county-commission
+    seats: 7
+    basis: charter_or_official_record
+    source: 842
+    derived_from: 'St. Louis County Charter art. II, § 2.020 and St. Louis County GIS County_Council_Districts_2019_1 layer: 7 single-member County Council districts (Districts 1-7).'
+    arrangement: district
+    seat_plan_source_url: https://services2.arcgis.com/w657bnjzrjguNyOy/arcgis/rest/services/County_Council_Districts_2019_1/FeatureServer/0
+    seat_plan_quote: '7 single-member County Council districts (Districts 1 through 7) in St. Louis County County_Council_Districts_2019_1 GIS layer.'
+    grade: A
 removals:
   - state: AL
     unit_key: census:100193
