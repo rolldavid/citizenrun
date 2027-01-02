@@ -724,4 +724,250 @@ describe('pay decision stage classification and proposal exclusion', () => {
       'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=23271',
     );
   });
+
+  it('promotes fifty live-verified authority rules to official_text with statutory corrections', () => {
+    const rules = loadPayAuthorityRules();
+    const summary = summarizePayAuthorityCoverage(rules);
+    expect(summary.officialTextRules).toBeGreaterThanOrEqual(194);
+
+    // Structured multi-tier statutory caps verified verbatim on live .gov pages.
+    expect(
+      findPayAuthorityStructuredPay(
+        {
+          state: 'AL',
+          jurisdiction_kind: 'school_district',
+          office_type_id: 'school-board',
+          special_district_function: null,
+          population: 25_000,
+          placeholder: false,
+        },
+        rules,
+        NOW,
+      ),
+    ).toMatchObject({
+      kind: 'max',
+      amount_cents: 90_000,
+      period: 'month',
+      annual_cap_cents: 1_080_000,
+    });
+
+    expect(
+      findPayAuthorityStructuredPay(
+        {
+          state: 'NE',
+          jurisdiction_kind: 'special_district',
+          office_type_id: 'special-district-board',
+          special_district_function: 'ELECTRIC POWER',
+          population: null,
+          placeholder: false,
+        },
+        rules,
+        NOW,
+      ),
+    ).toMatchObject({
+      kind: 'max',
+      amount_cents: 2_688_000,
+      period: 'year',
+      annual_cap_cents: 2_688_000,
+    });
+
+    expect(
+      findPayAuthorityStructuredPay(
+        {
+          state: 'NV',
+          jurisdiction_kind: 'special_district',
+          office_type_id: 'special-district-board',
+          special_district_function: 'OTHER MULTI',
+          population: null,
+          placeholder: false,
+        },
+        rules,
+        NOW,
+      ),
+    ).toMatchObject({
+      kind: 'max',
+      amount_cents: 1_450_000,
+      period: 'year',
+      annual_cap_cents: 1_450_000,
+    });
+
+    // Statutory authority & URL corrections caught by live official-text inspection.
+    const utCounty = findPayAuthorityFallback(
+      {
+        state: 'UT',
+        jurisdiction_kind: 'county',
+        office_type_id: 'sheriff',
+        special_district_function: null,
+        population: 50_000,
+        placeholder: false,
+      },
+      rules,
+      NOW,
+    );
+    expect(utCounty?.set_by).toBe('county_board');
+    expect(utCounty?.meta.rule_citation).toContain('17-66-401');
+    expect(utCounty?.meta.confidence).toBe('medium');
+
+    const wiSchool = findPayAuthorityFallback(
+      {
+        state: 'WI',
+        jurisdiction_kind: 'school_district',
+        office_type_id: 'school-board',
+        special_district_function: null,
+        population: 12_000,
+        placeholder: false,
+      },
+      rules,
+      NOW,
+    );
+    expect(wiSchool?.set_by).toBe('voters');
+    expect(wiSchool?.meta.confidence).toBe('medium');
+
+    const maSchool = findPayAuthorityFallback(
+      {
+        state: 'MA',
+        jurisdiction_kind: 'school_district',
+        office_type_id: 'school-board',
+        special_district_function: null,
+        population: 20_000,
+        placeholder: false,
+      },
+      rules,
+      NOW,
+    );
+    expect(maSchool?.set_by).toBe('governing_body');
+    expect(
+      findPayAuthorityStructuredPay(
+        {
+          state: 'MA',
+          jurisdiction_kind: 'school_district',
+          office_type_id: 'school-board',
+          special_district_function: null,
+          population: 20_000,
+          placeholder: false,
+        },
+        rules,
+        NOW,
+      ),
+    ).toBeNull();
+
+    const njFire = findPayAuthorityFallback(
+      {
+        state: 'NJ',
+        jurisdiction_kind: 'special_district',
+        office_type_id: 'fire-district-board',
+        special_district_function: 'LOCAL FIRE',
+        population: null,
+        placeholder: false,
+      },
+      rules,
+      NOW,
+    );
+    expect(njFire?.set_by).toBe('district_board');
+
+    const sdSoil = findPayAuthorityFallback(
+      {
+        state: 'SD',
+        jurisdiction_kind: 'special_district',
+        office_type_id: 'soil-water-conservation-board',
+        special_district_function: 'SOIL',
+        population: null,
+        placeholder: false,
+      },
+      rules,
+      NOW,
+    );
+    expect(sdSoil?.set_by).toBe('district_board');
+
+    // MD school boards: Educ. § 4-107(e) bars compensation unless set by county statute in Title 3;
+    // never emit false school_board authority or fabricated $0 unpaid.
+    const mdSchoolRule = rules.find((r) => r.key === 'md-school-district');
+    expect(mdSchoolRule?.verified).toBe('official_text');
+    expect(mdSchoolRule?.source_url).toBe(
+      'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=4-107',
+    );
+    expect(mdSchoolRule?.set_by).toBeNull();
+    expect(
+      findPayAuthorityFallback(
+        {
+          state: 'MD',
+          jurisdiction_kind: 'school_district',
+          office_type_id: 'school-board',
+          special_district_function: null,
+          population: 80_000,
+          placeholder: false,
+        },
+        rules,
+        NOW,
+      ),
+    ).toBeNull();
+    expect(
+      findPayAuthorityStructuredPay(
+        {
+          state: 'MD',
+          jurisdiction_kind: 'school_district',
+          office_type_id: 'school-board',
+          special_district_function: null,
+          population: 80_000,
+          placeholder: false,
+        },
+        rules,
+        NOW,
+      ),
+    ).toBeNull();
+
+    // Rescued KY and LA official URLs (replacing mismatched statute IDs).
+    expect(rules.find((r) => r.key === 'ky-city')?.source_url).toBe(
+      'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=25172',
+    );
+    expect(rules.find((r) => r.key === 'la-county-board')?.source_url).toBe(
+      'https://www.legis.la.gov/legis/Law.aspx?d=88699',
+    );
+    expect(rules.find((r) => r.key === 'la-county-officers')?.source_url).toBe(
+      'https://www.legis.la.gov/legis/Law.aspx?d=78084',
+    );
+
+    // Newly promoted MI and CO local authority rules resolve with medium confidence.
+    for (const sample of [
+      {
+        state: 'MI',
+        jurisdiction_kind: 'city',
+        office_type_id: 'mayor',
+        expected: 'governing_body',
+      },
+      {
+        state: 'MI',
+        jurisdiction_kind: 'county',
+        office_type_id: 'sheriff',
+        expected: 'county_board',
+      },
+      {
+        state: 'MI',
+        jurisdiction_kind: 'county',
+        office_type_id: 'county-commission',
+        expected: 'county_board',
+      },
+      {
+        state: 'CO',
+        jurisdiction_kind: 'city',
+        office_type_id: 'city-council',
+        expected: 'governing_body',
+      },
+    ]) {
+      const res = findPayAuthorityFallback(
+        {
+          state: sample.state,
+          jurisdiction_kind: sample.jurisdiction_kind,
+          office_type_id: sample.office_type_id,
+          special_district_function: null,
+          population: 25_000,
+          placeholder: false,
+        },
+        rules,
+        NOW,
+      );
+      expect(res?.set_by, `${sample.state}:${sample.office_type_id}`).toBe(sample.expected);
+      expect(res?.meta.confidence, `${sample.state}:${sample.office_type_id}`).toBe('medium');
+    }
+  });
 });
