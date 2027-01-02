@@ -496,8 +496,20 @@ export function buildStatePersonCycles(input: {
     const rawSpent = figures?.spentCents ?? input.totalSpentCentsOf?.(personKey, cycle) ?? null;
     const totalSpentCents =
       rawSpent !== null && Number.isSafeInteger(rawSpent) && rawSpent >= 0 ? rawSpent : null;
-    const rawCash = figures?.closingCashCents ?? null;
-    const rawDebts = figures?.debtsCents ?? null;
+    const rawCash =
+      figures?.closingCashCents !== null &&
+      figures?.closingCashCents !== undefined &&
+      Number.isSafeInteger(figures.closingCashCents) &&
+      figures.closingCashCents >= 0
+        ? figures.closingCashCents
+        : null;
+    const rawDebts =
+      figures?.debtsCents !== null &&
+      figures?.debtsCents !== undefined &&
+      Number.isSafeInteger(figures.debtsCents) &&
+      figures.debtsCents >= 0
+        ? figures.debtsCents
+        : null;
     const balancesAsOf =
       rawCash !== null || rawDebts !== null
         ? (figures?.periodTo ?? figures?.reportDate ?? null)
