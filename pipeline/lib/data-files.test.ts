@@ -4913,6 +4913,7 @@ describe('data/filings/season-2027.yaml', () => {
       opens_on: '2026-12-10',
       closes_on: '2027-01-02',
       closes_time: null,
+      readers: ['me-penobscot-2027'],
     });
     expect(byId.get('me-2027-limington-town')).toMatchObject({
       state: 'ME',
@@ -4921,6 +4922,7 @@ describe('data/filings/season-2027.yaml', () => {
       opens_on: '2026-12-24',
       closes_on: '2027-01-04',
       closes_time: null,
+      readers: ['me-limington-2027'],
     });
     expect(byId.get('ma-2027-03-30-natick-townwide')).toMatchObject({
       state: 'MA',
@@ -4991,7 +4993,7 @@ describe('data/filings/season-2027.yaml', () => {
       closes_on: '2027-02-19',
       follow_up_dates: ['2027-03-08'],
       list_url: 'https://www.honolulu.gov/nco/neighborhood-board-elections/run/',
-      readers: [],
+      readers: ['hi-honolulu-2027'],
     });
     expect(hi?.notes).toContain('web5.hnl.info/nbe');
 

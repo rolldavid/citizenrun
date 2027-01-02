@@ -109,8 +109,10 @@ import type {
 } from './due-plan.ts';
 import {
   DAILY_HOUR_UTC,
+  buildUncoveredOpenIssuersTelemetry,
   collectMissingVoteDayBodies,
   countMissingVoteDayBodiesByState,
+  countUndatedSpringBodies,
   dueThisRun,
   findUncoveredOpenFilingIssuers,
   formatUncoveredOpenFilingSummary,
@@ -128,6 +130,8 @@ import type {
   ParallelTrackOverlap,
   ParallelTrackWindow,
   UncoveredIssuerStateSummary,
+  UncoveredOpenIssuersTelemetry,
+  UndatedSpringBodiesCounter,
   ZoneResolver,
 } from './windows.ts';
 import {
@@ -2314,6 +2318,8 @@ export async function evaluateUncoveredOpenFilingIssuers(input: {
   readonly summary: UncoveredIssuerStateSummary[];
   readonly missingByState: MissingVoteDayStateSummary[];
   readonly missingVoteDayTotal: number;
+  readonly undatedSpringBodies: UndatedSpringBodiesCounter;
+  readonly telemetry: UncoveredOpenIssuersTelemetry;
   readonly lines: string[];
 }> {
   let zoneOf = input.zoneOf;
@@ -2364,15 +2370,37 @@ export async function evaluateUncoveredOpenFilingIssuers(input: {
     (sum, item) => sum + item.bodiesWithoutVoteDay,
     0,
   );
+  const undatedSpringBodies = countUndatedSpringBodies(
+    (missingBodies ?? []).map((body) => ({
+      state: body.state,
+      jurisdictionKey: body.jurisdictionKey,
+      next_election_date: null,
+      ...(body.bodyKind !== undefined ? { bodyKind: body.bodyKind } : {}),
+      ...(body.schedule !== undefined ? { schedule: body.schedule } : {}),
+      ...(body.seats !== undefined ? { seats: body.seats } : {}),
+    })),
+  );
   const summary =
     missingBodies !== undefined
       ? summarizeUncoveredOpenFilingIssuers(tasks, missingByState)
       : summarizeUncoveredOpenFilingIssuers(tasks);
+  const telemetry = buildUncoveredOpenIssuersTelemetry({
+    summary,
+    undatedSpringBodies,
+  });
+  if (input.ctx !== undefined && (tasks.length > 0 || undatedSpringBodies.total > 0)) {
+    input.ctx.log.info('filings.uncovered_open_issuers', {
+      uncovered_windows: telemetry.uncovered_windows,
+      undated_spring_bodies: telemetry.undated_spring_bodies,
+    });
+  }
   return {
     tasks,
     summary,
     missingByState,
     missingVoteDayTotal,
+    undatedSpringBodies,
+    telemetry,
     lines: formatUncoveredOpenFilingSummary(summary),
   };
 }

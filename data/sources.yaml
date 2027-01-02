@@ -89266,3 +89266,60 @@
   cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
   notes: 'Configured table/free-list adapter following the 2027 primary candidate PDF link on lycomingcountypa.gov.'
+
+- id: hi-honolulu-2027
+  kind: adapter
+  name: 'Honolulu 2027 Neighborhood Board Elections Candidate Filings'
+  publisher: 'City and County of Honolulu Neighborhood Commission Office'
+  url: https://www.honolulu.gov/nco/neighborhood-board-elections/run/
+  terms_url: https://www.honolulu.gov/privacy-statement
+  terms_read_on: 2027-01-02
+  basis: 'Official City and County of Honolulu Neighborhood Commission Office page for the 2027 Neighborhood Board elections across 33 boards (filing closes February 19, 2027; official candidate list publishes March 8, 2027; voting runs through May 21, 2027). Reads only public candidate names, board numbers, and subdistricts from honolulu.gov and never accesses web5.hnl.info or registration forms.'
+  licence_spdx: null
+  attribution: 'City and County of Honolulu Neighborhood Commission Office'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: HI
+  hosts: [www.honolulu.gov, www4.honolulu.gov]
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+  notes: 'Watches the official NCO run page on honolulu.gov for the published 2027 candidate list file and strips any incidental contact PII in memory.'
+
+- id: me-penobscot-2027
+  kind: adapter
+  name: 'Town of Penobscot 2027 Annual Town Election Candidate Filings'
+  publisher: 'Town of Penobscot, Maine'
+  url: https://penobscotmaine.org/news/town-of-penobscot-nomination-papers-available
+  terms_url: https://penobscotmaine.org/
+  terms_read_on: 2027-01-02
+  basis: 'Official Town of Penobscot municipal news notice covering 2027 nomination papers and candidate filings for Selectperson/Assessor/Overseer, School Committee, and Finance Committee.'
+  licence_spdx: null
+  attribution: 'Town of Penobscot, Maine'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: ME
+  hosts: [penobscotmaine.org]
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+  notes: 'Watches Penobscot town notice and linked 2027 candidate list or warrant without inventing an unprinted election date.'
+
+- id: me-limington-2027
+  kind: adapter
+  name: 'Town of Limington 2027 Annual Town Election Candidate Filings'
+  publisher: 'Town of Limington, Maine'
+  url: https://limingtonmaine.gov/news/info-for-limington-residents
+  terms_url: https://limingtonmaine.gov/
+  terms_read_on: 2027-01-02
+  basis: 'Official Town of Limington municipal resident notice covering 2027 nomination papers and candidate filings for Selectperson/Assessor/Board of Overseers, Planning Board, and Davis Memorial Library Trustee.'
+  licence_spdx: null
+  attribution: 'Town of Limington, Maine'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: ME
+  hosts: [limingtonmaine.gov]
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+  notes: 'Watches Limington town notice and linked 2027 candidate list or warrant while keeping the combined Selectperson/Assessor/Board of Overseers contest intact.'

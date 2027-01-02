@@ -2131,6 +2131,7 @@ export const SOURCE_HOSTS: ReadonlySet<string> = new Set([
   'pembinacountynd.gov',
   'penderconc.api.civicclerk.com',
   'pendoreille.gov',
+  'penobscotmaine.org',
   'peoriaaz.gov',
   'peoriacounty.gov',
   'peoriaelections.gov',

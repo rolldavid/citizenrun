@@ -8243,7 +8243,7 @@
     direct_url: https://swiftcounty.gov/cityofficals
     pick: direct
   format: html
-  shape: block
+  shape: table
   term_date_order: same_line
   skip_words:
     - federal
