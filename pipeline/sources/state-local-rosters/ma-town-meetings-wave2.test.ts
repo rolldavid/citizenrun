@@ -118,7 +118,7 @@ function assertNoContactOrBoundaryDates(
 }
 
 describe('Massachusetts wave-2 Representative Town Meeting readers', () => {
-  it('exports all 8 town meeting source IDs', () => {
+  it('exports all 13 town meeting source IDs', () => {
     expect(SOURCE_IDS).toEqual([
       'ma-billerica-town-meeting',
       'ma-winchester-town-meeting',
@@ -128,6 +128,11 @@ describe('Massachusetts wave-2 Representative Town Meeting readers', () => {
       'ma-milford-town-meeting',
       'ma-needham-town-meeting',
       'ma-stoughton-town-meeting',
+      'ma-falmouth-town-meeting',
+      'ma-reading-town-meeting',
+      'ma-south-hadley-town-meeting',
+      'ma-auburn-town-meeting',
+      'ma-saugus-town-meeting',
     ]);
   });
 

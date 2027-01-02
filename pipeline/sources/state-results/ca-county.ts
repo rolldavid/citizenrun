@@ -16,7 +16,7 @@ import type {
 import { isCanvassCertificateSentence } from './read.ts';
 import type { ContestTally } from './types.ts';
 
-const JOINT_OR_PORTION = /\b(?:joint|jt\.?|portion only|rcv|short term|unexpired|recall)\b/iu;
+const EXCLUDED_CONTEST_QUALIFIER = /\b(?:portion only|short term|unexpired|recall)\b/iu;
 
 /** San Diego County FIPS code: Charter § 401.3 sends top two to November, so June elects no county officer. */
 const SAN_DIEGO_COUNTY_FIPS = '06073';
@@ -179,7 +179,7 @@ export function classifyCaCountyTitle(
     readonly electionDate?: string | null | undefined;
   },
 ): CaCountyTitleClassification {
-  if (JOINT_OR_PORTION.test(contestName) || isCanvassCertificateSentence(contestName)) {
+  if (EXCLUDED_CONTEST_QUALIFIER.test(contestName) || isCanvassCertificateSentence(contestName)) {
     return { posts: [], rejected: 'not_county' };
   }
   // Strip repeated PDF page headers (e.g. "STANISLAUS COUNTY, CALIFORNIA ... OFFICIAL RESULTS")
@@ -287,6 +287,14 @@ const CA_ABBREV: readonly (readonly [RegExp, string])[] = [
   [/\bsmud\b/giu, 'sacramento municipal utility district'],
   [/\bebmud\b/giu, 'east bay municipal utility district'],
   [/\bac\s+transit\b/giu, 'alameda-contra costa transit district'],
+  [/\bjt\.?\s+unif\.?\s+sch\.?\s+dist\.?\b/giu, 'joint unified school district'],
+  [/\bjt\.?\s+un\.?\s+high\s+sch\.?\s+dist\.?\b/giu, 'joint union high school district'],
+  [/\bjt\.?\s+un\.?\s+elem\.?\s+sch\.?\s+dist\.?\b/giu, 'joint union elementary school district'],
+  [/\bjt\.?\s+elem\.?\s+sch\.?\s+dist\.?\b/giu, 'joint elementary school district'],
+  [/\bjt\.?\s+high\s+sch\.?\s+dist\.?\b/giu, 'joint high school district'],
+  [/\bjt\.?\s+sch\.?\s+dist\.?\b/giu, 'joint school district'],
+  [/\bjt\.?\s+comm\.?\s+coll\.?\s+dist\.?\b/giu, 'joint community college district'],
+  [/\bjt\.?\b/giu, 'joint'],
   [/\bunif\.?\s+sch\.?\s+dist\.?\b/giu, 'unified school district'],
   [/\belem\.?\s+sch\.?\s+dist\.?\b/giu, 'elementary school district'],
   [/\bhigh\s+sch\.?\s+dist\.?\b/giu, 'high school district'],
@@ -303,6 +311,8 @@ const CA_ABBREV: readonly (readonly [RegExp, string])[] = [
   [/\bcomm\.?\s+serv\.?\s+dist\.?\b/giu, 'community services district'],
   [/\bpub\.?\s+util\.?\s+dist\.?\b/giu, 'public utility district'],
   [/\bhosp\.?\s+dist\.?\b/giu, 'hospital district'],
+  [/\brec\.?\s*(?:&|and)\s*p(?:ar)?k\.?\s+dist\.?\b/giu, 'recreation and park district'],
+  [/\bfire\s+prot\.?\s+dist\.?\b/giu, 'fire protection district'],
 ];
 
 /** Normalise CA county-site contest text: expand common ballot abbreviations and drop trailing seat counts / full-term qualifiers. */
@@ -334,7 +344,11 @@ function pickOne(
   return dated.length === 1 && first !== undefined ? first.slug : null;
 }
 
-/** Finds a single active unit wholly inside `countyFips` whose stripped folded name matches `raw`. */
+/**
+ * Finds a single active unit operating in `countyFips` whose stripped folded name matches `raw`.
+ * Multi-county joint districts whose `countyGeoids` include `countyFips` are admitted so
+ * downstream multi-county aggregation sums all participating counties before declaring winners.
+ */
 function unitInCounty(
   units: readonly UnitIndexEntry[],
   countyFips: string,
@@ -348,8 +362,7 @@ function unitInCounty(
     (u) =>
       u.active &&
       u.kind === kind &&
-      u.countyGeoids.length === 1 &&
-      u.countyGeoids[0] === countyFips &&
+      u.countyGeoids.includes(countyFips) &&
       foldUnitName(u.name, stripWords) === wanted,
   );
   return hits.length === 1 ? (hits[0] ?? null) : null;
@@ -389,6 +402,12 @@ function matchOffice(
 
 const CITY_STRIP = ['city', 'town'] as const;
 const SCHOOL_STRIP = [
+  'joint unified school district',
+  'joint union high school district',
+  'joint union elementary school district',
+  'joint elementary school district',
+  'joint high school district',
+  'joint school district',
   'unified school district',
   'union high school district',
   'union elementary school district',
@@ -396,7 +415,11 @@ const SCHOOL_STRIP = [
   'high school district',
   'school district',
 ] as const;
-const COLLEGE_STRIP = ['community college district', 'community college'] as const;
+const COLLEGE_STRIP = [
+  'joint community college district',
+  'community college district',
+  'community college',
+] as const;
 const WATER_STRIP = [
   'county water district',
   'municipal water district',
@@ -514,9 +537,9 @@ function resolveCaLocalNonCountySlug(
     );
   }
 
-  // K-12 School Districts (at-large, or by Trustee Area / District post-2021).
+  // K-12 School Districts (at-large, or by Trustee Area / District post-2021; supports joint districts).
   const school =
-    /^(?:(?<nameA>.+?) (?:unified|union high|union elementary|elementary|high) school district(?:,? (?:member,? )?(?:governing board|board of education|board of trustees|board|trustee)(?: member)?)?(?:,? (?:trustee area|area|district) (?:no\.? )?(?<areaA>\d{1,2}))?|(?:member,? )?(?:governing board|board of education|board of trustees)(?: member)?(?:,? (?:trustee area|area|district) (?:no\.? )?(?<areaB>\d{1,2}))? - (?<nameB>.+?) (?:unified|union high|union elementary|elementary|high) school district)$/u.exec(
+    /^(?:(?<nameA>.+?) (?:(?:joint )?(?:unified|union high|union elementary|elementary|high) |joint )?school district(?:,? (?:member,? )?(?:governing board|board of education|board of trustees|board|trustee)(?: member)?)?(?:,? (?:trustee area|area|district) (?:no\.? )?(?<areaA>\d{1,2}))?|(?:member,? )?(?:governing board|board of education|board of trustees)(?: member)?(?:,? (?:trustee area|area|district) (?:no\.? )?(?<areaB>\d{1,2}))? - (?<nameB>.+?) (?:(?:joint )?(?:unified|union high|union elementary|elementary|high) |joint )?school district)$/u.exec(
       text,
     );
   const schoolName = school?.groups?.['nameA'] ?? school?.groups?.['nameB'];
@@ -542,9 +565,9 @@ function resolveCaLocalNonCountySlug(
     );
   }
 
-  // Community College Districts (at-large, or by Trustee Area / Area post-2021).
+  // Community College Districts (at-large, or by Trustee Area / Area post-2021; supports joint districts).
   const college =
-    /^(?:(?<nameA>.+?) community college district(?:,? (?:member,? )?(?:governing board|board of trustees|board|trustee)(?: member)?)?(?:,? (?:trustee area|area|district) (?:no\.? )?(?<areaA>\d{1,2}))?|(?:member,? )?(?:governing board|board of trustees)(?: member)?(?:,? (?:trustee area|area|district) (?:no\.? )?(?<areaB>\d{1,2}))? - (?<nameB>.+?) community college district)$/u.exec(
+    /^(?:(?<nameA>.+?) (?:joint )?community college district(?:,? (?:member,? )?(?:governing board|board of trustees|board|trustee)(?: member)?)?(?:,? (?:trustee area|area|district) (?:no\.? )?(?<areaA>\d{1,2}))?|(?:member,? )?(?:governing board|board of trustees)(?: member)?(?:,? (?:trustee area|area|district) (?:no\.? )?(?<areaB>\d{1,2}))? - (?<nameB>.+?) (?:joint )?community college district)$/u.exec(
       text,
     );
   const collegeName = college?.groups?.['nameA'] ?? college?.groups?.['nameB'];
@@ -670,9 +693,9 @@ function resolveCaLocalNonCountySlug(
       : matchOffice(parse, electionDate, unit.key, 'special-district-other', null);
   }
 
-  // Fire Protection and Park/Recreation Districts.
+  // Fire Protection and Park/Recreation Districts (at-large or by Division / District post-2021).
   const fire =
-    /^(?<name>.+?) fire(?: protection)? district(?:,? (?:member,? )?(?:board of (?:directors|commissioners)|director|commissioner))?$/u.exec(
+    /^(?<name>.+?) fire(?: protection)? district(?:,? (?:member,? )?(?:board of (?:directors|commissioners)|director|commissioner))?(?:,? (?<kind>division|div\.?|district|ward) (?:no\.? )?(?<num>\d{1,2}))?$/u.exec(
       text,
     );
   if (fire?.groups?.['name'] !== undefined) {
@@ -683,14 +706,20 @@ function resolveCaLocalNonCountySlug(
       fire.groups['name'],
       FIRE_STRIP,
     );
-    return unit === null
-      ? null
-      : (matchOffice(parse, electionDate, unit.key, 'fire-district-board', null) ??
-          matchOffice(parse, electionDate, unit.key, 'special-district-other', null));
+    if (unit === null) return null;
+    const num = fire.groups['num'];
+    const rawKind = (fire.groups['kind'] ?? '').toLowerCase();
+    if (num !== undefined && electionDate < '2022-01-01') return null;
+    const prefix = rawKind.startsWith('div') ? 'division' : rawKind;
+    const suffix = num === undefined ? null : `:${prefix}-${String(Number(num))}`;
+    return (
+      matchOffice(parse, electionDate, unit.key, 'fire-district-board', suffix) ??
+      matchOffice(parse, electionDate, unit.key, 'special-district-other', suffix)
+    );
   }
 
   const park =
-    /^(?<name>.+?) (?:recreation and park|park and recreation) district(?:,? (?:member,? )?(?:board of directors|director))?$/u.exec(
+    /^(?<name>.+?) (?:recreation and park|park and recreation) district(?:,? (?:member,? )?(?:board of directors|director))?(?:,? (?<kind>division|div\.?|district|ward) (?:no\.? )?(?<num>\d{1,2}))?$/u.exec(
       text,
     );
   if (park?.groups?.['name'] !== undefined) {
@@ -701,9 +730,13 @@ function resolveCaLocalNonCountySlug(
       park.groups['name'],
       PARK_STRIP,
     );
-    return unit === null
-      ? null
-      : matchOffice(parse, electionDate, unit.key, 'special-district-other', null);
+    if (unit === null) return null;
+    const num = park.groups['num'];
+    const rawKind = (park.groups['kind'] ?? '').toLowerCase();
+    if (num !== undefined && electionDate < '2022-01-01') return null;
+    const prefix = rawKind.startsWith('div') ? 'division' : rawKind;
+    const suffix = num === undefined ? null : `:${prefix}-${String(Number(num))}`;
+    return matchOffice(parse, electionDate, unit.key, 'special-district-other', suffix);
   }
 
   // Transit Districts (at-large, or by District/Ward post-2021).
@@ -794,7 +827,7 @@ export function resolveCaCountyContests(
     !CA_COUNTY_SOURCE_IDS.has(source.id) ||
     !isNonpartisanPartyText(tally.partyText) ||
     tally.districtText !== null ||
-    JOINT_OR_PORTION.test(tally.contestName) ||
+    EXCLUDED_CONTEST_QUALIFIER.test(tally.contestName) ||
     isCanvassCertificateSentence(tally.contestName) ||
     (tally.candidates.length > 0 && tally.candidates.some((cand) => !/\p{L}/u.test(cand.name)))
   ) {

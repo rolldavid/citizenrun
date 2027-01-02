@@ -200,7 +200,11 @@ export function parseDaneElectionResults(raw: Uint8Array): DaneParsedResults {
       'name',
     ]);
     if (rawContestName === '') continue;
-    const contestName = cleanCanvassContestTitle(rawContestName) || rawContestName;
+    const strippedCanvass = rawContestName
+      .replace(/\s*[-–—]\s*(?:official|unofficial)\s+(?:canvass|results?)\s*$/iu, '')
+      .trim();
+    const contestName =
+      cleanCanvassContestTitle(strippedCanvass) || strippedCanvass || rawContestName;
 
     const candList = Array.isArray(race['Candidates'])
       ? (race['Candidates'] as unknown[])

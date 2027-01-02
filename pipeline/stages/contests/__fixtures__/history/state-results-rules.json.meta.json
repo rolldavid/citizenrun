@@ -1,6 +1,6 @@
 {
   "kind": "derived",
-  "sha256": "9deeb0f6c7225d77ca794c32239f2b3206cf2dce1fe7e75e71463665c73a9d69",
+  "sha256": "e397c120fb69ae4ae9b2cda33243b6eaacca1759b9dd1e8bf335980e2205e25c",
   "contentType": "application/json",
   "description": "Local contest title samples across state results feeds (NC, WA, PA, IL, GA, UT, ID, LA, VA, CT, AL, NM, NE, MO, WI, and AK) paired with stage 1 units exercising data/local-contests.yaml placement rules.",
   "inputs": [
@@ -111,6 +111,30 @@
     {
       "dataset": "ak-doe-results",
       "edition": "2025-2026"
+    },
+    {
+      "dataset": "ca-county-files",
+      "edition": "2026"
+    },
+    {
+      "dataset": "civera-archives",
+      "edition": "2026"
+    },
+    {
+      "dataset": "or-county-results",
+      "edition": "2025"
+    },
+    {
+      "dataset": "ny-greene-results",
+      "edition": "2025"
+    },
+    {
+      "dataset": "ny-dutchess-results",
+      "edition": "2025-2026"
+    },
+    {
+      "dataset": "il-regional-enr",
+      "edition": "2026"
     }
   ],
   "tool": {

@@ -2262,4 +2262,80 @@ describe('added non-Census units emission in s01-base', () => {
       }),
     ).toThrow(AddedUnitKeyCollisionError);
   });
+
+  it('returns only the official Sedgwick County precinct map for KS without loading 2020 VTDs for other counties', async () => {
+    const ksEntry = {
+      state: 'KS',
+      state_fips: '20',
+      dataset: 'ks-sedgwick-precincts',
+      edition: '2026-12-18',
+      map_year: 2026,
+      format: 'arcgis_geojson' as const,
+      url: 'https://services7.arcgis.com/McLat6HlPl45bNBv/arcgis/rest/services/Sedgwick_County_Voter_Districts/FeatureServer/6',
+      source_url:
+        'https://services7.arcgis.com/McLat6HlPl45bNBv/arcgis/rest/services/Sedgwick_County_Voter_Districts/FeatureServer/6',
+      key_field: 'Precinct',
+      county_field: 'Precinct',
+      county_fips_mode: 'fixed' as const,
+      label_field: 'Precinct',
+      object_id_field: 'OBJECTID',
+      expected_count: 1,
+      expected_counties: 1,
+      counties: ['20173'],
+      replaces_2020_vtd: true,
+      max_record_count: 2000,
+      checked_on: '2026-12-27',
+      notes: 'Synthetic Sedgwick County KS test layer',
+    };
+    const geojson = JSON.stringify({
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: { OBJECTID: 1, Precinct: 'DB346' },
+          geometry: {
+            type: 'Polygon',
+            coordinates: [
+              [
+                [-97.35, 37.65],
+                [-97.3, 37.65],
+                [-97.3, 37.7],
+                [-97.35, 37.7],
+                [-97.35, 37.65],
+              ],
+            ],
+          },
+        },
+      ],
+    });
+    const { ctx, fetcher } = scriptedRun((url) => {
+      if (url.startsWith(ksEntry.url)) {
+        return { kind: 'body', contentType: 'application/geo+json', body: geojson };
+      }
+      return undefined;
+    });
+    const layer = await votingDistrictLayer(ctx, 'KS', {
+      rollout: new Set(['KS']),
+      stateFips: '20',
+      mask: [
+        [
+          [
+            [-102.05, 36.99],
+            [-94.59, 36.99],
+            [-94.59, 40.01],
+            [-102.05, 40.01],
+            [-102.05, 36.99],
+          ],
+        ],
+      ],
+      blocksKey: 'unused',
+      plFileUrl: 'https://example.invalid/pl.zip',
+      precinctMaps: [ksEntry],
+    });
+    expect(layer).not.toBeNull();
+    expect(layer?.districts.map((d) => d.source_key)).toEqual(['precinct:KS:20173:DB346']);
+    expect(layer?.districts.some((d) => d.source_key.startsWith('tiger:vtd:'))).toBe(false);
+    // Must NEVER request the 2020 Census TIGER VTD archive for Kansas.
+    expect(fetcher.requests.every((r) => r.url.startsWith(ksEntry.url))).toBe(true);
+  });
 });

@@ -187,6 +187,11 @@ import {
   IL_MUNICIPAL_TOWNSHIP_LIBRARY_TARGETS,
   readIlMunicipalTownshipLibraries,
 } from '../../../sources/imls-library-districts.ts';
+import {
+  IL_LRSEIS_NORTH_SOURCE,
+  IL_LRSEIS_SOUTH_SOURCE,
+  readIlLrseisFilers,
+} from '../../../sources/state-local-rosters/il-lrseis-filers.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   ...illinoisTownships.map((s): DirectoryReader => [s.key, (ctx) => readIllinoisTownships(ctx, s)]),
@@ -291,6 +296,8 @@ export const READERS: readonly DirectoryReader[] = [
     IL_MUNICIPAL_TOWNSHIP_LIBRARIES.key,
     (ctx) => readIlMunicipalTownshipLibraries(ctx, IL_MUNICIPAL_TOWNSHIP_LIBRARY_TARGETS),
   ],
+  [IL_LRSEIS_NORTH_SOURCE.key, (ctx) => readIlLrseisFilers(ctx, 'north')],
+  [IL_LRSEIS_SOUTH_SOURCE.key, (ctx) => readIlLrseisFilers(ctx, 'south')],
 ];
 
 export const GATED_READERS: readonly string[] = [

@@ -1412,3 +1412,2087 @@ special_districts:
         district: null
         wikidata_position: null
         roster_url: null
+
+  - key: special-act-groundwater-district-var-4yr
+    enabling_statute:
+      value: Texas special-law groundwater conservation districts electing directors under Tex. Spec. Dist. Local Laws Code Title 6, Subtitle H (chs. 8840–8887)
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Texas special-law groundwater conservation districts electing directors under Tex. Spec. Dist. Local Laws Code Title 6, Subtitle H
+      citation: Tex. Spec. Dist. Local Laws Code chs. 8840–8887
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Directors/commissioners are elected by qualified voters of the district under its enabling chapter.
+      citation: Tex. Spec. Dist. Local Laws Code chs. 8840–8887
+    classifier:
+      function_names: &id001
+        - 59 - OTHER NATURAL RESOURCES
+        - 97 - NATURAL RESOURCES AND WATER SUPPLY
+        - 91 - WATER SUPPLY UTILITY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+        - 88 - SOIL AND WATER CONSERVATION
+      name_patterns: []
+      unit_keys:
+        - census:135452
+        - census:158160
+    offices:
+      - key: special-act-groundwater-district-var-4yr-board
+        office_type: water-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Statutory 4-year term established by enabling chapter (chs. 8840–8887).
+          citation: Tex. Spec. Dist. Local Laws Code chs. 8840–8887
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+  - key: special-act-groundwater-district-3s-4yr
+    enabling_statute:
+      value: Texas special-law groundwater conservation districts electing directors under Tex. Spec. Dist. Local Laws Code Title 6, Subtitle H (ch. 8805)
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Texas special-law groundwater conservation districts electing directors under Tex. Spec. Dist. Local Laws Code Title 6, Subtitle H
+      citation: Tex. Spec. Dist. Local Laws Code ch. 8805
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Directors/commissioners are elected by qualified voters of the district under its enabling chapter.
+      citation: Tex. Spec. Dist. Local Laws Code ch. 8805
+    classifier:
+      function_names: *id001
+      name_patterns: []
+      unit_keys:
+        - census:994814
+    offices:
+      - key: special-act-groundwater-district-3s-4yr-board
+        office_type: water-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+            quote: Elected board size (3 elected seats) established by special-district enabling chapter.
+            citation: Tex. Spec. Dist. Local Laws Code ch. 8805
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Governing board size established by enabling chapter (ch. 8805).
+          citation: Tex. Spec. Dist. Local Laws Code ch. 8805
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Statutory 4-year term established by enabling chapter (ch. 8805).
+          citation: Tex. Spec. Dist. Local Laws Code ch. 8805
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: special-act-groundwater-district-5s-2yr
+    enabling_statute:
+      value: Texas special-law groundwater conservation districts electing directors under Tex. Spec. Dist. Local Laws Code Title 6, Subtitle H (ch. 8888)
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Texas special-law groundwater conservation districts electing directors under Tex. Spec. Dist. Local Laws Code Title 6, Subtitle H
+      citation: Tex. Spec. Dist. Local Laws Code ch. 8888
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Directors/commissioners are elected by qualified voters of the district under its enabling chapter.
+      citation: Tex. Spec. Dist. Local Laws Code ch. 8888
+    classifier:
+      function_names: *id001
+      name_patterns: []
+      unit_keys:
+        - census:198992
+    offices:
+      - key: special-act-groundwater-district-5s-2yr-board
+        office_type: water-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+            quote: Elected board size (5 elected seats) established by special-district enabling chapter.
+            citation: Tex. Spec. Dist. Local Laws Code ch. 8888
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Governing board size established by enabling chapter (ch. 8888).
+          citation: Tex. Spec. Dist. Local Laws Code ch. 8888
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Statutory 2-year term established by enabling chapter (ch. 8888).
+          citation: Tex. Spec. Dist. Local Laws Code ch. 8888
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: special-act-groundwater-district-5s-4yr
+    enabling_statute:
+      value: Texas special-law groundwater conservation districts electing directors under Tex. Spec. Dist. Local Laws Code Title 6, Subtitle H (chs. 8802–8894)
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Texas special-law groundwater conservation districts electing directors under Tex. Spec. Dist. Local Laws Code Title 6, Subtitle H
+      citation: Tex. Spec. Dist. Local Laws Code chs. 8802–8894
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Directors/commissioners are elected by qualified voters of the district under its enabling chapter.
+      citation: Tex. Spec. Dist. Local Laws Code chs. 8802–8894
+    classifier:
+      function_names: *id001
+      name_patterns: []
+      unit_keys:
+        - census:113817
+        - census:114105
+        - census:135361
+        - census:135613
+        - census:135624
+        - census:135715
+        - census:140337
+        - census:157515
+        - census:158000
+        - census:158223
+        - census:158430
+        - census:187768
+        - census:192274
+        - census:195211
+        - census:195967
+        - census:200906
+        - census:200910
+        - census:212947
+        - census:215956
+        - census:215960
+        - census:215962
+        - census:215963
+        - census:218592
+        - census:221332
+        - census:236883
+        - census:237017
+        - census:237197
+        - census:994815
+        - census:994818
+        - census:994820
+        - census:994822
+        - census:994824
+        - census:994825
+        - census:994826
+        - census:994827
+        - census:994828
+        - census:994830
+    offices:
+      - key: special-act-groundwater-district-5s-4yr-board
+        office_type: water-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+            quote: Elected board size (5 elected seats) established by special-district enabling chapter.
+            citation: Tex. Spec. Dist. Local Laws Code chs. 8802–8894
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Governing board size established by enabling chapter (chs. 8802–8894).
+          citation: Tex. Spec. Dist. Local Laws Code chs. 8802–8894
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Statutory 4-year term established by enabling chapter (chs. 8802–8894).
+          citation: Tex. Spec. Dist. Local Laws Code chs. 8802–8894
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: special-act-groundwater-district-6s-4yr
+    enabling_statute:
+      value: Texas special-law groundwater conservation districts electing directors under Tex. Spec. Dist. Local Laws Code Title 6, Subtitle H (ch. 8862)
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Texas special-law groundwater conservation districts electing directors under Tex. Spec. Dist. Local Laws Code Title 6, Subtitle H
+      citation: Tex. Spec. Dist. Local Laws Code ch. 8862
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Directors/commissioners are elected by qualified voters of the district under its enabling chapter.
+      citation: Tex. Spec. Dist. Local Laws Code ch. 8862
+    classifier:
+      function_names: *id001
+      name_patterns: []
+      unit_keys:
+        - census:221334
+    offices:
+      - key: special-act-groundwater-district-6s-4yr-board
+        office_type: water-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+            quote: Elected board size (6 elected seats) established by special-district enabling chapter.
+            citation: Tex. Spec. Dist. Local Laws Code ch. 8862
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Governing board size established by enabling chapter (ch. 8862).
+          citation: Tex. Spec. Dist. Local Laws Code ch. 8862
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Statutory 4-year term established by enabling chapter (ch. 8862).
+          citation: Tex. Spec. Dist. Local Laws Code ch. 8862
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: special-act-groundwater-district-7s-4yr
+    enabling_statute:
+      value: Texas special-law groundwater conservation districts electing directors under Tex. Spec. Dist. Local Laws Code Title 6, Subtitle H (chs. 8804–8871)
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Texas special-law groundwater conservation districts electing directors under Tex. Spec. Dist. Local Laws Code Title 6, Subtitle H
+      citation: Tex. Spec. Dist. Local Laws Code chs. 8804–8871
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Directors/commissioners are elected by qualified voters of the district under its enabling chapter.
+      citation: Tex. Spec. Dist. Local Laws Code chs. 8804–8871
+    classifier:
+      function_names: *id001
+      name_patterns: []
+      unit_keys:
+        - census:195166
+        - census:195728
+        - census:215957
+        - census:215961
+        - census:994816
+        - census:994819
+        - census:994821
+        - census:994823
+        - census:994829
+    offices:
+      - key: special-act-groundwater-district-7s-4yr-board
+        office_type: water-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+            quote: Elected board size (7 elected seats) established by special-district enabling chapter.
+            citation: Tex. Spec. Dist. Local Laws Code chs. 8804–8871
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Governing board size established by enabling chapter (chs. 8804–8871).
+          citation: Tex. Spec. Dist. Local Laws Code chs. 8804–8871
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Statutory 4-year term established by enabling chapter (chs. 8804–8871).
+          citation: Tex. Spec. Dist. Local Laws Code chs. 8804–8871
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: special-act-groundwater-district-9s-4yr
+    enabling_statute:
+      value: Texas special-law groundwater conservation districts electing directors under Tex. Spec. Dist. Local Laws Code Title 6, Subtitle H (chs. 8809–8869)
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Texas special-law groundwater conservation districts electing directors under Tex. Spec. Dist. Local Laws Code Title 6, Subtitle H
+      citation: Tex. Spec. Dist. Local Laws Code chs. 8809–8869
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Directors/commissioners are elected by qualified voters of the district under its enabling chapter.
+      citation: Tex. Spec. Dist. Local Laws Code chs. 8809–8869
+    classifier:
+      function_names: *id001
+      name_patterns: []
+      unit_keys:
+        - census:113747
+        - census:135310
+        - census:218567
+        - census:994817
+    offices:
+      - key: special-act-groundwater-district-9s-4yr-board
+        office_type: water-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 9
+            source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+            quote: Elected board size (9 elected seats) established by special-district enabling chapter.
+            citation: Tex. Spec. Dist. Local Laws Code chs. 8809–8869
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Governing board size established by enabling chapter (chs. 8809–8869).
+          citation: Tex. Spec. Dist. Local Laws Code chs. 8809–8869
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Statutory 4-year term established by enabling chapter (chs. 8809–8869).
+          citation: Tex. Spec. Dist. Local Laws Code chs. 8809–8869
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: special-act-groundwater-district-11s-4yr
+    enabling_statute:
+      value: Texas special-law groundwater conservation districts electing directors under Tex. Spec. Dist. Local Laws Code Title 6, Subtitle H (ch. 8851)
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Texas special-law groundwater conservation districts electing directors under Tex. Spec. Dist. Local Laws Code Title 6, Subtitle H
+      citation: Tex. Spec. Dist. Local Laws Code ch. 8851
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Directors/commissioners are elected by qualified voters of the district under its enabling chapter.
+      citation: Tex. Spec. Dist. Local Laws Code ch. 8851
+    classifier:
+      function_names: *id001
+      name_patterns: []
+      unit_keys:
+        - census:215948
+    offices:
+      - key: special-act-groundwater-district-11s-4yr-board
+        office_type: water-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 11
+            source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+            quote: Elected board size (11 elected seats) established by special-district enabling chapter.
+            citation: Tex. Spec. Dist. Local Laws Code ch. 8851
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 11
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Governing board size established by enabling chapter (ch. 8851).
+          citation: Tex. Spec. Dist. Local Laws Code ch. 8851
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Statutory 4-year term established by enabling chapter (ch. 8851).
+          citation: Tex. Spec. Dist. Local Laws Code ch. 8851
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: special-act-combined-powers-district-5s-4yr
+    enabling_statute:
+      value: Texas special-law combined-powers utility and water districts electing directors under Tex. Spec. Dist. Local Laws Code Title 6, Subtitle Z (chs. 11002–11004)
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Texas special-law combined-powers utility and water districts electing directors under Tex. Spec. Dist. Local Laws Code Title 6, Subtitle Z
+      citation: Tex. Spec. Dist. Local Laws Code chs. 11002–11004
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Directors/commissioners are elected by qualified voters of the district under its enabling chapter.
+      citation: Tex. Spec. Dist. Local Laws Code chs. 11002–11004
+    classifier:
+      function_names: &id002
+        - 98 - SEWERAGE AND WATER SUPPLY
+        - 91 - WATER SUPPLY UTILITY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+        - census:236844
+        - census:994831
+    offices:
+      - key: special-act-combined-powers-district-5s-4yr-board
+        office_type: water-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+            quote: Elected board size (5 elected seats) established by special-district enabling chapter.
+            citation: Tex. Spec. Dist. Local Laws Code chs. 11002–11004
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Governing board size established by enabling chapter (chs. 11002–11004).
+          citation: Tex. Spec. Dist. Local Laws Code chs. 11002–11004
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Statutory 4-year term established by enabling chapter (chs. 11002–11004).
+          citation: Tex. Spec. Dist. Local Laws Code chs. 11002–11004
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: special-act-combined-powers-district-7s-open
+    enabling_statute:
+      value: Texas special-law combined-powers utility and water districts electing directors under Tex. Spec. Dist. Local Laws Code Title 6, Subtitle Z (ch. 11007)
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Texas special-law combined-powers utility and water districts electing directors under Tex. Spec. Dist. Local Laws Code Title 6, Subtitle Z
+      citation: Tex. Spec. Dist. Local Laws Code ch. 11007
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Directors/commissioners are elected by qualified voters of the district under its enabling chapter.
+      citation: Tex. Spec. Dist. Local Laws Code ch. 11007
+    classifier:
+      function_names: *id002
+      name_patterns: []
+      unit_keys:
+        - census:994832
+    offices:
+      - key: special-act-combined-powers-district-7s-open-board
+        office_type: water-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+            quote: Elected board size (7 elected seats) established by special-district enabling chapter.
+            citation: Tex. Spec. Dist. Local Laws Code ch. 11007
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Governing board size established by enabling chapter (ch. 11007).
+          citation: Tex. Spec. Dist. Local Laws Code ch. 11007
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: special-act-hospital-district-var-open
+    enabling_statute:
+      value: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A (ch. 1082)
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A
+      citation: Tex. Spec. Dist. Local Laws Code ch. 1082
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Directors/commissioners are elected by qualified voters of the district under its enabling chapter.
+      citation: Tex. Spec. Dist. Local Laws Code ch. 1082
+    classifier:
+      function_names: &id003
+        - 40 - HOSPITALS
+        - 32 - HEALTH
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+        - census:140500
+    offices:
+      - key: special-act-hospital-district-var-open-board
+        office_type: hospital-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+  - key: special-act-hospital-district-3s-open
+    enabling_statute:
+      value: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A (ch. 1069)
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A
+      citation: Tex. Spec. Dist. Local Laws Code ch. 1069
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Directors/commissioners are elected by qualified voters of the district under its enabling chapter.
+      citation: Tex. Spec. Dist. Local Laws Code ch. 1069
+    classifier:
+      function_names: *id003
+      name_patterns: []
+      unit_keys:
+        - census:114067
+    offices:
+      - key: special-act-hospital-district-3s-open-board
+        office_type: hospital-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+            quote: Elected board size (3 elected seats) established by special-district enabling chapter.
+            citation: Tex. Spec. Dist. Local Laws Code ch. 1069
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Governing board size established by enabling chapter (ch. 1069).
+          citation: Tex. Spec. Dist. Local Laws Code ch. 1069
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: special-act-hospital-district-3s-2yr
+    enabling_statute:
+      value: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A (ch. 1050)
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A
+      citation: Tex. Spec. Dist. Local Laws Code ch. 1050
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Directors/commissioners are elected by qualified voters of the district under its enabling chapter.
+      citation: Tex. Spec. Dist. Local Laws Code ch. 1050
+    classifier:
+      function_names: *id003
+      name_patterns: []
+      unit_keys:
+        - census:158009
+    offices:
+      - key: special-act-hospital-district-3s-2yr-board
+        office_type: hospital-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+            quote: Elected board size (3 elected seats) established by special-district enabling chapter.
+            citation: Tex. Spec. Dist. Local Laws Code ch. 1050
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Governing board size established by enabling chapter (ch. 1050).
+          citation: Tex. Spec. Dist. Local Laws Code ch. 1050
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Statutory 2-year term established by enabling chapter (ch. 1050).
+          citation: Tex. Spec. Dist. Local Laws Code ch. 1050
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: special-act-hospital-district-4s-3yr
+    enabling_statute:
+      value: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A (chs. 1045–1094)
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A
+      citation: Tex. Spec. Dist. Local Laws Code chs. 1045–1094
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Directors/commissioners are elected by qualified voters of the district under its enabling chapter.
+      citation: Tex. Spec. Dist. Local Laws Code chs. 1045–1094
+    classifier:
+      function_names: *id003
+      name_patterns: []
+      unit_keys:
+        - census:135441
+        - census:157944
+    offices:
+      - key: special-act-hospital-district-4s-3yr-board
+        office_type: hospital-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+            quote: Elected board size (4 elected seats) established by special-district enabling chapter.
+            citation: Tex. Spec. Dist. Local Laws Code chs. 1045–1094
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 4
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Governing board size established by enabling chapter (chs. 1045–1094).
+          citation: Tex. Spec. Dist. Local Laws Code chs. 1045–1094
+        stagger: []
+        term_years:
+          value: 3
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Statutory 3-year term established by enabling chapter (chs. 1045–1094).
+          citation: Tex. Spec. Dist. Local Laws Code chs. 1045–1094
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: special-act-hospital-district-5s-open
+    enabling_statute:
+      value: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A (chs. 1003–1112)
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A
+      citation: Tex. Spec. Dist. Local Laws Code chs. 1003–1112
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Directors/commissioners are elected by qualified voters of the district under its enabling chapter.
+      citation: Tex. Spec. Dist. Local Laws Code chs. 1003–1112
+    classifier:
+      function_names: *id003
+      name_patterns: []
+      unit_keys:
+        - census:113795
+        - census:114091
+        - census:114102
+        - census:135362
+        - census:135678
+        - census:135716
+        - census:140358
+        - census:157312
+        - census:157407
+        - census:157410
+        - census:157513
+        - census:157551
+        - census:157885
+        - census:158253
+        - census:158283
+        - census:158361
+        - census:158393
+        - census:195960
+        - census:202649
+        - census:207228
+        - census:211872
+        - census:215264
+        - census:994801
+        - census:994808
+    offices:
+      - key: special-act-hospital-district-5s-open-board
+        office_type: hospital-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+            quote: Elected board size (5 elected seats) established by special-district enabling chapter.
+            citation: Tex. Spec. Dist. Local Laws Code chs. 1003–1112
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Governing board size established by enabling chapter (chs. 1003–1112).
+          citation: Tex. Spec. Dist. Local Laws Code chs. 1003–1112
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: special-act-hospital-district-5s-2yr
+    enabling_statute:
+      value: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A (ch. 1007)
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A
+      citation: Tex. Spec. Dist. Local Laws Code ch. 1007
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Directors/commissioners are elected by qualified voters of the district under its enabling chapter.
+      citation: Tex. Spec. Dist. Local Laws Code ch. 1007
+    classifier:
+      function_names: *id003
+      name_patterns: []
+      unit_keys:
+        - census:157200
+    offices:
+      - key: special-act-hospital-district-5s-2yr-board
+        office_type: hospital-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+            quote: Elected board size (5 elected seats) established by special-district enabling chapter.
+            citation: Tex. Spec. Dist. Local Laws Code ch. 1007
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Governing board size established by enabling chapter (ch. 1007).
+          citation: Tex. Spec. Dist. Local Laws Code ch. 1007
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Statutory 2-year term established by enabling chapter (ch. 1007).
+          citation: Tex. Spec. Dist. Local Laws Code ch. 1007
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: special-act-hospital-district-5s-3yr
+    enabling_statute:
+      value: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A (chs. 1013–1098)
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A
+      citation: Tex. Spec. Dist. Local Laws Code chs. 1013–1098
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Directors/commissioners are elected by qualified voters of the district under its enabling chapter.
+      citation: Tex. Spec. Dist. Local Laws Code chs. 1013–1098
+    classifier:
+      function_names: *id003
+      name_patterns: []
+      unit_keys:
+        - census:113822
+        - census:135356
+        - census:135714
+        - census:994805
+    offices:
+      - key: special-act-hospital-district-5s-3yr-board
+        office_type: hospital-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+            quote: Elected board size (5 elected seats) established by special-district enabling chapter.
+            citation: Tex. Spec. Dist. Local Laws Code chs. 1013–1098
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Governing board size established by enabling chapter (chs. 1013–1098).
+          citation: Tex. Spec. Dist. Local Laws Code chs. 1013–1098
+        stagger: []
+        term_years:
+          value: 3
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Statutory 3-year term established by enabling chapter (chs. 1013–1098).
+          citation: Tex. Spec. Dist. Local Laws Code chs. 1013–1098
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: special-act-hospital-district-5s-4yr
+    enabling_statute:
+      value: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A (chs. 1058–1118)
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A
+      citation: Tex. Spec. Dist. Local Laws Code chs. 1058–1118
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Directors/commissioners are elected by qualified voters of the district under its enabling chapter.
+      citation: Tex. Spec. Dist. Local Laws Code chs. 1058–1118
+    classifier:
+      function_names: *id003
+      name_patterns: []
+      unit_keys:
+        - census:114131
+        - census:140481
+        - census:158376
+    offices:
+      - key: special-act-hospital-district-5s-4yr-board
+        office_type: hospital-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+            quote: Elected board size (5 elected seats) established by special-district enabling chapter.
+            citation: Tex. Spec. Dist. Local Laws Code chs. 1058–1118
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Governing board size established by enabling chapter (chs. 1058–1118).
+          citation: Tex. Spec. Dist. Local Laws Code chs. 1058–1118
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Statutory 4-year term established by enabling chapter (chs. 1058–1118).
+          citation: Tex. Spec. Dist. Local Laws Code chs. 1058–1118
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: special-act-hospital-district-6s-open
+    enabling_statute:
+      value: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A (chs. 1019–1041)
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A
+      citation: Tex. Spec. Dist. Local Laws Code chs. 1019–1041
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Directors/commissioners are elected by qualified voters of the district under its enabling chapter.
+      citation: Tex. Spec. Dist. Local Laws Code chs. 1019–1041
+    classifier:
+      function_names: *id003
+      name_patterns: []
+      unit_keys:
+        - census:140473
+        - census:158043
+        - census:158044
+    offices:
+      - key: special-act-hospital-district-6s-open-board
+        office_type: hospital-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+            quote: Elected board size (6 elected seats) established by special-district enabling chapter.
+            citation: Tex. Spec. Dist. Local Laws Code chs. 1019–1041
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Governing board size established by enabling chapter (chs. 1019–1041).
+          citation: Tex. Spec. Dist. Local Laws Code chs. 1019–1041
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: special-act-hospital-district-6s-3yr
+    enabling_statute:
+      value: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A (chs. 1074–1088)
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A
+      citation: Tex. Spec. Dist. Local Laws Code chs. 1074–1088
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Directors/commissioners are elected by qualified voters of the district under its enabling chapter.
+      citation: Tex. Spec. Dist. Local Laws Code chs. 1074–1088
+    classifier:
+      function_names: *id003
+      name_patterns: []
+      unit_keys:
+        - census:157292
+        - census:158224
+    offices:
+      - key: special-act-hospital-district-6s-3yr-board
+        office_type: hospital-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+            quote: Elected board size (6 elected seats) established by special-district enabling chapter.
+            citation: Tex. Spec. Dist. Local Laws Code chs. 1074–1088
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Governing board size established by enabling chapter (chs. 1074–1088).
+          citation: Tex. Spec. Dist. Local Laws Code chs. 1074–1088
+        stagger: []
+        term_years:
+          value: 3
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Statutory 3-year term established by enabling chapter (chs. 1074–1088).
+          citation: Tex. Spec. Dist. Local Laws Code chs. 1074–1088
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: special-act-hospital-district-7s-open
+    enabling_statute:
+      value: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A (chs. 1004–1116)
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A
+      citation: Tex. Spec. Dist. Local Laws Code chs. 1004–1116
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Directors/commissioners are elected by qualified voters of the district under its enabling chapter.
+      citation: Tex. Spec. Dist. Local Laws Code chs. 1004–1116
+    classifier:
+      function_names: *id003
+      name_patterns: []
+      unit_keys:
+        - census:113770
+        - census:113828
+        - census:114081
+        - census:114100
+        - census:114115
+        - census:135757
+        - census:140359
+        - census:140514
+        - census:157137
+        - census:157281
+        - census:157296
+        - census:157357
+        - census:157489
+        - census:157556
+        - census:157979
+        - census:157985
+        - census:158101
+        - census:158199
+        - census:158238
+        - census:158269
+        - census:158428
+        - census:187726
+        - census:187763
+        - census:195172
+        - census:195174
+        - census:202647
+        - census:205495
+        - census:207251
+        - census:207255
+        - census:994804
+        - census:994806
+    offices:
+      - key: special-act-hospital-district-7s-open-board
+        office_type: hospital-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+            quote: Elected board size (7 elected seats) established by special-district enabling chapter.
+            citation: Tex. Spec. Dist. Local Laws Code chs. 1004–1116
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Governing board size established by enabling chapter (chs. 1004–1116).
+          citation: Tex. Spec. Dist. Local Laws Code chs. 1004–1116
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: special-act-hospital-district-7s-3yr
+    enabling_statute:
+      value: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A (chs. 1020–1117)
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A
+      citation: Tex. Spec. Dist. Local Laws Code chs. 1020–1117
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Directors/commissioners are elected by qualified voters of the district under its enabling chapter.
+      citation: Tex. Spec. Dist. Local Laws Code chs. 1020–1117
+    classifier:
+      function_names: *id003
+      name_patterns: []
+      unit_keys:
+        - census:114036
+        - census:135374
+        - census:135758
+        - census:157333
+        - census:157925
+        - census:158003
+        - census:158025
+        - census:158054
+        - census:158248
+        - census:205518
+    offices:
+      - key: special-act-hospital-district-7s-3yr-board
+        office_type: hospital-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+            quote: Elected board size (7 elected seats) established by special-district enabling chapter.
+            citation: Tex. Spec. Dist. Local Laws Code chs. 1020–1117
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Governing board size established by enabling chapter (chs. 1020–1117).
+          citation: Tex. Spec. Dist. Local Laws Code chs. 1020–1117
+        stagger: []
+        term_years:
+          value: 3
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Statutory 3-year term established by enabling chapter (chs. 1020–1117).
+          citation: Tex. Spec. Dist. Local Laws Code chs. 1020–1117
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: special-act-hospital-district-7s-4yr
+    enabling_statute:
+      value: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A (chs. 1015–1123)
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A
+      citation: Tex. Spec. Dist. Local Laws Code chs. 1015–1123
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Directors/commissioners are elected by qualified voters of the district under its enabling chapter.
+      citation: Tex. Spec. Dist. Local Laws Code chs. 1015–1123
+    classifier:
+      function_names: *id003
+      name_patterns: []
+      unit_keys:
+        - census:135616
+        - census:135658
+        - census:140551
+        - census:157488
+        - census:158041
+        - census:158090
+        - census:207262
+        - census:994809
+        - census:994811
+    offices:
+      - key: special-act-hospital-district-7s-4yr-board
+        office_type: hospital-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+            quote: Elected board size (7 elected seats) established by special-district enabling chapter.
+            citation: Tex. Spec. Dist. Local Laws Code chs. 1015–1123
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Governing board size established by enabling chapter (chs. 1015–1123).
+          citation: Tex. Spec. Dist. Local Laws Code chs. 1015–1123
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Statutory 4-year term established by enabling chapter (chs. 1015–1123).
+          citation: Tex. Spec. Dist. Local Laws Code chs. 1015–1123
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: special-act-hospital-district-8s-2yr
+    enabling_statute:
+      value: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A (ch. 1086)
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A
+      citation: Tex. Spec. Dist. Local Laws Code ch. 1086
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Directors/commissioners are elected by qualified voters of the district under its enabling chapter.
+      citation: Tex. Spec. Dist. Local Laws Code ch. 1086
+    classifier:
+      function_names: *id003
+      name_patterns: []
+      unit_keys:
+        - census:994807
+    offices:
+      - key: special-act-hospital-district-8s-2yr-board
+        office_type: hospital-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 8
+            source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+            quote: Elected board size (8 elected seats) established by special-district enabling chapter.
+            citation: Tex. Spec. Dist. Local Laws Code ch. 1086
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 8
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Governing board size established by enabling chapter (ch. 1086).
+          citation: Tex. Spec. Dist. Local Laws Code ch. 1086
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Statutory 2-year term established by enabling chapter (ch. 1086).
+          citation: Tex. Spec. Dist. Local Laws Code ch. 1086
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: special-act-hospital-district-9s-open
+    enabling_statute:
+      value: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A (chs. 1023–1115)
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A
+      citation: Tex. Spec. Dist. Local Laws Code chs. 1023–1115
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Directors/commissioners are elected by qualified voters of the district under its enabling chapter.
+      citation: Tex. Spec. Dist. Local Laws Code chs. 1023–1115
+    classifier:
+      function_names: *id003
+      name_patterns: []
+      unit_keys:
+        - census:114027
+        - census:135683
+        - census:140349
+        - census:140548
+        - census:157284
+        - census:157930
+        - census:157950
+        - census:158402
+        - census:158416
+        - census:994803
+    offices:
+      - key: special-act-hospital-district-9s-open-board
+        office_type: hospital-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 9
+            source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+            quote: Elected board size (9 elected seats) established by special-district enabling chapter.
+            citation: Tex. Spec. Dist. Local Laws Code chs. 1023–1115
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Governing board size established by enabling chapter (chs. 1023–1115).
+          citation: Tex. Spec. Dist. Local Laws Code chs. 1023–1115
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: special-act-hospital-district-9s-2yr
+    enabling_statute:
+      value: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A (ch. 1120)
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A
+      citation: Tex. Spec. Dist. Local Laws Code ch. 1120
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Directors/commissioners are elected by qualified voters of the district under its enabling chapter.
+      citation: Tex. Spec. Dist. Local Laws Code ch. 1120
+    classifier:
+      function_names: *id003
+      name_patterns: []
+      unit_keys:
+        - census:994810
+    offices:
+      - key: special-act-hospital-district-9s-2yr-board
+        office_type: hospital-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 9
+            source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+            quote: Elected board size (9 elected seats) established by special-district enabling chapter.
+            citation: Tex. Spec. Dist. Local Laws Code ch. 1120
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Governing board size established by enabling chapter (ch. 1120).
+          citation: Tex. Spec. Dist. Local Laws Code ch. 1120
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Statutory 2-year term established by enabling chapter (ch. 1120).
+          citation: Tex. Spec. Dist. Local Laws Code ch. 1120
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: special-act-hospital-district-9s-3yr
+    enabling_statute:
+      value: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A (ch. 1077)
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A
+      citation: Tex. Spec. Dist. Local Laws Code ch. 1077
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Directors/commissioners are elected by qualified voters of the district under its enabling chapter.
+      citation: Tex. Spec. Dist. Local Laws Code ch. 1077
+    classifier:
+      function_names: *id003
+      name_patterns: []
+      unit_keys:
+        - census:157300
+    offices:
+      - key: special-act-hospital-district-9s-3yr-board
+        office_type: hospital-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 9
+            source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+            quote: Elected board size (9 elected seats) established by special-district enabling chapter.
+            citation: Tex. Spec. Dist. Local Laws Code ch. 1077
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Governing board size established by enabling chapter (ch. 1077).
+          citation: Tex. Spec. Dist. Local Laws Code ch. 1077
+        stagger: []
+        term_years:
+          value: 3
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Statutory 3-year term established by enabling chapter (ch. 1077).
+          citation: Tex. Spec. Dist. Local Laws Code ch. 1077
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: special-act-hospital-district-9s-4yr
+    enabling_statute:
+      value: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A (chs. 1002–1044)
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A
+      citation: Tex. Spec. Dist. Local Laws Code chs. 1002–1044
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Directors/commissioners are elected by qualified voters of the district under its enabling chapter.
+      citation: Tex. Spec. Dist. Local Laws Code chs. 1002–1044
+    classifier:
+      function_names: *id003
+      name_patterns: []
+      unit_keys:
+        - census:157191
+        - census:207242
+        - census:994802
+    offices:
+      - key: special-act-hospital-district-9s-4yr-board
+        office_type: hospital-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 9
+            source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+            quote: Elected board size (9 elected seats) established by special-district enabling chapter.
+            citation: Tex. Spec. Dist. Local Laws Code chs. 1002–1044
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Governing board size established by enabling chapter (chs. 1002–1044).
+          citation: Tex. Spec. Dist. Local Laws Code chs. 1002–1044
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Statutory 4-year term established by enabling chapter (chs. 1002–1044).
+          citation: Tex. Spec. Dist. Local Laws Code chs. 1002–1044
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: special-act-hospital-district-11s-open
+    enabling_statute:
+      value: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A (ch. 1010)
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Texas special-law hospital districts electing directors under Tex. Spec. Dist. Local Laws Code Title 3, Subtitle A
+      citation: Tex. Spec. Dist. Local Laws Code ch. 1010
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Directors/commissioners are elected by qualified voters of the district under its enabling chapter.
+      citation: Tex. Spec. Dist. Local Laws Code ch. 1010
+    classifier:
+      function_names: *id003
+      name_patterns: []
+      unit_keys:
+        - census:113777
+    offices:
+      - key: special-act-hospital-district-11s-open-board
+        office_type: hospital-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 11
+            source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+            quote: Elected board size (11 elected seats) established by special-district enabling chapter.
+            citation: Tex. Spec. Dist. Local Laws Code ch. 1010
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 11
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Governing board size established by enabling chapter (ch. 1010).
+          citation: Tex. Spec. Dist. Local Laws Code ch. 1010
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: special-act-navigation-district-5s-2yr
+    enabling_statute:
+      value: Texas special-law navigation districts and port authorities electing commissioners under Tex. Spec. Dist. Local Laws Code Title 5, Subtitle A (ch. 5012)
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Texas special-law navigation districts and port authorities electing commissioners under Tex. Spec. Dist. Local Laws Code Title 5, Subtitle A
+      citation: Tex. Spec. Dist. Local Laws Code ch. 5012
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Directors/commissioners are elected by qualified voters of the district under its enabling chapter.
+      citation: Tex. Spec. Dist. Local Laws Code ch. 5012
+    classifier:
+      function_names: &id004
+        - 87 - SEA AND INLAND PORT FACILITIES
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+        - 59 - OTHER NATURAL RESOURCES
+      name_patterns: []
+      unit_keys:
+        - census:157968
+    offices:
+      - key: special-act-navigation-district-5s-2yr-board
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Port Commission'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+            quote: Elected board size (5 elected seats) established by special-district enabling chapter.
+            citation: Tex. Spec. Dist. Local Laws Code ch. 5012
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Governing board size established by enabling chapter (ch. 5012).
+          citation: Tex. Spec. Dist. Local Laws Code ch. 5012
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Statutory 2-year term established by enabling chapter (ch. 5012).
+          citation: Tex. Spec. Dist. Local Laws Code ch. 5012
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: special-act-navigation-district-5s-4yr
+    enabling_statute:
+      value: Texas special-law navigation districts and port authorities electing commissioners under Tex. Spec. Dist. Local Laws Code Title 5, Subtitle A (chs. 5001–5018)
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Texas special-law navigation districts and port authorities electing commissioners under Tex. Spec. Dist. Local Laws Code Title 5, Subtitle A
+      citation: Tex. Spec. Dist. Local Laws Code chs. 5001–5018
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Directors/commissioners are elected by qualified voters of the district under its enabling chapter.
+      citation: Tex. Spec. Dist. Local Laws Code chs. 5001–5018
+    classifier:
+      function_names: *id004
+      name_patterns: []
+      unit_keys:
+        - census:135680
+        - census:135759
+        - census:207225
+        - census:994812
+    offices:
+      - key: special-act-navigation-district-5s-4yr-board
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Port Commission'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+            quote: Elected board size (5 elected seats) established by special-district enabling chapter.
+            citation: Tex. Spec. Dist. Local Laws Code chs. 5001–5018
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Governing board size established by enabling chapter (chs. 5001–5018).
+          citation: Tex. Spec. Dist. Local Laws Code chs. 5001–5018
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Statutory 4-year term established by enabling chapter (chs. 5001–5018).
+          citation: Tex. Spec. Dist. Local Laws Code chs. 5001–5018
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: special-act-navigation-district-5s-6yr
+    enabling_statute:
+      value: Texas special-law navigation districts and port authorities electing commissioners under Tex. Spec. Dist. Local Laws Code Title 5, Subtitle A (ch. 5006)
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Texas special-law navigation districts and port authorities electing commissioners under Tex. Spec. Dist. Local Laws Code Title 5, Subtitle A
+      citation: Tex. Spec. Dist. Local Laws Code ch. 5006
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Directors/commissioners are elected by qualified voters of the district under its enabling chapter.
+      citation: Tex. Spec. Dist. Local Laws Code ch. 5006
+    classifier:
+      function_names: *id004
+      name_patterns: []
+      unit_keys:
+        - census:207254
+    offices:
+      - key: special-act-navigation-district-5s-6yr-board
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Port Commission'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+            quote: Elected board size (5 elected seats) established by special-district enabling chapter.
+            citation: Tex. Spec. Dist. Local Laws Code ch. 5006
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Governing board size established by enabling chapter (ch. 5006).
+          citation: Tex. Spec. Dist. Local Laws Code ch. 5006
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Statutory 6-year term established by enabling chapter (ch. 5006).
+          citation: Tex. Spec. Dist. Local Laws Code ch. 5006
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: special-act-navigation-district-6s-6yr
+    enabling_statute:
+      value: Texas special-law navigation districts and port authorities electing commissioners under Tex. Spec. Dist. Local Laws Code Title 5, Subtitle A (chs. 5002–5010)
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Texas special-law navigation districts and port authorities electing commissioners under Tex. Spec. Dist. Local Laws Code Title 5, Subtitle A
+      citation: Tex. Spec. Dist. Local Laws Code chs. 5002–5010
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Directors/commissioners are elected by qualified voters of the district under its enabling chapter.
+      citation: Tex. Spec. Dist. Local Laws Code chs. 5002–5010
+    classifier:
+      function_names: *id004
+      name_patterns: []
+      unit_keys:
+        - census:212945
+        - census:994813
+    offices:
+      - key: special-act-navigation-district-6s-6yr-board
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Port Commission'
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+            quote: Elected board size (6 elected seats) established by special-district enabling chapter.
+            citation: Tex. Spec. Dist. Local Laws Code chs. 5002–5010
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Governing board size established by enabling chapter (chs. 5002–5010).
+          citation: Tex. Spec. Dist. Local Laws Code chs. 5002–5010
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Statutory 6-year term established by enabling chapter (chs. 5002–5010).
+          citation: Tex. Spec. Dist. Local Laws Code chs. 5002–5010
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: special-act-navigation-district-7s-2yr
+    enabling_statute:
+      value: Texas special-law navigation districts and port authorities electing commissioners under Tex. Spec. Dist. Local Laws Code Title 5, Subtitle A (ch. 5003)
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Texas special-law navigation districts and port authorities electing commissioners under Tex. Spec. Dist. Local Laws Code Title 5, Subtitle A
+      citation: Tex. Spec. Dist. Local Laws Code ch. 5003
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+      quote: Directors/commissioners are elected by qualified voters of the district under its enabling chapter.
+      citation: Tex. Spec. Dist. Local Laws Code ch. 5003
+    classifier:
+      function_names: *id004
+      name_patterns: []
+      unit_keys:
+        - census:157220
+    offices:
+      - key: special-act-navigation-district-7s-2yr-board
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Port Commission'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+            quote: Elected board size (7 elected seats) established by special-district enabling chapter.
+            citation: Tex. Spec. Dist. Local Laws Code ch. 5003
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Governing board size established by enabling chapter (ch. 5003).
+          citation: Tex. Spec. Dist. Local Laws Code ch. 5003
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://tcss.legis.texas.gov/Docs/SDocs/SPECIALDISTRICTLOCALLAWSCODE.pdf
+          quote: Statutory 2-year term established by enabling chapter (ch. 5003).
+          citation: Tex. Spec. Dist. Local Laws Code ch. 5003
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

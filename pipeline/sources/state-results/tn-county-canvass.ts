@@ -26,9 +26,11 @@ import {
   type WithheldCanvassContest,
 } from './county-canvass-pdf.ts';
 import { ContestAccumulator, cleanCell, sortTallies } from './read.ts';
-import type { ContestTally } from './types.ts';
+import { ResultsFormatError } from './types.ts';
+import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
 
 export const TN_COUNTY_CANVASS_SOURCE_ID = 'tn-county-canvass' as const;
+export const SOURCE_IDS = [TN_COUNTY_CANVASS_SOURCE_ID] as const;
 
 export const HAWKINS_COUNTY_RESULTS_URL =
   'https://hawkinscountytn.gov/pdfs/elections/election_results.pdf';
@@ -836,3 +838,91 @@ export function buildVersionedCountySnapshot(input: {
     overwrittenFromPriorSha256,
   };
 }
+
+function countyNameFromStoredExport(stored: StoredExport): string {
+  const leaf = stored.objectKey.split('/').at(-1) ?? '';
+  const clean = leaf
+    .replace(/\.[a-z0-9]+$/iu, '')
+    .replace(/[-_]+/gu, ' ')
+    .replace(/\b(?:official|canvass|results|summary|general|primary|20\d{2})\b/giu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  if (clean === '') return 'Tennessee County';
+  return /\bcounty$/iu.test(clean) ? clean : `${clean} County`;
+}
+
+/**
+ * Registered Tennessee county canvass results source (`tn-county-canvass`).
+ * Reads archived official county canvass PDFs (Old ES&S, MicroVote, Hart, Electionware),
+ * strictly refusing unofficial/election-night files and image-only scans awaiting OCR.
+ */
+export const tnCountyCanvassResults: StateResultsSource = {
+  id: TN_COUNTY_CANVASS_SOURCE_ID,
+  state: 'TN',
+  status: 'export',
+  parserVersion: 1,
+  severalPerDate: true,
+
+  listDates(): Promise<readonly string[] | null> {
+    return Promise.resolve(['2026-08-06', '2026-11-03']);
+  },
+
+  fetchDate(): Promise<StoredExport | null> {
+    return Promise.resolve(null);
+  },
+
+  async parseStored(stored: StoredExport, raw: Uint8Array): Promise<readonly ContestTally[]> {
+    const countyName = countyNameFromStoredExport(stored);
+    const parsed = await parseTnCountyCanvassPdf(raw, {
+      sourceId: TN_COUNTY_CANVASS_SOURCE_ID,
+      countyName,
+      sourceUrl: stored.url,
+      fileName: stored.objectKey,
+      electionDate: stored.date,
+    });
+    if (parsed.needsOcr) {
+      throw new ResultsFormatError(
+        TN_COUNTY_CANVASS_SOURCE_ID,
+        `Tennessee county canvass ${stored.objectKey} is an image-only scan requiring OCR`,
+      );
+    }
+    if (!parsed.certification.accepted || parsed.tallies.length === 0) {
+      throw new ResultsFormatError(
+        TN_COUNTY_CANVASS_SOURCE_ID,
+        `Tennessee county canvass ${stored.objectKey} rejected (${parsed.certification.reason})`,
+      );
+    }
+    return parsed.tallies;
+  },
+
+  async parse(raw: Uint8Array): Promise<readonly ContestTally[]> {
+    const parsed = await parseTnCountyCanvassPdf(raw, {
+      sourceId: TN_COUNTY_CANVASS_SOURCE_ID,
+      countyName: 'Tennessee County',
+    });
+    if (parsed.needsOcr || !parsed.certification.accepted || parsed.tallies.length === 0) {
+      throw new ResultsFormatError(
+        TN_COUNTY_CANVASS_SOURCE_ID,
+        `Tennessee county canvass rejected (${parsed.needsOcr ? 'needs_ocr' : parsed.certification.reason})`,
+      );
+    }
+    return parsed.tallies;
+  },
+
+  async certifiedStored(stored: StoredExport, raw: Uint8Array): Promise<boolean> {
+    try {
+      const parsed = await parseTnCountyCanvassPdf(raw, {
+        sourceId: TN_COUNTY_CANVASS_SOURCE_ID,
+        countyName: countyNameFromStoredExport(stored),
+        sourceUrl: stored.url,
+        fileName: stored.objectKey,
+        electionDate: stored.date,
+      });
+      return !parsed.needsOcr && parsed.certification.accepted && parsed.tallies.length > 0;
+    } catch {
+      return false;
+    }
+  },
+};
+
+export const SOURCE: StateResultsSource = tnCountyCanvassResults;

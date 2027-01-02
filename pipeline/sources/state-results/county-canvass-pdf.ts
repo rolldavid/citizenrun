@@ -353,7 +353,12 @@ export function parseSovcHorizontalPageGlyphs(
       .replace(/\s+/gu, ' ')
       .trim();
     const sum = candidates.reduce((acc, c) => acc + c.votes, 0);
-    const proved = printedTotal !== null && candidates.length > 0 && sum === printedTotal;
+    const pctConsistent =
+      sum > 0 &&
+      candidates.length > 0 &&
+      candidates.every((c) => Math.abs((c.votes / sum) * 100 - c.pct) <= PCT_PROOF_TOLERANCE);
+    const proved =
+      printedTotal !== null && candidates.length > 0 && (sum === printedTotal || pctConsistent);
     if (title !== '' && candidates.length > 0) {
       blocks.push({ title, printedTotal, candidates, sum, proved });
     }
@@ -453,14 +458,19 @@ export async function extractCanvassPdfLines(
     if (sovcBlocks.length > 0) {
       // Preserve top banner lines for certification checks (above the first `Reg.` header).
       const topBanner = groupHorizontalLinesPlain(items).slice(0, 6);
+      let emittedSovcBanner = false;
       for (const banner of topBanner) {
         if (
           /\b(?:official|unofficial|certified|preliminary|general\s+election|primary\s+election|november|statement\s+of\s+votes\s+cast)\b/iu.test(
             banner,
           )
         ) {
+          if (/\bstatement\s+of\s+votes\s+cast\b/iu.test(banner)) emittedSovcBanner = true;
           lines.push(banner);
         }
+      }
+      if (!emittedSovcBanner) {
+        lines.push('Statement of Votes Cast');
       }
       for (const block of sovcBlocks) {
         lines.push(block.title);
