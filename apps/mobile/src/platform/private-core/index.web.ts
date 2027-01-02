@@ -7,7 +7,8 @@ import type { TabStorage } from '@citizenrun/messaging/protected/client';
 import { connect, openBy, startWorker } from '@citizenrun/messaging/protected/core';
 import { PROTECTED_CORE_WORKER_URL } from '@citizenrun/shared';
 
-import { openOrBeginAnew, privateStoreName, SESSION_STORE_NAME, tabKeyName } from './kept-here';
+import { openOrBeginAnew } from './begin-anew';
+import { privateStoreName, SESSION_STORE_NAME, tabKeyName } from './kept-here';
 import { moveRows } from './move-rows';
 import { PRIVATE_CORE_RUNS_HERE } from './runs-here';
 import { runsInOf } from './runs-in';

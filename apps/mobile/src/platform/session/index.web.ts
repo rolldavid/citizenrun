@@ -38,7 +38,6 @@ import {
   forgetPrivateChats,
   keptAccounts,
   needsServerToOpen,
-  ownStore,
 } from '@/platform/private-core/kept-here';
 import { queryClient } from '@/platform/query-client';
 import { storage } from '@/platform/storage';
@@ -321,7 +320,7 @@ export const session: Session = {
   },
   adopt,
   endLocal,
-  ownStore,
+  ownStore: async (person) => (await import('@/platform/private-core/own-store')).ownStore(person),
   hasPrivateChats: async (person) =>
     !hasOnlyLooked(person) && (await keptAccounts()).includes(person),
   removePrivateChats,

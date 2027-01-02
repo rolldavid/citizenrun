@@ -1,18 +1,16 @@
 import type * as clientPackage from '@citizenrun/messaging/protected/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { openOrBeginAnew } from './begin-anew';
 import {
   dropTabKey,
   forgetPrivateChats,
   keptAccounts,
-  KEYS_DATABASE,
-  KEYS_TABLE,
-  openOrBeginAnew,
-  ownStore,
   privateStoreName,
   SESSION_STORE_NAME,
   tabKeyName,
 } from './kept-here';
+import { ownStore } from './own-store';
 
 type Numbered = Awaited<ReturnType<typeof clientPackage.storeNumber>>;
 const numbers = vi.hoisted((): { of: () => Promise<Numbered> } => ({
@@ -24,6 +22,9 @@ vi.mock('@citizenrun/messaging/protected/client', async (importActual) => ({
 }));
 
 const ACCOUNT = 'an-account';
+/** Where the worker keeps the wrapped key of the records; what is taken away stands under the same names. */
+const KEYS_DATABASE = 'protected-core';
+const KEYS_TABLE = 'keys';
 const [worker = ''] = Object.values<string>(
   import.meta.glob('../../../../../vendor/protected-core-web/worker.mjs', {
     query: '?raw',
