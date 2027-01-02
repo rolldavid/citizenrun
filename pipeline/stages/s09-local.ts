@@ -267,6 +267,7 @@ import {
   type ArCertified2026CountyBallot,
 } from './local/arkansas.ts';
 import { okCounties, okCurrent } from '../sources/state-local-rosters/ok.ts';
+import { selectRotatingRevizeDirectoryLeads } from '../sources/county-doc-center-walker.ts';
 import {
   COUNTY_LOCAL_DIRECTORY_KEYS,
   countyLocalDirectories,
@@ -1225,7 +1226,35 @@ import {
   stripTrailingOfficeRole,
   validateRosterRead,
 } from '../sources/state-local-rosters/straighten.ts';
-import { readSharedSystemDirectories } from './local/shared-systems.ts';
+import {
+  DEFAULT_ONBOARDGOV_MAX_TENANTS,
+  matchOnBoardGovTenantsToUnits,
+  mergeOnBoardGovRows,
+  readSharedSystemDirectories,
+} from './local/shared-systems.ts';
+import { DEFAULT_HOST_POOL_MAX_IN_FLIGHT, runHostPool } from '../lib/host-pool.ts';
+import { loadCivicClerkTenants, loadDiscoveredCivicClerkPortals } from '../sources/civicclerk.ts';
+import {
+  CIVICCLERK_ROSTERS_KEY,
+  DEFAULT_CIVICCLERK_MAX_TENANTS,
+  mergeCivicClerkRows,
+} from '../sources/state-local-rosters/civicclerk-rosters.ts';
+import {
+  AL_ALM_MUNICIPAL,
+  mergeAlAlmRows,
+} from '../sources/state-local-rosters/al-alm-municipal.ts';
+import {
+  MS_MML_TOWN_PAGES,
+  mergeMsMmlRows,
+} from '../sources/state-local-rosters/ms-mml-town-pages.ts';
+import {
+  FL_AUDITOR_MUNICIPAL,
+  mergeFlAuditorMunicipalRows,
+} from '../sources/audit-rosters/fl-auditor-municipal.ts';
+import {
+  CO_OSA_FILINGS,
+  mergeCoOsaFilingsRows,
+} from '../sources/state-local-rosters/co-osa-filings.ts';
 import {
   BOARDBOOK_KEY,
   DEFAULT_BOARDBOOK_MAX_BOARDS,
@@ -1851,7 +1880,7 @@ import { OR_ODA_SWCD } from '../sources/state-local-rosters/or-swcd.ts';
 import { OR_ODA_SWCD_DIRECTORS } from '../sources/state-local-rosters/or-oda-swcd-directors.ts';
 import { TX_TEA_SCHOOL_BOARDS } from '../sources/state-local-rosters/tx-tea-school-boards.ts';
 import { CT_SOTS_REGISTER } from '../sources/state-local-rosters/ct-sots-register.ts';
-import { ONBOARDGOV_KEY } from '../sources/onboardgov.ts';
+import { ONBOARDGOV_KEY, loadOnBoardGovTenants } from '../sources/onboardgov.ts';
 import { CO_DISTRICT_SITES_SOURCE } from '../sources/state-local-rosters/co-district-sites.ts';
 import { CO_NOTICE_INDEX, CO_NOTICE_SOURCE } from '../sources/state-local-rosters/co-notices.ts';
 import { marylandSchoolHoldings } from './local/md-schools.ts';
@@ -12146,6 +12175,41 @@ async function runRosters(
       stored?.payload.attempted_at?.[DISCOVERED_PARTY_PRECINCTS_KEY] ?? stored?.read_at;
     return checked === undefined || rosterDue(checked.slice(0, 10), ctx.today, 1);
   };
+  const rotatingDirectoryDailyDue = (
+    stored: RosterRead<StoredDirectories> | null,
+    key: string,
+    enabled: boolean,
+  ): boolean => {
+    if (!enabled) return false;
+    const tracks =
+      deps.directories === LOCAL_ROSTERS.directories || stored?.payload.outcomes[key] !== undefined;
+    if (!tracks) return false;
+    const status = stored?.payload.outcomes[key];
+    if (status === undefined) return true;
+    if (status === 'refused' || status === 'terms_refused') return false;
+    const checked = stored?.payload.attempted_at?.[key] ?? stored?.read_at;
+    return checked === undefined || rosterDue(checked.slice(0, 10), ctx.today, 1);
+  };
+  const hasLargeCivicClerk =
+    (await loadCivicClerkTenants().catch(() => [])).filter((t) => t.state === state).length +
+      (await loadDiscoveredCivicClerkPortals().catch(() => [])).filter((p) => p.state === state)
+        .length >
+    DEFAULT_CIVICCLERK_MAX_TENANTS;
+  const hasLargeOnBoardGov =
+    matchOnBoardGovTenantsToUnits(await loadOnBoardGovTenants().catch(() => []), units).length >
+    DEFAULT_ONBOARDGOV_MAX_TENANTS;
+  const civicClerkRotatingDailyDue = (stored: RosterRead<StoredDirectories> | null): boolean =>
+    rotatingDirectoryDailyDue(stored, CIVICCLERK_ROSTERS_KEY, hasLargeCivicClerk);
+  const onBoardGovRotatingDailyDue = (stored: RosterRead<StoredDirectories> | null): boolean =>
+    rotatingDirectoryDailyDue(stored, ONBOARDGOV_KEY, hasLargeOnBoardGov);
+  const alAlmRotatingDailyDue = (stored: RosterRead<StoredDirectories> | null): boolean =>
+    rotatingDirectoryDailyDue(stored, AL_ALM_MUNICIPAL.key, state === 'AL');
+  const msMmlRotatingDailyDue = (stored: RosterRead<StoredDirectories> | null): boolean =>
+    rotatingDirectoryDailyDue(stored, MS_MML_TOWN_PAGES.key, state === 'MS');
+  const flAuditorMunicipalDailyDue = (stored: RosterRead<StoredDirectories> | null): boolean =>
+    rotatingDirectoryDailyDue(stored, FL_AUDITOR_MUNICIPAL.key, state === 'FL');
+  const coOsaFilingsDailyDue = (stored: RosterRead<StoredDirectories> | null): boolean =>
+    rotatingDirectoryDailyDue(stored, CO_OSA_FILINGS.key, state === 'CO');
   const directories = await refreshed(
     ctx,
     state,
@@ -12639,6 +12703,12 @@ async function runRosters(
         okSaiDailyDue(stored, OK_SAI_TOWN_BUDGETS.key) ||
         okSaiDailyDue(stored, OK_SCHOOL_AUDITS.key) ||
         discoveredPartyPrecinctsDailyDue(stored) ||
+        civicClerkRotatingDailyDue(stored) ||
+        onBoardGovRotatingDailyDue(stored) ||
+        alAlmRotatingDailyDue(stored) ||
+        msMmlRotatingDailyDue(stored) ||
+        flAuditorMunicipalDailyDue(stored) ||
+        coOsaFilingsDailyDue(stored) ||
         (() => {
           const registered = DIRECTORY_READERS[state] ?? [];
           const tracksRegistered =
@@ -12671,6 +12741,12 @@ async function runRosters(
       if (okSaiDailyDue(stored, OK_SAI_TOWN_BUDGETS.key)) skip.delete(OK_SAI_TOWN_BUDGETS.key);
       if (okSaiDailyDue(stored, OK_SCHOOL_AUDITS.key)) skip.delete(OK_SCHOOL_AUDITS.key);
       if (discoveredPartyPrecinctsDailyDue(stored)) skip.delete(DISCOVERED_PARTY_PRECINCTS_KEY);
+      if (civicClerkRotatingDailyDue(stored)) skip.delete(CIVICCLERK_ROSTERS_KEY);
+      if (onBoardGovRotatingDailyDue(stored)) skip.delete(ONBOARDGOV_KEY);
+      if (alAlmRotatingDailyDue(stored)) skip.delete(AL_ALM_MUNICIPAL.key);
+      if (msMmlRotatingDailyDue(stored)) skip.delete(MS_MML_TOWN_PAGES.key);
+      if (flAuditorMunicipalDailyDue(stored)) skip.delete(FL_AUDITOR_MUNICIPAL.key);
+      if (coOsaFilingsDailyDue(stored)) skip.delete(CO_OSA_FILINGS.key);
       for (const key of [...idleWa, ...idleTx]) {
         skip.add(key);
         retry.delete(key);
@@ -13038,6 +13114,18 @@ async function runRosters(
           );
         } else if (key === BOARDBOOK_KEY || key === KEYSTONE_AGENDA_KEY) {
           appendAll(rows, mergeBoardBookRows(previous, freshHolders));
+        } else if (key === CIVICCLERK_ROSTERS_KEY) {
+          appendAll(rows, mergeCivicClerkRows(previous, freshHolders));
+        } else if (key === ONBOARDGOV_KEY) {
+          appendAll(rows, mergeOnBoardGovRows(previous, freshHolders));
+        } else if (key === AL_ALM_MUNICIPAL.key) {
+          appendAll(rows, mergeAlAlmRows(previous, freshHolders));
+        } else if (key === MS_MML_TOWN_PAGES.key) {
+          appendAll(rows, mergeMsMmlRows(previous, freshHolders));
+        } else if (key === FL_AUDITOR_MUNICIPAL.key) {
+          appendAll(rows, mergeFlAuditorMunicipalRows(previous, freshHolders));
+        } else if (key === CO_OSA_FILINGS.key) {
+          appendAll(rows, mergeCoOsaFilingsRows(previous, freshHolders));
         } else if (key === PA_LIQUID_FUELS_AUDITS.key) {
           appendAll(rows, mergePaLiquidFuelsRows(previous, freshHolders));
         } else if (key === NE_BUDGET_MINUTES.key) {
@@ -13724,6 +13812,25 @@ async function runRosters(
       ctx.log.info('local.county_directory_audit', {
         state,
         lists: countyDirectoryAudit,
+      });
+    }
+    const revizeDirSlice = selectRotatingRevizeDirectoryLeads({
+      state,
+      today: ctx.today,
+    });
+    if (revizeDirSlice.leads.length > 0) {
+      ctx.log.info('local.discovered_revize_directory_leads', {
+        state,
+        total_eligible: revizeDirSlice.totalEligible,
+        slice_index: revizeDirSlice.sliceIndex,
+        total_slices: revizeDirSlice.totalSlices,
+        leads: revizeDirSlice.leads.map((lead) => ({
+          url: lead.url,
+          host: lead.host,
+          slug: lead.slug,
+          year_hint: lead.yearHint,
+          verified: lead.verified,
+        })),
       });
     }
     const modeledUnitKeys = new Set(input.officeRows.map((o) => o.jurisdiction_key));
@@ -15825,84 +15932,9 @@ async function readOpenDataWorksForState(ctx: RunContext, state: string): Promis
 }
 
 /** Max distinct hosts polled concurrently when refreshing a state's local directories. */
-export const LOCAL_DIRECTORY_HOSTS_IN_FLIGHT = 8;
+export const LOCAL_DIRECTORY_HOSTS_IN_FLIGHT = DEFAULT_HOST_POOL_MAX_IN_FLIGHT;
 
-/**
- * Runs `items` across up to `maxInFlight` distinct hosts concurrently while keeping items sharing
- * the same host strictly serial. Returns results in the original `items` order.
- */
-export async function runHostPool<T, R>(
-  items: readonly T[],
-  options: {
-    readonly maxInFlight?: number;
-    readonly hostOf: (item: T) => string;
-    readonly run: (item: T) => Promise<R>;
-  },
-): Promise<R[]> {
-  if (items.length === 0) return [];
-  const limit = Math.max(1, Math.floor(options.maxInFlight ?? LOCAL_DIRECTORY_HOSTS_IN_FLIGHT));
-  const pending: number[] = items.map((_, index) => index);
-  const busyHosts = new Set<string>();
-  const results = new Array<R>(items.length);
-  let inFlight = 0;
-  let settled = false;
-  let firstError: unknown = null;
-  let hasError = false;
-
-  await new Promise<void>((resolve, reject) => {
-    const finishIfDone = () => {
-      if (settled || inFlight > 0) return;
-      if (hasError) {
-        settled = true;
-        reject(firstError instanceof Error ? firstError : new Error(String(firstError)));
-        return;
-      }
-      if (pending.length === 0) {
-        settled = true;
-        resolve();
-      }
-    };
-
-    const launch = () => {
-      if (settled || hasError) {
-        finishIfDone();
-        return;
-      }
-      while (inFlight < limit && pending.length > 0) {
-        const slot = pending.findIndex((idx) => !busyHosts.has(options.hostOf(items[idx] as T)));
-        if (slot === -1) break;
-        const idx = pending.splice(slot, 1)[0] as number;
-        const item = items[idx] as T;
-        const host = options.hostOf(item);
-        busyHosts.add(host);
-        inFlight += 1;
-        void Promise.resolve()
-          .then(() => options.run(item))
-          .then(
-            (value) => {
-              results[idx] = value;
-            },
-            (error: unknown) => {
-              if (!hasError) {
-                hasError = true;
-                firstError = error;
-              }
-            },
-          )
-          .finally(() => {
-            busyHosts.delete(host);
-            inFlight -= 1;
-            launch();
-          });
-      }
-      finishIfDone();
-    };
-
-    launch();
-  });
-
-  return results;
-}
+export { runHostPool };
 
 let cachedDirectoryHosts: Promise<ReadonlyMap<string, string>> | null = null;
 
