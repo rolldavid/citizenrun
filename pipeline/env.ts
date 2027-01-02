@@ -513,6 +513,32 @@ export function publicSitePolicy(
   return { isCi: source['CI'] === 'true', hostDailyCap: cap ? Number(cap) : undefined };
 }
 
+const REQUIRED_BUCKET_ENV_KEYS = [
+  'DATA_BUCKET',
+  'DATA_ENDPOINT',
+  'DATA_REGION',
+  'DATA_ACCESS_KEY_ID',
+  'DATA_SECRET_ACCESS_KEY',
+] as const;
+
+/**
+ * Loads the pipeline environment when all five bucket credentials are set, or returns `null`
+ * cleanly when running locally without bucket credentials.
+ */
+export function tryLoadBucketEnv(
+  source: Readonly<Record<string, string | undefined>> = process.env,
+  log?: Logger,
+): PipelineEnv | null {
+  if (REQUIRED_BUCKET_ENV_KEYS.some((key) => (source[key] ?? '').trim() === '')) {
+    return null;
+  }
+  try {
+    return loadEnv(source, log);
+  } catch {
+    return null;
+  }
+}
+
 /** When the job last ran, on a run that catches up; null on a regular one. Throws when it is no time. */
 export function missedSince(
   source: Readonly<Record<string, string | undefined>> = process.env,

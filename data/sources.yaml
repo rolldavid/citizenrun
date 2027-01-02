@@ -17170,7 +17170,7 @@
   hosts: [www.senate.gov]
   cadence: yearly
   fetch_class: dataset
-  schedule: { none: 'Read by the Senate salaries reader, which no scheduled stage calls yet.' }
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
   fields: [Years, Salary]
   credit: false
 
@@ -63661,12 +63661,12 @@
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: pr-oce
-  kind: crawl_host
+  kind: dataset
   name: 'Puerto Rico Office of the Election Comptroller Published Donor Search'
   publisher: 'Office of the Election Comptroller of Puerto Rico (OCE)'
   url: https://serviciosenlinea.oce.pr.gov/PublishedDonor/Search
-  terms_url: null
-  terms_read_on: null
+  terms_url: https://www.oce.pr.gov/
+  terms_read_on: 2026-12-25
   basis: 'Official public Circular 2019-04 campaign contribution disclosures published by the Office of the Election Comptroller of Puerto Rico.'
   licence_spdx: null
   attribution: 'Office of the Election Comptroller of Puerto Rico'
@@ -89217,6 +89217,93 @@
   publication:
     { name: 'Tennessee County Election Commission certified canvass reports', every_days: 730 }
 
+- id: tn-ctas-county-salaries
+  kind: dataset
+  name: 'Tennessee CTAS County Officials Statutory Minimum Salary Schedule API'
+  publisher: 'University of Tennessee County Technical Assistance Service (CTAS)'
+  url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+  terms_url: https://www.ctas.tennessee.edu/privacy-statement
+  terms_read_on: 2027-01-02
+  basis: 'Public JSON API published by the University of Tennessee County Technical Assistance Service (CTAS) providing the annual statutory minimum county officer salary schedule under T.C.A. § 8-24-102 across all 17 population classes.'
+  licence_spdx: null
+  attribution: 'University of Tennessee County Technical Assistance Service (CTAS)'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: TN
+  hosts: [county.ctas.tennessee.edu]
+  fetch_class: api
+  fields: [fiscal_year, population_class, county_mayor, highway, sheriff, fee_official, assessor]
+  notes: 'Fetches the live CTAS JSON schedule for the active Tennessee fiscal year and emits statutory minimum base salaries for elected county officials across Tennessee counties without any personal names.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: nj-dca-ufb-salaries
+  kind: dataset
+  name: 'New Jersey DCA User-Friendly Budget Municipal Governing Body Compensation Database'
+  publisher: 'New Jersey Department of Community Affairs, Division of Local Government Services'
+  url: https://www.nj.gov/dca/dlgs/programs/mc_budget_docs/UFB%20Database%20-%20FINAL.xlsm
+  terms_url: https://www.nj.gov/nj/legal.html
+  terms_read_on: 2027-01-02
+  basis: 'Official statewide municipal budget summary workbook published by the New Jersey Department of Community Affairs, Division of Local Government Services, reporting budgeted governing body headcounts, base pay, pension, and health benefit totals.'
+  licence_spdx: null
+  attribution: 'New Jersey Department of Community Affairs, Division of Local Government Services'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: NJ
+  hosts: [www.nj.gov]
+  fetch_class: adapter
+  fields:
+    [
+      municipality,
+      county,
+      governing_body_headcount,
+      governing_body_base_pay,
+      governing_body_benefits,
+    ]
+  notes: 'Reads the newest annual Summary sheet of the NJ DCA User-Friendly Budget workbook to emit per-member average budgeted governing body base pay and employer benefits for New Jersey municipalities with zero personal names.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: ia-state-salary-book
+  kind: dataset
+  name: 'State of Iowa Salary Book (Dataset 1001)'
+  publisher: 'Iowa Department of Administrative Services'
+  url: https://idh-be.iowa.gov/api/v1/datasets/1001/rows.json
+  terms_url: https://data.iowa.gov/catalog/dataset/1001
+  terms_read_on: 2027-01-02
+  basis: 'Official open-data State of Iowa Salary Book published under CC BY 4.0 by the Iowa Department of Administrative Services through data.iowa.gov (dataset 1001).'
+  licence_spdx: CC-BY-4.0
+  attribution: 'Iowa Department of Administrative Services'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: IA
+  hosts: [idh-be.iowa.gov]
+  fetch_class: api
+  fields: [fiscal_year, department_name, employee_position, employee_base_salary, employee_salary]
+  notes: 'Streams the zipped NDJSON export for the newest fiscal year, drops employee names and gender at parse, and emits only statewide constitutional officers and retained judges.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: mn-mmb-payroll
+  kind: dataset
+  name: 'Minnesota Management and Budget TransparencyMN State Payroll Data'
+  publisher: 'Minnesota Management and Budget'
+  url: https://mn.gov/mmb-stat/transparency/employee-salary-data/fiscal-year-2026.xlsx
+  terms_url: https://mn.gov/mmb/transparency-mn/payrolldata.jsp
+  terms_read_on: 2027-01-02
+  basis: 'Official public annual state employee payroll dataset published by Minnesota Management and Budget on TransparencyMN covering executive constitutional officers and judicial branch officers.'
+  licence_spdx: null
+  attribution: 'Minnesota Management and Budget'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: MN
+  hosts: [mn.gov]
+  fetch_class: adapter
+  fields: [agency_name, job_title, compensation_rate, comp_frequency_code, regular_wages]
+  notes: 'Reads active elected constitutional officers and judges from the annual TransparencyMN payroll workbook while discarding employee names and temporary IDs at parse.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
 - id: mt-leg-api
   kind: crawl_host
   name: Montana Legislature REST API roll calls
@@ -89622,6 +89709,281 @@
   cadence: daily
   schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
 
+- id: ok-local-cf
+  kind: dataset
+  name: 'Oklahoma Ethics Commission local campaign filings summaries'
+  publisher: 'Oklahoma Ethics Commission'
+  url: https://localcampaignfilings.ok.gov/api/public-filings
+  terms_url: https://oklahoma.gov/ethics/resources/citizens.html
+  terms_read_on: '2027-01-02'
+  basis: 'Public local campaign finance report summaries published by the Oklahoma Ethics Commission for municipal, county, and school board candidates; only aggregate contribution, expenditure, and ending balance totals are read with zero individual donor PII.'
+  licence_spdx: null
+  attribution: 'Oklahoma Ethics Commission'
+  robots_checked_on: '2027-01-02'
+  ci_status: unknown
+  state: OK
+  hosts: [localcampaignfilings.ok.gov]
+  fetch_class: api
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
+  notes: 'Public JSON list endpoint (/api/public-filings) returning reviewed local campaign filing summaries across Oklahoma counties, municipalities (including Oklahoma City and Tulsa), and school districts. robots.txt answered 404 (no restrictions). Reads strictly aggregate summary fields; no individual contributor names or contact fields.'
+
+- id: nm-abq-cf
+  kind: dataset
+  name: 'City of Albuquerque campaign finance disclosure summaries'
+  publisher: 'City of Albuquerque Office of the City Clerk'
+  url: https://campaignfinance.cabq.gov/
+  terms_url: https://www.cabq.gov/abq-data/abq-data-disclaimer-1
+  terms_read_on: '2027-01-02'
+  basis: 'Public municipal campaign finance disclosure summaries published by the City of Albuquerque Office of the City Clerk via its official CFIS portal; only candidate filing metadata and aggregate summary totals are read with zero individual donor or candidate contact PII.'
+  licence_spdx: null
+  attribution: 'City of Albuquerque Office of the City Clerk'
+  robots_checked_on: '2027-01-02'
+  ci_status: unknown
+  state: NM
+  hosts: [campaignfinance.cabq.gov]
+  fetch_class: api
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
+  notes: 'Public JSON endpoints (/api/Search/SiteReportInformation and /api/Organization/GetCandidateSummaryInformation) serving Albuquerque mayoral and city council campaign finance summaries. robots.txt answered 404 (no restrictions). Never reads candidate contact endpoints or individual contributor rows.'
+
+- id: co-aur-cf
+  kind: dataset
+  name: 'City of Aurora campaign finance disclosure summaries'
+  publisher: 'City of Aurora'
+  url: https://campaignfinance.auroragov.org/
+  terms_url: https://www.auroragov.org/city_hall/contact_us/privacy
+  terms_read_on: '2027-01-02'
+  basis: 'Public municipal campaign finance disclosure summaries published by the City of Aurora via its official CFIS portal; only candidate filing metadata and aggregate summary totals are read with zero individual donor or candidate contact PII.'
+  licence_spdx: null
+  attribution: 'City of Aurora'
+  robots_checked_on: '2027-01-02'
+  ci_status: unknown
+  state: CO
+  hosts: [campaignfinance.auroragov.org]
+  fetch_class: api
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
+  notes: 'Public JSON endpoints (/api/Search/SiteReportInformation and /api/Organization/GetCandidateSummaryInformation) serving Aurora mayoral and city council campaign finance summaries. robots.txt answered 404 (no restrictions). Never reads candidate contact endpoints or individual contributor rows.'
+
+- id: mn-msp-cf
+  kind: dataset
+  name: 'City of Minneapolis campaign finance disclosure summaries'
+  publisher: 'City of Minneapolis'
+  url: https://minneapolis.maplight.com/
+  terms_url: https://vote.minneapolismn.gov/candidates/campaign-finance/
+  terms_read_on: '2027-01-02'
+  basis: 'Official municipal campaign finance portal designated by the City of Minneapolis Elections and Voter Services for local candidate reports; reads strictly aggregate cycle contribution totals, expenditure totals, and dated cash-on-hand balances with zero individual donor PII.'
+  licence_spdx: null
+  attribution: 'City of Minneapolis'
+  robots_checked_on: '2027-01-02'
+  ci_status: unknown
+  state: MN
+  hosts: [api.minneapolis.maplight.com, minneapolis.maplight.com]
+  fetch_class: api
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
+  notes: 'Public JSON endpoints on api.minneapolis.maplight.com (/api/LookUp/getElectionCycleList, /api/contact/GetCandidatesByElectionCycle, /api/Committee/getContributionsTotalByCommittee, /api/Committee/getExpendituresTotalByCommittee, /api/committee/GetCashOnHand). robots.txt answered 404 on api.minneapolis.maplight.com. Summary-only: never fetches transaction or donor endpoints.'
+
+- id: il-sbe-campaign-finance
+  kind: dataset
+  name: 'Illinois State Board of Elections Campaign Disclosure Bulk Files'
+  publisher: 'Illinois State Board of Elections'
+  url: https://www.elections.il.gov/CampaignDisclosure/
+  terms_url: https://www.elections.il.gov/abouttheboard/privacy.aspx
+  terms_read_on: 2026-12-29
+  basis: 'Public records of the Illinois State Board of Elections (5 ILCS 140; 10 ILCS 5/9); privacy notice places no limit on automated reading.'
+  licence_spdx: null
+  attribution: 'Illinois State Board of Elections'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IL
+  fetch_class: dataset
+  notes: 'Official Illinois State Board of Elections D-2 campaign finance summary bulk downloads.'
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
+
+- id: ca-oak-ethics
+  kind: dataset
+  name: 'Oakland Public Ethics Commission Form 460 Campaign Finance Summaries'
+  publisher: 'Oakland Public Ethics Commission'
+  url: https://data.oaklandca.gov/resource/rsxe-vvuw.json
+  terms_url: https://www.oaklandca.gov/Government/Digital-Services/Oak-Wifi/Online-Privacy-and-Security-Policy
+  terms_read_on: 2026-12-29
+  basis: 'Official City of Oakland Public Ethics Commission open-data Form 460 summary records.'
+  licence_spdx: null
+  attribution: 'Oakland Public Ethics Commission'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: CA
+  fetch_class: api
+  notes: 'Summary-only Form 460 campaign finance totals published via the City of Oakland Socrata API.'
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
+
+- id: mo-wildwood-2027
+  kind: adapter
+  name: 'City of Wildwood April 6, 2027 Municipal Election Candidate Filings'
+  publisher: 'City of Wildwood, Missouri'
+  url: https://cityofwildwood.com/2245/Municipal-Elections-and-Voting
+  terms_url: https://cityofwildwood.com/
+  terms_read_on: 2026-12-31
+  basis: 'Official municipal elections page published by the City of Wildwood listing filed City Council candidates across Wards One through Eight for the April 6, 2027 election; reads only candidate names, ward assignments, and incumbent markers.'
+  licence_spdx: null
+  attribution: 'City of Wildwood, Missouri'
+  robots_checked_on: 2026-12-31
+  ci_status: unknown
+  state: MO
+  hosts: [cityofwildwood.com]
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+  notes: 'Reads Ward One through Ward Eight candidate headings and strips any personal contact strings before emitting allow-listed rows.'
+
+- id: mo-springfield-2027
+  kind: adapter
+  name: 'City of Springfield April 6, 2027 City Council Candidate Filings'
+  publisher: 'City of Springfield, Missouri'
+  url: https://www.springfieldmo.gov/
+  terms_url: https://www.springfieldmo.gov/
+  terms_read_on: 2026-12-31
+  basis: 'Official municipal news items published on the City of Springfield website reporting filed City Council candidates for the April 6, 2027 charter municipal election; reads only candidate names and office/zone designations.'
+  licence_spdx: null
+  attribution: 'City of Springfield, Missouri'
+  robots_checked_on: 2026-12-31
+  ci_status: unknown
+  state: MO
+  hosts: [www.springfieldmo.gov]
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+  notes: 'Discovers the current City Council candidate filing news item from the Springfield home page and extracts candidate names with zero contact PII.'
+
+- id: nh-town-filings-2027
+  kind: adapter
+  name: 'New Hampshire March 2027 Town and School Candidate Filings'
+  publisher: 'New Hampshire Municipal Town Clerks'
+  url: https://derrynh.gov/858/Candidates-for-the-2027-Town-Election
+  terms_url: https://derrynh.gov/
+  terms_read_on: 2026-12-30
+  basis: 'Official municipal clerk candidate filing lists published by New Hampshire towns for the March 9, 2027 Town and School Election (filing window January 20 to January 29, 2027); strips all personal contact fields in memory.'
+  licence_spdx: null
+  attribution: 'New Hampshire Municipal Town Clerks'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: NH
+  hosts:
+    [
+      derrynh.gov,
+      www.windhamnh.gov,
+      strafford.nh.gov,
+      rollinsfordnh.gov,
+      www.newmarketnh.gov,
+      www.hampsteadnh.us,
+      bradfordnh.gov,
+      www.greenfield-nh.gov,
+      middletonnh.gov,
+    ]
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+  notes: 'Preserves 1-, 2-, and 3-year term lengths as separate contests, skips floor-vote offices without printed candidates, and strips contact PII before snapshotting.'
+
+- id: vt-town-filings-2027
+  kind: adapter
+  name: 'Vermont March 2027 Town Meeting Day Candidate Filings'
+  publisher: 'Vermont Municipal Town Clerks'
+  url: https://hardwickvt.gov/government/town-clerk/elections/
+  terms_url: https://hardwickvt.gov/
+  terms_read_on: 2026-12-30
+  basis: 'Official municipal clerk candidate lists and sample ballots published by Vermont towns for the March 2, 2027 Town Meeting Day election (petitions close January 25, 2027); strips all personal contact fields in memory.'
+  licence_spdx: null
+  attribution: 'Vermont Municipal Town Clerks'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: VT
+  hosts: [hardwickvt.gov, fairhavenvt.gov, www.moretownvt.org, brattleboro.gov]
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+  notes: 'Preserves 1-, 2-, and 3-year term lengths as separate contests, skips floor-vote offices without printed candidates, and strips contact PII before snapshotting.'
+
+- id: ma-natick-2027
+  kind: adapter
+  name: 'Town of Natick Annual Town Election (March 30, 2027) Candidate Register'
+  publisher: 'Town of Natick, Massachusetts'
+  url: https://natickma.gov/2413/Annual-Town-Election-3302027
+  terms_url: https://natickma.gov/
+  terms_read_on: 2026-12-30
+  basis: 'Official town clerk HTML candidate register for the March 30, 2027 Natick Annual Town Election; reads only candidate name, office, and paper pull date.'
+  licence_spdx: null
+  attribution: 'Town of Natick, Massachusetts'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MA
+  hosts: [natickma.gov]
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+  notes: 'Configured table adapter matching the four-column candidate register on natickma.gov with zero personal contact fields.'
+
+- id: ma-lynnfield-2027
+  kind: adapter
+  name: 'Town of Lynnfield Annual Town Election (April 13, 2027) Candidate Filing Watch'
+  publisher: 'Town of Lynnfield, Massachusetts'
+  url: https://www.lynnfieldma.gov/280/Running-for-Office-in-Lynnfield
+  terms_url: https://www.lynnfieldma.gov/
+  terms_read_on: 2026-12-30
+  basis: 'Official town clerk election page for the April 13, 2027 Lynnfield Annual Town Election (nomination papers open January 7 and close February 23, 2027).'
+  licence_spdx: null
+  attribution: 'Town of Lynnfield, Massachusetts'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MA
+  hosts: [www.lynnfieldma.gov]
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+  notes: 'Configured free-list adapter for Lynnfield spring 2027 municipal candidate filings.'
+
+- id: ma-chester-2027
+  kind: adapter
+  name: 'Town of Chester Annual Town Election (May 1, 2027) Candidate Filing Watch'
+  publisher: 'Town of Chester, Massachusetts'
+  url: https://townofchester.net/2026/12/2027-elections/
+  terms_url: https://townofchester.net/
+  terms_read_on: 2026-12-30
+  basis: 'Official town election notice page for the May 1, 2027 Chester Annual Town Election (nomination papers close March 12, 2027).'
+  licence_spdx: null
+  attribution: 'Town of Chester, Massachusetts'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MA
+  hosts: [townofchester.net]
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+  notes: 'Configured free-list adapter for Chester spring 2027 town election candidate filings.'
+
+- id: pa-lycoming-2027-primary
+  kind: adapter
+  name: 'Lycoming County May 18, 2027 Municipal Primary Candidate Filings'
+  publisher: 'Lycoming County Office of Voter Services'
+  url: https://lycomingcountypa.gov/government/departments/voter_services/index.php
+  terms_url: https://lycomingcountypa.gov/
+  terms_read_on: 2026-12-30
+  basis: 'Official county voter services page publishing the May 18, 2027 Municipal Primary candidate list PDF (petition window February 16 to March 9, 2027).'
+  licence_spdx: null
+  attribution: 'Lycoming County Office of Voter Services'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: PA
+  hosts: [lycomingcountypa.gov]
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+  notes: 'Configured table/free-list adapter following the 2027 primary candidate PDF link on lycomingcountypa.gov.'
+
 - id: me-roll-calls
   kind: crawl_host
   name: Maine House of Representatives roll-call PDFs
@@ -89874,6 +90236,62 @@
   credit: false
   cadence: daily
   schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+- id: hi-honolulu-2027
+  kind: adapter
+  name: 'Honolulu 2027 Neighborhood Board Elections Candidate Filings'
+  publisher: 'City and County of Honolulu Neighborhood Commission Office'
+  url: https://www.honolulu.gov/nco/neighborhood-board-elections/run/
+  terms_url: https://www.honolulu.gov/privacy-statement
+  terms_read_on: 2027-01-02
+  basis: 'Official City and County of Honolulu Neighborhood Commission Office page for the 2027 Neighborhood Board elections across 33 boards (filing closes February 19, 2027; official candidate list publishes March 8, 2027; voting runs through May 21, 2027). Reads only public candidate names, board numbers, and subdistricts from honolulu.gov and never accesses web5.hnl.info or registration forms.'
+  licence_spdx: null
+  attribution: 'City and County of Honolulu Neighborhood Commission Office'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: HI
+  hosts: [www.honolulu.gov, www4.honolulu.gov]
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+  notes: 'Watches the official NCO run page on honolulu.gov for the published 2027 candidate list file and strips any incidental contact PII in memory.'
+
+- id: me-penobscot-2027
+  kind: adapter
+  name: 'Town of Penobscot 2027 Annual Town Election Candidate Filings'
+  publisher: 'Town of Penobscot, Maine'
+  url: https://penobscotmaine.org/news/town-of-penobscot-nomination-papers-available
+  terms_url: https://penobscotmaine.org/
+  terms_read_on: 2027-01-02
+  basis: 'Official Town of Penobscot municipal news notice covering 2027 nomination papers and candidate filings for Selectperson/Assessor/Overseer, School Committee, and Finance Committee.'
+  licence_spdx: null
+  attribution: 'Town of Penobscot, Maine'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: ME
+  hosts: [penobscotmaine.org]
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+  notes: 'Watches Penobscot town notice and linked 2027 candidate list or warrant without inventing an unprinted election date.'
+
+- id: me-limington-2027
+  kind: adapter
+  name: 'Town of Limington 2027 Annual Town Election Candidate Filings'
+  publisher: 'Town of Limington, Maine'
+  url: https://limingtonmaine.gov/news/info-for-limington-residents
+  terms_url: https://limingtonmaine.gov/
+  terms_read_on: 2027-01-02
+  basis: 'Official Town of Limington municipal resident notice covering 2027 nomination papers and candidate filings for Selectperson/Assessor/Board of Overseers, Planning Board, and Davis Memorial Library Trustee.'
+  licence_spdx: null
+  attribution: 'Town of Limington, Maine'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: ME
+  hosts: [limingtonmaine.gov]
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+  notes: 'Watches Limington town notice and linked 2027 candidate list or warrant while keeping the combined Selectperson/Assessor/Board of Overseers contest intact.'
 
 - id: ar-governor-executive-orders
   kind: dataset

@@ -6,9 +6,10 @@
 // name, address or amount is logged (D-084).
 //
 // The zip is downloaded on the filings schedule (its host's robots.txt is recorded and no longer
-// limits the request, D-982); an edition seeded with `datasets seed` is read the same way. Until its
-// files and columns are read from a copy the layout below is not known: TX_TEC_LAYOUT is null, the
-// office code table is empty, and both readers return nothing.
+// limits the request, D-982); an edition seeded with `datasets seed` is read the same way. Its
+// files (`filers.csv`, `cover.csv`), column headers, and state-level office codes are recorded in
+// `data/sources.yaml` (`tx-tec-cf`) and `CFS-Codes.txt`; judicial, county, and local office codes
+// stay unmapped so local incumbents' cash stays not known (D-324).
 import { Readable } from 'node:stream';
 import { parse as parseCsv } from 'csv-parse/sync';
 import { addDays } from '@citizenrun/rules';
@@ -103,6 +104,10 @@ export type TxTecLayout = {
     readonly soughtOfficeDescription: string | null;
     readonly party: string | null;
     readonly appointedOn: string;
+    /** Optional fallback date column when `appointedOn` is blank (e.g. `filerEffStartDt`). */
+    readonly appointedOnFallback?: string | null;
+    /** Optional end-date columns; a non-empty cell marks an ended appointment and is skipped. */
+    readonly stopDateColumns?: readonly string[];
   };
   readonly cover: {
     readonly filerIdent: string;
@@ -110,6 +115,8 @@ export type TxTecLayout = {
     readonly received: string;
     /** The layout's total of political contributions maintained at period end. */
     readonly balance: string;
+    /** Optional information-only flag column; rows marked `Y` are superseded and skipped. */
+    readonly infoOnlyFlag?: string | null;
   };
   /** The filer type of candidates and officeholders. */
   readonly candidateFilerType: string;
@@ -117,17 +124,318 @@ export type TxTecLayout = {
   readonly activeStatus: string;
 };
 
-// Typed through a cast so the value is not narrowed to null where it is read.
-const LAYOUT_NOT_KNOWN = null as TxTecLayout | null;
+/** The verified 132-column header of `filers.csv` in `TEC_CF_CSV.zip` (recorded in `data/sources.yaml`). */
+const TX_TEC_FILER_HEADER: readonly string[] = Object.freeze([
+  'recordType',
+  'filerIdent',
+  'filerTypeCd',
+  'filerName',
+  'unexpendContribFilerFlag',
+  'modifiedElectCycleFlag',
+  'filerJdiCd',
+  'committeeStatusCd',
+  'ctaSeekOfficeCd',
+  'ctaSeekOfficeDistrict',
+  'ctaSeekOfficePlace',
+  'ctaSeekOfficeDescr',
+  'ctaSeekOfficeCountyCd',
+  'ctaSeekOfficeCountyDescr',
+  'filerPersentTypeCd',
+  'filerNameOrganization',
+  'filerNameLast',
+  'filerNameSuffixCd',
+  'filerNameFirst',
+  'filerNamePrefixCd',
+  'filerNameShort',
+  'filerStreetAddr1',
+  'filerStreetAddr2',
+  'filerStreetCity',
+  'filerStreetStateCd',
+  'filerStreetCountyCd',
+  'filerStreetCountryCd',
+  'filerStreetPostalCode',
+  'filerStreetRegion',
+  'filerMailingAddr1',
+  'filerMailingAddr2',
+  'filerMailingCity',
+  'filerMailingStateCd',
+  'filerMailingCountyCd',
+  'filerMailingCountryCd',
+  'filerMailingPostalCode',
+  'filerMailingRegion',
+  'filerPrimaryUsaPhoneFlag',
+  'filerPrimaryPhoneNumber',
+  'filerPrimaryPhoneExt',
+  'filerHoldOfficeCd',
+  'filerHoldOfficeDistrict',
+  'filerHoldOfficePlace',
+  'filerHoldOfficeDescr',
+  'filerHoldOfficeCountyCd',
+  'filerHoldOfficeCountyDescr',
+  'filerFilerpersStatusCd',
+  'filerEffStartDt',
+  'filerEffStopDt',
+  'contestSeekOfficeCd',
+  'contestSeekOfficeDistrict',
+  'contestSeekOfficePlace',
+  'contestSeekOfficeDescr',
+  'contestSeekOfficeCountyCd',
+  'contestSeekOfficeCountyDescr',
+  'treasPersentTypeCd',
+  'treasNameOrganization',
+  'treasNameLast',
+  'treasNameSuffixCd',
+  'treasNameFirst',
+  'treasNamePrefixCd',
+  'treasNameShort',
+  'treasStreetAddr1',
+  'treasStreetAddr2',
+  'treasStreetCity',
+  'treasStreetStateCd',
+  'treasStreetCountyCd',
+  'treasStreetCountryCd',
+  'treasStreetPostalCode',
+  'treasStreetRegion',
+  'treasMailingAddr1',
+  'treasMailingAddr2',
+  'treasMailingCity',
+  'treasMailingStateCd',
+  'treasMailingCountyCd',
+  'treasMailingCountryCd',
+  'treasMailingPostalCode',
+  'treasMailingRegion',
+  'treasPrimaryUsaPhoneFlag',
+  'treasPrimaryPhoneNumber',
+  'treasPrimaryPhoneExt',
+  'treasAppointorNameLast',
+  'treasAppointorNameFirst',
+  'treasFilerpersStatusCd',
+  'treasEffStartDt',
+  'treasEffStopDt',
+  'assttreasPersentTypeCd',
+  'assttreasNameOrganization',
+  'assttreasNameLast',
+  'assttreasNameSuffixCd',
+  'assttreasNameFirst',
+  'assttreasNamePrefixCd',
+  'assttreasNameShort',
+  'assttreasStreetAddr1',
+  'assttreasStreetAddr2',
+  'assttreasStreetCity',
+  'assttreasStreetStateCd',
+  'assttreasStreetCountyCd',
+  'assttreasStreetCountryCd',
+  'assttreasStreetPostalCode',
+  'assttreasStreetRegion',
+  'assttreasPrimaryUsaPhoneFlag',
+  'assttreasPrimaryPhoneNumber',
+  'assttreasPrimaryPhoneExt',
+  'assttreasAppointorNameLast',
+  'assttreasAppointorNameFirst',
+  'chairPersentTypeCd',
+  'chairNameOrganization',
+  'chairNameLast',
+  'chairNameSuffixCd',
+  'chairNameFirst',
+  'chairNamePrefixCd',
+  'chairNameShort',
+  'chairStreetAddr1',
+  'chairStreetAddr2',
+  'chairStreetCity',
+  'chairStreetStateCd',
+  'chairStreetCountyCd',
+  'chairStreetCountryCd',
+  'chairStreetPostalCode',
+  'chairStreetRegion',
+  'chairMailingAddr1',
+  'chairMailingAddr2',
+  'chairMailingCity',
+  'chairMailingStateCd',
+  'chairMailingCountyCd',
+  'chairMailingCountryCd',
+  'chairMailingPostalCode',
+  'chairMailingRegion',
+  'chairPrimaryUsaPhoneFlag',
+  'chairPrimaryPhoneNumber',
+  'chairPrimaryPhoneExt',
+]);
 
-/** The zip's layout: not known yet, because the zip's files and columns have not been read. */
-export const TX_TEC_LAYOUT: TxTecLayout | null = LAYOUT_NOT_KNOWN;
+/** The verified 128-column header of `cover.csv` in `TEC_CF_CSV.zip` (recorded in `data/sources.yaml`). */
+const TX_TEC_COVER_HEADER: readonly string[] = Object.freeze([
+  'recordType',
+  'formTypeCd',
+  'reportInfoIdent',
+  'receivedDt',
+  'infoOnlyFlag',
+  'filerIdent',
+  'filerTypeCd',
+  'filerName',
+  'reportTypeCd1',
+  'reportTypeCd2',
+  'reportTypeCd3',
+  'reportTypeCd4',
+  'reportTypeCd5',
+  'reportTypeCd6',
+  'reportTypeCd7',
+  'reportTypeCd8',
+  'reportTypeCd9',
+  'reportTypeCd10',
+  'sourceCategoryCd',
+  'dueDt',
+  'filedDt',
+  'periodStartDt',
+  'periodEndDt',
+  'unitemizedContribAmount',
+  'totalContribAmount',
+  'unitemizedExpendAmount',
+  'totalExpendAmount',
+  'loanBalanceAmount',
+  'contribsMaintainedAmount',
+  'unitemizedPledgeAmount',
+  'unitemizedLoanAmount',
+  'totalInterestEarnedAmount',
+  'electionDt',
+  'electionTypeCd',
+  'electionTypeDescr',
+  'noActivityFlag',
+  'politicalPartyCd',
+  'politicalDivisionCd',
+  'politicalPartyOtherDescr',
+  'politicalPartyCountyCd',
+  'timelyCorrectionFlag',
+  'semiannualCheckboxFlag',
+  'highContribThreshholdCd',
+  'softwareRelease',
+  'internetVisibleFlag',
+  'signerPrintedName',
+  'addrChangeFilerFlag',
+  'addrChangeTreasFlag',
+  'addrChangeChairFlag',
+  'filerPersentTypeCd',
+  'filerNameOrganization',
+  'filerNameLast',
+  'filerNameSuffixCd',
+  'filerNameFirst',
+  'filerNamePrefixCd',
+  'filerNameShort',
+  'filerStreetAddr1',
+  'filerStreetAddr2',
+  'filerStreetCity',
+  'filerStreetStateCd',
+  'filerStreetCountyCd',
+  'filerStreetCountryCd',
+  'filerStreetPostalCode',
+  'filerStreetRegion',
+  'filerHoldOfficeCd',
+  'filerHoldOfficeDistrict',
+  'filerHoldOfficePlace',
+  'filerHoldOfficeDescr',
+  'filerHoldOfficeCountyCd',
+  'filerHoldOfficeCountyDescr',
+  'filerSeekOfficeCd',
+  'filerSeekOfficeDistrict',
+  'filerSeekOfficePlace',
+  'filerSeekOfficeDescr',
+  'filerSeekOfficeCountyCd',
+  'filerSeekOfficeCountyDescr',
+  'treasPersentTypeCd',
+  'treasNameOrganization',
+  'treasNameLast',
+  'treasNameSuffixCd',
+  'treasNameFirst',
+  'treasNamePrefixCd',
+  'treasNameShort',
+  'treasStreetAddr1',
+  'treasStreetAddr2',
+  'treasStreetCity',
+  'treasStreetStateCd',
+  'treasStreetCountyCd',
+  'treasStreetCountryCd',
+  'treasStreetPostalCode',
+  'treasStreetRegion',
+  'treasMailingAddr1',
+  'treasMailingAddr2',
+  'treasMailingCity',
+  'treasMailingStateCd',
+  'treasMailingCountyCd',
+  'treasMailingCountryCd',
+  'treasMailingPostalCode',
+  'treasMailingRegion',
+  'treasPrimaryUsaPhoneFlag',
+  'treasPrimaryPhoneNumber',
+  'treasPrimaryPhoneExt',
+  'chairPersentTypeCd',
+  'chairNameOrganization',
+  'chairNameLast',
+  'chairNameSuffixCd',
+  'chairNameFirst',
+  'chairNamePrefixCd',
+  'chairNameShort',
+  'chairStreetAddr1',
+  'chairStreetAddr2',
+  'chairStreetCity',
+  'chairStreetStateCd',
+  'chairStreetCountyCd',
+  'chairStreetCountryCd',
+  'chairStreetPostalCode',
+  'chairStreetRegion',
+  'chairMailingAddr1',
+  'chairMailingAddr2',
+  'chairMailingCity',
+  'chairMailingStateCd',
+  'chairMailingCountyCd',
+  'chairMailingCountryCd',
+  'chairMailingPostalCode',
+  'chairMailingRegion',
+  'chairPrimaryUsaPhoneFlag',
+  'chairPrimaryPhoneNumber',
+  'chairPrimaryPhoneExt',
+]);
 
-/** The filer file's header, checked at read time; null until the layout is known. */
-export const TX_TEC_FILER_COLUMNS: readonly string[] | null = TX_TEC_LAYOUT?.filerColumns ?? null;
+/** The verified `TEC_CF_CSV.zip` layout; every address, phone, email and treasurer column is ignored. */
+export const TX_TEC_LAYOUT: TxTecLayout | null = Object.freeze({
+  encoding: 'latin1',
+  dateForm: 'yyyymmdd',
+  filersFile: 'filers.csv',
+  coversFile: 'cover.csv',
+  filerColumns: TX_TEC_FILER_HEADER,
+  coverColumns: TX_TEC_COVER_HEADER,
+  filer: Object.freeze({
+    ident: 'filerIdent',
+    type: 'filerTypeCd',
+    status: 'committeeStatusCd',
+    nameLast: 'filerNameLast',
+    nameFirst: 'filerNameFirst',
+    nameMiddle: null,
+    nameSuffix: 'filerNameSuffixCd',
+    heldOfficeCode: 'filerHoldOfficeCd',
+    heldOfficeDistrict: 'filerHoldOfficeDistrict',
+    heldOfficePlace: 'filerHoldOfficePlace',
+    soughtOfficeCode: 'ctaSeekOfficeCd',
+    soughtOfficeDistrict: 'ctaSeekOfficeDistrict',
+    soughtOfficePlace: 'ctaSeekOfficePlace',
+    soughtOfficeDescription: 'ctaSeekOfficeDescr',
+    party: null,
+    appointedOn: 'treasEffStartDt',
+    appointedOnFallback: 'filerEffStartDt',
+    stopDateColumns: Object.freeze(['treasEffStopDt', 'filerEffStopDt']),
+  }),
+  cover: Object.freeze({
+    filerIdent: 'filerIdent',
+    periodEnd: 'periodEndDt',
+    received: 'receivedDt',
+    balance: 'contribsMaintainedAmount',
+    infoOnlyFlag: 'infoOnlyFlag',
+  }),
+  candidateFilerType: 'COH',
+  activeStatus: '',
+});
 
-/** The cover-sheet file's header, checked at read time; null until the layout is known. */
-export const TX_TEC_COVER_COLUMNS: readonly string[] | null = TX_TEC_LAYOUT?.coverColumns ?? null;
+/** The filer file's header, checked at read time. */
+export const TX_TEC_FILER_COLUMNS: readonly string[] | null = TX_TEC_LAYOUT.filerColumns;
+
+/** The cover-sheet file's header, checked at read time. */
+export const TX_TEC_COVER_COLUMNS: readonly string[] | null = TX_TEC_LAYOUT.coverColumns;
 
 export type TxTecOfficeCode = {
   readonly officeTypeId: string;
@@ -136,11 +444,43 @@ export type TxTecOfficeCode = {
 };
 
 /**
- * The layout's office codes that name a state-level office of Texas's scope (D-080). Empty until the
- * code list is read with the zip: a code without an entry, among them every judicial, county and local
- * office, resolves to no office, so local incumbents' cash stays not known (D-324).
+ * The layout's office codes that name a non-judicial state-level office of Texas's scope (D-080).
+ * Every judicial, county, party, and local office code stays unmapped so local incumbents' cash
+ * stays not known (D-324).
  */
-export const TX_TEC_OFFICE_CODES: Readonly<Record<string, TxTecOfficeCode>> = Object.freeze({});
+export const TX_TEC_OFFICE_CODES: Readonly<Record<string, TxTecOfficeCode>> = Object.freeze({
+  GOVERNOR: { officeTypeId: 'governor', district: 'statewide', title: null },
+  LTGOVERNOR: {
+    officeTypeId: 'statewide-executive-other',
+    district: 'statewide',
+    title: 'Lieutenant Governor',
+  },
+  ATTYGEN: { officeTypeId: 'attorney-general', district: 'statewide', title: null },
+  COMPTROLLER: { officeTypeId: 'state-treasurer', district: 'statewide', title: null },
+  LANDCOMM: {
+    officeTypeId: 'oil-gas-land-commission',
+    district: 'statewide',
+    title: 'Commissioner of the General Land Office',
+  },
+  AGRICULTUR: {
+    officeTypeId: 'statewide-executive-other',
+    district: 'statewide',
+    title: 'Commissioner of Agriculture',
+  },
+  RRCOMM: {
+    officeTypeId: 'oil-gas-land-commission',
+    district: 'statewide',
+    title: 'Railroad Commissioner',
+  },
+  RRCOMM_UNEXPIRED: {
+    officeTypeId: 'oil-gas-land-commission',
+    district: 'statewide',
+    title: 'Railroad Commissioner',
+  },
+  STATEEDU: { officeTypeId: 'state-education-board', district: 'title_label', title: null },
+  STATESEN: { officeTypeId: 'state-senate', district: 'sldu', title: null },
+  STATEREP: { officeTypeId: 'state-house', district: 'sldl', title: null },
+});
 
 /** NFKC, upper case, every character but letters and digits to one space, trimmed. */
 function normalised(text: string): string {
@@ -347,6 +687,13 @@ export async function* readTxTecBalances(input: {
       continue;
     }
     const c = layout.cover;
+    if (
+      c.infoOnlyFlag !== undefined &&
+      c.infoOnlyFlag !== null &&
+      cellAt(record, column(c.infoOnlyFlag)) === 'Y'
+    ) {
+      continue;
+    }
     const ident = cellAt(record, column(c.filerIdent));
     if (!filers.has(ident)) {
       continue;
@@ -463,7 +810,8 @@ export function parseTxTecRegistrationsWith(
     }
     if (
       cellAt(record, column(f.type)) !== layout.candidateFilerType ||
-      cellAt(record, column(f.status)) !== layout.activeStatus
+      cellAt(record, column(f.status)) !== layout.activeStatus ||
+      (f.stopDateColumns?.some((stopCol) => cellAt(record, column(stopCol)) !== '') ?? false)
     ) {
       continue;
     }
@@ -476,7 +824,12 @@ export function parseTxTecRegistrationsWith(
     if (officeSlug === null) {
       continue;
     }
-    const appointedOn = isoDate(cellAt(record, column(f.appointedOn)), layout.dateForm);
+    const rawAppointedOn =
+      cellAt(record, column(f.appointedOn)) ||
+      (f.appointedOnFallback !== undefined && f.appointedOnFallback !== null
+        ? cellAt(record, column(f.appointedOnFallback))
+        : '');
+    const appointedOn = isoDate(rawAppointedOn, layout.dateForm);
     if (appointedOn === null) {
       errors++;
       continue;

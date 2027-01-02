@@ -2,6 +2,7 @@
 // (`https://le.utah.gov/asp/schedule/journal.asp`) and parses House and Senate journal PDFs
 // (handed over as `pdfItemLines` text) with stated vs listed tally verification.
 import { load } from 'cheerio';
+import { appendAll } from '../../../../lib/arrays.ts';
 import { bump } from '../../../openstates-build.ts';
 import type { Counts } from '../../../openstates-build.ts';
 import { OwnSiteFormatError, assembleRows } from '../common.ts';
@@ -300,7 +301,7 @@ export function parseRollCalls(
       bump(counts, 'unofficial_host_skipped');
       continue;
     }
-    parsedCalls.push(...parseUtPdf(doc, ctx, counts));
+    appendAll(parsedCalls, parseUtPdf(doc, ctx, counts));
   }
 
   return assembleRows(

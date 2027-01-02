@@ -192,6 +192,12 @@ import {
   IL_LRSEIS_SOUTH_SOURCE,
   readIlLrseisFilers,
 } from '../../../sources/state-local-rosters/il-lrseis-filers.ts';
+import {
+  SOURCE_IDS as IL_COUNTY_PARTY_LOOKUP_SOURCE_IDS,
+  readIlCountyBookPartyLookup,
+  type IlCountyPartyLoadResult,
+} from '../../../sources/state-local-rosters/il-county-party-lookup.ts';
+import type { RunContext } from '../../../lib/runner.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   ...illinoisTownships.map((s): DirectoryReader => [s.key, (ctx) => readIllinoisTownships(ctx, s)]),
@@ -331,3 +337,45 @@ export const GATED_READERS: readonly string[] = [
   IL_MONTGOMERY_DEMOCRATIC_COMMITTEEPERSONS.key,
   IL_MONTGOMERY_REPUBLICAN_COMMITTEEPERSONS.key,
 ];
+
+/**
+ * Non-seating Illinois county officers party-lookup feeder (ISBE `coofficers.pdf`).
+ * Strictly returns `OfficialPartyRow[]` facts via `readIlCountyBookPartyLookup` with zero PII and
+ * never emits officeholder seating rows (`DirectoryRow[]`).
+ */
+export async function loadIlCountyPartyLookup(
+  ctx: RunContext,
+  opts?: Parameters<typeof readIlCountyBookPartyLookup>[1],
+): Promise<IlCountyPartyLoadResult> {
+  try {
+    return await readIlCountyBookPartyLookup(ctx, opts);
+  } catch (error) {
+    const reason = error instanceof Error ? error.name : 'unexpected_error';
+    const previousRows = opts?.previousRows ?? [];
+    if (previousRows.length > 0) {
+      return {
+        kind: 'preserved_last_good',
+        partyRows: previousRows,
+        asOf: opts?.previousAsOf ?? null,
+        contentHash: opts?.previousHash ?? null,
+        changed: false,
+        preservedLastGood: true,
+        reason,
+      };
+    }
+    return {
+      kind: 'failed',
+      partyRows: [],
+      asOf: null,
+      contentHash: null,
+      changed: false,
+      preservedLastGood: false,
+      reason,
+    };
+  }
+}
+
+/** Non-seating official party-table feeders for Illinois (never registered in seating `READERS`). */
+export const NON_SEATING_PARTY_FEEDERS = [
+  [IL_COUNTY_PARTY_LOOKUP_SOURCE_IDS[0], loadIlCountyPartyLookup],
+] as const;

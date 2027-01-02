@@ -10,6 +10,7 @@
 import { gunzipSync } from 'node:zlib';
 import { z } from 'zod';
 import { storeText } from '../crawlers/text-store.ts';
+import { appendAll } from '../lib/arrays.ts';
 import { RECORDS_PREFIXES, bucketKeys, versionMapPrefix } from '../lib/bucket.ts';
 import { aliasNameKey, loadRecordsFiles } from '../lib/data-files-records.ts';
 import type {
@@ -50,6 +51,8 @@ import type { MemberVoteRow } from './local-people.ts';
 import { buildLocalBodyRows } from './local-rows.ts';
 import { readClientsState, writeClientsState } from './local-state.ts';
 import type { LegistarClientsState } from './local-state.ts';
+import { collectDirectLocalStateBodies, writeDirectVoteCursorState } from './direct-local-votes.ts';
+import type { DirectLocalCollectOptions, DirectVoteCursorState } from './direct-local-votes.ts';
 import { readPeopleFacts } from './own-words-people.ts';
 import type { PeopleFacts } from './own-words-people.ts';
 import {
@@ -142,6 +145,14 @@ export type LocalRunOptions = {
    * unless explicitly enabled.
    */
   readonly includeOdw?: boolean;
+  /**
+   * Whether to collect direct local roll-call feeds (Boston, Chicago, California counties/cities)
+   * alongside Legistar/ODW bodies. Defaults to `true` for live runs (`opts.files === undefined`)
+   * and `false` for fixture runs unless explicitly enabled.
+   */
+  readonly includeDirectLocal?: boolean;
+  /** Optional reader overrides for direct local roll-call collectors (tests). */
+  readonly directLocalOptions?: DirectLocalCollectOptions;
 };
 
 const OdwVotesStateSchema = z.strictObject({
@@ -1473,8 +1484,56 @@ export async function runRecordsLocal(
     for (const [state, extraBodies] of odw.byState) {
       const existing = results.get(state);
       if (existing !== undefined && extraBodies.length > 0) {
-        results.set(state, { state, bodies: [...existing.bodies, ...extraBodies] });
+        const mergedBodies = [...existing.bodies];
+        appendAll(mergedBodies, extraBodies);
+        for (const extra of extraBodies) directOkBodyKeys.add(extra.body.key);
+        results.set(state, { state, bodies: mergedBodies });
       }
+    }
+  }
+
+  // 5c. Direct local roll-call collectors (Boston, Chicago, California counties & cities).
+  const includeDirectLocal = opts.includeDirectLocal ?? opts.files === undefined;
+  let nextDirectCursorState: DirectVoteCursorState | null = null;
+  if (includeDirectLocal) {
+    const direct = await collectDirectLocalStateBodies(
+      ctx,
+      files,
+      people,
+      states,
+      directOkBodyKeys,
+      opts.directLocalOptions,
+    );
+    nextDirectCursorState = direct.nextCursorState;
+    for (const [state, extraOutputs] of direct.byState) {
+      const existing = results.get(state);
+      if (existing === undefined || extraOutputs.length === 0) continue;
+      const mergedBodies = [...existing.bodies];
+      appendAll(
+        mergedBodies,
+        extraOutputs.map((entry): BodyResult => ({
+          body: entry.body,
+          status: entry.status,
+          rows: {
+            rollCalls: entry.rollCalls,
+            memberVotes: entry.memberVotes,
+            service: entry.service,
+            measures: entry.measures,
+            versions: [],
+            selection: [],
+            personMatches: entry.personMatches,
+          },
+          snapshot: {
+            items: entry.sourceItems,
+            votes: entry.sourceVotes,
+            matters: [],
+          },
+          stateObjects: null,
+          clientState: null,
+          counts: entry.counts,
+        })),
+      );
+      results.set(state, { state, bodies: mergedBodies });
     }
   }
 
@@ -1507,6 +1566,9 @@ export async function runRecordsLocal(
     await writeClientsState(ctx, next);
     if (nextOdwState !== null && !ctx.bucket.dryRun) {
       await writeOdwVotesState(ctx, nextOdwState);
+    }
+    if (nextDirectCursorState !== null && !ctx.bucket.dryRun) {
+      await writeDirectVoteCursorState(ctx.bucket, nextDirectCursorState);
     }
   }
   return {

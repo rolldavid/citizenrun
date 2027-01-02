@@ -4,11 +4,14 @@ import { writeXlsx } from '../../lib/xlsx.ts';
 import { scriptedRun } from '../dataset.fixtures.ts';
 import { kindFromLabel } from './contest.ts';
 import {
+  OH_RC_3511_16_WATCH_SCHEDULE,
   SOURCE,
   SOURCE_IDS,
+  listOhNoCandidateDiscoveryTargets,
   parseOhCandidateLabel,
   parseOhContestHeading,
   parseOhWorkbook,
+  resolveOhNoCandidateProvenance,
 } from './oh.ts';
 import { expandJointGovernorTallies } from './ticket-split.ts';
 import { ResultsFormatError } from './types.ts';
@@ -796,5 +799,20 @@ describe('oh-sos-results', () => {
       ['Jordan Vance', 37000],
       ['Casey Quinn', 30000],
     ]);
+  });
+
+  it('exposes Ohio certified no-candidate provenance and village discovery targets without ever asserting vacancy', async () => {
+    const targets = await listOhNoCandidateDiscoveryTargets();
+    expect(targets.length).toBeGreaterThanOrEqual(340);
+    const first = targets[0];
+    expect(first).toBeDefined();
+    expect(first?.priority).toBe('high');
+
+    const prov = await resolveOhNoCandidateProvenance(first?.unitKey ?? '', 'city-council');
+    expect(prov).not.toBeNull();
+    expect(prov?.status).toBe('no_candidates_filed');
+    expect(prov?.assertsVacant).toBe(false);
+    expect(prov?.message.toLowerCase()).toContain('no candidate ran');
+    expect(OH_RC_3511_16_WATCH_SCHEDULE).toHaveLength(2);
   });
 });

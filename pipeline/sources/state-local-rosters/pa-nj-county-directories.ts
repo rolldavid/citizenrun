@@ -1064,12 +1064,16 @@ export function parsePaBeaverDirectoryPages(
       // Check office heading lines (ending with `:` or matching exact headings).
       if (col1.endsWith(':') && rightMeta === '') {
         const heading = col1.slice(0, -1).trim();
-        if (/^Mayor(?:\/Council\s+President)?$/iu.test(heading)) {
+        if (/^Mayor(?:\/Council\s+(?:President|Chair(?:man|person)?))?$/iu.test(heading)) {
           currentOffice =
             currentUnit.kind === 'borough' || currentUnit.kind === 'city'
               ? { officeTitle: 'Mayor', bodyName: null }
               : null;
-        } else if (/^Council$/iu.test(heading)) {
+        } else if (
+          /^Council(?:\s*(?:[-–—]\s*)?(?:President|Vice[- ]?President|Chair(?:man|person)?|Members?))?$/iu.test(
+            heading,
+          )
+        ) {
           currentOffice =
             currentUnit.kind === 'borough' || currentUnit.kind === 'city'
               ? {
@@ -1457,7 +1461,7 @@ export function parsePaLebanonDirectoryPages(
         currentOffice = { officeTitle: 'Constable', bodyName: null };
         continue;
       }
-      if (/^Mayor:?$/iu.test(fullLine)) {
+      if (/^Mayor:(?:\s*\(|$)|^Mayor$/iu.test(fullLine)) {
         currentOffice =
           currentUnit.kind === 'borough' || currentUnit.kind === 'city'
             ? { officeTitle: 'Mayor', bodyName: null }

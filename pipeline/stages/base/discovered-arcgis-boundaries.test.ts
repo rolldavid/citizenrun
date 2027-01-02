@@ -341,6 +341,8 @@ describe('discovered-arcgis-boundaries', () => {
     const multiMuni = resolved.entries.find((e) => e.unit_field === 'MUNICIPALITY');
     expect(multiMuni?.unit_map?.['City of Fixtureville']).toBe('9910000');
     expect(multiMuni?.exclude_geoids).toContain('9930000');
+    // Fixtureville won a dedicated single-unit discovered layer, so the multi-unit rollup excludes it.
+    expect(multiMuni?.exclude_geoids).toContain('9910000');
 
     expect(resolved.skipped['unit_identity_mismatch']).toBe(1);
     expect(resolved.skipped['already_registered_unit']).toBe(1);
