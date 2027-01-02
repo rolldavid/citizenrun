@@ -509,3 +509,52 @@
   source_url: https://www.nattleboro.com/411/Voting-in-North-Attleboro
   quote: Our Annual Town Election is held on the first Tuesday in April.
   read_on: 2026-12-28
+# Additional verified 2027 spring annual town elections (M.G.L. c. 39, § 9).
+- state: MA
+  unit_key: 'census:208267'
+  office_type_id: township-board
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-04-03'
+  status: held
+  citation: 'Town of Burlington Annual Town Election Schedule (2027); M.G.L. c. 39, § 9'
+  source_url: 'https://www.burlington.org/160/Elections-Voting'
+  quote: 'Burlington Annual Town Election is Saturday, April 3, 2027'
+  read_on: '2026-12-30'
+- state: MA
+  unit_key: 'census:204629'
+  office_type_id: township-board
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-04-13'
+  status: held
+  citation: 'Town of Needham General By-Laws & 2027 Annual Town Election Schedule; M.G.L. c. 39, § 9'
+  source_url: 'https://www.needhamma.gov/117/Elections'
+  quote: 'Needham Annual Town Election is held on the second Tuesday in April'
+  read_on: '2026-12-30'
+- state: MA
+  unit_key: 'census:166509'
+  office_type_id: township-board
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-04-13'
+  status: held
+  citation: 'Town of Lynnfield Running for Office (2027); M.G.L. c. 39, § 9'
+  source_url: 'https://www.lynnfieldma.gov/280/Running-for-Office-in-Lynnfield'
+  quote: 'Annual Town Election April 13, 2027'
+  read_on: '2026-12-30'
+- state: MA
+  unit_key: 'census:166418'
+  office_type_id: township-board
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-05-01'
+  status: held
+  citation: 'Town of Chester 2027 Elections Notice; M.G.L. c. 39, § 9'
+  source_url: 'https://townofchester.net/2026/12/2027-elections/'
+  quote: 'Annual Town Election May 1, 2027'
+  read_on: '2026-12-30'

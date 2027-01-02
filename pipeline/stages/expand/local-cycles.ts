@@ -26,6 +26,11 @@ import type { ConflictRow } from '../../lib/conflicts.ts';
 import { dataDir } from '../../lib/paths.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { DataFileError, parseYamlWith } from '../../lib/yaml.ts';
+import {
+  loadFlCityVoteDays,
+  readFlLocalElectionCalendar,
+} from '../../sources/fl-local-election-calendar.ts';
+import type { FlLocalCalendarReadResult } from '../../sources/fl-local-election-calendar.ts';
 import { quoteSha256 } from '../../templates/checked.ts';
 import { QUOTE_REASONS, groundCited } from '../../templates/ground.ts';
 import type { GroundedMark, PreviousMarks } from '../../templates/ground.ts';
@@ -592,4 +597,24 @@ export function applyPageCycleTermLengths(input: {
     });
   });
   return { offices: nextOffices, officeRefs: nextRefs, overridden: overrides.size };
+}
+
+/**
+ * Refreshes the Florida Division of Elections Local Election Calendar against the committed
+ * Florida city vote-days register (`data/fl-city-vote-days.yaml`), returning verified next and
+ * prior vote days while holding runoff-only cities until a primary or general date is published.
+ */
+export async function refreshFlLocalElectionCalendar(
+  ctx: RunContext,
+  opts: { readonly years?: readonly number[] } = {},
+): Promise<FlLocalCalendarReadResult> {
+  const saved = await loadFlCityVoteDays();
+  return readFlLocalElectionCalendar(ctx, {
+    ...(opts.years !== undefined ? { years: opts.years } : {}),
+    cities: saved.cities.map((c) => ({
+      unitKey: c.unit_key,
+      name: c.name,
+      county: c.county,
+    })),
+  });
 }

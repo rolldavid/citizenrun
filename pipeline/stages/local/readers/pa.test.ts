@@ -14,7 +14,9 @@ import { createMemoryBucket } from '../../../testing/memory-bucket.ts';
 import {
   PA_COUNTY_CONSTABLE_RESULTS_READER,
   READERS,
+  buildPaAcceptedElectionBoardRows,
   readPaPccdWithCountyConstables,
+  reconcilePaSummaryAndWriteInWinner,
 } from './pa.ts';
 
 describe('Pennsylvania local readers constable wiring', () => {
@@ -91,5 +93,42 @@ describe('Pennsylvania local readers constable wiring', () => {
         read.rows.map((r) => [r.unit.county, r.unit.name, r.unit.kind, r.holder?.full]),
       ).toEqual([['Allegheny', 'Dormont', 'borough', 'Taylor M. Brooks']]);
     }
+  });
+
+  it('wires the PA election board acceptance guard and conflict reconciliation cleanly', () => {
+    const { parsed, directoryRows } = buildPaAcceptedElectionBoardRows({
+      county: 'Dauphin',
+      sourceUrl: 'https://www.dauphincounty.gov/elections/official-winners-2025.pdf',
+      readOn: '2026-12-30',
+      rows: [
+        {
+          precinct: 'Susquehanna Township 7th Ward',
+          roleText: 'Majority Inspector',
+          winnerName: 'Jordan Sample 123 Fixture Rd, Harrisburg, PA 17110',
+          statusText: 'accepted (write-in)',
+          isWriteIn: true,
+        },
+        {
+          precinct: 'Susquehanna Township 6th Ward',
+          roleText: 'Minority Inspector',
+          winnerName: 'Morgan Fixture',
+          statusText: 'declined',
+          isWriteIn: true,
+        },
+      ],
+    });
+    expect(parsed.seatedAcceptedWriteIns).toBe(1);
+    expect(parsed.excludedDeclinedWriteIns).toBe(1);
+    expect(directoryRows.map((r) => r.holder?.full)).toEqual(['Jordan Sample']);
+    expect(JSON.stringify(directoryRows)).not.toContain('123 Fixture Rd');
+
+    const conflict = reconcilePaSummaryAndWriteInWinner(
+      'Little Mahanoy Township',
+      'Judge of Election',
+      'Alex Example',
+      'Casey Test',
+    );
+    expect(conflict.conflict).toBe(true);
+    expect(conflict.publishedAsHolder).toBe(false);
   });
 });

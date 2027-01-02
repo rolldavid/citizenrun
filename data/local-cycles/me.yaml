@@ -21,3 +21,28 @@
   source_url: https://www.bangormaine.gov/446/City-Council
   quote: City Council
   read_on: 2026-12-28
+# Verified 2027 spring annual town elections (30-A M.R.S. §§ 2525, 2528).
+- state: ME
+  unit_key: census:204605
+  office_type_id: township-board
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: 2027-03-16
+  status: held
+  citation: Town of Clifton 2027 Election Notice; 30-A M.R.S. § 2528
+  source_url: https://cliftonme.com/
+  quote: Secret ballot election March 16, 2027
+  read_on: 2026-12-30
+- state: ME
+  unit_key: census:105853
+  office_type_id: township-board
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: 2027-04-27
+  status: held
+  citation: Town of Jay 2027 Annual Town Meeting Timeline; 30-A M.R.S. § 2528
+  source_url: https://www.jay-maine.org/2027-annual-town-meeting-timeline/
+  quote: Town meeting vote April 27, 2027
+  read_on: 2026-12-30

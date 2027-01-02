@@ -11,10 +11,13 @@ import { filingsRunContext, memoryBucket, writeStageOutput } from '../testing/fi
 import {
   EXCLUDED_FILING_OFFICES,
   FilingOfficeEntrySchema,
+  STATUTORY_SPRING_CALENDARS,
+  countMissingVoteDayBodiesByState,
   detectParallelTrackOverlaps,
   dueThisRun,
   evaluateFilingOfficeAlarms,
   evaluateFilingWindows,
+  findMissingVoteDayBodies,
   findSeasonCalendarGaps,
   findUncoveredOpenFilingIssuers,
   formatUncoveredOpenFilingSummary,
@@ -1250,6 +1253,96 @@ describe('filing-office watch registry and alarms', () => {
     expect(report.map((r) => [r.officeId, r.seatsEstimated, r.status])).toEqual([
       ['zz-no-address', 400, 'nobody_looks'],
       ['zz-small', 50, 'nobody_looks'],
+    ]);
+  });
+});
+
+describe('missing-vote-day body counter and statutory spring calendars', () => {
+  it('counts recurring bodies with no known upcoming vote day by state and reports them in uncovered_open_issuers', () => {
+    const missingNy = findMissingVoteDayBodies({
+      state: 'NY',
+      today: '2027-01-02',
+      offices: [
+        { slug: 'ny-village-a-mayor', jurisdictionKey: 'census:109513', seats: 1 },
+        { slug: 'ny-village-a-trustees', jurisdictionKey: 'census:109513', seats: 4 },
+        { slug: 'ny-village-b-mayor', jurisdictionKey: 'census:109520', seats: 1 },
+        { slug: 'ny-city-c-mayor', jurisdictionKey: 'census:131239', seats: 1 },
+        { slug: 'ny-governor', jurisdictionKey: 'state:NY', seats: 1 },
+      ],
+      elections: [{ officeSlug: 'ny-city-c-mayor', date: '2027-11-02' }],
+    });
+    expect(missingNy).toEqual([
+      { state: 'NY', jurisdictionKey: 'census:109513', schedule: null, seats: 5 },
+      { state: 'NY', jurisdictionKey: 'census:109520', schedule: null, seats: 1 },
+    ]);
+
+    const missingByState = countMissingVoteDayBodiesByState([
+      ...missingNy,
+      { state: 'SD', jurisdictionKey: 'census:175521', seats: 3 },
+    ]);
+    expect(missingByState).toEqual([
+      {
+        state: 'NY',
+        bodiesWithoutVoteDay: 2,
+        seatsWithoutVoteDay: 6,
+        jurisdictions: ['census:109513', 'census:109520'],
+      },
+      {
+        state: 'SD',
+        bodiesWithoutVoteDay: 1,
+        seatsWithoutVoteDay: 3,
+        jurisdictions: ['census:175521'],
+      },
+    ]);
+
+    const summary = summarizeUncoveredOpenFilingIssuers(
+      [
+        {
+          state: 'NY',
+          jurisdictionKey: 'census:131239',
+          issuer: 'census:131239',
+          opensOn: '2027-01-02',
+          closesOn: '2027-02-09',
+          electionDate: '2027-03-16',
+          reason: 'uncovered_open_filing_window',
+        },
+      ],
+      missingByState,
+    );
+    expect(summary).toEqual([
+      {
+        state: 'NY',
+        count: 1,
+        earliestClose: '2027-02-09',
+        latestClose: '2027-02-09',
+        issuers: ['census:131239'],
+        missingVoteDayBodies: 2,
+        missingVoteDaySeats: 6,
+      },
+      {
+        state: 'SD',
+        count: 0,
+        earliestClose: 'none',
+        latestClose: 'none',
+        issuers: [],
+        missingVoteDayBodies: 1,
+        missingVoteDaySeats: 3,
+      },
+    ]);
+    expect(formatUncoveredOpenFilingSummary(summary)).toEqual([
+      'uncovered_open_issuers state=NY windows=1 issuers=1 earliest_close=2027-02-09 latest_close=2027-02-09 missing_vote_day_bodies=2',
+      'uncovered_open_issuers state=SD windows=0 issuers=0 earliest_close=none latest_close=none missing_vote_day_bodies=1',
+    ]);
+  });
+
+  it('publishes statutory spring calendar metadata for NY villages, MA/ME towns, and SD townships', () => {
+    expect(
+      STATUTORY_SPRING_CALENDARS.map((c) => [c.state, c.bodyKind, c.statutorySpringDate2027]),
+    ).toEqual([
+      ['NY', 'village', '2027-03-16'],
+      ['MA', 'town', null],
+      ['ME', 'town', null],
+      ['SD', 'township', '2027-03-02'],
     ]);
   });
 });
