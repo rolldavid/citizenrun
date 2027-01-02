@@ -18,6 +18,7 @@ import type { ClassCState } from './crawl-notices/adapter.ts';
 import { ctSeecFinance } from './ct-seec-finance/adapter.ts';
 import { dcBoeAnc } from './dc-boe-anc/adapter.ts';
 import { dcBoeGeneral } from './dc-boe-general/adapter.ts';
+import { dcBoeSpecial2027 } from './dc-boe-special-2027/adapter.ts';
 import {
   deElectionsGeneral,
   deElectionsPrimary,
@@ -46,6 +47,8 @@ import { mdSbeStatewide } from './md-sbe-statewide/adapter.ts';
 import { meEthicsFinance } from './me-ethics-finance/adapter.ts';
 import { mnCfbFinance } from './mn-cfb-finance/adapter.ts';
 import { moCountyFilings } from './mo-county-filings/adapter.ts';
+import { moJacksonIndependence2027 } from './mo-independence/adapter.ts';
+import { moScottSikeston2027 } from './mo-sikeston/adapter.ts';
 import { moSos } from './mo-sos/adapter.ts';
 import { moStLouis2027 } from './mo-st-louis-2027/adapter.ts';
 import { mtSchool2027 } from './mt-school-2027/adapter.ts';
@@ -109,6 +112,7 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   ctSeecFinance,
   dcBoeAnc,
   dcBoeGeneral,
+  dcBoeSpecial2027,
   deElectionsGeneral,
   deElectionsPrimary,
   deElectionsSchoolBoard,
@@ -139,7 +143,9 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   notices('MI'),
   mnCfbFinance,
   moCountyFilings,
+  moJacksonIndependence2027,
   notices('MO'),
+  moScottSikeston2027,
   moSos,
   moStLouis2027,
   notices('MS'),

@@ -80454,6 +80454,42 @@
   cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
   notes: 'Reads St. Louis 2027 municipal primary and school board candidate filing lists with Ward 3 unexpired-term preservation, ballot marker validation, and header-vs-filing date conflict tracking.'
+- id: mo-scott-sikeston-2027
+  kind: adapter
+  name: 'Scott County February 2027 Publication Ballot (City of Sikeston Municipal Primary)'
+  publisher: 'Scott County Clerk, Missouri'
+  url: https://www.scottcountymo.com/cmsAdmin/uploads/2/february-2027-publication-ballot.pdf
+  terms_url: https://www.scottcountymo.com/
+  terms_read_on: 2026-12-30
+  basis: 'Public legal notice and publication ballot published by the Scott County Clerk for the February 2, 2027 City of Sikeston municipal primary (Mayor and Councilman Ward 3); retains candidate names, office titles, and election date only.'
+  licence_spdx: null
+  attribution: 'Scott County Clerk, Missouri'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MO
+  hosts: [www.scottcountymo.com]
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+  notes: 'Streams the February 2, 2027 publication ballot PDF transiently in memory and extracts qualified Sikeston municipal primary candidates (top two advance to April general; each contest fills one seat).'
+- id: mo-jackson-independence-2027
+  kind: adapter
+  name: 'Jackson County February 2027 Notice of Special Primary Election (City of Independence)'
+  publisher: 'Jackson County Board of Election Commissioners'
+  url: https://jcebmo.org/wp-content/uploads/02.02.27-Notice-of-Election-fixed.pdf
+  terms_url: https://jcebmo.org/
+  terms_read_on: 2026-12-30
+  basis: 'Public statutory notice of special primary election published by the Jackson County Board of Election Commissioners for the February 2, 2027 City of Independence Councilmember District 1 unexpired-term primary; reads only candidate names and office title.'
+  licence_spdx: null
+  attribution: 'Jackson County Board of Election Commissioners'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MO
+  hosts: [jcebmo.org]
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+  notes: 'Streams only the official February 2, 2027 notice PDF transiently in memory; never accesses voter files in the upload directory.'
 - id: mt-school-2027
   kind: adapter
   name: 'Montana 2027 School Trustee Candidate Filings'

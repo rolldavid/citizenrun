@@ -267,3 +267,221 @@
   source_url: https://bunny-wp-pullzone-5gvysryqkd.b-cdn.net/wp-content/uploads/2025/10/GE23-2023-11-07-01-Candidate-Summary-Results.pdf
   quote: City of North Tonawanda Alderman At Large Irena M. Woszczak DEM; WOR 2763 42.34
   read_on: 2026-12-28
+# Verified statutory general village election dates (third Tuesday in March: March 16, 2027;
+# N.Y. Election Law § 15-104(1)(a)).
+- state: NY
+  unit_key: census:170665
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-03-16
+  status: held
+  citation: N.Y. Election Law § 15-104(1)(a)
+  source_url: https://legislation.nysenate.gov/pdf/laws/ELN15-104
+  quote: The general village election shall be held on the third Tuesday in March except in any village which presently elects, or hereafter adopts a proposition to elect, its officers on a date other than the third Tuesday in March.
+  read_on: 2026-12-30
+- state: NY
+  unit_key: census:170665
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: 2027-03-16
+  status: held
+  citation: N.Y. Election Law § 15-104(1)(a)
+  source_url: https://legislation.nysenate.gov/pdf/laws/ELN15-104
+  quote: The general village election shall be held on the third Tuesday in March except in any village which presently elects, or hereafter adopts a proposition to elect, its officers on a date other than the third Tuesday in March.
+  read_on: 2026-12-30
+- state: NY
+  unit_key: census:109513
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-03-16
+  status: held
+  citation: N.Y. Election Law § 15-104(1)(a)
+  source_url: https://legislation.nysenate.gov/pdf/laws/ELN15-104
+  quote: The general village election shall be held on the third Tuesday in March except in any village which presently elects, or hereafter adopts a proposition to elect, its officers on a date other than the third Tuesday in March.
+  read_on: 2026-12-30
+- state: NY
+  unit_key: census:109513
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: 2027-03-16
+  status: held
+  citation: N.Y. Election Law § 15-104(1)(a)
+  source_url: https://legislation.nysenate.gov/pdf/laws/ELN15-104
+  quote: The general village election shall be held on the third Tuesday in March except in any village which presently elects, or hereafter adopts a proposition to elect, its officers on a date other than the third Tuesday in March.
+  read_on: 2026-12-30
+- state: NY
+  unit_key: census:109520
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-03-16
+  status: held
+  citation: N.Y. Election Law § 15-104(1)(a)
+  source_url: https://legislation.nysenate.gov/pdf/laws/ELN15-104
+  quote: The general village election shall be held on the third Tuesday in March except in any village which presently elects, or hereafter adopts a proposition to elect, its officers on a date other than the third Tuesday in March.
+  read_on: 2026-12-30
+- state: NY
+  unit_key: census:109520
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: 2027-03-16
+  status: held
+  citation: N.Y. Election Law § 15-104(1)(a)
+  source_url: https://legislation.nysenate.gov/pdf/laws/ELN15-104
+  quote: The general village election shall be held on the third Tuesday in March except in any village which presently elects, or hereafter adopts a proposition to elect, its officers on a date other than the third Tuesday in March.
+  read_on: 2026-12-30
+- state: NY
+  unit_key: census:109577
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-03-16
+  status: held
+  citation: N.Y. Election Law § 15-104(1)(a)
+  source_url: https://legislation.nysenate.gov/pdf/laws/ELN15-104
+  quote: The general village election shall be held on the third Tuesday in March except in any village which presently elects, or hereafter adopts a proposition to elect, its officers on a date other than the third Tuesday in March.
+  read_on: 2026-12-30
+- state: NY
+  unit_key: census:109577
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: 2027-03-16
+  status: held
+  citation: N.Y. Election Law § 15-104(1)(a)
+  source_url: https://legislation.nysenate.gov/pdf/laws/ELN15-104
+  quote: The general village election shall be held on the third Tuesday in March except in any village which presently elects, or hereafter adopts a proposition to elect, its officers on a date other than the third Tuesday in March.
+  read_on: 2026-12-30
+- state: NY
+  unit_key: census:109578
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-03-16
+  status: held
+  citation: N.Y. Election Law § 15-104(1)(a)
+  source_url: https://legislation.nysenate.gov/pdf/laws/ELN15-104
+  quote: The general village election shall be held on the third Tuesday in March except in any village which presently elects, or hereafter adopts a proposition to elect, its officers on a date other than the third Tuesday in March.
+  read_on: 2026-12-30
+- state: NY
+  unit_key: census:109578
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: 2027-03-16
+  status: held
+  citation: N.Y. Election Law § 15-104(1)(a)
+  source_url: https://legislation.nysenate.gov/pdf/laws/ELN15-104
+  quote: The general village election shall be held on the third Tuesday in March except in any village which presently elects, or hereafter adopts a proposition to elect, its officers on a date other than the third Tuesday in March.
+  read_on: 2026-12-30
+- state: NY
+  unit_key: census:131205
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-03-16
+  status: held
+  citation: N.Y. Election Law § 15-104(1)(a)
+  source_url: https://legislation.nysenate.gov/pdf/laws/ELN15-104
+  quote: The general village election shall be held on the third Tuesday in March except in any village which presently elects, or hereafter adopts a proposition to elect, its officers on a date other than the third Tuesday in March.
+  read_on: 2026-12-30
+- state: NY
+  unit_key: census:131205
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: 2027-03-16
+  status: held
+  citation: N.Y. Election Law § 15-104(1)(a)
+  source_url: https://legislation.nysenate.gov/pdf/laws/ELN15-104
+  quote: The general village election shall be held on the third Tuesday in March except in any village which presently elects, or hereafter adopts a proposition to elect, its officers on a date other than the third Tuesday in March.
+  read_on: 2026-12-30
+- state: NY
+  unit_key: census:131223
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-03-16
+  status: held
+  citation: N.Y. Election Law § 15-104(1)(a)
+  source_url: https://legislation.nysenate.gov/pdf/laws/ELN15-104
+  quote: The general village election shall be held on the third Tuesday in March except in any village which presently elects, or hereafter adopts a proposition to elect, its officers on a date other than the third Tuesday in March.
+  read_on: 2026-12-30
+- state: NY
+  unit_key: census:131223
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: 2027-03-16
+  status: held
+  citation: N.Y. Election Law § 15-104(1)(a)
+  source_url: https://legislation.nysenate.gov/pdf/laws/ELN15-104
+  quote: The general village election shall be held on the third Tuesday in March except in any village which presently elects, or hereafter adopts a proposition to elect, its officers on a date other than the third Tuesday in March.
+  read_on: 2026-12-30
+- state: NY
+  unit_key: census:131234
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-03-16
+  status: held
+  citation: N.Y. Election Law § 15-104(1)(a)
+  source_url: https://legislation.nysenate.gov/pdf/laws/ELN15-104
+  quote: The general village election shall be held on the third Tuesday in March except in any village which presently elects, or hereafter adopts a proposition to elect, its officers on a date other than the third Tuesday in March.
+  read_on: 2026-12-30
+- state: NY
+  unit_key: census:131234
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: 2027-03-16
+  status: held
+  citation: N.Y. Election Law § 15-104(1)(a)
+  source_url: https://legislation.nysenate.gov/pdf/laws/ELN15-104
+  quote: The general village election shall be held on the third Tuesday in March except in any village which presently elects, or hereafter adopts a proposition to elect, its officers on a date other than the third Tuesday in March.
+  read_on: 2026-12-30
+- state: NY
+  unit_key: census:131238
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-03-16
+  status: held
+  citation: N.Y. Election Law § 15-104(1)(a)
+  source_url: https://legislation.nysenate.gov/pdf/laws/ELN15-104
+  quote: The general village election shall be held on the third Tuesday in March except in any village which presently elects, or hereafter adopts a proposition to elect, its officers on a date other than the third Tuesday in March.
+  read_on: 2026-12-30
+- state: NY
+  unit_key: census:131238
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: 2027-03-16
+  status: held
+  citation: N.Y. Election Law § 15-104(1)(a)
+  source_url: https://legislation.nysenate.gov/pdf/laws/ELN15-104
+  quote: The general village election shall be held on the third Tuesday in March except in any village which presently elects, or hereafter adopts a proposition to elect, its officers on a date other than the third Tuesday in March.
+  read_on: 2026-12-30

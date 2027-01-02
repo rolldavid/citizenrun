@@ -31,8 +31,6 @@ const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
   'sources/federal-url-discovery.ts': 'federal SAM/EPA URL discovery helper',
   'sources/finance/sd-summary.ts':
     'SD campaign finance summary reader awaiting sd-sos-cf read-source terms approval',
-  'sources/fl-local-election-calendar.ts':
-    'Florida local election calendar parser awaiting scheduled calendar hook',
   'sources/foia-generic.ts': 'generic FOIA YAML mapping parser',
   'sources/ipeds-hd.ts': 'NCES IPEDS directory loader for college board matching',
   'sources/legislature-start-years.ts': 'legislature member start-year lookup helper',
@@ -59,11 +57,7 @@ const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
     'NE Omaha school board roster parser awaiting live runner hook',
   'sources/state-local-rosters/ny-uncontested.ts':
     'NY Election Law 6-160(2) parser awaiting county board lists',
-  'sources/state-local-rosters/oh-franklin-2027-schedule.ts':
-    'OH Franklin County 2027 office schedule parser awaiting live schedule hook',
   'sources/state-local-rosters/pa-council-review.ts': 'offline PA council review helper',
-  'sources/state-local-rosters/pa-election-board-acceptance.ts':
-    'PA election board acceptance parser awaiting live runner hook',
   'sources/state-local-rosters/tx-askted.ts':
     'TX AskTED reader used by ops/collection/tx-boards.ts',
   'sources/state-local-rosters/tx-sos-unlisted.ts':
@@ -249,6 +243,9 @@ describe('pipeline source reader reachability from cli.ts', () => {
       'sources/finance/ne-summary.ts',
       'sources/state-results/mp-cec.ts',
       'sources/state-results/pr-cee.ts',
+      'sources/fl-local-election-calendar.ts',
+      'sources/state-local-rosters/oh-franklin-2027-schedule.ts',
+      'sources/state-local-rosters/pa-election-board-acceptance.ts',
     ];
     for (const rel of required) {
       expect(reachable.has(join(PIPELINE_ROOT, rel)), rel).toBe(true);

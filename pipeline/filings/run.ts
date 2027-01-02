@@ -109,6 +109,8 @@ import type {
 } from './due-plan.ts';
 import {
   DAILY_HOUR_UTC,
+  collectMissingVoteDayBodies,
+  countMissingVoteDayBodiesByState,
   dueThisRun,
   findUncoveredOpenFilingIssuers,
   formatUncoveredOpenFilingSummary,
@@ -119,6 +121,8 @@ import {
 import type {
   FilingDiscoveryTask,
   FilingWindow,
+  MissingVoteDayBody,
+  MissingVoteDayStateSummary,
   OpenWindows,
   OpenWindowsDeps,
   ParallelTrackOverlap,
@@ -2147,7 +2151,8 @@ export async function planAndPersistFilings(
 
 /**
  * Evaluates every open filing window against the registered adapters and active non-blocked
- * snapshot sources to surface issuers whose open window has no covering reader.
+ * snapshot sources to surface issuers whose open window has no covering reader, alongside a
+ * per-state count of local bodies lacking a known upcoming vote day.
  */
 export async function evaluateUncoveredOpenFilingIssuers(input: {
   readonly windows: readonly FilingWindow[];
@@ -2156,9 +2161,13 @@ export async function evaluateUncoveredOpenFilingIssuers(input: {
   readonly jurisdictions: ReadonlyMap<string, string>;
   readonly snapshots: readonly SnapshotSource[];
   readonly zoneOf?: ZoneResolver;
+  readonly missingVoteDayBodies?: readonly MissingVoteDayBody[];
+  readonly ctx?: RunContext;
 }): Promise<{
   readonly tasks: FilingDiscoveryTask[];
   readonly summary: UncoveredIssuerStateSummary[];
+  readonly missingByState: MissingVoteDayStateSummary[];
+  readonly missingVoteDayTotal: number;
   readonly lines: string[];
 }> {
   let zoneOf = input.zoneOf;
@@ -2198,10 +2207,26 @@ export async function evaluateUncoveredOpenFilingIssuers(input: {
     coveredStates,
     coveredJurisdictions,
   });
-  const summary = summarizeUncoveredOpenFilingIssuers(tasks);
+  const missingBodies =
+    input.missingVoteDayBodies ??
+    (input.ctx !== undefined
+      ? await collectMissingVoteDayBodies(input.ctx, input.ctx.today)
+      : undefined);
+  const missingByState =
+    missingBodies !== undefined ? countMissingVoteDayBodiesByState(missingBodies) : [];
+  const missingVoteDayTotal = missingByState.reduce(
+    (sum, item) => sum + item.bodiesWithoutVoteDay,
+    0,
+  );
+  const summary =
+    missingBodies !== undefined
+      ? summarizeUncoveredOpenFilingIssuers(tasks, missingByState)
+      : summarizeUncoveredOpenFilingIssuers(tasks);
   return {
     tasks,
     summary,
+    missingByState,
+    missingVoteDayTotal,
     lines: formatUncoveredOpenFilingSummary(summary),
   };
 }

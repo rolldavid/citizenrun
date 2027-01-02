@@ -191,6 +191,47 @@ import {
   readPaPrecinctOfficers,
   readPhiladelphiaElectionBoard,
 } from '../../../sources/state-local-rosters/pa-precinct-officers.ts';
+import {
+  parseNorthumberlandWriteInWinnersLines,
+  parsePaCountyAcceptanceRows,
+  reconcilePaSummaryAndWriteInWinner,
+  toPaAcceptedDirectoryRows,
+} from '../../../sources/state-local-rosters/pa-election-board-acceptance.ts';
+import type {
+  PaAcceptanceParseResult,
+  PaCountyWinnerInputRow,
+} from '../../../sources/state-local-rosters/pa-election-board-acceptance.ts';
+import type { DirectoryRow } from '../../../sources/state-local-rosters/types.ts';
+
+/**
+ * Applies the Pennsylvania county election board acceptance guard (Dauphin, Bucks, Northumberland):
+ * seats only regular ballot winners and explicitly accepted write-ins, leaves declined write-ins
+ * open/vacant, holds unknown-acceptance write-ins, and strips all home addresses before emitting
+ * clean `DirectoryRow` records.
+ */
+export function buildPaAcceptedElectionBoardRows(input: {
+  readonly county: string;
+  readonly rows: readonly PaCountyWinnerInputRow[];
+  readonly sourceUrl: string;
+  readonly readOn: string;
+  readonly termEnd?: string;
+}): {
+  readonly parsed: PaAcceptanceParseResult;
+  readonly directoryRows: readonly DirectoryRow[];
+} {
+  const parsed = parsePaCountyAcceptanceRows(
+    input.county,
+    input.rows,
+    input.termEnd !== undefined ? { termEnd: input.termEnd } : {},
+  );
+  const directoryRows = toPaAcceptedDirectoryRows(parsed, {
+    sourceUrl: input.sourceUrl,
+    readOn: input.readOn,
+  });
+  return { parsed, directoryRows };
+}
+
+export { parseNorthumberlandWriteInWinnersLines, reconcilePaSummaryAndWriteInWinner };
 
 /**
  * Standalone reader entry for Pennsylvania county constable result files (2021/2023/2027) and
