@@ -3892,6 +3892,14 @@
     },
     {
       "finder": "line",
+      "day": "2027-01-16",
+      "target": "pipeline/sources/state-local-rosters/plains-county-directories.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "South Dakota township statutory vacancy notice cutoff window (SDCL 8-3/8-4)."
+    },
+    {
+      "finder": "line",
       "day": "2027-05-18",
       "target": "pipeline/filings/watched.ts",
       "state": "US",

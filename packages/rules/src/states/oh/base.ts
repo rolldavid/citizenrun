@@ -43,7 +43,7 @@ import {
 } from './cycle-data.ts';
 import type { RunPlanTable } from '../run-plan-table.ts';
 import { CHARTER_KEY_CYCLES, charterCycle, OH_CITY_CHARTER } from './charter-cities.ts';
-import { OHIO_PARTISAN_PLACES } from './municipal-ballot.ts';
+import { OHIO_NEWTON_FALLS_UNIT_KEY, OHIO_PARTISAN_PLACES } from './municipal-ballot.ts';
 import { judicialFilings, localJudicialFee, regularFilings } from './regular-filings.ts';
 import { OHIO_COUNTY_CENSUS } from './county-census.ts';
 
@@ -1064,11 +1064,27 @@ function partyPrimaryTrack(
   };
 }
 
-/** The statement of candidacy and petition, due at 4 p.m. the day before the primary (R.C. 3513.257). */
+const TRUMBULL_SIG_2027 = 'https://boe.co.trumbull.oh.gov/pdfs/Sig%20Requirements%202027P.pdf';
+const NEWTON_FALLS_CHARTER_DEADLINE = cite(
+  'Newton Falls Charter; Trumbull County Board of Elections 2027 Primary Signature Requirements',
+  TRUMBULL_SIG_2027,
+  'Newton Falls charter requires nonpartisan/independent candidates to file 90 days before the May primary (February 3, 2027 at 4:00 p.m.).',
+  '2027-01-01',
+  '2027-12-31',
+);
+
+/** The statement of candidacy and petition, due at 4 p.m. the day before the primary (R.C. 3513.257), or 90 days before the primary by charter in Newton Falls. */
 function independentTrack(office: OfficeRef, contestRef: ContestRef): TrackOut {
   const election = contestRef.date;
   const primary = primaryDay(yearOf(election)).date;
-  const due = lastDay(daysBefore(primary, 1), INDEPENDENT_DEADLINE, election);
+  const isNewtonFallsCharter =
+    office.jurisdictionKey === OHIO_NEWTON_FALLS_UNIT_KEY &&
+    office.schedule === 'oh_municipal_primary' &&
+    yearOf(election) === 2027;
+  const due = isNewtonFallsCharter
+    ? lastDay(daysBefore(primary, 90), NEWTON_FALLS_CHARTER_DEADLINE, election)
+    : lastDay(daysBefore(primary, 1), INDEPENDENT_DEADLINE, election);
+  const deadlineCite = isNewtonFallsCharter ? NEWTON_FALLS_CHARTER_DEADLINE : INDEPENDENT_DEADLINE;
   // R.C. 3513.257(B) and (C) use the last gubernatorial vote in the
   // electorate (the ward for a ward race). Population cannot select a branch.
   const needsVotes =
@@ -1076,7 +1092,7 @@ function independentTrack(office: OfficeRef, contestRef: ContestRef): TrackOut {
   return {
     ...emptyTrack('independent', due),
     fee: municipalFee2027(office, contestRef),
-    closesTime: { value: SIXTEEN, citation: INDEPENDENT_DEADLINE },
+    closesTime: { value: SIXTEEN, citation: deadlineCite },
     petitionDue: due,
     signatures: needsVotes
       ? null

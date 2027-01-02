@@ -2298,4 +2298,80 @@ describe('published local-contests.yaml rules for WA county sites, Otsego NY, AL
       key: 'VA|census:114531|county-commission|all',
     });
   });
+
+  it('derives 5-digit county FIPS from tiger:cousub keys in unitIndex for Iowa townships absent from the Census listing without altering listed units', () => {
+    const iaPolkCounty: BJurisdiction = {
+      ...jurisdiction('164262', 'county', 'Polk County'),
+      state: 'IA',
+    };
+    const iaTownship: BJurisdiction = {
+      source_key: 'tiger:cousub:1915390846',
+      kind: 'township',
+      name: 'Crocker township',
+      state: 'IA',
+      census_id: null,
+      parent_key: 'census:164262',
+      population: null,
+      website: null,
+      timezone: null,
+      budget_cents: null,
+      budget_year: null,
+      census_active: null,
+      label_lng: null,
+      label_lat: null,
+      field_meta: {},
+    };
+    const iaPeerTownshipOtherCounty: BJurisdiction = {
+      ...iaTownship,
+      source_key: 'tiger:cousub:1904990846',
+      name: 'Crocker township',
+      parent_key: 'census:164200',
+    };
+    const listedCity: BJurisdiction = {
+      ...jurisdiction('164300', 'city', 'Ankeny city'),
+      state: 'IA',
+    };
+
+    const indexed = unitIndex(
+      [iaPolkCounty, iaTownship, iaPeerTownshipOtherCounty, listedCity],
+      new Map([
+        ['164262', { fips_state: '19', fips_county: '153' }],
+        ['164300', { fips_state: '19', fips_county: '153' }],
+      ]),
+    );
+    expect(indexed.find((u) => u.key === 'tiger:cousub:1915390846')?.countyGeoids).toEqual([
+      '19153',
+    ]);
+    expect(indexed.find((u) => u.key === 'tiger:cousub:1904990846')?.countyGeoids).toEqual([
+      '19049',
+    ]);
+    expect(indexed.find((u) => u.key === 'census:164300')?.countyGeoids).toEqual(['19153']);
+
+    // Same-named townships in different counties disambiguate cleanly by county FIPS.
+    const iaTwpRule = rule({
+      state: 'IA',
+      source: 'clarity-enr',
+      office_pattern: '^(?<unit>.+?) TOWNSHIP TRUSTEE$',
+      office_type_id: 'township-board',
+      unit_kind: 'township',
+      unit_from: 'unit',
+      strip_words: ['township'],
+      title: 'Township Trustee',
+    });
+    const placed = placeGroup(
+      group({
+        source: 'clarity-enr',
+        electionDate: '2026-11-03',
+        officeText: 'CROCKER TOWNSHIP TRUSTEE',
+        jurisdictionText: 'Polk County',
+        countyFips: '19153',
+      }),
+      [iaTwpRule],
+      indexed,
+      'IA',
+    );
+    expect(placed).toMatchObject({
+      key: 'IA|tiger:cousub:1915390846|township-board|all',
+    });
+  });
 });
