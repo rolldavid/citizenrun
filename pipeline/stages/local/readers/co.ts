@@ -51,6 +51,7 @@ import {
 } from '../../../sources/state-local-rosters/co-cctpta-treasurers.ts';
 import {
   CO_OSA_FILINGS,
+  DEFAULT_CO_OSA_FILINGS_MAX_SEARCH_PAGES,
   readCoOsaFilings,
 } from '../../../sources/state-local-rosters/co-osa-filings.ts';
 import {
@@ -207,7 +208,12 @@ export const READERS: readonly DirectoryReader[] = [
   ],
   [
     CO_OSA_FILINGS.key,
-    (ctx, _browser, units) => readCoOsaFilings(ctx, units !== undefined ? { units } : {}),
+    (ctx, _browser, units) =>
+      readCoOsaFilings(ctx, {
+        ...(units !== undefined ? { units } : {}),
+        maxSearchPages: DEFAULT_CO_OSA_FILINGS_MAX_SEARCH_PAGES,
+        rotateByDay: true,
+      }),
   ],
   [CO_BID_ROSTERS.key, (ctx) => readCoBidRosters(ctx)],
   civicPatchVerifiedReader('CO'),

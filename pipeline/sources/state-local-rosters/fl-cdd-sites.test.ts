@@ -488,4 +488,82 @@ describe('fl-cdd-sites', () => {
       },
     ]);
   });
+
+  it('polls distinct FL CDD hosts concurrently via runHostPool while keeping same-host URLs serial', async () => {
+    const html = `<div><h2>Board of Supervisors</h2><p>Avery Vance, Chair</p><p>Seat 1</p><p>Expires 11/2028</p></div>`;
+    let active = 0;
+    let peakActive = 0;
+    const activeByHost = new Map<string, number>();
+    let sameHostOverlap = false;
+
+    const boards = [
+      {
+        censusKey: 'census:120101',
+        districtName: 'Alpha CDD',
+        county: 'Hillsborough',
+        url: 'https://alpha-cdd.example.invalid/board',
+        voterSeats: [1],
+        seatElectionYears: {},
+        inCountyTable: false,
+      },
+      {
+        censusKey: 'census:120102',
+        districtName: 'Beta CDD',
+        county: 'Hillsborough',
+        url: 'https://beta-cdd.example.invalid/board',
+        voterSeats: [1],
+        seatElectionYears: {},
+        inCountyTable: false,
+      },
+      {
+        censusKey: 'census:120103',
+        districtName: 'Gamma CDD',
+        county: 'Hillsborough',
+        url: 'https://alpha-cdd.example.invalid/board-2',
+        voterSeats: [1],
+        seatElectionYears: {},
+        inCountyTable: false,
+      },
+    ];
+
+    const bytes = new TextEncoder().encode(html);
+    const ctx = {
+      today: '2026-12-27',
+      now: new Date('2026-12-27T12:00:00Z'),
+      fetcher: {
+        async fetch(req: { readonly url: string }) {
+          const host = new URL(req.url).hostname;
+          active += 1;
+          peakActive = Math.max(peakActive, active);
+          const hostCount = (activeByHost.get(host) ?? 0) + 1;
+          activeByHost.set(host, hostCount);
+          if (hostCount > 1) sameHostOverlap = true;
+          await new Promise((resolve) => setTimeout(resolve, 15));
+          activeByHost.set(host, (activeByHost.get(host) ?? 1) - 1);
+          active -= 1;
+          return {
+            kind: 'ok' as const,
+            cacheKey: req.url,
+            finalUrl: req.url,
+            status: 200,
+            bytes: bytes.byteLength,
+          };
+        },
+      },
+      bucket: {
+        getBytes: () => Promise.resolve(bytes),
+      },
+    };
+
+    const read = await readFlCddSites(ctx as unknown as Parameters<typeof readFlCddSites>[0], {
+      boards,
+      maxInFlight: 8,
+    });
+    expect(read.kind).toBe('ok');
+    expect(peakActive).toBeGreaterThanOrEqual(2);
+    expect(sameHostOverlap).toBe(false);
+    if (read.kind === 'ok') {
+      expect(read.rows.map((r) => r.unit.name)).toEqual(['Alpha CDD', 'Beta CDD', 'Gamma CDD']);
+    }
+  });
 });

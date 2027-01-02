@@ -9289,4 +9289,12 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
       }),
     ).toEqual({ slug: 'nj-atlantic-dem-sp-1-2', seat: 'Somers Point Ward 1 District 2' });
   });
+
+  it('normalizes inverted "<Name>, City/Town/Village of" strings in directoryPlaceKey', () => {
+    expect(directoryPlaceKey('Bonifay, City of')).toBe('bonifay');
+    expect(directoryPlaceKey('City of Bonifay')).toBe('bonifay');
+    expect(directoryPlaceKey('Havana, Town of')).toBe('havana');
+    expect(directoryPlaceKey('Bal Harbour, Village of')).toBe('balharbour');
+    expect(directoryPlaceKey('St. Augustine, City of')).toBe('staugustine');
+  });
 });

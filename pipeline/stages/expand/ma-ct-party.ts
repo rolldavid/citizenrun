@@ -6,7 +6,13 @@
 //
 // All units created here carry `kind: 'party'` and `parent_key: null` so party chairs and
 // committee members never appear as public officers on a municipal government page.
-import { BDistrictFallbackSchema, BDistrictSchema, BJurisdictionSchema } from '@citizenrun/shared';
+import {
+  BDistrictFallbackSchema,
+  BDistrictSchema,
+  BGeometrySchema,
+  BJurisdictionSchema,
+  kebab,
+} from '@citizenrun/shared';
 import type {
   BDistrict,
   BDistrictFallback,
@@ -17,9 +23,10 @@ import type {
 import { officeIdentity } from '../../lib/slug.ts';
 import type { OfficeEntry, PartyCommittee, StateTemplate } from '../../templates/schema.ts';
 import { GeometryInputMissing } from '../shared/geometry-rows.ts';
-import { appliesTo, entryOffices } from './offices.ts';
+import { appliesTo, entryOffices, resolveWardDistrictKey, targetWardUnitGeoid } from './offices.ts';
 import type { DraftOffice, EntryTarget, OfficeContext } from './offices.ts';
 import type { FallbackRowFn, PartyDraft } from './party.ts';
+import type { UnionRowFn } from './statewide.ts';
 import type { ExpandUnit } from './units.ts';
 
 type MajorParty = 'democratic' | 'republican';
@@ -479,8 +486,16 @@ export type LocalPartyOutput = {
  * warded city's statutory city committee carries only its `party-committee` chair office because
  * its membership consists of the ward committees (M.G.L. c. 52, § 3).
  */
+function isExactUnitOutline(unit: ExpandUnit): boolean {
+  return (
+    !unit.ownDistrictKey.startsWith('county_approx:') &&
+    !unit.ownDistrictKey.startsWith('parent_fallback:')
+  );
+}
+
 export async function maCtLocalPartyCommittees(input: {
   readonly state: 'MA' | 'CT';
+  readonly stateFips?: string | undefined;
   readonly template: StateTemplate;
   readonly committee: PartyCommittee;
   readonly selection: NonNullable<
@@ -492,6 +507,7 @@ export async function maCtLocalPartyCommittees(input: {
   readonly geometry: ReadonlyMap<string, BGeometry>;
   readonly countyZone?: ((countyGeoid: string) => string | null) | undefined;
   readonly fallbackRow: FallbackRowFn;
+  readonly unionRow?: UnionRowFn | undefined;
 }): Promise<LocalPartyOutput> {
   const jurisdictions: BJurisdiction[] = [];
   const districts: BDistrict[] = [];
@@ -517,6 +533,7 @@ export async function maCtLocalPartyCommittees(input: {
     readonly unit: ExpandUnit;
     readonly viaKeys: readonly string[];
     readonly viaRows: readonly BGeometry[];
+    readonly exact: boolean;
     readonly verifiedSeats: VerifiedWardSeat | null;
     readonly includeMembers: boolean;
   }): Promise<void> {
@@ -545,31 +562,67 @@ export async function maCtLocalPartyCommittees(input: {
       }),
     );
 
-    const geomRow = await input.fallbackRow(districtKey, spec.viaRows);
-    geometry.push(geomRow);
-    districts.push(
-      BDistrictSchema.parse({
-        source_key: districtKey,
-        jurisdiction_key: spec.jurisdictionKey,
-        name: spec.jurisdictionName,
-        level: 'special',
-        geometry_quality: 'parent_fallback',
-        geom_hash: geomRow.geom_hash,
-        population: null,
-        population_18: null,
-        lean: null,
-        lean_basis: null,
-        field_meta: {},
-      }),
-    );
-    for (const viaKey of spec.viaKeys) {
-      fallbacks.push(
-        BDistrictFallbackSchema.parse({
-          source_key: `${districtKey}|${viaKey}`,
-          district_key: districtKey,
-          via_district_key: viaKey,
+    const single = spec.exact && spec.viaRows.length === 1 ? spec.viaRows[0] : undefined;
+    let exactGeom: BGeometry | null = null;
+    if (single !== undefined && single.lookup_wkb !== null && single.display_wkb !== null) {
+      exactGeom = BGeometrySchema.parse({ ...single, source_key: districtKey });
+    } else if (
+      spec.exact &&
+      spec.viaRows.length > 1 &&
+      input.unionRow !== undefined &&
+      input.stateFips !== undefined &&
+      spec.viaRows.every((row) => row.lookup_wkb !== null)
+    ) {
+      const dissolved = await input.unionRow(districtKey, spec.viaRows, input.stateFips);
+      if (dissolved.lookup_wkb !== null && dissolved.display_wkb !== null) {
+        exactGeom = dissolved;
+      }
+    }
+
+    if (exactGeom !== null) {
+      geometry.push(exactGeom);
+      districts.push(
+        BDistrictSchema.parse({
+          source_key: districtKey,
+          jurisdiction_key: spec.jurisdictionKey,
+          name: spec.jurisdictionName,
+          level: 'special',
+          geometry_quality: 'exact',
+          geom_hash: exactGeom.geom_hash,
+          population: null,
+          population_18: null,
+          lean: null,
+          lean_basis: null,
+          field_meta: {},
         }),
       );
+    } else {
+      const geomRow = await input.fallbackRow(districtKey, spec.viaRows);
+      geometry.push(geomRow);
+      districts.push(
+        BDistrictSchema.parse({
+          source_key: districtKey,
+          jurisdiction_key: spec.jurisdictionKey,
+          name: spec.jurisdictionName,
+          level: 'special',
+          geometry_quality: 'parent_fallback',
+          geom_hash: geomRow.geom_hash,
+          population: null,
+          population_18: null,
+          lean: null,
+          lean_basis: null,
+          field_meta: {},
+        }),
+      );
+      for (const viaKey of spec.viaKeys) {
+        fallbacks.push(
+          BDistrictFallbackSchema.parse({
+            source_key: `${districtKey}|${viaKey}`,
+            district_key: districtKey,
+            via_district_key: viaKey,
+          }),
+        );
+      }
     }
 
     const target: EntryTarget = {
@@ -624,11 +677,30 @@ export async function maCtLocalPartyCommittees(input: {
     const { viaKeys, viaRows } = resolveViaGeometry(unit, input.geometry);
 
     const wardCityKey = input.state === 'MA' ? wardedMaCityKey(unit) : null;
+    const exactUnit = isExactUnitOutline(unit);
     if (wardCityKey !== null) {
       const wards = MA_WARDED_CITIES[wardCityKey] ?? [];
+      const wardUnit = targetWardUnitGeoid({
+        jurisdictionKind: unit.kind,
+        countyGeoid: unit.countyGeoid,
+        placeGeoid: unit.placeGeoid,
+        ownDistrictKey: unit.ownDistrictKey,
+      });
       for (const wardLabel of wards) {
         const wardTag = wardKeyTag(wardLabel);
         const numericWard = /^\d+$/u.test(wardLabel) ? Number(wardLabel) : null;
+        const wardDistrict = resolveWardDistrictKey(
+          input.ctx.districtKeys,
+          wardUnit,
+          'party-precinct-committee',
+          kebab(`Ward ${wardLabel}`),
+        );
+        const wardGeom = wardDistrict !== null ? input.geometry.get(wardDistrict) : undefined;
+        const hasWardOutline =
+          wardDistrict !== null &&
+          wardGeom !== undefined &&
+          wardGeom.lookup_wkb !== null &&
+          wardGeom.display_wkb !== null;
         for (const party of input.committee.parties) {
           const jurisdictionKey = `party:MA:ward:${pid}:${wardTag}:${party}`;
           const jurisdictionName = `${baseName} Ward ${wardLabel} ${partyLabel(party)} Ward Committee`;
@@ -641,8 +713,9 @@ export async function maCtLocalPartyCommittees(input: {
             jurisdictionName,
             party,
             unit,
-            viaKeys,
-            viaRows,
+            viaKeys: hasWardOutline ? [wardDistrict] : viaKeys,
+            viaRows: hasWardOutline ? [wardGeom] : viaRows,
+            exact: hasWardOutline,
             verifiedSeats,
             includeMembers: true,
           });
@@ -661,6 +734,7 @@ export async function maCtLocalPartyCommittees(input: {
           unit,
           viaKeys,
           viaRows,
+          exact: exactUnit,
           verifiedSeats: null,
           includeMembers: false,
         });
@@ -685,6 +759,7 @@ export async function maCtLocalPartyCommittees(input: {
         unit,
         viaKeys,
         viaRows,
+        exact: exactUnit,
         verifiedSeats: null,
         includeMembers: true,
       });

@@ -302,23 +302,29 @@ describe('South Carolina counties fragment', () => {
       nth_weekday: null,
       year_offset: 1,
     });
-    // Greenville: twelve districts and no placeholder council.
+    // Greenville: twelve districts (17–28) and no placeholder council.
     expect(unitOffices(GREENVILLE)).toEqual(
-      [...districts('Greenville County Council', 12), ...rowOffices('Greenville County')].sort(
-        byTitle,
-      ),
+      [
+        ...Array.from({ length: 12 }, (_, i): Row => [
+          `Greenville County Council, District ${String(i + 17)}`,
+          'county-commission',
+          1,
+          false,
+        ]),
+        ...rowOffices('Greenville County'),
+      ].sort(byTitle),
     );
     expect(officesOf(run, GREENVILLE).filter((o) => o.placeholder)).toEqual([]);
-    const district12 = officeByTitle(GREENVILLE, 'Greenville County Council, District 12');
-    expect(district12.district_key).toBe(`parent_fallback:${GREENVILLE}:district-12`);
-    expect([district12.body_size, district12.term_years, district12.partisan]).toEqual([
+    const district28 = officeByTitle(GREENVILLE, 'Greenville County Council, District 28');
+    expect(district28.district_key).toBe(`parent_fallback:${GREENVILLE}:district-28`);
+    expect([district28.body_size, district28.term_years, district28.partisan]).toEqual([
       12,
       4,
       true,
     ]);
     // Four-year staggered terms by district carry no stagger group, so which district is up in
     // which year is not known yet: no election is generated.
-    expect(electionsOf(run, district12.slug)).toEqual([]);
+    expect(electionsOf(run, district28.slug)).toEqual([]);
   });
 
   it('a county elects its chairman or supervisor at large where its form provides', () => {
@@ -597,7 +603,7 @@ describe('South Carolina statute pass, county', () => {
 
   it('statute powers carry their quotes', () => {
     const expected: [string, string, readonly PowerRow[]][] = [
-      [GREENVILLE, 'Greenville County Council, District 1', COUNCIL_POWERS],
+      [GREENVILLE, 'Greenville County Council, District 17', COUNCIL_POWERS],
       [BERKELEY, 'Berkeley County Council, District 8', COUNCIL_POWERS],
       [HORRY, 'Horry County Council Chairman', COUNCIL_POWERS],
       [
@@ -650,7 +656,7 @@ describe('South Carolina statute pass, county', () => {
       'The deputy sheriffs shall patrol the entire county at least twice a week by sections assigned to each by the sheriff, remaining on duty at night when occasion or circumstances suggest the propriety thereof to prevent or detect crime or to make an arrest.',
     );
     expect(
-      powerRows(GREENVILLE, 'Greenville County Council, District 1').find(
+      powerRows(GREENVILLE, 'Greenville County Council, District 17').find(
         (r) => r.power_id === 'zoning-land-use',
       )?.quote,
     ).toBe(
@@ -661,7 +667,7 @@ describe('South Carolina statute pass, county', () => {
   it('defaults are replaced only where the statute speaks', async () => {
     const defaults = await loadRelevanceDefaults(repoRoot());
     // A council's default that no section read grants the council is not carried.
-    const council = powerRows(GREENVILLE, 'Greenville County Council, District 1');
+    const council = powerRows(GREENVILLE, 'Greenville County Council, District 17');
     expect(defaults.get('county-commission')?.has('local-wage-labor-standards')).toBe(true);
     expect(council.map((r) => r.power_id)).not.toContain('local-wage-labor-standards');
     expect(council.every((r) => r.quote !== null)).toBe(true);

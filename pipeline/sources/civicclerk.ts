@@ -752,6 +752,7 @@ export type CivicClerkMeetingSnapshot = {
 export type CivicClerkRosterExtractResult = {
   readonly rows: readonly DirectoryRow[];
   readonly meetingsRead: number;
+  readonly meetings: readonly CivicClerkMeetingSnapshot[];
   readonly droppedContact: number;
   readonly stopped: boolean;
   readonly stopReason: string | null;
@@ -896,6 +897,7 @@ export async function extractCivicClerkSittingRoster(
       return {
         rows: [],
         meetingsRead: 0,
+        meetings: [],
         droppedContact: 0,
         stopped: true,
         stopReason: err.reason,
@@ -948,6 +950,7 @@ export async function extractCivicClerkSittingRoster(
   return {
     rows,
     meetingsRead: meetings.length,
+    meetings,
     droppedContact,
     stopped,
     stopReason,
@@ -1185,9 +1188,37 @@ export function extractCivicClerkPassedAppointments(input: {
 }
 
 /**
+ * Pure detector: scans already-fetched CivicClerk meeting snapshots for resignation, vacancy,
+ * appointment, oath of office, and cancelled election signals without issuing extra HTTP requests.
+ */
+export function detectCivicClerkTurnoverFromMeetings(input: {
+  readonly tenant: CivicClerkTenant;
+  readonly meetings: readonly CivicClerkMeetingSnapshot[];
+}): readonly CivicClerkTurnoverEvent[] {
+  const detected: CivicClerkTurnoverEvent[] = [];
+  for (const snapshot of input.meetings) {
+    detected.push(
+      ...detectCivicClerkTurnoverInMeeting({
+        tenant: input.tenant,
+        eventDate: snapshot.eventDate,
+        json: snapshot.json,
+      }),
+    );
+  }
+  return detected.sort(
+    (a, b) =>
+      byteOrder(a.meetingDate, b.meetingDate) ||
+      byteOrder(a.agendaId, b.agendaId) ||
+      byteOrder(a.itemId, b.itemId) ||
+      byteOrder(a.kind, b.kind),
+  );
+}
+
+/**
  * Live turnover watch: scans recent CivicClerk `Events` and `Meetings/<agendaId>` items for
  * resignations, vacancies, appointments, oaths of office, and cancelled elections with polite
- * pacing (`1 req/2s/host`) and stop-on-challenge/403/429.
+ * pacing (`1 req/2s/host`) and stop-on-challenge/403/429. Reuses `prefetchedMeetings` when
+ * provided to avoid double-fetching a tenant's meetings.
  */
 export async function detectCivicClerkTurnoverEvents(
   ctx: RunContext,
@@ -1195,10 +1226,23 @@ export async function detectCivicClerkTurnoverEvents(
   options?: CivicClerkPacerOptions & {
     readonly lookbackDays?: number;
     readonly maxMeetings?: number;
+    readonly prefetchedMeetings?: readonly CivicClerkMeetingSnapshot[];
   },
 ): Promise<CivicClerkTurnoverWatchResult> {
-  const lookbackDays = options?.lookbackDays ?? 60;
   const maxMeetings = options?.maxMeetings ?? 10;
+  if (options?.prefetchedMeetings !== undefined) {
+    const selected = [...options.prefetchedMeetings]
+      .sort((a, b) => byteOrder(b.eventDate, a.eventDate) || byteOrder(b.agendaId, a.agendaId))
+      .slice(0, maxMeetings);
+    return {
+      events: detectCivicClerkTurnoverFromMeetings({ tenant, meetings: selected }),
+      meetingsRead: selected.length,
+      stopped: false,
+      stopReason: null,
+      stopStatus: null,
+    };
+  }
+  const lookbackDays = options?.lookbackDays ?? 60;
   const from = shiftIsoDays(ctx.today, -Math.abs(lookbackDays));
   const before = shiftIsoDays(ctx.today, 30);
   const pace = makeHostPacer(options);
