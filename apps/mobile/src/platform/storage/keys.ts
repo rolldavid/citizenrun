@@ -72,13 +72,7 @@ function isDraftText(value: unknown): value is DraftText {
   if (!('text' in value) || !('savedAt' in value)) {
     return false;
   }
-  const { text, savedAt } = value;
-  return (
-    typeof text === 'string' &&
-    typeof savedAt === 'string' &&
-    ISO_INSTANT.test(savedAt) &&
-    Number.isFinite(Date.parse(savedAt))
-  );
+  return typeof value.text === 'string' && isIsoInstant(value.savedAt);
 }
 
 function draftExpired(value: unknown, now: Date): boolean {
@@ -111,6 +105,12 @@ function isIsoInstant(value: unknown): value is string {
   return typeof value === 'string' && ISO_INSTANT.test(value) && Number.isFinite(Date.parse(value));
 }
 
+/** Longer ago than `ms`, or after `now`: a clock that moved back gives no longer life. */
+function isPast(at: string, ms: number, now: Date): boolean {
+  const age = now.getTime() - Date.parse(at);
+  return age < 0 || age > ms;
+}
+
 function isLogoutAllAgain(value: unknown): value is LogoutAllAgain {
   if (typeof value !== 'object' || value === null) return false;
   if (!('others' in value) || !('at' in value)) return false;
@@ -121,9 +121,7 @@ function isLogoutAllAgain(value: unknown): value is LogoutAllAgain {
 const LOGOUT_ALL_AGAIN_MS = 60_000;
 
 function againExpired(value: unknown, now: Date): boolean {
-  if (!isLogoutAllAgain(value)) return true;
-  const age = now.getTime() - Date.parse(value.at);
-  return age < 0 || age > LOGOUT_ALL_AGAIN_MS;
+  return !isLogoutAllAgain(value) || isPast(value.at, LOGOUT_ALL_AGAIN_MS, now);
 }
 
 /** An instant that expires more than `days` days after it: a value exactly `days` old is still in force. */
@@ -234,14 +232,10 @@ function pendingRecordOf(value: unknown): PendingActionRecord | null {
   return isMatch(person, UUID) ? { action, from, savedAt, person } : null;
 }
 
-/** Past its hour, or saved after `now`: a clock that moved back gives no longer life. */
+/** Past its hour, or saved after `now`. */
 function pendingExpired(value: unknown, now: Date): boolean {
   const record = pendingRecordOf(value);
-  if (record === null) {
-    return true;
-  }
-  const age = now.getTime() - Date.parse(record.savedAt);
-  return age < 0 || age > PENDING_ACTION_MAX_AGE_MS;
+  return record === null || isPast(record.savedAt, PENDING_ACTION_MAX_AGE_MS, now);
 }
 
 const SESSION_MARK = /^\d+(-\d+){3}$/;
