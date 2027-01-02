@@ -767,6 +767,7 @@ async function showClosed(account: string): Promise<void> {
       chats: chatsElsewhere(account, 'new', startFresh),
       ...NOTHING_HERE,
       place: 'elsewhere',
+      isClosedHere: true,
       ...(passkey === null ? {} : { passkey }),
     },
   });

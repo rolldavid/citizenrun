@@ -49,6 +49,8 @@ export type OpenChats = {
    */
   place: 'here' | 'elsewhere' | 'nextVersion' | 'nowhere';
   startedFresh?: StartedFresh | null;
+  /** This browser has them still, and the server lets nobody open them until the person says so. */
+  isClosedHere?: true;
   /** The passkey that keeps them, where this version of the app can use one. Read with `passkeyOf`. */
   passkey?: ChatsPasskey;
 };

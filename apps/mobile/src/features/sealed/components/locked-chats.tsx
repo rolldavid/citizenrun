@@ -92,7 +92,7 @@ function AskedPart({ vm, onNotNow }: { vm: LockedChats; onNotNow: () => void }):
           size="lg"
           fullWidth={true}
           label={t('unlock:openHere')}
-          onPress={vm.onOpen}
+          onPress={vm.onOpen ?? onNotNow}
           testID="unlock.open"
         />
         <Button
@@ -115,7 +115,7 @@ function AskedPart({ vm, onNotNow }: { vm: LockedChats; onNotNow: () => void }):
  */
 export function LockedChatsPart({ vm }: { vm: LockedChats }): JSX.Element {
   const t = useUnlockT();
-  const { state, scan, startOver, isFirst = false, onNotNow = null } = vm;
+  const { state, scan, startOver, onOpen, isFirst = false, onNotNow = null } = vm;
   const isBusy = state === 'busy';
   const button = useFocusBack(isBusy, vm.led);
 
@@ -142,22 +142,24 @@ export function LockedChatsPart({ vm }: { vm: LockedChats }): JSX.Element {
           <Notice kind="info" text={t('unlock:notNowHere')} testID="unlock.paused" />
         ) : null}
         <NoSecretNotice of={state} />
-        <Button
-          ref={button}
-          variant="primary"
-          size="lg"
-          fullWidth={true}
-          label={
-            isFirst
-              ? t('unlock:start')
-              : state === 'paused'
-                ? t('common:device.tryAgain')
-                : t('unlock:open')
-          }
-          busy={isBusy}
-          onPress={vm.onOpen}
-          testID="unlock.open"
-        />
+        {onOpen === null ? null : (
+          <Button
+            ref={button}
+            variant="primary"
+            size="lg"
+            fullWidth={true}
+            label={
+              isFirst
+                ? t('unlock:start')
+                : state === 'paused'
+                  ? t('common:device.tryAgain')
+                  : t('unlock:open')
+            }
+            busy={isBusy}
+            onPress={onOpen}
+            testID="unlock.open"
+          />
+        )}
       </View>
       {scan === null ? null : (
         <View style={SCAN} testID="unlock.scan">

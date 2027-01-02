@@ -27,7 +27,8 @@ export type LockedChats = {
    * none just now, and the button tries again.
    */
   state: UnlockState | 'paused' | 'opening';
-  onOpen: () => void;
+  /** Null where no passkey opens them: then a device of theirs says yes, or they start over. */
+  onOpen: (() => void) | null;
   /** They signed in with a passkey of another device: this is the other answer to whether to open them here. */
   onNotNow?: (() => void) | null;
   /** Null where no other device can open them: the part is whole without it. */

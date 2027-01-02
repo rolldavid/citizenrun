@@ -166,6 +166,12 @@ describe('LockedChatsPart', () => {
     expect(onOpen).toHaveBeenCalledTimes(1);
   });
 
+  it('offers no button where no passkey opens them, and leaves the way to start over', async () => {
+    await draw(<LockedChatsPart vm={locks.lockedHere} />);
+    expect(text()).toBe('Your chats are lockedStart over');
+    expect(screen.queryByTestId('unlock.open')).toBeNull();
+  });
+
   it("says that it can't be done right now, tries again, and offers nothing that loses them", async () => {
     const onOpen = vi.fn();
     await draw(<LockedChatsPart vm={{ ...locks.lockedPaused, onOpen }} />);

@@ -105,6 +105,7 @@ function useLocked({
   person,
   device,
   isKept,
+  isClosedHere,
   fresh: { sync, onSync, starting },
 }: {
   way: ChatsPasskey | null;
@@ -112,6 +113,8 @@ function useLocked({
   device: DeviceNow | undefined;
   /** Whether the server lets passkeys open chats now. */
   isKept: boolean;
+  /** The chats are in this browser, and closed. */
+  isClosedHere: boolean;
   fresh: Fresh;
 }): { locked: LockedChats | null; onLed: () => void } {
   const { hasPasskey } = usePasskeyStanding(way);
@@ -120,7 +123,8 @@ function useLocked({
   // While the chats are on their way the server may know this place before its own list does.
   const without = withoutChats(device);
   const isElsewhere = without === 'elsewhere';
-  const isLocked = isElsewhere && hasPasskey === true;
+  const opens = hasPasskey === true;
+  const isLocked = isElsewhere && (opens || isClosedHere);
   const isFirst = without === 'first';
   const startsAt = startsAtOf(device);
   const wantsSignIn = device?.wantsSignIn === true;
@@ -145,7 +149,7 @@ function useLocked({
           ? null
           : {
               state,
-              onOpen,
+              onOpen: opens ? onOpen : null,
               onNotNow: isAsked
                 ? () => {
                     onNotNow();
@@ -183,6 +187,7 @@ function useLocked({
       onNotNow,
       onOpen,
       onSync,
+      opens,
       starting,
       startsAt,
       state,
@@ -217,6 +222,7 @@ export function useSealedInboxViewModel(
   const { locked, onLed } = useLocked({
     ...{ way, person, device, fresh },
     isKept: passkeysKeepChats(me),
+    isClosedHere: open.isClosedHere === true,
   });
   const { stillYours, added } = useOtherPlaces(way, person, state === 'active');
   const asking = useAskingBrowsers(person, open.place === 'here' && state === 'active');
