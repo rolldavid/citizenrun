@@ -2796,6 +2796,14 @@
     },
     {
       "finder": "line",
+      "day": "2027-01-16",
+      "target": "pipeline/sources/state-local-rosters/plains-county-directories.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "South Dakota township vacancy notice end date under SDCL 8-3 and 8-4."
+    },
+    {
+      "finder": "line",
       "day": "2027-01-18",
       "target": "pipeline/sources/state-results/al-seats-and-cycles.ts",
       "state": "AL",
