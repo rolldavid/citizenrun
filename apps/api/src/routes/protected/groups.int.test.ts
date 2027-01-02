@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { fakeBytes, fetchPresignedGet, getTestDb } from '@citizenrun/db/testing';
+import { captureOsEvents, fakeBytes, fetchPresignedGet, getTestDb } from '@citizenrun/db/testing';
 import { noteAccountMoved } from '@citizenrun/messaging/server/protected';
 import {
   ChatsPageSchema,
@@ -302,6 +302,98 @@ describe('the chat of a private group', () => {
     );
     expect(no.status).toBeLessThan(300);
     await nothing();
+  });
+});
+
+describe('who is in a group, and as what', () => {
+  /** What the servers hear of the chat while `run` does one thing to its room, and where the chat stands. */
+  async function heardWhile(chat: string, run: () => Promise<unknown>) {
+    const capture = await captureOsEvents(testApp.deps.db);
+    try {
+      await run();
+      await capture.flush();
+      return capture.events.filter(({ t }) => t === 'chat_queue');
+    } finally {
+      await capture.stop();
+    }
+  }
+  const frameOf = async (phone: TestPhone, chat: string) => {
+    const [row] = await getTestDb().execute<{ head: string }>(
+      sql`select head_place as head from chat_queues where id = ${chat}::uuid`,
+      'objects',
+    );
+    expect((await phone.chats()).map((one) => one.chat)).toContain(chat);
+    // The same words as for a text: no name, no number of the room and not what happened.
+    return [{ u: null, t: 'chat_queue', q: chat, h: Number(row?.head) }];
+  };
+  const memberOf = async (by: TestPhone, room: string, who: TestPhone) => {
+    const page = GroupMembersPageSchema.parse(
+      await by.took(await by.get(`/rooms/${room}/members`)),
+    );
+    const member = page.members.find(({ account }) => account === who.account);
+    if (member === undefined) throw new Error('Nobody of that name is in the group.');
+    return member.ref;
+  };
+  const done = (response: { status: number }) => {
+    expect(response.status).toBeLessThan(300);
+  };
+
+  it('is told when somebody says yes', async () => {
+    const [ann, ben, cat] = (await phones(3)) as [TestPhone, TestPhone, TestPhone];
+    const { room, chat } = await group([ann, ben]);
+    const path = `/v1/rooms/${room}/invitations`;
+    const asking = await heardWhile(chat, async () => {
+      const body = { inviteeIds: [cat.account] };
+      done(await testApp.request.post(path, { auth: ann.auth, body }));
+    });
+    expect(asking).toEqual([]);
+    const invitation = await invitationOf(testApp, as(cat));
+    const heard = await heardWhile(chat, () => accept(testApp, as(cat), invitation));
+    expect(heard).toEqual(await frameOf(ann, chat));
+  });
+
+  it('is told when somebody leaves', async () => {
+    const [ann, ben] = (await phones(2)) as [TestPhone, TestPhone];
+    const { room, chat } = await group([ann, ben]);
+    const seen = await ben.took<{ room: { epoch: number } }>(await ben.get(`/rooms/${room}`));
+    const heard = await heardWhile(chat, async () => {
+      done(await ben.post(`/rooms/${room}/leave`, { epoch: seen.room.epoch }));
+    });
+    expect(heard).toEqual(await frameOf(ann, chat));
+  });
+
+  it('is told when somebody is taken out', async () => {
+    const [ann, ben] = (await phones(2)) as [TestPhone, TestPhone];
+    const { room, chat } = await group([ann, ben]);
+    const member = await memberOf(ann, room, ben);
+    const heard = await heardWhile(chat, async () => {
+      done(await testApp.request.delete(`/v1/rooms/${room}/members/${member}`, { auth: ann.auth }));
+    });
+    expect(heard).toEqual(await frameOf(ann, chat));
+  });
+
+  it('is told when somebody has another role, and not when it is the one they have', async () => {
+    const [ann, ben] = (await phones(2)) as [TestPhone, TestPhone];
+    const { room, chat } = await group([ann, ben]);
+    const member = await memberOf(ann, room, ben);
+    const gives = () =>
+      heardWhile(chat, async () => {
+        const body = { role: 'admin' };
+        done(
+          await testApp.request.put(`/v1/rooms/${room}/members/${member}/role`, {
+            auth: ann.auth,
+            body,
+          }),
+        );
+      });
+    expect(await gives()).toEqual(await frameOf(ann, chat));
+    expect(await gives()).toEqual([]);
+  });
+
+  it('is told of nothing where the group has no chat yet', async () => {
+    const [ann, ben] = (await phones(2)) as [TestPhone, TestPhone];
+    const heard = await heardWhile('', () => groupWith(testApp, as(ann), [as(ben)]));
+    expect(heard).toEqual([]);
   });
 });
 
