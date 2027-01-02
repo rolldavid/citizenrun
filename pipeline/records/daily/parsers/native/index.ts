@@ -19,14 +19,20 @@ import {
   NH_ROLLCALLS_PARSER_ID,
   parseRollCalls as parseNh,
 } from './nh-rollcalls.ts';
+import { NJ_VOTES_HOST, NJ_VOTES_PARSER_ID, parseRollCalls as parseNj } from './nj-votes.ts';
 import { NY_OPENLEG_HOST, NY_OPENLEG_PARSER_ID, parseRollCalls as parseNy } from './ny-openleg.ts';
+import { OH_LIS_HOST, OH_LIS_PARSER_ID, parseRollCalls as parseOh } from './oh-lis.ts';
+import { OR_ODATA_HOST, OR_ODATA_PARSER_ID, parseRollCalls as parseOr } from './or-odata.ts';
 import {
   PA_ROLLCALLS_HOST,
   PA_ROLLCALLS_PARSER_ID,
   parseRollCalls as parsePa,
 } from './pa-rollcalls.ts';
+import { SD_API_HOST, SD_API_PARSER_ID, parseRollCalls as parseSd } from './sd-api.ts';
 import { TX_JOURNAL_HOST, TX_JOURNAL_PARSER_ID, parseRollCalls as parseTx } from './tx-journal.ts';
 import { VA_LIS_HOST, VA_LIS_PARSER_ID, parseRollCalls as parseVa } from './va-lis.ts';
+import { WI_VOTES_HOST, WI_VOTES_PARSER_ID, parseRollCalls as parseWi } from './wi-votes.ts';
+import { WY_ODATA_HOST, WY_ODATA_PARSER_ID, parseRollCalls as parseWy } from './wy-odata.ts';
 
 export type { NativeContext, NativeDocument } from './common.ts';
 export { PAGE_BREAK, pdfItemLines } from './pdf-lines.ts';
@@ -124,6 +130,16 @@ export const NATIVE_PARSERS = {
     needsKey: false,
     parseRollCalls: parseNh,
   },
+  [NJ_VOTES_PARSER_ID]: {
+    id: NJ_VOTES_PARSER_ID,
+    state: 'NJ',
+    host: NJ_VOTES_HOST,
+    sourceId: 'nj-leg-votes',
+    chambers: ['nj-house', 'nj-senate'],
+    input: 'text',
+    needsKey: false,
+    parseRollCalls: parseNj,
+  },
   [NY_OPENLEG_PARSER_ID]: {
     id: NY_OPENLEG_PARSER_ID,
     state: 'NY',
@@ -134,6 +150,26 @@ export const NATIVE_PARSERS = {
     needsKey: true,
     parseRollCalls: parseNy,
   },
+  [OH_LIS_PARSER_ID]: {
+    id: OH_LIS_PARSER_ID,
+    state: 'OH',
+    host: OH_LIS_HOST,
+    sourceId: 'oh-lis-legislation',
+    chambers: ['oh-house', 'oh-senate'],
+    input: 'text',
+    needsKey: false,
+    parseRollCalls: parseOh,
+  },
+  [OR_ODATA_PARSER_ID]: {
+    id: OR_ODATA_PARSER_ID,
+    state: 'OR',
+    host: OR_ODATA_HOST,
+    sourceId: 'or-odata-votes',
+    chambers: ['or-house', 'or-senate'],
+    input: 'text',
+    needsKey: false,
+    parseRollCalls: parseOr,
+  },
   [PA_ROLLCALLS_PARSER_ID]: {
     id: PA_ROLLCALLS_PARSER_ID,
     state: 'PA',
@@ -143,6 +179,16 @@ export const NATIVE_PARSERS = {
     input: 'text',
     needsKey: false,
     parseRollCalls: parsePa,
+  },
+  [SD_API_PARSER_ID]: {
+    id: SD_API_PARSER_ID,
+    state: 'SD',
+    host: SD_API_HOST,
+    sourceId: 'sd-leg-votes',
+    chambers: ['sd-house', 'sd-senate'],
+    input: 'text',
+    needsKey: false,
+    parseRollCalls: parseSd,
   },
   [TX_JOURNAL_PARSER_ID]: {
     id: TX_JOURNAL_PARSER_ID,
@@ -163,6 +209,26 @@ export const NATIVE_PARSERS = {
     input: 'text',
     needsKey: false,
     parseRollCalls: parseVa,
+  },
+  [WI_VOTES_PARSER_ID]: {
+    id: WI_VOTES_PARSER_ID,
+    state: 'WI',
+    host: WI_VOTES_HOST,
+    sourceId: 'wi-leg-votes',
+    chambers: ['wi-house', 'wi-senate'],
+    input: 'text',
+    needsKey: false,
+    parseRollCalls: parseWi,
+  },
+  [WY_ODATA_PARSER_ID]: {
+    id: WY_ODATA_PARSER_ID,
+    state: 'WY',
+    host: WY_ODATA_HOST,
+    sourceId: 'wy-odata-votes',
+    chambers: ['wy-house', 'wy-senate'],
+    input: 'text',
+    needsKey: false,
+    parseRollCalls: parseWy,
   },
 } as const satisfies Readonly<Record<string, NativeParser>>;
 
