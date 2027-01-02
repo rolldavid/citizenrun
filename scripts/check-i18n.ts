@@ -79,6 +79,7 @@ const ON_DEMAND_READERS = [
   'apps/mobile/src/features/messages/components/present-question.ts',
   'apps/mobile/src/features/messages/components/present-room.ts',
   'apps/mobile/src/features/messages/components/present-shared-item.ts',
+  'apps/mobile/src/features/messages/components/present-who.ts',
   'apps/mobile/src/features/messages/components/request-footer.tsx',
   'apps/mobile/src/features/messages/components/room-bar.tsx',
   'apps/mobile/src/features/messages/components/room-composer.tsx',
