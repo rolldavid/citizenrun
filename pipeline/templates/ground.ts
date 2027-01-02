@@ -258,6 +258,7 @@ function hasUrlExtension(raw: string, ext: string): boolean {
 async function pageText(
   ctx: RunContext,
   result: Extract<FetchResult, { kind: 'ok' }>,
+  allowStructuredText = false,
 ): Promise<PageText> {
   const body = await ctx.bucket.getBytes(result.cacheKey);
   if (body === null) {
@@ -342,7 +343,21 @@ async function pageText(
     case 'application/rtf':
     case 'text/rtf':
       return { kind: 'text', text: extractRtfText(body) };
+    case 'text/csv':
+    case 'application/csv':
+    case 'application/text':
+    case 'application/json':
+      return allowStructuredText
+        ? { kind: 'text', text: decodeText(body, result.contentType).normalize('NFC') }
+        : { kind: 'none', reason: 'unsupported_type' };
     default:
+      if (
+        allowStructuredText &&
+        (media === 'application/octet-stream' || media === 'binary/octet-stream' || media === '') &&
+        (hasUrlExtension(result.finalUrl, '.csv') || hasUrlExtension(result.finalUrl, '.json'))
+      ) {
+        return { kind: 'text', text: decodeText(body, result.contentType).normalize('NFC') };
+      }
       return { kind: 'none', reason: 'unsupported_type' };
   }
 }
@@ -413,6 +428,12 @@ export async function groundCited(
      * when the live source cannot be read directly from CI.
      */
     readonly allowSavedCitation?: boolean;
+    /**
+     * When true, also decodes official structured text exports (CSV and JSON, including S3/CDN
+     * `octet-stream` responses for `.csv`/`.json` URLs and `application/text` CSV endpoints) for
+     * quote grounding. Kept off by default for statutory templates.
+     */
+    readonly allowStructuredText?: boolean;
   },
 ): Promise<Record<string, GroundedMark>> {
   const marks: Record<string, GroundedMark> = {};
@@ -678,11 +699,11 @@ export async function groundCited(
     let checkedAt = ctx.now.toISOString();
     let localDirect = false;
     if (result.kind === 'ok') {
-      page = prefetchedPage ?? (await pageText(ctx, result));
+      page = prefetchedPage ?? (await pageText(ctx, result, opts.allowStructuredText === true));
       if (!usedAlGraphql && isIncompleteBrowserHtml(result, page, group)) {
         const retryResult = await fetchDirect();
         if (retryResult.kind === 'ok') {
-          const retryPage = await pageText(ctx, retryResult);
+          const retryPage = await pageText(ctx, retryResult, opts.allowStructuredText === true);
           if (
             retryPage.kind === 'text' &&
             (page.kind !== 'text' || retryPage.text.trim().length > page.text.trim().length)

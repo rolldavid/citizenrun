@@ -1345,15 +1345,18 @@ export async function runState(
   }
 
   // Block sums and the PostGIS validity check over every lookup geometry.
-  const sumInput: { key: string; lookupWkbHex: string }[] = [];
+  const sumByKey = new Map<string, { key: string; lookupWkbHex: string }>();
+  const addSumInput = (item: { key: string; lookupWkbHex: string }): void => {
+    if (!sumByKey.has(item.key)) sumByKey.set(item.key, item);
+  };
   for (const [key, row] of geometry.rows) {
-    if (row.lookup_wkb !== null) sumInput.push({ key, lookupWkbHex: row.lookup_wkb });
+    if (row.lookup_wkb !== null) addSumInput({ key, lookupWkbHex: row.lookup_wkb });
   }
   for (const ward of wards.districts)
-    sumInput.push({ key: ward.key, lookupWkbHex: ward.lookupWkbHex });
+    addSumInput({ key: ward.key, lookupWkbHex: ward.lookupWkbHex });
   for (const district of registry.districts)
-    sumInput.push({ key: district.key, lookupWkbHex: district.lookupWkbHex });
-  sumInput.sort((a, b) => byteOrder(a.key, b.key));
+    addSumInput({ key: district.key, lookupWkbHex: district.lookupWkbHex });
+  const sumInput = [...sumByKey.values()].sort((a, b) => byteOrder(a.key, b.key));
   const found = await runBlockSums({ runId: ctx.runId, blocksKey, districts: sumInput }, ctx);
   // A registry district PostGIS finds invalid is cleaned again alone, and held (counted, its unit
   // on its stand-in) when it is still invalid, so it never fails the state's geometry_valid.
@@ -2946,11 +2949,17 @@ export async function refreshWards(
     blocksKey !== null &&
     (await ctx.bucket.head(blocksKey)) !== null
   ) {
+    const uniqueChanged = new Map<string, { key: string; lookupWkbHex: string }>();
+    for (const w of changedWards) {
+      if (!uniqueChanged.has(w.key)) {
+        uniqueChanged.set(w.key, { key: w.key, lookupWkbHex: w.lookupWkbHex });
+      }
+    }
     const sumResult = await runBlockSums(
       {
         runId: ctx.runId,
         blocksKey,
-        districts: changedWards.map((w) => ({ key: w.key, lookupWkbHex: w.lookupWkbHex })),
+        districts: [...uniqueChanged.values()],
       },
       ctx,
     );
