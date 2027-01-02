@@ -148,3 +148,46 @@
     - { action_name: 'approved on the Consent Agenda', final: true }
     - { action_name: 'denied', final: true }
   from: 2023-01-01
+- client: chicago-elms
+  jurisdiction: census:162236
+  body: legistar:chicago-elms
+  office_type_ids: [city-council]
+  action_rules:
+    - { action_name: 'Adopted', final: true }
+    - { action_name: 'Approved', final: true }
+    - { action_name: 'Defeated', final: true }
+    - { action_name: 'Failed', final: true }
+    - { action_name: 'Not Passed', final: true }
+    - { action_name: 'Passed', final: true }
+    - { action_name: 'Passed as Substitute', final: true }
+  from: 2023-01-01
+- client: columbus
+  jurisdiction: census:209050
+  body: legistar:columbus
+  office_type_ids: [city-council]
+  action_rules:
+    - { action_name: 'Adopted', final: true }
+    - { action_name: 'Approved', final: true }
+    - { action_name: 'Approved as Amended', final: true }
+    - { action_name: 'Defeated', final: true }
+    - { action_name: 'Disapproved', final: true }
+    - { action_name: 'Failed', final: true }
+    - { action_name: 'Not Passed', final: true }
+    - { action_name: 'Passed', final: true }
+    - { action_name: 'Passed as Amended', final: true }
+  from: 2023-01-01
+- client: nashville
+  jurisdiction: census:175728
+  body: legistar:nashville
+  office_type_ids: [city-council]
+  action_rules:
+    - { action_name: 'Adopted', final: true }
+    - { action_name: 'Adopted as Amended', final: true }
+    - { action_name: 'Approved', final: true }
+    - { action_name: 'Approved on Third Reading', final: true }
+    - { action_name: 'Disapproved', final: true }
+    - { action_name: 'Failed', final: true }
+    - { action_name: 'Not Adopted', final: true }
+    - { action_name: 'Passed', final: true }
+    - { action_name: 'Passed on Third Reading', final: true }
+  from: 2023-01-01

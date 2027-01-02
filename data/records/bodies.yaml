@@ -1992,3 +1992,58 @@
   minutes_url: null
   official_hosts: [sanantonio.legistar.com, webapi.legistar.com, www.sa.gov]
   sort: 3550
+- key: legistar:chicago-elms
+  name: Chicago City Council
+  tier: local
+  scope: IL
+  state: IL
+  office_type_ids: [city-council]
+  jurisdiction: census:162236
+  legistar_client: chicago-elms
+  source: chicago-elms
+  screen: null
+  clerk_contact_url: https://www.chicityclerk.com/
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2023-01-01
+  minutes_url: null
+  official_hosts:
+    [api.chicityclerkelms.chicago.gov, chicityclerkelms.chicago.gov, www.chicityclerk.com]
+  sort: 3560
+- key: legistar:columbus
+  name: Columbus City Council
+  tier: local
+  scope: OH
+  state: OH
+  office_type_ids: [city-council]
+  jurisdiction: census:209050
+  legistar_client: columbus
+  source: legistar
+  screen: null
+  clerk_contact_url: https://www.columbus.gov/Government/City-Council
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2023-01-01
+  minutes_url: null
+  official_hosts: [columbus.legistar.com, webapi.legistar.com, www.columbus.gov]
+  sort: 3570
+- key: legistar:nashville
+  name: Metropolitan Council of Nashville and Davidson County
+  tier: local
+  scope: TN
+  state: TN
+  office_type_ids: [city-council]
+  jurisdiction: census:175728
+  legistar_client: nashville
+  source: legistar
+  screen: null
+  clerk_contact_url: https://www.nashville.gov/departments/metro-clerk
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2023-01-01
+  minutes_url: null
+  official_hosts: [nashville.legistar.com, webapi.legistar.com, www.nashville.gov]
+  sort: 3580

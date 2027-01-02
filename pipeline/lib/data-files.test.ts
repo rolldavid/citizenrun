@@ -3050,6 +3050,9 @@ describe('the state, local and lobbying reference files', () => {
       'phoenix',
       'oakland',
       'sanantonio',
+      'chicago-elms',
+      'columbus',
+      'nashville',
     ]);
     expect(records.priorOffice).toEqual([]);
     expect(records.localSalience?.length).toBe(4);
