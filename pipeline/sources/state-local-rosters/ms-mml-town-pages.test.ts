@@ -4,6 +4,7 @@ import type { Fetcher } from '../../lib/fetch/types.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
+  DEFAULT_MS_MML_MAX_PAGES,
   MS_MML_INDEX_URL,
   MS_MML_MEMBERS_URL,
   MS_MML_SEED_TOWN_URL,
@@ -12,6 +13,7 @@ import {
   extractMmlMunicipalityUrls,
   extractMmlSelectMunicipalityUrls,
   isNextElectionPast,
+  mergeMsMmlRows,
   mmlMunicipalitySlug,
   mmlMunicipalityUrl,
   parseMmlNextElectionDate,
@@ -465,5 +467,67 @@ describe('Mississippi Municipal League town pages reader', () => {
       expect(res.kind, String(status)).toBe('refused');
       expect(requested, String(status)).toEqual([MS_MML_INDEX_URL]);
     }
+  });
+
+  it('rotates nightly Mississippi MML slices and merges prior rows without dropping unvisited towns', async () => {
+    expect(DEFAULT_MS_MML_MAX_PAGES).toBe(60);
+    const bucket = createMemoryBucket();
+    const cedarUrl = 'https://www.mmlonline.com/members/municipalities/Cedarville';
+    const oakUrl = 'https://www.mmlonline.com/members/municipalities/Oakwood';
+    const pineUrl = 'https://www.mmlonline.com/members/municipalities/Pinehurst';
+    const urls = [cedarUrl, oakUrl, pineUrl];
+    const makeTown = (name: string, mayor: string) => `<!doctype html><html><body>
+      <h1>City of ${name}</h1>
+      <div>Next Election Date: 06/2029</div>
+      <table class="ContactsTable"><tr><td>Mayor</td><td>${mayor}</td></tr></table>
+    </body></html>`;
+    const pages: Record<string, string> = {
+      [cedarUrl]: makeTown('Cedarville', 'Avery Vance'),
+      [oakUrl]: makeTown('Oakwood', 'Elena Brooks'),
+      [pineUrl]: makeTown('Pinehurst', 'Nadia Okafor'),
+    };
+    const fetcher: Fetcher = {
+      ...fakeFetcher(bucket, {}),
+      async stream(req, consume) {
+        const html = pages[req.url] ?? '';
+        const bytes = Buffer.from(html, 'utf8');
+        await consume(Readable.from([bytes]), {
+          status: 200,
+          contentType: 'text/html',
+          etag: null,
+          lastModified: null,
+          contentRange: null,
+          contentLength: bytes.length,
+        });
+        return {
+          kind: 'streamed',
+          finalUrl: req.url,
+          status: 200,
+          bytes: bytes.length,
+          aborted: false,
+        };
+      },
+    };
+
+    const night1 = await readMsMmlTownPages(
+      fixtureContext({ bucket, fetcher, now: new Date('2026-12-30T12:00:00Z') }),
+      { urls, maxPages: 2, rotateByDay: true },
+    );
+    expect(night1.kind).toBe('ok');
+    if (night1.kind !== 'ok') return;
+    expect(night1.rows).toHaveLength(2);
+
+    const night2 = await readMsMmlTownPages(
+      fixtureContext({ bucket, fetcher, now: new Date('2026-12-31T12:00:00Z') }),
+      { urls, maxPages: 2, rotateByDay: true, priorRows: night1.rows },
+    );
+    expect(night2.kind).toBe('ok');
+    if (night2.kind !== 'ok') return;
+    expect(night2.rows.map((r) => r.holder?.full).sort()).toEqual([
+      'Avery Vance',
+      'Elena Brooks',
+      'Nadia Okafor',
+    ]);
+    expect(mergeMsMmlRows(night1.rows, [])).toHaveLength(2);
   });
 });

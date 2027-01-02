@@ -20,6 +20,7 @@ import {
   hasUnsafeComma,
   holderName,
   readFailure,
+  selectRotatingSlice,
   words,
 } from './types.ts';
 import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
@@ -38,6 +39,9 @@ export const MS_MML_MAX_BOARD_SEATS = 45;
 
 /** Default failure/under-populated page ratio that triggers a health alarm (> 5%). */
 export const MS_MML_PAGE_ALARM_RATIO = 0.05;
+
+/** Default nightly rotating slice of Mississippi Municipal League town pages. */
+export const DEFAULT_MS_MML_MAX_PAGES = 60;
 
 export const MS_MML_TOWN_PAGES: DirectorySource = {
   key: SOURCE_IDS[0],
@@ -757,6 +761,43 @@ async function streamHtml(ctx: RunContext, url: string): Promise<StreamHtmlOutco
   return { kind: 'ok', url: res.finalUrl, html: Buffer.concat(chunks).toString('utf8') };
 }
 
+export type MsMmlMergeRow =
+  | Pick<DirectoryRow, 'sourceUrl' | 'unit'>
+  | { readonly source_url: string; readonly unit_name: string };
+
+function msMmlRowKey(row: MsMmlMergeRow): string {
+  const url = 'sourceUrl' in row ? row.sourceUrl : row.source_url;
+  const cleaned = url.trim().toLowerCase().replace(/\/+$/u, '');
+  if (cleaned !== '') return `url:${cleaned}`;
+  const unitName = 'unit' in row ? row.unit.name : row.unit_name;
+  return `unit:${words(unitName).toLowerCase()}`;
+}
+
+/**
+ * Merges freshly fetched Mississippi Municipal League slice rows into previously stored rows:
+ * replaces only municipalities updated in `freshRows` and preserves all stored rows for unvisited
+ * towns so rotating slices never drop officeholders.
+ */
+export function mergeMsMmlRows<T extends MsMmlMergeRow>(
+  priorRows: readonly T[],
+  freshRows: readonly T[],
+  replacedKeys?: ReadonlySet<string>,
+): T[] {
+  const replaced = new Set<string>(replacedKeys ?? []);
+  for (const row of freshRows) {
+    replaced.add(msMmlRowKey(row));
+  }
+  const merged: T[] = [];
+  for (const row of priorRows) {
+    if (replaced.has(msMmlRowKey(row))) continue;
+    merged.push(row);
+  }
+  for (const row of freshRows) {
+    merged.push(row);
+  }
+  return merged;
+}
+
 export type MsMmlOptions = {
   /** Optional explicit town page URLs (skips index discovery when supplied). */
   readonly urls?: readonly string[];
@@ -766,6 +807,10 @@ export type MsMmlOptions = {
   readonly seedTownUrl?: string;
   /** Optional cap on town pages fetched for incremental or test runs. */
   readonly maxPages?: number;
+  /** When true, selects a deterministic daily rotating slice of `maxPages` (default 60). */
+  readonly rotateByDay?: boolean;
+  /** Optional previously stored rows to merge with tonight's slice so unvisited towns stay intact. */
+  readonly priorRows?: readonly DirectoryRow[];
 };
 
 /**
@@ -829,7 +874,12 @@ export async function readMsMmlTownPages(
     return { kind: 'format', directory, url: MS_MML_INDEX_URL };
   }
 
-  const targetUrls = options.maxPages !== undefined ? urls.slice(0, options.maxPages) : urls;
+  const targetUrls =
+    options.rotateByDay === true
+      ? selectRotatingSlice(urls, options.maxPages ?? DEFAULT_MS_MML_MAX_PAGES, ctx.today)
+      : options.maxPages !== undefined
+        ? urls.slice(0, options.maxPages)
+        : urls;
   const rawRows: DirectoryRow[] = [];
   const unreadLines: string[] = [];
   const refused: string[] = [];
@@ -889,7 +939,11 @@ export async function readMsMmlTownPages(
     });
   }
 
-  const cleaned = cleanRows(rawRows);
+  const mergedRows =
+    options.priorRows !== undefined && options.priorRows.length > 0
+      ? mergeMsMmlRows(options.priorRows, rawRows)
+      : rawRows;
+  const cleaned = cleanRows(mergedRows);
   if (cleaned.rows.length === 0) {
     return refused.length > 0
       ? { kind: 'refused', directory, url: refused[0] ?? MS_MML_INDEX_URL, status: 403 }

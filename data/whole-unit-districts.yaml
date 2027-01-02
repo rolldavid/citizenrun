@@ -1371,3 +1371,94 @@
   source_url: https://results.vote.wa.gov/results/20221108/export.html
   verified_on: '2026-12-29'
   note: Residency-district commissioner seats; primary is nominated by district, while November general election is voted countywide in official precinct returns.
+- state: KY
+  unit_geoid: '21011'
+  office_type: county-commission
+  unit_name: Bath County
+  source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617
+  verified_on: '2027-01-01'
+  note: Commissioner-form fiscal court under KRS 67.060(1); three commissioners reside in districts and are elected by voters of the entire county.
+- state: KY
+  unit_geoid: '21015'
+  office_type: county-commission
+  unit_name: Boone County
+  source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617
+  verified_on: '2027-01-01'
+  note: Commissioner-form fiscal court under KRS 67.060(1); three commissioners reside in districts and are elected by voters of the entire county.
+- state: KY
+  unit_geoid: '21019'
+  office_type: county-commission
+  unit_name: Boyd County
+  source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617
+  verified_on: '2027-01-01'
+  note: Commissioner-form fiscal court under KRS 67.060(1); three commissioners reside in districts and are elected by voters of the entire county.
+- state: KY
+  unit_geoid: '21037'
+  office_type: county-commission
+  unit_name: Campbell County
+  source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617
+  verified_on: '2027-01-01'
+  note: Commissioner-form fiscal court under KRS 67.060(1); three commissioners reside in districts and are elected by voters of the entire county.
+- state: KY
+  unit_geoid: '21059'
+  office_type: county-commission
+  unit_name: Daviess County
+  source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617
+  verified_on: '2027-01-01'
+  note: Commissioner-form fiscal court under KRS 67.060(1); three commissioners reside in districts and are elected by voters of the entire county.
+- state: KY
+  unit_geoid: '21083'
+  office_type: county-commission
+  unit_name: Graves County
+  source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617
+  verified_on: '2027-01-01'
+  note: Commissioner-form fiscal court under KRS 67.060(1); three commissioners reside in districts and are elected by voters of the entire county.
+- state: KY
+  unit_geoid: '21089'
+  office_type: county-commission
+  unit_name: Greenup County
+  source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617
+  verified_on: '2027-01-01'
+  note: Commissioner-form fiscal court under KRS 67.060(1); three commissioners reside in districts and are elected by voters of the entire county.
+- state: KY
+  unit_geoid: '21115'
+  office_type: county-commission
+  unit_name: Johnson County
+  source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617
+  verified_on: '2027-01-01'
+  note: Commissioner-form fiscal court under KRS 67.060(1); three commissioners reside in districts and are elected by voters of the entire county.
+- state: KY
+  unit_geoid: '21117'
+  office_type: county-commission
+  unit_name: Kenton County
+  source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617
+  verified_on: '2027-01-01'
+  note: Commissioner-form fiscal court under KRS 67.060(1); three commissioners reside in districts and are elected by voters of the entire county.
+- state: KY
+  unit_geoid: '21145'
+  office_type: county-commission
+  unit_name: McCracken County
+  source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617
+  verified_on: '2027-01-01'
+  note: Commissioner-form fiscal court under KRS 67.060(1); three commissioners reside in districts and are elected by voters of the entire county.
+- state: KY
+  unit_geoid: '21157'
+  office_type: county-commission
+  unit_name: Marshall County
+  source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617
+  verified_on: '2027-01-01'
+  note: Commissioner-form fiscal court under KRS 67.060(1); three commissioners reside in districts and are elected by voters of the entire county.
+- state: KY
+  unit_geoid: '21161'
+  office_type: county-commission
+  unit_name: Mason County
+  source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617
+  verified_on: '2027-01-01'
+  note: Commissioner-form fiscal court under KRS 67.060(1); three commissioners reside in districts and are elected by voters of the entire county.
+- state: KY
+  unit_geoid: '21173'
+  office_type: county-commission
+  unit_name: Montgomery County
+  source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617
+  verified_on: '2027-01-01'
+  note: Commissioner-form fiscal court under KRS 67.060(1); three commissioners reside in districts and are elected by voters of the entire county.

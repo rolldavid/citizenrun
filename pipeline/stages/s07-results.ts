@@ -76,6 +76,11 @@ import {
 import type { MedslRow, MedslYear, MedslYearSource } from '../sources/medsl.ts';
 import { choiceRole } from '../sources/state-results/aggregate.ts';
 import {
+  DEFAULT_DISCOVERED_CANVASS_STATE_TIMEOUT_MS,
+  emitUnverifiedElectionReviewLeads,
+  ingestDiscoveredCountyCanvassesForState,
+} from '../sources/state-results/discovered-county-canvasses.ts';
+import {
   RESULTS_STATES,
   ResultsFormatError,
   STATE_RESULTS_SOURCES,
@@ -243,6 +248,12 @@ export type S07ResultsDeps = {
   readonly loadUnopposedWinners?: typeof loadUncontestedWinnersForState;
   /** Optional official House Clerk top federal contest benchmarks for precinct file completeness checks. */
   readonly houseClerkBenchmarks?: readonly HouseClerkBenchmark[];
+  /** Optional bounded rotating discovered county canvass PDF ingestion hook. */
+  readonly ingestDiscoveredCanvasses?: typeof ingestDiscoveredCountyCanvassesForState;
+  /** Optional zero-PII unverified election review-lead emitter (`off_ballot_cancel` / `special_election_vacancy`). */
+  readonly emitDiscoveredElectionLeads?: typeof emitUnverifiedElectionReviewLeads;
+  /** Optional per-state timeout budget (ms) for discovered county canvass PDF ingestion. */
+  readonly discoveredCanvassTimeoutMs?: number;
 };
 
 /** The check of a history run, with its counts as JSON (`results_history:<ST>` and per source). */
@@ -1929,17 +1940,64 @@ async function statePart(
     ).map((row) => [row.election_key, row.date] as const),
   );
   try {
+    const parseContext = await loadParseContext(ctx, state, ctx.today);
+    const archivedCertification = archivedCertificationOf(state, refs);
     const outcome = await (deps.runStateResults ?? runStateResults)(ctx, state, {
-      parseContext: await loadParseContext(ctx, state, ctx.today),
+      parseContext,
       certificationByElectionKey: certification,
       inventory,
-      archivedCertification: archivedCertificationOf(state, refs),
+      archivedCertification,
       ...(deps.fromYear === undefined ? {} : { history: { fromYear: deps.fromYear } }),
     });
     await (deps.readNewestExport ?? readNewestExport)(ctx, state);
+    try {
+      await (deps.emitDiscoveredElectionLeads ?? emitUnverifiedElectionReviewLeads)(ctx, state);
+    } catch (error) {
+      ctx.log.warn('s07_results.discovered_election_leads_failed', {
+        state,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+    const existingSourceKeys = new Set(outcome.rows.map((row) => row.source_key));
+    let supplementalRows: readonly BResult[] = [];
+    let supplementalTerms: readonly ContestTermRow[] = [];
+    try {
+      const discovered = await (
+        deps.ingestDiscoveredCanvasses ?? ingestDiscoveredCountyCanvassesForState
+      )(ctx, state, {
+        parseContext,
+        inventory,
+        certificationByElectionKey: certification,
+        archivedCertification,
+        existingSourceKeys,
+        timeoutMs: deps.discoveredCanvassTimeoutMs ?? DEFAULT_DISCOVERED_CANVASS_STATE_TIMEOUT_MS,
+      });
+      supplementalRows = discovered.resolvedRows.filter(
+        (row) => !existingSourceKeys.has(row.source_key),
+      );
+      const addedKeys = new Set(supplementalRows.map((row) => row.source_key));
+      supplementalTerms = discovered.contestTerms.filter((term) => addedKeys.has(term.result_key));
+    } catch (error) {
+      ctx.log.warn('s07_results.discovered_county_canvasses_failed', {
+        state,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+    const combinedRows =
+      supplementalRows.length === 0
+        ? outcome.rows
+        : [...outcome.rows, ...supplementalRows].sort((a, b) =>
+            byteOrder(a.source_key, b.source_key),
+          );
+    const combinedContestTerms =
+      supplementalTerms.length === 0
+        ? (outcome.contestTerms ?? [])
+        : [...(outcome.contestTerms ?? []), ...supplementalTerms].sort((a, b) =>
+            byteOrder(a.result_key, b.result_key),
+          );
     const localMatchReport = computeStateLocalMatchReport({
       state,
-      contests: outcome.rows.map((row) => ({
+      contests: combinedRows.map((row) => ({
         contestName: row.office_key,
         choices: (row.candidates ?? []).map((c) => c.name),
         matchedOfficeKey: row.office_key,
@@ -2011,8 +2069,8 @@ async function statePart(
       evaluatedSourceChecks.alarms.length > 0 ? { ...outcome.check, passed: false } : outcome.check;
     return {
       kind: 'rows',
-      rows: outcome.rows,
-      contestTerms: outcome.contestTerms ?? [],
+      rows: combinedRows,
+      contestTerms: combinedContestTerms,
       checks: [
         overallCheck,
         // One check per source of the state (`results_export:<ST>:<source id>`).

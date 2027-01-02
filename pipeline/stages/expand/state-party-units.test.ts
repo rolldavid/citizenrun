@@ -104,6 +104,7 @@ async function expandWith(
   stateName: string,
   districts: readonly BDistrict[],
   units: readonly ExpandUnit[] = [],
+  withExactWkb = false,
 ) {
   const folder =
     state === 'LA'
@@ -125,17 +126,25 @@ async function expandWith(
     );
   }
   const relevanceDefaults = await loadRelevanceDefaults(repoRoot());
+  const makeGeom = (key: string): BGeometry =>
+    withExactWkb
+      ? {
+          ...geom(key),
+          lookup_wkb: '010300000000000000',
+          display_wkb: '010300000000000000',
+        }
+      : geom(key);
   const geometry = new Map<string, BGeometry>();
   for (const d of districts) {
-    geometry.set(d.source_key, geom(d.source_key));
+    geometry.set(d.source_key, makeGeom(d.source_key));
   }
   for (const u of units) {
-    geometry.set(u.ownDistrictKey, geom(u.ownDistrictKey));
+    geometry.set(u.ownDistrictKey, makeGeom(u.ownDistrictKey));
   }
   for (const set of validated.template.county_sets) {
     for (const member of set.counties) {
       const key = countySetMemberKey(member);
-      if (!geometry.has(key)) geometry.set(key, geom(key));
+      if (!geometry.has(key)) geometry.set(key, makeGeom(key));
     }
   }
   return expandState({
@@ -449,5 +458,79 @@ describe('state, legislative-district, and municipal party committee expansion',
         ]);
       }
     }
+  });
+
+  it('marks whole-unit, SLDU, SLDL, and NH floterial party districts exact while keeping unmapped RI wards parent_fallback', async () => {
+    const njCity = makeUnit({
+      key: 'census:340100',
+      kind: 'city',
+      name: 'Sample City',
+      countyGeoid: '34001',
+      placeGeoid: '3465790',
+      ownDistrictKey: 'tiger:place:3465790',
+      exactViaKeys: ['tiger:place:3465790'],
+    });
+    const njOut = await expandWith(
+      'NJ',
+      '34',
+      'New Jersey',
+      [
+        makeDistrict('tiger:state:34', 'state:NJ', 'New Jersey', 'state'),
+        makeDistrict('tiger:place:3465790', 'census:340100', 'Sample City', 'local'),
+      ],
+      [njCity],
+      true,
+    );
+    const njMuni = njOut.districts.filter((d) =>
+      d.jurisdiction_key.startsWith('party:NJ:muni:340100:'),
+    );
+    expect(njMuni).toHaveLength(2);
+    expect(njMuni.every((d) => d.geometry_quality === 'exact')).toBe(true);
+    for (const d of njMuni) {
+      expect(njOut.districtFallbacks.filter((f) => f.district_key === d.source_key)).toEqual([]);
+    }
+
+    const riProv = makeUnit({
+      key: 'census:440001',
+      kind: 'city',
+      name: 'Providence city',
+      population: 190_000,
+      countyGeoid: '44007',
+      placeGeoid: '4459000',
+      ownDistrictKey: 'tiger:place:4459000',
+      exactViaKeys: ['tiger:place:4459000'],
+    });
+    const riTown = makeUnit({
+      key: 'census:440002',
+      kind: 'township',
+      name: 'Barrington town',
+      population: 17_000,
+      countyGeoid: '44001',
+      placeGeoid: null,
+      ownDistrictKey: 'tiger:cousub:4400104240',
+      exactViaKeys: ['tiger:cousub:4400104240'],
+    });
+    const riOut = await expandWith(
+      'RI',
+      '44',
+      'Rhode Island',
+      [
+        makeDistrict('tiger:state:44', 'state:RI', 'Rhode Island', 'state'),
+        makeDistrict('tiger:place:4459000', 'census:440001', 'Providence city', 'local'),
+        makeDistrict('tiger:cousub:4400104240', 'census:440002', 'Barrington town', 'local'),
+      ],
+      [riProv, riTown],
+      true,
+    );
+    const riWards = riOut.districts.filter((d) => d.jurisdiction_key.startsWith('party:RI:ward:'));
+    expect(riWards).toHaveLength(30);
+    expect(riWards.every((d) => d.geometry_quality === 'parent_fallback')).toBe(true);
+    const riTowns = riOut.districts.filter(
+      (d) =>
+        d.jurisdiction_key.startsWith('party:RI:muni:440002:') ||
+        d.jurisdiction_key.startsWith('party:RI:state:'),
+    );
+    expect(riTowns.length).toBeGreaterThan(0);
+    expect(riTowns.every((d) => d.geometry_quality === 'exact')).toBe(true);
   });
 });

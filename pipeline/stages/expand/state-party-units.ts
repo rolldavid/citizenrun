@@ -14,7 +14,13 @@
 //
 // Every jurisdiction created here carries `kind: 'party'` and `parent_key: null` so party officers
 // and committee members never appear as public officials on a state or municipal government page.
-import { BDistrictFallbackSchema, BDistrictSchema, BJurisdictionSchema } from '@citizenrun/shared';
+import {
+  BDistrictFallbackSchema,
+  BDistrictSchema,
+  BGeometrySchema,
+  BJurisdictionSchema,
+  kebab,
+} from '@citizenrun/shared';
 import type {
   BDistrict,
   BDistrictFallback,
@@ -25,9 +31,11 @@ import type {
 import { officeIdentity } from '../../lib/slug.ts';
 import type { PartyCommittee, StateTemplate } from '../../templates/schema.ts';
 import { GeometryInputMissing } from '../shared/geometry-rows.ts';
+import { resolveWardDistrictKey, targetWardUnitGeoid } from './offices.ts';
 import type { DraftOffice, OfficeContext } from './offices.ts';
 import { partyLabel } from './party.ts';
 import type { FallbackRowFn, PartyDraft } from './party.ts';
+import type { UnionRowFn } from './statewide.ts';
 import type { ExpandUnit } from './units.ts';
 
 const STATE_PREFIX = 'tiger:state:';
@@ -823,6 +831,13 @@ function resolveViaGeometry(
   return { viaKeys, viaRows };
 }
 
+function isExactUnitOutline(unit: ExpandUnit): boolean {
+  return (
+    !unit.ownDistrictKey.startsWith('county_approx:') &&
+    !unit.ownDistrictKey.startsWith('parent_fallback:')
+  );
+}
+
 export type StatePartyUnitsOutput = {
   readonly jurisdictions: readonly BJurisdiction[];
   readonly districts: readonly BDistrict[];
@@ -839,6 +854,7 @@ export type StatePartyUnitsOutput = {
  */
 export async function stateAndDistrictPartyCommittees(input: {
   readonly state: string;
+  readonly stateFips?: string | undefined;
   readonly stateName?: string | undefined;
   readonly template: StateTemplate;
   readonly committee: PartyCommittee;
@@ -847,6 +863,7 @@ export async function stateAndDistrictPartyCommittees(input: {
   readonly geometry: ReadonlyMap<string, BGeometry>;
   readonly countyZone?: ((countyGeoid: string) => string | null) | undefined;
   readonly fallbackRow: FallbackRowFn;
+  readonly unionRow?: UnionRowFn | undefined;
   readonly units?: readonly ExpandUnit[] | undefined;
 }): Promise<StatePartyUnitsOutput> {
   const jurisdictions: BJurisdiction[] = [];
@@ -871,13 +888,68 @@ export async function stateAndDistrictPartyCommittees(input: {
     .filter((d) => d.source_key.startsWith(SLDL_PREFIX))
     .sort((a, b) => byteOrder(a.source_key, b.source_key));
 
+  const stateFips =
+    input.stateFips ??
+    (stateDistrict !== undefined ? stateDistrict.source_key.slice(STATE_PREFIX.length) : undefined);
+
   async function addPartyDistrict(
     districtKey: string,
     jurisdictionKey: string,
     name: string,
     viaKeys: readonly string[],
     viaRows: readonly BGeometry[],
+    exact = false,
   ): Promise<void> {
+    if (exact) {
+      const single = viaRows.length === 1 ? viaRows[0] : undefined;
+      if (single !== undefined && single.lookup_wkb !== null && single.display_wkb !== null) {
+        const exactGeom = BGeometrySchema.parse({ ...single, source_key: districtKey });
+        geometry.push(exactGeom);
+        districts.push(
+          BDistrictSchema.parse({
+            source_key: districtKey,
+            jurisdiction_key: jurisdictionKey,
+            name,
+            level: 'special',
+            geometry_quality: 'exact',
+            geom_hash: exactGeom.geom_hash,
+            population: null,
+            population_18: null,
+            lean: null,
+            lean_basis: null,
+            field_meta: {},
+          }),
+        );
+        return;
+      }
+      if (
+        viaRows.length > 1 &&
+        input.unionRow !== undefined &&
+        stateFips !== undefined &&
+        viaRows.every((row) => row.lookup_wkb !== null)
+      ) {
+        const dissolved = await input.unionRow(districtKey, viaRows, stateFips);
+        if (dissolved.lookup_wkb !== null && dissolved.display_wkb !== null) {
+          geometry.push(dissolved);
+          districts.push(
+            BDistrictSchema.parse({
+              source_key: districtKey,
+              jurisdiction_key: jurisdictionKey,
+              name,
+              level: 'special',
+              geometry_quality: 'exact',
+              geom_hash: dissolved.geom_hash,
+              population: null,
+              population_18: null,
+              lean: null,
+              lean_basis: null,
+              field_meta: {},
+            }),
+          );
+          return;
+        }
+      }
+    }
     const geomRow = await input.fallbackRow(districtKey, viaRows);
     geometry.push(geomRow);
     districts.push(
@@ -953,6 +1025,7 @@ export async function stateAndDistrictPartyCommittees(input: {
         jurisdictionName,
         [stateDistrict.source_key],
         [stateGeom],
+        true,
       );
 
       // State Party Chair (1 seat).
@@ -1044,6 +1117,7 @@ export async function stateAndDistrictPartyCommittees(input: {
             `${jurisdictionName} — ${distLabel}`,
             [sldu.source_key],
             [slduGeom],
+            true,
           );
           const titlePrefix = slduSpec.titlePrefix ?? spec.committeeTitle;
           drafts.push(
@@ -1089,6 +1163,7 @@ export async function stateAndDistrictPartyCommittees(input: {
             `${jurisdictionName} — ${distLabel}`,
             [sldl.source_key],
             [sldlGeom],
+            true,
           );
           drafts.push(
             makePartyOfficeDraft({
@@ -1129,6 +1204,7 @@ export async function stateAndDistrictPartyCommittees(input: {
             `${jurisdictionName} — ${distLabel}`,
             [sldl.source_key],
             [sldlGeom],
+            true,
           );
           drafts.push(
             makePartyOfficeDraft({
@@ -1169,6 +1245,7 @@ export async function stateAndDistrictPartyCommittees(input: {
             `${jurisdictionName} — ${distLabel}`,
             [sldl.source_key],
             [sldlGeom],
+            true,
           );
           drafts.push(
             makePartyOfficeDraft({
@@ -1242,6 +1319,7 @@ export async function stateAndDistrictPartyCommittees(input: {
           jurisdictionName,
           [sldu.source_key],
           [slduGeom],
+          true,
         );
 
         drafts.push(
@@ -1317,6 +1395,7 @@ export async function stateAndDistrictPartyCommittees(input: {
           jurisdictionName,
           [sldl.source_key],
           [sldlGeom],
+          true,
         );
 
         drafts.push(
@@ -1361,7 +1440,14 @@ export async function stateAndDistrictPartyCommittees(input: {
         const districtKey = `parent_fallback:${jurisdictionKey}:all`;
 
         pushPartyJurisdiction(jurisdictionKey, jurisdictionName, 'America/New_York');
-        await addPartyDistrict(districtKey, jurisdictionKey, jurisdictionName, viaKeys, viaRows);
+        await addPartyDistrict(
+          districtKey,
+          jurisdictionKey,
+          jurisdictionName,
+          viaKeys,
+          viaRows,
+          true,
+        );
 
         drafts.push(
           makePartyOfficeDraft({
@@ -1407,9 +1493,28 @@ export async function stateAndDistrictPartyCommittees(input: {
         (unit.countyGeoid !== null ? (input.countyZone?.(unit.countyGeoid) ?? null) : null);
 
       const wards = RI_WARDED_CITIES[stem];
+      const wardUnit = targetWardUnitGeoid({
+        jurisdictionKind: unit.kind,
+        countyGeoid: unit.countyGeoid,
+        placeGeoid: unit.placeGeoid,
+        ownDistrictKey: unit.ownDistrictKey,
+      });
+      const exactUnit = isExactUnitOutline(unit);
       if (wards !== undefined) {
         for (const wardLabel of wards) {
           const wardTag = wardKeyTag(wardLabel);
+          const wardDistrict = resolveWardDistrictKey(
+            input.ctx.districtKeys,
+            wardUnit,
+            'party-precinct-committee',
+            kebab(`Ward ${wardLabel}`),
+          );
+          const wardGeom = wardDistrict !== null ? input.geometry.get(wardDistrict) : undefined;
+          const hasWardOutline =
+            wardDistrict !== null &&
+            wardGeom !== undefined &&
+            wardGeom.lookup_wkb !== null &&
+            wardGeom.display_wkb !== null;
           for (const party of input.committee.parties) {
             const pLabel = partyLabel(party);
             const jurisdictionKey = `party:RI:ward:${pid}:${wardTag}:${party}`;
@@ -1421,8 +1526,9 @@ export async function stateAndDistrictPartyCommittees(input: {
               districtKey,
               jurisdictionKey,
               jurisdictionName,
-              viaKeys,
-              viaRows,
+              hasWardOutline ? [wardDistrict] : viaKeys,
+              hasWardOutline ? [wardGeom] : viaRows,
+              hasWardOutline,
             );
 
             drafts.push(
@@ -1477,7 +1583,14 @@ export async function stateAndDistrictPartyCommittees(input: {
           const districtKey = `parent_fallback:${jurisdictionKey}:all`;
 
           pushPartyJurisdiction(jurisdictionKey, jurisdictionName, timezone);
-          await addPartyDistrict(districtKey, jurisdictionKey, jurisdictionName, viaKeys, viaRows);
+          await addPartyDistrict(
+            districtKey,
+            jurisdictionKey,
+            jurisdictionName,
+            viaKeys,
+            viaRows,
+            exactUnit,
+          );
 
           drafts.push(
             makePartyOfficeDraft({
@@ -1512,7 +1625,14 @@ export async function stateAndDistrictPartyCommittees(input: {
         const districtKey = `parent_fallback:${jurisdictionKey}:all`;
 
         pushPartyJurisdiction(jurisdictionKey, jurisdictionName, timezone);
-        await addPartyDistrict(districtKey, jurisdictionKey, jurisdictionName, viaKeys, viaRows);
+        await addPartyDistrict(
+          districtKey,
+          jurisdictionKey,
+          jurisdictionName,
+          viaKeys,
+          viaRows,
+          exactUnit,
+        );
 
         drafts.push(
           makePartyOfficeDraft({
@@ -1618,7 +1738,14 @@ export async function stateAndDistrictPartyCommittees(input: {
           const districtKey = `parent_fallback:${jurisdictionKey}:all`;
 
           pushPartyJurisdiction(jurisdictionKey, jurisdictionName, timezone);
-          await addPartyDistrict(districtKey, jurisdictionKey, jurisdictionName, viaKeys, viaRows);
+          await addPartyDistrict(
+            districtKey,
+            jurisdictionKey,
+            jurisdictionName,
+            viaKeys,
+            viaRows,
+            isExactUnitOutline(unit),
+          );
 
           drafts.push(
             makePartyOfficeDraft({

@@ -790,11 +790,10 @@ describe('WA statute powers and trial courts', () => {
     );
     for (const [, id, n] of expected) {
       const key = `parent_fallback:state:WA:${id}-county-position-${String(n)}`;
-      expect(
-        run.expand.districtFallbacks
-          .filter((f) => f.district_key === key)
-          .map((f) => f.via_district_key),
-      ).toEqual([`county_union:WA:wa-superior-court-${id}`]);
+      expect(run.expand.districtFallbacks.filter((f) => f.district_key === key)).toEqual([]);
+      expect(run.expand.districts.find((d) => d.source_key === key)?.geometry_quality).toBe(
+        'exact',
+      );
     }
     // RCW 2.08.060: elected in November 1952 and every four years after, so 2028 in the window.
     for (const office of expanded) {
