@@ -29,6 +29,8 @@ import type { ChatAttachmentKind, RoomMessageView, RoomReply } from '../data/cha
 import { useChosen } from '../data/chosen';
 import {
   leaveInOrder,
+  mustHandOver,
+  onceHandedOver,
   useGroupInFront,
   useGroupNames,
   useGroupPeople,
@@ -144,7 +146,6 @@ const FRESH: Local = {
 
 const codeIn = (error: unknown): unknown => (error as { code?: unknown } | null)?.code;
 /** Who leads has to hand the group over first. The device says so, or the room. */
-const mustHandOver = (error: unknown): boolean => codeIn(error) === 'owner_must_transfer';
 
 /**
  * Begins the encrypted group of a room that has none yet, once it is known who is in it. Its owner asked for
@@ -408,22 +409,29 @@ function usePrivateRoom(
 
   const epoch = room?.epoch ?? null;
   /** The others' devices are told first, where this one is in the group; then the room. */
-  const leave = useCallback(async (): Promise<void> => {
-    if (epoch === null) return;
-    const go = (): Promise<void> => actions.leave(epoch);
-    if (opened !== null) {
-      await leaveInOrder(roomId, () => chats.leaveGroup({ chat: opened }), go);
-    } else if (isOwner) await go();
-    else await press({ do: 'decline', room: roomId }, go);
-  }, [actions, chats, epoch, isOwner, opened, press, roomId]);
-  const leaveNow = useCallback((): Promise<void> => {
-    setBusy('leaving');
-    return leave()
-      .then(toList)
-      .finally(() => {
-        setBusy(null);
-      });
-  }, [leave, toList]);
+  const leave = useCallback(
+    async (isHandedOver: boolean): Promise<void> => {
+      if (epoch === null) return;
+      const go = (): Promise<void> => actions.leave(epoch);
+      if (opened !== null) {
+        const tell = (): Promise<unknown> => chats.leaveGroup({ chat: opened });
+        await leaveInOrder(roomId, isHandedOver ? () => onceHandedOver(tell) : tell, go);
+      } else if (isOwner) await go();
+      else await press({ do: 'decline', room: roomId }, go);
+    },
+    [actions, chats, epoch, isOwner, opened, press, roomId],
+  );
+  const leaveNow = useCallback(
+    (isHandedOver = false): Promise<void> => {
+      setBusy('leaving');
+      return leave(isHandedOver)
+        .then(toList)
+        .finally(() => {
+          setBusy(null);
+        });
+    },
+    [leave, toList],
+  );
   const onLeaveFailed = useCallback(
     (error: unknown) => {
       if (mustHandOver(error) && !isComing) onHandOver();
@@ -434,6 +442,10 @@ function usePrivateRoom(
   const onLeave = useCallback(() => {
     leaveNow().catch(onLeaveFailed);
   }, [leaveNow, onLeaveFailed]);
+  /** Once somebody else was chosen to lead it. */
+  const onLeaveNext = useCallback(() => {
+    leaveNow(true).catch(showFailure);
+  }, [leaveNow, showFailure]);
 
   // Whoever reports a group leaves it as well. `reporting`: somebody in it, or null for the group.
   const reporting = useRef<string | null>(null);
@@ -983,7 +995,7 @@ function usePrivateRoom(
             onClose: () => {
               setPanel((held) => (held === null ? held : { ...held, open: false }));
             },
-            onLeave,
+            onLeave: onLeaveNext,
             onAnswer: setAgain,
             onReport: onReportPerson,
           },

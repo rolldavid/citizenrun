@@ -31,6 +31,7 @@ import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
 import { ROOM_ID, roomServer } from '../data/__fixtures__/room-server';
 import { privateDraft } from '../data/private-drafts';
+import { onceHandedOver } from '../data/private-groups';
 import { chatsKeys } from '../data/use-chats';
 import { useSealedNews } from '../data/use-sealed-chats';
 
@@ -1042,6 +1043,46 @@ describe('whoever leaves a private group', () => {
     const page = await openRoom();
     await run(page.member().onLeave);
     expect(page.member().group).toMatchObject({ open: true, entry: 'successor' });
+  });
+
+  it('leaves once the keys say as well that somebody else leads, and does not ask again who', async () => {
+    asMember();
+    open.failing.leaveGroup = 'owner_must_transfer';
+    const page = await openRoom();
+    await run(page.member().onLeave);
+    open.failing.leaveGroup = 'owner_must_transfer';
+    await run(() => {
+      // As the sheet does it after the press on the next owner.
+      const { group } = page.member();
+      group?.onClose();
+      group?.onLeave();
+    });
+    expect(page.member()).toMatchObject({ leaving: true, group: { open: false } });
+    expect(open.asked).not.toContain('POST /room/leave');
+    await vi.waitFor(() => {
+      expect(open.asked).toContain('POST /room/leave');
+    });
+    await settle();
+    expect(last()).toBe(CHATS_PATH);
+  });
+
+  it('waits half a minute for that and no longer, and for nothing else', async () => {
+    vi.useFakeTimers();
+    try {
+      const code = (name: string): Error => Object.assign(new Error(name), { code: name });
+      const leads = vi.fn(() => Promise.reject(code('owner_must_transfer')));
+      const asked = onceHandedOver(leads).catch((error: unknown) => error);
+      await vi.advanceTimersByTimeAsync(29_000);
+      const before = leads.mock.calls.length;
+      expect(before).toBeGreaterThan(50);
+      await vi.advanceTimersByTimeAsync(2_000);
+      expect(await asked).toMatchObject({ code: 'owner_must_transfer' });
+      await expect(onceHandedOver(() => Promise.reject(code('offline')))).rejects.toMatchObject({
+        code: 'offline',
+      });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('asks the room again after a restart, for as long as the device is still leaving', async () => {

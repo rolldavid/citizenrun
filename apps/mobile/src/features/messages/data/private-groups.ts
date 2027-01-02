@@ -150,6 +150,32 @@ export async function leaveInOrder(
   }
 }
 
+/** So often, and for so long, a group is left again that has just been handed over. */
+const HANDED_OVER = { everyMs: 500, forMs: 30_000 } as const;
+
+/** Whoever leads a group cannot leave it. */
+export function mustHandOver(error: unknown): boolean {
+  return (error as { code?: unknown } | null)?.code === 'owner_must_transfer';
+}
+
+/**
+ * Leaves a group this person has just handed over: by its keys they lead it until their device has signed
+ * that, which comes a moment after the room knows it.
+ */
+export async function onceHandedOver(leave: () => Promise<unknown>): Promise<unknown> {
+  const until = Date.now() + HANDED_OVER.forMs;
+  for (;;) {
+    try {
+      return await leave();
+    } catch (error) {
+      if (!mustHandOver(error) || Date.now() >= until) throw error;
+    }
+    await new Promise((resolve) => {
+      setTimeout(resolve, HANDED_OVER.everyMs);
+    });
+  }
+}
+
 /** Asks the room once more for each group this person is leaving, until the device says that it is done. */
 export function useStillLeaving(list: readonly ChatView[] | undefined): void {
   const rooms = (list ?? []).flatMap((chat) =>
