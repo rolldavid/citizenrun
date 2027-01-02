@@ -607,6 +607,18 @@ test.describe('once the server lets a passkey keep private chats', () => {
       await expect(seen(ann.page, sealed.cardYes)).toBeVisible({ timeout: OPENED_MS });
       await picture(ann.page, 'asks');
     });
+    await test.step('after a no that one login is logged out, and the next one is a new question', async () => {
+      await seen(ann.page, sealed.cardNo).click();
+      await picture(ann.page, 'after-no');
+      await seen(ann.page, sealed.cardLogOut).click();
+      await expect(seen(ann.page, sealed.cardLogOut)).toHaveCount(0);
+      await page.goto('/chats');
+      await expect(page).toHaveURL(/\/sign-in/u, { timeout: OPENED_MS });
+      await withPasskey(page, false);
+      await expect(seen(page, unlock.locked)).toBeVisible({ timeout: OPENED_MS });
+      await ann.page.goto('/chats');
+      await expect(seen(ann.page, sealed.cardYes)).toBeVisible({ timeout: OPENED_MS });
+    });
     await test.step('with the yes they open by themselves, with what came meanwhile', async () => {
       await say(ben.page, BETWEEN);
       await seen(ann.page, sealed.cardYes).click();

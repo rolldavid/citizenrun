@@ -419,6 +419,8 @@ export const SELECTORS = {
     startOverConfirm: 'unlock.start-over-confirm',
     // The locked part itself, and the card that offers a passkey.
     locked: 'unlock.locked',
+    // Where another device can say yes to chats that are closed here.
+    sayYes: 'unlock.say-yes',
     card: 'unlock.card',
   },
   profile: {

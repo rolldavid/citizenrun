@@ -22,7 +22,7 @@ import { readSeedFacts } from './helpers/seed-facts.ts';
 // server. They are switched on for the whole stack, so this is a project of its own
 // (playwright.config.ts). Everybody here is new.
 
-const { auth, messages, office, profile, safety, sealed, settings, share, shell, system } =
+const { auth, messages, office, profile, safety, sealed, settings, share, shell, system, unlock } =
   SELECTORS;
 
 const ROOT = resolve(import.meta.dirname, '../../../..');
@@ -477,6 +477,13 @@ async function sessions(browser: Browser): Promise<void> {
       .poll(async () => (await leftIn(page)).databases.sort())
       .toEqual([nameOf(a), nameOf(c)].sort());
     await expect(page.getByText(HELLO)).toHaveCount(0);
+    // Without a passkey, and with no other device that could say yes, nothing opens them, and it says so.
+    await signIn(page, a.email);
+    await expect(seen(page, unlock.locked)).toBeVisible({ timeout: OPENED_MS });
+    await expect(seen(page, unlock.startOver)).toBeVisible();
+    await expect(seen(page, unlock.sayYes)).toHaveCount(0);
+    await expect(seen(page, messages.row)).toHaveCount(0);
+    expect((await leftIn(page)).databases).toContain(nameOf(a));
     await other.close();
   });
   for (const { context } of [a, b, c]) await context.close();
