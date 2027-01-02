@@ -12,7 +12,7 @@
 // - Refreshed annually in January/February because most certificates expire on December 31.
 import type { RunContext } from '../../lib/runner.ts';
 import {
-  cleanHolder,
+  cleanHolderWithNameFallback,
   finalizeDirectoryRead,
   isPdfBytes,
   normalizeCase,
@@ -27,7 +27,6 @@ import {
 import { splitExplicitMultiTownships } from './il-township-single-office.ts';
 import {
   directoryRow,
-  holderName,
   readFailure,
   rowCarriesContact,
   words,
@@ -138,7 +137,7 @@ function parseCandidateName(raw: string): HolderName | null {
   if (formatted === formatted.toUpperCase() && /[A-Z]{2}/u.test(formatted)) {
     formatted = normalizeCase(formatted);
   }
-  const holder = cleanHolder(formatted) ?? holderName(formatted);
+  const holder = cleanHolderWithNameFallback(formatted);
   if (holder === null || holder.first === null || holder.last === null) return null;
   return holder;
 }

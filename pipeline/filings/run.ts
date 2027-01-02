@@ -205,7 +205,97 @@ export type FilingsRunOptions = {
   readonly overdue?: ReadonlySet<string>;
   /** Reader revision tag bound into scope receipts so 304 responses reparse on revision bumps. */
   readonly readerRevision?: string;
+  /**
+   * When true (hourly scheduled workflow), only a failing source whose filing window is currently
+   * open and that has brought no data for at least `OPEN_WINDOW_STALE_HOURS` (24h) fails the run.
+   * Closed-window failures are still logged by name and count and retried on the daily cadence.
+   */
+  readonly openWindowAlarm?: boolean;
 };
+
+/** Hours an open-window filing source may go without fresh data before alarming the job. */
+export const OPEN_WINDOW_STALE_HOURS = 24;
+
+/** Per-source failure record emitted in `filings.failed_sources_summary`. */
+export type FailedSourceSummaryEntry = {
+  readonly source: string;
+  readonly state: string;
+  readonly reason: NoneReason | null;
+  readonly openWindow: boolean;
+  readonly stale: boolean;
+};
+
+/**
+ * True when an adapter's own filing window is open at the current run time (statewide window,
+ * jurisdiction-scoped window for local adapters, or any open window in state for notice adapters).
+ */
+export function sourceHasOpenWindow(
+  adapter: Pick<FilingAdapter, 'id' | 'state'>,
+  jurisdictionKey: string | null,
+  open: OpenWindows,
+  openStates?: ReadonlySet<string>,
+): boolean {
+  if (adapter.state === NATIONAL_STATE) {
+    return false;
+  }
+  if (isNoticeAdapter(adapter.id)) {
+    return open.states.has(adapter.state) || (openStates?.has(adapter.state) ?? false);
+  }
+  return jurisdictionKey === null
+    ? open.states.has(adapter.state)
+    : open.jurisdictions.has(jurisdictionKey);
+}
+
+/**
+ * True when a failing open-window source has no prior accepted data or its last accepted data is
+ * at least `staleHours` old (default 24 hours).
+ */
+export function isOpenWindowStaleFailure(
+  priorFetchedAt: string | null,
+  now: Date,
+  staleHours: number = OPEN_WINDOW_STALE_HOURS,
+): boolean {
+  if (priorFetchedAt === null) {
+    return true;
+  }
+  const priorMs = Date.parse(priorFetchedAt);
+  if (Number.isNaN(priorMs)) {
+    return true;
+  }
+  return now.getTime() - priorMs >= staleHours * 3_600_000;
+}
+
+/**
+ * Decides whether a source's outcome should fail the filings job (`exitCode = 1`).
+ * - Under `'strict'` policy (direct runs), any unhandled `none` outcome fails the run.
+ * - Under `'open_window_24h'` policy (hourly scheduled runs), closed-window failures are noted
+ *   without failing the job, while open-window sources fail once they have gone 24+ hours (or
+ *   never succeeded) without fresh data.
+ */
+export function shouldFailFilingsRunForSource(input: {
+  readonly outcome: Pick<SourceOutcome, 'source' | 'outcome' | 'reason'>;
+  readonly listedEmpty: boolean;
+  readonly localOnly: ReadonlySet<string> | undefined;
+  readonly hasOpenWindow: boolean;
+  readonly priorFetchedAt: string | null;
+  readonly now: Date;
+  readonly policy: 'strict' | 'open_window_24h';
+}): boolean {
+  if (
+    input.outcome.outcome !== 'none' ||
+    leftForLocalCollection(input.outcome, input.localOnly) ||
+    input.listedEmpty
+  ) {
+    return false;
+  }
+  if (input.policy === 'strict') {
+    return true;
+  }
+  if (!input.hasOpenWindow) {
+    return false;
+  }
+  return isOpenWindowStaleFailure(input.priorFetchedAt, input.now, OPEN_WINDOW_STALE_HOURS);
+}
 
 /** True when a source's `none` outcome is a refusal of a source left for local collection. */
 export function leftForLocalCollection(
@@ -372,8 +462,7 @@ export function dueReason(input: {
     return input.planned.has(input.adapter.id) ? 'planned' : null;
   }
   if (isNoticeAdapter(input.adapter.id) && input.adapter.state !== NATIONAL_STATE) {
-    const state = input.adapter.state;
-    if (input.open.states.has(state) || (input.openStates?.has(state) ?? false)) {
+    if (sourceHasOpenWindow(input.adapter, input.jurisdictionKey, input.open, input.openStates)) {
       return 'window';
     }
     if (input.overdue?.has(input.adapter.id) ?? false) {
@@ -382,11 +471,12 @@ export function dueReason(input: {
     return input.now.getUTCHours() === DAILY_HOUR_UTC ? 'daily' : null;
   }
   const subject = { state: input.adapter.state, jurisdictionKey: input.jurisdictionKey };
-  const windowOpen =
-    input.adapter.state !== NATIONAL_STATE &&
-    (input.jurisdictionKey === null
-      ? input.open.states.has(input.adapter.state)
-      : input.open.jurisdictions.has(input.jurisdictionKey));
+  const windowOpen = sourceHasOpenWindow(
+    input.adapter,
+    input.jurisdictionKey,
+    input.open,
+    input.openStates,
+  );
   if (windowOpen) {
     return 'window';
   }
@@ -1314,11 +1404,14 @@ export async function runFilingsDetailed(
       : new Set(Object.values(opts.plan.sources).flat());
   let open = opts.open ?? null;
   let openStates = opts.openStates;
+  const failurePolicy: 'strict' | 'open_window_24h' =
+    opts.openWindowAlarm === true ? 'open_window_24h' : 'strict';
+  const failedSources: FailedSourceSummaryEntry[] = [];
   let due = false;
   let failed = false;
   for (const adapter of selected) {
     const forced = opts.sources?.includes(adapter.id) ?? false;
-    if (open === null && !forced && planned === null) {
+    if (open === null && ((!forced && planned === null) || failurePolicy === 'open_window_24h')) {
       const read = await openWindowsByState(ctx, ctx.now);
       open = read.open;
       openStates ??= read.openStates;
@@ -1385,19 +1478,47 @@ export async function runFilingsDetailed(
       };
     }
     outcomes.push(run.outcome);
-    failed ||=
+    const priorSnap =
+      !opts.dryRun || (failurePolicy === 'open_window_24h' && run.outcome.outcome === 'none')
+        ? adapter.state === NATIONAL_STATE
+          ? await nationalSnapshot(ctx, adapter.id)
+          : await readSourceSnapshot(ctx.bucket, adapter.state, adapter.id)
+        : null;
+    const isUnhandledFailure =
       run.outcome.outcome === 'none' &&
       !leftForLocalCollection(run.outcome, opts.localOnly) &&
       run.listedEmpty !== true;
+    const hasOpenWindow = sourceHasOpenWindow(
+      adapter,
+      jurisdictions.get(adapter.id) ?? null,
+      open ?? { states: new Set(), jurisdictions: new Set() },
+      openStates,
+    );
+    const priorFetchedAt = priorSnap?.fetched_at ?? null;
+    const sourceShouldFail = shouldFailFilingsRunForSource({
+      outcome: run.outcome,
+      listedEmpty: run.listedEmpty === true,
+      localOnly: opts.localOnly,
+      hasOpenWindow,
+      priorFetchedAt,
+      now: ctx.now,
+      policy: failurePolicy,
+    });
+    if (isUnhandledFailure) {
+      failedSources.push({
+        source: adapter.id,
+        state: adapter.state,
+        reason: run.outcome.reason,
+        openWindow: hasOpenWindow,
+        stale: hasOpenWindow && isOpenWindowStaleFailure(priorFetchedAt, ctx.now),
+      });
+    }
+    failed ||= sourceShouldFail;
     const recorded = records.get(adapter.state) ?? [];
     const sourceRec = runSourceRecord(ctx, run);
     recorded.push(sourceRec);
     records.set(adapter.state, recorded);
     if (!opts.dryRun) {
-      const priorSnap =
-        adapter.state === NATIONAL_STATE
-          ? await nationalSnapshot(ctx, adapter.id)
-          : await readSourceSnapshot(ctx.bucket, adapter.state, adapter.id);
       const identity = buildDueSourceIdentity({
         state: adapter.state,
         source: adapter.id,
@@ -1493,6 +1614,21 @@ export async function runFilingsDetailed(
         ctx.now.toISOString(),
       );
     }
+  }
+  if (failedSources.length > 0) {
+    const openWindowStale = failedSources.filter((entry) => entry.openWindow && entry.stale);
+    const openWindowRecent = failedSources.filter((entry) => entry.openWindow && !entry.stale);
+    const closedWindowNoted = failedSources.filter((entry) => !entry.openWindow);
+    ctx.log.warn('filings.failed_sources_summary', {
+      policy: failurePolicy,
+      failed_count: failedSources.length,
+      open_window_stale_count: openWindowStale.length,
+      open_window_recent_count: openWindowRecent.length,
+      closed_window_noted_count: closedWindowNoted.length,
+      failed_sources: failedSources.map((entry) => entry.source),
+      open_window_stale_sources: openWindowStale.map((entry) => entry.source),
+      closed_window_noted_sources: closedWindowNoted.map((entry) => entry.source),
+    });
   }
   const changed = outcomes.filter(
     (outcome) => (outcome.outcome === 'full' || outcome.outcome === 'partial') && outcome.changed,
@@ -1963,6 +2099,11 @@ export function planFilings(input: {
   readonly localOnly?: ReadonlySet<string>;
   /** Active parallel tracks per state from `openWindowsByState` / `openParallelTracksByState`. */
   readonly parallelTracks?: ReadonlyMap<string, readonly ParallelTrackWindow[]>;
+  /**
+   * When true (hourly scheduled workflow), overdue carryover only retries sources that currently
+   * have an open filing window; closed-window failed sources wait for the next daily 09:29 UTC run.
+   */
+  readonly closedWindowDailyOnly?: boolean;
 }): RunPlan {
   const inScope = (state: string): boolean => input.states === null || input.states.includes(state);
   const carryover = new Set<string>(input.overdue ?? []);
@@ -1983,6 +2124,9 @@ export function planFilings(input: {
       continue;
     }
     const jurisdictionKey = input.jurisdictions.get(adapter.id) ?? null;
+    const hasOpen = sourceHasOpenWindow(adapter, jurisdictionKey, input.open, input.openStates);
+    const effectiveOverdue =
+      input.closedWindowDailyOnly === true && !hasOpen ? undefined : carryover;
     const reason = input.due
       ? dueReason({
           adapter,
@@ -1992,7 +2136,9 @@ export function planFilings(input: {
           forced: false,
           planned: null,
           ...(input.openStates === undefined ? {} : { openStates: input.openStates }),
-          ...(carryover.size > 0 ? { overdue: carryover } : {}),
+          ...(effectiveOverdue !== undefined && effectiveOverdue.size > 0
+            ? { overdue: effectiveOverdue }
+            : {}),
         })
       : 'forced';
     if (reason !== null && reason !== 'planned') {

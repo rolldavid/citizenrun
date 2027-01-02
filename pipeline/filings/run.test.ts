@@ -32,11 +32,13 @@ import type { StageId } from '../lib/runner.ts';
 import { FILING_ADAPTERS } from './adapters/index.ts';
 import {
   NATIONAL_ROW_STATES,
+  OPEN_WINDOW_STALE_HOURS,
   RunStateRecordSchema,
   buildFilingRows,
   dueReason,
   dueSourceKey,
   isNoticeAdapter,
+  isOpenWindowStaleFailure,
   openWindowsByState,
   overdueEligibleSources,
   planAndPersistFilings,
@@ -49,7 +51,9 @@ import {
   runFilings,
   runStateKey,
   sanitizeErrorMessage,
+  shouldFailFilingsRunForSource,
   snapshotStatus,
+  sourceHasOpenWindow,
 } from './run.ts';
 import { publishRun } from './publish.ts';
 import { filingKey } from './filing-key.ts';
@@ -2591,5 +2595,198 @@ describe('daily due-source plan, individual receipts, overdue carryover, and ale
       },
     );
     expect(parseCalls).toBe(1);
+  });
+
+  it('openWindowAlarm keeps closed-window 503 states daily-only and green, logs failed sources by name and count, and alarms when an open window has no data for 24 hours', async () => {
+    expect(OPEN_WINDOW_STALE_HOURS).toBe(24);
+    expect(
+      sourceHasOpenWindow({ id: 'wy-sos', state: 'WY' }, null, {
+        states: new Set(['MO']),
+        jurisdictions: new Set(),
+      }),
+    ).toBe(false);
+    expect(
+      sourceHasOpenWindow({ id: 'mo-sos', state: 'MO' }, null, {
+        states: new Set(['MO']),
+        jurisdictions: new Set(),
+      }),
+    ).toBe(true);
+    expect(
+      isOpenWindowStaleFailure('2027-05-03T12:00:00.000Z', new Date('2027-05-04T10:00:00.000Z')),
+    ).toBe(false);
+    expect(
+      isOpenWindowStaleFailure('2027-05-03T09:00:00.000Z', new Date('2027-05-04T09:29:00.000Z')),
+    ).toBe(true);
+    expect(isOpenWindowStaleFailure(null, new Date('2027-05-04T09:29:00.000Z'))).toBe(true);
+
+    // 1. Closed-window 503 state (e.g. WY when no filing window is open):
+    //    logged by name and count, does NOT fail the hourly run, and is NOT retried hourly.
+    const wyBucket = memoryBucket();
+    const wy503 = {
+      ...adapter('wy-sos', []),
+      state: 'WY',
+      fetch: () => Promise.reject(new FilingFetchError('fetch_failed', 'HTTP 503')),
+    };
+    const { log: wyLog, lines: wyLines } = captureLogger();
+    const wyRun = await runFilings(
+      filingsRunContext({ bucket: wyBucket, now: '2027-05-04T09:29:00.000Z', log: wyLog }),
+      {
+        ...RUN,
+        adapters: [wy503],
+        open: { states: new Set(), jurisdictions: new Set() },
+        publish: false,
+        openWindowAlarm: true,
+      },
+    );
+    expect(wyRun.exitCode).toBe(0);
+    const wySummary = wyLines.find((l) => l.parsed['event'] === 'filings.failed_sources_summary');
+    expect(wySummary?.parsed).toMatchObject({
+      policy: 'open_window_24h',
+      failed_count: 1,
+      open_window_stale_count: 0,
+      closed_window_noted_count: 1,
+      failed_sources: ['wy-sos'],
+      closed_window_noted_sources: ['wy-sos'],
+    });
+
+    // Under closedWindowDailyOnly, an overdue closed-window source is NOT scheduled at 10:29 UTC.
+    const dailyOverduePlan = {
+      version: 1 as const,
+      expected_publication_day: '2027-05-04',
+      updated_at: '2027-05-04T09:45:00.000Z',
+      entries: [
+        {
+          key: 'state:WY|wy-sos|statewide:WY|2027-05-04|daily',
+          identity: {
+            issuer: 'state:WY',
+            source: 'wy-sos',
+            scope: 'statewide:WY',
+            expected_publication_day: '2027-05-04',
+            track: 'daily',
+          },
+          state: 'WY',
+          kind: 'adapter' as const,
+          due_reason: 'daily' as const,
+          planned_at: '2027-05-04T09:29:00.000Z',
+          status: 'overdue' as const,
+          attempts: 1,
+          last_attempt_at: '2027-05-04T09:30:00.000Z',
+          last_outcome: 'none' as const,
+          last_reason: 'fetch_failed' as const,
+          last_run_id: 'daily-09',
+          preserved_evidence_at: null,
+          closed_at: null,
+          closure_reason: null,
+          retirement_note: null,
+        },
+      ],
+    };
+    const nextHourPlan = planFilings({
+      runId: 'hourly-10',
+      now: new Date('2027-05-04T10:29:00.000Z'),
+      today: '2027-05-04',
+      adapters: [wy503],
+      jurisdictions: new Map(),
+      snapshots: [],
+      open: { states: new Set(), jurisdictions: new Set() },
+      dailyPlan: dailyOverduePlan,
+      states: null,
+      due: true,
+      closedWindowDailyOnly: true,
+    });
+    expect(nextHourPlan.sources).toEqual({});
+
+    // 2. Open-window source (e.g. MO): transient error < 24h after a good read stays green,
+    //    then alarms (exitCode 1) once 24+ hours elapse without data.
+    const moBucket = await windowBucket();
+    const moGood = adapter('zz-mo-sos', [body(['Candidate Alpha'])]);
+    const seeded = await runFilings(
+      filingsRunContext({ bucket: moBucket, now: '2027-05-04T09:29:00.000Z', runId: 'mo-good' }),
+      {
+        ...RUN,
+        adapters: [moGood],
+        publish: false,
+        openWindowAlarm: true,
+      },
+    );
+    expect(seeded.exitCode).toBe(0);
+
+    const moFailing = {
+      ...moGood,
+      fetch: () => Promise.reject(new FilingFetchError('fetch_failed', 'transient 503')),
+    };
+    const { log: recentLog, lines: recentLines } = captureLogger();
+    const recentFail = await runFilings(
+      filingsRunContext({
+        bucket: moBucket,
+        now: '2027-05-04T15:29:00.000Z',
+        runId: 'mo-transient',
+        log: recentLog,
+      }),
+      {
+        ...RUN,
+        adapters: [moFailing],
+        publish: false,
+        openWindowAlarm: true,
+      },
+    );
+    expect(recentFail.exitCode).toBe(0);
+    expect(
+      recentLines.find((l) => l.parsed['event'] === 'filings.failed_sources_summary')?.parsed,
+    ).toMatchObject({
+      failed_count: 1,
+      open_window_recent_count: 1,
+      open_window_stale_count: 0,
+      failed_sources: ['zz-mo-sos'],
+    });
+
+    const { log: staleLog, lines: staleLines } = captureLogger();
+    const staleFail = await runFilings(
+      filingsRunContext({
+        bucket: moBucket,
+        now: '2027-05-05T10:29:00.000Z',
+        runId: 'mo-stale',
+        log: staleLog,
+      }),
+      {
+        ...RUN,
+        adapters: [moFailing],
+        publish: false,
+        openWindowAlarm: true,
+      },
+    );
+    expect(staleFail.exitCode).toBe(1);
+    expect(
+      staleLines.find((l) => l.parsed['event'] === 'filings.failed_sources_summary')?.parsed,
+    ).toMatchObject({
+      failed_count: 1,
+      open_window_stale_count: 1,
+      open_window_stale_sources: ['zz-mo-sos'],
+    });
+
+    // 3. Open-window source with no prior data at all fails immediately under openWindowAlarm,
+    //    while a closed-window secondary city reader beside a healthy statewide list stays green.
+    expect(
+      shouldFailFilingsRunForSource({
+        outcome: { source: 'mo-st-louis-2027', outcome: 'none', reason: 'empty' },
+        listedEmpty: false,
+        localOnly: undefined,
+        hasOpenWindow: false,
+        priorFetchedAt: null,
+        now: new Date('2027-05-04T10:29:00.000Z'),
+        policy: 'open_window_24h',
+      }),
+    ).toBe(false);
+    expect(
+      shouldFailFilingsRunForSource({
+        outcome: { source: 'mo-sos', outcome: 'none', reason: 'fetch_failed' },
+        listedEmpty: false,
+        localOnly: undefined,
+        hasOpenWindow: true,
+        priorFetchedAt: null,
+        now: new Date('2027-05-04T10:29:00.000Z'),
+        policy: 'open_window_24h',
+      }),
+    ).toBe(true);
   });
 });

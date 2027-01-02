@@ -32,8 +32,10 @@ import {
   fetchAndHydrateNinjaTables,
   hasEmptyNinjaTable,
   isBlankRosterPage,
+  routeAndCheckPages,
   routeContentPages,
 } from '../crawlers/parsers/bodies/index.ts';
+import type { DownloadedPage, RouterUnit } from '../crawlers/parsers/bodies/index.ts';
 import { decodeHtml } from '../crawlers/text-decode.ts';
 import { evaluateSiteIdentity } from '../crawlers/website-confirm.ts';
 import type { SiteIdentityUnit } from '../crawlers/website-confirm.ts';
@@ -2195,11 +2197,107 @@ function nameTexts(
   return texts.filter((text) => text.trim() !== '');
 }
 
+export type PageGateShadowCounts = {
+  readonly unitsEvaluated: number;
+  readonly pagesSent: number;
+  readonly rowsExtracted: number;
+  readonly rowsKept: number;
+  readonly droppedGovernment: number;
+  readonly droppedBoard: number;
+  readonly droppedStaff: number;
+  readonly droppedAppointed: number;
+};
+
+export type PageGateShadowSummary = PageGateShadowCounts & {
+  readonly byKind: Readonly<
+    Record<
+      BodyUnitKind,
+      {
+        readonly units: number;
+        readonly rowsExtracted: number;
+        readonly rowsKept: number;
+      }
+    >
+  >;
+};
+
+function emptyPageGateShadowSummary(): PageGateShadowSummary {
+  const byKind = Object.fromEntries(
+    BODY_UNIT_KINDS.map((kind) => [kind, { units: 0, rowsExtracted: 0, rowsKept: 0 }]),
+  ) as Record<BodyUnitKind, { units: number; rowsExtracted: number; rowsKept: number }>;
+  return {
+    unitsEvaluated: 0,
+    pagesSent: 0,
+    rowsExtracted: 0,
+    rowsKept: 0,
+    droppedGovernment: 0,
+    droppedBoard: 0,
+    droppedStaff: 0,
+    droppedAppointed: 0,
+    byKind,
+  };
+}
+
+/**
+ * Runs the end-to-end page gate and four-check judge (`routeAndCheckPages`) in shadow mode over a
+ * confirmed unit's downloaded site pages (home page first). Returns count-only diagnostics with no
+ * person names, URLs, or contact details so shadow logging remains strictly zero-PII.
+ */
+export function evaluatePageGateShadow(
+  unit: Pick<
+    BodyUnit,
+    'name' | 'kind' | 'state' | 'county' | 'zip' | 'identity' | 'duplicateNameInState'
+  >,
+  state: string,
+  home: DownloadedPage,
+  found: readonly FoundPage[],
+): PageGateShadowCounts {
+  const downloaded: DownloadedPage[] = [home];
+  const seen = new Set<string>([home.url]);
+  for (const page of found) {
+    if (page.html === undefined || seen.has(page.url)) continue;
+    seen.add(page.url);
+    downloaded.push({ url: page.url, html: page.html });
+  }
+  const routerUnit: RouterUnit = {
+    name: unit.name,
+    kind: unit.kind,
+    state: unit.state ?? state,
+    county: unit.identity?.county ?? unit.county ?? null,
+  };
+  const checked = routeAndCheckPages(routerUnit, downloaded, {
+    sameNameElsewhere: unit.duplicateNameInState === true,
+    cap: 2,
+  });
+  let droppedGovernment = 0;
+  let droppedBoard = 0;
+  let droppedStaff = 0;
+  let droppedAppointed = 0;
+  for (const row of checked.rows) {
+    if (row.government !== null) droppedGovernment += 1;
+    if (row.body !== null) droppedBoard += 1;
+    if (row.staff !== null) droppedStaff += 1;
+    if (row.appointed !== null) droppedAppointed += 1;
+  }
+  return {
+    unitsEvaluated: 1,
+    pagesSent: checked.send.length,
+    rowsExtracted: checked.rows.length,
+    rowsKept: checked.kept.length,
+    droppedGovernment,
+    droppedBoard,
+    droppedStaff,
+    droppedAppointed,
+  };
+}
+
 export type UnitResult = {
   readonly body: GoverningBodyRow | null;
   readonly unit: BodyUnitRow;
   /** Set when a checked page-table row's proof words were absent on both home and board pages. */
   readonly proofWordsMissing?: true;
+  /** Count-only shadow diagnostics from `routeAndCheckPages` on walked site pages. */
+  readonly pageGateShadow?: PageGateShadowCounts;
 };
 
 /** The unit's outcome when no site was kept, from what its tries came to. */
@@ -2604,6 +2702,10 @@ export async function discoverUnit(
       named,
       directoryOnly ? undefined : { home, unit: { name: unit.name, kind: unit.kind, state } },
     );
+    const pageGateShadow =
+      directoryOnly || candidate.found_via === 'legistar'
+        ? undefined
+        : evaluatePageGateShadow(unit, state, home, found);
     const linkHosts = new Set(walked.linkHosts);
     for (const page of named) linkHosts.add(hostOf(page.url));
     const platform = choosePlatform({ linkHosts, homeHtml: answer.html });
@@ -2644,6 +2746,7 @@ export async function discoverUnit(
         tried,
         read_on: ctx.today,
       },
+      ...(pageGateShadow !== undefined ? { pageGateShadow } : {}),
     };
   }
   const outcome = outcomeOfTries(tried);
@@ -2685,6 +2788,7 @@ export type DiscoverCounts = {
   readonly byOutcome: Readonly<Record<UnitOutcome, number>>;
   readonly byPlatform: Readonly<Partial<Record<BodyPlatform, number>>>;
   readonly byRole: Readonly<Record<GoverningBodyRole, number>>;
+  readonly pageGateShadow: PageGateShadowSummary;
 };
 
 /** Runs `work` over `items` with at most `size` at once. */
@@ -3026,6 +3130,32 @@ export async function discoverBodies(
     directoryAdded = 0;
   let schoolSitesRead = 0,
     schoolNameRechecks = 0;
+  const shadowByKind = Object.fromEntries(
+    BODY_UNIT_KINDS.map((kind) => [kind, { units: 0, rowsExtracted: 0, rowsKept: 0 }]),
+  ) as Record<BodyUnitKind, { units: number; rowsExtracted: number; rowsKept: number }>;
+  let shadowUnitsEvaluated = 0;
+  let shadowPagesSent = 0;
+  let shadowRowsExtracted = 0;
+  let shadowRowsKept = 0;
+  let shadowDroppedGovernment = 0;
+  let shadowDroppedBoard = 0;
+  let shadowDroppedStaff = 0;
+  let shadowDroppedAppointed = 0;
+  const recordShadow = (kind: BodyUnitKind, shadow: PageGateShadowCounts | undefined) => {
+    if (shadow === undefined) return;
+    shadowUnitsEvaluated += shadow.unitsEvaluated;
+    shadowPagesSent += shadow.pagesSent;
+    shadowRowsExtracted += shadow.rowsExtracted;
+    shadowRowsKept += shadow.rowsKept;
+    shadowDroppedGovernment += shadow.droppedGovernment;
+    shadowDroppedBoard += shadow.droppedBoard;
+    shadowDroppedStaff += shadow.droppedStaff;
+    shadowDroppedAppointed += shadow.droppedAppointed;
+    const bucket = shadowByKind[kind];
+    bucket.units += shadow.unitsEvaluated;
+    bucket.rowsExtracted += shadow.rowsExtracted;
+    bucket.rowsKept += shadow.rowsKept;
+  };
   await pool(scheduled, opts.unitsInFlight, async (unit) => {
     if (stopAt !== null && opts.clock() >= stopAt) {
       keep(unit, 'not_reached');
@@ -3041,6 +3171,7 @@ export async function discoverBodies(
       opts.registers,
       directory ? { previousName: previousBody.get(unit.key)?.name ?? null } : undefined,
     );
+    recordShadow(unit.kind, result.pageGateShadow);
     if (directory) {
       directoryReads++;
       const joined = supplementDirectory(
@@ -3113,6 +3244,38 @@ export async function discoverBodies(
     due: due.filter((unit) => ranks.has(unit.key)).length,
     started: priorityRead,
   });
+  const pageGateShadow: PageGateShadowSummary =
+    shadowUnitsEvaluated === 0
+      ? emptyPageGateShadowSummary()
+      : {
+          unitsEvaluated: shadowUnitsEvaluated,
+          pagesSent: shadowPagesSent,
+          rowsExtracted: shadowRowsExtracted,
+          rowsKept: shadowRowsKept,
+          droppedGovernment: shadowDroppedGovernment,
+          droppedBoard: shadowDroppedBoard,
+          droppedStaff: shadowDroppedStaff,
+          droppedAppointed: shadowDroppedAppointed,
+          byKind: shadowByKind,
+        };
+  ctx.log.info('bodies.page_gate_shadow', {
+    state,
+    units_evaluated: pageGateShadow.unitsEvaluated,
+    pages_sent: pageGateShadow.pagesSent,
+    rows_extracted: pageGateShadow.rowsExtracted,
+    rows_kept: pageGateShadow.rowsKept,
+    dropped_government: pageGateShadow.droppedGovernment,
+    dropped_board: pageGateShadow.droppedBoard,
+    dropped_staff: pageGateShadow.droppedStaff,
+    dropped_appointed: pageGateShadow.droppedAppointed,
+    ...Object.fromEntries(
+      BODY_UNIT_KINDS.flatMap((kind) => [
+        [`kind_${kind}_units`, pageGateShadow.byKind[kind].units],
+        [`kind_${kind}_extracted`, pageGateShadow.byKind[kind].rowsExtracted],
+        [`kind_${kind}_kept`, pageGateShadow.byKind[kind].rowsKept],
+      ]),
+    ),
+  });
   const ordered = [...results.entries()].sort(([a], [b]) => byString(a, b));
   const bodies = ordered.flatMap(([, r]) => (r.body === null ? [] : [r.body]));
   const unitRows = ordered.map(([, r]) => r.unit);
@@ -3133,7 +3296,15 @@ export async function discoverBodies(
   return {
     bodies,
     units: unitRows,
-    counts: { units: units.length, read, kept: bodies.length, byOutcome, byPlatform, byRole },
+    counts: {
+      units: units.length,
+      read,
+      kept: bodies.length,
+      byOutcome,
+      byPlatform,
+      byRole,
+      pageGateShadow,
+    },
   };
 }
 

@@ -1,0 +1,123 @@
+{
+  "targets": [
+    {
+      "taxCode": "D0635",
+      "name": "Anderson Inland Lake District",
+      "counties": ["Oconto"],
+      "url": "https://andersonld.org/",
+      "governanceText": "Public inland lake protection and rehabilitation district governed under Wis. Stat. 33.28(2)(c)"
+    },
+    {
+      "taxCode": "D0266",
+      "name": "Bear Lake Pro & Rehab District",
+      "counties": ["Oneida"],
+      "url": "https://www.bearlakeprd.org/",
+      "governanceText": "Public inland lake protection and rehabilitation district governed under Wis. Stat. 33.28(2)(c)"
+    },
+    {
+      "taxCode": "D0639",
+      "name": "Berry Lake Community District",
+      "counties": ["Menominee", "Oconto"],
+      "url": "https://berrylakecommunitydistrict.org/",
+      "governanceText": "Public inland lake protection and rehabilitation district governed under Wis. Stat. 33.28(2)(c)"
+    },
+    {
+      "taxCode": "D0640",
+      "name": "Callahan And Mud Lake District",
+      "counties": ["Sawyer"],
+      "url": "https://callahanandmudlakedistrict.org/",
+      "governanceText": "Public inland lake protection and rehabilitation district governed under Wis. Stat. 33.28(2)(c)"
+    },
+    {
+      "taxCode": "D0625",
+      "name": "Crescent Lake District",
+      "counties": ["Oneida"],
+      "url": "https://www.crescentlakedistrict.com/",
+      "governanceText": "Public inland lake protection and rehabilitation district governed under Wis. Stat. 33.28(2)(c)"
+    },
+    {
+      "taxCode": "D0179",
+      "name": "Lake Ripley Management District",
+      "counties": ["Jefferson"],
+      "url": "https://www.lakeripley.org/",
+      "governanceText": "Public inland lake protection and rehabilitation district governed under Wis. Stat. 33.28(2)(c)"
+    },
+    {
+      "taxCode": null,
+      "name": "Nepco Lake District",
+      "counties": ["Wood"],
+      "url": "https://nepcolakedistrict.com/",
+      "governanceText": "Public inland lake protection and rehabilitation district governed under Wis. Stat. 33.28(2)(c)"
+    },
+    {
+      "taxCode": "D0196",
+      "name": "Onalaska Lake Pro & Rehab District",
+      "counties": ["La Crosse"],
+      "url": "https://www.lakeonalaska.org/about_us.html",
+      "governanceText": "Public inland lake protection and rehabilitation district governed under Wis. Stat. 33.28(2)(c)"
+    },
+    {
+      "taxCode": "D0149",
+      "name": "Pine Lake Pro & Rehab Association",
+      "counties": ["Forest"],
+      "url": "https://pinelakedistrict.org/",
+      "governanceText": "Public inland lake protection and rehabilitation district governed under Wis. Stat. 33.28(2)(c)"
+    },
+    {
+      "taxCode": "D0450",
+      "name": "Pretty Lake Management District",
+      "counties": ["Waukesha"],
+      "url": "https://www.prettylakewi.com/",
+      "governanceText": "Public inland lake protection and rehabilitation district governed under Wis. Stat. 33.28(2)(c)"
+    },
+    {
+      "taxCode": "D0544",
+      "name": "Rock-Koshkonong Lake District",
+      "counties": ["Dane", "Jefferson", "Rock"],
+      "url": "https://rkld.org/",
+      "governanceText": "Public inland lake protection and rehabilitation district governed under Wis. Stat. 33.28(2)(c)"
+    },
+    {
+      "taxCode": "D0631",
+      "name": "Tainter Lake Rehabilitation District",
+      "counties": ["Dunn"],
+      "url": "https://tainterlakedistrict.org/",
+      "governanceText": "Public inland lake protection and rehabilitation district governed under Wis. Stat. 33.28(2)(c)"
+    },
+    {
+      "taxCode": "D0615",
+      "name": "The Squash Lake Pro & Rehab District",
+      "counties": ["Oneida"],
+      "url": "https://www.squashlakedistrict.com/",
+      "governanceText": "Public inland lake protection and rehabilitation district governed under Wis. Stat. 33.28(2)(c)"
+    },
+    {
+      "taxCode": "D0426",
+      "name": "Trego Lake District",
+      "counties": ["Washburn"],
+      "url": "https://tregolakedistrict.com/",
+      "governanceText": "Public inland lake protection and rehabilitation district governed under Wis. Stat. 33.28(2)(c)"
+    },
+    {
+      "taxCode": "D0624",
+      "name": "Tug Lake District",
+      "counties": ["Lincoln"],
+      "url": "https://www.tuglake.com/about",
+      "governanceText": "Public inland lake protection and rehabilitation district governed under Wis. Stat. 33.28(2)(c)"
+    },
+    {
+      "taxCode": "D0636",
+      "name": "White Potato Lake District",
+      "counties": ["Oconto"],
+      "url": "https://wpldistrict.org/",
+      "governanceText": "Public inland lake protection and rehabilitation district governed under Wis. Stat. 33.28(2)(c)"
+    },
+    {
+      "taxCode": "D0420",
+      "name": "Whitewater-Rice Lakes Mgt District",
+      "counties": ["Walworth"],
+      "url": "https://www.whitewaterricelakesdistrict.org/",
+      "governanceText": "Public inland lake protection and rehabilitation district governed under Wis. Stat. 33.28(2)(c)"
+    }
+  ]
+}

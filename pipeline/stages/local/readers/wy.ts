@@ -39,6 +39,7 @@ import {
 } from '../../../sources/state-local-rosters/wy-conservation-websites.ts';
 import {
   WY_WATER_REGISTER,
+  loadWaterRegisterTargets,
   readWaterRegisterState,
 } from '../../../sources/state-local-rosters/water-register.ts';
 import {
@@ -87,7 +88,10 @@ export const READERS: readonly DirectoryReader[] = [
     (ctx) => readWyTetonRepublicanPrecinctCommittee(ctx),
   ],
   [WY_SWEETWATER_PRECINCT_COMMITTEE.key, (ctx) => readWySweetwaterPrecinctCommittee(ctx)],
-  [WY_WATER_REGISTER.key, (ctx) => readWaterRegisterState(ctx, 'WY')],
+  [
+    WY_WATER_REGISTER.key,
+    (ctx) => readWaterRegisterState(ctx, 'WY', { targets: loadWaterRegisterTargets('WY') }),
+  ],
   [WY_ALBANY_PRECINCT_COMMITTEE.key, (ctx) => readWyAlbanyPrecinctCommittee(ctx)],
   [WY_FREMONT_PRECINCT_COMMITTEE.key, (ctx) => readWyFremontPrecinctCommittee(ctx)],
   [WY_WASHAKIE_PRECINCT_COMMITTEE.key, (ctx) => readWyWashakiePrecinctCommittee(ctx)],

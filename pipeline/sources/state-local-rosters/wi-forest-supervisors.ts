@@ -10,14 +10,13 @@
 import { load } from 'cheerio';
 import type { RunContext } from '../../lib/runner.ts';
 import {
-  cleanHolder,
+  cleanHolderWithNameFallback,
   finalizeDirectoryRead,
   normalizeCase,
   streamTransient,
 } from './batch23-shared.ts';
 import {
   directoryRow,
-  holderName,
   readFailure,
   rowCarriesContact,
   withoutContact,
@@ -84,7 +83,7 @@ function cleanSupervisorName(raw: string): {
   if (text === text.toUpperCase() && /[A-Z]{2}/u.test(text)) {
     text = normalizeCase(text);
   }
-  const holder = cleanHolder(text) ?? holderName(text);
+  const holder = cleanHolderWithNameFallback(text);
   if (holder === null || holder.first === null || holder.last === null) {
     return { holder: null, role };
   }

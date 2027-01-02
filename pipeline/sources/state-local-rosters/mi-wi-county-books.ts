@@ -21,7 +21,7 @@ import {
   normalizeTermEndIso,
 } from '../../stages/local/roster-retention.ts';
 import {
-  cleanHolder,
+  cleanHolderWithNameFallback,
   finalizeDirectoryRead,
   isPdfBytes,
   normalizeCase,
@@ -32,7 +32,6 @@ import {
 } from './batch23-shared.ts';
 import {
   directoryRow,
-  holderName,
   officialUrl,
   readFailure,
   rowCarriesContact,
@@ -290,7 +289,7 @@ function parsePersonName(
   }
   // Preserve mixed-case names like `JodyLou Carlson`, `DeLaRossa`, `McCarthy`, `VanDeVoort`, `LaTrice`.
   const normalized = /^[A-Z\s.'-]+$/u.test(text) ? normalizeCase(text) : text;
-  const parsed = cleanHolder(normalized) ?? holderName(normalized);
+  const parsed = cleanHolderWithNameFallback(normalized);
   if (parsed === null || FIRM_RE.test(parsed.full)) return null;
   return parsed;
 }

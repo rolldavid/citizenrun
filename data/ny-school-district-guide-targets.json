@@ -1,0 +1,103 @@
+{
+  "targets": [
+    {
+      "districtName": "Clarkstown Central School District",
+      "county": "Rockland",
+      "url": "https://resources.finalsite.net/images/v1786635782/ccsdedu/srnsisc1vysqebzzpoft/2026_27PrintedCalendar.pdf",
+      "expectedSchoolYear": "2026-27",
+      "layout": "row_table"
+    },
+    {
+      "districtName": "Forestville Central School District",
+      "county": "Chautauqua",
+      "url": "https://resources.finalsite.net/images/v1787150591/forestvillecom/xknjbydgxfs1ys0jr5ha/CopyofForestvilleCalendar2026-27final.pdf",
+      "expectedSchoolYear": "2026-27",
+      "layout": "row_table"
+    },
+    {
+      "districtName": "Great Neck Union Free School District",
+      "county": "Nassau",
+      "url": "https://resources.finalsite.net/images/v1785759600/greatneckk12nyus/uogrwkifdqli2f0urqvx/2026-27GNPSCalendarWEB.pdf",
+      "expectedSchoolYear": "2026-27",
+      "layout": "caption_parenthetical"
+    },
+    {
+      "districtName": "Hempstead Union Free School District",
+      "county": "Nassau",
+      "url": "https://resources.finalsite.net/images/v1787586745/hempsteadschoolsorg/gdnx9p9gl1i0kzvtmqi2/20260824Hempstead26-27Calendar11.pdf",
+      "expectedSchoolYear": "2026-27",
+      "layout": "row_table"
+    },
+    {
+      "districtName": "Longwood Central School District",
+      "county": "Suffolk",
+      "url": "https://resources.finalsite.net/images/v1787061193/longwoodk12nyus/udpl5v5e1h7cckurziwo/2026-2027FINAL.pdf",
+      "expectedSchoolYear": "2026-27",
+      "layout": "row_table"
+    },
+    {
+      "districtName": "Middle Country Central School District",
+      "county": "Suffolk",
+      "url": "https://resources.finalsite.net/images/v1788965004/mccsdnet/g9w7nsprnscgctyiwhyx/26-27CalendarTextandGrid.pdf",
+      "expectedSchoolYear": "2026-27",
+      "layout": "portrait_grid"
+    },
+    {
+      "districtName": "Miller Place Union Free School District",
+      "county": "Suffolk",
+      "url": "https://resources.finalsite.net/images/v1787751410/millerplacek12nyus/gk8ypbzhvvmcoe5n2vac/StaffHandbook2026-27-Final.pdf",
+      "expectedSchoolYear": "2026-27",
+      "layout": "row_table"
+    },
+    {
+      "districtName": "Niagara Falls City School District",
+      "county": "Niagara",
+      "url": "https://resources.finalsite.net/images/v1787152482/nfschoolsnet/dhmnoztwi0wyc0hmyxaf/2026_2027NFSDCalendar_85x11_FINAL_18Aug26sm.pdf",
+      "expectedSchoolYear": "2026-27",
+      "layout": "portrait_grid"
+    },
+    {
+      "districtName": "North Salem Central School District",
+      "county": "Westchester",
+      "url": "https://resources.finalsite.net/images/v1786709478/northsalemschoolsorg/j7alfnh6k0bcls3vmpe3/North_Salem_Calendar_2026-27-web.pdf",
+      "expectedSchoolYear": "2026-27",
+      "layout": "row_table"
+    },
+    {
+      "districtName": "Rush-Henrietta Central School District",
+      "county": "Monroe",
+      "url": "https://resources.finalsite.net/images/v1784055836/rhnetorg/fjf3cnfkhlkr4szul4n2/R-HCalendar2026-2027_FINAL.pdf",
+      "expectedSchoolYear": "2026-27",
+      "layout": "card_under_name"
+    },
+    {
+      "districtName": "Seaford Union Free School District",
+      "county": "Nassau",
+      "url": "https://resources.finalsite.net/images/v1789053477/seafordk12nyus/jvqzujixfrssgvij2yyo/2026-27_seaford_CAL.pdf",
+      "expectedSchoolYear": "2026-27",
+      "layout": "row_table"
+    },
+    {
+      "districtName": "Union Free School District of the Tarrytowns",
+      "county": "Westchester",
+      "url": "https://resources.finalsite.net/images/v1786047569/tufsdorg/hduoxe6r9lxkytqcqzc1/Tarrytown_Calendar-2026-27RRRF-web.pdf",
+      "expectedSchoolYear": "2026-27",
+      "layout": "row_table"
+    },
+    {
+      "districtName": "Washingtonville Central School District",
+      "county": "Orange",
+      "url": "https://resources.finalsite.net/images/v1787596868/wsk12nyus/qhxdfbfbobe1ve1tpbaw/WCSD_Code_of_Conduct_2026-27_accessible.pdf",
+      "expectedSchoolYear": "2026-27",
+      "layout": "row_table",
+      "holdUnconfirmedSecretary": true
+    },
+    {
+      "districtName": "West Seneca Central School District",
+      "county": "Erie",
+      "url": "https://resources.finalsite.net/images/v1786465119/wscschoolsorg/zygr7x91zfnqu49ctmt2/GeneralInfopages1thru7-26-27.pdf",
+      "expectedSchoolYear": "2026-27",
+      "layout": "row_table"
+    }
+  ]
+}

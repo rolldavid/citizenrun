@@ -11,7 +11,7 @@
 //   dropped; statutory Ohio township seat caps (3 Trustees + 1 Fiscal Officer) are enforced.
 import { load } from 'cheerio';
 import {
-  cleanHolder,
+  cleanHolderWithNameFallback,
   normalizeCase,
   normalizeParty,
   rangeX,
@@ -24,7 +24,6 @@ import {
 } from './oh-county-directories.ts';
 import {
   directoryRow,
-  holderName,
   rowCarriesContact,
   withoutContact,
   words,
@@ -142,7 +141,7 @@ function cleanAppointedPerson(raw: string): {
     return { holder: null, selection: appointed ? 'appointed' : 'elected' };
   }
   const parsed = parseOhioOfficerName(stripped);
-  const holder = parsed.holder ?? cleanHolder(stripped) ?? holderName(stripped);
+  const holder = parsed.holder ?? cleanHolderWithNameFallback(stripped);
   if (holder === null || holder.first === null || holder.last === null) {
     return { holder: null, selection: appointed ? 'appointed' : 'elected' };
   }
