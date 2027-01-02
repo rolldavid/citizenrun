@@ -5,7 +5,12 @@ import type { Deps } from '../../deps.ts';
 import { respond } from '../../respond.ts';
 import type { ApiEnv as RouterEnv, ApiRoute } from '../../router.ts';
 import { browserNameOf } from '../../lib/browser-name.ts';
-import { giveStoreBack, partOfStore, storesAside } from '../../services/protected/stores.ts';
+import {
+  endStoreAsker,
+  giveStoreBack,
+  partOfStore,
+  storesAside,
+} from '../../services/protected/stores.ts';
 import { StorePartSchema } from '../../services/protected/wire.ts';
 import { openTo, protectedRoute } from '../protected-route.ts';
 
@@ -100,6 +105,39 @@ const openStoreHandler =
     return c.body(null, 204);
   };
 
+/** `POST /v1/protected-stores/{id}/end`: after a no, a device on the list logs the session out that asked. */
+const endStoreAskerRoute = protectedRoute({
+  method: 'post',
+  path: '/protected-stores/{id}/end',
+  operationId: 'endStoreAsker',
+  says: 'That session is logged out, and the browser stays closed.',
+  rateLimit: 'protected.stores',
+  bodyLimitBytes: 1024,
+  params: wire.ProtectedIdParamsSchema,
+  body: wire.ProtectedStoreEndBodySchema,
+  errors: ['not_found', 'device_not_active'],
+});
+
+const endStoreAskerHandler =
+  (
+    deps: Deps,
+  ): Handler<
+    RouterEnv,
+    string,
+    {
+      in: { param: { id: string }; json: unknown };
+      out: {
+        param: z.infer<typeof wire.ProtectedIdParamsSchema>;
+        json: z.infer<typeof wire.ProtectedStoreEndBodySchema>;
+      };
+    }
+  > =>
+  async (c) => {
+    const viewer = await openTo(deps, c);
+    await endStoreAsker(deps, viewer, c.req.valid('param').id, c.req.valid('json'));
+    return c.body(null, 204);
+  };
+
 export const storesRoutes: readonly (readonly [
   ApiRoute,
   (deps: Deps) => Handler<RouterEnv, string>,
@@ -107,4 +145,5 @@ export const storesRoutes: readonly (readonly [
   [giveStorePartRoute, giveStorePartHandler],
   [listStoresAsideRoute, listStoresAsideHandler],
   [openStoreRoute, openStoreHandler],
+  [endStoreAskerRoute, endStoreAskerHandler],
 ];

@@ -11,11 +11,13 @@ export type ProtectedStorePart =
     }
   | {
       state: 'aside';
+      canBeLetIn?: boolean;
       /** @nullable */
       until: string | null;
     }
   | {
       state: 'over';
+      canBeLetIn?: boolean;
     }
   | {
       state: 'none';

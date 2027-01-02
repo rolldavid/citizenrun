@@ -2,16 +2,28 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { chatStoreKeys, chatStores, holdLiveSession, sessions, users } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import { PROTECTED_LIMITS } from '@citizenrun/messaging/protected';
-import { givePart, openStore, readStoresAside } from '@citizenrun/messaging/server/protected';
+import {
+  givePart,
+  mayEndAsker,
+  openStore,
+  readStoresAside,
+  sessionsForYes,
+} from '@citizenrun/messaging/server/protected';
 import type { GivenPart, PartKeys, StoreAside } from '@citizenrun/messaging/server/protected';
 import { ApiError } from '@citizenrun/shared';
-import { and, desc, eq, inArray } from 'drizzle-orm';
+import { and, desc, eq, gt, inArray } from 'drizzle-orm';
 import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { BrowserName } from '../../lib/browser-name.ts';
 import type { Viewer } from '../../middleware/session.ts';
+import { deleteSession } from '../auth/sessions.ts';
+import { writeProtected } from './refusals.ts';
 import { noteStoreDevices } from './store-devices.ts';
-import type { ProtectedStoreOpenBody, ProtectedStorePartBody } from './wire.ts';
+import type {
+  ProtectedStoreEndBody,
+  ProtectedStoreOpenBody,
+  ProtectedStorePartBody,
+} from './wire.ts';
 
 // The server's part of the key with which a browser keeps private chats. It opens nothing by itself, it is
 // stored nowhere, and it is in no log. Where no key of the server is set nobody gets a part, and a browser
@@ -73,25 +85,8 @@ async function refuseKey(deps: Deps, version: number): Promise<never> {
   throw new ApiError('protected_paused');
 }
 
-type PartOfStore =
-  | Extract<GivenPart, { state: 'open' }>
-  | { state: 'aside'; until: string | null }
-  | { state: 'over' | 'none' };
-
-/** Until when a yes opens it. There is no end where one has opened it before. */
-async function asideUntil(
-  tx: Tx,
-  { userId, store }: { userId: string; store: string },
-): Promise<string | null> {
-  // index: chat_stores_pkey
-  const [row] = await tx
-    .select({ asideAt: chatStores.asideAt, openedAt: chatStores.openedAt })
-    .from(chatStores)
-    .where(and(eq(chatStores.accountId, userId), eq(chatStores.id, store)));
-  return row === undefined || row.asideAt === null || row.openedAt !== null
-    ? null
-    : new Date(row.asideAt.getTime() + PROTECTED_LIMITS.storeAsideSeconds * 1_000).toISOString();
-}
+type Aside = { state: 'aside'; until: string | null; canBeLetIn?: true };
+type PartOfStore = Extract<GivenPart, { state: 'open' }> | Aside | { state: 'over' | 'none' };
 
 /**
  * The part for a store of this account. The account and then the session are held meanwhile, in the order in
@@ -124,11 +119,42 @@ export async function partOfStore(
     const given = await givePart(tx, keys, { ...of, version, isFirst, browser, now });
     await noteStoreDevices(tx, userId);
     if (given.state === 'open') return given;
-    const { state } = given;
-    return state === 'aside'
-      ? { state, until: await asideUntil(tx, { userId, store }) }
-      : { state };
+    return given.state === 'aside' ? asideOf(tx, { ...of, now }) : { state: given.state };
   });
+}
+
+/**
+ * What is said beside chats that stay closed: until when a yes opens them, null where there is no end because
+ * one has opened them before, and whether another device of this person is signed in now that can say yes.
+ */
+async function asideOf(
+  tx: Tx,
+  input: { accountId: string; sessionId: string; store: string; now: Date },
+): Promise<Aside> {
+  const { accountId, store, now } = input;
+  // index: chat_stores_pkey
+  const [own] = await tx
+    .select({
+      device: chatStores.deviceId,
+      asideAt: chatStores.asideAt,
+      openedAt: chatStores.openedAt,
+    })
+    .from(chatStores)
+    .where(and(eq(chatStores.accountId, accountId), eq(chatStores.id, store)));
+  const asideAt = own?.openedAt === null ? own.asideAt : null;
+  const until =
+    asideAt === null
+      ? null
+      : new Date(asideAt.getTime() + PROTECTED_LIMITS.storeAsideSeconds * 1_000).toISOString();
+  const all = await sessionsForYes(tx, { ...input, device: own?.device ?? null });
+  if (all.length === 0) return { state: 'aside', until };
+  // A session that has run out stays in the table for a while. index: sessions_pkey
+  const [one] = await tx
+    .select({ id: sessions.id })
+    .from(sessions)
+    .where(and(inArray(sessions.id, all), gt(sessions.expiresAt, now)))
+    .limit(1);
+  return { state: 'aside', until, ...(one === undefined ? {} : { canBeLetIn: true }) };
 }
 
 /** Who waits for a yes, for a device on the list: a row for each session that lives, and when it signed in. */
@@ -177,3 +203,33 @@ export async function giveStoreBack(
     throw new ApiError(done.code);
   }
 }
+
+/**
+ * A device of the list says no to a browser that asks: the session it asks in is logged out, as one is from
+ * another device, and its private chats stay closed. The row of that session is held first, as with a yes, so
+ * of the two one alone counts.
+ */
+export const endStoreAsker = (
+  deps: Deps,
+  { userId, sessionId }: Viewer,
+  store: string,
+  { session }: ProtectedStoreEndBody,
+): Promise<void> =>
+  writeProtected(deps, async (tx, now) => {
+    // index: sessions_pkey
+    const [held] = await tx
+      .select({ id: sessions.id })
+      .from(sessions)
+      .where(and(eq(sessions.id, session), eq(sessions.userId, userId)))
+      .for('update');
+    if (held === undefined) {
+      throw new ApiError('not_found');
+    }
+    const may = await mayEndAsker(tx, {
+      ...{ accountId: userId, sessionId, store, ofSession: session, now },
+    });
+    if (!may.ok) {
+      throw new ApiError(may.code);
+    }
+    await deleteSession(tx, session, { isClosed: true, tells: true, enqueue: enqueueOf(deps) });
+  });

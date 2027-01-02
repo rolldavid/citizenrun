@@ -35,4 +35,5 @@ export type ProtectedTextBody = {
   removeHash: string;
   /** @maxItems 20 */
   files: string[];
+  isQuiet?: boolean;
 } | null;
