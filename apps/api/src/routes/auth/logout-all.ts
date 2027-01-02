@@ -78,7 +78,9 @@ export function logoutAllHandler(deps: Deps): Handler<RouterEnv, string, LogoutA
     const { userId, sessionId, platform } = signedInOf(c);
     const { keepThis, store } = c.req.valid('json');
     const now = deps.clock.now();
-    const input = { userId, sessionId, keepThis, keptStore: store, now };
+    // A phone has no such store, and an app that is installed already does not say so (D-1271).
+    const keptStore = platform === 'web' ? store : (store ?? null);
+    const input = { userId, sessionId, keepThis, keptStore, now };
     const kept = await logoutAll(deps, input);
     if (platform === 'web' && !keepThis) {
       clearSessionCookie(c, publicSessionOptions(deps.env.PUBLIC_URL));

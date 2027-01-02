@@ -7,7 +7,7 @@ export type KeyedInput =
   | { kind: 'handle'; handle: string } // input: the lower-case handle
   | { kind: 'subject'; provider: 'email' | 'apple' | 'google'; subject: string } // input: provider + ':' + subject
   | { kind: 'email'; email: string } // input: the lower-case email
-  | { kind: 'device_mark'; email: string } // input: the lower-case email, under a key of its own
+  | { kind: 'device_mark'; device: string; seconds: number; email: string } // input: device + ':' + the Unix time + ':' + the lower-case email, under a key of its own
   | { kind: 'addr'; addr: string; now: Date } // input: 'addr:' + UTC YYYY-MM-DD + ':' + normalised address
   | { kind: 'network'; network: string; now: Date } // input: 'network:' + UTC YYYY-MM-DD + ':' + the /48
   | { kind: 'user'; userId: string } // input: 'user:' + the uuid
@@ -42,8 +42,9 @@ function keyedInputText(input: KeyedInput): string {
     case 'subject':
       return `${input.provider}:${input.subject}`;
     case 'email':
-    case 'device_mark':
       return input.email.toLowerCase();
+    case 'device_mark':
+      return `${input.device}:${String(input.seconds)}:${input.email.toLowerCase()}`;
     case 'addr':
       // The UTC date is the daily salt: one address hashes differently each UTC day (CTL-07).
       return `addr:${input.now.toISOString().slice(0, ISO_DATE_LENGTH)}:${normalizeAddress(input.addr)}`;

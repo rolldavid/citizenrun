@@ -72,6 +72,11 @@ export interface Session {
   endLocal(reason: SessionEndReason): Promise<void>;
   /** Whether this device holds private chats of that person. Loads none of the code that reads them. */
   hasPrivateChats(person: string): Promise<boolean>;
+  /**
+   * The number by which the server knows the private chats of that person on this device; null where there are
+   * none that it knows. Rejects where the device does not say: then nothing may be told of them either.
+   */
+  ownStore(person: string | null): Promise<string | null>;
   /** Takes the private chats of who is here off this device, for good, while they stay signed in. */
   removePrivateChats(): void;
   /** The sessions this device has logged out of and the server may still keep. Never rejects. */

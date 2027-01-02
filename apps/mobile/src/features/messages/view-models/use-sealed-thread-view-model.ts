@@ -66,6 +66,7 @@ import {
 import type { ThreadReady, ThreadToast, ThreadViewModel } from './thread.types';
 import { useChatFiles } from './use-chat-files';
 import type { FilesNotice } from './use-chat-files';
+import { useChatInFront } from './use-chat-in-front';
 import { useOldMessages } from './use-old-messages';
 import { usePrivateFiles } from './use-private-files';
 import {
@@ -276,6 +277,7 @@ export function useSealedThreadViewModel(
   const opened: ChatOnScreen | null = listed ?? begun?.chat ?? null;
   const { lost, timesLost, drawnAs } = local;
   const thread = useSealedThread(open, lost === null ? opened : null, timesLost);
+  useChatInFront(chats, lost === null ? opened : null);
   // The lines may be the first to say that the chat is with somebody else, or the list.
   if (lost === null) {
     if (isSomebodyElse(thread.error) || isGivenAway(drawnAs, list.data)) setLocal(losing);

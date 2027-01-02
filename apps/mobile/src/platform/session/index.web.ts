@@ -320,6 +320,7 @@ export const session: Session = {
   },
   adopt,
   endLocal,
+  ownStore: async (person) => (await import('@/platform/private-core/own-store')).ownStore(person),
   hasPrivateChats: async (person) =>
     !hasOnlyLooked(person) && (await keptAccounts()).includes(person),
   removePrivateChats,

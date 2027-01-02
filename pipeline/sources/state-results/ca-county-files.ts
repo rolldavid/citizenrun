@@ -38,6 +38,7 @@ import {
   parseJsonPayload,
   prepareXmlPayload,
   sortTallies,
+  withZip,
 } from './read.ts';
 import { downloadExport, listStoredExports, verifiedAtOf } from './store.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
@@ -62,7 +63,7 @@ const GITHUB_API = 'https://api.github.com';
 const GITHUB_RAW = 'https://raw.githubusercontent.com';
 const COMMIT_SHA_RE = /^[0-9a-f]{40}$/u;
 
-export type CaCountyFileFormat = 'pdf' | 'xlsx' | 'csv' | 'xml' | 'html' | 'txt';
+export type CaCountyFileFormat = 'pdf' | 'xlsx' | 'csv' | 'xml' | 'html' | 'txt' | 'zip';
 
 export type CaCountyArchiveFormat = 'pdf' | 'xlsx' | 'csv' | 'xml' | 'folder';
 
@@ -1632,12 +1633,151 @@ export type CaCountyFileParseResult = {
   readonly tallies: readonly ContestTally[];
 };
 
+const ZIP_INNER_FORMAT_PRIORITY: Readonly<Record<string, number>> = {
+  '.csv': 1,
+  '.xlsx': 2,
+  '.xml': 3,
+  '.pdf': 4,
+  '.html': 5,
+  '.htm': 5,
+  '.txt': 6,
+};
+
+function zipInnerFormat(name: string): Exclude<CaCountyFileFormat, 'zip'> | null {
+  const lower = name.toLowerCase();
+  if (lower.endsWith('.csv')) return 'csv';
+  if (lower.endsWith('.xlsx')) return 'xlsx';
+  if (lower.endsWith('.xml')) return 'xml';
+  if (lower.endsWith('.pdf')) return 'pdf';
+  if (lower.endsWith('.html') || lower.endsWith('.htm')) return 'html';
+  if (lower.endsWith('.txt')) return 'txt';
+  return null;
+}
+
+async function parseCaCountyZip(
+  raw: Uint8Array,
+  opts: {
+    readonly sourceId: string;
+    readonly county: string;
+    readonly electionLabel: string;
+    readonly requireExplicitCertification?: boolean | undefined;
+  },
+): Promise<{
+  readonly certification: CaCountyCertificationResult;
+  readonly tallies: readonly ContestTally[];
+}> {
+  return withZip(opts.sourceId, raw, async (zip) => {
+    const supported = zip.names.filter((name) => {
+      if (name.endsWith('/')) return false;
+      const base = name.slice(name.lastIndexOf('/') + 1);
+      if (name.startsWith('__MACOSX/') || base.startsWith('._')) return false;
+      return zipInnerFormat(name) !== null;
+    });
+    if (supported.length === 0) {
+      return {
+        certification: evaluateCaCountyFileCertification('', {
+          requireExplicitCertification: opts.requireExplicitCertification,
+        }),
+        tallies: [],
+      };
+    }
+
+    const nonUnofficial = supported.filter((name) => !ARCHIVE_UNOFFICIAL_NAME_RE.test(name));
+    if (nonUnofficial.length === 0) {
+      return {
+        certification: { accepted: false, certified: false, reason: 'rejected_unofficial' },
+        tallies: [],
+      };
+    }
+
+    const priorityOf = (name: string): number => {
+      const lower = name.toLowerCase();
+      for (const [ext, priority] of Object.entries(ZIP_INNER_FORMAT_PRIORITY)) {
+        if (lower.endsWith(ext)) return priority;
+      }
+      return 99;
+    };
+
+    const sorted = [...nonUnofficial].sort((a, b) => {
+      const aOfficial = ARCHIVE_OFFICIAL_NAME_RE.test(a) ? 0 : 1;
+      const bOfficial = ARCHIVE_OFFICIAL_NAME_RE.test(b) ? 0 : 1;
+      if (aOfficial !== bOfficial) return aOfficial - bOfficial;
+      const aPrio = priorityOf(a);
+      const bPrio = priorityOf(b);
+      if (aPrio !== bPrio) return aPrio - bPrio;
+      return a < b ? -1 : a > b ? 1 : 0;
+    });
+
+    const chosenFormat = zipInnerFormat(sorted[0] ?? '');
+    if (chosenFormat === null) {
+      return {
+        certification: evaluateCaCountyFileCertification('', {
+          requireExplicitCertification: opts.requireExplicitCertification,
+        }),
+        tallies: [],
+      };
+    }
+
+    const selectedEntries = sorted.filter((name) => zipInnerFormat(name) === chosenFormat);
+    const seenContests = new Set<string>();
+    const combinedTallies: ContestTally[] = [];
+    let anyCertified = false;
+
+    for (const entryName of selectedEntries) {
+      const entryBytes = await zip.read(entryName);
+      let inner: {
+        readonly certification: CaCountyCertificationResult;
+        readonly tallies: readonly ContestTally[];
+      };
+      switch (chosenFormat) {
+        case 'pdf':
+          inner = await parseCaCountyPdf(entryBytes, opts);
+          break;
+        case 'xlsx':
+          inner = parseCaCountyXlsx(entryBytes, opts);
+          break;
+        case 'csv':
+          inner = parseCaCountyCsv(entryBytes, opts);
+          break;
+        case 'xml':
+          inner = parseCaCountyXml(entryBytes, opts);
+          break;
+        case 'html':
+        case 'txt':
+          inner = parseCaCountyHtmlOrText(entryBytes, opts);
+          break;
+      }
+      if (!inner.certification.accepted) {
+        return { certification: inner.certification, tallies: [] };
+      }
+      if (inner.certification.certified) anyCertified = true;
+      for (const tally of inner.tallies) {
+        const key = `${tally.contestName.toLowerCase()}|${(tally.partyText ?? '').toLowerCase()}`;
+        if (seenContests.has(key)) continue;
+        seenContests.add(key);
+        combinedTallies.push(tally);
+      }
+    }
+
+    return {
+      certification: anyCertified
+        ? { accepted: true, certified: true, reason: 'certified_official' }
+        : opts.requireExplicitCertification === true
+          ? { accepted: false, certified: false, reason: 'rejected_unmarked' }
+          : { accepted: true, certified: false, reason: 'unmarked_post_canvass' },
+      tallies: sortTallies(combinedTallies),
+    };
+  });
+}
+
 function detectFormatFromBytesOrName(
   raw: Uint8Array,
   fileNameOrUrl?: string,
   explicit?: CaCountyFileFormat,
 ): CaCountyFileFormat {
   if (explicit !== undefined) return explicit;
+  const lower = (fileNameOrUrl ?? '').toLowerCase().split('?')[0] ?? '';
+  if (lower.endsWith('.zip')) return 'zip';
   // Magic bytes: PDF (`%PDF-`) or ZIP/XLSX (`PK\x03\x04`).
   if (
     raw.byteLength >= 5 &&
@@ -1648,6 +1788,7 @@ function detectFormatFromBytesOrName(
   ) {
     return 'pdf';
   }
+  if (lower.endsWith('.xlsx')) return 'xlsx';
   if (
     raw.byteLength >= 4 &&
     raw[0] === 0x50 &&
@@ -1655,11 +1796,9 @@ function detectFormatFromBytesOrName(
     raw[2] === 0x03 &&
     raw[3] === 0x04
   ) {
-    return 'xlsx';
+    return Buffer.from(raw).includes('xl/workbook.xml') ? 'xlsx' : 'zip';
   }
-  const lower = (fileNameOrUrl ?? '').toLowerCase().split('?')[0] ?? '';
   if (lower.endsWith('.pdf')) return 'pdf';
-  if (lower.endsWith('.xlsx')) return 'xlsx';
   if (lower.endsWith('.csv')) return 'csv';
   if (lower.endsWith('.xml')) return 'xml';
   if (lower.endsWith('.html') || lower.endsWith('.htm')) return 'html';
@@ -1759,6 +1898,14 @@ export async function parseCaCountyFile(
         requireExplicitCertification: opts.requireExplicitCertification,
       });
       break;
+    case 'zip':
+      parsed = await parseCaCountyZip(raw, {
+        sourceId,
+        county: countyName,
+        electionLabel,
+        requireExplicitCertification: opts.requireExplicitCertification,
+      });
+      break;
   }
 
   if (!parsed.certification.accepted) {
@@ -1810,7 +1957,10 @@ const ARCHIVE_FORMAT_PRIORITY: Readonly<Record<string, number>> = {
   '.xlsx': 2,
   '.xml': 3,
   '.pdf': 4,
-  '.txt': 5,
+  '.html': 5,
+  '.htm': 5,
+  '.txt': 6,
+  '.zip': 7,
 };
 
 function archiveExtensionPriority(path: string): number | null {
@@ -1876,7 +2026,11 @@ export function selectCaArchiveFile(
           ? 'xml'
           : ext === '.pdf'
             ? 'pdf'
-            : 'txt';
+            : ext === '.html' || ext === '.htm'
+              ? 'html'
+              : ext === '.zip'
+                ? 'zip'
+                : 'txt';
   return { path: chosen.path, format };
 }
 
@@ -2010,20 +2164,28 @@ export function caCountyFilesSource(
         }
 
         // Fall back to the pinned archive copy (keeping the county as publisher).
+        let noFileReason: 'archive_unavailable' | 'no_archive_match' | 'fetch_failed' =
+          'fetch_failed';
         if (stored === null && spec.archiveEntry !== undefined) {
           const tree = await ensureArchive();
-          const chosen = tree === null ? null : selectCaArchiveFile(tree.blobs, county, date);
-          if (tree !== null && chosen !== null) {
-            try {
-              stored = await downloadExport(ctx, source, {
-                date,
-                url: caArchiveRawUrl(tree.commit, chosen.path),
-                fileName: `${county.fips}-${electionTag}-archive.${chosen.format}`,
-                previous: prevForCounty,
-              });
-            } catch (error) {
-              if (!(error instanceof ResultsFetchError || error instanceof ResultsFormatError)) {
-                throw error;
+          if (tree === null) {
+            noFileReason = 'archive_unavailable';
+          } else {
+            const chosen = selectCaArchiveFile(tree.blobs, county, date);
+            if (chosen === null) {
+              noFileReason = 'no_archive_match';
+            } else {
+              try {
+                stored = await downloadExport(ctx, source, {
+                  date,
+                  url: caArchiveRawUrl(tree.commit, chosen.path),
+                  fileName: `${county.fips}-${electionTag}-archive.${chosen.format}`,
+                  previous: prevForCounty,
+                });
+              } catch (error) {
+                if (!(error instanceof ResultsFetchError || error instanceof ResultsFormatError)) {
+                  throw error;
+                }
               }
             }
           }
@@ -2031,6 +2193,13 @@ export function caCountyFilesSource(
 
         if (stored !== null) {
           first ??= stored;
+        } else {
+          ctx.log.info('ca_county_files.no_file', {
+            fips: county.fips,
+            county: county.county,
+            date,
+            reason: noFileReason,
+          });
         }
       }
 
@@ -2083,6 +2252,11 @@ export function caCountyFilesSource(
     },
   };
 
+  function githubApiHeaders(ctx: RunContext): Readonly<Record<string, string>> | undefined {
+    const token = ctx.env.GITHUB_TOKEN?.trim() ?? '';
+    return token === '' ? undefined : { Authorization: `Bearer ${token}` };
+  }
+
   function loadArchiveTree(
     ctx: RunContext,
   ): Promise<{ readonly commit: string; readonly blobs: readonly ArchiveTreeBlob[] } | null> {
@@ -2090,10 +2264,12 @@ export function caCountyFilesSource(
     if (pending === undefined) {
       pending = (async () => {
         try {
+          const headers = githubApiHeaders(ctx);
           const headPage = await fetchPage(
             ctx,
             source,
             `${GITHUB_API}/repos/${CA_ARCHIVE_OWNER}/${CA_ARCHIVE_REPO}/commits/HEAD`,
+            { headers },
           );
           if (headPage === null) return null;
           const head = HeadCommitSchema.safeParse(parseJsonPayload(sourceId, headPage.bytes));
@@ -2102,6 +2278,7 @@ export function caCountyFilesSource(
             ctx,
             source,
             `${GITHUB_API}/repos/${CA_ARCHIVE_OWNER}/${CA_ARCHIVE_REPO}/git/trees/${head.data.sha}?recursive=1`,
+            { headers },
           );
           if (treePage === null) return null;
           const tree = GitTreeSchema.safeParse(parseJsonPayload(sourceId, treePage.bytes));

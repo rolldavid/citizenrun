@@ -348,8 +348,8 @@ importers:
         specifier: file:../../vendor/citizenrun-key-log-0.1.4.tgz
         version: file:vendor/citizenrun-key-log-0.1.4.tgz
       '@citizenrun/messaging':
-        specifier: file:../../vendor/citizenrun-messaging-0.3.0-preview.9003.tgz
-        version: file:vendor/citizenrun-messaging-0.3.0-preview.9003.tgz(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(zod@4.6.7)
+        specifier: file:../../vendor/citizenrun-messaging-0.3.0-preview.9006.tgz
+        version: file:vendor/citizenrun-messaging-0.3.0-preview.9006.tgz(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(zod@4.6.7)
       '@citizenrun/messaging-checks':
         specifier: file:../../vendor/citizenrun-messaging-checks-0.2.11.tgz
         version: file:vendor/citizenrun-messaging-checks-0.2.11.tgz
@@ -427,8 +427,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/cards
       '@citizenrun/messaging':
-        specifier: file:../../vendor/citizenrun-messaging-0.3.0-preview.9003.tgz
-        version: file:vendor/citizenrun-messaging-0.3.0-preview.9003.tgz(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(zod@4.6.7)
+        specifier: file:../../vendor/citizenrun-messaging-0.3.0-preview.9006.tgz
+        version: file:vendor/citizenrun-messaging-0.3.0-preview.9006.tgz(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(zod@4.6.7)
       '@citizenrun/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -641,8 +641,8 @@ importers:
         specifier: file:../../vendor/citizenrun-key-log-0.1.4.tgz
         version: file:vendor/citizenrun-key-log-0.1.4.tgz
       '@citizenrun/messaging':
-        specifier: file:../../vendor/citizenrun-messaging-0.3.0-preview.9003.tgz
-        version: file:vendor/citizenrun-messaging-0.3.0-preview.9003.tgz(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(zod@4.6.7)
+        specifier: file:../../vendor/citizenrun-messaging-0.3.0-preview.9006.tgz
+        version: file:vendor/citizenrun-messaging-0.3.0-preview.9006.tgz(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(zod@4.6.7)
       '@citizenrun/messaging-checks':
         specifier: file:../../vendor/citizenrun-messaging-checks-0.2.11.tgz
         version: file:vendor/citizenrun-messaging-checks-0.2.11.tgz
@@ -755,8 +755,8 @@ importers:
   packages/db:
     dependencies:
       '@citizenrun/messaging':
-        specifier: file:../../vendor/citizenrun-messaging-0.3.0-preview.9003.tgz
-        version: file:vendor/citizenrun-messaging-0.3.0-preview.9003.tgz(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(zod@4.6.7)
+        specifier: file:../../vendor/citizenrun-messaging-0.3.0-preview.9006.tgz
+        version: file:vendor/citizenrun-messaging-0.3.0-preview.9006.tgz(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(zod@4.6.7)
       '@citizenrun/shared':
         specifier: workspace:*
         version: link:../shared
@@ -823,8 +823,8 @@ importers:
         specifier: 2.11.1
         version: 2.11.1(html-entities@2.6.0)
       '@citizenrun/messaging':
-        specifier: file:../../vendor/citizenrun-messaging-0.3.0-preview.9003.tgz
-        version: file:vendor/citizenrun-messaging-0.3.0-preview.9003.tgz(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(zod@4.6.7)
+        specifier: file:../../vendor/citizenrun-messaging-0.3.0-preview.9006.tgz
+        version: file:vendor/citizenrun-messaging-0.3.0-preview.9006.tgz(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(zod@4.6.7)
       '@pdf-lib/fontkit':
         specifier: 1.1.1
         version: 1.1.1
@@ -1433,9 +1433,9 @@ packages:
     resolution: {integrity: sha512-mD1PER6zilQ5Y7WzrMVG9g5+Evs5fJGl7h9roWznwb0pI6kzp95qT6DhdZ4v+XnsGU7g8DqMABMIaQvtda+aOg==, tarball: file:vendor/citizenrun-messaging-checks-0.2.11.tgz}
     version: 0.2.11
 
-  '@citizenrun/messaging@file:vendor/citizenrun-messaging-0.3.0-preview.9003.tgz':
-    resolution: {integrity: sha512-lcskGtj/ujkfMYU2DanhOyI3o/7Cc0901Mc1QWiNB6qh8IpLZEydNhi+Ffcppp4151QQg859WCgwrtcPzYzdiA==, tarball: file:vendor/citizenrun-messaging-0.3.0-preview.9003.tgz}
-    version: 0.3.0-preview.9003
+  '@citizenrun/messaging@file:vendor/citizenrun-messaging-0.3.0-preview.9006.tgz':
+    resolution: {integrity: sha512-2EoH7Er3UIZOd4LNe6RAMJjPlkZBLLxMhKNdLj17p4X6OyYoF9GaV8SqMnx2E9RnRLbEPtw3iLo1Vg4el5eEBA==, tarball: file:vendor/citizenrun-messaging-0.3.0-preview.9006.tgz}
+    version: 0.3.0-preview.9006
     peerDependencies:
       drizzle-orm: 1.0.0-rc.5
       zod: ^4.6.7
@@ -9294,7 +9294,7 @@ snapshots:
 
   '@citizenrun/messaging-checks@file:vendor/citizenrun-messaging-checks-0.2.11.tgz': {}
 
-  '@citizenrun/messaging@file:vendor/citizenrun-messaging-0.3.0-preview.9003.tgz(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(zod@4.6.7)':
+  '@citizenrun/messaging@file:vendor/citizenrun-messaging-0.3.0-preview.9006.tgz(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(zod@4.6.7)':
     dependencies:
       zod: 4.6.7
     optionalDependencies:

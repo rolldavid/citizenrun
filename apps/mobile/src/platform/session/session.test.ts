@@ -696,6 +696,20 @@ describe('session tokens', () => {
       expect(marksOf(later)).toBe([c, a, d].join(','));
     });
 
+    it('of one number take the place of one another', async () => {
+      const phone = await started();
+      await phone.session.hydrate();
+      const [old, renewed] = [
+        `${'n'.repeat(43)}.1800000000.${a}`,
+        `${'n'.repeat(43)}.1800086400.${b}`,
+      ];
+      for (const mark of [old, c, renewed]) await signIn(phone, mark);
+      expect(marksOf(phone)).toBe([c, renewed].join(','));
+      const later = await started();
+      await later.session.hydrate();
+      expect(marksOf(later)).toBe([c, renewed].join(','));
+    });
+
     it('last 180 days from the last sign-in', async () => {
       const phone = await started();
       await phone.session.hydrate();

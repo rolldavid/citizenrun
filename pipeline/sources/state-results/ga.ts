@@ -43,6 +43,7 @@ export const GA_OPENELECTIONS_JUN_2024_RUNOFF_URL =
   'https://raw.githubusercontent.com/openelections/openelections-sources-ga/master/2024/export-2024JunPriRunoff.json';
 export const GA_OPENELECTIONS_NOV_2025_URL =
   'https://raw.githubusercontent.com/openelections/openelections-sources-ga/master/2025/export-MunicipalGeneralSpecialElectionPSC11042025.json';
+export const GA_OPENELECTIONS_NOV_2025_DATE = '2025-11-04';
 export const GA_UNOPPOSED_PRIMARY_PROVENANCE = 'won the primary, no candidate of the other party';
 
 /** Cities that span multiple Georgia counties whose localResults tallies must be summed together. */
@@ -1335,11 +1336,19 @@ export const SOURCE: StateResultsSource = {
   parserVersion: 3,
 
   async listDates(ctx: RunContext): Promise<readonly string[] | null> {
-    const elections = await runElections(ctx);
-    if (elections === null) return null;
-    return [...new Set(elections.map((election) => election.date))]
-      .filter((date) => date >= HISTORY_FROM)
-      .sort();
+    let elections: readonly GaElection[] | null = null;
+    try {
+      elections = await runElections(ctx);
+    } catch (error) {
+      if (!(error instanceof ResultsFetchError)) throw error;
+    }
+    const dates = new Set<string>([GA_OPENELECTIONS_NOV_2025_DATE]);
+    if (elections !== null) {
+      for (const election of elections) {
+        if (election.date >= HISTORY_FROM) dates.add(election.date);
+      }
+    }
+    return [...dates].sort();
   },
 
   async fetchDate(
@@ -1362,25 +1371,60 @@ export const SOURCE: StateResultsSource = {
       }
     };
 
-    const elections = await runElections(ctx);
+    const fetchNov2025Archive = async (): Promise<StoredExport | null> => {
+      if (date !== GA_OPENELECTIONS_NOV_2025_DATE) return null;
+      try {
+        return await downloadExport(ctx, SOURCE, {
+          date,
+          url: GA_OPENELECTIONS_NOV_2025_URL,
+          fileName: 'export-MunicipalGeneralSpecialElectionPSC11042025.json',
+          previous,
+          maxBytes: EXPORT_MAX_BYTES,
+        });
+      } catch {
+        return null;
+      }
+    };
+
+    let elections: readonly GaElection[] | null = null;
+    try {
+      elections = await runElections(ctx);
+    } catch (error) {
+      if (error instanceof ResultsFetchError) {
+        const archived = (await fetchNov2025Archive()) ?? (await fetchAccgJuneFallback());
+        if (archived !== null) return archived;
+      }
+      throw error;
+    }
     if (elections === null) {
-      const accg = await fetchAccgJuneFallback();
-      if (accg !== null) return accg;
+      const archived = (await fetchNov2025Archive()) ?? (await fetchAccgJuneFallback());
+      if (archived !== null) return archived;
       throw new ResultsFetchError(SOURCE_ID, 'jurisdiction_not_found');
     }
     const election = selectGaElection(elections, date);
     if (election === null) {
-      return fetchAccgJuneFallback();
+      return (await fetchNov2025Archive()) ?? (await fetchAccgJuneFallback());
     }
 
-    const dataExport = await downloadExport(ctx, SOURCE, {
-      date,
-      url: gaElectionDataUrl(election.id),
-      fileName: `${election.id}.json`,
-      previous,
-      maxBytes: DATA_MAX_BYTES,
-    });
-    if (dataExport === null) return fetchAccgJuneFallback();
+    let dataExport: StoredExport | null = null;
+    try {
+      dataExport = await downloadExport(ctx, SOURCE, {
+        date,
+        url: gaElectionDataUrl(election.id),
+        fileName: `${election.id}.json`,
+        previous,
+        maxBytes: DATA_MAX_BYTES,
+      });
+    } catch (error) {
+      if (error instanceof ResultsFetchError) {
+        const archived = (await fetchNov2025Archive()) ?? (await fetchAccgJuneFallback());
+        if (archived !== null) return archived;
+      }
+      throw error;
+    }
+    if (dataExport === null) {
+      return (await fetchNov2025Archive()) ?? (await fetchAccgJuneFallback());
+    }
 
     const dataBytes = await ctx.bucket.getBytes(dataExport.objectKey);
     if (dataBytes === null) return dataExport;
@@ -1466,19 +1510,28 @@ export const SOURCE: StateResultsSource = {
     });
   },
 
-  certifiedStored(_stored: StoredExport, raw: Uint8Array): Promise<boolean> {
+  certifiedStored(stored: StoredExport, raw: Uint8Array): Promise<boolean> {
     return Promise.resolve().then(() => {
       const head = decodeText(raw).trimStart();
       if (/^"?county"?\s*,/iu.test(head)) {
         return parseGaAccgCsv(raw).length > 0;
       }
       try {
-        const json = JSON.parse(head) as { election?: unknown };
-        if (json.election === undefined) return false;
-        return parseEnhancedVotingElection(
-          Buffer.from(JSON.stringify(json.election), 'utf8'),
-          SOURCE_ID,
-        ).certified;
+        const json = JSON.parse(head) as { election?: unknown; electionName?: unknown };
+        if (json.election !== undefined) {
+          return parseEnhancedVotingElection(
+            Buffer.from(JSON.stringify(json.election), 'utf8'),
+            SOURCE_ID,
+          ).certified;
+        }
+        if (stored.url === GA_OPENELECTIONS_NOV_2025_URL) {
+          const title = typeof json.electionName === 'string' ? json.electionName : '';
+          if (/\b(?:unofficial|preliminary|incomplete|draft)\b/iu.test(title)) {
+            return false;
+          }
+          return parseGaData(raw).length > 0;
+        }
+        return false;
       } catch {
         return false;
       }

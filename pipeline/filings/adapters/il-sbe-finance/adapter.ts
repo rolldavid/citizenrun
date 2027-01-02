@@ -168,7 +168,7 @@ export function joinIlSbeTables(
     const firstName = row[cFirst] ?? '';
     const lastName = row[cLast] ?? '';
     if (firstName === '' && lastName === '') continue;
-    candidatesById.set(id, {
+    const meta: CandidateMeta = {
       candidateId: id,
       firstName,
       lastName,
@@ -177,7 +177,9 @@ export function joinIlSbeTables(
       district: row[cDistrict] ?? '',
       residenceCounty: row[cCounty] ?? '',
       partyAffiliation: row[cParty] ?? '',
-    });
+    };
+    if (Object.values(meta).some((value) => looksPersonal(value))) continue;
+    candidatesById.set(id, meta);
   }
 
   const eCandId = requiredCol(elecTable.header, 'CandidateID');
@@ -411,10 +413,10 @@ export async function fetchIlSbeFinance(
   fetcher: Fetcher,
 ): Promise<RawSnapshot | null> {
   const minYear = Number(ctx.parse.today.slice(0, 4));
-  const [candidates, canElections] = await Promise.all([
-    readTransientBytes(fetcher, IL_SBE_CANDIDATES_URL),
-    readTransientBytes(fetcher, IL_SBE_CAN_ELECTIONS_URL),
-  ]);
+  // Stream sequentially so a single daily plain-HTTP re-probe on Candidates.txt clears a stale
+  // host mode on HTTP 200 before CanElections.txt runs (and aborts cleanly on challenge/403/503).
+  const candidates = await readTransientBytes(fetcher, IL_SBE_CANDIDATES_URL);
+  const canElections = await readTransientBytes(fetcher, IL_SBE_CAN_ELECTIONS_URL);
   const records = joinIlSbeTables(candidates.bytes, canElections.bytes, minYear);
   const payload: SanitizedSnapshot = { version: 1, records };
   const body = Buffer.from(JSON.stringify(payload), 'utf8');

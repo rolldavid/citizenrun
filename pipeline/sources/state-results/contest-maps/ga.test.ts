@@ -863,6 +863,9 @@ describe('GA results contest map', () => {
     expect(resolveOffice(row('City of Marietta - Council Ward B'), muniParse)).toBe(
       'ga-marietta-council',
     );
+    expect(resolveOffice(row('City of Roswell - Board of Aldermen Ward 2'), muniParse)).toBe(
+      'ga-roswell-council',
+    );
   });
 
   it('resolves Jackson County elected fire advisory board posts and refuses non-Jackson advisory boards', () => {

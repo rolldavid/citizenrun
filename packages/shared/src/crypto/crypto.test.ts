@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { assertNever } from '../errors.ts';
 import {
@@ -125,11 +126,18 @@ describe('L-keys', () => {
     );
   });
 
-  it('the mark of a device is a hash of the address under a key of its own', () => {
-    const mark = keyedHash(ring, { kind: 'device_mark', email: FIXTURE_EMAIL });
-    expect(mark).toMatch(/^[0-9a-f]{64}$/);
-    expect(mark).not.toBe(keyedHash(ring, { kind: 'email', email: FIXTURE_EMAIL }));
-    expect(keyedHash(ring, { kind: 'device_mark', email: 'PERSON@example.test' })).toBe(mark);
+  it('the mark of a device is a hash of its number, the time and the address under a key of its own', () => {
+    const made = { kind: 'device_mark', device: 'one', seconds: 5, email: FIXTURE_EMAIL } as const;
+    const mark = keyedHash(ring, made);
+    expect(mark).toBe(
+      createHmac('sha256', ring.current['device-mark'].bytes)
+        .update(`one:5:${FIXTURE_EMAIL}`)
+        .digest('hex'),
+    );
+    expect(keyedHash(ring, { ...made, email: 'PERSON@example.test' })).toBe(mark);
+    for (const other of [{ device: 'two' }, { seconds: 6 }, { email: 'of-another@example.test' }]) {
+      expect(keyedHash(ring, { ...made, ...other })).not.toBe(mark);
+    }
   });
 
   it('the address date is the UTC date of now', () => {

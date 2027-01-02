@@ -111,10 +111,21 @@ export function parseAzCountyEnhancedData(
   return { tallies: cleanedTallies, certified: parsed.certified };
 }
 
-function clientFromUrl(url: string): AzEnhancedCountyClient | null {
-  const match = /\/api\/elections\/([a-z0-9-]+)\/[^/]+\/data$/iu.exec(url);
-  if (match?.[1] === undefined) return null;
-  return AZ_ENHANCED_COUNTY_CLIENTS.find((c) => c.client === match[1]) ?? null;
+function clientFromStored(
+  stored: Pick<StoredExport, 'url' | 'objectKey'>,
+): AzEnhancedCountyClient | null {
+  const urlMatch = /\/api\/elections\/([a-z0-9-]+)\/[^/]+\/data$/iu.exec(stored.url);
+  if (urlMatch?.[1] !== undefined) {
+    const byUrl = AZ_ENHANCED_COUNTY_CLIENTS.find((c) => c.client === urlMatch[1]);
+    if (byUrl !== undefined) return byUrl;
+  }
+  const base = stored.objectKey.split('/').at(-1) ?? '';
+  for (const spec of AZ_ENHANCED_COUNTY_CLIENTS) {
+    if (base.startsWith(`${spec.client}-`)) {
+      return spec;
+    }
+  }
+  return null;
 }
 
 export const SOURCE: StateResultsSource = {
@@ -124,7 +135,7 @@ export const SOURCE: StateResultsSource = {
   resolver: 'inventory',
   severalPerDate: true,
   certifiedLabel: null,
-  parserVersion: 1,
+  parserVersion: 2,
 
   async listDates(ctx: RunContext): Promise<readonly string[] | null> {
     const dates = new Set<string>(AZ_ENHANCED_KNOWN_DATES);
@@ -151,38 +162,74 @@ export const SOURCE: StateResultsSource = {
     date: string,
     previous: StoredExport | null,
   ): Promise<StoredExport | null> {
+    let first: StoredExport | null = null;
+    let lastError: ResultsFetchError | null = null;
     for (const spec of AZ_ENHANCED_COUNTY_CLIENTS) {
       try {
         const page = await fetchPage(ctx, SOURCE, azCountyJurisdictionUrl(spec.client));
         if (page === null) continue;
         const hit = parseAzCountyJurisdiction(page.bytes).find((e) => e.date === date);
         if (hit === undefined) continue;
+        const dataUrl = azCountyElectionDataUrl(spec.client, hit.electionId);
         const stored = await downloadExport(ctx, SOURCE, {
           date,
-          url: azCountyElectionDataUrl(spec.client, hit.electionId),
+          url: dataUrl,
           fileName: `${spec.client}-${hit.electionId}-data.json`,
-          previous,
+          previous: previous?.url === dataUrl ? previous : null,
         });
-        if (stored !== null) return stored;
+        first ??= stored;
       } catch (error) {
         if (error instanceof FetcherUnavailableError) throw error;
-        if (!(error instanceof ResultsFetchError)) throw error;
+        if (error instanceof ResultsFetchError) {
+          lastError = error;
+          continue;
+        }
+        throw error;
       }
     }
-    return null;
+    if (first === null && lastError !== null) {
+      throw lastError;
+    }
+    return first;
   },
 
   parse(raw: Uint8Array, _date: string, stored?: StoredExport): Promise<readonly ContestTally[]> {
     return Promise.resolve().then(() => {
-      const client = stored !== undefined ? clientFromUrl(stored.url) : null;
-      return parseAzCountyEnhancedData(raw, client?.countyName ?? 'Navajo County').tallies;
+      if (stored === undefined) {
+        throw new ResultsFormatError(
+          SOURCE_ID,
+          'parseStored is required to identify the Arizona county export',
+        );
+      }
+      const client = clientFromStored(stored);
+      if (client === null) {
+        throw new ResultsFormatError(
+          SOURCE_ID,
+          `unrecognized Arizona Enhanced Voting county export: ${stored.url}`,
+        );
+      }
+      return parseAzCountyEnhancedData(raw, client.countyName).tallies;
+    });
+  },
+
+  parseStored(stored: StoredExport, raw: Uint8Array): Promise<readonly ContestTally[]> {
+    return Promise.resolve().then(() => {
+      const client = clientFromStored(stored);
+      if (client === null) {
+        throw new ResultsFormatError(
+          SOURCE_ID,
+          `unrecognized Arizona Enhanced Voting county export: ${stored.url}`,
+        );
+      }
+      return parseAzCountyEnhancedData(raw, client.countyName).tallies;
     });
   },
 
   certifiedStored(stored: StoredExport, raw: Uint8Array): Promise<boolean> {
     return Promise.resolve().then(() => {
-      const client = clientFromUrl(stored.url);
-      return parseAzCountyEnhancedData(raw, client?.countyName ?? 'Navajo County').certified;
+      const client = clientFromStored(stored);
+      if (client === null) return false;
+      return parseAzCountyEnhancedData(raw, client.countyName).certified;
     });
   },
 };

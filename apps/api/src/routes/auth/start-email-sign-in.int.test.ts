@@ -448,8 +448,8 @@ describe('POST /v1/auth/email/start', () => {
         )
         .sort(),
     );
-    // Each start counts twice (D-1242).
-    expect(keys.filter((key) => key.startsWith('em:'))).toHaveLength(6);
+    // Each start counts three times (D-1242).
+    expect(keys.filter((key) => key.startsWith('em:'))).toHaveLength(9);
     expect(keys.every((key) => key.startsWith('ip:') || key.startsWith('em:'))).toBe(true);
   });
 

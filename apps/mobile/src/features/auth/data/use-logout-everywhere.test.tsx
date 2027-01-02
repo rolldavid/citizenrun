@@ -136,7 +136,7 @@ describe('useLogoutEverywhere', () => {
     await waitFor(() => {
       expect(hook.result.current).toMatchObject({ status: 'idle', othersOut: true });
     });
-    expect(stub.requests.map(({ body }) => body)).toEqual([{ keepThis: true }]);
+    expect(stub.requests.map(({ body }) => body)).toEqual([{ keepThis: true, store: null }]);
     expect(endLocalCalls()).toEqual([]);
     expect(routerCalls).toEqual([]);
   });
