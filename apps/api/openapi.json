@@ -7216,6 +7216,13 @@
               }
             ]
           },
+          "account": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
           "role": {
             "type": "string",
             "enum": [
@@ -7228,6 +7235,7 @@
         "required": [
           "ref",
           "user",
+          "account",
           "role"
         ]
       },
@@ -7473,6 +7481,26 @@
           "inviter": {
             "$ref": "#/components/schemas/UserSummary"
           },
+          "roomId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "people": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "isFull": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -7486,6 +7514,9 @@
           "id",
           "groupName",
           "inviter",
+          "roomId",
+          "people",
+          "isFull",
           "createdAt",
           "expiresAt"
         ]
@@ -27112,6 +27143,13 @@
               }
             ]
           },
+          "account": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -27124,6 +27162,7 @@
         "required": [
           "id",
           "invitee",
+          "account",
           "createdAt",
           "expiresAt"
         ]

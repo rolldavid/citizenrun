@@ -7,6 +7,15 @@ export interface InvitationView {
   id: string;
   groupName: string;
   inviter: UserSummary;
+  /** @nullable */
+  roomId: string | null;
+  /**
+   * @minimum 0
+   * @nullable
+   */
+  people: number | null;
+  /** @nullable */
+  isFull: boolean | null;
   createdAt: string;
   expiresAt: string;
 }

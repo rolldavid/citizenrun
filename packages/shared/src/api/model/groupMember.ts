@@ -7,5 +7,7 @@ import type { GroupMemberUser } from './groupMemberUser.ts';
 export interface GroupMember {
   ref: string;
   user: GroupMemberUser;
+  /** @nullable */
+  account: string | null;
   role: GroupMemberRole;
 }

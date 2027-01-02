@@ -19,12 +19,27 @@ function person(n: number, handle: string, name: string | null): UserSummary {
 
 const VIEWER = person(0, 'test_viewer', 'Morgan Fixture');
 const MEMBERS = [
-  { ref: fixtureId(50), user: VIEWER, role: 'owner' },
-  { ref: fixtureId(51), user: person(1, 'dana.okafor', 'Dana Okafor'), role: 'admin' },
-  { ref: fixtureId(52), user: person(2, 'carol.wynn', 'Carol Wynn'), role: 'member' },
-  { ref: fixtureId(53), user: person(3, 'test_river', null), role: 'member' },
-  { ref: fixtureId(54), user: person(4, 'test_long', LONG_TEXT.personName), role: 'member' },
-  { ref: fixtureId(55), user: null, role: 'member' },
+  { ref: fixtureId(50), account: null, user: VIEWER, role: 'owner' },
+  {
+    ref: fixtureId(51),
+    account: null,
+    user: person(1, 'dana.okafor', 'Dana Okafor'),
+    role: 'admin',
+  },
+  {
+    ref: fixtureId(52),
+    account: null,
+    user: person(2, 'carol.wynn', 'Carol Wynn'),
+    role: 'member',
+  },
+  { ref: fixtureId(53), account: null, user: person(3, 'test_river', null), role: 'member' },
+  {
+    ref: fixtureId(54),
+    account: null,
+    user: person(4, 'test_long', LONG_TEXT.personName),
+    role: 'member',
+  },
+  { ref: fixtureId(55), account: null, user: null, role: 'member' },
 ] as const;
 
 const noop = (): void => undefined;
@@ -79,6 +94,7 @@ export const groupMany: GroupViewModel = {
   people: groupPeople(
     Array.from({ length: 40 }, (_person, n) => ({
       ref: fixtureId(1_000 + n),
+      account: null,
       user: n === 0 ? VIEWER : person(2_000 + n, `test_${String(n)}`, `Neighbor ${String(n)}`),
       role: n === 0 ? 'owner' : 'member',
     })),
