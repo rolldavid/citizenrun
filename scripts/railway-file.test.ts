@@ -893,7 +893,7 @@ describe('.railway/railway.ts', () => {
             ? {
                 MIN_CLIENT_VERSION_IOS: literal('1.0.0'),
                 MIN_CLIENT_VERSION_ANDROID: literal('1.0.0'),
-                MIN_CLIENT_VERSION_WEB: literal('1.3.0'),
+                MIN_CLIENT_VERSION_WEB: literal('1.5.0'),
               }
             : {},
         );
