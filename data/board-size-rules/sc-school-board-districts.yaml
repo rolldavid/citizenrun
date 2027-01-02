@@ -1,0 +1,148 @@
+# Verified South Carolina single-member school board sizes and district arrangements from the
+# South Carolina Revenue and Fiscal Affairs Office (SC RFA) statewide School_Board_Districts layer.
+schema_version: 1
+sources:
+  - url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/School_Board_Districts/FeatureServer/0
+    quote: 'South Carolina Revenue and Fiscal Affairs Office (SC RFA) statewide School_Board_Districts GIS layer.'
+sizes:
+  - state: SC
+    unit_key: census:112946
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Bamberg County School District: 7 single-member school board districts in SC RFA School_Board_Districts layer.'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:112948
+    office_type_id: school-board
+    seats: 11
+    basis: official_source
+    source: 0
+    derived_from: 'Beaufort County School District: 11 single-member school board districts in SC RFA School_Board_Districts layer.'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:112949
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Calhoun County Public Schools: 5 single-member school board districts in SC RFA School_Board_Districts layer.'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:118588
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Dorchester County School District 4: 5 single-member school board districts in SC RFA School_Board_Districts layer.'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:118589
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Florence County School District 3: 7 single-member school board districts in SC RFA School_Board_Districts layer.'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:182732
+    office_type_id: school-board
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'Darlington County School District: 8 single-member school board districts in SC RFA School_Board_Districts layer.'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:182735
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Fairfield County School District: 7 single-member school board districts in SC RFA School_Board_Districts layer.'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:182740
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'Jasper County School District: 9 single-member school board districts in SC RFA School_Board_Districts layer.'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:188547
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'Chesterfield County School District: 9 single-member school board districts in SC RFA School_Board_Districts layer.'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:210915
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Colleton County School District: 7 single-member school board districts in SC RFA School_Board_Districts layer.'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:210918
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Lancaster County School District: 7 single-member school board districts in SC RFA School_Board_Districts layer.'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:235856
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'Sumter County School District: 9 single-member school board districts in SC RFA School_Board_Districts layer.'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:244260
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Marion County School District: 7 single-member school board districts in SC RFA School_Board_Districts layer.'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:250760
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Hampton County School District: 7 single-member school board districts in SC RFA School_Board_Districts layer.'
+    arrangement: district
+    grade: A
+    as_of: 2026
+removals: []

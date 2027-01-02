@@ -89190,3 +89190,121 @@
   notes: 'Reads active elected constitutional officers and judges from the annual TransparencyMN payroll workbook while discarding employee names and temporary IDs at parse.'
   cadence: yearly
   schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-datavermontgov-jgqy-2smf
+  kind: dataset
+  name: 'State of Vermont Employee Salaries'
+  publisher: 'State of Vermont Agency of Administration'
+  url: https://data.vermont.gov/resource/jgqy-2smf.json
+  terms_url: https://data.vermont.gov/
+  terms_read_on: 2027-01-02
+  basis: 'Published by the State of Vermont on its official open data portal; SoQL requests select strictly job_title, salary, and data_as_of filtered to elected statewide constitutional officer titles so no employee name is ever requested.'
+  licence_spdx: null
+  attribution: 'State of Vermont'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: VT
+  hosts: [data.vermont.gov]
+  fetch_class: api
+  fields: [job_title, salary, data_as_of]
+  notes: 'Queries strictly job_title, salary, and data_as_of for elected Vermont statewide officers (Governor, Lieutenant Governor, Secretary of State, Treasurer, Auditor of Accounts, Attorney General); name column is never selected.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-dataoregongov-4cmg-5yp4
+  kind: dataset
+  name: 'State of Oregon Salaries of State Agencies - Multi-Year Report'
+  publisher: 'State of Oregon Department of Administrative Services'
+  url: https://data.oregon.gov/resource/4cmg-5yp4.json
+  terms_url: https://data.oregon.gov/
+  terms_read_on: 2027-01-02
+  basis: 'Published by the State of Oregon on its official open data portal (Public Domain U.S. Government); the dataset contains no employee name column, and SoQL requests select strictly classification, annual_salary, and fiscal_year filtered to elected statewide executive, legislative, and judicial classifications.'
+  licence_spdx: null
+  attribution: 'State of Oregon'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: OR
+  hosts: [data.oregon.gov]
+  fetch_class: api
+  fields: [classification, annual_salary, fiscal_year]
+  notes: 'Queries strictly classification, annual_salary, and fiscal_year for elected Oregon constitutional officers, legislators, and state judges.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-cthrudatasocratacom-9ttk-7vz6
+  kind: dataset
+  name: 'Commonwealth of Massachusetts CTHRU Statewide Payroll'
+  publisher: 'Office of the Comptroller of the Commonwealth of Massachusetts'
+  url: https://cthru.data.socrata.com/resource/9ttk-7vz6.json
+  terms_url: https://cthru.mass.gov/
+  terms_read_on: 2027-01-02
+  basis: 'Published by the Office of the Comptroller of the Commonwealth of Massachusetts through CTHRU open data; SoQL requests select strictly position_title, annual_rate, and year filtered to elected statewide executive and legislative titles so no employee name or id is ever requested.'
+  licence_spdx: null
+  attribution: 'Office of the Comptroller of the Commonwealth of Massachusetts'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: MA
+  hosts: [cthru.data.socrata.com]
+  fetch_class: api
+  fields: [position_title, annual_rate, year]
+  notes: 'Queries strictly position_title, annual_rate, and year for elected Massachusetts constitutional officers and legislators; name columns are never requested.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-datacityofnewyorkus-k397-673e
+  kind: dataset
+  name: 'City of New York Citywide Payroll Data (Fiscal Year)'
+  publisher: 'City of New York Office of Payroll Administration'
+  url: https://data.cityofnewyork.us/resource/k397-673e.json
+  terms_url: https://opendata.cityofnewyork.us/overview/#termsofuse
+  terms_read_on: 2027-01-02
+  basis: 'Published by the City of New York on NYC Open Data; SoQL requests select strictly title_description, base_salary, and fiscal_year filtered to elected citywide and council titles so no employee name is ever requested.'
+  licence_spdx: null
+  attribution: 'City of New York'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: NY
+  hosts: [data.cityofnewyork.us]
+  fetch_class: api
+  fields: [title_description, base_salary, fiscal_year]
+  notes: 'Queries strictly title_description, base_salary, and fiscal_year for Mayor, Comptroller, Public Advocate, and Council Member; name columns are never requested.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: ak-matsu-gis
+  kind: crawl_host
+  name: 'Matanuska-Susitna Borough Open Data GIS Server'
+  publisher: 'Matanuska-Susitna Borough'
+  url: https://maps.matsugov.us/map/rest/services/OpenData/Administrative_AssemblyDistricts/FeatureServer/0
+  terms_url: https://maps.matsugov.us/
+  terms_read_on: 2027-01-02
+  basis: 'Public ArcGIS FeatureServer published by Matanuska-Susitna Borough GIS providing official Assembly and School Board district boundaries.'
+  licence_spdx: null
+  attribution: 'Matanuska-Susitna Borough GIS'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: AK
+  hosts: [maps.matsugov.us]
+  fetch_class: api
+  notes: 'Provides GeoJSON assembly and school board district boundaries for Matanuska-Susitna Borough, Alaska.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '11 4 * * 0' }
+
+- id: sd-sioux-falls-gis
+  kind: crawl_host
+  name: 'City of Sioux Falls GIS Server'
+  publisher: 'City of Sioux Falls'
+  url: https://gis.siouxfalls.gov/arcgis/rest/services/Data/Community/MapServer/5
+  terms_url: https://gis.siouxfalls.gov/
+  terms_read_on: 2027-01-02
+  basis: 'Public ArcGIS MapServer published by the City of Sioux Falls providing official City Council district boundaries.'
+  licence_spdx: null
+  attribution: 'City of Sioux Falls GIS'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: SD
+  hosts: [gis.siouxfalls.gov]
+  fetch_class: api
+  notes: 'Provides GeoJSON city council district boundaries for the City of Sioux Falls, South Dakota.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '11 4 * * 0' }

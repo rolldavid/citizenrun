@@ -25,3 +25,26 @@ entries:
     full_time: null
     hours_per_week: null
     note: Statutory 60% part-time minimum salary floor for county prosecuting attorneys; full-time prosecutors earn higher statutory pay.
+  - key: in-trial-judge-statutory-base-floor
+    office_types:
+      - trial-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^[a-z0-9-]+-(?:circuit|superior|probate)-court(?:-[a-z0-9-]+)?$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 11050000
+      period: year
+      annual_floor_cents: 11050000
+      source_url: https://iga.in.gov/ic/2025/Title_33/Article_38/Chapter_5.pdf
+      quote: 'The annual salary of each full-time judge of a circuit, superior, municipal, county, or probate court is one hundred ten thousand five hundred dollars ($110,500), as adjusted after June 30, 2006, under section 8.1 of this chapter, paid by the state.'
+      citation: IC 33-38-5-6(a)
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Statutory state base salary floor for full-time circuit, superior, and probate court judges prior to annual statutory adjustments under IC 33-38-5-8.1 and optional county supplements.

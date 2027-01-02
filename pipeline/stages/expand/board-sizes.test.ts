@@ -5698,4 +5698,47 @@ describe('arrangement district bridge and four-way district-line coverage breakd
       expect(row?.arrangement, `CA ${unitKey} arrangement`).toBe('district');
     }
   });
+
+  it('verifies districted and mixed board shapes for SC, TN, NJ, and WI', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const byKey = new Map(
+      file.sizes.map((r) => [`${r.state}|${r.unit_key}|${r.office_type_id}`, r] as const),
+    );
+
+    // SC cities matching sc-municipal-council-districts + single-member SC school boards.
+    expect(byKey.get('SC|census:134420|city-council')?.arrangement).toBe('district'); // Aiken
+    expect(byKey.get('SC|census:174911|city-council')?.arrangement).toBe('mixed'); // Florence
+    expect(byKey.get('SC|census:209445|city-council')?.arrangement).toBe('mixed'); // Greenville
+    expect(byKey.get('SC|census:112948|school-board')).toMatchObject({
+      seats: 11,
+      arrangement: 'district',
+    }); // Beaufort County SD
+    expect(byKey.get('SC|census:235856|school-board')).toMatchObject({
+      seats: 9,
+      arrangement: 'district',
+    }); // Sumter County SD
+
+    // TN Cannon County (district) and Knox County (mixed 9+2=11).
+    expect(byKey.get('TN|census:175661|county-commission')).toMatchObject({
+      seats: 10,
+      arrangement: 'district',
+    });
+    expect(byKey.get('TN|census:175683|county-commission')).toMatchObject({
+      seats: 11,
+      arrangement: 'mixed',
+    });
+
+    // NJ warded Faulkner Act municipalities matching nj-municipal-wards & nj-municipal-cardinal-wards.
+    expect(byKey.get('NJ|census:130835|city-council')?.arrangement).toBe('mixed'); // Newark
+    expect(byKey.get('NJ|census:109096|city-council')?.arrangement).toBe('mixed'); // Trenton
+    expect(byKey.get('NJ|census:130839|city-council')?.arrangement).toBe('mixed'); // Hoboken
+    expect(byKey.get('NJ|census:109137|township-board')?.arrangement).toBe('district'); // Winslow Twp
+    expect(byKey.get('NJ|census:130897|township-board')?.arrangement).toBe('mixed'); // Woodbridge Twp
+
+    // WI aldermanic cities matching wi-municipal-aldermanic-districts.
+    expect(byKey.get('WI|census:136562|city-council')?.arrangement).toBe('district'); // Milwaukee
+    expect(byKey.get('WI|census:194227|city-council')?.arrangement).toBe('district'); // Appleton
+    expect(byKey.get('WI|census:115067|city-council')?.arrangement).toBe('mixed'); // Platteville
+    expect(byKey.get('WI|census:184094|city-council')?.arrangement).toBe('at_large'); // Monroe
+  });
 });

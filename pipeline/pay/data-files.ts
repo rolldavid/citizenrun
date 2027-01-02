@@ -177,7 +177,7 @@ export const SocrataPayrollFileSchema = z.strictObject({
         id: z.string(), // its data/sources.yaml id
         domain: z.string(),
         dataset_id: z.string().regex(/^[a-z0-9]{4}-[a-z0-9]{4}$/),
-        jurisdiction_key: z.string().regex(/^census:\d{6}$/),
+        jurisdiction_key: z.string().regex(/^(?:census:\d{6}|state:[A-Z]{2})$/),
         title_column: z.string(),
         amount_column: z.string(),
         rate_kind: z.enum(['rate', 'paid']),

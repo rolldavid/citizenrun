@@ -24,3 +24,25 @@ entries:
     full_time: null
     hours_per_week: null
     note: Either a per diem of up to $50 a meeting day (at most 144 days a year and 12 meetings a month) or, in lieu of it, an expense allowance of up to $800 a month; the larger is the maximum. R.S. 17:56.1 and 17:58.3 give the St. Tammany and East Baton Rouge boards the same remuneration.
+  - key: police-jury-member-compensation-maximum
+    office_types:
+      - county-commission
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^parish-governing-body$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 160000
+      period: month
+      annual_cap_cents: null
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=88699
+      quote: '(ii) No police juror shall be compensated for more than twelve meetings per month, or, in lieu of such per diem, the police jury may elect, by a vote of a majority of the elected members, to be paid on a salary basis, in which event the maximum salary allowable shall be one thousand six hundred dollars per month for each member of the police jury.'
+      citation: La. R.S. 33:1233(A)(2)(b)(ii)
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Police jury parishes may pay either a per diem up to $50/day (capped at 144 days/year and 12 meetings/month) or a monthly salary up to $1,600/month ($2,000/month for the police jury president); home-rule charter parishes set council salaries by charter or ordinance.

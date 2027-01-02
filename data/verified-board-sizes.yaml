@@ -24226,6 +24226,9 @@ sizes:
     seats: 6
     basis: official_source
     source: 243
+    arrangement: district
+    seat_plan_source_url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0
+    seat_plan_quote: '6 council districts (1-6) in SC RFA Municipal_Council_Districts layer for Orangeburg.'
   - state: SC
     unit_key: census:174885
     office_type_id: city-council
@@ -24238,24 +24241,36 @@ sizes:
     seats: 6
     basis: official_source
     source: 245
+    arrangement: mixed
+    seat_plan_source_url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0
+    seat_plan_quote: '3 council districts (1-3) in SC RFA Municipal_Council_Districts layer plus 3 at-large seats for Florence (6 total).'
   - state: SC
     unit_key: census:174916
     office_type_id: city-council
     seats: 6
     basis: official_source
     source: 246
+    arrangement: district
+    seat_plan_source_url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0
+    seat_plan_quote: '6 council districts (1-6) in SC RFA Municipal_Council_Districts layer for Simpsonville.'
   - state: SC
     unit_key: census:174924
     office_type_id: city-council
     seats: 6
     basis: official_source
     source: 247
+    arrangement: mixed
+    seat_plan_source_url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0
+    seat_plan_quote: '4 council districts (1-4) in SC RFA Municipal_Council_Districts layer plus 2 at-large seats for North Myrtle Beach (6 total).'
   - state: SC
     unit_key: census:174971
     office_type_id: city-council
     seats: 6
     basis: official_source
     source: 248
+    arrangement: district
+    seat_plan_source_url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0
+    seat_plan_quote: '6 council members elected from individual wards in SC RFA Municipal_Council_Districts layer for Sumter.'
   - state: TN
     unit_key: census:113324
     office_type_id: city-council
@@ -26812,48 +26827,70 @@ sizes:
     seats: 6
     basis: official_source
     source: 335
+    arrangement: district
+    seat_plan_source_url: https://services1.arcgis.com/FDsAtKBk8Hy4cAH0/arcgis/rest/services/WI_Municipal_Wards_Current/FeatureServer/0
+    seat_plan_quote: '6 aldermanic districts (1-6) in WI LTSB WI_Municipal_Wards_Current layer for Franklin.'
   - state: WI
     unit_key: census:136603
     office_type_id: city-council
     seats: 8
     basis: official_source
     source: 336
+    arrangement: district
+    seat_plan_source_url: https://services1.arcgis.com/FDsAtKBk8Hy4cAH0/arcgis/rest/services/WI_Municipal_Wards_Current/FeatureServer/0
+    seat_plan_quote: '4 aldermanic districts with 2 alderpersons per district (8 seats) in WI LTSB WI_Municipal_Wards_Current layer for Oconomowoc.'
   - state: WI
     unit_key: census:184094
     office_type_id: city-council
     seats: 9
     basis: official_source
     source: 337
+    arrangement: at_large
   - state: WI
     unit_key: census:188022
     office_type_id: city-council
     seats: 7
     basis: official_source
     source: 338
+    arrangement: district
+    seat_plan_source_url: https://services1.arcgis.com/FDsAtKBk8Hy4cAH0/arcgis/rest/services/WI_Municipal_Wards_Current/FeatureServer/0
+    seat_plan_quote: '7 aldermanic districts (1-7) in WI LTSB WI_Municipal_Wards_Current layer for New Berlin.'
   - state: WI
     unit_key: census:194217
     office_type_id: city-council
     seats: 6
     basis: official_source
     source: 339
+    arrangement: district
+    seat_plan_source_url: https://services1.arcgis.com/FDsAtKBk8Hy4cAH0/arcgis/rest/services/WI_Municipal_Wards_Current/FeatureServer/0
+    seat_plan_quote: '6 aldermanic districts (1-6) in WI LTSB WI_Municipal_Wards_Current layer for Waupun.'
   - state: WI
     unit_key: census:202819
     office_type_id: city-council
     seats: 10
     basis: official_source
     source: 340
+    arrangement: district
+    seat_plan_source_url: https://services1.arcgis.com/FDsAtKBk8Hy4cAH0/arcgis/rest/services/WI_Municipal_Wards_Current/FeatureServer/0
+    seat_plan_quote: '10 aldermanic districts (1-10) in WI LTSB WI_Municipal_Wards_Current layer for Manitowoc.'
   - state: WI
     unit_key: census:205653
     office_type_id: city-council
     seats: 11
     basis: official_source
     source: 341
+    arrangement: district
+    seat_plan_source_url: https://services1.arcgis.com/FDsAtKBk8Hy4cAH0/arcgis/rest/services/WI_Municipal_Wards_Current/FeatureServer/0
+    seat_plan_quote: '11 aldermanic districts (1-11) in WI LTSB WI_Municipal_Wards_Current layer for Menomonie.'
   - state: WI
     unit_key: census:225872
     office_type_id: city-council
     seats: 12
     basis: official_source
     source: 342
+    arrangement: district
+    seat_plan_source_url: https://services1.arcgis.com/FDsAtKBk8Hy4cAH0/arcgis/rest/services/WI_Municipal_Wards_Current/FeatureServer/0
+    seat_plan_quote: '12 aldermanic districts (1-12) in WI LTSB WI_Municipal_Wards_Current layer for Wauwatosa.'
   - state: WY
     unit_key: census:205729
     office_type_id: city-council
@@ -72302,6 +72339,9 @@ sizes:
     source: 431
     derived_from: league or association page of the town, legal number
     grade: B
+    arrangement: district
+    seat_plan_source_url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0
+    seat_plan_quote: '6 council districts (1-6) in SC RFA Municipal_Council_Districts layer for Rock Hill.'
   - state: SC
     unit_key: census:134469
     office_type_id: city-council
@@ -72310,6 +72350,9 @@ sizes:
     source: 431
     derived_from: league or association page of the town, legal number
     grade: B
+    arrangement: district
+    seat_plan_source_url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0
+    seat_plan_quote: '6 council districts (1-6) in SC RFA Municipal_Council_Districts layer for York.'
   - state: SC
     unit_key: census:174869
     office_type_id: city-council
@@ -72382,6 +72425,9 @@ sizes:
     source: 431
     derived_from: league or association page of the town, legal number
     grade: B
+    arrangement: district
+    seat_plan_source_url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0
+    seat_plan_quote: '6 council districts (1-6) in SC RFA Municipal_Council_Districts layer for Dillon.'
   - state: SC
     unit_key: census:174912
     office_type_id: city-council
@@ -118033,6 +118079,9 @@ sizes:
     source: 576
     derived_from: 'league page of the town: 6 members and 1 mayor printed, Council form; 1992 census agrees'
     grade: A
+    arrangement: district
+    seat_plan_source_url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0
+    seat_plan_quote: '6 council districts (1-6) in SC RFA Municipal_Council_Districts layer for Barnwell.'
   - state: SC
     unit_key: census:112860
     office_type_id: city-council
@@ -118057,6 +118106,9 @@ sizes:
     source: 579
     derived_from: '1992 and 1987 census: 6 members in both years; the same rule was right in 91 of 94 boards of this state with a newer source'
     grade: B
+    arrangement: district
+    seat_plan_source_url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0
+    seat_plan_quote: '6 council districts (1-6) in SC RFA Municipal_Council_Districts layer for St. Matthews.'
   - state: SC
     unit_key: census:112864
     office_type_id: city-council
@@ -118089,6 +118141,9 @@ sizes:
     source: 579
     derived_from: '1992 and 1987 census: 4 members in both years; the same rule was right in 91 of 94 boards of this state with a newer source'
     grade: B
+    arrangement: district
+    seat_plan_source_url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0
+    seat_plan_quote: '4 council districts (1-4) in SC RFA Municipal_Council_Districts layer for Winnsboro.'
   - state: SC
     unit_key: census:112870
     office_type_id: city-council
@@ -118193,6 +118248,9 @@ sizes:
     source: 584
     derived_from: 'league page of the town: 6 members and 1 mayor printed, Council-Manager form; 1992 census agrees'
     grade: A
+    arrangement: district
+    seat_plan_source_url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0
+    seat_plan_quote: '6 council districts (1-6) in SC RFA Municipal_Council_Districts layer for Aiken.'
   - state: SC
     unit_key: census:134422
     office_type_id: city-council
@@ -118297,6 +118355,9 @@ sizes:
     source: 579
     derived_from: '1992 and 1987 census: 6 members in both years; the same rule was right in 91 of 94 boards of this state with a newer source'
     grade: B
+    arrangement: district
+    seat_plan_source_url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0
+    seat_plan_quote: '6 council districts (1-6) in SC RFA Municipal_Council_Districts layer for St. George.'
   - state: SC
     unit_key: census:134438
     office_type_id: city-council
@@ -118337,6 +118398,9 @@ sizes:
     source: 586
     derived_from: 'league page of the town: 6 members and 1 mayor printed, Council form; 1992 census agrees'
     grade: A
+    arrangement: district
+    seat_plan_source_url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0
+    seat_plan_quote: '6 council districts (1-6) in SC RFA Municipal_Council_Districts layer for Fountain Inn.'
   - state: SC
     unit_key: census:134443
     office_type_id: city-council
@@ -118345,6 +118409,9 @@ sizes:
     source: 587
     derived_from: 'league page of the town: 6 members and 1 mayor printed, Council-Manager form; 1992 census agrees'
     grade: A
+    arrangement: district
+    seat_plan_source_url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0
+    seat_plan_quote: '6 council districts (1-6) in SC RFA Municipal_Council_Districts layer for Greenwood.'
   - state: SC
     unit_key: census:134444
     office_type_id: city-council
@@ -118385,6 +118452,9 @@ sizes:
     source: 588
     derived_from: 'league page of the town: 6 members and 1 mayor printed, Council form; 1992 census agrees'
     grade: A
+    arrangement: district
+    seat_plan_source_url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0
+    seat_plan_quote: '6 council districts (1-6) in SC RFA Municipal_Council_Districts layer for Lancaster.'
   - state: SC
     unit_key: census:134451
     office_type_id: city-council
@@ -118577,6 +118647,9 @@ sizes:
     source: 596
     derived_from: 'league page of the town: 6 members and 1 mayor printed, Council-Manager form; 1992 census agrees'
     grade: A
+    arrangement: district
+    seat_plan_source_url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0
+    seat_plan_quote: '6 council districts (1-6) in SC RFA Municipal_Council_Districts layer for Hilton Head Island.'
   - state: SC
     unit_key: census:174890
     office_type_id: city-council
@@ -118609,6 +118682,9 @@ sizes:
     source: 598
     derived_from: 'league page of the town: 6 members and 1 mayor printed, Council-Manager form'
     grade: B
+    arrangement: district
+    seat_plan_source_url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0
+    seat_plan_quote: '6 council districts (1-6) in SC RFA Municipal_Council_Districts layer for Cheraw.'
   - state: SC
     unit_key: census:174897
     office_type_id: city-council
@@ -118633,6 +118709,9 @@ sizes:
     source: 579
     derived_from: '1992 and 1987 census: 6 members in both years; the same rule was right in 91 of 94 boards of this state with a newer source'
     grade: B
+    arrangement: district
+    seat_plan_source_url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0
+    seat_plan_quote: '6 council districts (1-6) in SC RFA Municipal_Council_Districts layer for Manning.'
   - state: SC
     unit_key: census:174900
     office_type_id: city-council
@@ -118705,6 +118784,9 @@ sizes:
     source: 600
     derived_from: 'league page of the town: 6 members and 1 mayor printed, Council form; 1992 census agrees'
     grade: A
+    arrangement: district
+    seat_plan_source_url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0
+    seat_plan_quote: '6 council districts (1-6) in SC RFA Municipal_Council_Districts layer for Summerville.'
   - state: SC
     unit_key: census:174914
     office_type_id: city-council
@@ -118777,6 +118859,9 @@ sizes:
     source: 603
     derived_from: 'league page of the town: 6 members and 1 mayor printed, Mayor-Council form; 1992 census agrees'
     grade: A
+    arrangement: district
+    seat_plan_source_url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0
+    seat_plan_quote: '6 council districts (1-6) in SC RFA Municipal_Council_Districts layer for Laurens.'
   - state: SC
     unit_key: census:174929
     office_type_id: city-council
@@ -118809,6 +118894,9 @@ sizes:
     source: 605
     derived_from: 'league page of the town: 8 members and 1 mayor printed, Council form; 1992 census agrees'
     grade: A
+    arrangement: district
+    seat_plan_source_url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0
+    seat_plan_quote: '8 council districts (1-8) in SC RFA Municipal_Council_Districts layer for West Columbia.'
   - state: SC
     unit_key: census:174936
     office_type_id: city-council
@@ -118849,6 +118937,9 @@ sizes:
     source: 607
     derived_from: 'league page of the town: 6 members and 1 mayor printed, Council form'
     grade: B
+    arrangement: district
+    seat_plan_source_url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0
+    seat_plan_quote: '6 council districts (1-6) in SC RFA Municipal_Council_Districts layer for Bennettsville.'
   - state: SC
     unit_key: census:174942
     office_type_id: city-council
@@ -118873,6 +118964,9 @@ sizes:
     source: 608
     derived_from: 'league page of the town: 6 members and 1 mayor printed, Council-Manager form; 1992 census agrees'
     grade: A
+    arrangement: district
+    seat_plan_source_url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0
+    seat_plan_quote: '6 council districts (1-6) in SC RFA Municipal_Council_Districts layer for Newberry.'
   - state: SC
     unit_key: census:174946
     office_type_id: city-council
@@ -118961,6 +119055,9 @@ sizes:
     source: 579
     derived_from: '1992 and 1987 census: 6 members in both years; the same rule was right in 91 of 94 boards of this state with a newer source'
     grade: B
+    arrangement: mixed
+    seat_plan_source_url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0
+    seat_plan_quote: '4 council districts (1-4) in SC RFA Municipal_Council_Districts layer plus 2 at-large seats for Liberty (6 total).'
   - state: SC
     unit_key: census:174958
     office_type_id: city-council
@@ -119017,6 +119114,9 @@ sizes:
     source: 611
     derived_from: 'league page of the town: 6 members and 1 mayor printed, Council form; 1992 census agrees'
     grade: A
+    arrangement: district
+    seat_plan_source_url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0
+    seat_plan_quote: '6 council districts (1-6) in SC RFA Municipal_Council_Districts layer for Union.'
   - state: SC
     unit_key: census:174975
     office_type_id: city-council
@@ -119033,6 +119133,9 @@ sizes:
     source: 612
     derived_from: 'league page of the town: 6 members and 1 mayor printed, Council-Manager form; 1992 census agrees'
     grade: A
+    arrangement: mixed
+    seat_plan_source_url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0
+    seat_plan_quote: '4 council districts (1-4) in SC RFA Municipal_Council_Districts layer plus 2 at-large seats for Fort Mill (6 total).'
   - state: SC
     unit_key: census:174980
     office_type_id: city-council
@@ -119057,6 +119160,9 @@ sizes:
     source: 613
     derived_from: 'league page of the town: 6 members and 1 mayor printed, Mayor-Council form; 1992 census agrees'
     grade: A
+    arrangement: district
+    seat_plan_source_url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0
+    seat_plan_quote: '6 council districts (1-6) in SC RFA Municipal_Council_Districts layer for Easley.'
   - state: SC
     unit_key: census:184062
     office_type_id: city-council
@@ -119065,6 +119171,9 @@ sizes:
     source: 614
     derived_from: 'league page of the town: 6 members and 1 mayor printed, Council form'
     grade: B
+    arrangement: district
+    seat_plan_source_url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0
+    seat_plan_quote: '6 council districts (1-6) in SC RFA Municipal_Council_Districts layer for Gaffney.'
   - state: SC
     unit_key: census:184063
     office_type_id: city-council
@@ -119081,6 +119190,9 @@ sizes:
     source: 615
     derived_from: 'league page of the town: 6 members and 1 mayor printed, Council-Manager form; 1992 census agrees'
     grade: A
+    arrangement: district
+    seat_plan_source_url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0
+    seat_plan_quote: '6 council districts (1-6) in SC RFA Municipal_Council_Districts layer for Spartanburg.'
   - state: SC
     unit_key: census:184067
     office_type_id: city-council
@@ -119169,6 +119281,9 @@ sizes:
     source: 619
     derived_from: 'league page of the town: 6 members and 1 mayor printed, Council form; 1992 census agrees'
     grade: A
+    arrangement: district
+    seat_plan_source_url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0
+    seat_plan_quote: '6 council districts (1-6) in SC RFA Municipal_Council_Districts layer for Greer.'
   - state: SC
     unit_key: census:191483
     office_type_id: city-council
@@ -119265,6 +119380,9 @@ sizes:
     source: 622
     derived_from: 'league page of the town: 6 members and 1 mayor printed, Council-Manager form; 1992 census agrees'
     grade: A
+    arrangement: district
+    seat_plan_source_url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0
+    seat_plan_quote: '6 council districts (1-6) in SC RFA Municipal_Council_Districts layer for Hartsville.'
   - state: SC
     unit_key: census:202549
     office_type_id: city-council
@@ -119385,6 +119503,9 @@ sizes:
     source: 626
     derived_from: 'league page of the town: 6 members and 1 mayor printed, Council-Manager form; 1992 census agrees'
     grade: A
+    arrangement: mixed
+    seat_plan_source_url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0
+    seat_plan_quote: '4 council districts (1-4) in SC RFA Municipal_Council_Districts layer plus 2 at-large seats for Greenville (6 total).'
   - state: SC
     unit_key: census:209448
     office_type_id: city-council
@@ -119433,6 +119554,9 @@ sizes:
     source: 579
     derived_from: '1992 and 1987 census: 4 members in both years; the same rule was right in 91 of 94 boards of this state with a newer source'
     grade: B
+    arrangement: district
+    seat_plan_source_url: https://gis.state.sc.us/arcgis/rest/services/Boundaries_Districts/Municipal_Council_Districts/FeatureServer/0
+    seat_plan_quote: '4 council districts (1-4) in SC RFA Municipal_Council_Districts layer for Pendleton.'
   - state: SC
     unit_key: census:212107
     office_type_id: city-council
@@ -121826,6 +121950,9 @@ sizes:
     source: 651
     derived_from: 'own page, sentence read by hand: Fifteen elected members comprise the Common Council in Milwaukee'
     grade: A
+    arrangement: district
+    seat_plan_source_url: https://services1.arcgis.com/FDsAtKBk8Hy4cAH0/arcgis/rest/services/WI_Municipal_Wards_Current/FeatureServer/0
+    seat_plan_quote: '15 aldermanic districts (1-15) in WI LTSB WI_Municipal_Wards_Current layer for Milwaukee.'
   - state: WI
     unit_key: census:136566
     office_type_id: city-council
@@ -121842,6 +121969,7 @@ sizes:
     source: 653
     derived_from: 'own page, sentence: Buffalo City has a common council form of government with a mayor and four alderpersons, all elected at large; 1992 census agrees'
     grade: A
+    arrangement: at_large
   - state: WI
     unit_key: census:177154
     office_type_id: city-council
@@ -121850,6 +121978,9 @@ sizes:
     source: 654
     derived_from: "own page, sentence read by hand: The City of Dodgeville's Common Council is made up of four aldermanic districts with two representatives from each district"
     grade: A
+    arrangement: district
+    seat_plan_source_url: https://services1.arcgis.com/FDsAtKBk8Hy4cAH0/arcgis/rest/services/WI_Municipal_Wards_Current/FeatureServer/0
+    seat_plan_quote: '4 aldermanic districts with 2 alderpersons per district (8 seats) in WI LTSB WI_Municipal_Wards_Current layer for Dodgeville.'
   - state: WI
     unit_key: census:177163
     office_type_id: city-council
@@ -121858,6 +121989,9 @@ sizes:
     source: 453
     derived_from: 'ballots 2010 to 2021 plus a second count: all seats at each election: 2010:16 2012:17 2014:17 2016:17 2018:17'
     grade: B
+    arrangement: district
+    seat_plan_source_url: https://services1.arcgis.com/FDsAtKBk8Hy4cAH0/arcgis/rest/services/WI_Municipal_Wards_Current/FeatureServer/0
+    seat_plan_quote: '17 aldermanic districts (1-17) in WI LTSB WI_Municipal_Wards_Current layer for Kenosha.'
   - state: WI
     unit_key: census:177194
     office_type_id: city-council
@@ -121875,6 +122009,9 @@ sizes:
     source: 656
     derived_from: 'own page, sentence read by hand: The Common Council is comprised of one Alderperson from each of the City’s 11 voting districts'
     grade: A
+    arrangement: district
+    seat_plan_source_url: https://services1.arcgis.com/FDsAtKBk8Hy4cAH0/arcgis/rest/services/WI_Municipal_Wards_Current/FeatureServer/0
+    seat_plan_quote: '11 aldermanic districts (1-11) in WI LTSB WI_Municipal_Wards_Current layer for Stevens Point.'
   - state: WI
     unit_key: census:177216
     office_type_id: city-council
@@ -121883,6 +122020,9 @@ sizes:
     source: 657
     derived_from: 'own page, sentence read by hand: The Council is made up of fifteen members, elected on staggered terms with the even numbered members up for election in April every other year ending in an even number'
     grade: A
+    arrangement: district
+    seat_plan_source_url: https://services1.arcgis.com/FDsAtKBk8Hy4cAH0/arcgis/rest/services/WI_Municipal_Wards_Current/FeatureServer/0
+    seat_plan_quote: '15 aldermanic districts (1-15) in WI LTSB WI_Municipal_Wards_Current layer for Racine.'
   - state: WI
     unit_key: census:177254
     office_type_id: city-council
@@ -121907,6 +122047,9 @@ sizes:
     source: 660
     derived_from: 'own page, sentence read by hand: The Appleton Common Council consists of 15 elected Alderpersons'
     grade: A
+    arrangement: district
+    seat_plan_source_url: https://services1.arcgis.com/FDsAtKBk8Hy4cAH0/arcgis/rest/services/WI_Municipal_Wards_Current/FeatureServer/0
+    seat_plan_quote: '15 aldermanic districts (1-15) in WI LTSB WI_Municipal_Wards_Current layer for Appleton.'
   - state: WI
     unit_key: census:209785
     office_type_id: city-council
@@ -125454,6 +125597,9 @@ sizes:
     source: 667
     derived_from: 'county association count of 2015 plus the 1992 census: 10 in both; right in 153 of 162 counties with a newer source'
     grade: B
+    arrangement: district
+    seat_plan_source_url: https://services2.arcgis.com/63Ka7QbNqm4NLbeo/arcgis/rest/services/Redistricting_Address_Lookup/FeatureServer/2
+    seat_plan_quote: '5 county commission districts (1-5, two commissioners per district = 10 seats) in Tennessee Comptroller Redistricting_Address_Lookup layer for Cannon County.'
   - state: UT
     unit_key: census:135801
     office_type_id: county-commission
@@ -136706,6 +136852,9 @@ sizes:
     source: 759
     derived_from: 4 districts in the state ward layer, 4 members by district in the 1992 census
     grade: A
+    arrangement: mixed
+    seat_plan_source_url: https://services1.arcgis.com/FDsAtKBk8Hy4cAH0/arcgis/rest/services/WI_Municipal_Wards_Current/FeatureServer/0
+    seat_plan_quote: '4 aldermanic districts (1-4) plus 3 at-large seats (7 total) in WI LTSB WI_Municipal_Wards_Current layer for Platteville.'
   - state: WI
     unit_key: census:188014
     office_type_id: city-council

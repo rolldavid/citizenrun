@@ -226,3 +226,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - New Jersey Department of Community Affairs, Division of Local Government Services: https://www.nj.gov/
 - Iowa Department of Administrative Services: https://idh-be.iowa.gov/
 - Minnesota Management and Budget: https://mn.gov/
+- State of Vermont: https://data.vermont.gov/
+- State of Oregon: https://data.oregon.gov/
+- Office of the Comptroller of the Commonwealth of Massachusetts: https://cthru.data.socrata.com/
+- City of New York: https://data.cityofnewyork.us/

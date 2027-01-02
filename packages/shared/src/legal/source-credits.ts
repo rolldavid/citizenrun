@@ -220,4 +220,8 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'New Jersey Department of Community Affairs, Division of Local Government Services', url: 'https://www.nj.gov/' },
   { name: 'Iowa Department of Administrative Services', url: 'https://idh-be.iowa.gov/' },
   { name: 'Minnesota Management and Budget', url: 'https://mn.gov/' },
+  { name: 'State of Vermont', url: 'https://data.vermont.gov/' },
+  { name: 'State of Oregon', url: 'https://data.oregon.gov/' },
+  { name: 'Office of the Comptroller of the Commonwealth of Massachusetts', url: 'https://cthru.data.socrata.com/' },
+  { name: 'City of New York', url: 'https://data.cityofnewyork.us/' },
 ] as const;
