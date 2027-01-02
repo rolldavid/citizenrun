@@ -4,11 +4,10 @@ import type { Tx } from '@citizenrun/db';
 import { carryStores } from '@citizenrun/messaging/server/protected';
 import { SessionInfoSchema } from '@citizenrun/shared';
 import type { Confirms, SessionInfo } from '@citizenrun/shared';
-import { keyedHash } from '@citizenrun/shared/crypto';
 import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { ClientValue } from '../../middleware/client-version.ts';
-import { hasMark, readMarks, writeMark } from '../../middleware/device-marks.ts';
+import { markedDevice, newMark, readMarks, writeMark } from '../../middleware/device-marks.ts';
 import type { AdminEmails } from '../../middleware/gates.ts';
 import { writeSessionCookie } from '../../middleware/session-cookie.ts';
 import { publicSessionOptions } from '../../middleware/session.ts';
@@ -150,12 +149,15 @@ export async function answerSignIn(
   });
   const { publicUrl, provedEmail } = input;
   const own = info.me.email;
-  const isKept = own !== null && hasMark(deps.keyRing, own, readMarks(c, publicUrl));
-  const marked = provedEmail ?? (isKept ? own : null);
-  if (marked === null) {
+  const email = provedEmail ?? own;
+  const held =
+    email === null
+      ? null
+      : markedDevice(deps.keyRing, { email, marks: readMarks(c, publicUrl), now: input.now });
+  if (email === null || (held === null && provedEmail === null)) {
     return respond(c, SessionInfoSchema, info);
   }
-  const mark = keyedHash(deps.keyRing, { kind: 'device_mark', email: marked });
+  const mark = newMark(deps.keyRing, { email, device: held, now: input.now });
   if (input.platform === 'web') {
     writeMark(c, publicUrl, mark);
     return respond(c, SessionInfoSchema, info);

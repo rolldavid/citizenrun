@@ -1,7 +1,7 @@
 import { rateLimits, users } from '@citizenrun/db';
 import { LEGAL_VERSIONS, MARKS_HEADER } from '@citizenrun/shared';
 import type { SessionInfo } from '@citizenrun/shared';
-import { keyedHash, loadKeyRing } from '@citizenrun/shared/crypto';
+import { loadKeyRing } from '@citizenrun/shared/crypto';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -9,12 +9,12 @@ import { createTestApp } from '../testing/app.ts';
 import type { TestApp } from '../testing/app.ts';
 import { FakeIdentityProviders } from '../testing/fakes/identity.ts';
 import type { TestResponse } from '../testing/request.ts';
-import { hasMark } from './device-marks.ts';
+import { markedDevice, newMark } from './device-marks.ts';
 
 // D-1242: the mark of a device on which an email address was proved, through the routes that give it
 // and take it.
 const HOUR_MS = 3_600_000;
-const MARK = /^[0-9a-f]{64}$/;
+const MARK = /^[\w-]{43}\.\d{10}\.[0-9a-f]{64}$/;
 const MARK_DAYS_SECONDS = 180 * 24 * 60 * 60;
 const SIGNUP = {
   age: { method: 'none', sourceTier: null },
@@ -88,8 +88,13 @@ class Browser {
   }
 }
 
-const markOf = (email: string): string =>
-  keyedHash(testApp.deps.keyRing, { kind: 'device_mark', email });
+/** The number of the device in a mark, where it is one of `email`. */
+const deviceOf = (mark: string | null | undefined, email: string): string | null => {
+  const { keyRing, clock } = testApp.deps;
+  return markedDevice(keyRing, { email, marks: [mark ?? ''], now: clock.now() });
+};
+const madeFor = (email: string): string =>
+  newMark(testApp.deps.keyRing, { email, device: null, now: testApp.deps.clock.now() });
 const nextHour = (): void => {
   testApp.deps.clock.set(new Date(testApp.deps.clock.now().getTime() + HOUR_MS));
 };
@@ -135,6 +140,35 @@ describe('the mark of a device', () => {
     expect(await statuses(new Browser(), email, 1)).toEqual([429]);
   });
 
+  it('counts for each device, and a copy of one takes from its own three', async () => {
+    const email = 'two-devices@example.test';
+    const [first, second, copy] = [new Browser(), new Browser(), new Browser()];
+    await first.wasIn(email);
+    nextHour();
+    await second.wasIn(email);
+    for (const [name, value] of first.jar) copy.jar.set(name, value);
+    nextHour();
+    expect(await statuses(new Browser(), email, 4)).toEqual([200, 200, 200, 429]);
+    expect(await statuses(copy, email, 4)).toEqual([200, 200, 200, 429]);
+    expect(await statuses(first, email, 1)).toEqual([429]);
+    expect(await statuses(second, email, 4)).toEqual([200, 200, 200, 429]);
+  });
+
+  it('gives ten codes an hour at most to all devices of an address together', async () => {
+    const email = 'many-devices@example.test';
+    await new Browser().wasIn(email);
+    const devices = Array.from({ length: 4 }, () => {
+      const device = new Browser();
+      device.jar.set('__Host-os_mark_copy', madeFor(email));
+      return device;
+    });
+    nextHour();
+    expect(await statuses(new Browser(), email, 4)).toEqual([200, 200, 200, 429]);
+    const all: number[] = [];
+    for (const device of devices) all.push(...(await statuses(device, email, 3)));
+    expect(all).toEqual([...Array.from({ length: 10 }, () => 200), 429, 429]);
+  });
+
   it('is worth nothing for an address without an account', async () => {
     const email = 'was-deleted@example.test';
     const own = new Browser();
@@ -155,25 +189,49 @@ describe('the mark of a device', () => {
       await browser.ask(email);
       const rows = await testApp.deps.db.select().from(rateLimits);
       expect(rows.filter(({ key }) => key.startsWith('em:')).map(({ count }) => count)).toEqual([
-        1, 1,
+        1, 1, 1,
       ]);
     }
   });
 
-  it('is kept for 180 days in a cookie no script reads, holds the hash alone, and outlives the session', async () => {
+  it('is kept for 180 days in a cookie no script reads, holds no address, and outlives the session', async () => {
     const email = 'cookie@example.test';
     const own = new Browser();
     const info = await own.signIn(email);
     expect(info.mark).toBeNull();
-    expect(own.marks()).toEqual([markOf(email)]);
-    expect(markOf(email)).toMatch(MARK);
+    const marks = own.marks();
+    expect(marks).toEqual([expect.stringMatching(MARK)]);
+    expect(deviceOf(marks[0], email)).not.toBeNull();
     const line = own.said.find((said) => said.includes('os_mark_')) ?? '';
     expect(line).toContain(`Max-Age=${String(MARK_DAYS_SECONDS)}`);
     expect(line).toContain('HttpOnly');
     expect(line).toContain('SameSite=Lax');
     expect(line).not.toMatch(/domain/i);
     expect((await own.post('/v1/auth/logout', {})).status).toBe(204);
-    expect(own.marks()).toEqual([markOf(email)]);
+    expect(own.marks()).toEqual(marks);
+  });
+
+  it('is made new at a sign-in with the number it has, and is refused once it is older than 180 days', async () => {
+    const email = 'renewed-mark@example.test';
+    const own = new Browser();
+    await own.wasIn(email);
+    const [old = ''] = own.marks();
+    nextHour();
+    await own.wasIn(email);
+    const [now = '', ...more] = own.marks();
+    expect(more).toEqual([]);
+    expect(now).not.toBe(old);
+    expect(deviceOf(now, email)).toBe(deviceOf(old, email));
+    const { clock } = testApp.deps;
+    clock.set(new Date(clock.now().getTime() + MARK_DAYS_SECONDS * 1000));
+    expect(deviceOf(now, email)).not.toBeNull();
+    expect(deviceOf(old, email)).toBeNull();
+    // With another date in it, it is none.
+    const [number, , hash] = old.split('.');
+    const later = String(Math.floor(clock.now().getTime() / 1000));
+    expect(deviceOf([number, later, hash].join('.'), email)).toBeNull();
+    clock.set(new Date(clock.now().getTime() + 1000));
+    expect(deviceOf(now, email)).toBeNull();
   });
 
   it('is one of three at most: the oldest goes, and a sign-in makes one the newest', async () => {
@@ -185,7 +243,8 @@ describe('the mark of a device', () => {
       string,
     ];
     for (const email of [a, b, c, a, d]) await own.signIn(email);
-    expect(own.marks()).toEqual([c, a, d].map(markOf));
+    const emails = own.marks().map((mark) => [a, b, c, d].find((email) => deviceOf(mark, email)));
+    expect(emails).toEqual([c, a, d]);
   });
 
   it('a phone gets it in the answer and sends it in a header', async () => {
@@ -201,14 +260,17 @@ describe('the mark of a device', () => {
       ip: freshIp(),
       body: { pendingToken, code: testApp.fakes.mailer.codeFor(email), signup: SIGNUP },
     });
-    expect((await answer.json<SessionInfo>()).mark).toBe(markOf(email));
+    const mark = (await answer.json<SessionInfo>()).mark ?? '';
+    expect(deviceOf(mark, email)).not.toBeNull();
     expect(answer.headers.getSetCookie()).toEqual([]);
     nextHour();
     for (let n = 0; n < 3; n += 1) expect((await ask(null)).status).toBe(200);
     expect((await ask(null)).status).toBe(429);
     expect((await ask('not-a-mark,,')).status).toBe(429);
-    expect((await ask(`${markOf('of-another@example.test')},${markOf(email)}`)).status).toBe(200);
-    for (const { raw } of testApp.logs) expect(raw).not.toContain(markOf(email));
+    expect((await ask(`${madeFor('of-another@example.test')},${mark}`)).status).toBe(200);
+    for (const part of mark.split('.')) {
+      for (const { raw } of testApp.logs) expect(raw).not.toContain(part);
+    }
   });
 
   it('another way in renews one, and gives none to a device that has proved nothing', async () => {
@@ -237,16 +299,21 @@ describe('the mark of a device', () => {
       return answer.json<SessionInfo>();
     };
     expect((await withGoogle(null)).mark).toBeNull();
-    expect((await withGoogle(markOf('of-another@example.test'))).mark).toBeNull();
-    expect((await withGoogle(markOf(email))).mark).toBe(markOf(email));
+    expect((await withGoogle(madeFor('of-another@example.test'))).mark).toBeNull();
+    const held = madeFor(email);
+    const { mark } = await withGoogle(held);
+    expect(deviceOf(mark, email)).toBe(deviceOf(held, email));
   });
 
   it('still counts after the keys have moved on once', () => {
     const [before, after] = ['a'.repeat(64), 'b'.repeat(64)];
     const email = 'rotated@example.test';
-    const mark = keyedHash(loadKeyRing(before, null), { kind: 'device_mark', email });
-    expect(hasMark(loadKeyRing(after, before), email, [mark])).toBe(true);
-    expect(hasMark(loadKeyRing(after, null), email, [mark])).toBe(false);
-    expect(hasMark(loadKeyRing(before, null), 'of-another@example.test', [mark])).toBe(false);
+    const now = testApp.deps.clock.now();
+    const marks = [newMark(loadKeyRing(before, null), { email, device: null, now })];
+    const device = marks[0]?.split('.')[0];
+    expect(markedDevice(loadKeyRing(after, before), { email, marks, now })).toBe(device);
+    expect(markedDevice(loadKeyRing(after, null), { email, marks, now })).toBeNull();
+    const other = { email: 'of-another@example.test', marks, now };
+    expect(markedDevice(loadKeyRing(before, null), other)).toBeNull();
   });
 });

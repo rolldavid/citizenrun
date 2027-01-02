@@ -18,6 +18,8 @@ export const EMAIL_CODE_MAX_ATTEMPTS = 5;
 
 /** Code emails one address receives in an hour (L-account-constants, D-400). */
 export const EMAIL_CODES_PER_EMAIL_PER_HOUR = 3;
+/** Codes an hour to one address for all devices that have its mark; each of them has three (D-1242). */
+export const EMAIL_CODES_PER_MARKED_EMAIL_PER_HOUR = 10;
 /** Sign-in codes a day to an address whose owner marked our email as spam (D-1257). */
 export const EMAIL_CODES_PER_SPAM_EMAIL_PER_DAY = 5;
 

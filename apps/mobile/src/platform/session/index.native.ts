@@ -51,7 +51,7 @@ const ENDING_MAX = 10;
 // What shows that an email address was proved on this phone (D-1242): `<mark>@<ms>` each, the newest
 // last. It opens nothing, and it stays when somebody logs out.
 const MARKS_KEY = 'session.marks';
-const MARK_PATTERN = /^([0-9a-f]{64})@(\d{1,16})$/;
+const MARK_PATTERN = /^([\w.-]{1,200})@(\d{1,16})$/;
 const MARKS_MAX = 3;
 const MARK_LASTS_MS = 180 * 24 * 60 * 60 * 1000;
 
@@ -169,9 +169,14 @@ async function readMarks(): Promise<void> {
 
 let markWork: Promise<void> = Promise.resolve();
 
+/** What stays the same when a mark is made new: the number before its first dot. */
+const numberOf = (value: string): string => value.split('.', 1)[0] ?? '';
+
 /** Holds from now on; written behind the answer, one write at a time. */
 function keepMark(value: string): void {
-  const others = marks.filter((other) => other.value !== value && isMarkOfUse(other));
+  const others = marks.filter(
+    (other) => numberOf(other.value) !== numberOf(value) && isMarkOfUse(other),
+  );
   marks = [...others, { value, at: Date.now() }].slice(-MARKS_MAX);
   const text = marks.map((mark) => `${mark.value}@${String(mark.at)}`).join(' ');
   // A failed write is dropped: the mark holds while the app runs.

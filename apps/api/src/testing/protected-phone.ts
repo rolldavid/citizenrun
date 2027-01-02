@@ -94,8 +94,9 @@ export class TestPhone {
     });
   }
 
-  post(path: string, body?: unknown): Promise<TestResponse> {
+  post(path: string, body?: unknown, options: TestRequestOptions = {}): Promise<TestResponse> {
     return this.testApp.request.post(`/v1${path}`, {
+      ...options,
       auth: this.auth,
       body,
       headers: this.headers,
