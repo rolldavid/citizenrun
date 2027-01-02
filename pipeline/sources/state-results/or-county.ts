@@ -561,7 +561,8 @@ export function isExcludedOrDistrict(contestName: string, countyFips?: string | 
 
 /**
  * Repairs concatenated position/zone + term-length strings found in Oregon county scan exports
- * (e.g., Marion County `"Position 14 Year Term"` -> `"Position 1, 4 Year Term"`).
+ * (e.g., Marion County `"Position 14 Year Term"` -> `"Position 1, 4 Year Term"`) and strips
+ * trailing ballot-count noise (e.g., `"937 ballots (0 over voted ballots..."`).
  */
 export function normalizeOrContestHeading(raw: string): string {
   const repaired = cleanCell(raw)
@@ -569,6 +570,8 @@ export function normalizeOrContestHeading(raw: string): string {
       /\b(Position|Pos\.?|Zone|Subdistrict|Seat)\s+([1-9])([24])\s*-?\s*(Year|Yr\.?)\s+Term\b/giu,
       '$1 $2, $3 $4 Term',
     )
+    .replace(/\s+[\d,]+\s+ballots?(?:\s+cast)?\b.*$/iu, '')
+    .replace(/\s*\(\s*[\d,]+\s+over\s*voted\b.*$/iu, '')
     .replace(/\s+/gu, ' ')
     .trim();
   const cleaned = cleanCanvassContestTitle(repaired);

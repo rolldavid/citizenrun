@@ -1016,4 +1016,15 @@ describe('or-county-results', () => {
       'Stayton Rural Fire Protection District, Position 1, 4 Year Term',
     ]);
   });
+
+  it('strips trailing ballot-count noise from Oregon county contest headings', () => {
+    expect(
+      normalizeOrContestHeading(
+        'Stayton Rural Fire Protection District Director, Position 1 937 ballots (0 over voted ballots, 0 under voted ballots)',
+      ),
+    ).toBe('Stayton Rural Fire Protection District Director, Position 1');
+    expect(
+      normalizeOrContestHeading('Port of Garibaldi Commissioner, Position 2 1,245 ballots cast'),
+    ).toBe('Port of Garibaldi Commissioner, Position 2');
+  });
 });

@@ -84577,6 +84577,136 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: ma-falmouth-town-meeting
+  kind: crawl_host
+  name: 'Town of Falmouth Town Meeting Members'
+  publisher: 'Town of Falmouth, Massachusetts'
+  url: https://www.falmouthma.gov/DocumentCenter/View/21649/2027-2029-Town-Meeting-Members
+  terms_url: null
+  terms_read_on: 2026-12-31
+  basis: 'Public Town of Falmouth DocumentCenter PDF listing Town Meeting Members across 9 precincts. Streams strictly in memory without storing a raw copy, extracts only precinct, member name, and spring end year, and discards home addresses.'
+  licence_spdx: null
+  attribution: 'Town of Falmouth, Massachusetts'
+  robots_checked_on: 2026-12-31
+  ci_status: unknown
+  state: MA
+  hosts: [www.falmouthma.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.falmouthma.gov/DocumentCenter/View/21649/2027-2029-Town-Meeting-Members',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-31,
+      }
+  fetch_class: adapter
+  notes: 'Streams strictly in memory (transientStream: true) and discards home addresses at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ma-reading-town-meeting
+  kind: crawl_host
+  name: 'Town of Reading Current Town Meeting Members'
+  publisher: 'Town of Reading, Massachusetts'
+  url: https://readingma.gov/DocumentCenter/View/2011/Current-Town-Meeting-Members
+  terms_url: null
+  terms_read_on: 2026-12-31
+  basis: 'Public Town of Reading DocumentCenter PDF listing Town Meeting Members across 8 precincts. Streams strictly in memory without storing a raw copy, extracts only precinct, member name, and spring end year, and discards home addresses.'
+  licence_spdx: null
+  attribution: 'Town of Reading, Massachusetts'
+  robots_checked_on: 2026-12-31
+  ci_status: unknown
+  state: MA
+  hosts: [readingma.gov]
+  robots_decisions:
+    - {
+        url: 'https://readingma.gov/DocumentCenter/View/2011/Current-Town-Meeting-Members',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-31,
+      }
+  fetch_class: adapter
+  notes: 'Streams strictly in memory (transientStream: true) and discards home addresses at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ma-south-hadley-town-meeting
+  kind: crawl_host
+  name: 'Town of South Hadley Town Meeting Members'
+  publisher: 'Town of South Hadley, Massachusetts'
+  url: https://southhadley.org/780/Members
+  terms_url: null
+  terms_read_on: 2026-12-31
+  basis: 'Public Town of South Hadley HTML page listing Town Meeting Members across Precincts A–E. Reads strictly in memory, extracting only precinct, member name, and spring end year.'
+  licence_spdx: null
+  attribution: 'Town of South Hadley, Massachusetts'
+  robots_checked_on: 2026-12-31
+  ci_status: unknown
+  state: MA
+  hosts: [southhadley.org]
+  robots_decisions:
+    - {
+        url: 'https://southhadley.org/780/Members',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-31,
+      }
+  fetch_class: adapter
+  notes: 'Reads HTML strictly in memory (transientStream: true), keeping only precinct, name, and end year.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ma-auburn-town-meeting
+  kind: crawl_host
+  name: 'Town of Auburn Elected Town Meeting Members'
+  publisher: 'Town of Auburn, Massachusetts'
+  url: https://www.auburnma.gov/DocumentCenter/View/21575/2026-Elected-Town-Meeting-Members
+  terms_url: null
+  terms_read_on: 2026-12-31
+  basis: 'Public Town of Auburn DocumentCenter PDF listing Elected Town Meeting Members across 5 precincts. Streams strictly in memory without storing a raw copy, extracts only precinct, member name, and spring end year, and discards home addresses.'
+  licence_spdx: null
+  attribution: 'Town of Auburn, Massachusetts'
+  robots_checked_on: 2026-12-31
+  ci_status: unknown
+  state: MA
+  hosts: [www.auburnma.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.auburnma.gov/DocumentCenter/View/21575/2026-Elected-Town-Meeting-Members',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-31,
+      }
+  fetch_class: adapter
+  notes: 'Streams strictly in memory (transientStream: true) and discards home addresses at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ma-saugus-town-meeting
+  kind: crawl_host
+  name: 'Town of Saugus Town Meeting Members'
+  publisher: 'Town of Saugus, Massachusetts'
+  url: https://www.saugus-ma.gov/DocumentCenter/View/1588/Town-Meeting-Members-2025-2027
+  terms_url: null
+  terms_read_on: 2026-12-31
+  basis: 'Public Town of Saugus DocumentCenter multi-column PDF listing Town Meeting Members across 10 precincts. Streams strictly in memory without storing a raw copy, extracts only precinct, member name, and end year, and discards home addresses and phone numbers.'
+  licence_spdx: null
+  attribution: 'Town of Saugus, Massachusetts'
+  robots_checked_on: 2026-12-31
+  ci_status: unknown
+  state: MA
+  hosts: [www.saugus-ma.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.saugus-ma.gov/DocumentCenter/View/1588/Town-Meeting-Members-2025-2027',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-31,
+      }
+  fetch_class: adapter
+  notes: 'Streams strictly in memory (transientStream: true) and discards home addresses and phones at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ma-wellesley-town-meeting
   kind: crawl_host
   name: 'Town of Wellesley Town Meeting Members'
@@ -88868,3 +88998,60 @@
   cadence: weekly
   schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
   credit: false
+
+- id: in-gateway-100r
+  kind: adapter
+  name: 'Indiana Gateway Form 100R Township Elected Officials'
+  publisher: 'Indiana State Board of Accounts / Indiana Gateway'
+  url: https://gateway.ifionline.org/report_builder/Default3a.aspx?rptType=employComp&rpt=EmployComp&rptName=Employee%20Compensation
+  terms_url: https://gateway.ifionline.org/
+  terms_read_on: 2026-12-31
+  basis: 'Public Indiana Gateway Form 100R Employee Compensation exports published by the Indiana State Board of Accounts. Extracts elected township offices only (Township Trustee, Township Board, Township Assessor), excludes all non-elected staff, and runs strictly as a fallback directory behind certified election winners.'
+  licence_spdx: null
+  attribution: 'Indiana State Board of Accounts / Indiana Gateway'
+  robots_checked_on: 2026-12-31
+  ci_status: unknown
+  state: IN
+  hosts: [gateway.ifionline.org]
+  fetch_class: adapter
+  notes: 'Reads saved Indiana Gateway Form 100R township CSV exports as a winners-first fallback directory and uniform elected-office pay source.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ne-omaha-schools
+  kind: adapter
+  name: 'Omaha Public Schools Official Ballot Notice (Unopposed Subdistricts)'
+  publisher: 'Douglas County Election Commissioner (via Omaha Daily Record)'
+  url: https://www.omahadailyrecord.com/content/omaha-public-schools-public-notices-10192026
+  terms_url: https://www.omahadailyrecord.com/
+  terms_read_on: 2026-12-31
+  basis: 'Official Douglas County Election Commissioner public ballot notice for Omaha Public Schools subdistricts. Emits sole-candidate unopposed subdistricts only and withholds contested election-night tallies until official canvass.'
+  licence_spdx: null
+  attribution: 'Douglas County Election Commissioner'
+  robots_checked_on: 2026-12-31
+  ci_status: unknown
+  state: NE
+  hosts: [www.omahadailyrecord.com]
+  fetch_class: adapter
+  notes: 'Reads official Omaha Public Schools ballot notice for unopposed subdistricts.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tn-county-canvass
+  kind: adapter
+  name: 'Tennessee County Election Commission Certified Canvass PDFs'
+  publisher: 'Tennessee County Election Commissions'
+  url: https://sos.tn.gov/elections/results
+  terms_url: https://sos.tn.gov/
+  terms_read_on: 2026-12-31
+  basis: 'Official certified Tennessee county election commission canvass PDFs across Old ES&S, MicroVote, Hart, and Electionware formats. Strictly refuses unofficial/election-night files and holds image-only scans pending OCR.'
+  licence_spdx: null
+  attribution: 'Tennessee County Election Commissions'
+  robots_checked_on: 2026-12-31
+  ci_status: unknown
+  state: TN
+  results_host: true
+  fetch_class: adapter
+  notes: 'Parses official archived Tennessee county canvass PDFs for county general elections, preserving municipal section headers and versioned snapshots for overwriting URLs.'
+  cadence: daily
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }

@@ -355,34 +355,91 @@ function parseVoteForSeats(text: string): number | null {
   return VOTE_FOR_WORD[token] ?? Number.parseInt(token, 10);
 }
 
+const DEM_HEADER_RE =
+  /\b(?:OFFICIAL\s+)?DEMOCRATIC(?:\s+PARTY)?\s+(?:PRIMARY\s+)?(?:SAMPLE\s+)?BALLOT\b|^\s*DEMOCRATIC(?:\s+PARTY)?\s*$|\bDEMOCRATIC\s+COUNTY\s+COMMITTEE\b/iu;
+const REP_HEADER_RE =
+  /\b(?:OFFICIAL\s+)?REPUBLICAN(?:\s+PARTY)?\s+(?:PRIMARY\s+)?(?:SAMPLE\s+)?BALLOT\b|^\s*REPUBLICAN(?:\s+PARTY)?\s*$|\bREPUBLICAN\s+COUNTY\s+COMMITTEE\b/iu;
+
 function detectPartyFromPage(lines: readonly LineGroup[]): 'democratic' | 'republican' | null {
   // Search across all lines (widened vertical scan so pages shifted lower, such as Haworth, still
   // resolve their party band reliably).
   let hasDem = false;
   let hasRep = false;
   for (const line of lines) {
-    if (
-      /\b(?:OFFICIAL\s+)?DEMOCRATIC(?:\s+PARTY)?\s+(?:PRIMARY\s+)?(?:SAMPLE\s+)?BALLOT\b/iu.test(
-        line.text,
-      ) ||
-      /^\s*DEMOCRATIC(?:\s+PARTY)?\s*$/iu.test(line.text) ||
-      /\bDEMOCRATIC\s+COUNTY\s+COMMITTEE\b/iu.test(line.text)
-    ) {
-      hasDem = true;
-    }
-    if (
-      /\b(?:OFFICIAL\s+)?REPUBLICAN(?:\s+PARTY)?\s+(?:PRIMARY\s+)?(?:SAMPLE\s+)?BALLOT\b/iu.test(
-        line.text,
-      ) ||
-      /^\s*REPUBLICAN(?:\s+PARTY)?\s*$/iu.test(line.text) ||
-      /\bREPUBLICAN\s+COUNTY\s+COMMITTEE\b/iu.test(line.text)
-    ) {
-      hasRep = true;
-    }
+    if (DEM_HEADER_RE.test(line.text)) hasDem = true;
+    if (REP_HEADER_RE.test(line.text)) hasRep = true;
   }
   if (hasDem && !hasRep) return 'democratic';
   if (hasRep && !hasDem) return 'republican';
   return null;
+}
+
+export type DualPartyPagePanel = {
+  readonly party: 'democratic' | 'republican' | null;
+  readonly items: readonly PdfItem[];
+};
+
+function anchorCenter(items: readonly PdfItem[]): { readonly x: number; readonly y: number } {
+  const xs = items.map((it) => it.x + it.width / 2);
+  const ys = items.map((it) => it.y);
+  const avgX = xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.length);
+  const avgY = ys.reduce((a, b) => a + b, 0) / Math.max(1, ys.length);
+  return { x: avgX, y: avgY };
+}
+
+/**
+ * Splits a dual-party sample ballot page at the Democratic and Republican party headings into
+ * two independent panels (either side-by-side left/right or stacked top/bottom). Single-party
+ * pages return as a single panel unchanged.
+ */
+export function splitDualPartyPagePanels(page: readonly PdfItem[]): readonly DualPartyPagePanel[] {
+  if (page.length === 0) return [];
+  const lines = groupPageLines(page);
+  const demItems = page.filter((it) => DEM_HEADER_RE.test(words(it.str)));
+  const repItems = page.filter((it) => REP_HEADER_RE.test(words(it.str)));
+  const demLines = lines.filter((line) => DEM_HEADER_RE.test(line.text));
+  const repLines = lines.filter((line) => REP_HEADER_RE.test(line.text));
+  const hasDem = demItems.length > 0 || demLines.length > 0;
+  const hasRep = repItems.length > 0 || repLines.length > 0;
+  if (!hasDem || !hasRep) {
+    return [{ party: hasDem ? 'democratic' : hasRep ? 'republican' : null, items: page }];
+  }
+
+  const demAnchor =
+    demItems.length > 0
+      ? anchorCenter(demItems)
+      : anchorCenter(demLines.flatMap((line) => line.items));
+  const repAnchor =
+    repItems.length > 0
+      ? anchorCenter(repItems)
+      : anchorCenter(repLines.flatMap((line) => line.items));
+
+  const dx = Math.abs(demAnchor.x - repAnchor.x);
+  const dy = Math.abs(demAnchor.y - repAnchor.y);
+
+  if (dx >= dy && dx >= 60) {
+    const midX = (demAnchor.x + repAnchor.x) / 2;
+    const demIsLeft = demAnchor.x < repAnchor.x;
+    const leftItems = page.filter((it) => it.x + it.width / 2 < midX);
+    const rightItems = page.filter((it) => it.x + it.width / 2 >= midX);
+    return [
+      { party: demIsLeft ? 'democratic' : 'republican', items: leftItems },
+      { party: demIsLeft ? 'republican' : 'democratic', items: rightItems },
+    ];
+  }
+
+  // Stacked vertical panels: split cleanly at the lower party heading boundary so items sitting
+  // below the upper heading stay in the upper panel and items from the lower heading down stay in
+  // the lower panel.
+  const demIsTop = demAnchor.y >= repAnchor.y;
+  const lowerHeadingY = demIsTop ? repAnchor.y : demAnchor.y;
+  const splitY = lowerHeadingY + 6;
+  const topItems = page.filter((it) => it.y > splitY);
+  const bottomItems = page.filter((it) => it.y <= splitY);
+  return [
+    { party: demIsTop ? 'democratic' : 'republican', items: topItems },
+    { party: demIsTop ? 'republican' : 'democratic', items: bottomItems },
+  ];
 }
 
 function townLabelFromStem(townStem: string): {
@@ -463,19 +520,19 @@ function detectDistrictLabel(lines: readonly LineGroup[], defaultTownStem?: stri
     : `${detectedTown} District ${detectedDistrict}`;
 }
 
-/**
- * Parses one sample ballot district page for its County Committee column (`For Members of the
- * County Committee`, `VOTE FOR TWO`), applying the unopposed-only rule (`candidates <= seats`)
- * and counting `NO PETITION FILED` entries explicitly without marking them vacant.
- */
-export function parseNjSampleBallotDistrictPage(
+function parseSingleSampleBallotPanel(
   page: readonly PdfItem[],
-  opts?: { readonly townStem?: string; readonly defaultSeats?: number },
+  opts?: {
+    readonly townStem?: string;
+    readonly defaultSeats?: number;
+    readonly partyOverride?: 'democratic' | 'republican' | null;
+    readonly seatFallback?: string | null;
+  },
 ): BergenDistrictParse | null {
   if (page.length === 0) return null;
   const lines = groupPageLines(page);
 
-  // Locate the County Committee column header anywhere on the page (handles rotated/lower layouts).
+  // Locate the County Committee column header anywhere on the panel (handles rotated/lower layouts).
   const headerItem = page.find((it) =>
     /\b(?:FOR\s+)?MEMBERS?\s+OF\s+(?:THE\s+)?COUNTY\s+COMMITTEE\b|\bCOUNTY\s+COMMITTEE\b/iu.test(
       words(it.str),
@@ -488,8 +545,8 @@ export function parseNjSampleBallotDistrictPage(
   );
   if (headerItem === undefined && headerLine === undefined) return null;
 
-  const party = detectPartyFromPage(lines);
-  const seat = detectDistrictLabel(lines, opts?.townStem);
+  const party = opts?.partyOverride ?? detectPartyFromPage(lines);
+  const seat = detectDistrictLabel(lines, opts?.townStem) ?? opts?.seatFallback ?? null;
 
   // Determine the horizontal column bounds for the County Committee contest.
   const colCenterX = headerItem
@@ -587,6 +644,43 @@ export function parseNjSampleBallotDistrictPage(
 }
 
 /**
+ * Parses all party panels on a sample ballot district page (one panel for single-party pages, or
+ * two panels when both Democratic and Republican ballots stand on the same page).
+ */
+export function parseNjSampleBallotDistrictPanels(
+  page: readonly PdfItem[],
+  opts?: { readonly townStem?: string; readonly defaultSeats?: number },
+): readonly BergenDistrictParse[] {
+  if (page.length === 0) return [];
+  const fullLines = groupPageLines(page);
+  const sharedSeat = detectDistrictLabel(fullLines, opts?.townStem);
+  const panels = splitDualPartyPagePanels(page);
+  const out: BergenDistrictParse[] = [];
+  for (const panel of panels) {
+    const parsed = parseSingleSampleBallotPanel(panel.items, {
+      ...(opts?.townStem === undefined ? {} : { townStem: opts.townStem }),
+      ...(opts?.defaultSeats === undefined ? {} : { defaultSeats: opts.defaultSeats }),
+      partyOverride: panel.party,
+      seatFallback: sharedSeat,
+    });
+    if (parsed !== null) out.push(parsed);
+  }
+  return out;
+}
+
+/**
+ * Parses one sample ballot district page for its County Committee column (`For Members of the
+ * County Committee`, `VOTE FOR TWO`), applying the unopposed-only rule (`candidates <= seats`)
+ * and counting `NO PETITION FILED` entries explicitly without marking them vacant.
+ */
+export function parseNjSampleBallotDistrictPage(
+  page: readonly PdfItem[],
+  opts?: { readonly townStem?: string; readonly defaultSeats?: number },
+): BergenDistrictParse | null {
+  return parseNjSampleBallotDistrictPanels(page, opts)[0] ?? null;
+}
+
+/**
  * Parses one or more Bergen County primary sample ballot PDFs (grouped by town) for a single party.
  * Emits only unopposed candidates (`candidates.length <= seats`), holds all contested districts,
  * drops all private contact fields, and reports completeness / seat-accounting stats.
@@ -630,61 +724,62 @@ export function parseNjBergenBallotTowns(
 
   for (const town of towns) {
     for (const page of town.pages) {
-      const parsed = parseNjSampleBallotDistrictPage(page, {
+      const panels = parseNjSampleBallotDistrictPanels(page, {
         townStem: town.townStem,
         defaultSeats: 2,
       });
-      if (parsed === null) continue;
-      if (parsed.party === null || parsed.seat === null) {
-        missingHeaderPages += 1;
-        continue;
-      }
-      if (parsed.party !== party) continue;
+      for (const parsed of panels) {
+        if (parsed.party === null || parsed.seat === null) {
+          missingHeaderPages += 1;
+          continue;
+        }
+        if (parsed.party !== party) continue;
 
-      districts += 1;
-      totalExpectedSeats += parsed.seats;
-      if (parsed.contested) {
-        contestedDistricts += 1;
-        contestedSeats += parsed.seats;
-        continue;
-      }
+        districts += 1;
+        totalExpectedSeats += parsed.seats;
+        if (parsed.contested) {
+          contestedDistricts += 1;
+          contestedSeats += parsed.seats;
+          continue;
+        }
 
-      noPetitionSeats += parsed.noPetitionSeats;
-      for (const holder of parsed.candidates) {
-        const dedupKey = `${parsed.seat.toLowerCase()}|${partyPersonId(holder)}`;
-        if (seenSeatPerson.has(dedupKey)) continue;
-        seenSeatPerson.add(dedupKey);
-        const row = directoryRow({
-          directory: key,
-          unit: {
-            state: 'NJ',
-            kind: null,
-            name: `Bergen County ${partyLabel} Party`,
-            county: 'Bergen County',
-          },
-          officeTitle: 'County Committee Member',
-          bodyName: `Bergen County ${partyLabel} County Committee`,
-          seat: parsed.seat,
-          holder,
-          party,
-          selection: 'elected',
-          termStart: BERGEN_2026_PRIMARY_DATE,
-          termEnd: BERGEN_2028_PRIMARY_DATE,
-          bodyPage: BERGEN_LISTING_URL,
-          sourceUrl: town.url,
-          quote: [
-            'Bergen County Clerk 2026 Primary Sample Ballot',
-            `${partyLabel} County Committee`,
-            parsed.seat,
-            holder.full,
-            'unopposed on ballot',
-          ].join(PARTY_SEP),
-          readOn: day,
-          asOf: BERGEN_2026_PRIMARY_DATE,
-        });
-        if (!rowCarriesContact(row)) {
-          rows.push(row);
-          soleCandidates += 1;
+        noPetitionSeats += parsed.noPetitionSeats;
+        for (const holder of parsed.candidates) {
+          const dedupKey = `${parsed.seat.toLowerCase()}|${partyPersonId(holder)}`;
+          if (seenSeatPerson.has(dedupKey)) continue;
+          seenSeatPerson.add(dedupKey);
+          const row = directoryRow({
+            directory: key,
+            unit: {
+              state: 'NJ',
+              kind: null,
+              name: `Bergen County ${partyLabel} Party`,
+              county: 'Bergen County',
+            },
+            officeTitle: 'County Committee Member',
+            bodyName: `Bergen County ${partyLabel} County Committee`,
+            seat: parsed.seat,
+            holder,
+            party,
+            selection: 'elected',
+            termStart: BERGEN_2026_PRIMARY_DATE,
+            termEnd: BERGEN_2028_PRIMARY_DATE,
+            bodyPage: BERGEN_LISTING_URL,
+            sourceUrl: town.url,
+            quote: [
+              'Bergen County Clerk 2026 Primary Sample Ballot',
+              `${partyLabel} County Committee`,
+              parsed.seat,
+              holder.full,
+              'unopposed on ballot',
+            ].join(PARTY_SEP),
+            readOn: day,
+            asOf: BERGEN_2026_PRIMARY_DATE,
+          });
+          if (!rowCarriesContact(row)) {
+            rows.push(row);
+            soleCandidates += 1;
+          }
         }
       }
     }

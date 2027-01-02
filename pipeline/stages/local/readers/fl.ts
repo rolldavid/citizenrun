@@ -179,6 +179,10 @@ import {
   readFlAuditorMunicipal,
 } from '../../../sources/audit-rosters/fl-auditor-municipal.ts';
 import { FL_CDD_SITES, readFlCddSites } from '../../../sources/state-local-rosters/fl-cdd-sites.ts';
+import {
+  FL_SWCD_REVIEWS,
+  readFlSwcdReviews,
+} from '../../../sources/state-local-rosters/fl-soil-reviews.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [FL_DOS.key, () => Promise.resolve(readFloridaDos())],
@@ -228,6 +232,7 @@ export const READERS: readonly DirectoryReader[] = [
   [FL_ZEPHYRHILLS_COUNCIL.key, (ctx) => readFlZephyrhillsCouncil(ctx)],
   [FL_AUDITOR_MUNICIPAL.key, (ctx) => readFlAuditorMunicipal(ctx)],
   [FL_CDD_SITES.key, (ctx) => readFlCddSites(ctx)],
+  [FL_SWCD_REVIEWS.key, (ctx) => readFlSwcdReviews(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [

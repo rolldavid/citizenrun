@@ -1153,4 +1153,77 @@ describe('caCountyFilesSource end-to-end with runStateResults', () => {
       ),
     ).toBe(true);
   });
+
+  it('parses (2) magnitude, prefers Contest Total and final RCV round, drops Voters Cast, and alarms on 0-contest accepted files', async () => {
+    const sf = requireCounty('06075');
+
+    // 1. Multi-seat title magnitude `(2)`, `Contest Total` summary row over precinct slices,
+    //    final RCV round selection, and San Francisco `Voters Cast` furniture rejection.
+    const rcvAndTotalCsv = Buffer.from(
+      [
+        'Official Certified Statement of Vote - November 3, 2026',
+        'Precinct,Contest,Candidate,Round,Total Votes',
+        'Pct 101,Member of City Council (2),Alex Cedar,1,400',
+        'Pct 102,Member of City Council (2),Alex Cedar,1,600',
+        'Contest Total,Member of City Council (2),Alex Cedar,1,1000',
+        'Contest Total,Member of City Council (2),Morgan Birch,1,950',
+        'Contest Total,Member of City Council (2),Voters Cast,1,1950',
+        'Contest Total,Mayor,Jordan Pine,1,5000',
+        'Contest Total,Mayor,Casey Elm,1,4500',
+        'Contest Total,Mayor,Jordan Pine,3,6200',
+        'Contest Total,Mayor,Casey Elm,3,5800',
+        'Contest Total,Mayor,Continuing Ballots,3,12000',
+      ].join('\n'),
+      'utf8',
+    );
+    const parsed = await parseCaCountyFile(rcvAndTotalCsv, {
+      county: sf,
+      electionDate: CA_NOVEMBER_2026_DATE,
+      fileNameOrUrl: '06075-general-official.csv',
+    });
+    expect(parsed.status).toBe('ok');
+    const council = parsed.tallies.find((t) => t.contestName === 'Member of City Council');
+    expect(council?.magnitude).toBe(2);
+    expect(council?.candidates.map((c) => [c.name, c.votes])).toEqual([
+      ['Alex Cedar', 1000],
+      ['Morgan Birch', 950],
+    ]);
+    const mayor = parsed.tallies.find((t) => t.contestName === 'Mayor');
+    expect(mayor?.candidates.map((c) => [c.name, c.votes])).toEqual([
+      ['Casey Elm', 5800],
+      ['Jordan Pine', 6200],
+    ]);
+
+    // 2. Certified file with zero parsed contests returns alarm_zero_contests and throws in parseStored.
+    const emptyCertifiedCsv = Buffer.from(
+      [
+        'Official Certified Statement of Vote - November 3, 2026',
+        'Contest,Candidate,Total Votes',
+      ].join('\n'),
+      'utf8',
+    );
+    const alarmed = await parseCaCountyFile(emptyCertifiedCsv, {
+      county: sf,
+      electionDate: CA_NOVEMBER_2026_DATE,
+      fileNameOrUrl: '06075-general-empty.csv',
+    });
+    expect(alarmed.status).toBe('alarm_zero_contests');
+    expect(alarmed.tallies).toEqual([]);
+
+    const source = caCountyFilesSource([sf]);
+    await expect(
+      source.parseStored?.(
+        {
+          date: CA_NOVEMBER_2026_DATE,
+          objectKey: 'datasets/ca-county-files-20261103/2026-12-26/06075-general-empty.csv',
+          url: 'https://sfelections.org/results/20261103/official.csv',
+          sha256: 'c'.repeat(64),
+          etag: null,
+          lastModified: null,
+          fetchedAt: '2026-12-26T12:00:00.000Z',
+        },
+        emptyCertifiedCsv,
+      ),
+    ).rejects.toThrow();
+  });
 });
