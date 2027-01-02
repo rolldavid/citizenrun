@@ -1,14 +1,26 @@
-// Discovered council/board minutes & votes collection registry (`data/discovered/council-minutes-urls.json`).
+// Discovered council/board minutes & votes collection registry:
+// - `data/discovered/council-minutes-urls.json` (197 curated council/board minutes URLs)
+// - `data/discovered/exa-civic-lanes.json` (canonical-unit-keyed official HTML minutes index
+//   pages across `city_minutes_votes`, `county_minutes_votes`, `large500_minutes`, `minutes_votes`)
 //
-// Wires the 197 verified council/board minutes-with-votes URLs and meeting list pages into
-// `s13-records-minutes` (`minutes-bodies/<ST>.json`) while enforcing two critical rules:
+// Wires verified official minutes index pages into `s13-records-minutes`
+// (`minutes-bodies/<ST>.json`) while enforcing two critical rules:
 // 1. Meeting list vs single paper: a single minutes PDF/file URL misses all future meetings; derive
 //    the parent meeting-list URL whenever possible (e.g., CivicPlus `/AgendaCenter/ViewFile/...` ->
-//    `/AgendaCenter`) and flag single-document URLs for parent-page resolution.
+//    `/AgendaCenter`) and exclude raw PDFs from HTML index seeding.
 // 2. Roll-call member votes vs vote-count-only minutes: read individual member votes ONLY when the
 //    paper prints how each member voted (`roll_call_names`) or when a vote is unanimous AND the
 //    members present are printed (`unanimous_with_attendance`). When only a tally/count stands
 //    (`count_only`), preserve the measure outcome and count with ZERO fabricated member votes.
+import { looksLikePdf } from '../crawlers/discover.ts';
+import { appendAll } from '../lib/arrays.ts';
+import {
+  canonicalDiscoveredUnitKey,
+  isForbiddenDiscoveredHost,
+  isOfficialDiscoveredEntry,
+  loadDiscoveredCivicLanesSync,
+  type DiscoveredAddressEntry,
+} from '../lib/exa-discovered.ts';
 import {
   loadHeldDiscoveriesSync,
   type CouncilMinutesUrlEntry,
@@ -41,6 +53,91 @@ const OFFICE_TYPE_BY_KIND: Readonly<Record<CouncilMinutesUrlEntry['kind'], reado
   school_district: ['school-board'],
   special_district: ['water-district-board'],
 };
+
+const EXA_CIVIC_MINUTES_BUCKETS: ReadonlySet<string> = new Set([
+  'city_minutes_votes',
+  'county_minutes_votes',
+  'large500_minutes',
+  'minutes_votes',
+]);
+
+function normalizeSeedIdentityUrl(raw: string): string {
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol === 'http:') parsed.protocol = 'https:';
+    parsed.hash = '';
+    if (parsed.pathname.length > 1 && parsed.pathname.endsWith('/')) {
+      parsed.pathname = parsed.pathname.replace(/\/+$/u, '');
+    }
+    return parsed.href.toLowerCase();
+  } catch {
+    return raw.trim().toLowerCase();
+  }
+}
+
+/**
+ * Extracts canonical-unit-keyed official HTML minutes index seeds from
+ * `data/discovered/exa-civic-lanes.json` (`city_minutes_votes`, `county_minutes_votes`,
+ * `large500_minutes`, `minutes_votes`), strictly enforcing no-PDF HTML index seeding and
+ * skipping unofficial, forbidden, denied, or blocked-unit-key entries.
+ */
+export function loadDiscoveredCivicLaneMinutesSeeds(
+  opts: {
+    readonly states?: readonly string[] | 'all';
+    readonly civicLanes?: readonly DiscoveredAddressEntry[];
+  } = {},
+): ReadonlyMap<string, readonly MinutesBodySeed[]> {
+  const targetStates =
+    opts.states === undefined || opts.states === 'all'
+      ? null
+      : new Set(opts.states.map((s) => s.trim().toUpperCase()));
+  const entries = opts.civicLanes ?? loadDiscoveredCivicLanesSync();
+  const byState = new Map<string, MinutesBodySeed[]>();
+  const seenUnitUrl = new Set<string>();
+  const seenUnit = new Set<string>();
+
+  for (const entry of entries) {
+    if (!EXA_CIVIC_MINUTES_BUCKETS.has(entry.bucket)) continue;
+    if (targetStates !== null && !targetStates.has(entry.state)) continue;
+    if (entry.isPdf || looksLikePdf(entry.url)) continue;
+    if (!isOfficialDiscoveredEntry(entry)) continue;
+    const unitKey = canonicalDiscoveredUnitKey(entry);
+    if (unitKey === null) continue;
+
+    const { watchIndexUrl, isMeetingListPage } = deriveMeetingListUrl(entry.url, 'meeting_list');
+    if (!isMeetingListPage || looksLikePdf(watchIndexUrl)) continue;
+
+    let host: string;
+    try {
+      const parsed = new URL(watchIndexUrl);
+      if (parsed.protocol !== 'https:') continue;
+      host = parsed.hostname.toLowerCase();
+    } catch {
+      continue;
+    }
+    if (host === '' || isForbiddenDiscoveredHost(host) || isMinutesDeniedHost(host)) continue;
+
+    const unitUrlKey = `${unitKey}|${normalizeSeedIdentityUrl(watchIndexUrl)}`;
+    if (seenUnitUrl.has(unitUrlKey) || seenUnit.has(unitKey)) continue;
+    seenUnitUrl.add(unitUrlKey);
+    seenUnit.add(unitKey);
+
+    const officeTypeIds =
+      entry.bucket === 'county_minutes_votes' ? ['county-commission'] : ['city-council'];
+    const unitName = entry.name?.trim() || unitKey;
+    const list = byState.get(entry.state) ?? [];
+    list.push({
+      jurisdictionKey: unitKey,
+      unitName,
+      state: entry.state,
+      officeTypeIds,
+      minutesUrl: watchIndexUrl,
+      officialHosts: [host],
+    });
+    byState.set(entry.state, list);
+  }
+  return byState;
+}
 
 const SINGLE_DOCUMENT_RE =
   /(?:\.pdf(?:\?|$)|\/ViewFile\/Minutes\/|\/DocumentCenter\/View\/|\/ArchiveCenter\/ViewFile\/|\/View\.ashx\?|\/GetFile\.ashx\?)/iu;
@@ -212,11 +309,17 @@ export function loadDiscoveredMinutesLinks(
   return out;
 }
 
-/** Converts discovered council/board minutes links into `MinutesBodySeed` payloads grouped by state. */
+/**
+ * Converts discovered council/board minutes links (`council-minutes-urls.json` plus canonical
+ * official HTML minutes index URLs from `exa-civic-lanes.json`) into deduplicated
+ * `MinutesBodySeed` payloads grouped by state.
+ */
 export function discoveredMinutesBodySeedsByState(
   opts: {
     readonly states?: readonly string[] | 'all';
     readonly index?: HeldDiscoveriesIndex;
+    readonly civicLanes?: readonly DiscoveredAddressEntry[];
+    readonly includeCivicLanes?: boolean;
   } = {},
 ): ReadonlyMap<string, readonly MinutesBodySeed[]> {
   const targetStates =
@@ -227,6 +330,8 @@ export function discoveredMinutesBodySeedsByState(
     ...(opts.index !== undefined ? { index: opts.index } : {}),
   });
   const byState = new Map<string, MinutesBodySeed[]>();
+  const seenUnitUrl = new Set<string>();
+  const seenUnit = new Set<string>();
 
   for (const link of links) {
     if (link.denied) continue;
@@ -238,6 +343,11 @@ export function discoveredMinutesBodySeedsByState(
     } catch {
       continue;
     }
+    const unitUrlKey = `${link.entry.unit_key}|${normalizeSeedIdentityUrl(link.watchIndexUrl)}`;
+    if (seenUnitUrl.has(unitUrlKey) || seenUnit.has(link.entry.unit_key)) continue;
+    seenUnitUrl.add(unitUrlKey);
+    seenUnit.add(link.entry.unit_key);
+
     const list = byState.get(link.entry.state) ?? [];
     list.push({
       jurisdictionKey: link.entry.unit_key,
@@ -249,6 +359,28 @@ export function discoveredMinutesBodySeedsByState(
     });
     byState.set(link.entry.state, list);
   }
+
+  if (opts.includeCivicLanes !== false) {
+    const civicByState = loadDiscoveredCivicLaneMinutesSeeds({
+      ...(opts.states !== undefined ? { states: opts.states } : {}),
+      ...(opts.civicLanes !== undefined ? { civicLanes: opts.civicLanes } : {}),
+    });
+    for (const [state, seeds] of civicByState.entries()) {
+      const additions: MinutesBodySeed[] = [];
+      for (const seed of seeds) {
+        const unitUrlKey = `${seed.jurisdictionKey}|${normalizeSeedIdentityUrl(seed.minutesUrl)}`;
+        if (seenUnitUrl.has(unitUrlKey) || seenUnit.has(seed.jurisdictionKey)) continue;
+        seenUnitUrl.add(unitUrlKey);
+        seenUnit.add(seed.jurisdictionKey);
+        additions.push(seed);
+      }
+      if (additions.length === 0) continue;
+      const list = byState.get(state) ?? [];
+      appendAll(list, additions);
+      byState.set(state, list);
+    }
+  }
+
   return byState;
 }
 
@@ -260,17 +392,22 @@ export type SeedDiscoveredMinutesResult = {
   readonly rollCallCount: number;
   readonly countOnlyCount: number;
   readonly meetingListCount: number;
+  readonly civicLaneSeededCount: number;
 };
 
 /**
- * Seeds `pipeline-state/records/minutes-bodies/<ST>.json` from `data/discovered/council-minutes-urls.json`.
- * Called automatically during `runMinutesDiscovery` alongside ODW seeding.
+ * Seeds `pipeline-state/records/minutes-bodies/<ST>.json` from
+ * `data/discovered/council-minutes-urls.json` and canonical official HTML minutes index URLs in
+ * `data/discovered/exa-civic-lanes.json`. Called automatically during `runMinutesDiscovery`
+ * alongside ODW seeding.
  */
 export async function seedMinutesBodiesFromDiscovered(
   ctx: RunContext,
   opts: {
     readonly states: readonly string[] | 'all';
     readonly index?: HeldDiscoveriesIndex;
+    readonly civicLanes?: readonly DiscoveredAddressEntry[];
+    readonly includeCivicLanes?: boolean;
   },
 ): Promise<SeedDiscoveredMinutesResult> {
   const index = opts.index ?? loadHeldDiscoveriesSync();
@@ -281,10 +418,23 @@ export async function seedMinutesBodiesFromDiscovered(
   const allLinks = loadDiscoveredMinutesLinks({ index }).filter((l) =>
     targetStates.has(l.entry.state),
   );
+  const councilSeedsByState = discoveredMinutesBodySeedsByState({
+    states: [...targetStates],
+    index,
+    includeCivicLanes: false,
+  });
   const seedsByState = discoveredMinutesBodySeedsByState({
     states: [...targetStates],
     index,
+    ...(opts.civicLanes !== undefined ? { civicLanes: opts.civicLanes } : {}),
+    ...(opts.includeCivicLanes !== undefined ? { includeCivicLanes: opts.includeCivicLanes } : {}),
   });
+
+  let councilSeedCount = 0;
+  for (const list of councilSeedsByState.values()) councilSeedCount += list.length;
+  let totalSeedCount = 0;
+  for (const list of seedsByState.values()) totalSeedCount += list.length;
+  const civicLaneSeededCount = Math.max(0, totalSeedCount - councilSeedCount);
 
   let statesSeeded = 0;
   let added = 0;
@@ -302,7 +452,8 @@ export async function seedMinutesBodiesFromDiscovered(
 
   const rollCallCount = allLinks.filter((l) => l.voteMode === 'roll_call_names').length;
   const countOnlyCount = allLinks.filter((l) => l.voteMode === 'count_only').length;
-  const meetingListCount = allLinks.filter((l) => l.isMeetingListPage).length;
+  const meetingListCount =
+    allLinks.filter((l) => l.isMeetingListPage).length + civicLaneSeededCount;
 
   ctx.log.info('minutes_discovered_seed.done', {
     statesSeeded,
@@ -312,6 +463,7 @@ export async function seedMinutesBodiesFromDiscovered(
     rollCallCount,
     countOnlyCount,
     meetingListCount,
+    civicLaneSeededCount,
   });
 
   return {
@@ -322,5 +474,6 @@ export async function seedMinutesBodiesFromDiscovered(
     rollCallCount,
     countOnlyCount,
     meetingListCount,
+    civicLaneSeededCount,
   };
 }
