@@ -587,6 +587,7 @@ describe('California county title rules and bare Treasurer guard', () => {
       id: 'ca-county-files',
       state: 'CA',
       status: 'export',
+      parserVersion: 1,
       severalPerDate: true,
       listDates: () => Promise.resolve([]),
       fetchDate: () => Promise.resolve(null),

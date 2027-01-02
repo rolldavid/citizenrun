@@ -860,6 +860,7 @@ export const tnCountyCanvassResults: StateResultsSource = {
   id: TN_COUNTY_CANVASS_SOURCE_ID,
   state: 'TN',
   status: 'export',
+  parserVersion: 1,
   severalPerDate: true,
 
   listDates(): Promise<readonly string[] | null> {

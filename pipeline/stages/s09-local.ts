@@ -4838,13 +4838,15 @@ export function placeDirectoryRows(input: {
         o.officeTypeId === 'party-precinct-committee' &&
         input.records?.get(o.slug)?.district_key?.startsWith('tiger:vtd:') === true,
     );
+    const pinnedKeyUnmatched =
+      !districtKey || districtCounts.get(row.unit_name + '|' + districtKey) !== 1;
     const migratedPinnedPrecinct =
-      numbered !== undefined && !texasPrecinct && unitHasPrecinctKeys && !unitHasLegacy2020VtdKeys;
-    if (
-      numbered &&
-      !migratedPinnedPrecinct &&
-      (!districtKey || districtCounts.get(row.unit_name + '|' + districtKey) !== 1)
-    ) {
+      numbered !== undefined &&
+      !texasPrecinct &&
+      pinnedKeyUnmatched &&
+      unitHasPrecinctKeys &&
+      !unitHasLegacy2020VtdKeys;
+    if (numbered && !migratedPinnedPrecinct && pinnedKeyUnmatched) {
       noteDrop(row, 'directory_out_of_scope');
       continue;
     }
