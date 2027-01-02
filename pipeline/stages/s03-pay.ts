@@ -195,6 +195,9 @@ async function registerRows(
     if ('pid6' in record.unit) {
       key = unitByPid6(units, record.unit.pid6)?.key ?? null;
       if (key === null) bump(counts, `units_unmatched:${id}`);
+    } else if ('state' in record.unit) {
+      key = record.unit.state === state ? `state:${state}` : null;
+      if (key === null) bump(counts, `units_unmatched:${id}`);
     } else {
       const found = schoolMatch
         ? schoolMatch(record.unit, record.year)

@@ -89103,3 +89103,90 @@
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     { name: 'Tennessee County Election Commission certified canvass reports', every_days: 730 }
+
+- id: tn-ctas-county-salaries
+  kind: dataset
+  name: 'Tennessee CTAS County Officials Statutory Minimum Salary Schedule API'
+  publisher: 'University of Tennessee County Technical Assistance Service (CTAS)'
+  url: https://county.ctas.tennessee.edu/api/public/salaries/2027
+  terms_url: https://www.ctas.tennessee.edu/privacy-statement
+  terms_read_on: 2027-01-02
+  basis: 'Public JSON API published by the University of Tennessee County Technical Assistance Service (CTAS) providing the annual statutory minimum county officer salary schedule under T.C.A. § 8-24-102 across all 17 population classes.'
+  licence_spdx: null
+  attribution: 'University of Tennessee County Technical Assistance Service (CTAS)'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: TN
+  hosts: [county.ctas.tennessee.edu]
+  fetch_class: api
+  fields: [fiscal_year, population_class, county_mayor, highway, sheriff, fee_official, assessor]
+  notes: 'Fetches the live CTAS JSON schedule for the active Tennessee fiscal year and emits statutory minimum base salaries for elected county officials across Tennessee counties without any personal names.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: nj-dca-ufb-salaries
+  kind: dataset
+  name: 'New Jersey DCA User-Friendly Budget Municipal Governing Body Compensation Database'
+  publisher: 'New Jersey Department of Community Affairs, Division of Local Government Services'
+  url: https://www.nj.gov/dca/dlgs/programs/mc_budget_docs/UFB%20Database%20-%20FINAL.xlsm
+  terms_url: https://www.nj.gov/nj/legal.html
+  terms_read_on: 2027-01-02
+  basis: 'Official statewide municipal budget summary workbook published by the New Jersey Department of Community Affairs, Division of Local Government Services, reporting budgeted governing body headcounts, base pay, pension, and health benefit totals.'
+  licence_spdx: null
+  attribution: 'New Jersey Department of Community Affairs, Division of Local Government Services'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: NJ
+  hosts: [www.nj.gov]
+  fetch_class: adapter
+  fields:
+    [
+      municipality,
+      county,
+      governing_body_headcount,
+      governing_body_base_pay,
+      governing_body_benefits,
+    ]
+  notes: 'Reads the newest annual Summary sheet of the NJ DCA User-Friendly Budget workbook to emit per-member average budgeted governing body base pay and employer benefits for New Jersey municipalities with zero personal names.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: ia-state-salary-book
+  kind: dataset
+  name: 'State of Iowa Salary Book (Dataset 1001)'
+  publisher: 'Iowa Department of Administrative Services'
+  url: https://idh-be.iowa.gov/api/v1/datasets/1001/rows.json
+  terms_url: https://data.iowa.gov/catalog/dataset/1001
+  terms_read_on: 2027-01-02
+  basis: 'Official open-data State of Iowa Salary Book published under CC BY 4.0 by the Iowa Department of Administrative Services through data.iowa.gov (dataset 1001).'
+  licence_spdx: CC-BY-4.0
+  attribution: 'Iowa Department of Administrative Services'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: IA
+  hosts: [idh-be.iowa.gov]
+  fetch_class: api
+  fields: [fiscal_year, department_name, employee_position, employee_base_salary, employee_salary]
+  notes: 'Streams the zipped NDJSON export for the newest fiscal year, drops employee names and gender at parse, and emits only statewide constitutional officers and retained judges.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: mn-mmb-payroll
+  kind: dataset
+  name: 'Minnesota Management and Budget TransparencyMN State Payroll Data'
+  publisher: 'Minnesota Management and Budget'
+  url: https://mn.gov/mmb-stat/transparency/employee-salary-data/fiscal-year-2026.xlsx
+  terms_url: https://mn.gov/mmb/transparency-mn/payrolldata.jsp
+  terms_read_on: 2027-01-02
+  basis: 'Official public annual state employee payroll dataset published by Minnesota Management and Budget on TransparencyMN covering executive constitutional officers and judicial branch officers.'
+  licence_spdx: null
+  attribution: 'Minnesota Management and Budget'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: MN
+  hosts: [mn.gov]
+  fetch_class: adapter
+  fields: [agency_name, job_title, compensation_rate, comp_frequency_code, regular_wages]
+  notes: 'Reads active elected constitutional officers and judges from the annual TransparencyMN payroll workbook while discarding employee names and temporary IDs at parse.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }

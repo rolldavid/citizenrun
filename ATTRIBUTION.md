@@ -222,3 +222,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Tennessee Registry of Election Finance: https://apps.tn.gov/
 - Montana Commissioner of Political Practices: https://cers-ext.mt.gov/
 - Florida Department of State, Division of Elections: https://dos.elections.myflorida.com/
+- University of Tennessee County Technical Assistance Service (CTAS): https://county.ctas.tennessee.edu/
+- New Jersey Department of Community Affairs, Division of Local Government Services: https://www.nj.gov/
+- Iowa Department of Administrative Services: https://idh-be.iowa.gov/
+- Minnesota Management and Budget: https://mn.gov/

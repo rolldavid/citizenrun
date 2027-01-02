@@ -23,7 +23,7 @@ import type { RegisterRecord } from '../pay/register.ts';
 import { PAY_FILES, PayRegisterRowSchema } from '../pay/schema.ts';
 import { makeS03Pay } from '../stages/s03-pay.ts';
 import { loadStageRows } from '../stages/shared/stage-io.ts';
-import { fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
+import { fakeFetcher, fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import type { ParsedListingRow } from './census-gus.ts';
 import { EDITION_RECORD_FILE, EditionRecordSchema, writeDatasetRows } from './dataset.ts';
@@ -33,12 +33,22 @@ import {
   CA_GCC_RAW_REGISTERS,
   CaGccRawHeaderError,
   CaGccRawUnavailableError,
+  IA_SALARY_BOOK_ID,
+  IA_SALARY_BOOK_URL,
+  MN_MMB_PAYROLL_ID,
   SOURCE_IDS,
   SPECIAL_DISTRICT_BOARD_TYPES,
   STATE_PAYROLL_ENTRIES,
   activityOfficeTypes,
   caGccRawRegister,
+  iaStateSalaryBookRegister,
+  mnAnnualRateCents,
+  mnMmbPayrollRegister,
+  mnMmbPayrollUrl,
   newestRawEdition,
+  parseIaBaseSalaryAnnualCents,
+  parseIaSalaryBookBytes,
+  parseMnMmbPayrollWorkbook,
   rawExportRecords,
   registersOf,
   storedRawYears,
@@ -522,7 +532,7 @@ describe('the raw export registers', () => {
       expect(entry?.sourceIds, id).toEqual([CA_GCC_RAW_DATASET]);
       expect(entry?.register.states, id).toEqual(['CA']);
     }
-    expect(SOURCE_IDS).toEqual([CA_GCC_RAW_DATASET]);
+    expect(SOURCE_IDS).toEqual([CA_GCC_RAW_DATASET, IA_SALARY_BOOK_ID, MN_MMB_PAYROLL_ID]);
   });
 
   it('the dataset row is a read, hand-seeded dataset with its terms', async () => {
@@ -801,5 +811,176 @@ describe('the raw export registers', () => {
       cityRegister().rows(context(bucket), 'NV', { state: 'NV', ...NO_UNITS }),
     );
     expect(records).toEqual([]);
+  });
+
+  it('fetches and parses Iowa State Salary Book zipped NDJSON for elected officers and judges without PII', async () => {
+    expect(parseIaBaseSalaryAnnualCents('$130,000.00 YR')).toBe(13_000_000);
+    expect(parseIaBaseSalaryAnnualCents('$21.87 HR')).toBeNull();
+
+    const ndjson = [
+      JSON.stringify({
+        fiscal_year: '2025',
+        department_name: 'GOVERNOR',
+        employee_name: 'Synthetic Old',
+        employee_position: 'GOVERNOR',
+        employee_base_salary: '$125,000.00 YR',
+        employee_salary: 125000,
+      }),
+      JSON.stringify({
+        fiscal_year: '2026',
+        department_name: 'GOVERNOR',
+        employee_name: 'Synthetic Governor',
+        employee_position: 'GOVERNOR',
+        employee_base_salary: '$130,000.00 YR',
+        employee_salary: 130000,
+      }),
+      JSON.stringify({
+        fiscal_year: '2026',
+        department_name: 'JUDICIAL',
+        employee_name: 'Synthetic Justice',
+        employee_position: 'SUPREME COURT JUSTICE',
+        employee_base_salary: '$201,500.00 YR',
+        employee_salary: 201500,
+      }),
+      JSON.stringify({
+        fiscal_year: '2026',
+        department_name: 'ADMINISTRATIVE SERVICES',
+        employee_name: 'Synthetic Staff',
+        employee_position: 'CUSTODIAL ASSISTANT',
+        employee_base_salary: '$21.87 HR',
+        employee_salary: 44000,
+      }),
+    ].join('\n');
+
+    const zipped = storedZip([
+      { name: 'state_of_iowa_salary_book_1001_rows.json', data: Buffer.from(ndjson) },
+    ]);
+    const parsed = await parseIaSalaryBookBytes(zipped);
+    expect(parsed?.year).toBe(2026);
+    expect(parsed?.rows).toHaveLength(2);
+
+    const bucket = createMemoryBucket();
+    const fetcher = fakeFetcher(bucket, {
+      [IA_SALARY_BOOK_URL]: { body: zipped, contentType: 'application/zip' },
+    });
+    const ctx = fixtureContext({ bucket, fetcher, now: new Date('2027-01-02T12:00:00.000Z') });
+    const edition = await iaStateSalaryBookRegister.fetch(ctx);
+    expect(edition).toEqual({
+      edition: 'FY2026',
+      downloaded_on: '2027-01-02',
+      source_url: IA_SALARY_BOOK_URL,
+    });
+
+    const records = await collect(
+      iaStateSalaryBookRegister.rows(ctx, 'IA', { state: 'IA', ...NO_UNITS }),
+    );
+    expect(records).toHaveLength(2);
+    expect(records[0]).toMatchObject({
+      year: 2026,
+      unit: { state: 'IA' },
+      position: 'Governor',
+      rate: { kind: 'salary', amount_cents: 13_000_000, period: 'year' },
+      paid_cents: 13_000_000,
+    });
+    expect(JSON.stringify(records)).not.toMatch(/Synthetic/);
+    expect(STATE_PAYROLL_ENTRIES.some((e) => e.register.id === IA_SALARY_BOOK_ID)).toBe(true);
+  });
+
+  it('fetches and parses Minnesota MMB TransparencyMN payroll XLSX for constitutional officers and judges without PII', async () => {
+    expect(mnAnnualRateCents('83.7', 'H')).toBe(17_476_560);
+    expect(mnAnnualRateCents('9093.42', 'B')).toBe(23_642_892);
+
+    const xlsx = await writeXlsx([
+      {
+        name: 'FY26 HR INFO',
+        rows: [
+          [
+            'TEMPORARY_ID',
+            'EMPLOYEE_NAME',
+            'AGENCY_NAME',
+            'JOB_TITLE',
+            'COMPENSATION_RATE',
+            'COMP_FREQUENCY_CODE',
+            'ACTIVE_ON_JUNE_30_2026',
+          ],
+          ['1001', 'Synthetic Gov', 'Governors Office', 'Governor', '83.7', 'H', 'YES'],
+          [
+            '1002',
+            'Synthetic Judge',
+            'Supreme Court',
+            'Jud SC Chief Justice',
+            '9093.42',
+            'B',
+            'YES',
+          ],
+          [
+            '1003',
+            'Synthetic Retired',
+            'Trial Courts',
+            'Jud District Court Judge',
+            '7312.19',
+            'B',
+            'NO',
+          ],
+          [
+            '1004',
+            'Synthetic Analyst',
+            'Commerce Dept',
+            'Pub Util Rates Analyst 4',
+            '45.00',
+            'H',
+            'YES',
+          ],
+        ],
+      },
+      {
+        name: 'FY26 EARNINGS',
+        rows: [
+          ['TEMPORARY_ID', 'REGULAR_WAGES', 'TOTAL_WAGES'],
+          ['1001', '149573.00', '149573.00'],
+          ['1002', '236428.92', '236428.92'],
+        ],
+      },
+    ]);
+
+    const parsed = await parseMnMmbPayrollWorkbook(xlsx, 2026);
+    expect(parsed).toHaveLength(2);
+
+    const bucket = createMemoryBucket();
+    const url2026 = mnMmbPayrollUrl(2026);
+    const fetcher = fakeFetcher(bucket, {
+      [url2026]: {
+        body: Buffer.from(xlsx),
+        contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      },
+    });
+    const ctx = fixtureContext({ bucket, fetcher, now: new Date('2027-01-02T12:00:00.000Z') });
+    const edition = await mnMmbPayrollRegister.fetch(ctx);
+    expect(edition).toEqual({
+      edition: 'FY2026',
+      downloaded_on: '2027-01-02',
+      source_url: url2026,
+    });
+
+    const records = await collect(
+      mnMmbPayrollRegister.rows(ctx, 'MN', { state: 'MN', ...NO_UNITS }),
+    );
+    expect(records).toHaveLength(2);
+    expect(records[0]).toMatchObject({
+      year: 2026,
+      unit: { state: 'MN' },
+      position: 'Governor',
+      rate: { kind: 'salary', amount_cents: 17_476_560, period: 'year' },
+      paid_cents: 14_957_300,
+    });
+    expect(records[1]).toMatchObject({
+      year: 2026,
+      unit: { state: 'MN' },
+      position: 'Chief Justice of the Supreme Court',
+      rate: { kind: 'salary', amount_cents: 23_642_892, period: 'year' },
+      paid_cents: 23_642_892,
+    });
+    expect(JSON.stringify(records)).not.toMatch(/Synthetic/);
+    expect(STATE_PAYROLL_ENTRIES.some((e) => e.register.id === MN_MMB_PAYROLL_ID)).toBe(true);
   });
 });

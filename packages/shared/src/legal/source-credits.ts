@@ -216,4 +216,8 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'Tennessee Registry of Election Finance', url: 'https://apps.tn.gov/' },
   { name: 'Montana Commissioner of Political Practices', url: 'https://cers-ext.mt.gov/' },
   { name: 'Florida Department of State, Division of Elections', url: 'https://dos.elections.myflorida.com/' },
+  { name: 'University of Tennessee County Technical Assistance Service (CTAS)', url: 'https://county.ctas.tennessee.edu/' },
+  { name: 'New Jersey Department of Community Affairs, Division of Local Government Services', url: 'https://www.nj.gov/' },
+  { name: 'Iowa Department of Administrative Services', url: 'https://idh-be.iowa.gov/' },
+  { name: 'Minnesota Management and Budget', url: 'https://mn.gov/' },
 ] as const;

@@ -60,3 +60,204 @@ entries:
     full_time: null
     hours_per_week: null
     note: 'Rates for eligible service only. Keep the conditions together and leave scalar pay, annualized pay and fee inputs empty.'
+
+  - key: ms-county-sheriff-pop-over-100k
+    office_types: [sheriff]
+    applies_to:
+      jurisdiction_kind: county
+      special_district_functions: null
+      name_pattern: null
+      population_min: 100001
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 10400000
+      period: year
+      source_url: https://billstatus.ls.state.ms.us/documents/2024/html/SB/2300-2399/SB2311SG.htm
+      quote: '(a) For counties with a total population of more than one hundred thousand (100,000), a salary of One Hundred Four Thousand Dollars ($104,000.00).'
+      citation: 'Miss. Code § 25-3-25(1)(a) (Laws 2024, SB 2311)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for sheriffs in counties over 100,000 population; optional county supplements may apply under § 25-3-25.'
+
+  - key: ms-county-sheriff-pop-44k-to-100k
+    office_types: [sheriff]
+    applies_to:
+      jurisdiction_kind: county
+      special_district_functions: null
+      name_pattern: null
+      population_min: 44001
+      population_max: 100000
+    pay:
+      kind: salary
+      amount_cents: 9500000
+      period: year
+      source_url: https://billstatus.ls.state.ms.us/documents/2024/html/SB/2300-2399/SB2311SG.htm
+      quote: '(b) For counties with a total population of more than forty-four thousand (44,000) and not more than one hundred thousand (100,000), a salary of Ninety-five Thousand Dollars ($95,000.00).'
+      citation: 'Miss. Code § 25-3-25(1)(b) (Laws 2024, SB 2311)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for sheriffs in counties of 44,001 to 100,000 population.'
+
+  - key: ms-county-sheriff-pop-30k-to-44k
+    office_types: [sheriff]
+    applies_to:
+      jurisdiction_kind: county
+      special_district_functions: null
+      name_pattern: null
+      population_min: 30001
+      population_max: 44000
+    pay:
+      kind: salary
+      amount_cents: 9000000
+      period: year
+      source_url: https://billstatus.ls.state.ms.us/documents/2024/html/SB/2300-2399/SB2311SG.htm
+      quote: '(c) For counties with a total population of more than thirty thousand (30,000) and not more than forty-four thousand (44,000), a salary of Ninety Thousand Dollars ($90,000.00).'
+      citation: 'Miss. Code § 25-3-25(1)(c) (Laws 2024, SB 2311)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for sheriffs in counties of 30,001 to 44,000 population.'
+
+  - key: ms-county-sheriff-pop-12500-to-30k
+    office_types: [sheriff]
+    applies_to:
+      jurisdiction_kind: county
+      special_district_functions: null
+      name_pattern: null
+      population_min: 12501
+      population_max: 30000
+    pay:
+      kind: salary
+      amount_cents: 8500000
+      period: year
+      source_url: https://billstatus.ls.state.ms.us/documents/2024/html/SB/2300-2399/SB2311SG.htm
+      quote: '(d) For counties with a total population of more than twelve thousand five hundred (12,500) and not more than thirty thousand (30,000), a salary of Eighty-five Thousand Dollars ($85,000.00).'
+      citation: 'Miss. Code § 25-3-25(1)(d) (Laws 2024, SB 2311)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for sheriffs in counties of 12,501 to 30,000 population.'
+
+  - key: ms-county-sheriff-pop-up-to-12500
+    office_types: [sheriff]
+    applies_to:
+      jurisdiction_kind: county
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: 12500
+    pay:
+      kind: salary
+      amount_cents: 8000000
+      period: year
+      source_url: https://billstatus.ls.state.ms.us/documents/2024/html/SB/2300-2399/SB2311SG.htm
+      quote: '(e) For counties with a total population of not more than twelve thousand five hundred (12,500), a salary of Eighty Thousand Dollars ($80,000.00).'
+      citation: 'Miss. Code § 25-3-25(1)(e) (Laws 2024, SB 2311)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for sheriffs in counties of 12,500 or fewer residents.'
+
+  - key: ms-county-chancery-and-circuit-clerks
+    office_types: [county-row-other]
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^(?:chancery-clerk|circuit-clerk)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 9950000
+      period: year
+      annual_cap_cents: 9950000
+      source_url: https://billstatus.ls.state.ms.us/documents/2022/html/HB/0700-0799/HB0719SG.htm
+      quote: "no office of the chancery clerk or circuit clerk of any county in the state shall receive fees as compensation for the chancery clerk's or circuit clerk's services in excess of"
+      citation: 'Miss. Code § 9-1-43(1) (Laws 2022, HB 719: $99,500 annual net fee cap)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Fee-based offices capped at $99,500 per year in net fee compensation after office expenses; excess fees revert to the county general fund.'
+
+  - key: ms-county-tax-assessors-and-collectors
+    office_types: [county-assessor, county-treasurer]
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^(?:tax-assessor|tax-collector)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_min:
+      amount_cents: 5592900
+      period: year
+      annual_floor_cents: 5592900
+      source_url: https://billstatus.ls.state.ms.us/documents/2022/html/HB/0700-0799/HB0719SG.htm
+      quote: 'Fifty-five Thousand Nine Hundred Twenty-nine Dollars ($55,929.00)'
+      citation: 'Miss. Code § 25-3-3(2)(h) (Laws 2022, HB 719, effective Jan. 1, 2024)'
+    pay_max:
+      amount_cents: 7556000
+      period: year
+      annual_cap_cents: 7556000
+      source_url: https://billstatus.ls.state.ms.us/documents/2022/html/HB/0700-0799/HB0719SG.htm
+      quote: 'Seventy-five Thousand Five Hundred Sixty Dollars ($75,560.00)'
+      citation: 'Miss. Code § 25-3-3(2)(a) (Laws 2022, HB 719, effective Jan. 1, 2024)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Annual base salary schedule set by county total assessed valuation under § 25-3-3(2) ($55,929 to $75,560 across eight tiers from Jan. 1, 2024, plus statutory combined-office and certification supplements).'
+
+  - key: ms-county-board-of-supervisors
+    office_types: [county-commission]
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^board-of-supervisors$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 5400000
+      period: year
+      annual_cap_cents: 5400000
+      source_url: https://billstatus.ls.state.ms.us/documents/2022/html/SB/2700-2799/SB2719SG.htm
+      quote: 'not to exceed Fifty-four Thousand Dollars ($54,000.00)'
+      citation: 'Miss. Code § 25-3-13(1)(h) (Laws 2022, SB 2719)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Base statutory ceiling by county total assessed valuation ($33,500 to $54,000 across eight tiers under § 25-3-13(1)); boards may approve an additional $2,000 increase from Jan. 1, 2024 under § 25-3-13(2).'
+
+  - key: ms-county-justice-court-judges
+    office_types: [justice-of-the-peace]
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^justice-court-judge.*$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_min:
+      amount_cents: 1440000
+      period: year
+      annual_floor_cents: 1440000
+      source_url: https://billstatus.ls.state.ms.us/documents/2020/html/HB/0400-0499/HB0415SG.htm
+      quote: '(k) In counties with a population of eight thousand (8,000) or less, a salary of Fourteen Thousand Four Hundred Dollars ($14,400.00).'
+      citation: 'Miss. Code § 25-3-36(1)(k), (2) (Laws 2020, HB 415)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base schedule floor; under § 25-3-36(2) each justice court judge receives the greater of the county supervisor salary or 103% of the § 25-3-36(1) population-bracket schedule ($14,400 to $55,559 base).'
