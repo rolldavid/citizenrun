@@ -2268,7 +2268,7 @@ describe('Live readers and s09-local placement', () => {
         source_url: 'https://example.gov/berks.pdf',
         quote: 'Berks County | Central | School Director | Ellis Generic | 900 votes',
       },
-    ];
+    ] as unknown as DirectoryHolder[];
 
     const placed = paMunicipalElectionSeats({
       rows: holders,
