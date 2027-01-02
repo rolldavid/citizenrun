@@ -26,7 +26,7 @@ import { load } from 'cheerio';
 import type { CountyLocalDirectoryEntry } from '../../lib/data-files.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import {
-  cleanHolder,
+  cleanHolderWithNameFallback,
   finalizeDirectoryRead,
   isPdfBytes,
   normalizeCase,
@@ -37,7 +37,6 @@ import {
 import { isHeldByWiSpringTurnover } from './mi-wi-county-books.ts';
 import {
   directoryRow,
-  holderName,
   officialUrl,
   readFailure,
   rowCarriesContact,
@@ -312,7 +311,7 @@ function parsePerson(raw: string): HolderName | null {
     return null;
   }
   const normalized = /^[A-Z\s.'-]+$/u.test(cleaned) ? normalizeCase(cleaned) : cleaned;
-  const parsed = cleanHolder(normalized) ?? holderName(normalized);
+  const parsed = cleanHolderWithNameFallback(normalized);
   if (parsed === null || FIRM_RE.test(parsed.full)) return null;
   return parsed;
 }

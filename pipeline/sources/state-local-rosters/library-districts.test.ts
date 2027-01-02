@@ -1,11 +1,14 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import type { RunContext } from '../../lib/runner.ts';
 import {
   LIBRARY_DISTRICT_BOARDS,
   SOURCE_IDS,
   classifyLibraryGovernance,
   computeLibraryPetitionThreshold,
+  loadLibraryDistrictTargets,
   parseLibraryDistrictBoardHtml,
   parseLibraryElectionNotice,
+  readLibraryDistrictBoards,
 } from './library-districts.ts';
 
 describe('library-districts (CR-25)', () => {
@@ -316,5 +319,25 @@ describe('library-districts (CR-25)', () => {
     expect(nopl.electionDate).toBe('2026-10-07');
     expect(nopl.reportedOpenings).toBe(2);
     expect(nopl.presentVacancies).toBe(0);
+  });
+
+  it('loads verified targets for ID, IL, NY, and OR and fails instead of returning ok on empty targets', async () => {
+    for (const st of ['ID', 'IL', 'NY', 'OR'] as const) {
+      const targets = loadLibraryDistrictTargets(st);
+      expect(targets.length, st).toBeGreaterThan(0);
+      expect(targets.every((t) => t.state === st && t.url.startsWith('https://'))).toBe(true);
+    }
+
+    const warn = vi.fn();
+    const ctx = {
+      today: '2026-12-30',
+      log: { info: vi.fn(), warn, error: vi.fn() },
+    } as unknown as RunContext;
+    const res = await readLibraryDistrictBoards(ctx, 'IL');
+    expect(res).toEqual({ kind: 'failed', directory: LIBRARY_DISTRICT_BOARDS.key });
+    expect(warn).toHaveBeenCalledWith('roster.empty_targets', {
+      directory: LIBRARY_DISTRICT_BOARDS.key,
+      state: 'IL',
+    });
   });
 });

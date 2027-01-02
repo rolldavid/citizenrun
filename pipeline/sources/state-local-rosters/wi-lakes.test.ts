@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import type { RunContext } from '../../lib/runner.ts';
 import { disambiguateDistrictByCounty } from './district-service-crosswalk.ts';
 import {
   SOURCE_IDS,
@@ -9,6 +10,7 @@ import {
   classifyWiLakeElectorate,
   crosswalkWiLakeDistricts,
   evaluateAgendaElectionMention,
+  loadWiLakeDistrictTargets,
   normalizeWiLakeTermEnd,
   parseLakeOnalaskaVacancy,
   parseRockKoshkonongPacket,
@@ -17,6 +19,7 @@ import {
   parseUwLakesIndexCards,
   parseWiDorSpecialDistrictLines,
   parseWiLakeBoardHtml,
+  readWiLakeDistricts,
   reconcileBearLakeBoard,
   reconcileNepcoBoard,
   resolveWiLakeBoardSize,
@@ -545,5 +548,23 @@ describe('wi-lakes (CR-07 + CR-16)', () => {
       { name: 'Alice Rivera', role: 'Chair' },
       { name: 'Devon Carter', role: 'Treasurer' },
     ]);
+  });
+
+  it('loads verified WI lake district targets and fails instead of returning ok on empty targets', async () => {
+    const targets = loadWiLakeDistrictTargets();
+    expect(targets.length).toBeGreaterThanOrEqual(17);
+    expect(targets.every((t) => t.url.startsWith('https://'))).toBe(true);
+
+    const warn = vi.fn();
+    const ctx = {
+      today: '2026-12-30',
+      log: { info: vi.fn(), warn, error: vi.fn() },
+    } as unknown as RunContext;
+    const res = await readWiLakeDistricts(ctx);
+    expect(res).toEqual({ kind: 'failed', directory: WI_LAKE_DISTRICTS.key });
+    expect(warn).toHaveBeenCalledWith('roster.empty_targets', {
+      directory: WI_LAKE_DISTRICTS.key,
+      state: 'WI',
+    });
   });
 });

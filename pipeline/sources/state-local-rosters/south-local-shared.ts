@@ -4,10 +4,9 @@
 import { inflateRawSync } from 'node:zlib';
 import { load } from 'cheerio';
 import { looksPersonal, nameKey } from '@citizenrun/shared';
-import { cleanHolder, normalizeCase } from './batch23-shared.ts';
+import { cleanHolderWithNameFallback, normalizeCase } from './batch23-shared.ts';
 import {
   directoryRow,
-  holderName,
   rowCarriesContact,
   words,
   type DirectoryRow,
@@ -166,7 +165,7 @@ export function parseSouthPerson(raw: string): HolderName | null {
   if (text === text.toUpperCase() && /[A-Z]{2}/u.test(text)) {
     text = normalizeCase(text);
   }
-  const clean = cleanHolder(text) ?? holderName(text);
+  const clean = cleanHolderWithNameFallback(text);
   if (clean === null || clean.first === '' || clean.last === '') return null;
   if (VACANT_RE.test(clean.full) || SOUTH_REJECT_STAFF_RE.test(clean.full)) return null;
   return clean;

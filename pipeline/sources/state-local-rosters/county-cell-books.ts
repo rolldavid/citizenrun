@@ -10,7 +10,7 @@ import type { CountyLocalDirectoryEntry } from '../../lib/data-files.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { isTermCurrentForElection } from '../../stages/local/roster-retention.ts';
 import {
-  cleanHolder,
+  cleanHolderWithNameFallback,
   finalizeDirectoryRead,
   isPdfBytes,
   pdfPageLines,
@@ -19,7 +19,6 @@ import {
 } from './batch23-shared.ts';
 import {
   directoryRow,
-  holderName,
   isTermEndBeyondReaderFloor,
   readFailure,
   rowCarriesContact,
@@ -1196,8 +1195,8 @@ export function parseCountyCellBookPages(
   );
   const rows: DirectoryRow[] = [];
   for (const t of taken) {
-    // `cleanHolder` refuses certain surnames like Lane or month names; `personIn` already validated.
-    const holder = cleanHolder(t.name) ?? holderName(t.name);
+    // `cleanHolderWithNameFallback` allows month/street names like April or Lane while still refusing office/page words.
+    const holder = cleanHolderWithNameFallback(t.name);
     if (holder === null || holder.first === null || holder.last === null) continue;
     const row = directoryRow({
       directory: entry.directory,
