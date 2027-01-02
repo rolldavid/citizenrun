@@ -2233,7 +2233,6 @@ export function evaluatePageGateShadow(
     kind: unit.kind,
     state: unit.state ?? state,
     county: unit.identity?.county ?? unit.county ?? null,
-    zip: unit.identity?.zip ?? unit.zip ?? null,
   };
   const checked = routeAndCheckPages(routerUnit, downloaded, {
     sameNameElsewhere: unit.duplicateNameInState === true,

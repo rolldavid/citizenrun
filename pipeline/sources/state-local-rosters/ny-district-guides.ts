@@ -764,13 +764,26 @@ const nyGuideTargetsCache = new Map<string, readonly NyDistrictGuideTarget[]>();
 export function loadNySchoolDistrictGuideTargets(
   dir: string = dataDir(),
 ): readonly NyDistrictGuideTarget[] {
-  let cached = nyGuideTargetsCache.get(dir);
-  if (cached === undefined) {
-    const raw = readFileSync(join(dir, 'ny-school-district-guide-targets.json'), 'utf8');
-    cached = NyDistrictGuideTargetsFileSchema.parse(JSON.parse(raw)).targets;
-    nyGuideTargetsCache.set(dir, cached);
-  }
-  return cached;
+  const existing = nyGuideTargetsCache.get(dir);
+  if (existing !== undefined) return existing;
+  const raw = readFileSync(join(dir, 'ny-school-district-guide-targets.json'), 'utf8');
+  const parsed = NyDistrictGuideTargetsFileSchema.parse(JSON.parse(raw)).targets.map(
+    (item): NyDistrictGuideTarget => ({
+      districtName: item.districtName,
+      county: item.county,
+      url: item.url,
+      expectedSchoolYear: item.expectedSchoolYear,
+      layout: item.layout,
+      ...(item.holdUnconfirmedSecretary !== undefined
+        ? { holdUnconfirmedSecretary: item.holdUnconfirmedSecretary }
+        : {}),
+      ...(item.corroboratedSurnames !== undefined
+        ? { corroboratedSurnames: item.corroboratedSurnames }
+        : {}),
+    }),
+  );
+  nyGuideTargetsCache.set(dir, parsed);
+  return parsed;
 }
 
 /**

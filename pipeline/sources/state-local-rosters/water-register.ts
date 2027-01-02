@@ -821,7 +821,17 @@ export function loadWaterRegisterTargets(
   if (all === undefined) {
     const raw = readFileSync(join(dir, 'water-register-targets.json'), 'utf8');
     const parsed = WaterRegisterTargetsFileSchema.parse(JSON.parse(raw));
-    all = parsed.targets;
+    all = parsed.targets.map((item): WaterRegisterSystemTarget => ({
+      state: item.state,
+      waterSystemNo: item.waterSystemNo,
+      pageQuery: item.pageQuery,
+      systemName: item.systemName,
+      unitKind: item.unitKind,
+      unitName: item.unitName,
+      county: item.county,
+      ...(item.unitKey !== undefined ? { unitKey: item.unitKey } : {}),
+      ...(item.officeType !== undefined ? { officeType: item.officeType } : {}),
+    }));
     waterRegisterTargetsCache.set(dir, all);
   }
   return all.filter((target) => target.state === state);

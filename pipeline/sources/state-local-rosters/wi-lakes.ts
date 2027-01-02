@@ -1706,13 +1706,22 @@ const wiLakeTargetsCache = new Map<string, readonly WiLakeDistrictTarget[]>();
 export function loadWiLakeDistrictTargets(
   dir: string = dataDir(),
 ): readonly WiLakeDistrictTarget[] {
-  let cached = wiLakeTargetsCache.get(dir);
-  if (cached === undefined) {
-    const raw = readFileSync(join(dir, 'wi-lake-district-targets.json'), 'utf8');
-    cached = WiLakeDistrictTargetsFileSchema.parse(JSON.parse(raw)).targets;
-    wiLakeTargetsCache.set(dir, cached);
-  }
-  return cached;
+  const existing = wiLakeTargetsCache.get(dir);
+  if (existing !== undefined) return existing;
+  const raw = readFileSync(join(dir, 'wi-lake-district-targets.json'), 'utf8');
+  const parsed = WiLakeDistrictTargetsFileSchema.parse(JSON.parse(raw)).targets.map(
+    (item): WiLakeDistrictTarget => ({
+      taxCode: item.taxCode,
+      name: item.name,
+      counties: item.counties,
+      url: item.url,
+      governanceText: item.governanceText,
+      ...(item.bylawText !== undefined ? { bylawText: item.bylawText } : {}),
+      ...(item.asOf !== undefined ? { asOf: item.asOf } : {}),
+    }),
+  );
+  wiLakeTargetsCache.set(dir, parsed);
+  return parsed;
 }
 
 /**
