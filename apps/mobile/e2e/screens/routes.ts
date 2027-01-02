@@ -8412,6 +8412,21 @@ export const SCREENS: ScreenEntry[] = [
   },
   { id: 'messages-room-undecided', path: '/dev/screens/messages-room/roomUndecided', auth: 'none' },
   {
+    id: 'messages-room-sealed-open',
+    path: '/dev/screens/messages-room/roomSealedOpen',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-sealed-empty',
+    path: '/dev/screens/messages-room/roomSealedEmpty',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-sealed-joining',
+    path: '/dev/screens/messages-room/roomSealedJoining',
+    auth: 'none',
+  },
+  {
     id: 'messages-room-sealed-leaving',
     path: '/dev/screens/messages-room/roomSealedLeaving',
     auth: 'none',
@@ -8536,6 +8551,11 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'messages-group-person', path: '/dev/screens/messages-group/groupPerson', auth: 'none' },
   { id: 'messages-group-admin', path: '/dev/screens/messages-group/groupAdmin', auth: 'none' },
   { id: 'messages-group-remove', path: '/dev/screens/messages-group/groupRemove', auth: 'none' },
+  {
+    id: 'messages-group-sealed-remove',
+    path: '/dev/screens/messages-group/groupSealedRemove',
+    auth: 'none',
+  },
   {
     id: 'messages-group-new-owner',
     path: '/dev/screens/messages-group/groupNewOwner',

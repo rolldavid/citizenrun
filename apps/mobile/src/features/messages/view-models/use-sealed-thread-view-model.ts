@@ -1,52 +1,30 @@
 import { MESSAGE_BODY_MAX_CODE_POINTS, newId } from '@citizenrun/shared';
-import type { ConversationView, ErrorCode, SharedItem, UserSummary } from '@citizenrun/shared';
+import type { ConversationView, SharedItem, UserSummary } from '@citizenrun/shared';
 import { useQueryClient } from '@tanstack/react-query';
-import { useFocusEffect, useIsFocused, useRouter } from 'expo-router';
+import { useIsFocused, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useBlockFlow, useReportFlow } from '@/features/safety';
 import { useAccountReport, useChatDetails } from '@/features/sealed';
-import type { ChatNote, ChatSeal, FirstChat } from '@/features/sealed';
+import type { ChatNote, ChatSeal } from '@/features/sealed';
 import { useMe } from '@/features/system';
 import { useAppFocused } from '@/lib/app-activity';
 import { CHATS_PATH, dmPath } from '@/lib/chat-paths';
-import { usePasskeyStanding } from '@/lib/chats-passkey';
-import type { ChatsPasskey } from '@/lib/chats-passkey';
-import { withoutChats } from '@/lib/chats-questions';
-import { useOpening } from '@/lib/chats-unlock';
-import { wakeReminder } from '@/lib/reminder-rhythm';
 import { heldPrivately, isSomebodyElse, privateStandingOf } from '@/lib/protected-chats';
-import type {
-  ChatOnScreen,
-  ChatView,
-  LineView,
-  OpenChats,
-  ProtectedContent,
-} from '@/lib/protected-chats';
-import { publicPageUrl } from '@/lib/navigation';
-import type { PublicPagePath } from '@/lib/navigation';
+import type { ChatOnScreen, ChatView, LineView, OpenChats } from '@/lib/protected-chats';
 import { PRIVATE_FILES_OPEN } from '@/lib/private-files';
 import { useNow } from '@/lib/now';
 import { dropAnswer, dropYes, noteYes } from '@/lib/private-chats-note';
-import { liveThread } from '@/lib/realtime';
 import { liveKeys } from '@/lib/realtime/query-keys';
 import { assertRouterPath } from '@/lib/router-path';
 import { holdSession } from '@/lib/session-generation';
 import { recipientFor, takePendingShare } from '@/lib/share-handoff';
-import {
-  failureCode,
-  querySource,
-  readApiFailure,
-  useIsOnline,
-  viewStateOf,
-} from '@/lib/view-models/query';
+import { querySource, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import type { QuerySource } from '@/lib/view-models/query';
 import { push } from '@/platform/push';
 
 import type { ChatAttachmentKind } from '../data/chat-types';
-import { keepPrivateDraft, privateDraft } from '../data/private-drafts';
 import { noteRead } from '../data/private-sent-files';
-import { dropDraft, storedDraft } from '../data/use-draft';
 import {
   invalidateConversationLists,
   useConversationActions,
@@ -68,11 +46,8 @@ import { pagedStatus, userEntryFor } from './inbox.build';
 import { mayLearnOfMe } from './may-learn';
 import {
   chatFor,
-  contentsOf,
-  lineToMark,
   linesOf,
   placedTexts,
-  refusalCode,
   refusedFor,
   shutHere,
   sealedLines,
@@ -82,7 +57,6 @@ import {
   undrawnIn,
   withOld,
 } from './sealed-thread.build';
-import type { SealedBinders } from './sealed-thread.build';
 import {
   composerState,
   parseThreadRoute,
@@ -92,9 +66,22 @@ import {
 import type { ThreadReady, ThreadToast, ThreadViewModel } from './thread.types';
 import { useChatFiles } from './use-chat-files';
 import type { FilesNotice } from './use-chat-files';
-import type { Starting } from './use-fresh-start';
 import { useOldMessages } from './use-old-messages';
 import { usePrivateFiles } from './use-private-files';
+import {
+  WITHOUT_PASSKEY,
+  codeOf,
+  useBeforeChat,
+  useConfirmed,
+  useParts,
+  usePrivateDraft,
+  useReading,
+  useSealedBinders,
+  useSendLine,
+  useShut,
+  wordsBack,
+} from './use-sealed-page';
+import type { Keeping } from './use-sealed-page';
 
 /** So many of the newest lines tell whether something came in. */
 const NEWEST = 20;
@@ -141,45 +128,18 @@ const FRESH: Local = {
 
 type Latest = {
   chat: ChatView | null;
-  opened: ChatOnScreen | null;
-  isConfirmed: boolean;
   lines: readonly LineView[];
-  appFocused: boolean;
 };
-
-const NOT_YET: Latest = {
-  chat: null,
-  opened: null,
-  isConfirmed: false,
-  lines: [],
-  appFocused: false,
-};
+const NOT_YET: Latest = { chat: null, lines: [] };
 
 const nothing = (): void => undefined;
 const EVERY_KIND: readonly ChatAttachmentKind[] = ['photo', 'video', 'file'];
 const NO_KIND: readonly ChatAttachmentKind[] = [];
 
-/** What a question to the chats failed with, in the app's own codes. */
-function codeOf(error: unknown): ErrorCode {
-  const { code, detail } = error as { code?: unknown; detail?: unknown };
-  const named = [detail, code].flatMap((one) =>
-    typeof one === 'string' ? [refusalCode(one)] : [],
-  );
-  return named.find((one) => one !== null) ?? failureCode(readApiFailure(error));
-}
-
 function replaceWith(router: ReturnType<typeof useRouter>, path: string): void {
   assertRouterPath(path);
   router.replace(path);
 }
-
-/** Words that could not be stored for sure, and the texts they became: sent again, they are the same. */
-type Unsent = {
-  person: string;
-  body: string;
-  sharing: SharedItem | null;
-  parts: readonly { message: string; content: ProtectedContent }[];
-};
 
 /** So long after nothing could be confirmed the person is told to ask the other one. */
 const ASK_AFTER_MS = 3_600_000;
@@ -248,49 +208,12 @@ function isGivenAway(drawn: ChatOnScreen | null, chats: readonly ChatView[] | un
   return (chats ?? []).some(({ chat, other }) => chat === drawn.chat && other !== drawn.person);
 }
 
-/**
- * Whether the device has said, since this page came to the front, whose chat it is and what stands in
- * it. What is drawn from before says nothing of now, nor of the chat that has taken its place.
- */
-function useConfirmed(
-  isInFront: boolean,
-  chat: string | null,
-  { refetch, isError }: Pick<ReturnType<typeof useSealedThread>, 'refetch' | 'isError'>,
-): boolean {
-  const visit = useMemo(() => (isInFront && chat !== null ? { chat } : null), [isInFront, chat]);
-  const [confirmed, setConfirmed] = useState<typeof visit>(null);
-  useEffect(() => {
-    if (visit === null || isError) return;
-    refetch().then(
-      ({ isSuccess }) => {
-        if (isSuccess) setConfirmed(visit);
-      },
-      () => undefined,
-    );
-  }, [isError, refetch, visit]);
-  return visit !== null && confirmed === visit;
-}
-
-/** The passkey that keeps the chats, and what comes before the first one somebody starts or accepts. */
-type Keeping = {
-  way: ChatsPasskey | null;
-  onFirst: (first: FirstChat) => void;
-  /** Begins the chats of an account that never had any. */
-  starting?: Starting;
-};
-const WITHOUT_PASSKEY: Keeping = {
-  way: null,
-  onFirst: ({ go }) => {
-    go();
-  },
-};
-
 /** SCR-messages-id of a private chat: its texts come from this device, who it is with from the server. */
 export function useSealedThreadViewModel(
   routeId: string,
   open: OpenChats,
   onSync: (isHere: boolean) => void,
-  { way, onFirst, starting }: Keeping = WITHOUT_PASSKEY,
+  keeping: Keeping = WITHOUT_PASSKEY,
 ): ThreadViewModel {
   const { chats, place } = open;
   const route = useMemo(() => parseThreadRoute(routeId), [routeId]);
@@ -512,27 +435,17 @@ export function useSealedThreadViewModel(
     onFailed: showFailure,
   });
 
-  const bind = useMemo<SealedBinders>(
-    () => ({
-      retry: (message) => {
-        chats.sendAgain({ message }).catch(showFailure);
-      },
-      discard: (message) => {
-        chats
-          .discard({ message })
-          .then((isGone) => {
-            // It may have been had: then it can only be deleted for both.
-            if (!isGone) setLocal((now) => ({ ...now, removing: message }));
-            else if (account !== null) dropAnswer(account, message);
-          })
-          .catch(showFailure);
-      },
-      remove: (message) => {
-        if (opened !== null) chats.remove({ chat: opened, message }).catch(onFailed);
-      },
-    }),
-    [account, chats, opened, onFailed, showFailure],
-  );
+  const onHad = useCallback((message: string) => {
+    setLocal((now) => ({ ...now, removing: message }));
+  }, []);
+  const bind = useSealedBinders({
+    chats,
+    account,
+    opened,
+    onHad,
+    onFailed: showFailure,
+    onRemoveFailed: onFailed,
+  });
 
   // A request the device has just opened arrives on a page that stands already: it stays, with whatever is
   // open on it, while the first lines are read.
@@ -597,11 +510,14 @@ export function useSealedThreadViewModel(
       ? 'unsure'
       : shutHere({ device: device.data, chat, lines, isOld: place === 'nextVersion' });
   const hasThemHere = place === 'here' && device.data?.state !== 'new';
-  const { hasPasskey } = usePasskeyStanding(way);
-  const opening = useOpening(way, account);
-  const onFresh = useCallback(() => {
-    onSync(hasThemHere);
-  }, [hasThemHere, onSync]);
+  const shutSeal = useShut({
+    reason: shut,
+    device: device.data,
+    account,
+    hasThemHere,
+    onSync,
+    keeping,
+  });
   const { removing } = local;
   const onRemovingClose = useCallback(() => {
     setLocal((now) => ({ ...now, removing: null }));
@@ -639,16 +555,7 @@ export function useSealedThreadViewModel(
           },
     saving: held.saving,
     standing: drawn.standing,
-    shut:
-      shut === null
-        ? null
-        : shut === 'notLinked'
-          ? starting !== undefined && withoutChats(device.data) === 'first'
-            ? { reason: 'locked', isFirst: true, state: starting.state, onOpen: starting.onStart }
-            : hasPasskey === true
-              ? { reason: 'locked', state: opening.state, onOpen: opening.onOpen }
-              : { reason: shut, onSync: onFresh }
-          : { reason: shut },
+    shut: shutSeal,
     onDetails,
     report,
     onReport,
@@ -661,13 +568,7 @@ export function useSealedThreadViewModel(
   const toConfirm = isLost ? null : (opened?.chat ?? null);
   const isConfirmed = useConfirmed(appFocused, toConfirm, thread);
   useEffect(() => {
-    latest.current = {
-      chat,
-      opened,
-      isConfirmed,
-      lines,
-      appFocused,
-    };
+    latest.current = { chat, lines };
   });
 
   const { mode } = composer;
@@ -755,26 +656,9 @@ export function useSealedThreadViewModel(
   useEffect(() => {
     if (!asks) yes.current = null;
   }, [asks]);
-  // What is sent here goes one after the other, in the order of the presses.
-  const line = useRef<Promise<void>>(Promise.resolve());
-  // Chats with a yes or a text of this person in them, but for this one.
-  const chatId = chat?.chat ?? null;
-  const begunBefore = (list.data ?? []).filter(
-    ({ isRequest, last, chat: one }) => !isRequest && last !== null && one !== chatId,
-  ).length;
-  const isBegun = chat?.isRequest === false && chat.last !== null;
-  /** The first chat somebody starts or accepts may ask for a passkey first, and the second reminds of it. */
-  const beforeChat = useCallback(
-    (go: () => void, onDropped?: () => void) => {
-      if (isBegun || begunBefore > 1) go();
-      else if (begunBefore === 1) {
-        if (way !== null && account !== null) wakeReminder(account, new Date());
-        go();
-      } else onFirst({ name: otherName, go, ...(onDropped === undefined ? {} : { onDropped }) });
-    },
-    [account, begunBefore, isBegun, onFirst, otherName, way],
-  );
-  const unsent = useRef<Unsent | null>(null);
+  const inLine = useSendLine();
+  const { partsOf, onUnsent } = useParts();
+  const beforeChat = useBeforeChat({ chat, list: list.data, name: otherName, account, keeping });
   const keysSince = person?.changedAt ?? null;
   const isScreenInFront = useIsFocused();
   const {
@@ -805,15 +689,11 @@ export function useSealedThreadViewModel(
       const bringBack = (): void => {
         // Of a session that is over nothing is kept.
         if (!isHere()) return;
-        const typed = privateDraft(otherId);
-        keepPrivateDraft(otherId, typed === '' ? text : `${text}\n${typed}`);
+        wordsBack(otherId, text);
         setLocal((now) => ({ ...now, sharing: shared, returned: now.returned + 1 }));
       };
-      const inLine = (send: () => Promise<void>, onLost: () => void): void => {
-        const sent = line.current.then(send);
-        line.current = sent.catch(nothing);
-        sent.catch((error: unknown) => {
-          if (!isHere()) return;
+      const sendInLine = (send: () => Promise<void>, onLost: () => void): void => {
+        inLine(send, (error) => {
           onLost();
           bringBack();
           if ((error as { code?: unknown }).code === 'content_invalid') {
@@ -848,7 +728,7 @@ export function useSealedThreadViewModel(
         };
         beforeChat(
           () => {
-            inLine(sendFile, takeBack);
+            sendInLine(sendFile, takeBack);
           },
           () => {
             takeBack();
@@ -857,14 +737,8 @@ export function useSealedThreadViewModel(
         );
         return;
       }
-      // The same id again changes nothing: what was stored after all does not go out twice.
-      const { current: last } = unsent;
-      const isLast = last?.person === otherId && last.body === body && last.sharing === sharing;
-      const parts = isLast
-        ? last.parts
-        : contentsOf(body, sharing, (href) => publicPageUrl(href as PublicPagePath)).map(
-            (content) => ({ message: newId(), content }),
-          );
+      const words = { to: otherId, body, sharing };
+      const parts = partsOf(words);
       if (parts.length === 0) return;
       const ids = parts.map(({ message }) => message);
       setLocal((now) => ({
@@ -894,11 +768,11 @@ export function useSealedThreadViewModel(
         if (asking !== null) sayYes(asking).catch(onFailed);
       };
       const onLost = (): void => {
-        unsent.current = { person: otherId, body, sharing, parts };
+        onUnsent(words, parts);
         if (account !== null) for (const message of ids) dropAnswer(account, message);
       };
       beforeChat(() => {
-        inLine(send, onLost);
+        sendInLine(send, onLost);
       }, bringBack);
     },
     [
@@ -913,10 +787,13 @@ export function useSealedThreadViewModel(
       files,
       giveBack,
       handOver,
+      inLine,
       keysSince,
       onFailed,
+      onUnsent,
       opened,
       otherId,
+      partsOf,
       sayYes,
       sharing,
       showToast,
@@ -935,61 +812,33 @@ export function useSealedThreadViewModel(
     });
   }, [askerChat, beforeChat, onFailed, sayYes]);
 
-  // Reading: the furthest message on screen, while the app and this chat are in front.
-  const visible = useRef<ReadonlySet<string>>(new Set());
-  const marked = useRef<string | null>(null);
-  const isFocused = useRef(false);
-  const maybeMark = useCallback(() => {
-    const { chat: own, opened: named, lines: held, appFocused: inFront } = latest.current;
-    if (named === null || !inFront || !latest.current.isConfirmed || !isFocused.current) return;
-    const line = lineToMark(own, held, { visible: visible.current, marked: marked.current });
-    if (line === null) return;
-    marked.current = line.key;
-    chats.markRead({ chat: named, upTo: line.stands }).catch((error: unknown) => {
-      marked.current = null;
-      if (isSomebodyElse(error)) onSomebodyElse();
-    });
-  }, [chats, onSomebodyElse]);
-  useEffect(() => {
-    maybeMark();
-  }, [lines, chat, appFocused, isConfirmed, maybeMark]);
+  const onShown = useReading({
+    chats,
+    chat,
+    opened,
+    lines,
+    isConfirmed,
+    appFocused,
+    address: conversationId,
+    onSomebodyElse,
+  });
   const { onVisibleChange: showOld } = old;
   const { onVisible: showFiles } = held;
   const onVisibleChange = useCallback(
     (ids: readonly string[]) => {
-      visible.current = new Set(ids);
-      maybeMark();
+      onShown(ids);
       showOld(ids);
       showFiles(ids);
     },
-    [maybeMark, showFiles, showOld],
+    [onShown, showFiles, showOld],
   );
-  useFocusEffect(
-    useCallback(() => {
-      isFocused.current = true;
-      if (conversationId !== null) liveThread.set(conversationId);
-      maybeMark();
-      return () => {
-        isFocused.current = false;
-        if (conversationId !== null && liveThread.get() === conversationId) liveThread.set(null);
-      };
-    }, [conversationId, maybeMark]),
-  );
-
   // What is typed is for this one person: under another name the field is another one, and empty. Words
   // typed before this chat was private are still there, and leave the disk with the next key. They are
   // for whom the page was drawn with first.
   const hasOldDraft = conversationId !== null && (local.firstWith ?? otherId) === otherId;
-  const readDraft = useCallback((): string => {
-    const now = otherId === null ? '' : privateDraft(otherId);
-    return now === '' && hasOldDraft ? storedDraft(conversationId) : now;
-  }, [conversationId, hasOldDraft, otherId]);
-  const onDraftChange = useCallback(
-    (text: string) => {
-      if (otherId !== null) keepPrivateDraft(otherId, text);
-      if (hasOldDraft) dropDraft(conversationId);
-    },
-    [conversationId, hasOldDraft, otherId],
+  const { readDraft, onDraftChange } = usePrivateDraft(
+    otherId,
+    hasOldDraft ? conversationId : null,
   );
 
   const muted = conversation?.muted ?? false;

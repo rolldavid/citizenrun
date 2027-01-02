@@ -51,10 +51,16 @@ export function DeleteConversationDialog({
 export function RemoveMessageDialog({
   open,
   inRoom = false,
+  isSealed = false,
   sealedWith = null,
   onCancel,
   onConfirm,
-}: ConfirmProps & SealedProps & { inRoom?: boolean }): JSX.Element {
+}: ConfirmProps &
+  SealedProps & {
+    inRoom?: boolean;
+    /** Of a private group: no report can include it. */
+    isSealed?: boolean;
+  }): JSX.Element {
   const { t } = useInboxT();
   return (
     <Dialog
@@ -66,7 +72,9 @@ export function RemoveMessageDialog({
         sealedWith !== null
           ? t('sealed:remove', { name: sealedWith })
           : inRoom
-            ? t('messages:remove.bodyRoom')
+            ? isSealed
+              ? t('sealed:removeGroup')
+              : t('messages:remove.bodyRoom')
             : t('messages:remove.body')
       }
       actions={[

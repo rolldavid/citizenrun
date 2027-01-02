@@ -3,12 +3,16 @@ import type { ErrorCode } from '@citizenrun/shared';
 import { useIsFocused, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { useMe } from '@/features/system';
+import { useOpenGroups } from '@/lib/private-groups-here';
+import { privateInvitation } from '@/lib/private-rooms';
 import { assertRouterPath } from '@/lib/router-path';
 
+import { useChosen } from '../data/private-groups';
 import { useGroupActions, useInvitations } from '../data/use-groups';
 
 import { chatPath } from './chat-paths';
-import type { InvitationsViewModel } from './inbox.types';
+import type { InvitationEntry, InvitationsViewModel } from './inbox.types';
 import type { SheetToast } from './new-chat.types';
 
 /** What this person was invited to, with the two answers. */
@@ -17,6 +21,19 @@ export function useInvitationsViewModel(): InvitationsViewModel {
   const actions = useGroupActions();
   const { data, isError, hasNextPage, isFetchingNextPage, isFetching, fetchNextPage, refetch } =
     useInvitations(true);
+  const groups = useOpenGroups(useMe().me);
+  const press = useChosen(groups);
+  const isPrivate = groups !== null;
+  const items = useMemo(
+    () =>
+      (data?.pages.flatMap((page) => page.invitations) ?? []).map((invitation): InvitationEntry => {
+        const own = isPrivate ? privateInvitation(invitation) : null;
+        return own === null
+          ? invitation
+          : { ...invitation, seal: { people: own.people, isFull: own.isFull } };
+      }),
+    [data, isPrivate],
+  );
   const [answering, setAnswering] = useState<InvitationsViewModel['answering']>(null);
   const [toast, setToast] = useState<SheetToast | null>(null);
   const isBusy = useRef(false);
@@ -34,13 +51,24 @@ export function useInvitationsViewModel(): InvitationsViewModel {
       if (isBusy.current) return;
       isBusy.current = true;
       setAnswering({ id, way });
+      const held = items.find((one) => one.id === id);
+      const room = held === undefined ? null : (privateInvitation(held)?.room ?? null);
+      // Of a private group this device hears the answer first, with the name that stood over it.
+      const accept = (): ReturnType<typeof actions.accept> =>
+        room === null || held === undefined
+          ? actions.accept(id)
+          : press({ do: 'join', room, inviter: held.inviter.id }, () => actions.accept(id));
+      const decline = (): Promise<void> =>
+        room === null
+          ? actions.decline(id)
+          : press({ do: 'decline', room }, () => actions.decline(id));
       const asked =
         way === 'decline'
-          ? actions.decline(id)
-          : actions.accept(id).then((room) => {
+          ? decline()
+          : accept().then((joined) => {
               // Who went on elsewhere finds the group in the list.
               if (!isHere.current) return;
-              const path: string = chatPath('group', room.id);
+              const path: string = chatPath('group', joined.id);
               assertRouterPath(path);
               router.push(path);
             });
@@ -59,10 +87,10 @@ export function useInvitationsViewModel(): InvitationsViewModel {
           setAnswering(null);
         });
     },
-    [actions, refetch, router],
+    [actions, items, press, refetch, router],
   );
   return {
-    items: useMemo(() => data?.pages.flatMap((page) => page.invitations) ?? [], [data]),
+    items,
     status: data !== undefined ? 'ready' : isError ? 'failed' : 'loading',
     more: hasNextPage ? (isFetchingNextPage ? 'loading' : 'idle') : null,
     answering,

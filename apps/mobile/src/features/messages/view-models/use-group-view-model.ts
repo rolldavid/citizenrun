@@ -7,14 +7,31 @@ import { useMe } from '@/features/system';
 import { assertRouterPath } from '@/lib/router-path';
 import { userHref } from '@/lib/view-models/user-href';
 
+import type { GroupAct, GroupPeople } from '@/lib/private-groups';
+import { accountOf } from '@/lib/private-rooms';
+import type { ChatOnScreen } from '@/lib/protected-chats';
+
+import type { Chosen } from '../data/private-groups';
 import { useGroupActions, useMembers, useSentInvitations } from '../data/use-groups';
 
-import { canChange, groupPeople } from './group.build';
+import { canChange, groupPeople, membersByKeys } from './group.build';
 import type { GroupEntry, GroupQuestion, GroupStep, GroupViewModel } from './group.types';
 import { nameErrorOf, refusedName, refusedPeople } from './new-chat.build';
 import type { SheetToast } from './new-chat.types';
 import { useChosenPeople } from './use-chosen-people';
 import { usePeopleSearch } from './use-people-search';
+
+/** A group that is private, as this device holds it. */
+export type GroupByKeys = {
+  /** Null while this device is not in it: then nothing of it can be changed here. */
+  chat: ChatOnScreen | null;
+  people: GroupPeople | null;
+  press: Chosen;
+};
+
+type Choice<Act = GroupAct> = Act extends { chat: ChatOnScreen } ? Omit<Act, 'chat'> : never;
+
+const codeIn = (error: unknown): unknown => (error as { code?: unknown } | null)?.code;
 
 /**
  * The sheet of a group: its members and what may be done about them, invitations, and its name. Each
@@ -26,18 +43,23 @@ export function useGroupViewModel({
   entry,
   onClose,
   onLeave,
+  byKeys = null,
 }: {
   room: RoomView;
   open: boolean;
   entry: GroupEntry;
   onClose: () => void;
   onLeave: () => void;
+  /** Null for a group that is not private. */
+  byKeys?: GroupByKeys | null;
 }): GroupViewModel {
   const router = useRouter();
   const viewerId = useMe().me?.id ?? null;
   const actions = useGroupActions();
   const roomId = room.id;
-  const runs = room.role !== 'member';
+  const chat = byKeys?.chat ?? null;
+  const canRun = byKeys === null || chat !== null;
+  const runs = canRun && room.role !== 'member';
   const [step, setStep] = useState<GroupStep>(entry);
   const [ref, setRef] = useState<string | null>(null);
   const [question, setQuestion] = useState<GroupQuestion | null>(null);
@@ -54,13 +76,16 @@ export function useGroupViewModel({
   const search = usePeopleSearch(open && step === 'invite', showError);
   const chosen = useChosenPeople(search);
   const { data } = members;
+  const listed = useMemo(() => data?.pages.flatMap((page) => page.members) ?? [], [data]);
+  const keys = byKeys?.people ?? null;
+  const isWhole = data !== undefined && !members.hasNextPage;
   const people = useMemo(
     () =>
-      groupPeople(data?.pages.flatMap((page) => page.members) ?? [], {
+      groupPeople(keys === null ? listed : membersByKeys(listed, keys, isWhole), {
         id: viewerId,
-        role: room.role,
+        role: canRun ? room.role : 'member',
       }),
-    [data, room.role, viewerId],
+    [canRun, isWhole, keys, listed, room.role, viewerId],
   );
   // The next pages come by themselves: a group is small, and somebody looks for one person in it.
   const { hasNextPage, isFetching, isError, fetchNextPage, refetch } = members;
@@ -83,7 +108,10 @@ export function useGroupViewModel({
       ask()
         .then(then, (error: unknown) => {
           if (refused?.(error) === true) return;
-          showError(error instanceof ApiError ? error.code : 'internal');
+          // The button was out of date: the members say what may be done now.
+          if (codeIn(error) !== 'not_allowed') {
+            showError(error instanceof ApiError ? error.code : 'internal');
+          }
           void refetch();
         })
         .finally(() => {
@@ -93,6 +121,23 @@ export function useGroupViewModel({
     },
     [refetch, showError],
   );
+  const press = byKeys?.press ?? null;
+  /** What was chosen with this press. In a private group this device hears of it first. */
+  const choose = useCallback(
+    (choice: Choice, ask: () => Promise<void>): Promise<void> =>
+      press === null || chat === null ? ask() : press({ ...choice, chat }, ask),
+    [chat, press],
+  );
+  /** The same about somebody of the group. */
+  const chooseOf = useCallback(
+    (target: string, of: (person: string) => Choice, ask: () => Promise<void>): Promise<void> => {
+      const held = listed.find((each) => each.ref === target);
+      const account = held === undefined ? null : accountOf(held);
+      return account === null ? ask() : choose(of(account), ask);
+    },
+    [choose, listed],
+  );
+  const invitations = sent.data?.invitations;
   const toMembers = useCallback(() => {
     setStep('members');
   }, []);
@@ -135,6 +180,7 @@ export function useGroupViewModel({
       [runs, sent.data],
     ),
     runs,
+    isSealed: byKeys !== null,
     person,
     question,
     search,
@@ -169,9 +215,18 @@ export function useGroupViewModel({
       (isAdmin: boolean) => {
         const target = latest.current.ref;
         if (target === null) return;
-        run(() => actions.setRole(roomId, target, isAdmin ? 'admin' : 'member'), toMembers);
+        const role = isAdmin ? 'admin' : 'member';
+        run(
+          () =>
+            chooseOf(
+              target,
+              (account) => ({ do: 'role', person: account, role }),
+              () => actions.setRole(roomId, target, role),
+            ),
+          toMembers,
+        );
       },
-      [actions, roomId, run, toMembers],
+      [actions, chooseOf, roomId, run, toMembers],
     ),
     onAsk: useCallback((next: 'remove' | 'owner') => {
       setQuestion(next);
@@ -180,18 +235,30 @@ export function useGroupViewModel({
     onConfirm: useCallback(() => {
       const { ref: target, question: asked } = latest.current;
       if (target === null || asked === null) return;
-      if (asked === 'remove') run(() => actions.removeMember(roomId, target), toMembers);
-      else if (asked === 'owner') run(() => actions.transfer(roomId, target), toMembers);
-      else {
-        run(
+      const handOver = (): Promise<void> =>
+        chooseOf(
+          target,
+          (account) => ({ do: 'handOver', person: account }),
           () => actions.transfer(roomId, target),
-          () => {
-            onClose();
-            onLeave();
-          },
         );
+      if (asked === 'remove') {
+        run(
+          () =>
+            chooseOf(
+              target,
+              (account) => ({ do: 'remove', people: [account] }),
+              () => actions.removeMember(roomId, target),
+            ),
+          toMembers,
+        );
+      } else if (asked === 'owner') run(handOver, toMembers);
+      else {
+        run(handOver, () => {
+          onClose();
+          onLeave();
+        });
       }
-    }, [actions, onClose, onLeave, roomId, run, toMembers]),
+    }, [actions, chooseOf, onClose, onLeave, roomId, run, toMembers]),
     onInvite: useCallback(() => {
       setStep('invite');
     }, []),
@@ -199,7 +266,7 @@ export function useGroupViewModel({
       const { ids } = latest.current;
       if (ids.length === 0) return;
       run(
-        () => actions.invite(roomId, ids),
+        () => choose({ do: 'invite', people: ids }, () => actions.invite(roomId, ids)),
         () => {
           clear();
           toMembers();
@@ -210,15 +277,20 @@ export function useGroupViewModel({
           return refused.length > 0;
         },
       );
-    }, [actions, clear, roomId, run, setRefused, toMembers]),
+    }, [actions, choose, clear, roomId, run, setRefused, toMembers]),
     onTakeBack: useCallback(
       (invitationId: string) => {
         run(
-          () => actions.withdraw(roomId, invitationId),
+          () => {
+            const held = invitations?.find(({ id }) => id === invitationId);
+            const account = held === undefined ? null : accountOf(held);
+            const ask = (): Promise<void> => actions.withdraw(roomId, invitationId);
+            return account === null ? ask() : choose({ do: 'remove', people: [account] }, ask);
+          },
           () => undefined,
         );
       },
-      [actions, roomId, run],
+      [actions, choose, invitations, roomId, run],
     ),
     onRename: useCallback(() => {
       setName(latest.current.title);

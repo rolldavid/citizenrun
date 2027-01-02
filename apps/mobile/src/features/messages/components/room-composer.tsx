@@ -122,7 +122,14 @@ export function RoomComposerBar({
     return <SealedBar shut={{ reason: 'unsure' }} otherName={null} />;
   }
   if (vm.question != null) return <RoomQuestionBar question={vm.question} stale={stale} />;
-  return <OpenBar composer={composer} readyFor={readyFor} focusRequest={focusRequest} />;
+  return (
+    <OpenBar
+      key={composer.returned ?? 0}
+      composer={composer}
+      readyFor={readyFor}
+      focusRequest={focusRequest}
+    />
+  );
 }
 
 /**

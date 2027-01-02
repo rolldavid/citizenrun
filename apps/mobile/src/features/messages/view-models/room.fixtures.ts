@@ -634,6 +634,26 @@ export const roomUndecided = member({
   seal: sealedFixtures.sealIn({ shut: { reason: 'undecided', onAsk: noop } }),
 });
 
+const AT_TOP = { key: 'encrypted', after: null, kind: 'encrypted' } as const;
+/** As its members see it on most days. */
+export const roomSealedOpen = member({
+  ...SEALED_GROUP,
+  seal: sealedFixtures.sealIn({ notes: [AT_TOP] }),
+});
+/** Just made, or just joined: what was written before is not here. */
+export const roomSealedEmpty = member({
+  ...SEALED_GROUP,
+  entries: [],
+  seal: sealedFixtures.sealIn({ notes: [AT_TOP] }),
+});
+/** The person said yes, and no device of the group has let this one in yet. */
+export const roomSealedJoining = member({
+  ...SEALED_GROUP,
+  room: { ...GROUP, role: 'member' },
+  onHandOver: null,
+  entries: [],
+  seal: sealedFixtures.sealIn({ notes: [AT_TOP], shut: { reason: 'joining' } }),
+});
 export const roomSealedLeaving = member({
   ...SEALED_GROUP,
   seal: sealedFixtures.sealIn({}),

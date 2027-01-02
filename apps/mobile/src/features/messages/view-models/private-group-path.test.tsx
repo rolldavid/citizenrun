@@ -1,0 +1,511 @@
+import type {
+  ConversationView,
+  GroupMember,
+  InvitationView,
+  Me,
+  RoomView,
+} from '@citizenrun/shared';
+import { act } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { writeMeToCache } from '@/features/system';
+import { CHATS_PATH } from '@/lib/chat-paths';
+import { showPrivateChats } from '@/lib/protected-chats';
+import { endSession } from '@/lib/session-generation';
+import { FIXTURE_USER_ID, fixtureMe } from '@/lib/view-models/__fixtures__/common';
+import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
+import { queryClient } from '@/platform/query-client';
+import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
+import type { ApiStub, StubMethod, StubReply } from '@/test/api-stub';
+import { privatePerson, privateText } from '@/test/private-chats';
+import { groupView, privateGroups } from '@/test/private-groups';
+import type { PrivateGroupsStub } from '@/test/private-groups';
+import { renderHookWithClient } from '@/test/render-hook';
+import { resetRouterMock, routerCalls } from '@/test/router-mock';
+
+import { ROOM_ID, roomServer } from '../data/__fixtures__/room-server';
+
+import type { RoomInvited, RoomMember, RoomViewModel } from './room.types';
+import { useGroupViewModel } from './use-group-view-model';
+import { useInvitationsViewModel } from './use-invitations-view-model';
+import { useNewChatViewModel } from './use-new-chat-view-model';
+import { usePrivateRoomViewModel } from './use-private-room-view-model';
+
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('a drawing of the app loads no asset');
+  },
+}));
+vi.mock('expo-constants', () => ({
+  default: { expoConfig: { extra: { variant: 'development' } } },
+}));
+
+// The way of the smallest private group, from its first press to its last, against a client and a server
+// that answer as it was agreed on: what was chosen goes to the device, then to the room, and then the device
+// hears how that went.
+
+const DANA = fixtureUser({
+  id: '01890000-0000-7000-8000-000000006a01',
+  handle: 'dana.okafor',
+  name: 'Dana Okafor',
+});
+const DANA_REF = '01890000-0000-7000-8000-000000006a11';
+const INVITED_BY_DANA = '01890000-0000-7000-8000-000000006a21';
+const AT = `/v1/rooms/${ROOM_ID}`;
+const WITH_DANA: ConversationView = {
+  id: '01890000-0000-7000-8000-000000006a31',
+  other: DANA,
+  state: 'active',
+  muted: false,
+  unread: false,
+  lastReadId: null,
+  otherLastReadId: null,
+  canSend: true,
+  requestMessagesLeft: null,
+  linksClickable: true,
+  unverifiedCandidate: false,
+  lastMessage: null,
+  createdAt: '2026-11-16T12:00:00.000Z',
+};
+const DONE: StubReply = { kind: 'empty', status: 204 };
+const ME: Me = {
+  ...fixtureMe(),
+  flags: {
+    ...fixtureMe().flags,
+    protectedChats: { enabled: true, message: null },
+    protectedGroups: { enabled: true, message: null },
+  },
+};
+
+let stub: ApiStub;
+let open: PrivateGroupsStub;
+/** The room as the server has it. */
+let room: RoomView;
+let isIn: boolean;
+let members: GroupMember[];
+let invitations: InvitationView[];
+/** Answers of the server in place of its own, once each. */
+let instead: Record<string, StubReply>;
+
+const own = (role: GroupMember['role']): GroupMember => ({
+  ref: '01890000-0000-7000-8000-000000006a10',
+  user: fixtureUser({ id: FIXTURE_USER_ID }),
+  account: FIXTURE_USER_ID,
+  role,
+});
+const dana = (role: GroupMember['role']): GroupMember => ({
+  ref: DANA_REF,
+  user: DANA,
+  account: DANA.id,
+  role,
+});
+
+function serve(): void {
+  const route = (method: StubMethod, path: string, reply: () => StubReply) => ({
+    method,
+    path,
+    reply: (): StubReply => {
+      if (method !== 'GET') open.asked.push(`${method} ${path.replace(AT, '/room')}`);
+      const key = `${method} ${path}`;
+      const given = instead[key];
+      Reflect.deleteProperty(instead, key);
+      return given ?? reply();
+    },
+  });
+  const access = (): StubReply =>
+    isIn ? json(200, { access: 'member', room }) : apiError(404, 'not_found');
+  const enter = (): StubReply => {
+    isIn = true;
+    invitations = [];
+    return json(200, { room });
+  };
+  stub.use([
+    route('GET', AT, access),
+    route('GET', `${AT}/members`, () => json(200, { members, nextCursor: null })),
+    route('GET', `${AT}/invitations`, () => json(200, { invitations: [] })),
+    route('GET', '/v1/invitations', () => json(200, { invitations, nextCursor: null })),
+    route('GET', '/v1/conversations', () => json(200, { items: [WITH_DANA], nextCursor: null })),
+    route('POST', '/v1/groups', () => {
+      isIn = true;
+      return json(201, { room, invitations: [] });
+    }),
+    route('POST', `${AT}/invitations`, () => json(201, { invitations: [] })),
+    route('DELETE', `${AT}/members/${DANA_REF}`, () => DONE),
+    route('POST', `${AT}/leave`, () => {
+      isIn = false;
+      return json(200, { epoch: 2 });
+    }),
+    route('POST', `/v1/invitations/${INVITED_BY_DANA}/accept`, enter),
+    route('POST', `/v1/invitations/${INVITED_BY_DANA}/decline`, () => {
+      invitations = [];
+      return DONE;
+    }),
+  ]);
+}
+
+async function settle(): Promise<void> {
+  for (let round = 0; round < 10; round += 1) {
+    await act(async () => {
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      });
+    });
+  }
+}
+async function run(action: () => void): Promise<void> {
+  act(action);
+  await settle();
+}
+
+const onSync = vi.fn<(isHere: boolean) => void>();
+async function openRoom() {
+  const hook = renderHookWithClient(() => usePrivateRoomViewModel(ROOM_ID, open, onSync));
+  await settle();
+  const vm = (): RoomViewModel => hook.result.current.vm;
+  const data = <Access extends 'member' | 'invited'>(access: Access) => {
+    const now = vm();
+    if (now.status !== 'ready' || now.data.access !== access) {
+      throw new Error(`expected ${access}, got ${JSON.stringify(now.status)}`);
+    }
+    return now.data as Extract<typeof now.data, { access: Access }>;
+  };
+  return {
+    vm,
+    member: (): RoomMember => data('member'),
+    invited: (): RoomInvited => data('invited'),
+    byKeys: () => hook.result.current.byKeys,
+    close: hook.unmount,
+  };
+}
+const last = (): string | null | undefined => routerCalls.at(-1)?.path;
+
+beforeEach(() => {
+  stub = installApiStub([]);
+  configureTestApiClient();
+  open = privateGroups(FIXTURE_USER_ID);
+  room = roomServer(0, {
+    kind: 'group',
+    subject: null,
+    title: 'Neighbors for Cedar Bend',
+    role: 'owner',
+    memberCount: 1,
+  }).room;
+  isIn = false;
+  members = [own('owner')];
+  invitations = [];
+  instead = {};
+  serve();
+  writeMeToCache(queryClient.get(), ME);
+  act(() => {
+    showPrivateChats({ status: 'open', open });
+  });
+});
+afterEach(() => {
+  act(() => {
+    endSession();
+  });
+  vi.unstubAllGlobals();
+  resetRouterMock();
+});
+
+const asInvited = (): void => {
+  room = { ...room, role: 'member', memberCount: 2 };
+  members = [dana('owner'), own('member')];
+  invitations = [
+    {
+      id: INVITED_BY_DANA,
+      groupName: room.title,
+      inviter: DANA,
+      roomId: ROOM_ID,
+      people: 1,
+      isFull: false,
+      createdAt: '2026-12-28T10:00:00.000Z',
+      expiresAt: '2027-01-11T10:00:00.000Z',
+    },
+  ];
+};
+
+describe('whoever makes a private group', () => {
+  it('makes the room, then begins the group with those who were chosen, and opens it', async () => {
+    const hook = renderHookWithClient(() =>
+      useNewChatViewModel({ open: true, sharing: null, onClose: () => undefined }),
+    );
+    await settle();
+    await run(() => {
+      hook.result.current.onGroup();
+    });
+    await run(() => {
+      hook.result.current.chosen.onToggle(DANA.id);
+    });
+    await run(() => {
+      hook.result.current.onName('Neighbors for Cedar Bend');
+    });
+    await run(hook.result.current.onCreate);
+    expect(open.asked).toEqual(['POST /v1/groups', `begin ${DANA.id} | ${FIXTURE_USER_ID}`]);
+    expect(last()).toBe(`${CHATS_PATH}/group/${ROOM_ID}`);
+    const page = await openRoom();
+    expect(page.member().seal?.shut).toBeNull();
+    expect(page.member().seal?.notes.map(({ kind }) => kind)).toEqual(['encrypted']);
+  });
+
+  it('begins it on its page where the app closed before, with everybody who is in the room', async () => {
+    isIn = true;
+    members = [own('owner'), dana('member')];
+    const page = await openRoom();
+    expect(open.asked).toEqual([`begin  | ${FIXTURE_USER_ID} ${DANA.id}`]);
+    expect(page.member().seal?.shut).toBeNull();
+  });
+
+  it('writes, reads what comes, and takes somebody out', async () => {
+    isIn = true;
+    room = { ...room, memberCount: 2 };
+    members = [own('owner'), dana('member')];
+    open.stands(ROOM_ID, groupView({ role: 'owner', leads: FIXTURE_USER_ID, count: 2 }));
+    const page = await openRoom();
+    await run(() => {
+      page.member().composer.onSend('Hello');
+    });
+    const sent = vi.mocked(open.chats.send).mock.calls[0]?.[0];
+    expect(sent).toMatchObject({
+      chat: { kind: 'group', chat: `chat-of-${ROOM_ID}` },
+      content: { t: 'text', body: 'Hello' },
+      replyTo: null,
+    });
+    open.now.lines = [
+      privateText({ message: 'one', body: 'Hello', isOwn: true, from: FIXTURE_USER_ID }),
+      privateText({ message: 'two', body: 'Hi', from: DANA.id, place: 2 }),
+    ];
+    await run(open.tell);
+    expect(
+      page.member().entries.map(({ message }) => [message.body, message.author?.handle]),
+    ).toEqual([
+      ['Hello', ME.handle],
+      ['Hi', 'dana.okafor'],
+    ]);
+
+    open.asked.length = 0;
+    const sheet = renderHookWithClient(() =>
+      useGroupViewModel({
+        room: page.member().room,
+        open: true,
+        entry: 'members',
+        onClose: () => undefined,
+        onLeave: () => undefined,
+        byKeys: page.byKeys(),
+      }),
+    );
+    await settle();
+    await run(() => {
+      sheet.result.current.onPerson(DANA_REF);
+    });
+    await run(() => {
+      sheet.result.current.onAsk('remove');
+    });
+    await run(sheet.result.current.onConfirm);
+    expect(open.asked).toEqual([
+      `act remove ${DANA.id}`,
+      `DELETE /room/members/${DANA_REF}`,
+      'acted yes',
+    ]);
+  });
+});
+
+describe('whoever is invited to a private group', () => {
+  it('joins from the list: the device hears the yes first, with the name that stood there', async () => {
+    asInvited();
+    const hook = renderHookWithClient(() => useInvitationsViewModel());
+    await settle();
+    expect(hook.result.current.items[0]?.seal).toEqual({ people: 1, isFull: false });
+    await run(() => {
+      hook.result.current.onAccept(INVITED_BY_DANA);
+    });
+    expect(open.asked).toEqual([
+      `act join ${DANA.id}`,
+      `POST /v1/invitations/${INVITED_BY_DANA}/accept`,
+      'acted yes',
+    ]);
+    expect(last()).toBe(`${CHATS_PATH}/group/${ROOM_ID}`);
+  });
+
+  it('sees who invites and how many there are, joins, waits, and is let in', async () => {
+    asInvited();
+    const page = await openRoom();
+    expect(page.invited()).toMatchObject({
+      name: 'Neighbors for Cedar Bend',
+      people: 1,
+      isFull: false,
+      answering: null,
+    });
+    expect(page.invited().inviter?.handle).toBe('dana.okafor');
+    await run(() => {
+      page.invited().onJoin?.();
+    });
+    expect(page.member().seal?.shut).toEqual({ reason: 'joining' });
+    expect(page.member().entries).toEqual([]);
+    await run(() => {
+      open.stands(ROOM_ID, groupView({ leads: DANA.id, count: 2 }));
+    });
+    expect(page.member().seal?.shut).toBeNull();
+  });
+
+  it('turns it down, and is back at the list', async () => {
+    asInvited();
+    const page = await openRoom();
+    await run(() => {
+      page.invited().onNotNow();
+    });
+    expect(open.asked).toEqual([
+      'act decline',
+      `POST /v1/invitations/${INVITED_BY_DANA}/decline`,
+      'acted yes',
+    ]);
+    expect(last()).toBe(CHATS_PATH);
+  });
+
+  it('says nothing of who put them in without an invitation, and asks the room for nothing', async () => {
+    asInvited();
+    invitations = [];
+    isIn = true;
+    open.stands(ROOM_ID, groupView({ stand: { is: 'invited' }, role: null, leads: DANA.id }));
+    const page = await openRoom();
+    expect(page.invited().inviter).toBeUndefined();
+    expect(page.invited().people).toBe(2);
+    await run(() => {
+      page.invited().onJoin?.();
+    });
+    expect(open.asked).toEqual([`act join ${DANA.id}`, 'acted yes']);
+  });
+
+  it('leaves where they were put in and turn it down', async () => {
+    asInvited();
+    invitations = [];
+    isIn = true;
+    open.stands(ROOM_ID, groupView({ stand: { is: 'invited' }, role: null, leads: DANA.id }));
+    const page = await openRoom();
+    await run(() => {
+      page.invited().onNotNow();
+    });
+    expect(open.asked).toEqual(['act decline', 'POST /room/leave', 'acted yes']);
+  });
+
+  it('has no Join while it is not known whom the yes would be said to', async () => {
+    asInvited();
+    invitations = [];
+    isIn = true;
+    open.stands(ROOM_ID, groupView({ stand: { is: 'invited' }, role: null }));
+    expect((await openRoom()).invited().onJoin).toBeNull();
+  });
+});
+
+describe('whoever leaves a private group', () => {
+  const asMember = (): void => {
+    asInvited();
+    invitations = [];
+    isIn = true;
+    open.stands(ROOM_ID, groupView({ leads: DANA.id, count: 2 }));
+  };
+
+  it('tells the others first, then the room, and is back at the list', async () => {
+    asMember();
+    const page = await openRoom();
+    await run(page.member().onLeave);
+    expect(open.asked.slice(0, 2)).toEqual(['leave group', 'POST /room/leave']);
+    expect(last()).toBe(CHATS_PATH);
+  });
+
+  it('asks the room for nothing where the others could not be told', async () => {
+    asMember();
+    open.failing.leaveGroup = 'offline';
+    const page = await openRoom();
+    await run(page.member().onLeave);
+    expect(open.asked).toEqual(['leave group']);
+    expect(page.member().leaving).toBe(false);
+    expect(routerCalls).toEqual([]);
+  });
+
+  it('chooses who takes over where they lead', async () => {
+    asMember();
+    open.failing.leaveGroup = 'owner_must_transfer';
+    const page = await openRoom();
+    await run(page.member().onLeave);
+    expect(page.member().group).toMatchObject({ open: true, entry: 'successor' });
+  });
+
+  it('asks the room again after a restart, for as long as the device is still leaving', async () => {
+    asMember();
+    open.stands(ROOM_ID, groupView({ stand: { is: 'leaving' } }));
+    const page = await openRoom();
+    expect(open.asked).toEqual(['POST /room/leave']);
+    expect(page.vm().status).not.toBe('loading');
+  });
+
+  it('takes the yes back where no device of the group has let them in yet', async () => {
+    asMember();
+    open.standsOutside(ROOM_ID, { is: 'joining' });
+    const page = await openRoom();
+    expect(page.member().seal?.shut).toEqual({ reason: 'joining' });
+    await run(page.member().onLeave);
+    expect(open.asked).toEqual(['act decline', 'POST /room/leave', 'acted yes']);
+  });
+});
+
+describe('a choice and the answer of the room', () => {
+  const press = async (): Promise<void> => {
+    asInvited();
+    const page = await openRoom();
+    await run(() => {
+      page.invited().onJoin?.();
+    });
+  };
+
+  it('counts no more where the server refused', async () => {
+    instead[`POST /v1/invitations/${INVITED_BY_DANA}/accept`] = apiError(409, 'group_full');
+    await press();
+    expect(open.asked.at(-1)).toBe('acted no');
+  });
+
+  it('is left as it is where nobody knows whether the server took it', async () => {
+    instead[`POST /v1/invitations/${INVITED_BY_DANA}/accept`] = { kind: 'network_error' };
+    await press();
+    expect(open.asked).toEqual([
+      `act join ${DANA.id}`,
+      `POST /v1/invitations/${INVITED_BY_DANA}/accept`,
+    ]);
+  });
+
+  it('asks the server for nothing where the device could not keep it', async () => {
+    open.failing.act = 'not_allowed';
+    await press();
+    expect(open.asked).toEqual([`act join ${DANA.id}`]);
+  });
+});
+
+it('draws a line of somebody the room does not name by what this device knows of them', async () => {
+  asInvited();
+  invitations = [];
+  isIn = true;
+  const [known, hidden] = ['known-account', 'hidden-account'];
+  open.now.people = [
+    privatePerson(known, {
+      named: {
+        first: { handle: 'test_jo', name: 'Jo' },
+        now: { handle: 'test_jo', name: 'Jo' },
+        changedAt: null,
+      },
+    }),
+  ];
+  open.now.lines = [
+    privateText({ message: 'one', body: 'Hi', from: known }),
+    privateText({ message: 'two', body: 'Hey', from: hidden, place: 2 }),
+  ];
+  open.stands(ROOM_ID, groupView({ leads: DANA.id, count: 4 }));
+  const page = await openRoom();
+  expect(page.member().entries.map(({ message }) => message.author?.name ?? null)).toEqual([
+    'Jo',
+    null,
+  ]);
+});

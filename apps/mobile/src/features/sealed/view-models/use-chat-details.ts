@@ -45,6 +45,7 @@ export function useChatDetails({
   chats,
   account,
   other,
+  isGroup = false,
   person,
   onBlock,
   onReport,
@@ -54,6 +55,8 @@ export function useChatDetails({
   /** The own account; null until it is known. */
   account: string | null;
   other: { id: string; name: string; handle: string } | null;
+  /** A group has details of its own, without one other person. */
+  isGroup?: boolean;
   person: PersonView | null;
   onBlock: () => void;
   onReport: () => void;
@@ -121,7 +124,7 @@ export function useChatDetails({
   }, []);
 
   const details = useMemo<DetailsViewModel | null>(() => {
-    if (state === null || other === null) return null;
+    if (state === null || (other === null && !isGroup)) return null;
     const leave = (then: () => void) => () => {
       onClose();
       then();
@@ -129,21 +132,33 @@ export function useChatDetails({
     return {
       open: state.open,
       step: state.step,
-      isGroup: false,
-      other: { name: other.name, handle: other.handle },
-      compared: comparedOf(person?.compared ?? null),
+      isGroup,
+      other: other === null ? null : { name: other.name, handle: other.handle },
+      compared: isGroup ? null : comparedOf(person?.compared ?? null),
       numbers: state.numbers,
       differs: state.differs,
       hasNewNumbers: state.hasNewNumbers,
       onScan: null,
       onCompare: onStep,
-      onBlock: leave(onBlock),
+      onBlock: isGroup ? null : leave(onBlock),
       onReport: leave(onReport),
       onMatch,
       onNoMatch,
       onBack: state.step === 'compare' && !state.isDirect ? onDetails : null,
       onClose,
     };
-  }, [state, other, person, onStep, onBlock, onReport, onMatch, onNoMatch, onDetails, onClose]);
+  }, [
+    state,
+    other,
+    isGroup,
+    person,
+    onStep,
+    onBlock,
+    onReport,
+    onMatch,
+    onNoMatch,
+    onDetails,
+    onClose,
+  ]);
   return { details, onDetails, onCompare };
 }

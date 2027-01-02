@@ -100,7 +100,10 @@ export type ChatSeal = {
     | { reason: 'locked'; state: OpeningState; onOpen: () => void; isFirst?: boolean }
     /** The person said no to who is to lead the group, and it has gone on elsewhere. */
     | { reason: 'undecided'; onAsk: () => void }
-    /** 'leaving': the person has left the group. 'noRoom': as many devices as it can hold are in it. */
+    /**
+     * 'leaving': the person has left the group. 'joining': they said yes, and nobody has let this device in
+     * yet. 'noRoom': as many devices as it can hold are in it.
+     */
     | {
         reason:
           | 'paused'
@@ -110,6 +113,7 @@ export type ChatSeal = {
           | 'stopped'
           | 'outdated'
           | 'leaving'
+          | 'joining'
           | 'noRoom';
       }
     | null;

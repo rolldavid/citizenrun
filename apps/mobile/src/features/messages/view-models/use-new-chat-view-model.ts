@@ -4,6 +4,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useIsFocused, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { useMe } from '@/features/system';
+import { groupsNow } from '@/lib/private-groups-here';
 import { assertRouterPath } from '@/lib/router-path';
 import { addressPendingShare, clearPendingShare, rememberRecipient } from '@/lib/share-handoff';
 import type { Href } from '@/lib/view-models/common.types';
@@ -11,6 +13,7 @@ import type { Href } from '@/lib/view-models/common.types';
 import { fetchConversationLookup } from '../data/use-conversation-lookup';
 import { joinsOpenIn } from '../data/use-chats';
 import { useGroupActions } from '../data/use-groups';
+import { refreshSealed } from '../data/use-sealed-chats';
 
 import { EXPLORE_PATH, chatPath } from './chat-paths';
 import { nameErrorOf, pickOutcome, refusedName, refusedPeople } from './new-chat.build';
@@ -35,6 +38,7 @@ export function useNewChatViewModel({
   const client = useQueryClient();
   const router = useRouter();
   const groups = useGroupActions();
+  const { me } = useMe();
   // As the list said when the sheet was opened: nothing in it comes or goes while it is.
   const [roomsOpen] = useState(() => joinsOpenIn(client));
   // Where only a direct message can begin there is nothing to choose.
@@ -118,6 +122,16 @@ export function useNewChatViewModel({
     setCreating(true);
     groups
       .create({ createKey: lastTry.current.key, name: raw, inviteeIds: [...inviteeIds] })
+      .then(async (room) => {
+        const open = groupsNow(me);
+        if (open === null || me === null) return room;
+        // Where it does not begin now, the page of the group begins it.
+        await open.chats
+          .beginGroup({ room: room.id, chosen: inviteeIds, people: [me.id] })
+          .then(() => refreshSealed(client))
+          .catch(() => undefined);
+        return room;
+      })
       .then(
         (room) => {
           if (latest.current.isHere) goTo(chatPath('group', room.id));
@@ -140,7 +154,7 @@ export function useNewChatViewModel({
         isBusy.current = false;
         setCreating(false);
       });
-  }, [goTo, groups, setRefused, showFailure]);
+  }, [client, goTo, groups, me, setRefused, showFailure]);
 
   const isFirst = step === first;
   return {

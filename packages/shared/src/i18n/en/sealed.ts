@@ -41,6 +41,7 @@ export const sealed = {
     replaced: 'Something is wrong with your account.',
     notInChat: "This chat can't be opened here.",
     leaving: 'You are leaving this group.',
+    joining: 'Joining…',
     noRoom: 'This group has no room for this device right now. It opens here once there is.',
     stopped: "Something is wrong with {{name}}'s account. Ask them in person.",
     stoppedGroup: "Something is wrong with somebody's account. This chat has stopped.",
@@ -65,6 +66,7 @@ export const sealed = {
     warning: "Don't send anything private here. Ask {{name}} in person.",
   },
   delete: 'It is deleted for you. {{name}} keeps theirs.',
+  removeGroup: 'It is removed for everyone in this group. Some may have read it already.',
   remove: 'It is removed for both of you. {{name}} may have read it already.',
   group: {
     full: 'A group can have {{n}} people.',

@@ -20,7 +20,7 @@ import { attachmentActions, blockedText, fileSaid, pictureName } from './present
 import { failedText } from './present-message';
 import { STAMP_GAP_MS, stampText } from './present-message-rows';
 import type { StampCtx } from './present-message-rows';
-import { presentSharedItem } from './present-shared-item';
+import { presentSharedItem, presentSharedPage } from './present-shared-item';
 import { sealedState } from './seal-rows';
 
 /** A handle as it is written. */
@@ -202,7 +202,11 @@ export function presentRoomMessage(
   const sealed = sealedState(plain, ctx.standing?.[message.id], t);
   const state = sealed?.state ?? plain;
   const whole = state === 'sent' || state === 'pending' || state === 'failed';
-  const name = authorName(message.author, t);
+  // In a private group it is known whose account it is, and not that it is gone.
+  const isSealed = ctx.standing !== undefined;
+  const nameOf = (author: UserSummary | null): string =>
+    author === null && isSealed ? t('messages:members.hidden') : authorName(author, t);
+  const name = nameOf(message.author);
   const attachment = whole ? message.attachment : null;
   const photoUrl =
     attachment?.kind !== 'photo'
@@ -210,7 +214,11 @@ export function presentRoomMessage(
       : (localAttachment?.uri ?? ctx.links[`${attachment.id}:full`] ?? '');
   const shared = whole ? message.shared : null;
   const card =
-    shared === null ? null : presentSharedItem(shared, sharedHrefFor(shared), t, ctx, null);
+    shared !== null
+      ? presentSharedItem(shared, sharedHrefFor(shared), t, ctx, null)
+      : whole && entry.sharedPage !== undefined
+        ? presentSharedPage(entry.sharedPage, entry.sharedHref ?? null, t)
+        : null;
   const text = whole || state === 'processing' ? message.body : null;
   const statusText = sealed?.text ?? sentenceOf(entry, state, t);
   const reply = whole ? message.replyTo : null;
@@ -289,7 +297,7 @@ export function presentRoomMessage(
       reply === null
         ? null
         : {
-            author: reply.author === null ? null : authorName(reply.author, t),
+            author: reply.author === null ? null : nameOf(reply.author),
             text: quoteText(reply, t),
             onPress: quoted,
           },
@@ -314,9 +322,13 @@ export function presentRoomMessage(
     statusText,
     ...(state === 'failed'
       ? {
-          onRetry: (): void => {
-            ctx.onRetry(key);
-          },
+          ...(entry.local?.isBroken === true
+            ? {}
+            : {
+                onRetry: (): void => {
+                  ctx.onRetry(key);
+                },
+              }),
           onDiscard: (): void => {
             ctx.onDiscard(key);
           },

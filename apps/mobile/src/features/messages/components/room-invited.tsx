@@ -61,15 +61,17 @@ export function InvitedRoom({
           </Text>
         </View>
         <View style={WORDS}>
-          <Text role="body" align="center" testID="messages.invited-from">
-            {t('sealed:invited.from', { who: whoOf(vm.inviter, t) })}
-          </Text>
+          {vm.inviter === undefined ? null : (
+            <Text role="body" align="center" testID="messages.invited-from">
+              {t('sealed:invited.from', { who: whoOf(vm.inviter, t) })}
+            </Text>
+          )}
           <Text role="caption" tone="secondary" align="center" testID="messages.invited-means">
             {vm.isFull ? t('sealed:invited.full') : t('sealed:invited.newOnly')}
           </Text>
         </View>
         <View style={BUTTONS}>
-          {vm.isFull ? null : (
+          {vm.isFull || vm.onJoin === null ? null : (
             <Button
               variant="primary"
               label={t('sealed:invited.join')}

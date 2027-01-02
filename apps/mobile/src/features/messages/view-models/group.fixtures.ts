@@ -144,6 +144,7 @@ export const groupSealedDayFull: GroupViewModel = {
 };
 export const groupAdmin: GroupViewModel = { ...groupPerson, person: ADMIN };
 export const groupRemove = CONFIRM;
+export const groupSealedRemove: GroupViewModel = { ...CONFIRM, isSealed: true };
 export const groupNewOwner: GroupViewModel = { ...CONFIRM, question: 'owner' };
 export const groupHandOver: GroupViewModel = { ...CONFIRM, question: 'handOver' };
 export const groupSuccessor: GroupViewModel = { ...OWNED, step: 'successor' };

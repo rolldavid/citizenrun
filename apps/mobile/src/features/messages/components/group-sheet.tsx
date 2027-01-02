@@ -313,7 +313,10 @@ function Person({ vm, person }: { vm: GroupViewModel; person: GroupPerson }): JS
 function Question({ vm, name }: { vm: GroupViewModel; name: string }): JSX.Element {
   const { t } = useInboxT();
   const words = {
-    remove: [t('messages:members.removeBody'), t('messages:members.removeConfirm')],
+    remove: [
+      vm.isSealed === true ? t('sealed:ask.goesMeans') : t('messages:members.removeBody'),
+      t('messages:members.removeConfirm'),
+    ],
     owner: [t('messages:members.ownerBody'), t('messages:members.makeOwner')],
     handOver: [t('messages:members.handOverBody', { name }), t('messages:leave.confirm')],
   } as const;

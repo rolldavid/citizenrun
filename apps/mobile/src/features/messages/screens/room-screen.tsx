@@ -1,8 +1,11 @@
 import type { JSX } from 'react';
 
+import { useMe } from '@/features/system';
 import { CHATS_PATH } from '@/lib/chat-paths';
 import { goBack } from '@/lib/navigation';
 import { drawnState } from '@/lib/on-demand';
+import { groupsArePrivate, groupsIn } from '@/lib/private-groups-here';
+import type { OpenGroups } from '@/lib/private-groups-here';
 import { head } from '@/platform/head';
 
 import { useInboxT } from '../components/inbox-t';
@@ -10,7 +13,10 @@ import { useChatParts } from '../components/ready-parts';
 import { ThreadStateView } from '../components/thread-states';
 import { useMessagePanes } from '../components/use-message-panes';
 import type { RoomViewModel } from '../view-models/room.types';
+import { usePrivateChatsHere } from '../view-models/use-private-chats';
 import { useRoomViewModel } from '../view-models/use-room-view-model';
+
+import { useSealedScreens } from './sealed-screens';
 
 /** Leaves the room's screen: back to where it was opened from, or to the list of chats. */
 function back(): void {
@@ -52,6 +58,42 @@ function OpenRoom({ kind, id }: { kind: 'group' | 'discussion'; id: string }): J
   );
 }
 
+const LOADING: RoomViewModel = { status: 'loading' };
+
+function PrivateRoom({ id, open }: { id: string; open: OpenGroups }): JSX.Element {
+  const screens = useSealedScreens();
+  return screens.status === 'ready' ? (
+    <screens.parts.SealedRoom routeId={id} open={open} />
+  ) : (
+    <RoomScreenView vm={screens} />
+  );
+}
+
+/** A group where the server has opened private ones: it waits until this device's chats are open. */
+function OpenGroup({ id }: { id: string }): JSX.Element {
+  const { me } = useMe();
+  const state = usePrivateChatsHere();
+  switch (state.status) {
+    case 'closed':
+      return <OpenRoom kind="group" id={id} />;
+    case 'opening':
+      return <RoomScreenView vm={LOADING} />;
+    case 'failed':
+      return (
+        <RoomScreenView vm={{ status: 'error', code: 'unavailable', onRetry: state.onRetry }} />
+      );
+    case 'open': {
+      const open = groupsIn(me, state.open);
+      // A version of the encryption without groups: they are what they were.
+      return open === null ? (
+        <OpenRoom kind="group" id={id} />
+      ) : (
+        <PrivateRoom id={id} open={open} />
+      );
+    }
+  }
+}
+
 /** The route's screen. Another room is another screen, with nothing kept. */
 export function RoomScreen({
   kind,
@@ -60,5 +102,10 @@ export function RoomScreen({
   kind: 'group' | 'discussion';
   routeId: string;
 }): JSX.Element {
-  return <OpenRoom key={routeId} kind={kind} id={routeId} />;
+  const { me } = useMe();
+  return kind === 'group' && groupsArePrivate(me) ? (
+    <OpenGroup key={routeId} id={routeId} />
+  ) : (
+    <OpenRoom key={routeId} kind={kind} id={routeId} />
+  );
 }

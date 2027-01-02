@@ -34,9 +34,9 @@ function saidIn(content: ProtectedContent | null): string | null {
   return content?.t === 'text' && content.body !== '' ? content.body : wordsOf(content);
 }
 
-function previewOf({ isOwn, content }: Last): ChatThread['preview'] {
+function previewOf({ isOwn, content }: Last, author: string | null): ChatThread['preview'] {
   return {
-    author: null,
+    author,
     own: isOwn,
     text: saidIn(content),
     attachment: kindOf(content),
@@ -45,12 +45,16 @@ function previewOf({ isOwn, content }: Last): ChatThread['preview'] {
 }
 
 /** The words of the last message, over what the server says of the chat. */
-function withLast(thread: ChatThread, { last, unread }: ListedChat): ChatThread {
+function withLast(
+  thread: ChatThread,
+  { last, unread }: ListedChat,
+  author: string | null = null,
+): ChatThread {
   if (last === null) return thread;
   const at = isoOf(last.time);
   return {
     ...thread,
-    preview: previewOf(last),
+    preview: previewOf(last, author),
     activityAt: at > thread.activityAt ? at : thread.activityAt,
     unread: unread > 0,
   };
@@ -78,7 +82,16 @@ const byActivity = (a: ChatEntry, b: ChatEntry): number =>
 export function withSealedRows(
   rows: readonly ChatEntry[],
   chats: readonly ListedChat[],
-  { takesDms, personOf }: { takesDms: boolean; personOf: (id: string) => UserSummary | null },
+  {
+    takesDms,
+    hasGroups = false,
+    personOf,
+  }: {
+    takesDms: boolean;
+    /** Groups are private too. */
+    hasGroups?: boolean;
+    personOf: (id: string) => UserSummary | null;
+  },
 ): readonly ChatEntry[] {
   const known = new Map(
     chats.flatMap((chat) =>
@@ -97,8 +110,27 @@ export function withSealedRows(
     if (kind !== 'dm') return undefined;
     return known.get(id) ?? (personId === null ? undefined : unheard.get(personId));
   };
+  const ofRoom = new Map(
+    chats.flatMap((chat) =>
+      hasGroups && chat.kind === 'group' && chat.room !== null ? [[chat.room, chat] as const] : [],
+    ),
+  );
+  const withGroup = (row: ChatEntry, chat: ListedChat | undefined): ChatEntry => {
+    if (chat === undefined) return row;
+    const { last } = chat;
+    const writer = last === null || last.isOwn ? null : personOf(last.from);
+    const isBare = last === null;
+    return {
+      ...row,
+      thread: withLast(row.thread, chat, writer === null ? null : (writer.name ?? writer.handle)),
+      ...(isBare && chat.isNotOpened ? { isNotOpened: true } : {}),
+      ...(isBare && chat.isTooOld ? { isTooOld: true } : {}),
+      ...unsentOf(chat),
+    };
+  };
   const named = new Set(rows.map(({ thread }) => thread.personId));
   const merged = rows.map((row) => {
+    if (row.thread.kind === 'group') return withGroup(row, ofRoom.get(row.thread.id));
     const chat = chatOf(row.thread);
     // Which conversation a chat belongs to is the server's word: the person has to be the same as well.
     const isTheirs =
@@ -152,23 +184,28 @@ export function unnamedIn(
   chats: readonly Pick<ChatView, 'kind' | 'conversation' | 'last' | 'other' | 'onScreen'>[],
   personOf: (id: string) => UserSummary | null,
 ): ChatOnScreen[] {
-  return chats.flatMap(({ kind, conversation, last, other, onScreen }) =>
-    kind === 'dm' && conversation === null && last !== null && other !== null
+  return chats.flatMap(({ kind, conversation, last, other, onScreen }) => {
+    // Who wrote last in a group stands in its row.
+    if (kind === 'group') {
+      return last === null || last.isOwn || personOf(last.from) !== null ? [] : [onScreen];
+    }
+    return conversation === null && last !== null && other !== null
       ? personOf(other) === null
         ? [onScreen]
         : []
-      : [],
-  );
+      : [];
+  });
 }
 
-function isWordless({ thread }: ChatEntry): boolean {
-  return thread.kind === 'dm' && thread.preview === null;
+function isWordless({ thread }: ChatEntry, hasGroups: boolean): boolean {
+  const isPrivate = thread.kind === 'dm' || (hasGroups && thread.kind === 'group');
+  return isPrivate && thread.preview === null;
 }
 
 /**
  * A device that has no word of a private chat, or has not read it yet. The server knows none either, so
  * the row says neither that there are none nor that one was taken back.
  */
-export function asSilent(rows: readonly ChatEntry[]): readonly ChatEntry[] {
-  return rows.map((row) => (isWordless(row) ? { ...row, isSilent: true } : row));
+export function asSilent(rows: readonly ChatEntry[], hasGroups = false): readonly ChatEntry[] {
+  return rows.map((row) => (isWordless(row, hasGroups) ? { ...row, isSilent: true } : row));
 }

@@ -406,6 +406,7 @@ export function standingNotes({
   hasWaitedLong: boolean;
 }): ChatNote[] {
   if (chat === null) return [];
+  const isGroup = chat.kind === 'group';
   const texts = lines.filter((line) => line.type === 'text');
   const after = texts.at(-1)?.message ?? null;
   const notes: ChatNote[] = [];
@@ -420,13 +421,17 @@ export function standingNotes({
     notes.push({ key: 'alsoNamed', after, kind: 'alsoNamed', handle, name, onCompare });
   }
   if (chat.isNotOpened) {
-    notes.push({ key: 'notOpened', after, kind: chat.isRequest ? 'notOpened' : 'notOpenedNow' });
+    const isAsked = !isGroup && chat.isRequest;
+    notes.push({ key: 'notOpened', after, kind: isAsked ? 'notOpened' : 'notOpenedNow' });
   }
-  if (chat.isRequest && chat.hasEnded) notes.push({ key: 'ended', after, kind: 'ended' });
+  if (!isGroup && chat.isRequest && chat.hasEnded)
+    notes.push({ key: 'ended', after, kind: 'ended' });
   const { unconfirmed } = chat;
   if (isClockWrong || unconfirmed?.reason === 'clock_wrong') {
     notes.push({ key: 'clock', after, kind: 'clock' });
   }
+  // In a group the line would not say whom it is about. Each text that waits says so itself.
+  if (isGroup) return notes;
   const ofOther = (account: string | null): boolean => account === null || account === other?.id;
   const isUnconfirmed = unconfirmed?.reason === 'lists_missing' && ofOther(unconfirmed.account);
   if (isUnconfirmed && hasWaitedLong && other !== null) {

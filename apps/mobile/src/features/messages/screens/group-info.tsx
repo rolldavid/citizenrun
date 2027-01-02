@@ -4,14 +4,18 @@ import type { JSX } from 'react';
 import { GroupSheet } from '../components/group-sheet';
 import type { GroupPanel } from '../view-models/room.types';
 import { useGroupViewModel } from '../view-models/use-group-view-model';
+import type { GroupByKeys } from '../view-models/use-group-view-model';
 
 /** The sheet of a group over its open chat. Its code comes with what draws the chat. */
 export function GroupInfo({
   room,
   panel: { open, entry, onClose, onLeave },
+  byKeys = null,
 }: {
   room: RoomView;
   panel: GroupPanel;
+  /** Null for a group that is not private. */
+  byKeys?: GroupByKeys | null;
 }): JSX.Element {
-  return <GroupSheet vm={useGroupViewModel({ room, open, entry, onClose, onLeave })} />;
+  return <GroupSheet vm={useGroupViewModel({ room, open, entry, onClose, onLeave, byKeys })} />;
 }

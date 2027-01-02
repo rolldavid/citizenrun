@@ -22,7 +22,8 @@ import type {
 
 const LINES_PER_PAGE = 50;
 
-const KEY = 'private-chats';
+/** Whatever is read under it is read again with any news of the chats. */
+export const KEY = 'private-chats';
 const keys = {
   all: [KEY],
   device: [KEY, 'device'],
@@ -38,7 +39,7 @@ const keys = {
   ],
 } as const;
 
-const LOCAL = { networkMode: 'always', retry: false, staleTime: Infinity } as const;
+export const LOCAL = { networkMode: 'always', retry: false, staleTime: Infinity } as const;
 
 /** Resolves once what is on screen was read again. */
 export function refreshSealed(client: QueryClient): Promise<void> {

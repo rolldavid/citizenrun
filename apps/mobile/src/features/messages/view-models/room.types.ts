@@ -21,7 +21,7 @@ import type {
 } from '../data/chat-types';
 
 import type { GroupEntry } from './group.types';
-import type { AttachmentAccess, ThreadToast } from './thread.types';
+import type { AttachmentAccess, SharedPageRef, ThreadToast } from './thread.types';
 
 export type { ChatAttachment, ChatAttachmentKind, LocalAttachment, RoomMessageView, RoomReply };
 
@@ -36,9 +36,14 @@ export type RoomEntry = {
     errorCode: ErrorCode | null;
     /** It was refused because the message it answers is gone. */
     isReplyRefused: boolean;
+    /** Nothing makes it whole: it can only be dropped. */
+    isBroken?: boolean;
   } | null;
   /** The photo, video or file as the device that sent it still holds it. */
   localAttachment: LocalAttachment | null;
+  /** A page somebody shares in a private group, as the encrypted text names it. */
+  sharedPage?: SharedPageRef;
+  sharedHref?: Href | null;
   /** It came while the room was open: it rises into place once. */
   enter: 'sent' | 'incoming' | null;
 };
@@ -57,6 +62,8 @@ export type RoomComposer = {
   nextAt: string | null;
   /** What is typed and not sent. A bar asks once, as it is drawn: also after a pause of the room. */
   readDraft: () => string;
+  /** How often words that could not be kept came back into the bar: it is another one then. */
+  returned?: number;
   onDraftChange: (text: string) => void;
   /** The message that is being answered. */
   replyTo: RoomMessageView | null;
@@ -96,8 +103,8 @@ export type RoomQuestion = {
   key: string;
   /** The person of this device, for the line that is about them. */
   viewer: UserSummary;
-  /** This device knows one lead, and is told another; null where the lead stays. */
-  lead: { now: GroupSomebody; next: GroupSomebody } | null;
+  /** This device knows one lead, or nobody, and is told another; null where the lead stays. */
+  lead: { now: GroupSomebody | 'nobody'; next: GroupSomebody } | null;
   /** Besides the lead. What the old lead does from then on stands here too. */
   changes: GroupChanges;
   answering: 'yes' | 'no' | null;
@@ -193,11 +200,13 @@ export type RoomOutside = {
 export type RoomInvited = {
   access: 'invited';
   name: string;
-  inviter: UserSummary | null;
+  /** Null for somebody who is hidden; not there where nobody knows who put this person in. */
+  inviter?: UserSummary | null;
   people: number;
   isFull: boolean;
   answering: 'join' | 'notNow' | null;
-  onJoin: () => void;
+  /** Null while it is not known to whom the yes would be said. */
+  onJoin: (() => void) | null;
   onNotNow: () => void;
 };
 

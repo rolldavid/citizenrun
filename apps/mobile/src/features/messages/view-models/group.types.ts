@@ -23,6 +23,8 @@ export type GroupPerson = {
   isViewer: boolean;
   /** They have left, and the others' devices have not all taken it in. In a private group alone. */
   isLeaving?: boolean;
+  /** A question about them was answered with no: they are not in. In a private group alone. */
+  isDeclined?: boolean;
   can: { setRole: boolean; makeOwner: boolean; remove: boolean };
 };
 
@@ -35,6 +37,8 @@ export type GroupViewModel = {
   people: readonly GroupPerson[];
   /** Who was invited and has not answered; for those who run the group. */
   invited: readonly SentTo[];
+  /** Nobody but its people can read it: whoever is taken out keeps what they have. */
+  isSealed?: boolean;
   /** The viewer runs the group: invites, renames, and takes invitations back. */
   runs: boolean;
   /** Whom the step is about. */

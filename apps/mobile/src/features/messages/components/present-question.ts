@@ -101,20 +101,25 @@ type Asked = Pick<QuestionWords, 'face' | 'question' | 'meaning' | 'yes' | 'no'>
 
 function aboutLead({ now, next }: NonNullable<RoomQuestion['lead']>, t: TFunction): Asked {
   const today =
-    now === 'viewer' ? t('sealed:ask.youLead') : t('sealed:ask.leads', { who: whoOf(now, t) });
+    now === 'nobody'
+      ? null
+      : now === 'viewer'
+        ? t('sealed:ask.youLead')
+        : t('sealed:ask.leads', { who: whoOf(now, t) });
+  const means = (then: string): string => [today, then].filter(isText).join(' ');
   const answers = { yes: t('sealed:ask.yes'), no: t('sealed:ask.noLead') };
   return next === 'viewer'
     ? {
         ...answers,
         face: undefined,
         question: t('sealed:ask.leadYou'),
-        meaning: `${today} ${t('sealed:ask.leadYouMeans')}`,
+        meaning: means(t('sealed:ask.leadYouMeans')),
       }
     : {
         ...answers,
         face: next,
         question: t('sealed:ask.lead', { who: whoOf(next, t) }),
-        meaning: `${today} ${t('sealed:ask.leadMeans', { name: calledOf(next, t) })}`,
+        meaning: means(t('sealed:ask.leadMeans', { name: calledOf(next, t) })),
       };
 }
 

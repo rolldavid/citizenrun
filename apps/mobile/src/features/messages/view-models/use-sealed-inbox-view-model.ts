@@ -17,6 +17,7 @@ import {
 import { withoutChats } from '@/lib/chats-questions';
 import type { DeviceNow } from '@/lib/chats-questions';
 import { lockedChats, useOpening } from '@/lib/chats-unlock';
+import { groupsIn } from '@/lib/private-groups-here';
 import type { OpenChats } from '@/lib/protected-chats';
 import type { ReminderKind } from '@/lib/reminder-rhythm';
 import { assertRouterPath } from '@/lib/router-path';
@@ -24,6 +25,7 @@ import { recipientFor } from '@/lib/share-handoff';
 import { useReminder } from '@/lib/use-reminder';
 import { storage } from '@/platform/storage';
 
+import { useStillLeaving } from '../data/private-groups';
 import {
   useNamesHere,
   useSealedDevice,
@@ -245,6 +247,7 @@ export function useSealedInboxViewModel(
   useSealedNews(open);
   const held = useSealedList(open).data;
   const list = held ?? NO_CHATS;
+  useStillLeaving(held);
   const device: DeviceNow | undefined = useSealedDevice(open).data;
   const state = device?.state ?? null;
   const isElsewhere = withoutChats(device) === 'elsewhere';
@@ -253,6 +256,7 @@ export function useSealedInboxViewModel(
   const router = useRouter();
   const { me } = useMe();
   const person = me?.id ?? null;
+  const hasGroups = groupsIn(me, open) !== null;
   const { hasPasskey, canMake } = usePasskeyStanding(way);
   const { locked, onLed } = useLocked({ way, person, device, fresh });
   const { stillYours, added } = useOtherPlaces(way, person, state === 'active');
@@ -382,12 +386,17 @@ export function useSealedInboxViewModel(
   const isLocked = locked !== null;
   const items = useMemo(() => {
     // Their place is taken by the way to open them; the discussions stand under it.
-    if (isLocked) return rows.filter(({ thread }) => thread.kind !== 'dm');
-    if (!isHere) return asSilent(rows);
+    if (isLocked) {
+      return rows.filter(
+        ({ thread }) => thread.kind !== 'dm' && (!hasGroups || thread.kind !== 'group'),
+      );
+    }
+    if (!isHere) return asSilent(rows, hasGroups);
     const personOf = (id: string) => recipientFor(id) ?? named?.[id] ?? null;
     const takesDms = filter === 'all' || filter === 'dm';
-    return asSilent(withAskingNear(withSealedRows(rows, list, { takesDms, personOf })));
-  }, [rows, list, filter, isHere, isLocked, named]);
+    const withTexts = withSealedRows(rows, list, { takesDms, hasGroups, personOf });
+    return asSilent(withAskingNear(withTexts), hasGroups);
+  }, [rows, list, filter, hasGroups, isHere, isLocked, named]);
   useSeenNames(open, askers, null);
   const onFilter = vm.status === 'ready' ? vm.data.chats.onFilter : null;
   useEffect(() => {

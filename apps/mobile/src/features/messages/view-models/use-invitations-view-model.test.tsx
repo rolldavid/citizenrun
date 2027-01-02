@@ -15,6 +15,19 @@ import { chatsKeys } from '../data/use-chats';
 
 import { useInvitationsViewModel } from './use-invitations-view-model';
 
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('a drawing of the app loads no asset');
+  },
+}));
+vi.mock('expo-constants', () => ({
+  default: { expoConfig: { extra: { variant: 'development' } } },
+}));
+
 const invitation = (n: number): InvitationView => ({
   id: `01890000-0000-7000-8000-00000000500${String(n)}`,
   groupName: `Group ${String(n)}`,

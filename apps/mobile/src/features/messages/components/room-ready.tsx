@@ -22,7 +22,7 @@ import { MessageAttachment } from './message-attachment';
 import { authorName, presentRoomHead, presentRoomMessage, roomRows } from './present-room';
 import type { RoomBubbleCtx } from './present-room';
 import { AudienceStrip, roomAppBarProps } from './room-bar';
-import { RoomComposerBar } from './room-composer';
+import { RoomComposerBar, shutOf } from './room-composer';
 import { InvitedRoom } from './room-invited';
 import { RoomList } from './room-list';
 import { withNotes } from './seal-rows';
@@ -96,6 +96,7 @@ function MemberRoom({
     seal,
   } = vm;
   const notes = seal?.notes ?? NO_NOTES;
+  const removing = seal?.removing ?? null;
 
   const menuAnchor = useRef<HostInstance | null>(null);
   const noAnchor = useRef<HostInstance | null>(null);
@@ -241,11 +242,16 @@ function MemberRoom({
             bubbleRefs={bubbleRefs}
             gutter={layout.gutter}
             empty={
-              <View style={[EMPTY, { paddingHorizontal: layout.gutter }]}>
-                <Text role="caption" tone="secondary" testID="messages.room-empty">
-                  {t('messages:room.empty')}
-                </Text>
-              </View>
+              // Nobody is told to write where nothing can be written.
+              shutOf(vm) !== null ? (
+                <></>
+              ) : (
+                <View style={[EMPTY, { paddingHorizontal: layout.gutter }]}>
+                  <Text role="caption" tone="secondary" testID="messages.room-empty">
+                    {t('messages:room.empty')}
+                  </Text>
+                </View>
+              )
             }
           />
         </View>
@@ -294,14 +300,17 @@ function MemberRoom({
         }}
       />
       <RemoveMessageDialog
-        open={removeOpen}
+        open={removeOpen || removing !== null}
         inRoom={true}
+        isSealed={seal !== undefined}
         onCancel={() => {
           setRemoveOpen(false);
+          removing?.onClose();
         }}
         onConfirm={() => {
           setRemoveOpen(false);
-          if (removeId !== null) vm.onRemove(removeId);
+          if (removing !== null) removing.onConfirm();
+          else if (removeId !== null) vm.onRemove(removeId);
         }}
       />
       {seal?.details == null ? null : <DetailsLayer vm={seal.details} />}

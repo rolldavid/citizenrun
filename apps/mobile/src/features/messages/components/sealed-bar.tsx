@@ -74,6 +74,7 @@ export function SealedBar({
     replaced: t('sealed:shut.replaced'),
     notInChat: t('sealed:shut.notInChat'),
     leaving: t('sealed:shut.leaving'),
+    joining: t('sealed:shut.joining'),
     noRoom: t('sealed:shut.noRoom'),
     stopped:
       otherName === null
