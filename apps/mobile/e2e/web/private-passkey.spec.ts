@@ -1,4 +1,5 @@
 /// <reference lib="dom" />
+// It runs after private-chats.spec.ts: from the first chats a passkey keeps, the server lets passkeys keep them for good.
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 

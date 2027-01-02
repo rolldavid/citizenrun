@@ -1,10 +1,12 @@
-import { act } from '@testing-library/react';
+import { act, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { DeviceNow } from '@/lib/chats-questions';
 import { privateChats } from '@/test/private-chats';
 import { askedError } from '@/test/passkey-questions';
 import { renderHookWithClient } from '@/test/render-hook';
+
+import { useSealedDevice } from '../data/use-sealed-chats';
 
 import { useFreshStart } from './use-fresh-start';
 
@@ -35,7 +37,14 @@ const refused = (detail: string): Error => askedError('refused', detail);
 function start(device: Partial<DeviceNow> = {}) {
   const open = privateChats('an-account');
   Object.assign(open.now.device, device);
-  const { result } = renderHookWithClient(() => useFreshStart(open));
+  const { result } = renderHookWithClient(() => ({
+    ...useFreshStart(open),
+    device: useSealedDevice(open).data,
+  }));
+  const answered = () =>
+    waitFor(() => {
+      expect(result.current.device).toBeDefined();
+    });
   const press = async (): Promise<string> => {
     act(() => {
       result.current.starting.onStart();
@@ -44,7 +53,7 @@ function start(device: Partial<DeviceNow> = {}) {
     await flush();
     return result.current.starting.state;
   };
-  return { startFresh: open.chats.startFresh, result, press };
+  return { startFresh: open.chats.startFresh, result, press, answered };
 }
 
 beforeEach(() => {
@@ -54,7 +63,7 @@ beforeEach(() => {
 describe('beginning private chats with one press', () => {
   it('takes the place of none where the person never had any, and is no failure where another was first', async () => {
     const none = start({ state: 'new', hasNoList: true });
-    await flush();
+    await none.answered();
     none.startFresh.mockRejectedValueOnce(askedError('begun_elsewhere'));
     expect(await none.press()).toBe('resting');
     expect(none.startFresh.mock.calls).toEqual([[{ isFirst: true }]]);
@@ -71,9 +80,15 @@ describe('beginning private chats with one press', () => {
 
   it('gives the old ones up where there are some', async () => {
     const some = start({ state: 'new', hasNoList: false, hasOthers: true });
-    await flush();
+    await some.answered();
     await some.press();
     expect(some.startFresh.mock.calls).toEqual([[null]]);
+  });
+
+  it('gives nothing up before this device has answered', async () => {
+    const { startFresh, press } = start({ state: 'new', hasNoList: false, hasOthers: true });
+    await press();
+    expect(startFresh.mock.calls).toEqual([[{ isFirst: true }]]);
   });
 
   it('goes at once, and says that it failed', async () => {
