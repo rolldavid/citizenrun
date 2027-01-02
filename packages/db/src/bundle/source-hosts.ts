@@ -99,6 +99,7 @@ export const SOURCE_HOSTS: ReadonlySet<string> = new Set([
   'api.ocpf.us',
   'api.open.fec.gov',
   'api.resultsnd.sos.nd.gov',
+  'api.sdcfr.sdsos.gov',
   'api.us.socrata.com',
   'apoc.doa.alaska.gov',
   'app.box.com',
