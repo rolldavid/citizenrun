@@ -87,7 +87,7 @@ export function parseWiVoteLinks(html: string, baseUrl: string): WiVoteLink[] {
 export function extractWiVoteDate(html: string): string | null {
   const $ = load(html.replace(/<br\s*\/?>/giu, ' '));
   const docRoot = $('#document').first();
-  const root = docRoot.length > 0 ? docRoot : $.root();
+  const root = docRoot.length > 0 ? docRoot : $('body').first();
   const rightDivs = root.find('div[align="right"], div[style*="text-align:right"]').toArray();
   for (const el of rightDivs.reverse()) {
     const found = namedMonthDate(squash($(el).text()));
@@ -128,7 +128,7 @@ export function parseRollCalls(
     const bodyKey = BODY_KEYS[chamber];
 
     const $ = load(doc.body);
-    const root = $('#document').length > 0 ? $('#document').first() : $.root();
+    const root = $('#document').length > 0 ? $('#document').first() : $('body').first();
     const date = extractWiVoteDate(doc.body);
     if (date === null) {
       throw new OwnSiteFormatError('wi-votes page missing vote date');
