@@ -11,6 +11,7 @@ import type * as ToastModule from '@/ui/components/toast';
 import { color } from '@/ui/tokens';
 
 import { GROUP_PARTS } from '../components/group-parts';
+import { loadGroupSheet } from '../components/group-code';
 import { loadChatParts, loadInboxParts } from '../components/ready-parts';
 import * as inboxFixtures from '../view-models/inbox.fixtures';
 import * as fixtures from '../view-models/room.fixtures';
@@ -219,7 +220,7 @@ async function openMenuOf(words: string): Promise<void> {
 
 beforeAll(async () => {
   markNavigationReady();
-  await Promise.all([loadChatParts(), loadInboxParts()]);
+  await Promise.all([loadChatParts(), loadGroupSheet(), loadInboxParts()]);
 });
 
 afterEach(() => {

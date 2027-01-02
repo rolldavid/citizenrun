@@ -8,6 +8,8 @@ import { groupsArePrivate, groupsIn } from '@/lib/private-groups-here';
 import type { OpenGroups } from '@/lib/private-groups-here';
 import { head } from '@/platform/head';
 
+import { useGroupSheetAhead } from '../components/group-code';
+import { GroupLayer } from '../components/group-layer';
 import type { GroupParts } from '../components/group-parts';
 import { useInboxT } from '../components/inbox-t';
 import { useChatParts } from '../components/ready-parts';
@@ -39,6 +41,12 @@ export function RoomScreenView({
   const { t } = useInboxT();
   const onBack = useMessagePanes() === null ? back : null;
   const shown = drawnState(vm, useChatParts());
+  // What the press on its people opens.
+  useGroupSheetAhead(
+    shown.status === 'ready' &&
+      shown.vm.data.access === 'member' &&
+      shown.vm.data.room.kind === 'group',
+  );
   return (
     <>
       <head.Title>{t('common:documentTitle', { title: t('messages:title') })}</head.Title>
@@ -60,7 +68,7 @@ function OpenRoom({ kind, id }: { kind: 'group' | 'discussion'; id: string }): J
       <RoomScreenView vm={vm} />
       {shown.status !== 'ready' || data === null || data.group === null ? null : (
         // Each opening is a sheet of its own, with nothing of the last one in it.
-        <shown.parts.GroupInfo key={data.group.seq} room={data.room} panel={data.group} />
+        <GroupLayer key={data.group.seq} room={data.room} panel={data.group} />
       )}
     </>
   );

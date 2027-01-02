@@ -7,6 +7,7 @@ import { passkeyOf } from '@/lib/chats-passkey';
 import { drawnState } from '@/lib/on-demand';
 import type { OpenGroups } from '@/lib/private-groups-here';
 
+import { GroupLayer } from '../components/group-layer';
 import { GROUP_PARTS } from '../components/group-parts';
 import { useChatParts } from '../components/ready-parts';
 import { useFreshStart } from '../view-models/use-fresh-start';
@@ -33,12 +34,7 @@ export function SealedRoom({ routeId, open }: { routeId: string; open: OpenGroup
     <>
       <RoomScreenView vm={vm} group={GROUP_PARTS} />
       {shown.status !== 'ready' || data === null || data.group === null ? null : (
-        <shown.parts.GroupInfo
-          key={data.group.seq}
-          room={data.room}
-          panel={data.group}
-          byKeys={byKeys}
-        />
+        <GroupLayer key={data.group.seq} room={data.room} panel={data.group} byKeys={byKeys} />
       )}
       {ask.vm === null ? null : <EncryptedLayer vm={ask.vm} />}
       {fresh.sync === null ? null : <FreshLayer vm={fresh.sync} />}

@@ -9,6 +9,7 @@ import { renderWithProviders, setViewport } from '@/test/render';
 
 import { GROUP_PARTS } from '../components/group-parts';
 import { GroupSheet } from '../components/group-sheet';
+import { loadGroupSheet } from '../components/group-code';
 import { loadChatParts, loadInboxParts } from '../components/ready-parts';
 import { RemoveMessageDialog } from '../components/thread-dialogs';
 import type * as threadList from '../components/thread-list';
@@ -85,7 +86,13 @@ const thread = (vm: ThreadViewModel, more: Partial<ThreadReady> = {}): ReactElem
 );
 
 beforeAll(async () => {
-  await Promise.all([loadChatParts(), loadInboxParts(), loadSealedParts(), loadUnlockParts()]);
+  await Promise.all([
+    loadChatParts(),
+    loadGroupSheet(),
+    loadInboxParts(),
+    loadSealedParts(),
+    loadUnlockParts(),
+  ]);
 });
 
 describe('a private chat of two', () => {

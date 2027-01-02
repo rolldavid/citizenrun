@@ -8,7 +8,7 @@ import { onDemand } from '@/lib/on-demand';
 // and those are nearly the same ones each time.
 
 /** A part with its words, so no key is ever drawn in their place. */
-async function withWords<P>(part: Promise<P>): Promise<P> {
+export async function withWords<P>(part: Promise<P>): Promise<P> {
   const [parts] = await Promise.all([part, loadMessageCatalogs()]);
   return parts;
 }
