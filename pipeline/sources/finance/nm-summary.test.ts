@@ -2,8 +2,9 @@ import { Readable } from 'node:stream';
 import { looksPersonal } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import type { ContestOffice } from '../../filings/types.ts';
-import type { Fetcher, StreamRequest } from '../../lib/fetch/types.ts';
-import type { RunContext } from '../../lib/runner.ts';
+import type { FetchRequest, Fetcher } from '../../lib/fetch/types.ts';
+import { createRunContext } from '../../lib/runner.ts';
+import { BUILD_ENV } from '../../money/build-testing.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
@@ -21,48 +22,46 @@ import {
   resolveNmFinanceOffice,
 } from './nm-summary.ts';
 
-function mockContext(handler: (req: StreamRequest) => string | null, today = '2027-01-02') {
-  const requests: StreamRequest[] = [];
+function mockContext(handler: (req: FetchRequest) => string | null, today = '2027-01-02') {
+  const requests: FetchRequest[] = [];
   const fetcher: Fetcher = {
     fetch() {
       return Promise.reject(new Error('unexpected fetch'));
+    },
+    download() {
+      return Promise.reject(new Error('unexpected download'));
     },
     async stream(req, consume) {
       requests.push(req);
       const body = handler(req);
       if (body === null) {
-        return { kind: 'error', reason: 'network' };
+        return { kind: 'error', status: null, reason: 'network' };
       }
       const bytes = Buffer.from(body, 'utf8');
-      await consume(Readable.from([bytes]), {
+      const outcome = await consume(Readable.from([bytes]), {
         status: 200,
-        finalUrl: req.url,
         etag: null,
         lastModified: null,
         contentType: 'application/json',
-        contentLength: bytes.length,
+        contentRange: null,
+        contentLength: bytes.byteLength,
       });
       return {
         kind: 'streamed',
         status: 200,
         finalUrl: req.url,
-        bytes: bytes.length,
-        etag: null,
-        lastModified: null,
-        contentType: 'application/json',
+        bytes: bytes.byteLength,
+        aborted: outcome === 'abort',
       };
     },
   };
-  const ctx: RunContext = {
-    runId: 'test-nm-summary',
-    today,
+  const ctx = createRunContext({
+    env: { ...BUILD_ENV, PIPELINE_RUN_ID: 'test-nm-summary' },
     now: new Date(`${today}T12:00:00Z`),
     bucket: createMemoryBucket(),
     fetcher,
     log: captureLogger().log,
-    env: {},
-    repoRoot: '/tmp',
-  };
+  });
   return { ctx, requests };
 }
 
