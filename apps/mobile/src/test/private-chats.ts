@@ -50,6 +50,7 @@ export type PrivateChatsStub = OpenChats & {
 };
 
 const done = () => Promise.resolve(null);
+const noGroups = () => Promise.reject(new Error('fixture: no private groups here'));
 const noPasskey = () =>
   Promise.reject(Object.assign(new Error('passkey_needed'), { code: 'passkey_needed' }));
 const timeOf = ({ last }: PlainChat): number => last?.time ?? 0;
@@ -92,6 +93,8 @@ export function privateChats(account: string, start: Partial<PrivateChatsStub['n
       wantsSignIn: false,
       hasCodeFailed: false,
       returned: null,
+      ownInLog: null,
+      hadListAt: null,
       round: 'ready',
     },
     chats: [],
@@ -214,6 +217,14 @@ export function privateChats(account: string, start: Partial<PrivateChatsStub['n
     stay: vi.fn<OpenChats['chats']['stay']>(() => Promise.resolve({ isLeaving: false })),
     settleReturn: vi.fn<OpenChats['chats']['settleReturn']>(done),
     seeCopy: vi.fn<OpenChats['chats']['seeCopy']>(done),
+    beginGroup: vi.fn<OpenChats['chats']['beginGroup']>(noGroups),
+    act: vi.fn<OpenChats['chats']['act']>(noGroups),
+    acted: vi.fn<OpenChats['chats']['acted']>(noGroups),
+    leaveGroup: vi.fn<OpenChats['chats']['leaveGroup']>(noGroups),
+    answerGroup: vi.fn<OpenChats['chats']['answerGroup']>(noGroups),
+    peopleOfGroup: vi.fn<OpenChats['chats']['peopleOfGroup']>(() => Promise.resolve(null)),
+    sawGroup: vi.fn<OpenChats['chats']['sawGroup']>(done),
+    groupOf: vi.fn<OpenChats['chats']['groupOf']>(noGroups),
   };
   return {
     chats,
@@ -234,7 +245,8 @@ export function privateChats(account: string, start: Partial<PrivateChatsStub['n
 
 /** What the device knows of somebody. */
 export function privatePerson(account: string, fields: Partial<PersonView> = {}): PersonView {
-  return { account, changedAt: null, compared: null, alsoNamed: false, named: null, ...fields };
+  const known = { compared: null, alsoNamed: false, named: null, isUnproved: false };
+  return { account, changedAt: null, ...known, ...fields };
 }
 
 /** A chat of two people, as the device answers for it. */
@@ -255,6 +267,7 @@ export function privateChat(
     isTooOld: false,
     isRequest: false,
     name: null,
+    group: null,
     last: null,
     unread: 0,
     readPlace: 0,

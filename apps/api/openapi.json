@@ -22626,6 +22626,9 @@
                 "enum": [
                   "aside"
                 ]
+              },
+              "canBeLetIn": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -22640,6 +22643,9 @@
                 "enum": [
                   "over"
                 ]
+              },
+              "canBeLetIn": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -22801,6 +22807,9 @@
               "format": "uuid"
             },
             "maxItems": 20
+          },
+          "isQuiet": {
+            "type": "boolean"
           }
         },
         "required": [
