@@ -22,9 +22,115 @@ special_districts:
       name_patterns:
         - '\bfire dist'
     offices:
+      - key: 'fire-district-commissioners-november'
+        office_type: 'fire-district-board'
+        # Proven November-voting New Jersey fire districts (N.J.S.A. 40A:14-72.1):
+        # Hillsborough Township Fire District (2026 General Election notice for Nov 3, 2026),
+        # Cherry Hill Township FD 13 (Camden County Nov General Canvasser PDFs),
+        # Bordentown FD 1 & 2, Delran Township FD 1, Chesterfield & Hamilton Townships FD 1
+        # (Burlington County Nov 2026 General Summary PDF),
+        # Hopewell Township FD 1, and Lambertville FD 1 (December/January post-November handovers).
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - 'census:109243'
+            - 'census:152293'
+            - 'census:152273'
+            - 'census:130924'
+            - 'census:152281'
+            - 'census:190909'
+            - 'census:109212'
+            - 'census:152361'
+        title: '{jurisdiction} Board of Fire Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.nj.gov/dca/dlgs/programs/au_docs/Statutes/Fire%20District%20Law%20(as%20of%205-15-2026).PDF'
+            quote: 'provide for the election of a board of fire commissioners for the district or each district, to consist of five persons, residents therein'
+            citation: 'N.J.S.A. 40A:14-70(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.nj.gov/dca/dlgs/programs/au_docs/Statutes/Fire%20District%20Law%20(as%20of%205-15-2026).PDF'
+          quote: 'provide for the election of a board of fire commissioners for the district or each district, to consist of five persons, residents therein'
+          citation: 'N.J.S.A. 40A:14-70(a)'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://www.nj.gov/dca/dlgs/programs/au_docs/Statutes/Fire%20District%20Law%20(as%20of%205-15-2026).PDF'
+          quote: 'The terms of fire commissioners in each class, other than members of the first board, shall expire at 12 o’clock noon on the first Tuesday in March of the third year following the year in which they were elected.'
+          citation: 'N.J.S.A. 40A:14-70(c)(2); N.J.S.A. 40A:14-70(d)(3)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 12
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'tue'
+            year_offset: 0
+          source_url: 'https://www.nj.gov/dca/dlgs/programs/au_docs/Statutes/Fire%20District%20Law%20(as%20of%205-15-2026).PDF'
+          quote: 'For fire districts holding elections at the time of the general election, the terms of members shall commence at 12 o’clock noon on the first Tuesday in December.'
+          citation: 'N.J.S.A. 40A:14-70(d)(3)'
+        retention: null
+        schedule: 'nj_district_fire_november'
+        track_set: 'nj_district_fire_november'
+        partisan:
+          value: false
+          source_url: 'https://www.nj.gov/dca/dlgs/programs/au_docs/Statutes/Fire%20District%20Law%20(as%20of%205-15-2026).PDF'
+          quote: 'the name of each qualified candidate, without grouping, to be placed according to the alphabetical order of their surnames'
+          citation: 'N.J.S.A. §§ 40A:14-71, 40A:14-73(a)'
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.nj.gov/dca/dlgs/programs/au_docs/Statutes/Fire%20District%20Law%20(as%20of%205-15-2026).PDF'
+            quote: 'is voted affirmatively upon by a majority of the legal voters voting in the election, the budget shall be considered finally adopted, and the board of fire commissioners shall certify the amount to be raised by taxation to support the district budget to the assessor of the municipality'
+            citation: 'N.J.S.A. 40A:14-78.5(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.nj.gov/dca/dlgs/programs/au_docs/Statutes/Fire%20District%20Law%20(as%20of%205-15-2026).PDF'
+            quote: 'The commissioners shall, by resolution, appoint persons to, determine the terms of, fix the compensation for, and prescribe the powers, functions and duties of all paid positions so established.'
+            citation: 'N.J.S.A. 40A:14-81.1(a)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the fire district'
+            source_url: 'https://www.nj.gov/dca/dlgs/programs/au_docs/Statutes/Fire%20District%20Law%20(as%20of%205-15-2026).PDF'
+            quote: 'provide for the election of a board of fire commissioners for the district or each district, to consist of five persons, residents therein'
+            citation: 'N.J.S.A. 40A:14-70(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.nj.gov/dca/dlgs/programs/au_docs/Statutes/Fire%20District%20Law%20(as%20of%205-15-2026).PDF'
+          quote: 'The members of the board shall divide themselves by lot into three classes: the first to consist of two members whose terms shall expire at 12 o’clock noon on the first Tuesday in March of the year following the year in which the first board is elected; the second, two members whose terms shall expire at 12 o’clock noon on the first Tuesday in March of the second year following that year; and the third, one member whose term shall expire at 12 o’clock noon on the first Tuesday in March of the third year following that year.'
+          citation: 'N.J.S.A. 40A:14-70(c)(2)'
       - key: 'fire-district-commissioners'
         office_type: 'fire-district-board'
-        applies_to: null
+        # February default under N.J.S.A. 40A:14-72(a); districts not yet proven February vs November
+        # may have moved their annual election to November by resolution under N.J.S.A. 40A:14-72.1.
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          exclude_unit_keys:
+            - 'census:109243'
+            - 'census:152293'
+            - 'census:152273'
+            - 'census:130924'
+            - 'census:152281'
+            - 'census:190909'
+            - 'census:109212'
+            - 'census:152361'
         title: '{jurisdiction} Board of Fire Commissioners'
         seats:
           arrangement: 'at_large'
