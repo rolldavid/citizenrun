@@ -34,12 +34,19 @@ import {
   runNativeReader,
   txJournalSessionParts,
   vaLisSessionCode,
+  wiBienniumYear,
 } from './readers.ts';
 import { ndAssemblyRollCallsUrl } from './nd-rollcalls.ts';
 import { nhBulkFileUrl } from './nh-rollcalls.ts';
+import { njVotesZipUrl } from './nj-votes.ts';
 import { DC_COUNCIL_SEARCH_URL } from './dc-council.ts';
+import { ohLegislatorsUrl } from './oh-lis.ts';
+import { orMeasureVotesUrl } from './or-odata.ts';
 import { votesFeedUrl } from './pa-rollcalls.ts';
+import { SD_SESSIONS_URL } from './sd-api.ts';
 import { vaFileUrl } from './va-lis.ts';
+import { wiChamberVotesUrl } from './wi-votes.ts';
+import { wyBillInformationsUrl } from './wy-odata.ts';
 import { pubinfoUrl } from './ca-pubinfo.ts';
 import { houseJournalUrl as txHouseJournalUrl } from './tx-journal.ts';
 import { houseJournalUrl as moHouseJournalUrl } from './mo-journal.ts';
@@ -127,8 +134,8 @@ function emptyMethod() {
 }
 
 describe('daily native roll-call readers & incoming January 2027 legislators wiring', () => {
-  it('registers all 11 native parsers in DAILY_PARSER_IDS, NATIVE_READERS, and data/records/daily/', () => {
-    expect(NATIVE_PARSER_IDS).toHaveLength(11);
+  it('registers all 17 native parsers in DAILY_PARSER_IDS, NATIVE_READERS, and data/records/daily/', () => {
+    expect(NATIVE_PARSER_IDS).toHaveLength(17);
     const dailyFiles = loadDailyFiles(repoRoot());
     for (const id of NATIVE_PARSER_IDS) {
       expect(DAILY_PARSER_IDS as readonly string[]).toContain(id);
@@ -145,6 +152,8 @@ describe('daily native roll-call readers & incoming January 2027 legislators wir
     expect(txJournalSessionParts('891')).toEqual({ legislature: 89, session: '1' });
     expect(moJournalFolder('2027')).toBe('bills271');
     expect(moJournalFolder('2026S1')).toBe('bills262');
+    expect(wiBienniumYear('2027')).toBe(2027);
+    expect(wiBienniumYear('2026S1')).toBe(2025);
   });
 
   it('maps body-keyed chambers cleanly in chamberOrgIdsOf and exposes all 9 incoming member states', () => {
@@ -351,6 +360,7 @@ describe('daily native roll-call readers & incoming January 2027 legislators wir
     const wiOutcome = await runOpenstatesDaily(wiHarness.ctx, emptyMethod(), 'WI', {
       dailyFiles,
       bodies: loadRecordsBodies(dataDir()) ?? [],
+      ownSiteContext: () => Promise.resolve(null),
       handover: () =>
         Promise.resolve({
           roster: [
@@ -506,6 +516,12 @@ describe('daily native roll-call readers & incoming January 2027 legislators wir
         '2027-01-15',
       ],
       ['fl-votes', 'FL', 'https://www.flsenate.gov/Session/Bills/2027', '2027-03-05'],
+      ['oh-lis', 'OH', ohLegislatorsUrl(137), '2027-01-15'],
+      ['or-odata', 'OR', orMeasureVotesUrl('2027R1', '2027-01-15', 0, 500), '2027-01-15'],
+      ['nj-votes', 'NJ', njVotesZipUrl('A', 2027), '2027-01-15'],
+      ['wi-votes', 'WI', wiChamberVotesUrl(2027, 'assembly'), '2027-01-15'],
+      ['sd-api', 'SD', SD_SESSIONS_URL, '2027-01-15'],
+      ['wy-odata', 'WY', wyBillInformationsUrl(2027), '2027-01-15'],
     ] as const) {
       const h = fakeContext({ today, replies: {} });
       const daily = dailyFiles.get(state);

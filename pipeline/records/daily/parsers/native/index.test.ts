@@ -12,7 +12,7 @@ import { FIXTURES } from './native.fixtures.ts';
 import { NATIVE_READERS } from './readers.ts';
 
 describe('the native parser registry', () => {
-  it('names the eleven native parsers, none sharing an id with an own-site parser', () => {
+  it('names the seventeen native parsers, none sharing an id with an own-site parser', () => {
     expect(NATIVE_PARSER_IDS).toEqual([
       'ar-votes',
       'ca-pubinfo',
@@ -21,10 +21,16 @@ describe('the native parser registry', () => {
       'mo-journal',
       'nd-rollcalls',
       'nh-rollcalls',
+      'nj-votes',
       'ny-openleg',
+      'oh-lis',
+      'or-odata',
       'pa-rollcalls',
+      'sd-api',
       'tx-journal',
       'va-lis',
+      'wi-votes',
+      'wy-odata',
     ]);
     expect(NATIVE_PARSER_IDS.map((id) => NATIVE_PARSERS[id].state)).toEqual([
       'AR',
@@ -34,10 +40,16 @@ describe('the native parser registry', () => {
       'MO',
       'ND',
       'NH',
+      'NJ',
       'NY',
+      'OH',
+      'OR',
       'PA',
+      'SD',
       'TX',
       'VA',
+      'WI',
+      'WY',
     ]);
     for (const id of NATIVE_PARSER_IDS) {
       expect(OWN_SITE_PARSER_IDS as readonly string[]).not.toContain(id);
