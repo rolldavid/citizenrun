@@ -227,6 +227,28 @@ async function comeBack({ page }: Person, ben: Person): Promise<void> {
   });
 }
 
+async function signInByEmail(page: Page, email: string, next: string): Promise<void> {
+  await page.goto(`/sign-in?next=${next}`);
+  await page.getByTestId(auth.emailOpen).click();
+  await page.getByTestId(auth.emailField).fill(email);
+  await page.getByTestId(auth.emailContinue).click();
+  await expect(page.getByTestId(auth.codeField)).toBeVisible();
+  await page.getByTestId(auth.codeField).fill(await readCode(page.request, email));
+  await expect(page).toHaveURL((url) => url.pathname === next, { timeout: OPENED_MS });
+}
+
+/** The same passkey in another browser, as a password manager brings it there. Its secret for the chats stays behind. */
+async function handOver(from: Passkeys, to: Passkeys): Promise<void> {
+  const { authenticatorId } = from;
+  const { credentials } = await from.client.send('WebAuthn.getCredentials', { authenticatorId });
+  for (const credential of credentials) {
+    await to.client.send('WebAuthn.addCredential', {
+      authenticatorId: to.authenticatorId,
+      credential: { ...credential, signCount: credential.signCount + 100 },
+    });
+  }
+}
+
 test.use({ actionTimeout: OPENED_MS });
 test.beforeEach(() => {
   test.setTimeout(JOURNEY_MS);
@@ -365,6 +387,56 @@ test.describe('once the server lets a passkey keep private chats', () => {
     await expect(ben.page.getByText(t('sealed:sending.maybeUnread'))).toHaveCount(1);
     await picture(ben.page, 'the-other-side');
     await Promise.all([ann.context.close(), ben.context.close()]);
+  });
+
+  test('who came back stays while another browser logs the others out, until a passkey is touched', async ({
+    browser,
+  }) => {
+    const { ann, ben, passkeys } = await twoPeople(browser, true);
+    await loseEverything(ann, passkeys);
+    const { page } = ann;
+    const contexts = [await browser.newContext(), await browser.newContext()];
+    const [lost, third] = [await contexts[0]?.newPage(), await contexts[1]?.newPage()];
+    if (lost === undefined || third === undefined) throw new Error('There are two more browsers.');
+    await test.step('two more browsers sign in with an email', async () => {
+      await signInByEmail(lost, ann.email, '/settings/account');
+      await signInByEmail(third, ann.email, '/settings');
+    });
+    await comeBack(ann, ben);
+
+    const press = async (): Promise<void> => {
+      await seen(lost, settings.accountRemovePasskey).click();
+      await seen(lost, auth.reauthLogoutOthers).click();
+    };
+    await test.step('one of them logs the others out: who came back stays, with the chats open', async () => {
+      await press();
+      await expect(third).toHaveURL(/\/sign-in/u, { timeout: LIVE_MS });
+      const said = seen(lost, settings.accountStays);
+      await expect(said).toContainText('One device is still logged in.');
+      await picture(lost, 'one-stays');
+      await say(ben.page, 'Still there?');
+      await expect(bubble(page, 'Still there?')).toBeVisible({ timeout: LIVE_MS });
+      await say(page, 'Still here.');
+      await expect(bubble(ben.page, 'Still here.')).toBeVisible({ timeout: LIVE_MS });
+    });
+    await test.step('pressed again, it still does', async () => {
+      await press();
+      await expect(seen(lost, settings.accountStays)).toBeVisible();
+      await page.reload();
+      await expectInOrder(page, BEFORE);
+      await picture(page, 'still-open');
+    });
+    await test.step('with the touch of the passkey it is logged out as well', async () => {
+      const own = await passkeysOf(lost);
+      await handOver(passkeys, own);
+      await seen(lost, settings.accountStaysPasskey).click();
+      await expect(seen(lost, settings.accountStays)).toHaveCount(0);
+      await expect(page).toHaveURL(/\/sign-in/u, { timeout: LIVE_MS });
+      await expect(bubble(page, FIRST)).toHaveCount(0);
+      await picture(lost, 'all-out');
+      await picture(page, 'logged-out');
+    });
+    for (const context of [ann.context, ben.context, ...contexts]) await context.close();
   });
 
   test('starting in one browser takes the place of nothing that another has begun since', async ({
