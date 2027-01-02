@@ -336,6 +336,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://lldc.mainelegislature.org/Open/',
     'https://localcampaignfilings.ok.gov/api/public-filings',
     'https://logancountyil.gov/images/Reference_and_Yearbook_2025-2026_updated.pdf',
+    'https://login.cfis.sos.state.nm.us/',
     'https://lsc.ohio.gov/',
     'https://ltgov.alaska.gov/information/alaskas-constitution/',
     'https://lyon-county.org/229/County-Manager',

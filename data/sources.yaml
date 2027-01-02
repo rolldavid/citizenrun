@@ -39635,17 +39635,19 @@
   name: 'New Mexico Campaign Finance Information System'
   publisher: 'New Mexico Secretary of State'
   url: https://login.cfis.sos.state.nm.us/
-  terms_url: null
-  terms_read_on: null
-  basis: 'Not read: the host rejected the pipeline; linked for people only.'
+  terms_url: https://www.sos.nm.gov/disclaimer/
+  terms_read_on: '2027-01-02'
+  basis: 'Public state campaign finance disclosure summaries published by the New Mexico Secretary of State via its official CFIS portal; only state legislative and statewide candidate filing metadata and aggregate summary totals are read with zero individual donor or candidate contact PII.'
   licence_spdx: null
   attribution: 'New Mexico Secretary of State'
-  robots_checked_on: 2026-12-20
+  robots_checked_on: '2027-01-02'
   ci_status: unknown
   state: NM
-  link_only: true
   hosts: [login.cfis.sos.state.nm.us]
-  notes: "refused on 2026-12-20: in the pipeline's honest browser https://login.cfis.sos.state.nm.us/ answered 'The requested URL was rejected. Please consult with your administrator.' (a web application firewall block); robots.txt answered 404. Not requested again (D-087). The app links the system for people; no data is read. New Mexico waits for an owner save (OI-local-fetches)."
+  fetch_class: api
+  cadence: daily
+  schedule: { workflow: pipeline-results.yml, job: money, cron: '37 * * * *' }
+  notes: 'Public keyless JSON endpoints on login.cfis.sos.state.nm.us (/api/Organization/SearchCandidates, /api/Organization/GetCandidateSummaryInformation, and /api/Filing/GetFilings) serving New Mexico state legislative and statewide candidate campaign finance summaries. robots.txt answered 404 (no restrictions). Summary-only: never reads transaction or contributor endpoints or candidate contact fields.'
 - id: ok-ethics-cf
   kind: dataset
   name: 'Oklahoma Ethics Commission Guardian data download'

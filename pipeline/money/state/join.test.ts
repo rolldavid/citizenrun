@@ -1958,4 +1958,153 @@ describe('candidate-to-committee two-step full-name join', () => {
     expect(usedDupPersons.links).toEqual([]);
     expect(proposedDupPersons.noFiler).toEqual([d1.personKey, d2.personKey]);
   });
+
+  it('collapses same-seat duplicate candidate rows and resolves redistricted active seats while rejecting conflicting active namesakes', () => {
+    const hannah = person('openstates:ocd-person/zz-hannah-reyes', 'Hannah', 'Reyes', {
+      chamber: 'house',
+      district: 75,
+      officeKey: 'zz-house-75',
+    });
+    const samuel = person('openstates:ocd-person/zz-samuel-tate', 'Samuel', 'Tate', {
+      chamber: 'senate',
+      district: 37,
+      officeKey: 'zz-senate-37',
+    });
+    const jordanA = person('openstates:ocd-person/zz-jordan-lee-a', 'Jordan', 'Lee', {
+      chamber: 'house',
+      district: 11,
+      officeKey: 'zz-house-11',
+    });
+    const listed: StateFiler[] = [
+      // Same-seat duplicate candidate rows (TERMINATED + ACTIVE for House 75) collapse cleanly.
+      {
+        filerId: 'C601',
+        officeText: 'State Representative',
+        district: '75',
+        candidateName: 'Hannah  M. Reyes',
+        electionYear: null,
+        filerKind: 'candidate',
+        filerStatus: 'TERMINATED',
+      },
+      {
+        filerId: 'C602',
+        officeText: 'State Representative',
+        district: '75',
+        candidateName: 'Hannah Reyes',
+        electionYear: null,
+        filerKind: 'candidate',
+        filerStatus: 'ACTIVE',
+      },
+      // Chamber-moved / redistricted legislator: old TERMINATED House 93 + single ACTIVE Senate 37.
+      {
+        filerId: 'C603',
+        officeText: 'State Representative',
+        district: '93',
+        candidateName: 'Samuel Tate',
+        electionYear: null,
+        filerKind: 'candidate',
+        filerStatus: 'TERMINATED',
+      },
+      {
+        filerId: 'C604',
+        officeText: 'State Senator',
+        district: '37',
+        candidateName: 'Samuel  R. Tate',
+        electionYear: null,
+        filerKind: 'candidate',
+        filerStatus: 'ACTIVE',
+      },
+      // Two genuinely distinct ACTIVE candidates sharing a full name remain strictly ambiguous.
+      {
+        filerId: 'C605',
+        officeText: 'State Representative',
+        district: '11',
+        candidateName: 'Jordan Lee',
+        electionYear: null,
+        filerKind: 'candidate',
+        filerStatus: 'ACTIVE',
+      },
+      {
+        filerId: 'C606',
+        officeText: 'State Senator',
+        district: '48',
+        candidateName: 'Jordan Lee',
+        electionYear: null,
+        filerKind: 'candidate',
+        filerStatus: 'ACTIVE',
+      },
+      // Active authorised committees carrying gifts without an office/district.
+      {
+        filerId: 'K601',
+        officeText: null,
+        district: null,
+        candidateName: 'Friends of Hannah Reyes',
+        electionYear: null,
+        filerKind: 'committee',
+        filerStatus: 'ACTIVE',
+      },
+      {
+        filerId: 'K602',
+        officeText: null,
+        district: null,
+        candidateName: 'Samuel Tate for Senate',
+        electionYear: null,
+        filerKind: 'committee',
+        filerStatus: 'ACTIVE',
+      },
+      {
+        filerId: 'K603',
+        officeText: null,
+        district: null,
+        candidateName: 'Friends of Jordan Lee',
+        electionYear: null,
+        filerKind: 'committee',
+        filerStatus: 'ACTIVE',
+      },
+    ];
+
+    const resolved = matchCandidateCommittees(
+      listed,
+      new Set(['K601', 'K602', 'K603']),
+      'first_last',
+    );
+    expect(resolved.matched).toBe(2);
+    expect(resolved.rejectedAmbiguous).toBe(1);
+    const byId = new Map(resolved.filers.map((f) => [f.filerId, f]));
+    expect(byId.get('K601')).toMatchObject({
+      officeText: 'State Representative',
+      district: '75',
+    });
+    expect(byId.get('K602')).toMatchObject({
+      officeText: 'State Senator',
+      district: '37',
+    });
+    expect(byId.get('K603')).toMatchObject({
+      officeText: null,
+      district: null,
+    });
+
+    const proposed = proposeLinks({
+      persons: [hannah, samuel, jordanA],
+      filers: resolved.filers,
+      profile: twoStepProfile,
+      rule: 'two_year_dated',
+      pairs: NO_PAIRS,
+      today: TODAY,
+    });
+    const used = usedLinks({
+      state: 'ZZ',
+      rule: 'two_year_dated',
+      proposals: proposed.proposals,
+      noFiler: proposed.noFiler,
+      entries: [],
+      filers: byId,
+      today: TODAY,
+      autoLink: true,
+    });
+    expect(new Set(used.links.map((l) => `${l.personKey}|${l.filerId}`))).toEqual(
+      new Set([`${hannah.personKey}|K601`, `${samuel.personKey}|K602`]),
+    );
+    expect(used.links.some((l) => l.personKey === jordanA.personKey)).toBe(false);
+  });
 });

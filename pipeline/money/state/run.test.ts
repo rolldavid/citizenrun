@@ -45,6 +45,11 @@ import {
 } from '../../sources/states/nd-sos-statements.ts';
 import { NE_RACE_SEARCH_URL } from '../../sources/finance/ne-summary.ts';
 import {
+  NM_SEARCH_CANDIDATES_URL,
+  nmCandidateFilingsUrl,
+  nmCandidateSummaryUrl,
+} from '../../sources/finance/nm-summary.ts';
+import {
   NJ_FILING_CSV_URL,
   NJ_FILING_FILE_HOST,
   njReportDownloadUrl,
@@ -941,6 +946,71 @@ describe('state finance filed-report, no-report-mark, and published-gifts dispat
       spentCents: 700_000,
       closingCashCents: 500_000,
     });
+
+    // 3b. New Mexico: keyless CFIS candidate index, summary totals, and filing dates
+    const nmRun = mockStreamContext((req) => {
+      if (req.url === NM_SEARCH_CANDIDATES_URL) {
+        const body = req.body
+          ? (JSON.parse(Buffer.from(req.body).toString('utf8')) as { ElectionYear?: string })
+          : {};
+        if (body.ElectionYear === '2026') {
+          return JSON.stringify([
+            {
+              IDNumber: 'NM-SYN-69',
+              CandidateName: 'Zia, Synthetic',
+              OfficeName: 'State Representative',
+              District: 'DISTRICT 69',
+              ElectionYear: 2026,
+              FinanceType: 'Candidate',
+              OfficeId: 14,
+              DistrictId: 113,
+              TotalRows: 1,
+              CandidateAddress: '123 Private Ln, Santa Fe, NM 87501',
+              CandidateEmail: 'private@example.test',
+            },
+          ]);
+        }
+        return JSON.stringify([]);
+      }
+      if (req.url === nmCandidateSummaryUrl('NM-SYN-69', 0)) {
+        return JSON.stringify([
+          {
+            TotalContributions: 18000,
+            TotalInkindContributions: 2000,
+            TotalExpenditures: 11000,
+            TotalCashonHand: 9000,
+            TotalDebtBalance: 0,
+          },
+        ]);
+      }
+      if (
+        req.url ===
+        nmCandidateFilingsUrl({ officeId: 14, committeeId: 'NM-SYN-69', districtId: 113 })
+      ) {
+        return JSON.stringify([
+          {
+            ReportID: 9101,
+            ReportName: 'Third General Report',
+            FilingStartDate: '2026-01-01T00:00:00',
+            FilingEndDate: '2026-10-27T00:00:00',
+            FiledDate: '2026-10-29T00:00:00',
+            Amended: 0,
+            ElectionYear: 2026,
+          },
+        ]);
+      }
+      return null;
+    });
+    const nmRead = await readRegisteredFiledReports(nmRun.ctx, 'NM', [2026]);
+    expect(nmRead.reports).toHaveLength(1);
+    expect(nmRead.reports[0]).toMatchObject({
+      filerId: 'NM-SYN-69',
+      reportId: 'nm-cfis:9101',
+      raisedCents: 2_000_000,
+      spentCents: 1_100_000,
+      closingCashCents: 900_000,
+    });
+    expect(looksPersonal(JSON.stringify(nmRead.reports))).toBe(false);
 
     // 4. OK-LOCAL, NM-ABQ, CO-AUR, MN-MSP
     const okRun = mockStreamContext((req) =>

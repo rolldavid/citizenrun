@@ -76,6 +76,8 @@ export const STATE_ITEMISATION_THRESHOLDS_CENTS: Readonly<Record<string, number>
   NE: 25_000,
   // N.J.S.A. 19:44A-16(f) ($200 cumulative per election)
   NJ: 20_000,
+  // NMSA 1978, 1-19-31 (all individual contributions itemised from $0)
+  NM: 0,
   // N.Y. Elec. Law 14-102(1) ($99 aggregate; above $99 itemised)
   NY: 9_900,
   // N.Y.C. Admin. Code 3-703(6) (all contributions itemised from $0)

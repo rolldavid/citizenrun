@@ -62,6 +62,12 @@ import {
 import { ndSosEntry } from '../../sources/states/nd-sos.ts';
 import { parseNeRaceCsv, readNeFiledReports } from '../../sources/finance/ne-summary.ts';
 import {
+  parseNmCandidateFilings,
+  parseNmCandidateSummary,
+  parseNmCandidatesPage,
+  readNmFiledReports,
+} from '../../sources/finance/nm-summary.ts';
+import {
   parseNjEntityFilingRecords,
   parseNjReportPdfText,
   readNjElecFilings,
@@ -262,6 +268,12 @@ export const STATE_FILED_REPORT_READERS = Object.freeze({
   ME: { read: readMeFiledReports, parseCsv: parseMeSummaryCsv },
   ND: { read: readNdFiledStatements, parsePdf: parseNdStatementPdfText },
   NE: { read: readNeFiledReports, parseCsv: parseNeRaceCsv },
+  NM: {
+    read: readNmFiledReports,
+    parseCandidates: parseNmCandidatesPage,
+    parseSummary: parseNmCandidateSummary,
+    parseFilings: parseNmCandidateFilings,
+  },
   PA: { read: readPaComputedCashArchive, computeCash: computePaCommitteeCashSummaries },
   SD: {
     read: readSdFiledReports,

@@ -691,6 +691,7 @@ export function parseFilerRows(rows: readonly unknown[]): {
       candidateName,
       electionYear: null,
       filerKind: candidate ? 'candidate' : 'committee',
+      filerStatus: text(row, 'filer_status'),
     });
   }
   const filers = [...byId.values()].sort((a, b) => byteOrder(a.filerId, b.filerId));
