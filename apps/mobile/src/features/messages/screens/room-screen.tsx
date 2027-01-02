@@ -16,7 +16,7 @@ import type { RoomViewModel } from '../view-models/room.types';
 import { usePrivateChatsHere } from '../view-models/use-private-chats';
 import { useRoomViewModel } from '../view-models/use-room-view-model';
 
-import { useSealedScreens } from './sealed-screens';
+import { useSealedRoom } from './sealed-screens';
 
 /** Leaves the room's screen: back to where it was opened from, or to the list of chats. */
 function back(): void {
@@ -61,7 +61,7 @@ function OpenRoom({ kind, id }: { kind: 'group' | 'discussion'; id: string }): J
 const LOADING: RoomViewModel = { status: 'loading' };
 
 function PrivateRoom({ id, open }: { id: string; open: OpenGroups }): JSX.Element {
-  const screens = useSealedScreens();
+  const screens = useSealedRoom();
   return screens.status === 'ready' ? (
     <screens.parts.SealedRoom routeId={id} open={open} />
   ) : (
