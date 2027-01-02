@@ -1,4 +1,5 @@
 import type { NoSecret } from '@/lib/chats-passkey';
+import type { ClosedChats } from '@/lib/protected-chats';
 
 // What the parts round the way into private chats draw. Each gets its state and its callbacks.
 
@@ -29,6 +30,8 @@ export type LockedChats = {
   state: UnlockState | 'paused' | 'opening';
   /** Null where no passkey opens them: then a device of theirs says yes, or they start over. */
   onOpen: (() => void) | null;
+  /** They are closed here, and a yes from where they are open is the way in. */
+  closed?: ClosedChats | null;
   /** They signed in with a passkey of another device: this is the other answer to whether to open them here. */
   onNotNow?: (() => void) | null;
   /** Null where no other device can open them: the part is whole without it. */

@@ -1,4 +1,5 @@
 import type * as clientPackage from '@citizenrun/messaging/protected/client';
+import { focusManager } from '@tanstack/react-query';
 import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -12,6 +13,7 @@ import type { OpenChats } from '@/lib/protected-chats';
 import { endSession, readSessionPersonWith } from '@/lib/session-generation';
 import { fixtureMeKeeping, FIXTURE_USER_ID } from '@/lib/view-models/__fixtures__/common';
 import { ChatsSecret } from '@/platform/passkey/chats-secret';
+import { privateCore } from '@/platform/private-core';
 import { queryClient } from '@/platform/query-client';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
@@ -34,6 +36,7 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 // Chats that are kept here and that the server does not open any more. The encryption stands in: what it is
 // given to open, and what the pages are shown meanwhile, is what these tests are about.
 
+type Asks = Record<string, (asked: unknown) => Promise<unknown>>;
 const engine = vi.hoisted((): { chats: unknown; opened: number } => ({ chats: null, opened: 0 }));
 vi.mock('@citizenrun/messaging/protected/client', async (importActual) => ({
   ...(await importActual<typeof clientPackage>()),
@@ -45,10 +48,18 @@ vi.mock('@citizenrun/messaging/protected/client', async (importActual) => ({
   },
   askedEngine: () => ({}),
   oneOfMany: (input: { open: (tell: () => void) => Promise<unknown> }) => {
-    input.open(() => undefined).catch(() => undefined);
-    return { close: () => Promise.resolve() };
+    const opening = input.open(() => undefined);
+    opening.catch(() => undefined);
+    return { opening, close: () => Promise.resolve() };
   },
-  chatsThrough: () => engine.chats,
+  // Whatever is asked waits until they are open, and fails where they do not open.
+  chatsThrough: ({ opening }: { opening: Promise<unknown> }) =>
+    Object.fromEntries(
+      Object.entries(engine.chats as Asks).map(([name, ask]) => [
+        name,
+        (asked: unknown) => opening.then(() => ask(asked)),
+      ]),
+    ),
 }));
 
 /** The system's window: what the next touch gives. */
@@ -65,6 +76,7 @@ vi.mock('@/features/auth', async (importActual) => ({
 const SESSION = '01890000-0000-7000-8000-0000000000d1';
 const OTHER = '01890000-0000-7000-8000-0000000000d2';
 const MINE = 7;
+const UNTIL = '2027-01-31T12:00:00.000Z';
 const PART = '/v1/protected-stores/part';
 const ASIDE = '/v1/protected-stores/aside';
 const OPEN = `/v1/protected-stores/${CLOSED_STORE}/open`;
@@ -95,6 +107,11 @@ async function closed(
   openPrivateChats(FIXTURE_USER_ID);
   return shown('elsewhere');
 }
+const placeOf = (): OpenChats => {
+  const now = privateChatsNow();
+  if (now.status !== 'open') throw new Error(now.status);
+  return now.open;
+};
 const wayOf = (open: OpenChats): ChatsPasskey => {
   const way = passkeyOf(open);
   if (way === null) throw new Error('no passkey');
@@ -112,7 +129,13 @@ beforeEach(() => {
     {
       method: 'POST',
       path: PART,
-      reply: () => json(200, { state: part, version: 1, part: 'AAAA' }),
+      reply: () =>
+        json(200, {
+          state: part,
+          version: 1,
+          part: 'AAAA',
+          until: part === 'aside' ? UNTIL : null,
+        }),
     },
     {
       ...{ method: 'GET', path: ASIDE },
@@ -141,6 +164,50 @@ describe('chats that are closed in this browser', () => {
     expect(await open.chats.list(null)).toEqual([]);
     expect(engine.opened).toBe(0);
     expect(sessionFake.calls).toEqual([]);
+  });
+
+  it('say until when a yes opens them, and that it is over after that', async () => {
+    const open = await closed({ code: 'part_aside', passkey: null });
+    expect(open.closedHere).toEqual({ until: UNTIL, isOver: false });
+    part = 'over';
+    privateCoreFake.close({ code: 'part_over', passkey: null });
+    // The page that stands there hears of it as it is looked at again.
+    act(() => {
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+    });
+    await vi.waitFor(() => {
+      expect(placeOf().closedHere).toEqual({ until: null, isOver: true });
+    });
+    expect(engine.opened).toBe(0);
+  });
+
+  it.each([
+    ['sealed with its part', {}],
+    ['set aside before that', { isUnsealed: true }],
+  ] as const)('open with the yes where they were %s', async (_name, more) => {
+    await closed({ ...{ code: 'part_aside', passkey: null }, ...more });
+    part = 'open';
+    privateCoreFake.close(null);
+    act(() => {
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+    });
+    await shown('here');
+    expect(engine.opened).toBe(1);
+  });
+
+  it('are begun anew here once another tab has begun them anew', async () => {
+    await closed({ code: 'part_over', passkey: null });
+    await privateCore.forget(FIXTURE_USER_ID);
+    act(() => {
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+    });
+    await vi.waitFor(() => {
+      expect(placeOf().closedHere).toBeUndefined();
+    });
+    expect(engine.opened).toBe(1);
   });
 
   it('open with the passkey, which says for this browser alone that they may', async () => {
@@ -176,6 +243,7 @@ describe('chats that are closed in this browser', () => {
   it('open by themselves once another device has said yes', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     await closed();
+    stub.requests.length = 0;
     await vi.advanceTimersByTimeAsync(30_000);
     expect(asked(PART).map(({ body }) => body)).toEqual([
       { store: CLOSED_STORE, version: 1, isFirst: false },

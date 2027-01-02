@@ -37,6 +37,9 @@ export function isSomebodyElse(error: unknown): boolean {
 /** Another list of devices stands in the place of the one this browser knew: said once. */
 export type StartedFresh = { onTold: () => void };
 
+/** Until when a yes from another place opens them: null where there is no end. `isOver`: none does any more. */
+export type ClosedChats = { until: string | null; isOver: boolean };
+
 /** The chats of one session, and a way to hear that something of them was stored. */
 export type OpenChats = {
   chats: ProtectedChats;
@@ -50,7 +53,7 @@ export type OpenChats = {
   place: 'here' | 'elsewhere' | 'nextVersion' | 'nowhere';
   startedFresh?: StartedFresh | null;
   /** This browser has them still, and the server lets nobody open them until the person says so. */
-  isClosedHere?: true;
+  closedHere?: ClosedChats;
   /** The passkey that keeps them, where this version of the app can use one. Read with `passkeyOf`. */
   passkey?: ChatsPasskey;
 };

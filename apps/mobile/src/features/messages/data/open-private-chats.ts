@@ -3,7 +3,6 @@ import {
   Engine,
   ServerRefusal,
   askedEngine,
-  askedParts,
   chatsThrough,
   httpPost,
   oneOfMany,
@@ -31,7 +30,7 @@ import { createChatsWindow } from '@/features/auth';
 import { sayBlocked } from '@/lib/block-words';
 import { mayKeepChats, passkeysKeepChats } from '@/lib/chats-passkey';
 import { CHATS_PASSKEY_OPEN } from '@/lib/chats-passkey-open';
-import { asksPasskeys } from '@/lib/chats-questions';
+import { asksPasskeys, codeOf } from '@/lib/chats-questions';
 import { takeForChats } from '@/lib/chats-secret';
 import { askWithSignIn, dropOffer, openWithSignIn } from '@/lib/chats-unlock';
 import { reportStaticCode } from '@/lib/client-errors';
@@ -44,7 +43,13 @@ import {
   showFailed,
   showPrivateChats,
 } from '@/lib/protected-chats';
-import type { OpenChats, ProtectedChats, StartedFresh, ThisDevice } from '@/lib/protected-chats';
+import type {
+  ClosedChats,
+  OpenChats,
+  ProtectedChats,
+  StartedFresh,
+  ThisDevice,
+} from '@/lib/protected-chats';
 import {
   hasOnlyLooked,
   noteOnlyLooked,
@@ -418,11 +423,18 @@ function run(
   let isShown = false;
   let keptList: string | null = null;
   // This page may be the next to run them just as another one signs out: nothing is begun again then.
+  const hasStopped = (): boolean => isOver;
   const isStillHere = (): boolean => !isOver && !storage.isSessionElsewhere();
   const onlyHere = onlyWhile(isStillHere);
+  let last: PartAsked | null = null;
   const parts = privateCore.parts(
     account,
-    onlyHere((asked: PostRequest) => request(asked, null)),
+    onlyHere(async (asked: PostRequest) => {
+      last = { asked, until: null };
+      const said = await request(asked, null);
+      last = { asked, until: untilOf(said) };
+      return said;
+    }),
   );
   let given = touched;
 
@@ -482,8 +494,14 @@ function run(
       } catch (error) {
         if (!isOver) {
           stop();
-          if (isClosedHere(error)) void showClosed(account);
-          else {
+          const code = codeOf(error);
+          if (code === 'part_aside' || code === 'part_over') {
+            void showClosed(
+              account,
+              { until: last?.until ?? null, isOver: code === 'part_over' },
+              last,
+            );
+          } else {
             showFailed(() => {
               openPrivateChats(account);
             });
@@ -646,6 +664,8 @@ function run(
     await chats.sync(null).catch(nothing);
     if (isFresh) await chats.startFresh(null).catch(nothing);
     const device = await chats.device(null).catch(nothing);
+    // They did not open, or others run them now: what the sign-in gave is for whoever is next.
+    if (hasStopped()) return;
     const secret = takeForChats(account);
     if (!isStillHere()) {
       secret?.drop();
@@ -711,10 +731,13 @@ async function startedFreshOf(
   };
 }
 
-const CLOSED_HERE: ReadonlySet<unknown> = new Set(['part_aside', 'part_over']);
-/** Whether the server gives its part of the key no more, until somebody shows that they are theirs. */
-const isClosedHere = (error: unknown): boolean =>
-  CLOSED_HERE.has((error as { code?: unknown } | null)?.code);
+/** The last question for the server's part of the key, and until when it says that a yes opens them. */
+type PartAsked = { asked: PostRequest; until: string | null };
+
+function untilOf(said: unknown): string | null {
+  const until = (said as { until?: unknown } | null)?.until;
+  return typeof until === 'string' ? until : null;
+}
 
 /** Says for this very session that its chats may open. Only a device of the person's list is heard. */
 async function letOwnOpen(onlyHere: OnlyHere): Promise<void> {
@@ -731,7 +754,11 @@ const ASK_AGAIN_MS = 30_000;
  * This browser has them, and they stay closed: with a passkey they open at once, and by themselves as soon as
  * another device of the person lets them. Nothing of them goes, unless the person starts over.
  */
-async function showClosed(account: string): Promise<void> {
+async function showClosed(
+  account: string,
+  closedHere: ClosedChats,
+  last: PartAsked | null,
+): Promise<void> {
   turn += 1;
   const own = turn;
   let isOver = false;
@@ -767,7 +794,7 @@ async function showClosed(account: string): Promise<void> {
       chats: chatsElsewhere(account, 'new', startFresh),
       ...NOTHING_HERE,
       place: 'elsewhere',
-      isClosedHere: true,
+      closedHere,
       ...(passkey === null ? {} : { passkey }),
     },
   });
@@ -777,14 +804,19 @@ async function showClosed(account: string): Promise<void> {
     if (secret.isFromElsewhere) askWithSignIn(passkey, secret, openWith);
     else openWithSignIn(passkey, account, openWith);
   } else secret?.drop();
-  if (held === null) return;
-  const { store, version } = held;
+  const again = last?.asked;
+  if (again === undefined) return;
+  /** Whether a yes has come, its time is over, or another page here has begun them anew. */
+  const hasChanged = async (): Promise<boolean> => {
+    if ((await privateCore.storeOf(account))?.store !== held?.store) return true;
+    const said = (await ask(again)) as { state?: unknown } | null;
+    return said?.state === 'open' || (said?.state === 'over' && !closedHere.isOver);
+  };
   const look = (): void => {
     if (!focusManager.isFocused() || !onlineManager.isOnline()) return;
-    askedParts(ask)
-      .ask({ store, version, isFirst: false })
-      .then(({ state }) => {
-        if (state === 'open' && isHere()) openPrivateChats(account);
+    hasChanged()
+      .then((isAnother) => {
+        if (isAnother && isHere()) openPrivateChats(account);
       })
       .catch(nothing);
   };

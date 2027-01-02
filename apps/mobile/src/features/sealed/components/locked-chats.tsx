@@ -16,6 +16,7 @@ import type { LockedChats, StartOver } from '../view-models/unlock.types';
 import { ChatsOnTheWay } from './chats-on-the-way';
 import { LockMark } from './lock-mark';
 import { NoSecretNotice } from './no-secret-notice';
+import { SayYesLine } from './say-yes-line';
 import { StartOverPress } from './start-over-press';
 import { StartsOverLine } from './starts-over-line';
 import { useFocusBack } from './use-focus-back';
@@ -115,7 +116,7 @@ function AskedPart({ vm, onNotNow }: { vm: LockedChats; onNotNow: () => void }):
  */
 export function LockedChatsPart({ vm }: { vm: LockedChats }): JSX.Element {
   const t = useUnlockT();
-  const { state, scan, startOver, onOpen, isFirst = false, onNotNow = null } = vm;
+  const { state, scan, startOver, onOpen, closed = null, isFirst = false, onNotNow = null } = vm;
   const isBusy = state === 'busy';
   const button = useFocusBack(isBusy, vm.led);
 
@@ -130,10 +131,11 @@ export function LockedChatsPart({ vm }: { vm: LockedChats }): JSX.Element {
       {isFirst ? null : (
         <View style={TITLE}>
           <Text role="title" heading={2} align="center">
-            {keepTogether(t('unlock:locked'))}
+            {keepTogether(t(closed?.isOver === true ? 'unlock:over' : 'unlock:locked'))}
           </Text>
         </View>
       )}
+      {closed === null || closed.isOver ? null : <SayYesLine until={closed.until} />}
       <View style={PRESS}>
         {state === 'failed' ? (
           <Notice kind="error" text={t('errors:generic')} testID="unlock.open-failed" />

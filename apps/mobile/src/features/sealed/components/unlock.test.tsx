@@ -56,6 +56,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.useRealTimers();
 });
 
 const EVERY: readonly (readonly [string, ReactElement])[] = [
@@ -166,9 +167,33 @@ describe('LockedChatsPart', () => {
     expect(onOpen).toHaveBeenCalledTimes(1);
   });
 
-  it('offers no button where no passkey opens them, and leaves the way to start over', async () => {
-    await draw(<LockedChatsPart vm={locks.lockedHere} />);
-    expect(text()).toBe('Your chats are lockedStart over');
+  it.each([
+    [
+      'until which day',
+      locks.lockedHere,
+      'Your chats are lockedTo open them, say yes where your chats are open, before Dec 16.Start over',
+    ],
+    [
+      'until when on the last day',
+      locks.lockedHereLast,
+      'Your chats are lockedTo open them, say yes where your chats are open, before 0:42 PM.Start over',
+    ],
+    [
+      'no day where there is none',
+      locks.lockedHereOpened,
+      'Your chats are lockedTo open them, say yes where your chats are open.Start over',
+    ],
+    ['that it is over', locks.lockedHereOver, "Your old chats can't be opened anymoreStart over"],
+  ])('says where no passkey opens them: %s', async (_name, vm, words) => {
+    vi.setSystemTime(new Date('2026-11-16T18:00:00.000Z'));
+    await draw(<LockedChatsPart vm={vm} />);
+    // The hour is the one where this runs.
+    expect(
+      text()
+        .replace(/\d+(?=:42 [AP]M)/u, '0')
+        .replace('AM', 'PM'),
+    ).toBe(words);
+    // There is nothing to press but the way on without them.
     expect(screen.queryByTestId('unlock.open')).toBeNull();
   });
 

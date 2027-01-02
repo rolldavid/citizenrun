@@ -424,12 +424,24 @@ describe('chats that are locked here', () => {
   });
 
   it('stand there without a button where they are in this browser and no passkey opens them', async () => {
-    const data = await render({ ...locked(), isClosedHere: true }, INBOX);
+    const closedHere = { until: '2026-12-16T17:42:00.000Z', isOver: false };
+    const data = await render({ ...locked(), closedHere }, INBOX);
     expect(data().chats.list.items).toEqual([]);
     expect(data().seal?.card).toBeNull();
-    expect(data().seal?.locked).toMatchObject({ state: 'resting', onOpen: null });
+    expect(data().seal?.locked).toMatchObject({
+      ...{ state: 'resting', onOpen: null },
+      closed: closedHere,
+    });
     act(() => data().seal?.locked?.startOver?.onAsk());
     expect(onSync.mock.calls).toEqual([[false]]);
+  });
+
+  it('say nothing of a yes from elsewhere where a passkey opens them, whatever the day', async () => {
+    const closedHere = { until: null, isOver: true };
+    const way = chatsPasskey({ hasPasskey: true });
+    const data = await render({ ...locked(), closedHere }, INBOX, way);
+    expect(data().seal?.locked).toMatchObject({ state: 'resting', closed: null });
+    expect(data().seal?.locked?.onOpen).not.toBeNull();
   });
 
   it('stand as one part that opens them, in place of their rows and of the line over the list', async () => {

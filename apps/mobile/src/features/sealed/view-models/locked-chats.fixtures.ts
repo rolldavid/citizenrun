@@ -30,7 +30,19 @@ export const lockedCodeMaking: LockedChats = { ...LOCKED, scan: { code: null } }
 export const lockedBusy: LockedChats = { ...LOCKED, state: 'busy' };
 export const lockedFailed: LockedChats = { ...LOCKED, state: 'failed' };
 /** They are in this browser, and no passkey opens them. */
-export const lockedHere: LockedChats = { ...LOCKED, onOpen: null };
+export const lockedHere: LockedChats = {
+  ...{ ...LOCKED, onOpen: null },
+  closed: { until: '2026-12-16T17:42:00.000Z', isOver: false },
+};
+export const lockedHereLast: LockedChats = {
+  ...lockedHere,
+  closed: { until: '2026-11-16T22:42:00.000Z', isOver: false },
+};
+export const lockedHereOpened: LockedChats = {
+  ...lockedHere,
+  closed: { until: null, isOver: false },
+};
+export const lockedHereOver: LockedChats = { ...lockedHere, closed: { until: null, isOver: true } };
 export const lockedPaused: LockedChats = { ...LOCKED, state: 'paused', startOver: null };
 export const lockedCannotThis: LockedChats = { ...LOCKED, state: 'cannotThis' };
 export const lockedCannotHere: LockedChats = { ...LOCKED, state: 'cannotHere' };

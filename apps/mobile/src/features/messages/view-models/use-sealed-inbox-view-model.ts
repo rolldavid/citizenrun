@@ -11,7 +11,7 @@ import { noteMissingKnown, placesNoteOf } from '@/lib/chats-places-note';
 import { withoutChats } from '@/lib/chats-questions';
 import type { DeviceNow } from '@/lib/chats-questions';
 import { lockedChats, useOpening } from '@/lib/chats-unlock';
-import type { OpenChats } from '@/lib/protected-chats';
+import type { ClosedChats, OpenChats } from '@/lib/protected-chats';
 import type { ReminderKind } from '@/lib/reminder-rhythm';
 import { assertRouterPath } from '@/lib/router-path';
 import { recipientFor } from '@/lib/share-handoff';
@@ -105,7 +105,7 @@ function useLocked({
   person,
   device,
   isKept,
-  isClosedHere,
+  closedHere,
   fresh: { sync, onSync, starting },
 }: {
   way: ChatsPasskey | null;
@@ -114,7 +114,7 @@ function useLocked({
   /** Whether the server lets passkeys open chats now. */
   isKept: boolean;
   /** The chats are in this browser, and closed. */
-  isClosedHere: boolean;
+  closedHere: ClosedChats | null;
   fresh: Fresh;
 }): { locked: LockedChats | null; onLed: () => void } {
   const { hasPasskey } = usePasskeyStanding(way);
@@ -124,7 +124,7 @@ function useLocked({
   const without = withoutChats(device);
   const isElsewhere = without === 'elsewhere';
   const opens = hasPasskey === true;
-  const isLocked = isElsewhere && (opens || isClosedHere);
+  const isLocked = isElsewhere && (opens || closedHere !== null);
   const isFirst = without === 'first';
   const startsAt = startsAtOf(device);
   const wantsSignIn = device?.wantsSignIn === true;
@@ -150,6 +150,7 @@ function useLocked({
           : {
               state,
               onOpen: opens ? onOpen : null,
+              closed: opens ? null : closedHere,
               onNotNow: isAsked
                 ? () => {
                     onNotNow();
@@ -179,6 +180,7 @@ function useLocked({
               led,
             },
     [
+      closedHere,
       isAsked,
       isFirst,
       isLocked,
@@ -222,7 +224,7 @@ export function useSealedInboxViewModel(
   const { locked, onLed } = useLocked({
     ...{ way, person, device, fresh },
     isKept: passkeysKeepChats(me),
-    isClosedHere: open.isClosedHere === true,
+    closedHere: open.closedHere ?? null,
   });
   const { stillYours, added } = useOtherPlaces(way, person, state === 'active');
   const asking = useAskingBrowsers(person, open.place === 'here' && state === 'active');
