@@ -10,6 +10,7 @@ import { resetRouterMock, routerCalls, setCanGoBack } from '@/test/router-mock';
 import type * as ToastModule from '@/ui/components/toast';
 import { color } from '@/ui/tokens';
 
+import { GROUP_PARTS } from '../components/group-parts';
 import { loadChatParts, loadInboxParts } from '../components/ready-parts';
 import * as inboxFixtures from '../view-models/inbox.fixtures';
 import * as fixtures from '../view-models/room.fixtures';
@@ -185,7 +186,7 @@ async function draw(
 ): Promise<ReturnType<typeof renderWithProviders>> {
   cleanup();
   setViewport(viewport[0], viewport[1]);
-  const drawn = renderWithProviders(under(<RoomScreenView vm={vm} />));
+  const drawn = renderWithProviders(under(<RoomScreenView vm={vm} group={GROUP_PARTS} />));
   await settle();
   return drawn;
 }

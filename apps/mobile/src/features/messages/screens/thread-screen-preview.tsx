@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { JSX } from 'react';
 
 import { GroupSheet } from '../components/group-sheet';
+import { GROUP_PARTS } from '../components/group-parts';
 import { InboxListPane } from '../components/inbox-list-pane';
 import { MessagesSplitView } from '../components/messages-split';
 import { NewChatSheet } from '../components/new-chat-sheet';
@@ -48,7 +49,7 @@ export function RoomScreenPreview({
   const panes = useMessagePanes();
   return (
     <MessagesSplitView list={panes === null ? null : <InboxListPane vm={list} variant="pane" />}>
-      <RoomScreenView vm={vm} />
+      <RoomScreenView vm={vm} group={GROUP_PARTS} />
     </MessagesSplitView>
   );
 }

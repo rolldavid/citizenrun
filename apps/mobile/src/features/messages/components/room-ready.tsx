@@ -17,13 +17,13 @@ import { rule, space } from '@/ui/tokens';
 import type { RoomEntry, RoomMember, RoomReady } from '../view-models/room.types';
 
 import type { BubbleRefs } from './bubble-anchor';
+import type { GroupParts } from './group-parts';
 import { useInboxT } from './inbox-t';
 import { MessageAttachment } from './message-attachment';
 import { authorName, presentRoomHead, presentRoomMessage, roomRows } from './present-room';
 import type { RoomBubbleCtx } from './present-room';
 import { AudienceStrip, roomAppBarProps } from './room-bar';
 import { RoomComposerBar, shutOf } from './room-composer';
-import { InvitedRoom } from './room-invited';
 import { RoomList } from './room-list';
 import { withNotes } from './seal-rows';
 import { RoomBubbleMenu, RoomMenu } from './room-menus';
@@ -70,12 +70,14 @@ function MemberRoom({
   stale,
   onBack,
   onRefresh,
+  group,
 }: {
   vm: RoomMember;
   zone: string;
   stale: boolean;
   onBack: (() => void) | null;
   onRefresh: () => void;
+  group: GroupParts | undefined;
 }): JSX.Element {
   const { t, locale } = useInboxT();
   const layout = useBreakpoint();
@@ -221,6 +223,7 @@ function MemberRoom({
                 stale={stale}
                 readyFor={fieldTakesFocus ? head.title : null}
                 focusRequest={focusRequest}
+                group={group}
               />
             </View>
           </View>
@@ -339,13 +342,18 @@ function MemberRoom({
 export function ReadyRoom({
   vm: { data, stale },
   onBack,
+  group,
 }: {
   vm: Shown;
   onBack: (() => void) | null;
-}): JSX.Element {
+  /** What only a private group draws; its screen alone has it. */
+  group?: GroupParts | undefined;
+}): JSX.Element | null {
   useThreadToast(data.toast);
   if (data.access === 'invited') {
-    return <InvitedRoom vm={data} stale={stale} onBack={onBack} onRefresh={data.onRefresh} />;
+    return group === undefined ? null : (
+      <group.InvitedRoom vm={data} stale={stale} onBack={onBack} onRefresh={data.onRefresh} />
+    );
   }
   return data.access === 'member' ? (
     <MemberRoom
@@ -354,6 +362,7 @@ export function ReadyRoom({
       stale={stale}
       onBack={onBack}
       onRefresh={data.onRefresh}
+      group={group}
     />
   ) : (
     <OutsideRoom vm={data} stale={stale} onBack={onBack} onRefresh={data.onRefresh} />

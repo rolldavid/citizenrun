@@ -7,6 +7,7 @@ import { passkeyOf } from '@/lib/chats-passkey';
 import { drawnState } from '@/lib/on-demand';
 import type { OpenGroups } from '@/lib/private-groups-here';
 
+import { GROUP_PARTS } from '../components/group-parts';
 import { useChatParts } from '../components/ready-parts';
 import { useFreshStart } from '../view-models/use-fresh-start';
 import { usePrivateRoomViewModel } from '../view-models/use-private-room-view-model';
@@ -30,7 +31,7 @@ export function SealedRoom({ routeId, open }: { routeId: string; open: OpenGroup
   const data = shown.status === 'ready' && shown.vm.data.access === 'member' ? shown.vm.data : null;
   return (
     <>
-      <RoomScreenView vm={vm} />
+      <RoomScreenView vm={vm} group={GROUP_PARTS} />
       {shown.status !== 'ready' || data === null || data.group === null ? null : (
         <shown.parts.GroupInfo
           key={data.group.seq}

@@ -151,7 +151,6 @@ vi.mock('react-native-compressor', () => ({
 vi.mock('./web-media', () => ({
   readVideoMetadata: vi.fn(),
   measureImage: vi.fn(),
-  drawFrame: vi.fn(() => Promise.resolve(null)),
 }));
 
 vi.mock('expo-image-picker', () => ({
@@ -890,6 +889,28 @@ describe('prepareVideo on the web', () => {
     await expect(other.prepareVideo({ ...WEB_CLIP, previewUri: 'blob:x' }, plain)).resolves.toEqual(
       { kind: 'rejected', reason: 'not_plain' },
     );
+  });
+
+  it('web: one for a private chat can be tried again where its code did not load', async () => {
+    const file = sizedFile(1_000, 'video/mp4');
+    const upload = await webWith(file, WEB_CLIP.previewUri);
+    vi.doMock('./private-video', () => {
+      throw new Error('fixture: no connection');
+    });
+    try {
+      const plain = { ...videoOptions(), plain: true };
+      await expect(upload.prepareVideo(WEB_CLIP, plain)).resolves.toEqual({
+        kind: 'failed',
+        code: 'upload.network',
+      });
+      await expect(upload.stillOf(WEB_CLIP)).resolves.toBeNull();
+      // One that the service reads needs none of it.
+      await expect(upload.prepareVideo(WEB_CLIP, videoOptions())).resolves.toMatchObject({
+        kind: 'ready',
+      });
+    } finally {
+      vi.doUnmock('./private-video');
+    }
   });
 
   it('web limits', async () => {

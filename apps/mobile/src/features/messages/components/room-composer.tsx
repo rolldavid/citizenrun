@@ -9,12 +9,11 @@ import { NowOverrideContext, useNow } from '@/lib/now';
 import type { RoomClosed, RoomMember } from '../view-models/room.types';
 
 import { QuoteCard, SharedCard } from './attachment-card';
+import type { GroupParts } from './group-parts';
 import { useInboxT } from './inbox-t';
 import { ClosedBar, MessageBar } from './message-bar';
 import { authorName, messageWords } from './present-room';
 import { presentSharedItem } from './present-shared-item';
-import { canBeAsked } from './present-question';
-import { RoomQuestionBar } from './room-question';
 import { SealedBar } from './sealed-bar';
 
 const SECOND = 1_000;
@@ -86,6 +85,7 @@ export function RoomComposerBar({
   stale,
   readyFor,
   focusRequest,
+  group,
 }: {
   vm: RoomMember;
   zone: string;
@@ -94,6 +94,7 @@ export function RoomComposerBar({
   /** The room's name where its field takes the focus as it opens; null where it waits for a press. */
   readyFor: string | null;
   focusRequest: number;
+  group: GroupParts | undefined;
 }): JSX.Element {
   const { t, locale } = useInboxT();
   const { composer, room } = vm;
@@ -118,10 +119,13 @@ export function RoomComposerBar({
     );
   }
   if (shut !== null) return <SealedBar shut={shut} otherName={null} />;
-  if (vm.question != null && !canBeAsked(vm.question)) {
-    return <SealedBar shut={{ reason: 'unsure' }} otherName={null} />;
+  if (vm.question != null) {
+    return group === undefined ? (
+      <SealedBar shut={{ reason: 'unsure' }} otherName={null} />
+    ) : (
+      <group.RoomQuestionBar question={vm.question} stale={stale} />
+    );
   }
-  if (vm.question != null) return <RoomQuestionBar question={vm.question} stale={stale} />;
   return (
     <OpenBar
       key={composer.returned ?? 0}

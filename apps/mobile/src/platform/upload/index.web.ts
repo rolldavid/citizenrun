@@ -12,6 +12,7 @@ import {
 } from './constants';
 import { assetToPicked, classifyPicked } from './selection';
 import { sendWithXhr } from './send';
+import type * as PrivateVideo from './private-video';
 import type {
   CropRect,
   PickFileOutcome,
@@ -23,8 +24,7 @@ import type {
   UploadModule,
 } from './types';
 import { fileOf, useWindowFileDrop } from './use-file-drop';
-import { drawFrame, readVideoMetadata } from './web-media';
-import { plainVideo } from './plain-video';
+import { readVideoMetadata } from './web-media';
 import { drawPhoto, encodeJpeg, freeCanvas } from './web-photo';
 
 // PM-upload and PM-upload-post-media on the web. The picker opens the browser's file input, which
@@ -224,22 +224,8 @@ function aborted(signal: AbortSignal): boolean {
   return signal.aborted;
 }
 
-/** The same video, telling nothing but its picture and its sound; null where that cannot be made sure. */
-async function plainCopy(file: Blob): Promise<Blob | null> {
-  const patches = await plainVideo({
-    size: file.size,
-    read: async (at, length) => new Uint8Array(await file.slice(at, at + length).arrayBuffer()),
-  });
-  if (patches === null) return null;
-  const parts: BlobPart[] = [];
-  let at = 0;
-  for (const patch of patches) {
-    parts.push(file.slice(at, patch.at), patch.bytes);
-    at = patch.at + patch.bytes.length;
-  }
-  parts.push(file.slice(at));
-  return new Blob(parts, { type: file.type });
-}
+/** Few send a video in a private chat: what makes one ready for it is asked for then. */
+const privateVideo = (): Promise<typeof PrivateVideo> => import('./private-video');
 
 async function prepareVideo(
   item: PickedVideo,
@@ -270,7 +256,16 @@ async function prepareVideo(
   if (aborted(signal)) {
     return { kind: 'cancelled' };
   }
-  const plain = opts.plain === true ? await plainCopy(file) : file;
+  let plain: Blob | null = file;
+  if (opts.plain === true) {
+    let video: Awaited<ReturnType<typeof privateVideo>>;
+    try {
+      video = await privateVideo();
+    } catch {
+      return { kind: 'failed', code: 'upload.network' };
+    }
+    plain = await video.plainCopy(file);
+  }
   if (aborted(signal)) {
     return { kind: 'cancelled' };
   }
@@ -303,6 +298,7 @@ const stillOf: UploadModule['stillOf'] = async ({ previewUri }) => {
   if (file === undefined) return null;
   let canvas: HTMLCanvasElement | null = null;
   try {
+    const { drawFrame } = await privateVideo();
     canvas = await drawFrame(file, PHOTO_MAX_WIDTH, VIDEO_METADATA_TIMEOUT_MS);
     const blob = canvas === null ? null : await encodeJpeg(canvas, PHOTO_JPEG_QUALITY_RETRY);
     if (canvas === null || blob === null) return null;

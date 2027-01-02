@@ -12,7 +12,7 @@ import { size, space } from '@/ui/tokens';
 import type { RoomInvited } from '../view-models/room.types';
 
 import { useInboxT } from './inbox-t';
-import { countOf, whoOf } from './present-question';
+import { countOf, whoOf } from './present-who';
 import { useMessagePanes } from './use-message-panes';
 
 const BODY: ViewStyle = { alignItems: 'center', paddingVertical: space.x8, gap: space.x2 };

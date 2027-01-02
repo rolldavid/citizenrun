@@ -22,8 +22,9 @@ import type { GroupChanges, RoomQuestion } from '../view-models/room.types';
 import { useInboxT } from './inbox-t';
 import { DIALOG_BODY, SHEET_BODY } from './new-chat-sheet';
 import { PersonLine, personFace } from './person-line';
-import { changeLines, presentQuestion } from './present-question';
+import { canBeAsked, changeLines, presentQuestion } from './present-question';
 import type { ChangeLine } from './present-question';
+import { SealedBar } from './sealed-bar';
 
 const FULL = ['full'] as const;
 const BAR: ViewStyle = { borderTopWidth: rule.hairline, paddingTop: space.x3, gap: space.x3 };
@@ -145,14 +146,19 @@ function ChangesSheet({
 /**
  * What only the person of this device can say about a private group, in the place of the message bar:
  * who reads the next message hangs on it. One question, what a yes means, and two answers that weigh
- * the same. What was typed waits behind it. Another question is drawn anew, with its list closed.
+ * the same. What was typed waits behind it. Another question is drawn anew, with its list closed. One
+ * that names nothing is not asked.
  */
 export function RoomQuestionBar(props: {
   question: RoomQuestion;
   /** There is no connection: nothing can be answered. */
   stale: boolean;
 }): JSX.Element {
-  return <Asked key={props.question.key} {...props} />;
+  return canBeAsked(props.question) ? (
+    <Asked key={props.question.key} {...props} />
+  ) : (
+    <SealedBar shut={{ reason: 'unsure' }} otherName={null} />
+  );
 }
 
 function Asked({

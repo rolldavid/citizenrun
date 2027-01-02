@@ -19,7 +19,7 @@ import type { InvitationEntry, InvitationsViewModel } from '../view-models/inbox
 import { useInboxT } from './inbox-t';
 import { chatTime } from './present-chat-row';
 import type { RowCtx } from './present-chat-row';
-import { countOf, whoOf } from './present-question';
+import { countOf, whoOf } from './present-who';
 import { useSheetToast } from './use-sheet-toast';
 
 // The gap of the rows, also under the last one.
