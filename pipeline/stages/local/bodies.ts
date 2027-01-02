@@ -2001,6 +2001,7 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
       ]),
     ];
     if (
+      !skipSchool &&
       bodyState !== undefined &&
       /^[A-Z]{2}$/u.test(bodyState) &&
       bodyOffices.length > 0 &&

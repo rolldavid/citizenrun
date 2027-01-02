@@ -1,7 +1,7 @@
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import type { Fetcher } from '../../../lib/fetch/types.ts';
-import { filingsRunContext, memoryBucket } from '../../../testing/filings.ts';
+import { expectNoPersonalData, filingsRunContext, memoryBucket } from '../../../testing/filings.ts';
 import {
   MO_WILDWOOD_2027_ELECTION_DATE,
   MO_WILDWOOD_2027_SOURCE_ID,
@@ -38,6 +38,7 @@ describe('mo-wildwood-2027 filing adapter', () => {
   it('parses synthetic ward candidates, drops contact PII, and emits allow-listed rows', () => {
     const result = parseMoWildwood2027(new TextEncoder().encode(SYNTHETIC_WILDWOOD_HTML));
     expect(result.errors).toBe(0);
+    expectNoPersonalData(result.rows);
     expect(result.statusLabels).toEqual(['filed']);
     expect(
       result.rows.map((r) => [
@@ -134,5 +135,6 @@ describe('mo-wildwood-2027 filing adapter', () => {
     if (raw === null) return;
     const parsed = adapter.parse(raw, parse);
     expect(parsed.rows).toHaveLength(4);
+    expectNoPersonalData(parsed.rows);
   });
 });

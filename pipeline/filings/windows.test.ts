@@ -532,6 +532,20 @@ describe('2027 season table windows and calendar check', () => {
         electionDate: '2027-04-06',
       },
       {
+        state: 'VT',
+        jurisdictionKey: null,
+        opensOn: '2026-10-27',
+        closesOn: '2027-01-25',
+        electionDate: '2027-03-02',
+      },
+      {
+        state: 'NH',
+        jurisdictionKey: null,
+        opensOn: '2027-01-20',
+        closesOn: '2027-01-29',
+        electionDate: '2027-03-09',
+      },
+      {
         state: 'MA',
         jurisdictionKey: 'census:166509',
         opensOn: '2027-01-07',
@@ -624,6 +638,16 @@ describe('2027 season table windows and calendar check', () => {
         state: 'MO',
         authority: 'census:168896',
         electionDate: '2027-04-06',
+        electionKind: 'general',
+      },
+      {
+        state: 'VT',
+        electionDate: '2027-03-02',
+        electionKind: 'general',
+      },
+      {
+        state: 'NH',
+        electionDate: '2027-03-09',
         electionKind: 'general',
       },
       {

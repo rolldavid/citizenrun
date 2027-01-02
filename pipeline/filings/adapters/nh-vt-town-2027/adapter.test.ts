@@ -2,7 +2,7 @@ import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import type { Fetcher } from '../../../lib/fetch/types.ts';
 import type { NhVtTownWatchTarget } from '../../../sources/nh-vt-town-candidates.ts';
-import { filingsRunContext, memoryBucket } from '../../../testing/filings.ts';
+import { expectNoPersonalData, filingsRunContext, memoryBucket } from '../../../testing/filings.ts';
 import { loadTableAdapterConfigs } from '../table/config.ts';
 import { parseTable } from '../table/parse.ts';
 import {
@@ -106,6 +106,7 @@ describe('nh-vt-town-2027 filing adapters', () => {
 
     const parsed = adapter.parse(raw, parse);
     expect(parsed.errors).toBe(0);
+    expectNoPersonalData(parsed.rows);
     expect(
       parsed.rows.map((r) => [
         r.row.name,
@@ -159,6 +160,7 @@ describe('nh-vt-town-2027 filing adapters', () => {
     if (raw === null) return;
     const parsed = adapter.parse(raw, parse);
     expect(parsed.errors).toBe(0);
+    expectNoPersonalData(parsed.rows);
     expect(
       parsed.rows.map((r) => [
         r.row.name,

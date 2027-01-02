@@ -1,7 +1,7 @@
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import type { Fetcher } from '../../../lib/fetch/types.ts';
-import { filingsRunContext, memoryBucket } from '../../../testing/filings.ts';
+import { expectNoPersonalData, filingsRunContext, memoryBucket } from '../../../testing/filings.ts';
 import {
   MO_SPRINGFIELD_2027_ELECTION_DATE,
   MO_SPRINGFIELD_2027_HOME_URL,
@@ -56,6 +56,7 @@ describe('mo-springfield-2027 filing adapter', () => {
     });
     const parsed = parseMoSpringfield2027(new TextEncoder().encode(envelope));
     expect(parsed.errors).toBe(0);
+    expectNoPersonalData(parsed.rows);
     expect(
       parsed.rows.map((r) => [
         r.row.name,
@@ -157,5 +158,6 @@ describe('mo-springfield-2027 filing adapter', () => {
     if (raw === null) return;
     const parsed = adapter.parse(raw, parse);
     expect(parsed.rows).toHaveLength(4);
+    expectNoPersonalData(parsed.rows);
   });
 });
