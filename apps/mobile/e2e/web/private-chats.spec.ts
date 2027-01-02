@@ -460,19 +460,23 @@ async function sessions(browser: Browser): Promise<void> {
     await expect(a.page.locator('#os-hero')).toHaveCount(0);
   });
 
-  await test.step('logged out everywhere from another browser, this one keeps nothing of them', async () => {
+  await test.step('logged out everywhere from another browser, this one keeps them, closed', async () => {
     await a.page.close();
     const other = await browser.newContext();
     const there = await other.newPage();
     await signIn(there, a.email);
     const ended = await there.request.post(operationPath('logoutAll'), {
       headers: await apiHeaders(there),
+      data: { store: null },
     });
     expect(ended.status()).toBe(204);
     // The next time the app runs here, on whatever page.
     const page = await a.context.newPage();
     await page.goto('/');
-    await expect.poll(() => leftIn(page)).toEqual({ databases: [nameOf(c)], keys: 1, tab: [] });
+    await expect
+      .poll(async () => (await leftIn(page)).databases.sort())
+      .toEqual([nameOf(a), nameOf(c)].sort());
+    await expect(page.getByText(HELLO)).toHaveCount(0);
     await other.close();
   });
   for (const { context } of [a, b, c]) await context.close();
@@ -1424,7 +1428,7 @@ for (const [name, size] of Object.entries(SIZES)) {
   });
 }
 
-test('private chats stay with the person whose session ran out, and go with one that was closed', async ({
+test('private chats stay with the person whose session ran out or was closed elsewhere', async ({
   browser,
 }) => {
   test.setTimeout(JOURNEY_MS);
