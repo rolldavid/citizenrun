@@ -5,6 +5,7 @@
 // omitted rather than treated as $0. Because the survey has no county column, municipalities
 // are matched to Census units strictly by unique normalized name within SC; ambiguous names
 // are refused rather than guessed.
+import { createHash } from 'node:crypto';
 import { load } from 'cheerio';
 import { looksPersonal } from '@citizenrun/shared';
 import { bucketKeyParts, bucketKeys } from '../../lib/bucket.ts';
@@ -13,7 +14,12 @@ import type { TitleMapRow } from '../../pay/group.ts';
 import type { PayRegister, RegisterEdition, RegisterRecord } from '../../pay/register.ts';
 import { normalizeUnitName } from '../../pay/units.ts';
 import type { UnitIndex } from '../../pay/units.ts';
-import { DatasetFileMissingError, EDITION_RECORD_FILE, readEditionRecord } from '../dataset.ts';
+import {
+  DatasetFileMissingError,
+  EDITION_RECORD_FILE,
+  EditionRecordSchema,
+  readEditionRecord,
+} from '../dataset.ts';
 
 export const SOURCE_IDS = ['sc-masc-compensation'] as const;
 export const SC_MASC_DATASET = 'sc-masc-compensation';
@@ -240,12 +246,147 @@ async function* scMascRows(
   }
 }
 
+const SC_MASC_ALLOWED_HOSTS: ReadonlySet<string> = new Set(['apps.masc.sc', 'www.masc.sc']);
+
+/** Discovers a direct report subpage link on `apps.masc.sc` when the landing page links to one. */
+export function findScMascReportUrl(
+  html: string,
+  baseUrl: string = SC_MASC_REPORTS_URL,
+): string | null {
+  const $ = load(html);
+  let chosen: string | null = null;
+  $('a[href]').each((_, el) => {
+    if (chosen !== null) return;
+    const href = ($(el).attr('href') ?? '').trim();
+    if (href === '' || href.startsWith('#') || href.startsWith('javascript:')) return;
+    let resolved: URL;
+    try {
+      resolved = new URL(href, baseUrl);
+    } catch {
+      return;
+    }
+    if (resolved.protocol !== 'https:' && resolved.protocol !== 'http:') return;
+    if (!SC_MASC_ALLOWED_HOSTS.has(resolved.hostname.toLowerCase())) return;
+    if (/CompensationSurvey\/Reports\/.+/iu.test(resolved.pathname + resolved.search)) {
+      chosen = resolved.toString().replace(/^http:/u, 'https:');
+    }
+  });
+  return chosen;
+}
+
+function inferScMascYear(html: string, fallbackDay: string): number {
+  const match = /\b(202[0-9]|203[0-5])\s+Compensation\s+Survey\b/iu.exec(html);
+  if (match?.[1] !== undefined) return Number.parseInt(match[1], 10);
+  return Number.parseInt(fallbackDay.slice(0, 4), 10);
+}
+
+/**
+ * Fetches the MASC Compensation Survey report page (and any linked report subpage), parses
+ * Mayor and Council Member annual salaries, persists the edition on success, and emits a
+ * structured 0-row alarm if zero rows are extracted.
+ */
+export async function fetchScMascEdition(ctx: RunContext): Promise<RegisterEdition | null> {
+  const res = await ctx.fetcher.fetch({
+    url: SC_MASC_REPORTS_URL,
+    class: 'adapter',
+    state: 'SC',
+    maxBytes: 5_000_000,
+  });
+  if (res.kind !== 'ok' || res.status !== 200) {
+    ctx.log.warn('pay_register.zero_rows', {
+      register: SC_MASC_DATASET,
+      state: 'SC',
+      reason: 'report_fetch_failed',
+    });
+    return null;
+  }
+  const bytes = await ctx.bucket.getBytes(res.cacheKey);
+  if (bytes === null) {
+    ctx.log.warn('pay_register.zero_rows', {
+      register: SC_MASC_DATASET,
+      state: 'SC',
+      reason: 'report_cache_missing',
+    });
+    return null;
+  }
+  let html = new TextDecoder('utf-8').decode(bytes);
+  let sourceUrl = res.finalUrl;
+  let surveyYear = inferScMascYear(html, ctx.today);
+  let parsed = parseScMascReportHtml(html, { surveyYear, sourceUrl });
+
+  if (parsed.records.length === 0) {
+    const linked = findScMascReportUrl(html, sourceUrl);
+    if (linked !== null && linked !== sourceUrl) {
+      const subRes = await ctx.fetcher.fetch({
+        url: linked,
+        class: 'adapter',
+        state: 'SC',
+        maxBytes: 5_000_000,
+      });
+      if (subRes.kind === 'ok' && subRes.status === 200) {
+        const subBytes = await ctx.bucket.getBytes(subRes.cacheKey);
+        if (subBytes !== null) {
+          html = new TextDecoder('utf-8').decode(subBytes);
+          sourceUrl = subRes.finalUrl;
+          surveyYear = inferScMascYear(html, ctx.today);
+          parsed = parseScMascReportHtml(html, { surveyYear, sourceUrl });
+        }
+      }
+    }
+  }
+
+  const edition = String(surveyYear);
+  if (parsed.records.length === 0) {
+    ctx.log.warn('pay_register.zero_rows', {
+      register: SC_MASC_DATASET,
+      state: 'SC',
+      edition,
+      reason: 'zero_parsed_rows',
+    });
+    return null;
+  }
+
+  const payload = new TextEncoder().encode(html);
+  const fileName = 'masc-report.html';
+  await ctx.bucket.putBytes(
+    bucketKeys.dataset(SC_MASC_DATASET, edition, fileName),
+    payload,
+    'text/html; charset=utf-8',
+  );
+  const sha256 = createHash('sha256').update(payload).digest('hex');
+  const editionRecord = EditionRecordSchema.parse({
+    dataset: SC_MASC_DATASET,
+    edition,
+    downloaded_on: ctx.today,
+    source_url: sourceUrl,
+    seeded: false,
+    files: [
+      {
+        name: fileName,
+        url: sourceUrl,
+        sha256,
+        bytes: payload.byteLength,
+        etag: res.etag,
+        last_modified: res.lastModified,
+      },
+    ],
+  });
+  await ctx.bucket.putBytes(
+    bucketKeys.dataset(SC_MASC_DATASET, edition, EDITION_RECORD_FILE),
+    new TextEncoder().encode(JSON.stringify(editionRecord)),
+    'application/json',
+  );
+  return {
+    edition,
+    downloaded_on: ctx.today,
+    source_url: sourceUrl,
+  };
+}
+
 export const scMascRegister: PayRegister = {
   id: SC_MASC_DATASET,
   states: ['SC'],
-  // ASP.NET WebForms report requires POSTing session ViewState + survey GUIDs; stored editions
-  // are seeded or refreshed via the scheduled collector without guessing session tokens.
-  fetch: (): Promise<RegisterEdition | null> => Promise.resolve(null),
+  fetch: (ctx) => fetchScMascEdition(ctx),
   rows: (ctx, state, units) => scMascRows(ctx, state, units),
   titleMap: () => Promise.resolve(SC_MASC_TITLE_MAP),
 };

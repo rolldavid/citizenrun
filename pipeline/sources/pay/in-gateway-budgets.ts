@@ -5,18 +5,27 @@
 // codes), summing split lines across funds per unit+office, recording `basis: 'budgeted_line_total'`
 // and the budget year, and NEVER dividing board totals by seat count.
 // Explicitly refuses Form 100R employee compensation files.
+import { createHash } from 'node:crypto';
+import { load } from 'cheerio';
 import { parse as parseCsvSync } from 'csv-parse/sync';
 import { looksPersonal } from '@citizenrun/shared';
 import { bucketKeyParts, bucketKeys } from '../../lib/bucket.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import type { TitleMapRow } from '../../pay/group.ts';
-import type { PayRegister, RegisterRecord } from '../../pay/register.ts';
+import type { PayRegister, RegisterEdition, RegisterRecord } from '../../pay/register.ts';
 import type { UnitKind } from '../../pay/units.ts';
-import { DatasetFileMissingError, EDITION_RECORD_FILE, readEditionRecord } from '../dataset.ts';
+import {
+  DatasetFileMissingError,
+  EDITION_RECORD_FILE,
+  EditionRecordSchema,
+  readEditionRecord,
+} from '../dataset.ts';
 
 export const SOURCE_IDS = ['in-gateway-budgets'] as const;
 export const IN_GATEWAY_BUDGETS_DATASET = 'in-gateway-budgets';
 export const IN_GATEWAY_DOWNLOAD_URL = 'https://gateway.ifionline.org/public/download.aspx';
+export const IN_UTILITY_PAY_NOTE =
+  'Municipal utility funds are not included in Form 1; a town clerk-treasurer may earn additional pay from utility funds.';
 
 export type InBudgetOffice =
   | 'trustee'
@@ -471,6 +480,7 @@ export function parseInGatewayForm1Rows(
     const officeLabel = OFFICE_LABELS[acc.office];
     const isBodyTotal = BODY_TOTAL_OFFICES.has(acc.office);
     const totalQualifier = isBodyTotal ? 'budgeted board total' : 'budgeted line total';
+    const utilityCaveat = acc.office === 'clerk_treasurer' ? `; ${IN_UTILITY_PAY_NOTE}` : '';
     records.push({
       state: 'IN',
       budgetYear: acc.budgetYear,
@@ -488,7 +498,7 @@ export function parseInGatewayForm1Rows(
       lineCount: acc.lineCount,
       matchedDescriptions,
       sourceUrl,
-      quote: `Indiana Gateway Form 1 Budget (${String(acc.budgetYear)}), ${acc.unitName} (${acc.county} County), ${officeLabel}: ${formatDollars(acc.amountCents)} ${totalQualifier} across ${String(funds.length)} fund(s)`,
+      quote: `Indiana Gateway Form 1 Budget (${String(acc.budgetYear)}), ${acc.unitName} (${acc.county} County), ${officeLabel}: ${formatDollars(acc.amountCents)} ${totalQualifier} across ${String(funds.length)} fund(s)${utilityCaveat}`,
     });
   }
 
@@ -600,10 +610,188 @@ async function* inGatewayBudgetRows(ctx: RunContext, state: string): AsyncIterab
   }
 }
 
+const IN_GATEWAY_HOSTS: ReadonlySet<string> = new Set([
+  'gateway.ifionline.org',
+  'www.gateway.ifionline.org',
+]);
+
+/** Discovers Form 1 line-item budget download links on Indiana Gateway, strictly excluding Form 100R. */
+export function findInGatewayForm1Links(
+  html: string,
+  baseUrl: string = IN_GATEWAY_DOWNLOAD_URL,
+): readonly string[] {
+  const $ = load(html);
+  const links: string[] = [];
+  const seen = new Set<string>();
+  $('a[href]').each((_, el) => {
+    const href = ($(el).attr('href') ?? '').trim();
+    const label = $(el).text().replace(/\s+/gu, ' ').trim();
+    if (href === '' || href.startsWith('#') || href.startsWith('javascript:')) return;
+    let resolved: URL;
+    try {
+      resolved = new URL(href, baseUrl);
+    } catch {
+      return;
+    }
+    if (resolved.protocol !== 'https:' && resolved.protocol !== 'http:') return;
+    if (!IN_GATEWAY_HOSTS.has(resolved.hostname.toLowerCase())) return;
+    const normalized = resolved.toString().replace(/^http:/u, 'https:');
+    const combined = `${label} ${normalized}`.toLowerCase();
+    if (/\b100r\b|employcomp|employee\s*comp/u.test(combined)) return;
+    if (
+      (/(?:form\s*1|budget\s*estimate|line[\s_-]*item)/u.test(combined) ||
+        /\.(?:csv|tsv|txt)(?:$|[?#])/iu.test(normalized)) &&
+      !seen.has(normalized)
+    ) {
+      seen.add(normalized);
+      links.push(normalized);
+    }
+  });
+  return links;
+}
+
+function serializeSanitizedForm1Csv(records: readonly InGatewayBudgetRecord[]): string {
+  const lines = [
+    'Budget Year,County Name,Unit Type,Unit Name,Fund Name,Line Description,Adopted Budget',
+  ];
+  for (const r of records) {
+    if (r.isBodyTotal) continue;
+    const esc = (v: string) => `"${v.replaceAll('"', '""')}"`;
+    lines.push(
+      [
+        String(r.budgetYear),
+        esc(r.county),
+        esc(r.unitKind),
+        esc(r.unitName),
+        esc(r.funds.join('; ')),
+        esc(r.officeLabel),
+        (r.amountCents / 100).toFixed(2),
+      ].join(','),
+    );
+  }
+  return `${lines.join('\n')}\n`;
+}
+
+/**
+ * Fetches Indiana Gateway Form 1 line-item budget estimates, sums split lines across funds per
+ * unit+office, excludes multi-seat body totals from single-person pay, stores zero-PII single-seat
+ * records, and emits a structured 0-row alarm if zero single-seat records are extracted.
+ */
+export async function fetchInGatewayBudgetsEdition(
+  ctx: RunContext,
+): Promise<RegisterEdition | null> {
+  const fallbackYear = Number.parseInt(ctx.today.slice(0, 4), 10);
+  const res = await ctx.fetcher.fetch({
+    url: IN_GATEWAY_DOWNLOAD_URL,
+    class: 'adapter',
+    state: 'IN',
+    maxBytes: 15_000_000,
+  });
+  if (res.kind !== 'ok' || res.status !== 200) {
+    ctx.log.warn('pay_register.zero_rows', {
+      register: IN_GATEWAY_BUDGETS_DATASET,
+      state: 'IN',
+      reason: 'download_page_fetch_failed',
+    });
+    return null;
+  }
+  const bytes = await ctx.bucket.getBytes(res.cacheKey);
+  if (bytes === null) {
+    ctx.log.warn('pay_register.zero_rows', {
+      register: IN_GATEWAY_BUDGETS_DATASET,
+      state: 'IN',
+      reason: 'download_page_cache_missing',
+    });
+    return null;
+  }
+  const media = (res.contentType ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
+  const body = new TextDecoder('utf-8').decode(bytes);
+  const records: InGatewayBudgetRecord[] = [];
+  let sourceUrl = res.finalUrl;
+
+  const ingest = (text: string, url: string): void => {
+    try {
+      const parsed = parseInGatewayForm1Text(text, { budgetYear: fallbackYear, sourceUrl: url });
+      for (const rec of parsed.records) {
+        if (!rec.isBodyTotal) records.push(rec);
+      }
+    } catch {
+      // Refuse Form 100R or malformed files without crashing the stage.
+    }
+  };
+
+  if (media === 'text/csv' || media === 'text/tab-separated-values' || media === 'text/plain') {
+    ingest(body, sourceUrl);
+  } else {
+    const links = findInGatewayForm1Links(body, sourceUrl).slice(0, 8);
+    for (const link of links) {
+      const dl = await ctx.fetcher.fetch({
+        url: link,
+        class: 'adapter',
+        state: 'IN',
+        maxBytes: 25_000_000,
+      });
+      if (dl.kind !== 'ok' || dl.status !== 200) continue;
+      const dlBytes = await ctx.bucket.getBytes(dl.cacheKey);
+      if (dlBytes === null) continue;
+      ingest(new TextDecoder('utf-8').decode(dlBytes), dl.finalUrl);
+      sourceUrl = dl.finalUrl;
+    }
+  }
+
+  if (records.length === 0) {
+    ctx.log.warn('pay_register.zero_rows', {
+      register: IN_GATEWAY_BUDGETS_DATASET,
+      state: 'IN',
+      edition: String(fallbackYear),
+      reason: 'zero_single_seat_budget_rows',
+    });
+    return null;
+  }
+
+  const editionYear = Math.max(...records.map((r) => r.budgetYear));
+  const edition = String(editionYear);
+  const sanitized = new TextEncoder().encode(serializeSanitizedForm1Csv(records));
+  const fileName = 'form1-elected.csv';
+  await ctx.bucket.putBytes(
+    bucketKeys.dataset(IN_GATEWAY_BUDGETS_DATASET, edition, fileName),
+    sanitized,
+    'text/csv; charset=utf-8',
+  );
+  const sha256 = createHash('sha256').update(sanitized).digest('hex');
+  const editionRecord = EditionRecordSchema.parse({
+    dataset: IN_GATEWAY_BUDGETS_DATASET,
+    edition,
+    downloaded_on: ctx.today,
+    source_url: sourceUrl,
+    seeded: false,
+    files: [
+      {
+        name: fileName,
+        url: sourceUrl,
+        sha256,
+        bytes: sanitized.byteLength,
+        etag: res.etag,
+        last_modified: res.lastModified,
+      },
+    ],
+  });
+  await ctx.bucket.putBytes(
+    bucketKeys.dataset(IN_GATEWAY_BUDGETS_DATASET, edition, EDITION_RECORD_FILE),
+    new TextEncoder().encode(JSON.stringify(editionRecord)),
+    'application/json',
+  );
+  return {
+    edition,
+    downloaded_on: ctx.today,
+    source_url: sourceUrl,
+  };
+}
+
 export const inGatewayBudgetsRegister: PayRegister = {
   id: IN_GATEWAY_BUDGETS_DATASET,
   states: ['IN'],
-  fetch: () => Promise.resolve(null),
+  fetch: (ctx) => fetchInGatewayBudgetsEdition(ctx),
   rows: (ctx, state) => inGatewayBudgetRows(ctx, state),
   titleMap: () => Promise.resolve(IN_GATEWAY_BUDGETS_TITLE_MAP),
 };
