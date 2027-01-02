@@ -6,11 +6,13 @@
 // freshness), rejects staff-only officer pages, and strips all PII in memory.
 import { load } from 'cheerio';
 import type { RunContext } from '../../lib/runner.ts';
+import { loadFlCityVoteDays, type FlCityVoteDaysFile } from '../fl-local-election-calendar.ts';
 import {
   cleanRows,
   countsOf,
   failureOf,
   readFailure,
+  selectRotatingSlice,
   words,
   type DirectoryRead,
   type DirectoryRow,
@@ -61,6 +63,9 @@ const MAX_HTML_BYTES = 4_000_000;
 const MAX_PDF_BYTES = 30_000_000;
 const FL_AUDIT_MAX_PAGES = 20;
 const DEFAULT_MIN_FISCAL_YEAR = 2025;
+
+/** Default nightly rotating slice of Florida municipalities read from the Auditor General index. */
+export const DEFAULT_FL_AUDITOR_MAX_MUNICIPALITIES = 40;
 
 export type FlMunicipalityIndexEntry = {
   readonly unitName: string;
@@ -121,11 +126,18 @@ function isAllowedFlAuditorUrl(url: string): boolean {
   }
 }
 
+const INVERTED_FL_UNIT_RE = /^(.+?),\s*(?:the\s+)?(city|town|village)\s+of$/iu;
+
 function classifyFlUnit(rawLabel: string): {
   readonly unitName: string;
   readonly unitKind: DirectoryUnitKind;
 } {
   const cleaned = words(rawLabel).replace(/\s*[-–—]\s*$/, '');
+  const inverted = INVERTED_FL_UNIT_RE.exec(cleaned);
+  if (inverted?.[1] !== undefined && inverted[2] !== undefined) {
+    const kind = inverted[2].toLowerCase() as 'city' | 'town' | 'village';
+    return { unitName: inverted[1].trim(), unitKind: kind };
+  }
   if (/^city\s+of\s+/iu.test(cleaned)) {
     return { unitName: cleaned.replace(/^city\s+of\s+/iu, '').trim(), unitKind: 'city' };
   }
@@ -148,6 +160,86 @@ function classifyFlUnit(rawLabel: string): {
     return { unitName: cleaned, unitKind: 'village' };
   }
   return { unitName: cleaned, unitKind: 'municipality' };
+}
+
+function normalizeFlPlaceLookupKey(raw: string): string {
+  const trimmed = words(raw);
+  const inverted = INVERTED_FL_UNIT_RE.exec(trimmed);
+  const base =
+    inverted?.[1] !== undefined
+      ? inverted[1].trim()
+      : trimmed
+          .replace(/^(?:the\s+)?(?:city|town|village)\s+of\s+/iu, '')
+          .replace(/\s+(?:city|town|village)$/iu, '')
+          .trim();
+  return base
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/\bst\.?\s+/gu, 'saint ')
+    .replace(/\bft\.?\s+/gu, 'fort ')
+    .replace(/\bmt\.?\s+/gu, 'mount ')
+    .replace(/[^a-z0-9]/gu, '');
+}
+
+function normalizeFlCountyLookupKey(raw: string | null): string {
+  if (raw === null) return '';
+  return words(raw)
+    .replace(/\s+county$/iu, '')
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/\bst\.?\s+/gu, 'saint ')
+    .replace(/[^a-z0-9]/gu, '');
+}
+
+type FlCityVoteDayEntry = FlCityVoteDaysFile['cities'][number];
+
+/**
+ * Builds a `resolveLastElectionDate` callback from `data/fl-city-vote-days.yaml` entries.
+ * Returns the city's verified `last_vote_date` when uniquely matched and not held runoff-only;
+ * returns `null` otherwise so undated FY audit rows are held rather than passing a stale default.
+ */
+export function buildFlCityVoteDayResolver(
+  cities: readonly FlCityVoteDayEntry[],
+): (entry: FlMunicipalityIndexEntry) => string | null {
+  const byName = new Map<string, FlCityVoteDayEntry[]>();
+  for (const city of cities) {
+    const key = normalizeFlPlaceLookupKey(city.name);
+    if (key === '') continue;
+    const list = byName.get(key) ?? [];
+    list.push(city);
+    byName.set(key, list);
+  }
+  return (entry: FlMunicipalityIndexEntry): string | null => {
+    const candidates = byName.get(normalizeFlPlaceLookupKey(entry.unitName));
+    if (candidates === undefined || candidates.length === 0) return null;
+    let matched: FlCityVoteDayEntry | undefined;
+    if (candidates.length === 1) {
+      matched = candidates[0];
+    } else if (entry.county !== null) {
+      const wantCounty = normalizeFlCountyLookupKey(entry.county);
+      const countyMatches = candidates.filter(
+        (c) => normalizeFlCountyLookupKey(c.county) === wantCounty,
+      );
+      if (countyMatches.length === 1) matched = countyMatches[0];
+    }
+    if (matched === undefined || matched.held_runoff_only) return null;
+    return matched.last_vote_date ?? null;
+  };
+}
+
+let cachedFlVoteDayResolver: Promise<(entry: FlMunicipalityIndexEntry) => string | null> | null =
+  null;
+
+/** Loads `data/fl-city-vote-days.yaml` (cached per process) into a municipal vote-date resolver. */
+export function loadFlAuditorLastElectionDateResolver(): Promise<
+  (entry: FlMunicipalityIndexEntry) => string | null
+> {
+  cachedFlVoteDayResolver ??= loadFlCityVoteDays()
+    .then((file) => buildFlCityVoteDayResolver(file.cities))
+    .catch(() => () => null);
+  return cachedFlVoteDayResolver;
 }
 
 const NON_MUNICIPALITY_NAV_RE =
@@ -445,11 +537,61 @@ export async function extractFlAuditCityOfficials(
   };
 }
 
+export type FlAuditorMunicipalMergeRow =
+  | Pick<DirectoryRow, 'sourceUrl' | 'unit'>
+  | {
+      readonly source_url: string;
+      readonly unit_name: string;
+      readonly unit_kind?: DirectoryUnitKind | null | undefined;
+      readonly unit_county?: string | null | undefined;
+    };
+
+function flAuditorRowKey(row: FlAuditorMunicipalMergeRow): string {
+  const name = 'unit' in row ? row.unit.name : row.unit_name;
+  const county = 'unit' in row ? (row.unit.county ?? '') : (row.unit_county ?? '');
+  const normName = normalizeFlPlaceLookupKey(name);
+  const normCounty = normalizeFlCountyLookupKey(county || null);
+  if (normName !== '') {
+    return normCounty !== '' ? `muni:${normName}|${normCounty}` : `muni:${normName}`;
+  }
+  const url = 'sourceUrl' in row ? row.sourceUrl : row.source_url;
+  return `url:${url.trim().toLowerCase()}`;
+}
+
+/**
+ * Merges freshly fetched Florida Auditor General municipal audit slice rows into previously
+ * stored rows: replaces only municipalities present in `freshRows` and preserves all stored rows
+ * for unvisited municipalities across nightly rotating slices.
+ */
+export function mergeFlAuditorMunicipalRows<T extends FlAuditorMunicipalMergeRow>(
+  priorRows: readonly T[],
+  freshRows: readonly T[],
+  replacedKeys?: ReadonlySet<string>,
+): T[] {
+  const replaced = new Set<string>(replacedKeys ?? []);
+  for (const row of freshRows) {
+    replaced.add(flAuditorRowKey(row));
+  }
+  const merged: T[] = [];
+  for (const row of priorRows) {
+    if (replaced.has(flAuditorRowKey(row))) continue;
+    merged.push(row);
+  }
+  for (const row of freshRows) {
+    merged.push(row);
+  }
+  return merged;
+}
+
 export type ReadFlAuditorMunicipalOptions = {
   /** Minimum fiscal year required to process a municipality's audit (default `2025`). */
   readonly minFiscalYear?: number;
   /** Optional cap on municipalities fetched in a single run. */
   readonly maxMunicipalities?: number;
+  /** When true, selects a deterministic daily rotating slice of `maxMunicipalities` (default 40). */
+  readonly rotateByDay?: boolean;
+  /** Optional previously stored rows to merge with tonight's slice so unvisited cities stay intact. */
+  readonly priorRows?: readonly DirectoryRow[];
   /** Resolves the most recent municipal election date (`YYYY-MM-DD`) for a Florida municipality. */
   readonly resolveLastElectionDate?: (entry: FlMunicipalityIndexEntry) => string | null;
   /** Optional custom PDF extractor for unit testing. */
@@ -498,8 +640,13 @@ export async function readFlAuditorMunicipal(
     return { kind: 'format', directory, url: FL_AUDITOR_MUNICIPAL_INDEX_URL };
   }
 
-  const limit = opts.maxMunicipalities ?? municipalities.length;
-  const targets = municipalities.slice(0, Math.max(0, limit));
+  const limit =
+    opts.maxMunicipalities ??
+    (opts.rotateByDay === true ? DEFAULT_FL_AUDITOR_MAX_MUNICIPALITIES : municipalities.length);
+  const targets =
+    opts.rotateByDay === true
+      ? selectRotatingSlice(municipalities, limit, ctx.today)
+      : municipalities.slice(0, Math.max(0, limit));
 
   const rows: DirectoryRow[] = [];
   const refused: string[] = [];
@@ -602,7 +749,11 @@ export async function readFlAuditorMunicipal(
     rows.push(...extracted.rows);
   }
 
-  const cleaned = cleanRows(rows);
+  const mergedRows =
+    opts.priorRows !== undefined && opts.priorRows.length > 0
+      ? mergeFlAuditorMunicipalRows(opts.priorRows, rows)
+      : rows;
+  const cleaned = cleanRows(mergedRows);
   droppedPii += cleaned.droppedContact;
 
   return {

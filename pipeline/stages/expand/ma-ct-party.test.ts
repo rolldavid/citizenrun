@@ -547,4 +547,149 @@ describe('MA and CT municipal and ward party committee expansion', () => {
     expect(maParty).toContain('ward-town-committee-member');
     expect(ctParty).toContain('town-committee-member');
   });
+
+  it('marks whole-town committees exact, binds MA wards to exact ward outlines when loaded, and keeps unmapped wards parent_fallback', async () => {
+    const { template, rules } = await loadStateTemplate('MA');
+    const relevanceDefaults = await loadRelevanceDefaults(repoRoot());
+    const exactGeom = (sourceKey: string, hash = '0'.repeat(64)): BGeometry => ({
+      ...geom(sourceKey),
+      lookup_wkb: '010300000000000000',
+      display_wkb: '010300000000000000',
+      geom_hash: hash,
+    });
+    const boston = makeUnit({
+      key: 'census:250700',
+      kind: 'city',
+      name: 'Boston city',
+      population: 675_000,
+      countyGeoid: '25025',
+      placeGeoid: '2507000',
+      ownDistrictKey: 'tiger:place:2507000',
+      exactViaKeys: ['tiger:place:2507000'],
+    });
+    const amherst = makeUnit({
+      key: 'census:250010',
+      kind: 'township',
+      name: 'Amherst town',
+      population: 39_000,
+      countyGeoid: '25015',
+      placeGeoid: null,
+      ownDistrictKey: 'tiger:cousub:2501501325',
+      exactViaKeys: ['tiger:cousub:2501501325'],
+    });
+    const ward1Key = 'ward:2507000:party-precinct-committee:ward-1';
+    const ward1Geom = exactGeom(ward1Key, 'a'.repeat(64));
+    const geometry = new Map<string, BGeometry>([
+      ['tiger:state:25', exactGeom('tiger:state:25')],
+      ...template.template.county_sets.flatMap((cs) =>
+        cs.counties.map((code): [string, BGeometry] => {
+          const key = code.length === 10 ? `tiger:cousub:${code}` : `tiger:county:${code}`;
+          return [key, exactGeom(key)];
+        }),
+      ),
+      [boston.ownDistrictKey, exactGeom(boston.ownDistrictKey)],
+      [amherst.ownDistrictKey, exactGeom(amherst.ownDistrictKey)],
+      [ward1Key, ward1Geom],
+    ]);
+
+    const result = await expandState({
+      template,
+      units: [boston, amherst],
+      rules,
+      today: TODAY,
+      now: NOW,
+      state: 'MA',
+      stateFips: '25',
+      stateName: 'Massachusetts',
+      districts: [
+        {
+          source_key: 'tiger:state:25',
+          jurisdiction_key: 'state:MA',
+          name: 'Massachusetts',
+          level: 'state',
+          geometry_quality: 'exact',
+          geom_hash: '0'.repeat(64),
+          population: 7_000_000,
+          population_18: 5_600_000,
+          lean: null,
+          lean_basis: null,
+          field_meta: {},
+        },
+        {
+          source_key: boston.ownDistrictKey,
+          jurisdiction_key: boston.key,
+          name: boston.name,
+          level: 'local',
+          geometry_quality: 'exact',
+          geom_hash: '0'.repeat(64),
+          population: boston.population,
+          population_18: 550_000,
+          lean: null,
+          lean_basis: null,
+          field_meta: {},
+        },
+        {
+          source_key: amherst.ownDistrictKey,
+          jurisdiction_key: amherst.key,
+          name: amherst.name,
+          level: 'local',
+          geometry_quality: 'exact',
+          geom_hash: '0'.repeat(64),
+          population: amherst.population,
+          population_18: 35_000,
+          lean: null,
+          lean_basis: null,
+          field_meta: {},
+        },
+        {
+          source_key: ward1Key,
+          jurisdiction_key: boston.key,
+          name: 'Ward 1',
+          level: 'local',
+          geometry_quality: 'exact',
+          geom_hash: ward1Geom.geom_hash,
+          population: 40_000,
+          population_18: 32_000,
+          lean: null,
+          lean_basis: null,
+          field_meta: {},
+        },
+      ],
+      geometry,
+      knownRefs: [],
+      relevanceDefaults,
+      newestRetrievedOn: TODAY,
+      assignSlugs: (reqs) => assignSlugs(new Map(), reqs).assigned,
+      geometryFns: {
+        fallbackRow: (key) => Promise.resolve(geom(key)),
+        unionRow: (key) => Promise.resolve(exactGeom(key)),
+      },
+    });
+
+    // Whole-town and city committee districts are exact with zero fallback rows.
+    const amherstDem = result.districts.find(
+      (d) => d.jurisdiction_key === 'party:MA:muni:250010:democratic',
+    );
+    expect(amherstDem?.geometry_quality).toBe('exact');
+    expect(
+      result.districtFallbacks.filter((f) => f.district_key === amherstDem?.source_key),
+    ).toEqual([]);
+
+    // Boston Ward 1 bound to the loaded exact ward outline; Boston Ward 2 (unloaded) stays parent_fallback.
+    const ward1Dem = result.districts.find(
+      (d) => d.jurisdiction_key === 'party:MA:ward:250700:w01:democratic',
+    );
+    const ward2Dem = result.districts.find(
+      (d) => d.jurisdiction_key === 'party:MA:ward:250700:w02:democratic',
+    );
+    expect(ward1Dem?.geometry_quality).toBe('exact');
+    expect(ward1Dem?.geom_hash).toBe(ward1Geom.geom_hash);
+    expect(result.districtFallbacks.filter((f) => f.district_key === ward1Dem?.source_key)).toEqual(
+      [],
+    );
+    expect(ward2Dem?.geometry_quality).toBe('parent_fallback');
+    expect(
+      result.districtFallbacks.filter((f) => f.district_key === ward2Dem?.source_key),
+    ).toHaveLength(1);
+  });
 });

@@ -154,6 +154,7 @@ import {
   validateDataFiles,
   BoundarySourceSchema,
   loadBoundarySources,
+  loadWholeUnitDistricts,
 } from './lib/data-files.ts';
 import type {
   BoundarySource,
@@ -193,7 +194,7 @@ import type { PlanInputs } from './collect/plan.ts';
 import { COLLECT_RECIPES, recipesById } from './collect/registry.ts';
 import { collectSummaryLine, runCollect } from './collect/run.ts';
 import { dataDir, repoRoot } from './lib/paths.ts';
-import { PIPELINE_STATES } from './lib/states.ts';
+import { PIPELINE_STATES, stateByCode } from './lib/states.ts';
 import { ReachabilityReportSchema, probeReachability } from './lib/reachability.ts';
 import { createLoader, openProbeBrowser } from './spike/browser-probe/load.ts';
 import type { PageLoader } from './spike/browser-probe/load.ts';
@@ -352,6 +353,15 @@ import {
   WardJournalSchema,
 } from './stages/base/ward-discover.ts';
 import type { DiscoverKind } from './stages/base/ward-discover.ts';
+import {
+  discoverStateArcGisRootsForWards,
+  loadOfficialArcGisServiceRoots,
+} from './stages/base/arcgis-service-root-discover.ts';
+import {
+  normalizeArcGisLayerUrl,
+  resolveDiscoveredArcGisBoundarySources,
+} from './stages/base/discovered-arcgis-boundaries.ts';
+import type { DiscoveredArcGisUnitContext } from './stages/base/discovered-arcgis-boundaries.ts';
 import { LISTING_DATASET, LISTING_EDITION, readParsedListing } from './sources/census-gus.ts';
 import type { ParsedListingRow } from './sources/census-gus.ts';
 import { censusListingRowToMoUnit, runMoFilingNoticesDaily } from './sources/mo-public-notices.ts';
@@ -1110,6 +1120,8 @@ export async function runWardsDiscover(
   const clock = opts.clock ?? Date.now;
   const deadline = opts.budgetMinutes === undefined ? null : clock() + opts.budgetMinutes * 60_000;
   let registered: BoundarySource[] = [...(await loadBoundarySources())];
+  const officialArcGisRoots = await loadOfficialArcGisServiceRoots();
+  const wholeUnitDistricts = await loadWholeUnitDistricts();
   const listings = new Map<string, Map<string, ParsedListingRow>>();
   const lines: WardsDiscoverLine[] = [];
   let added = 0;
@@ -1184,6 +1196,55 @@ export async function runWardsDiscover(
       registered = [...registered, ...found.accepted];
       added += found.accepted.length;
       if (!opts.dryRun) await addBoundarySources(path, found.accepted);
+    }
+    if (deadline === null || clock() < deadline) {
+      const knownLayerUrls = new Set(registered.map((entry) => normalizeArcGisLayerUrl(entry.url)));
+      const rootScan = await discoverStateArcGisRootsForWards(ctx, {
+        state,
+        today: ctx.today,
+        knownLayerUrls,
+        extractedRoots: officialArcGisRoots,
+        deadlineMs: deadline,
+        clock,
+      });
+      if (rootScan.candidates.length > 0) {
+        const unitContexts: DiscoveredArcGisUnitContext[] = [];
+        for (const unit of units) {
+          const geoid = unit.kind === 'county' ? unit.countyGeoid : unit.placeGeoid;
+          if (geoid === null) continue;
+          unitContexts.push({
+            jurisdictionKey: unit.key,
+            kind: unit.kind,
+            name: unit.name,
+            geoid,
+            website: unit.website,
+          });
+        }
+        const resolved = resolveDiscoveredArcGisBoundarySources({
+          state,
+          stateFips: stateByCode(state).fips,
+          candidates: rootScan.candidates,
+          units: unitContexts,
+          existingBoundarySources: registered,
+          wholeUnitDistricts,
+          verifiedOn: ctx.today,
+        });
+        if (resolved.entries.length > 0) {
+          registered = [...registered, ...resolved.entries];
+          added += resolved.entries.length;
+          if (!opts.dryRun) await addBoundarySources(path, resolved.entries);
+        }
+      }
+      if (rootScan.rootsAttempted > 0) {
+        ctx.log.info('wards.arcgis_root_discover', {
+          state,
+          rootsAvailable: rootScan.rootsAvailable,
+          rootsAttempted: rootScan.rootsAttempted,
+          hubPortals: rootScan.hubPortalsCount,
+          discovered: rootScan.candidates.length,
+          stoppedByDeadline: rootScan.stoppedByDeadline,
+        });
+      }
     }
   }
   return { lines, added: opts.dryRun ? 0 : added };

@@ -18,6 +18,9 @@ import {
   OK_SAI_BUDGET_INDEX_URL,
   OK_SAI_TOWN_BUDGETS,
 } from '../sources/state-local-rosters/ok-town-budgets.ts';
+import { CIVICCLERK_ROSTERS_KEY } from '../sources/state-local-rosters/civicclerk-rosters.ts';
+import { FL_AUDITOR_MUNICIPAL } from '../sources/audit-rosters/fl-auditor-municipal.ts';
+import { NE_BUDGET_MINUTES_KEY } from '../sources/audit-rosters/ne-budget-minutes.ts';
 import { directoryRow as makeDirectoryRow } from '../sources/state-local-rosters/types.ts';
 import type { DirectoryRead } from '../sources/state-local-rosters/types.ts';
 import {
@@ -35,7 +38,9 @@ import {
   LOCAL_REQUEST_BUDGET,
   LOCAL_ROSTERS,
   ROSTER_REFRESH_DAYS,
+  directoryHolderOf,
   makeS09Local,
+  placeDirectoryRows,
   type LocalRosterDeps,
 } from './s09-local.ts';
 
@@ -746,5 +751,265 @@ describe('s09-local rotating nightly slices, incremental merge, and per-reader c
         .map((r) => `${r.unit_name}:${r.name ?? ''}`)
         .sort(),
     ).toEqual(['Howard Borough:Henry Alvarez', 'Howard Township:Alice Mercer']);
+  });
+
+  it('merges CivicClerk and FL Auditor Municipal rotated slices across nights and never solo-seats NE village budget minutes', async () => {
+    const bucket = createMemoryBucket();
+    const bonifay = rowJurisdiction('census:120001', {
+      state: 'FL',
+      kind: 'city',
+      name: 'Bonifay city',
+    });
+    const havana = rowJurisdiction('census:120002', {
+      state: 'FL',
+      kind: 'city',
+      name: 'Havana town',
+    });
+    await writeStageOutput(bucket, 's01-base', 'FL', { jurisdictions: [bonifay, havana] });
+    await writeStageOutput(bucket, 's04-expand', 'FL', {
+      offices: [
+        rowOffice('fl-bonifay-city-council', {
+          jurisdiction_key: bonifay.source_key,
+          district_key: 'place:120001',
+          office_type_id: 'city-council',
+          title: 'Bonifay city City Council Member',
+          placeholder: false,
+          seats: 5,
+          body_size: 5,
+        }),
+        rowOffice('fl-havana-town-council', {
+          jurisdiction_key: havana.source_key,
+          district_key: 'place:120002',
+          office_type_id: 'city-council',
+          title: 'Havana town Town Council Member',
+          placeholder: false,
+          seats: 5,
+          body_size: 5,
+        }),
+      ],
+      [OFFICE_REFS_FILE]: [
+        officeRef('fl-bonifay-city-council', {
+          jurisdiction_kind: 'city',
+          jurisdiction_key: bonifay.source_key,
+          district_key: 'place:120001',
+          office_type_id: 'city-council',
+          seats: 5,
+          body_size: 5,
+        }),
+        officeRef('fl-havana-town-council', {
+          jurisdiction_kind: 'city',
+          jurisdiction_key: havana.source_key,
+          district_key: 'place:120002',
+          office_type_id: 'city-council',
+          seats: 5,
+          body_size: 5,
+        }),
+      ],
+    });
+
+    const mkFlRow = (
+      directory: string,
+      unitName: string,
+      holder: string,
+      sourceUrl: string,
+      readOn: string,
+    ) => {
+      const [first, last] = holder.split(' ');
+      return makeDirectoryRow({
+        directory,
+        unit: { state: 'FL', kind: 'city', name: unitName, county: null },
+        officeTitle: 'Council Member',
+        bodyName: 'City Council',
+        holder: {
+          full: holder,
+          first: first ?? null,
+          middle: null,
+          last: last ?? null,
+          suffix: null,
+          nickname: null,
+        },
+        selection: 'elected',
+        sourceUrl,
+        quote: `${unitName} | ${holder}`,
+        readOn,
+        asOf: '2026-09-30',
+      });
+    };
+
+    const night1 = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: {
+        ...emptyRosters(),
+        directories: () =>
+          Promise.resolve([
+            {
+              kind: 'ok',
+              directory: CIVICCLERK_ROSTERS_KEY,
+              rows: [
+                mkFlRow(
+                  CIVICCLERK_ROSTERS_KEY,
+                  'Bonifay',
+                  'Avery Vance',
+                  'https://bonifayfl.api.civicclerk.com/v1/Meetings/101',
+                  '2026-12-30',
+                ),
+              ],
+              counts: { rows: 1, holders: 1, documents: 1, droppedContact: 0, unread: 0 },
+              refused: [],
+              failed: [],
+              unreadLines: [],
+            },
+            {
+              kind: 'ok',
+              directory: FL_AUDITOR_MUNICIPAL.key,
+              rows: [
+                mkFlRow(
+                  FL_AUDITOR_MUNICIPAL.key,
+                  'Bonifay',
+                  'Elena Brooks',
+                  'https://flauditor.gov/pages/pdf_files/2026-bonifay.pdf',
+                  '2026-12-30',
+                ),
+              ],
+              counts: { rows: 1, holders: 1, documents: 1, droppedContact: 0, unread: 0 },
+              refused: [],
+              failed: [],
+              unreadLines: [],
+            },
+          ]),
+      },
+    });
+    expect(
+      (
+        await runStage(
+          night1,
+          s09Context(
+            bucket,
+            scriptFetcher(bucket, () => undefined),
+            { now: '2026-12-30T03:17:00.000Z' },
+          ),
+          ['FL'],
+          { dryRun: false },
+        )
+      ).exitCode,
+    ).toBe(0);
+
+    const ctxNight2 = s09Context(
+      bucket,
+      scriptFetcher(bucket, () => undefined),
+      { now: '2026-12-31T03:17:00.000Z' },
+    );
+    const night2 = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: {
+        ...emptyRosters(),
+        directories: (_ctx, _state, skip) => {
+          expect(skip?.has(FL_AUDITOR_MUNICIPAL.key)).toBe(false);
+          return Promise.resolve([
+            {
+              kind: 'ok',
+              directory: CIVICCLERK_ROSTERS_KEY,
+              rows: [
+                mkFlRow(
+                  CIVICCLERK_ROSTERS_KEY,
+                  'Havana',
+                  'Jordan Mercer',
+                  'https://havanafl.api.civicclerk.com/v1/Meetings/202',
+                  '2026-12-31',
+                ),
+              ],
+              counts: { rows: 1, holders: 1, documents: 1, droppedContact: 0, unread: 0 },
+              refused: [],
+              failed: [],
+              unreadLines: [],
+            },
+            {
+              kind: 'ok',
+              directory: FL_AUDITOR_MUNICIPAL.key,
+              rows: [
+                mkFlRow(
+                  FL_AUDITOR_MUNICIPAL.key,
+                  'Havana',
+                  'Nadia Okafor',
+                  'https://flauditor.gov/pages/pdf_files/2026-havana.pdf',
+                  '2026-12-31',
+                ),
+              ],
+              counts: { rows: 1, holders: 1, documents: 1, droppedContact: 0, unread: 0 },
+              refused: [],
+              failed: [],
+              unreadLines: [],
+            },
+          ]);
+        },
+      },
+    });
+    expect((await runStage(night2, ctxNight2, ['FL'], { dryRun: false })).exitCode).toBe(0);
+
+    const saved = await readRosterState(ctxNight2, 'FL', 'directories', StoredDirectoriesSchema);
+    expect(
+      saved?.payload.rows
+        .filter((r) => r.directory === FL_AUDITOR_MUNICIPAL.key)
+        .map((r) => `${r.unit_name}:${r.name ?? ''}`)
+        .sort(),
+    ).toEqual(['Bonifay:Elena Brooks', 'Havana:Nadia Okafor']);
+    // Bonifay CivicClerk row from Night 1 is also preserved if Night 2 visited Havana.
+    expect(
+      saved?.payload.rows
+        .filter((r) => r.directory === CIVICCLERK_ROSTERS_KEY)
+        .map((r) => `${r.unit_name}:${r.name ?? ''}`)
+        .sort(),
+    ).toEqual(expect.arrayContaining(['Bonifay:Avery Vance']));
+
+    // Verify existing corroboration guard: a NE village budget-minutes row marked
+    // requiresSecondProof: true is strictly never solo-seated by placeDirectoryRows.
+    const neVillageUnit = rowJurisdiction('census:310001', {
+      state: 'NE',
+      kind: 'city',
+      name: 'Cedar Bend village',
+    });
+    const neVillageRow = directoryHolderOf(
+      makeDirectoryRow({
+        directory: NE_BUDGET_MINUTES_KEY,
+        unit: { state: 'NE', kind: 'village', name: 'Village of Cedar Bend', county: 'Saunders' },
+        officeTitle: 'Village Trustee',
+        bodyName: 'Board of Trustees',
+        holder: {
+          full: 'Avery Vance',
+          first: 'Avery',
+          middle: null,
+          last: 'Vance',
+          suffix: null,
+          nickname: null,
+        },
+        selection: 'elected',
+        requiresSecondProof: true,
+        sourceUrl: 'https://auditors.nebraska.gov/Budgets_Filed/2027/Cedar_Bend_B2627.pdf',
+        quote: 'Present: Avery Vance',
+        readOn: '2026-12-30',
+        asOf: '2026-09-14',
+      }),
+    );
+    expect(neVillageRow).not.toBeNull();
+    expect(neVillageRow?.requires_second_proof).toBe(true);
+    const placed = placeDirectoryRows({
+      rows: neVillageRow ? [neVillageRow] : [],
+      units: [neVillageUnit],
+      offices: [
+        {
+          slug: 'ne-cedar-bend-board-of-trustees',
+          jurisdictionKey: neVillageUnit.source_key,
+          officeTypeId: 'city-council',
+          seats: 5,
+          label: null,
+          title: 'Board of Trustees',
+        },
+      ],
+      checkedAt: '2026-12-30T03:17:00.000Z',
+      today: '2026-12-30',
+    });
+    expect(placed.holdings).toHaveLength(0);
   });
 });

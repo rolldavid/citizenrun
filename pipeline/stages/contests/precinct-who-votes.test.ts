@@ -232,9 +232,9 @@ describe('precinct whole-unit vs district detector', () => {
     expect(diff[0]?.detected).toBe('district');
   });
 
-  it('data/whole-unit-districts.yaml holds the 196 verified boards without Pinellas FL or Gastonia NC', async () => {
+  it('data/whole-unit-districts.yaml holds the 209 verified boards without Pinellas FL or Gastonia NC', async () => {
     const entries = await loadWholeUnitDistricts();
-    expect(entries).toHaveLength(196);
+    expect(entries).toHaveLength(209);
 
     // Pinellas FL (districts 4-7 voted by district alone) and Gastonia NC (ward vote since 2025) stay out.
     expect(entries.some((e) => e.state === 'FL' && /pinellas/i.test(e.unit_name))).toBe(false);

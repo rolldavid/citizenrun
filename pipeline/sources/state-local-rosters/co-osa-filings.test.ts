@@ -4,15 +4,20 @@ import type { Fetcher, StreamMeta, StreamResult } from '../../lib/fetch/types.ts
 import type { RunContext } from '../../lib/runner.ts';
 import {
   CO_OSA_FILINGS,
+  CO_OSA_FILINGS_SEARCH_URL,
+  DEFAULT_CO_OSA_FILINGS_MAX_SEARCH_PAGES,
   PdfDigestGuard,
   SOURCE_IDS,
   WILDWING_CONSOLIDATION,
   extractCoOsaFilingBoard,
+  mergeCoOsaFilingsRows,
   parseCoOsaSearchHtml,
+  parseCoOsaSearchPagination,
   parseCoOsaSubmissionHtml,
   parseTermAndBallotTrigger,
   readCoOsaFilings,
   resolveConsolidationGuard,
+  selectCoOsaSearchPagesSlice,
   sha256Hex,
   stripContactDetails,
   verifyPdfMatchesDistrict,
@@ -318,5 +323,143 @@ describe('co-osa-filings', () => {
         result.unreadLines.some((l) => l.includes('Suppressed consolidated predecessor')),
       ).toBe(true);
     }
+  });
+
+  it('parses live-shape div.submission-item cards and walks paginated OSA search pages in nightly rotating slices with incremental merge', async () => {
+    expect(DEFAULT_CO_OSA_FILINGS_MAX_SEARCH_PAGES).toBe(4);
+    const makePageHtml = (
+      items: readonly { id: string; lgId: string; name: string; year: number }[],
+      totalPages: number,
+    ) => `<!doctype html><html><body>
+      <div class="submissions-list">
+        ${items
+          .map(
+            (it) => `<div class="submission-item row">
+              <div class="columns col-md-5">
+                <div class="submission-title"><a href="/osa/lg/submissions/${it.id}">${String(it.year)} Exemption Submission for ${it.name}</a></div>
+                <div class="submission-lg"><a href="/osa/lg/local_govs/${it.lgId}">${it.name}</a></div>
+              </div>
+              <div class="columns col-md-5"><div>Year: ${String(it.year)}</div></div>
+            </div>`,
+          )
+          .join('\n')}
+      </div>
+      <ul class="pagination">
+        <li class="page-item"><a rel="next" class="page-link" href="/osa/lg/submissions/search?page=2&amp;q%5Byear_eq%5D=2025">Next</a></li>
+        <li class="page-item"><a class="page-link" href="/osa/lg/submissions/search?page=${String(totalPages)}&amp;q%5Byear_eq%5D=2025">Last</a></li>
+      </ul>
+    </body></html>`;
+
+    const page1Html = makePageHtml(
+      [
+        { id: '71001', lgId: '3001', name: 'Cedar Ridge Metropolitan District', year: 2025 },
+        { id: '71000', lgId: '3000', name: 'Old Year District', year: 2024 },
+      ],
+      3,
+    );
+    const page2Html = makePageHtml(
+      [{ id: '71002', lgId: '3002', name: 'Oak Meadow Fire Protection District', year: 2025 }],
+      3,
+    );
+    const page3Html = makePageHtml(
+      [{ id: '71003', lgId: '3003', name: 'Pine Creek Water District', year: 2025 }],
+      3,
+    );
+
+    const parsedCards = parseCoOsaSearchHtml(page1Html, { minFiscalYear: 2025 });
+    expect(parsedCards).toEqual([
+      {
+        submissionId: '71001',
+        submissionUrl: 'https://apps.leg.co.gov/osa/lg/submissions/71001',
+        entityName: 'Cedar Ridge Metropolitan District',
+        localGovId: '3001',
+        fiscalYear: 2025,
+        submissionType: 'Exemption',
+        status: '',
+      },
+    ]);
+    expect(parseCoOsaSearchPagination(page1Html)).toEqual({
+      totalPages: 3,
+      nextPageUrl: 'https://apps.leg.co.gov/osa/lg/submissions/search?page=2&q%5Byear_eq%5D=2025',
+    });
+    expect(selectCoOsaSearchPagesSlice(158, 4, '2026-12-30')).not.toEqual(
+      selectCoOsaSearchPagesSlice(158, 4, '2026-12-31'),
+    );
+
+    const makeDetail = (lgId: string, name: string, pdfSlug: string) => `
+      <a href="/osa/lg/local_govs/${lgId}">${name}</a>
+      <strong>Submission Year</strong> 2025
+      <strong>Submission Status</strong> Processed
+      <a href="https://s3.us-east-2.amazonaws.com/lg.colorado.gov/exemptions/2025/${pdfSlug}.pdf">Download</a>
+    `;
+
+    const routes = {
+      [`${CO_OSA_FILINGS_SEARCH_URL}?q%5Byear_eq%5D=2025`]: { body: page1Html },
+      [`${CO_OSA_FILINGS_SEARCH_URL}?page=2&q%5Byear_eq%5D=2025`]: { body: page2Html },
+      [`${CO_OSA_FILINGS_SEARCH_URL}?page=3&q%5Byear_eq%5D=2025`]: { body: page3Html },
+      'https://apps.leg.co.gov/osa/lg/submissions/71001': {
+        body: makeDetail('3001', 'Cedar Ridge Metropolitan District', 'cedar'),
+      },
+      'https://apps.leg.co.gov/osa/lg/submissions/71002': {
+        body: makeDetail('3002', 'Oak Meadow Fire Protection District', 'oak'),
+      },
+      'https://apps.leg.co.gov/osa/lg/submissions/71003': {
+        body: makeDetail('3003', 'Pine Creek Water District', 'pine'),
+      },
+      'https://s3.us-east-2.amazonaws.com/lg.colorado.gov/exemptions/2025/cedar.pdf': {
+        body: new TextEncoder().encode('%PDF-1.4 cedar'),
+      },
+      'https://s3.us-east-2.amazonaws.com/lg.colorado.gov/exemptions/2025/oak.pdf': {
+        body: new TextEncoder().encode('%PDF-1.4 oak'),
+      },
+      'https://s3.us-east-2.amazonaws.com/lg.colorado.gov/exemptions/2025/pine.pdf': {
+        body: new TextEncoder().encode('%PDF-1.4 pine'),
+      },
+    };
+    const extractPages = (bytes: Uint8Array): Promise<readonly string[]> => {
+      const tag = new TextDecoder().decode(bytes);
+      if (tag.includes('cedar')) {
+        return Promise.resolve([
+          'Cedar Ridge Metropolitan District\nFiscal Year 2025',
+          'Governing Body Signatures\nPrint Name: Avery Vance, President | Term Expires: May 2027',
+        ]);
+      }
+      if (tag.includes('oak')) {
+        return Promise.resolve([
+          'Oak Meadow Fire Protection District\nFiscal Year 2025',
+          'Governing Body Signatures\nPrint Name: Elena Brooks, Director | Term Expires: May 2027',
+        ]);
+      }
+      return Promise.resolve([
+        'Pine Creek Water District\nFiscal Year 2025',
+        'Governing Body Signatures\nPrint Name: Nadia Okafor, Treasurer | Term Expires: May 2029',
+      ]);
+    };
+
+    const ctx1 = { ...mockCtx(routes), today: '2026-12-30' };
+    const night1 = await readCoOsaFilings(ctx1, {
+      maxSearchPages: 2,
+      rotateByDay: true,
+      extractPages,
+    });
+    expect(night1.kind).toBe('ok');
+    if (night1.kind !== 'ok') return;
+    expect(night1.rows).toHaveLength(2);
+
+    const ctx2 = { ...mockCtx(routes), today: '2026-12-31' };
+    const night2 = await readCoOsaFilings(ctx2, {
+      maxSearchPages: 2,
+      rotateByDay: true,
+      priorRows: night1.rows,
+      extractPages,
+    });
+    expect(night2.kind).toBe('ok');
+    if (night2.kind !== 'ok') return;
+    expect(night2.rows.map((r) => r.unit.name).sort()).toEqual([
+      'Cedar Ridge Metropolitan District',
+      'Oak Meadow Fire Protection District',
+      'Pine Creek Water District',
+    ]);
+    expect(mergeCoOsaFilingsRows(night1.rows, [])).toHaveLength(2);
   });
 });

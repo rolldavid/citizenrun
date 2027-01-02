@@ -248,12 +248,19 @@ import {
 import type { StoredWardDistrict, WardDistrict } from './base/wards.ts';
 import {
   loadDiscoveredArcGisBoundaryCatalog,
+  normalizeArcGisLayerUrl,
   resolveDiscoveredArcGisBoundarySources,
 } from './base/discovered-arcgis-boundaries.ts';
 import type {
+  DiscoveredArcGisCandidate,
   DiscoveredArcGisCatalog,
   DiscoveredArcGisUnitContext,
 } from './base/discovered-arcgis-boundaries.ts';
+import {
+  discoverStateArcGisRootsForWards,
+  loadOfficialArcGisServiceRoots,
+} from './base/arcgis-service-root-discover.ts';
+import type { ExtractedArcGisRoots } from './base/arcgis-service-root-discover.ts';
 import { DISCOVERY_COUNTERS, discoverWebsites, wikidataCode } from './base/websites.ts';
 import type { DiscoveredSite, DiscoveryUnit } from './base/websites.ts';
 import { assignZctas, stateGeometryRow, stateShape } from './base/zip-centroids.ts';
@@ -379,6 +386,7 @@ type RunInputs = {
   boundaries?: Promise<readonly BoundarySource[]>;
   wholeUnitDistricts?: Promise<readonly WholeUnitDistrictEntry[]>;
   discoveredArcGis?: Promise<DiscoveredArcGisCatalog>;
+  officialArcGisRoots?: Promise<ExtractedArcGisRoots>;
   registries?: Promise<readonly RegistryEntry[]>;
   finance?: Promise<GovFinanceInputs>;
   rollout?: Promise<readonly PrecinctRolloutRow[]>;
@@ -1264,6 +1272,8 @@ export async function runState(
   const placeOwners = new Map<string, string>();
   const countyOwners = new Map<string, string>();
   const schoolOwners = new Map<string, string>();
+  const cousubOwners = new Map<string, string>();
+  const stateOwners = new Map<string, string>([[fips, stateKey(state)]]);
   const discoveredUnitContexts: DiscoveredArcGisUnitContext[] = [];
   const unitByPid6 = new Map(units.map((u) => [u.row.pid6, u]));
   for (const [pid6, ref] of joined.joins) {
@@ -1281,6 +1291,8 @@ export async function runState(
           website: unit.row.web_address,
         });
       }
+    } else if (ref.layer === 'cousub') {
+      cousubOwners.set(ref.geoid, jKey);
     } else if (ref.layer === 'county') {
       countyOwners.set(ref.geoid, jKey);
       if (unit !== undefined) {
@@ -1292,7 +1304,7 @@ export async function runState(
           website: unit.row.web_address,
         });
       }
-    } else if (ref.layer === 'unsd' || ref.layer === 'elsd' || ref.layer === 'scsd') {
+    } else {
       schoolOwners.set(ref.geoid, jKey);
       if (unit !== undefined) {
         discoveredUnitContexts.push({
@@ -1328,6 +1340,8 @@ export async function runState(
     placeOwners,
     countyOwners,
     schoolOwners,
+    cousubOwners,
+    stateOwners,
     cousubFeatures: layers.features.get('cousub') ?? [],
     previousWards: previousWards.byUnit,
     mask,
@@ -1487,7 +1501,12 @@ export async function runState(
   for (const ward of wardByKey.values()) {
     districts.push(
       exactDistrictRow(
-        { key: ward.key, jurisdictionKey: ward.jurisdictionKey, name: ward.name, level: 'local' },
+        {
+          key: ward.key,
+          jurisdictionKey: ward.jurisdictionKey,
+          name: ward.name,
+          level: ward.jurisdictionKey.startsWith('state:') ? 'state' : 'local',
+        },
         ward.geometry.geom_hash,
         populationOf(ward.key, 'ward', ''),
       ),
@@ -2776,8 +2795,13 @@ export async function refreshWards(
   const discoveredArcGis = await once(ctx, 'discoveredArcGis', () =>
     loadDiscoveredArcGisBoundaryCatalog(),
   );
+  const officialArcGisRoots = await once(ctx, 'officialArcGisRoots', () =>
+    loadOfficialArcGisServiceRoots(),
+  );
   const staticStateEntries = wardEntriesForState(boundaries, fips);
-  const hasStateDiscovered = discoveredArcGis.candidates.some((c) => c.state === state);
+  const hasStateRoots = officialArcGisRoots.serviceRoots.some((root) => root.state === state);
+  const hasStateDiscovered =
+    hasStateRoots || discoveredArcGis.candidates.some((c) => c.state === state);
   const previousWards = await loadPreviousWards(ctx, state);
   if (staticStateEntries.length === 0 && !hasStateDiscovered && previousWards.byUnit.size === 0) {
     const files: StageResult['files'][number][] = [];
@@ -2808,6 +2832,8 @@ export async function refreshWards(
   const placeOwners = new Map<string, string>();
   const countyOwners = new Map<string, string>();
   const schoolOwners = new Map<string, string>();
+  const cousubOwners = new Map<string, string>();
+  const stateOwners = new Map<string, string>([[fips, stateKey(state)]]);
   const discoveredUnitContexts: DiscoveredArcGisUnitContext[] = [];
   const keptDistricts: BDistrict[] = [];
   for await (const row of readStageRows(
@@ -2835,6 +2861,8 @@ export async function refreshWards(
           website: jurisdiction.website,
         });
       }
+    } else if (layer === 'cousub' && row.jurisdiction_key !== stateKey(state)) {
+      cousubOwners.set(geoid, row.jurisdiction_key);
     } else if (layer === 'county') {
       countyOwners.set(geoid, row.jurisdiction_key);
       if (jurisdiction !== undefined) {
@@ -2860,11 +2888,46 @@ export async function refreshWards(
     }
   }
 
+  let mergedCandidates: readonly DiscoveredArcGisCandidate[] = discoveredArcGis.candidates;
+  if (hasStateRoots) {
+    const knownUrls = new Set<string>([
+      ...boundaries.map((entry) => normalizeArcGisLayerUrl(entry.url)),
+      ...discoveredArcGis.candidates.map((candidate) => normalizeArcGisLayerUrl(candidate.url)),
+    ]);
+    const rootDiscovery = await discoverStateArcGisRootsForWards(ctx, {
+      state,
+      today: ctx.today,
+      knownLayerUrls: knownUrls,
+      extractedRoots: officialArcGisRoots,
+    });
+    if (rootDiscovery.rootsAttempted > 0 || rootDiscovery.candidates.length > 0) {
+      ctx.log.info('wards.arcgis_root_discover', {
+        state,
+        rootsAvailable: rootDiscovery.rootsAvailable,
+        rootsAttempted: rootDiscovery.rootsAttempted,
+        hubPortals: rootDiscovery.hubPortalsCount,
+        discovered: rootDiscovery.candidates.length,
+        stoppedByDeadline: rootDiscovery.stoppedByDeadline,
+      });
+    }
+    if (rootDiscovery.candidates.length > 0) {
+      const seenUrls = new Set(
+        discoveredArcGis.candidates.map((candidate) => normalizeArcGisLayerUrl(candidate.url)),
+      );
+      const netNew = rootDiscovery.candidates.filter(
+        (candidate) => !seenUrls.has(normalizeArcGisLayerUrl(candidate.url)),
+      );
+      if (netNew.length > 0) {
+        mergedCandidates = [...discoveredArcGis.candidates, ...netNew];
+      }
+    }
+  }
+
   const resolvedDiscovered = hasStateDiscovered
     ? resolveDiscoveredArcGisBoundarySources({
         state,
         stateFips: fips,
-        candidates: discoveredArcGis.candidates,
+        candidates: mergedCandidates,
         units: discoveredUnitContexts,
         existingBoundarySources: boundaries,
         wholeUnitDistricts,
@@ -2902,6 +2965,8 @@ export async function refreshWards(
     placeOwners,
     countyOwners,
     schoolOwners,
+    cousubOwners,
+    stateOwners,
     cousubFeatures,
     previousWards: previousWards.byUnit,
     mask,
@@ -3008,7 +3073,12 @@ export async function refreshWards(
     const sum = sums.get(ward.key);
     nextDistricts.push(
       exactDistrictRow(
-        { key: ward.key, jurisdictionKey: ward.jurisdictionKey, name: ward.name, level: 'local' },
+        {
+          key: ward.key,
+          jurisdictionKey: ward.jurisdictionKey,
+          name: ward.name,
+          level: ward.jurisdictionKey.startsWith('state:') ? 'state' : 'local',
+        },
         ward.geometry.geom_hash,
         sum === undefined ? null : blockSumPopulation(sum, plFileUrl, checkedAt),
       ),
