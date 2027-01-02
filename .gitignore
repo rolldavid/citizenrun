@@ -12,6 +12,8 @@ dist/
 apps/mobile/ios/
 apps/mobile/android/
 apps/mobile/modules/*/android/build/
+apps/mobile/modules/protected-core/
+.phone-core/
 apps/mobile/expo-env.d.ts
 apps/mobile/.gitignore
 *.tsbuildinfo

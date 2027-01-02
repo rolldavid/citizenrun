@@ -18,6 +18,9 @@ const RUNNER = 'ubuntu-24.04';
 /** The jobs that run every few minutes and do next to nothing: they take GitHub's smallest machine. */
 const SLIM_RUNNER = 'ubuntu-slim';
 const SLIM_JOBS: ReadonlySet<string> = new Set(['engine-valve.yml#valve']);
+/** The one job that needs Xcode. */
+const MAC_RUNNER = 'macos-26';
+const MAC_JOBS: ReadonlySet<string> = new Set(['phone-apps.yml#ios']);
 const SHA_PIN = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+(\/[^@\s]+)?@[0-9a-f]{40}$/;
 const DOCKER_PIN = /^docker:\/\/[^@\s]+@sha256:[0-9a-f]{64}$/;
 const VERSION_COMMENT = /#\s*v\d+(\.\d+)*\b/;
@@ -213,7 +216,8 @@ function checkJob(
     add('parse', 'is not a map');
     return violations;
   }
-  const runner = SLIM_JOBS.has(`${basename(file)}#${id}`) ? SLIM_RUNNER : RUNNER;
+  const own = `${basename(file)}#${id}`;
+  const runner = SLIM_JOBS.has(own) ? SLIM_RUNNER : MAC_JOBS.has(own) ? MAC_RUNNER : RUNNER;
   if (job['runs-on'] !== runner) {
     add('runner', `runs-on must be exactly ${runner}`);
   }

@@ -127,6 +127,15 @@ describe('checkWorkflowText', () => {
     }
   });
 
+  it('a Mac is for the one job that compiles the iOS app', () => {
+    const settings = ['runs-on: macos-26', 'timeout-minutes: 5'];
+    const text = workflow({ job: job(settings) });
+    const ios = text.replace('  build:\n', '  ios:\n');
+    expect(rules(checkWorkflowText('sample.yml', ios))).toEqual(['runner']);
+    expect(rules(checkWorkflowText('.github/workflows/phone-apps.yml', text))).toEqual(['runner']);
+    expect(checkWorkflowText('.github/workflows/phone-apps.yml', ios)).toEqual([]);
+  });
+
   it('a job without timeout-minutes fails', () => {
     const text = workflow({ job: job(['runs-on: ubuntu-24.04']) });
     const violations = checkWorkflowText('sample.yml', text);

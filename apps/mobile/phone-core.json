@@ -1,0 +1,20 @@
+{
+  "repository": "https://github.com/rolldavid/citizenrun-messaging.git",
+  "commit": "a6923d8900f6d2463c9933d9eeacc9a12ecb8adb",
+  "toolchain": "1.101.0",
+  "ndk": "27.3.13750724",
+  "cargoLock": "50e116d17eeeea62938ef67bbe8cc3887345f7ed10917869f045231e4e43182b",
+  "ios": {
+    "ProtectedCoreRust.xcframework/ios-arm64/Headers/module.modulemap": "5cc2702ee0a1a0b12cb35c081faa6e134337d6b87b5208c33deb0efc24b0a6f6",
+    "ProtectedCoreRust.xcframework/ios-arm64/Headers/protected_core.h": "3d7470e7aaef96a71a22c3f25c38e6bbd7cdb1e6f7bfa577cc28b6c7baeb055c",
+    "ProtectedCoreRust.xcframework/ios-arm64/libprotected_core_phone.a": "fe8f3d9d02e31beb566fcf8a3a2e4a42b56f187e36760a871938a7d0137d507c",
+    "ProtectedCoreRust.xcframework/ios-arm64-simulator/Headers/module.modulemap": "5cc2702ee0a1a0b12cb35c081faa6e134337d6b87b5208c33deb0efc24b0a6f6",
+    "ProtectedCoreRust.xcframework/ios-arm64-simulator/Headers/protected_core.h": "3d7470e7aaef96a71a22c3f25c38e6bbd7cdb1e6f7bfa577cc28b6c7baeb055c",
+    "ProtectedCoreRust.xcframework/ios-arm64-simulator/libprotected_core_phone.a": "95d6ac7a8b58419dfafc8f63ee540b14b9e30c5f77991e1faa0e0e8b3a74ebbc"
+  },
+  "android": {
+    "arm64-v8a/libprotected_core_phone.so": "00dbf2ee1f1349acd2deb17a76a631c13ba15bccd4b1c6454c638d038c84a124",
+    "armeabi-v7a/libprotected_core_phone.so": "4e1b1eca6da58699f9f98f4f3b0cba68cb6bd4ef6461e68cad67605113671684",
+    "x86_64/libprotected_core_phone.so": "e36a95d5bc7c3aa29d9dbe026d526adc3cafcadbdbdc0be600cd9a95c4307555"
+  }
+}

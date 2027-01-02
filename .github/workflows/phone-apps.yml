@@ -1,0 +1,103 @@
+name: phone-apps
+
+# Compiles both phone apps with the encryption of the private chats in them. It signs nothing, keeps no
+# app and talks to no store. It runs when what goes into the phone apps' own code changes, and by hand.
+on:
+  push:
+    paths:
+      - .github/workflows/phone-apps.yml
+      - scripts/phone-core.ts
+      - apps/mobile/phone-core.json
+      - apps/mobile/app.config.ts
+      - apps/mobile/modules/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: 'phone-apps-${{ github.ref }}'
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      # The pin names the commit, its lock file and its toolchain, so another one is built anew. What comes
+      # out of the cache is held against the checksums of the pin like what was just built. It is kept before
+      # the app is compiled: one that does not compile costs no second build of the encryption.
+      - id: kept
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .phone-core/built
+          key: phone-core-ios-${{ hashFiles('apps/mobile/phone-core.json') }}
+      - run: pnpm phone:core ios
+      - if: steps.kept.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .phone-core/built
+          key: phone-core-ios-${{ hashFiles('apps/mobile/phone-core.json') }}
+      - name: Write the Xcode project
+        working-directory: apps/mobile
+        env:
+          APP_VARIANT: development
+        run: pnpm exec expo prebuild --platform ios --clean
+      - name: Compile the app for a phone, unsigned
+        working-directory: apps/mobile/ios
+        env:
+          APP_VARIANT: development
+        run: |
+          workspace="$(ls -d ./*.xcworkspace)"
+          xcodebuild -workspace "$workspace" -scheme "$(basename "$workspace" .xcworkspace)" \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO -quiet
+      - name: The encryption is in the app
+        working-directory: apps/mobile/ios
+        run: |
+          app="$(ls -d build/Build/Products/Release-iphoneos/*.app)"
+          nm "$app/$(basename "$app" .app)" | grep -q 'ProtectedCoreModule'
+
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - id: kept
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .phone-core/built
+          key: phone-core-android-${{ hashFiles('apps/mobile/phone-core.json') }}
+      - name: Have the NDK of the pin
+        run: |
+          ndk="$(node -p 'require("./apps/mobile/phone-core.json").ndk')"
+          [ -d "$ANDROID_HOME/ndk/$ndk" ] || (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$ndk" > /dev/null
+      - run: pnpm phone:core android
+      - if: steps.kept.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .phone-core/built
+          key: phone-core-android-${{ hashFiles('apps/mobile/phone-core.json') }}
+      - name: Write the Gradle project
+        working-directory: apps/mobile
+        env:
+          APP_VARIANT: development
+        run: pnpm exec expo prebuild --platform android --clean
+      - name: Compile the app for a phone, and try what the encryption asks of a passkey
+        working-directory: apps/mobile/android
+        env:
+          APP_VARIANT: development
+        run: |
+          ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon --quiet
+          ./gradlew :citizenrun-protected-core-expo:testDebugUnitTest -PreactNativeArchitectures=arm64-v8a --no-daemon --quiet
+      - name: The encryption is in the app
+        working-directory: apps/mobile/android
+        run: |
+          unzip -l app/build/outputs/apk/release/app-release.apk | grep -q 'lib/arm64-v8a/libprotected_core_phone.so'

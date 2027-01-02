@@ -51,6 +51,7 @@
     "engine:look-back": "pnpm --silent --dir pipeline run engine:look-back",
     "engine:on": "pnpm --silent --dir pipeline run engine:on",
     "engine:twins": "pnpm --filter @citizenrun/pipeline run engine:twins",
+    "phone:core": "tsx scripts/phone-core.ts",
     "pipeline": "pnpm --dir pipeline run cli",
     "pipeline:ar-counties-local": "pnpm --dir pipeline run cli ar-counties-local",
     "pipeline:second-pass": "pnpm --filter @citizenrun/pipeline run cli second-pass",
