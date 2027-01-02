@@ -247,15 +247,35 @@ export const NC_DEFAULT_REPORT_KINDS = [
 
 const STANDALONE_TABLE_SHA256 = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
 
-type StandaloneReaderScope = 'FL' | 'IL' | 'MT' | 'PR' | 'TN' | 'CA-OAK';
+type StandaloneReaderScope =
+  | 'FL'
+  | 'IL'
+  | 'ME'
+  | 'MT'
+  | 'NE'
+  | 'PR'
+  | 'SD'
+  | 'TN'
+  | 'CA-OAK'
+  | 'CO-AUR'
+  | 'MN-MSP'
+  | 'NM-ABQ'
+  | 'OK-LOCAL';
 
 const STANDALONE_READER_STATES: readonly StandaloneReaderScope[] = [
   'FL',
   'IL',
+  'ME',
   'MT',
+  'NE',
   'PR',
+  'SD',
   'TN',
   'CA-OAK',
+  'CO-AUR',
+  'MN-MSP',
+  'NM-ABQ',
+  'OK-LOCAL',
 ];
 
 function isStandaloneReaderState(state: string): state is StandaloneReaderScope {
@@ -331,8 +351,18 @@ export async function readRegisteredFiledReports(
     if (result !== null) {
       reports.push(...result.reports);
     }
+  } else if (state === 'ME' && uniqueCycles.length > 0) {
+    for (const cycle of uniqueCycles) {
+      const result = await STATE_FILED_REPORT_READERS.ME.read(ctx, { cycle });
+      reports.push(...result.reports);
+    }
   } else if (state === 'ND' && uniqueCycles.length > 0) {
     const result = await STATE_FILED_REPORT_READERS.ND.read(ctx);
+    reports.push(...result.reports);
+  } else if (state === 'NE' && uniqueCycles.length > 0) {
+    const result = await STATE_FILED_REPORT_READERS.NE.read(ctx, {
+      electionYears: uniqueCycles,
+    });
     reports.push(...result.reports);
   } else if (state === 'PA' && uniqueCycles.length > 0) {
     const result = await STATE_FILED_REPORT_READERS.PA.read(ctx, { years: uniqueCycles });
@@ -340,6 +370,11 @@ export async function readRegisteredFiledReports(
       if (summary.status === 'verified_computed') {
         reports.push(summary.report);
       }
+    }
+  } else if (state === 'SD' && uniqueCycles.length > 0) {
+    for (const cycle of uniqueCycles) {
+      const result = await STATE_FILED_REPORT_READERS.SD.read(ctx, { cycle });
+      reports.push(...result.reports);
     }
   } else if (state === 'CA-SF' && uniqueCycles.length > 0) {
     const minCycle = uniqueCycles[0] ?? Number(ctx.today.slice(0, 4));
@@ -359,6 +394,27 @@ export async function readRegisteredFiledReports(
         reports.push(summary.report);
       }
     }
+  } else if (state === 'CO-AUR' && uniqueCycles.length > 0) {
+    const result = await STATE_FILED_REPORT_READERS['CO-AUR'].read(ctx, {
+      electionYears: uniqueCycles,
+    });
+    if (result !== null) {
+      reports.push(...result.reports);
+    }
+  } else if (state === 'MN-MSP' && uniqueCycles.length > 0) {
+    const result = await STATE_FILED_REPORT_READERS['MN-MSP'].read(ctx, {
+      electionYears: uniqueCycles,
+    });
+    if (result !== null) {
+      reports.push(...result.reports);
+    }
+  } else if (state === 'NM-ABQ' && uniqueCycles.length > 0) {
+    const result = await STATE_FILED_REPORT_READERS['NM-ABQ'].read(ctx, {
+      electionYears: uniqueCycles,
+    });
+    if (result !== null) {
+      reports.push(...result.reports);
+    }
   } else if (state === 'NY-NYC' && uniqueCycles.length > 0) {
     for (let i = 0; i < uniqueCycles.length; i += 1) {
       const cycle = uniqueCycles[i];
@@ -370,6 +426,13 @@ export async function readRegisteredFiledReports(
       if (result !== null) {
         reports.push(...result.reports);
       }
+    }
+  } else if (state === 'OK-LOCAL' && uniqueCycles.length > 0) {
+    const result = await STATE_FILED_REPORT_READERS['OK-LOCAL'].read(ctx, {
+      electionYears: uniqueCycles,
+    });
+    if (result !== null) {
+      reports.push(...result.reports);
     }
   }
   return { reports, thresholdMarks };
@@ -436,51 +499,121 @@ export async function readRegisteredPublishedGifts(
 
 function legislatureChamberOf(officeText: string | null): 'house' | 'senate' | null {
   if (officeText === null) return null;
-  if (/\bsenate|senator\b/iu.test(officeText)) return 'senate';
+  if (/\bsenate|senator|legislature|unicameral\b/iu.test(officeText)) return 'senate';
   if (/\bhouse|representative\b/iu.test(officeText)) return 'house';
   return null;
 }
 
+const STANDALONE_META: Readonly<
+  Record<
+    StandaloneReaderScope,
+    {
+      readonly id: string;
+      readonly dataset: string;
+      readonly stateNameTokens: readonly string[];
+      readonly nameFormat: 'first_last' | 'last_first';
+      readonly hasLegislatureChamber: boolean;
+    }
+  >
+> = Object.freeze({
+  FL: {
+    id: 'fl-dos',
+    dataset: 'fl-dos-cf-waivers',
+    stateNameTokens: ['FLORIDA', 'FL'],
+    nameFormat: 'first_last',
+    hasLegislatureChamber: false,
+  },
+  IL: {
+    id: 'il-sbe',
+    dataset: 'il-sbe-finance',
+    stateNameTokens: ['ILLINOIS', 'IL'],
+    nameFormat: 'last_first',
+    hasLegislatureChamber: true,
+  },
+  ME: {
+    id: 'me-ethics',
+    dataset: 'me-ethics-cf',
+    stateNameTokens: ['MAINE', 'ME'],
+    nameFormat: 'first_last',
+    hasLegislatureChamber: true,
+  },
+  MT: {
+    id: 'mt-copp',
+    dataset: 'mt-copp-cf-thresholds',
+    stateNameTokens: ['MONTANA', 'MT'],
+    nameFormat: 'first_last',
+    hasLegislatureChamber: false,
+  },
+  NE: {
+    id: 'ne-nadc',
+    dataset: 'ne-nadc-cf',
+    stateNameTokens: ['NEBRASKA', 'NE'],
+    nameFormat: 'first_last',
+    hasLegislatureChamber: true,
+  },
+  PR: {
+    id: 'pr-oce',
+    dataset: 'pr-oce',
+    stateNameTokens: ['PUERTO RICO', 'PR'],
+    nameFormat: 'first_last',
+    hasLegislatureChamber: false,
+  },
+  SD: {
+    id: 'sd-sos',
+    dataset: 'sd-sos-cf',
+    stateNameTokens: ['SOUTH DAKOTA', 'SD'],
+    nameFormat: 'first_last',
+    hasLegislatureChamber: true,
+  },
+  TN: {
+    id: 'tn-tncamp',
+    dataset: 'tn-ref-cf',
+    stateNameTokens: ['TENNESSEE', 'TN'],
+    nameFormat: 'first_last',
+    hasLegislatureChamber: true,
+  },
+  'CA-OAK': {
+    id: 'ca-oakland',
+    dataset: 'ca-oakland-f460',
+    stateNameTokens: ['CALIFORNIA', 'CA', 'OAKLAND'],
+    nameFormat: 'first_last',
+    hasLegislatureChamber: false,
+  },
+  'CO-AUR': {
+    id: 'co-aur',
+    dataset: 'co-aur-cf',
+    stateNameTokens: ['COLORADO', 'CO', 'AURORA'],
+    nameFormat: 'last_first',
+    hasLegislatureChamber: false,
+  },
+  'MN-MSP': {
+    id: 'mn-msp',
+    dataset: 'mn-msp-cf',
+    stateNameTokens: ['MINNESOTA', 'MN', 'MINNEAPOLIS'],
+    nameFormat: 'first_last',
+    hasLegislatureChamber: false,
+  },
+  'NM-ABQ': {
+    id: 'nm-abq',
+    dataset: 'nm-abq-cf',
+    stateNameTokens: ['NEW MEXICO', 'NM', 'ALBUQUERQUE'],
+    nameFormat: 'last_first',
+    hasLegislatureChamber: false,
+  },
+  'OK-LOCAL': {
+    id: 'ok-local',
+    dataset: 'ok-local-cf',
+    stateNameTokens: ['OKLAHOMA', 'OK'],
+    nameFormat: 'first_last',
+    hasLegislatureChamber: false,
+  },
+});
+
 function makeStandaloneReaderEntry(scope: StandaloneReaderScope): StateAdapterEntry {
   const isLocal = isLocalScope(scope);
   const state = isLocal ? stateOfScope(scope) : scope;
-  const id =
-    scope === 'FL'
-      ? 'fl-dos'
-      : scope === 'IL'
-        ? 'il-sbe'
-        : scope === 'MT'
-          ? 'mt-copp'
-          : scope === 'PR'
-            ? 'pr-oce'
-            : scope === 'CA-OAK'
-              ? 'ca-oakland'
-              : 'tn-tncamp';
-  const dataset =
-    scope === 'FL'
-      ? 'fl-dos-cf-waivers'
-      : scope === 'IL'
-        ? 'il-sbe-finance'
-        : scope === 'MT'
-          ? 'mt-copp-cf-thresholds'
-          : scope === 'PR'
-            ? 'pr-oce'
-            : scope === 'CA-OAK'
-              ? 'ca-oakland-f460'
-              : 'tn-ref-cf';
-  const stateNameTokens =
-    scope === 'FL'
-      ? ['FLORIDA', 'FL']
-      : scope === 'IL'
-        ? ['ILLINOIS', 'IL']
-        : scope === 'MT'
-          ? ['MONTANA', 'MT']
-          : scope === 'PR'
-            ? ['PUERTO RICO', 'PR']
-            : scope === 'CA-OAK'
-              ? ['CALIFORNIA', 'CA', 'OAKLAND']
-              : ['TENNESSEE', 'TN'];
-  const nameFormat = scope === 'IL' ? 'last_first' : 'first_last';
+  const meta = STANDALONE_META[scope];
+  const { id, dataset, stateNameTokens, nameFormat, hasLegislatureChamber } = meta;
   return {
     id,
     state,
@@ -490,7 +623,7 @@ function makeStandaloneReaderEntry(scope: StandaloneReaderScope): StateAdapterEn
       tiers: isLocal
         ? ['jurisdiction_office_full_name', 'full_name']
         : ['chamber_district_family', 'chamber_full_name', 'full_name'],
-      chamberOf: scope === 'TN' || scope === 'IL' ? legislatureChamberOf : () => null,
+      chamberOf: hasLegislatureChamber ? legislatureChamberOf : () => null,
       termYears: null,
       duplicateRule: 'none',
       reportUrl: () => null,
@@ -521,10 +654,46 @@ function makeStandaloneReaderEntry(scope: StandaloneReaderScope): StateAdapterEn
         ilCache ??= STATE_FILED_REPORT_READERS.IL.read(ctx, { electionYears });
         return ilCache;
       };
+      let meCache: ReturnType<typeof STATE_FILED_REPORT_READERS.ME.read> | null = null;
+      const loadMe = (ctx: RunContext) => {
+        meCache ??= STATE_FILED_REPORT_READERS.ME.read(ctx);
+        return meCache;
+      };
+      let sdCache: ReturnType<typeof STATE_FILED_REPORT_READERS.SD.read> | null = null;
+      const loadSd = (ctx: RunContext) => {
+        sdCache ??= STATE_FILED_REPORT_READERS.SD.read(ctx);
+        return sdCache;
+      };
+      let neCache: ReturnType<typeof STATE_FILED_REPORT_READERS.NE.read> | null = null;
+      const loadNe = (ctx: RunContext, electionYears: readonly number[]) => {
+        neCache ??= STATE_FILED_REPORT_READERS.NE.read(ctx, { electionYears });
+        return neCache;
+      };
       let oakCache: ReturnType<(typeof STATE_FILED_REPORT_READERS)['CA-OAK']['read']> | null = null;
       const loadOak = (ctx: RunContext, sinceDate: string) => {
         oakCache ??= STATE_FILED_REPORT_READERS['CA-OAK'].read(ctx, { sinceDate });
         return oakCache;
+      };
+      let abqCache: ReturnType<(typeof STATE_FILED_REPORT_READERS)['NM-ABQ']['read']> | null = null;
+      const loadAbq = (ctx: RunContext, electionYears: readonly number[]) => {
+        abqCache ??= STATE_FILED_REPORT_READERS['NM-ABQ'].read(ctx, { electionYears });
+        return abqCache;
+      };
+      let aurCache: ReturnType<(typeof STATE_FILED_REPORT_READERS)['CO-AUR']['read']> | null = null;
+      const loadAur = (ctx: RunContext, electionYears: readonly number[]) => {
+        aurCache ??= STATE_FILED_REPORT_READERS['CO-AUR'].read(ctx, { electionYears });
+        return aurCache;
+      };
+      let mspCache: ReturnType<(typeof STATE_FILED_REPORT_READERS)['MN-MSP']['read']> | null = null;
+      const loadMsp = (ctx: RunContext, electionYears: readonly number[]) => {
+        mspCache ??= STATE_FILED_REPORT_READERS['MN-MSP'].read(ctx, { electionYears });
+        return mspCache;
+      };
+      let okCache: ReturnType<(typeof STATE_FILED_REPORT_READERS)['OK-LOCAL']['read']> | null =
+        null;
+      const loadOk = (ctx: RunContext, electionYears: readonly number[]) => {
+        okCache ??= STATE_FILED_REPORT_READERS['OK-LOCAL'].read(ctx, { electionYears });
+        return okCache;
       };
       let prCache: Promise<PrOceParseResult | null> | null = null;
       const loadPr = (ctx: RunContext, cycle: number) => {
@@ -566,6 +735,42 @@ function makeStandaloneReaderEntry(scope: StandaloneReaderScope): StateAdapterEn
                 };
               }
             }
+          } else if (scope === 'ME') {
+            const { summaries } = await loadMe(ctx);
+            for (const row of summaries) {
+              yield {
+                filerId: row.filerId,
+                candidateName: row.filerName,
+                officeText: row.officeText.split('|')[0] || null,
+                district: row.district,
+                electionYear: row.electionYear,
+                jurisdictionText: row.jurisdictionText,
+              };
+            }
+          } else if (scope === 'SD') {
+            const { summaries } = await loadSd(ctx);
+            for (const row of summaries) {
+              yield {
+                filerId: row.filerId,
+                candidateName: row.filerName,
+                officeText: row.officeText.split('|')[0] || null,
+                district: row.district,
+                electionYear: row.electionYear,
+                jurisdictionText: row.jurisdictionText,
+              };
+            }
+          } else if (scope === 'NE') {
+            const { summaries } = await loadNe(ctx, [electionYear - 1, electionYear]);
+            for (const row of summaries) {
+              yield {
+                filerId: row.filerId,
+                candidateName: row.filerName,
+                officeText: row.officeText.split('|')[0] || null,
+                district: row.district,
+                electionYear: row.electionYear,
+                jurisdictionText: row.jurisdictionText,
+              };
+            }
           } else if (scope === 'CA-OAK') {
             const res = await loadOak(ctx, `${String(electionYear - 1)}-01-01`);
             if (res === null) return;
@@ -577,6 +782,58 @@ function makeStandaloneReaderEntry(scope: StandaloneReaderScope): StateAdapterEn
                 district: summary.district,
                 electionYear: summary.calendarYear,
                 jurisdictionText: summary.jurisdictionName ?? 'Oakland city',
+              };
+            }
+          } else if (scope === 'NM-ABQ') {
+            const res = await loadAbq(ctx, [electionYear - 1, electionYear]);
+            if (res === null) return;
+            for (const f of res.filers) {
+              yield {
+                filerId: f.memberId,
+                candidateName: f.filerName,
+                officeText: f.office,
+                district: f.district,
+                electionYear: f.electionYear,
+                jurisdictionText: f.jurisdiction,
+              };
+            }
+          } else if (scope === 'CO-AUR') {
+            const res = await loadAur(ctx, [electionYear - 1, electionYear]);
+            if (res === null) return;
+            for (const f of res.filers) {
+              yield {
+                filerId: f.memberId,
+                candidateName: f.filerName,
+                officeText: f.office,
+                district: f.district,
+                electionYear: f.electionYear,
+                jurisdictionText: f.jurisdiction,
+              };
+            }
+          } else if (scope === 'MN-MSP') {
+            const res = await loadMsp(ctx, [electionYear - 1, electionYear]);
+            if (res === null) return;
+            for (const cand of res.candidates) {
+              yield {
+                filerId: `mn-msp:${String(cand.filerId)}`,
+                candidateName: cand.fullName,
+                officeText: cand.officeSought,
+                district: cand.district,
+                electionYear: cand.electionYear,
+                jurisdictionText: 'Minneapolis city',
+              };
+            }
+          } else if (scope === 'OK-LOCAL') {
+            const res = await loadOk(ctx, [electionYear - 1, electionYear]);
+            if (res === null) return;
+            for (const s of res.summaries) {
+              yield {
+                filerId: s.filerId,
+                candidateName: s.filerName,
+                officeText: s.officeSought,
+                district: s.district,
+                electionYear: s.electionYear,
+                jurisdictionText: s.jurisdiction,
               };
             }
           } else if (scope === 'PR') {
@@ -620,26 +877,102 @@ function makeStandaloneReaderEntry(scope: StandaloneReaderScope): StateAdapterEn
                   }
                 },
               }
-            : scope === 'CA-OAK'
+            : scope === 'ME'
               ? {
                   async *filedReports(ctx: RunContext, window: StateWindow) {
-                    const res = await loadOak(ctx, `${String(window.cycle - 1)}-01-01`);
-                    if (res === null) return;
+                    const { reports } = await loadMe(ctx);
                     const wanted = new Set(window.filerIds);
-                    for (const summary of res.latestByFiler) {
-                      if (wanted.has(summary.filerId)) yield summary.report;
+                    for (const report of reports) {
+                      if (wanted.has(report.filerId)) yield report;
                     }
                   },
                 }
-              : scope === 'FL' || scope === 'MT'
+              : scope === 'SD'
                 ? {
-                    async *noReportMarks(ctx: RunContext) {
-                      const cycle = Number(ctx.today.slice(0, 4));
-                      const marks = await readRegisteredNoReportMarks(ctx, scope, [cycle]);
-                      yield* marks;
+                    async *filedReports(ctx: RunContext, window: StateWindow) {
+                      const { reports } = await loadSd(ctx);
+                      const wanted = new Set(window.filerIds);
+                      for (const report of reports) {
+                        if (wanted.has(report.filerId)) yield report;
+                      }
                     },
                   }
-                : {}),
+                : scope === 'NE'
+                  ? {
+                      async *filedReports(ctx: RunContext, window: StateWindow) {
+                        const { reports } = await loadNe(ctx, [window.cycle - 1, window.cycle]);
+                        const wanted = new Set(window.filerIds);
+                        for (const report of reports) {
+                          if (wanted.has(report.filerId)) yield report;
+                        }
+                      },
+                    }
+                  : scope === 'CA-OAK'
+                    ? {
+                        async *filedReports(ctx: RunContext, window: StateWindow) {
+                          const res = await loadOak(ctx, `${String(window.cycle - 1)}-01-01`);
+                          if (res === null) return;
+                          const wanted = new Set(window.filerIds);
+                          for (const summary of res.latestByFiler) {
+                            if (wanted.has(summary.filerId)) yield summary.report;
+                          }
+                        },
+                      }
+                    : scope === 'NM-ABQ'
+                      ? {
+                          async *filedReports(ctx: RunContext, window: StateWindow) {
+                            const res = await loadAbq(ctx, [window.cycle - 1, window.cycle]);
+                            if (res === null) return;
+                            const wanted = new Set(window.filerIds);
+                            for (const report of res.reports) {
+                              if (wanted.has(report.filerId)) yield report;
+                            }
+                          },
+                        }
+                      : scope === 'CO-AUR'
+                        ? {
+                            async *filedReports(ctx: RunContext, window: StateWindow) {
+                              const res = await loadAur(ctx, [window.cycle - 1, window.cycle]);
+                              if (res === null) return;
+                              const wanted = new Set(window.filerIds);
+                              for (const report of res.reports) {
+                                if (wanted.has(report.filerId)) yield report;
+                              }
+                            },
+                          }
+                        : scope === 'MN-MSP'
+                          ? {
+                              async *filedReports(ctx: RunContext, window: StateWindow) {
+                                const res = await loadMsp(ctx, [window.cycle - 1, window.cycle]);
+                                if (res === null) return;
+                                const wanted = new Set(window.filerIds);
+                                for (const report of res.reports) {
+                                  if (wanted.has(report.filerId)) yield report;
+                                }
+                              },
+                            }
+                          : scope === 'OK-LOCAL'
+                            ? {
+                                async *filedReports(ctx: RunContext, window: StateWindow) {
+                                  const res = await loadOk(ctx, [window.cycle - 1, window.cycle]);
+                                  if (res === null) return;
+                                  const wanted = new Set(window.filerIds);
+                                  for (const report of res.reports) {
+                                    if (wanted.has(report.filerId)) yield report;
+                                  }
+                                },
+                              }
+                            : scope === 'FL' || scope === 'MT'
+                              ? {
+                                  async *noReportMarks(ctx: RunContext) {
+                                    const cycle = Number(ctx.today.slice(0, 4));
+                                    const marks = await readRegisteredNoReportMarks(ctx, scope, [
+                                      cycle,
+                                    ]);
+                                    yield* marks;
+                                  },
+                                }
+                              : {}),
         report() {
           return {
             datasets: {},
@@ -665,11 +998,16 @@ function precondition(state: string, deps: MoneyStateDeps): Ready | Refusal {
       if (scopeEntry === undefined || scopeEntry.scope === 'federal') {
         return { reason: 'no_scope_entry' };
       }
+      const existingTable = loadStateDonorTable(deps.repoRoot, state);
+      const table =
+        existingTable !== null && existingTable.reviewedOn !== null
+          ? { ...existingTable, reviewedOn: existingTable.reviewedOn }
+          : { state, reviewedOn: 'standalone', sha256: STANDALONE_TABLE_SHA256, donors: [] };
       return {
         repoRoot: deps.repoRoot,
         entry: makeStandaloneReaderEntry(state),
         scopeEntry,
-        table: { state, reviewedOn: 'standalone', sha256: STANDALONE_TABLE_SHA256, donors: [] },
+        table,
         links: funding.links.filter((link) => link.scope === state),
         topicFiles: () => (deps.topicFiles ?? loadStateTopicFiles)(deps.repoRoot),
       };

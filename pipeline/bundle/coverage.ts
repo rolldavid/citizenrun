@@ -311,6 +311,11 @@ export type CoverageInput = {
   readonly unreadLeads?: readonly UnreadAddressLead[];
   /** Optional electorate override map keyed by office slug or office type id for limited-electorate holds. */
   readonly officeElectorates?: ReadonlyMap<string, TemplateElectorate | WireElectorate>;
+  /**
+   * Optional pre-extracted row-derived coverage metrics per state, allowing the bundle writer to
+   * release discarded fresh rows of fallen-back states before loading the accepted edition.
+   */
+  readonly precomputedRowCoverage?: ReadonlyMap<string, StateRowCoverage>;
 };
 
 /** The number of conflict rows of each state, read from reports/conflicts/ (PIPE-coverage-stats). */
@@ -1233,12 +1238,36 @@ function templateElectoratesFor(input: StateInputs): Map<string, TemplateElector
   return out;
 }
 
-function stateStats(
+/** Row-derived per-state coverage metrics that can be extracted before releasing a state's rows. */
+export type StateRowCoverage = {
+  readonly units: StateStats['units'];
+  readonly units_website_valid: number;
+  readonly districts: StateStats['districts'];
+  readonly offices: StateStats['offices'];
+  readonly by_office_type: StateStats['by_office_type'];
+  readonly results_source_with_sources: Readonly<Record<string, ByOfficeType['results_source']>>;
+  readonly party_counts: ReturnType<typeof partyCounts>;
+  readonly precinct_offices: number | null;
+  readonly freshness: StateStats['freshness'];
+  readonly budgets: ReturnType<typeof budgetCounts>;
+  readonly registration: ReturnType<typeof registrationCounts>;
+};
+
+/**
+ * Extracts all row-derived coverage metrics for one state into a compact summary (~2 KB) so the
+ * caller can release the state's heavy row arrays while preserving byte-identical `coverageStats`.
+ */
+export function extractStateRowCoverage(
   input: StateInputs,
   rows: AssembledRows,
-  counts: Readonly<Record<string, number>>,
-  ctx: CoverageInput,
-): StateStats {
+  opts: {
+    readonly now: Date;
+    readonly today: string;
+    readonly sources?: readonly SourceEntry[];
+    readonly unreadLeads?: readonly UnreadAddressLead[];
+    readonly officeElectorates?: ReadonlyMap<string, TemplateElectorate | WireElectorate>;
+  },
+): StateRowCoverage {
   const units: StateStats['units'] = {
     county: 0,
     city: 0,
@@ -1258,7 +1287,11 @@ function stateStats(
   const deadlineOffices = new Set<string>();
   for (const track of rows.filing_tracks) {
     const election = electionDates.get(track.election_key);
-    if (track.closes_on !== null && election !== undefined && election.election_date >= ctx.today) {
+    if (
+      track.closes_on !== null &&
+      election !== undefined &&
+      election.election_date >= opts.today
+    ) {
       deadlineOffices.add(election.office_key);
     }
   }
@@ -1271,8 +1304,8 @@ function stateStats(
   const partyByType = partyCountsByOfficeType(rows);
   const templateElectorateBySlug = templateElectoratesFor(input);
   const seatsByType = seatCountsByOfficeType(rows, {
-    ...(ctx.unreadLeads !== undefined ? { unreadLeads: ctx.unreadLeads } : {}),
-    ...(ctx.officeElectorates !== undefined ? { officeElectorates: ctx.officeElectorates } : {}),
+    ...(opts.unreadLeads !== undefined ? { unreadLeads: opts.unreadLeads } : {}),
+    ...(opts.officeElectorates !== undefined ? { officeElectorates: opts.officeElectorates } : {}),
     templateElectorateBySlug,
   });
   const typeOffices = new Map<string, string[]>();
@@ -1328,15 +1361,64 @@ function stateStats(
     }
   }
 
-  // A row is a state-export row by its host (PIPE-coverage-stats, D-322).
-  const register = ctx.filingCoverage;
+  const emptyHosts = new Set<string>();
   const resultsHosts = new Set(
-    (register?.sources ?? []).filter((entry) => entry.results_host).flatMap(sourceHosts),
+    (opts.sources ?? []).filter((entry) => entry.results_host).flatMap(sourceHosts),
   );
+  const resultsSourceWithSources: Record<string, ByOfficeType['results_source']> = {};
   for (const [type, slugs] of typeOffices) {
     const entry = byType[type];
     if (entry === undefined) continue;
-    entry.results_source = resultsSourceOf(slugs, rowsByOffice, resultsHosts);
+    entry.results_source = resultsSourceOf(slugs, rowsByOffice, emptyHosts);
+    resultsSourceWithSources[type] = resultsSourceOf(slugs, rowsByOffice, resultsHosts);
+  }
+
+  return {
+    units,
+    units_website_valid: rows.jurisdictions.filter(
+      (row) => row.source_key.startsWith('census:') && row.website !== null,
+    ).length,
+    districts,
+    offices: {
+      total: rows.offices.length,
+      placeholder: rows.offices.filter((office) => office.placeholder).length,
+    },
+    by_office_type: byType,
+    results_source_with_sources: resultsSourceWithSources,
+    party_counts: partyCounts(rows),
+    precinct_offices: precinctOffices(rows, input.base.coverage),
+    freshness: freshnessCounts(input.state, rows, opts as CoverageInput),
+    budgets: budgetCounts(rows),
+    registration: registrationCounts(rows, input.registration?.coverage ?? []),
+  };
+}
+
+function stateStats(
+  input: StateInputs,
+  rows: AssembledRows,
+  counts: Readonly<Record<string, number>>,
+  ctx: CoverageInput,
+): StateStats {
+  const register = ctx.filingCoverage;
+  const precomputed = ctx.precomputedRowCoverage?.get(input.state);
+  const extracted =
+    precomputed ??
+    extractStateRowCoverage(input, rows, {
+      now: ctx.now,
+      today: ctx.today,
+      ...(register !== undefined ? { sources: register.sources } : {}),
+      ...(ctx.unreadLeads !== undefined ? { unreadLeads: ctx.unreadLeads } : {}),
+      ...(ctx.officeElectorates !== undefined ? { officeElectorates: ctx.officeElectorates } : {}),
+    });
+  const byType: StateStats['by_office_type'] = {};
+  for (const [type, entry] of Object.entries(extracted.by_office_type)) {
+    byType[type] =
+      register === undefined
+        ? entry
+        : {
+            ...entry,
+            results_source: extracted.results_source_with_sources[type] ?? entry.results_source,
+          };
   }
   const filings = register === undefined ? null : filingCoverageOf(input, register);
 
@@ -1361,22 +1443,16 @@ function stateStats(
   }
   for (const [name, value] of Object.entries(counts)) keep(reported, name, value);
   // The bundle's own party counters replace any stage count of the same name.
-  Object.assign(reported, partyCounts(rows));
+  Object.assign(reported, extracted.party_counts);
   if (ctx.conflicts?.has(input.state)) reported['conflicts_measured'] = 1;
-  const precinct = precinctOffices(rows, input.base.coverage);
-  if (precinct !== null) reported[PRECINCT_OFFICES] = precinct;
+  if (extracted.precinct_offices !== null) reported[PRECINCT_OFFICES] = extracted.precinct_offices;
 
   return {
-    units,
+    units: extracted.units,
     units_with_website: input.fips === null ? 0 : (ctx.inputs.listingWebsites.get(input.fips) ?? 0),
-    units_website_valid: rows.jurisdictions.filter(
-      (row) => row.source_key.startsWith('census:') && row.website !== null,
-    ).length,
-    districts,
-    offices: {
-      total: rows.offices.length,
-      placeholder: rows.offices.filter((office) => office.placeholder).length,
-    },
+    units_website_valid: extracted.units_website_valid,
+    districts: extracted.districts,
+    offices: extracted.offices,
     by_office_type: byType,
     template: templateStatus(input, ctx.templateStates.has(input.state)),
     rules: ctx.rules.get(input.state) ?? null,
@@ -1396,12 +1472,12 @@ function stateStats(
     },
     quotes_ungrounded: input.templates.quotes.filter((quote) => !quote.grounded).length,
     reported,
-    freshness: freshnessCounts(input.state, rows, ctx),
+    freshness: extracted.freshness,
     conflicts: ctx.conflicts?.get(input.state) ?? 0,
     ...(ctx.crawl === undefined ? {} : { crawl: ctx.crawl.get(input.state) ?? CRAWL_NOT_KNOWN }),
     ...(ctx.records === undefined ? {} : { records: [...(ctx.records.get(input.state) ?? [])] }),
-    budgets: budgetCounts(rows),
-    registration: registrationCounts(rows, input.registration?.coverage ?? []),
+    budgets: extracted.budgets,
+    registration: extracted.registration,
   };
 }
 

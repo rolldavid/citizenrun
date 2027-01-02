@@ -802,4 +802,68 @@ describe('readAcceptedEdition carried-forward geometry paths', () => {
     const loaded = await readAcceptedEdition({ bucket }, FULL_VERSION, new Set(['WY']));
     expect(loaded).toEqual({ ok: false, reason: 'accepted_geometry_unverified:WY' });
   });
+
+  it('streams geometry via onGeometryState without retaining rows in edition.geometry and skips geometry when disabled', async () => {
+    const { bucket, wyGeomRow } = await seedAcceptedEditionWithGeometryPath(
+      `../${OLD_GEOM_VERSION}/geometry/WY.ndjson.gz`,
+    );
+    const seen: string[] = [];
+    const streamed = await readAcceptedEdition({ bucket }, FULL_VERSION, new Set(['WY']), {
+      includeFilings: false,
+      includeElectorContests: false,
+      onGeometryState: (state, bytes, sha) => {
+        seen.push(`${state}:${String(bytes.byteLength)}:${sha}`);
+        return Promise.resolve(true);
+      },
+    });
+    expect(streamed.ok).toBe(true);
+    if (!streamed.ok) return;
+    expect(streamed.edition.geometry.size).toBe(0);
+    expect(seen).toHaveLength(1);
+    expect(seen[0]).toContain('WY:');
+
+    const rejected = await readAcceptedEdition({ bucket }, FULL_VERSION, new Set(['WY']), {
+      onGeometryState: () => Promise.resolve(false),
+    });
+    expect(rejected).toEqual({ ok: false, reason: 'accepted_geometry_unverified:WY' });
+
+    const skipped = await readAcceptedEdition({ bucket }, FULL_VERSION, new Set(['WY']), {
+      includeGeometry: false,
+      includeFilings: false,
+      includeElectorContests: false,
+      includePhotoAssets: false,
+      tables: new Set(['results']),
+      keepKeysByTable: new Map([['results', new Set(['only-key'])]]),
+    });
+    expect(skipped.ok).toBe(true);
+    if (!skipped.ok) return;
+    expect(skipped.edition.geometry.size).toBe(0);
+    expect(wyGeomRow.source_key).toBe('tiger:state:WY');
+  });
+
+  it('applyStateFallbacks with consumeInputs clears consumed input arrays while preserving exact output', () => {
+    const accepted = mergeTwo(
+      stateRows('LA', 'accepted', 'Shared Old'),
+      stateRows('WA', 'accepted', 'Shared Old'),
+    );
+    const next = mergeTwo(
+      stateRows('LA', 'broken', 'Shared Broken'),
+      stateRows('WA', 'fresh', 'Shared Fresh'),
+    );
+    const failed = new Set(['LA']);
+    const older = soundAcceptedRows(accepted, failed, next, '2026-12-28', () => new Set());
+    const baseline = applyStateFallbacks(
+      structuredClone(next),
+      structuredClone(older.rows),
+      failed,
+    );
+    const consumed = applyStateFallbacks(next, older.rows, failed, { consumeInputs: true });
+
+    expect(consumed).toEqual(baseline);
+    expect(next.offices).toEqual([]);
+    expect(next.people).toEqual([]);
+    expect(next.officeholders).toEqual([]);
+    expect(older.rows.offices).toEqual([]);
+    expect(older.rows.people).toEqual([]);
+  });
 });
