@@ -5,7 +5,7 @@ import type { HostInstance, ViewStyle } from 'react-native';
 
 import { useSharedWords } from '@/features/share';
 import { SafetyOverlays } from '@/features/safety';
-import { DetailsLayer, ReportDialog, SaveFileDialog } from '@/features/sealed';
+import { DetailsLayer, ReportDialog, SaveFileLayer } from '@/features/sealed';
 import { useNow } from '@/lib/now';
 import { hasFinePointer } from '@/lib/pointer';
 import { sharedOf } from '@/lib/shared-of';
@@ -360,7 +360,7 @@ export function ReadyThread({
       {seal?.details == null ? null : <DetailsLayer vm={seal.details} />}
       {seal == null ? null : <ReportDialog report={seal.report} />}
       {seal?.saving === undefined ? null : (
-        <SaveFileDialog
+        <SaveFileLayer
           open={seal.saving !== null}
           name={seal.saving?.name ?? ''}
           onCancel={() => {

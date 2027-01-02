@@ -30,12 +30,11 @@ import {
   useConversationActions,
 } from '../data/use-conversation-actions';
 import { useConversationLookup } from '../data/use-conversation-lookup';
+import { refreshSealed, useSealedList } from '../data/sealed-list';
 import {
   useNamesHere,
-  refreshSealed,
   rereadSealedList,
   useSealedDevice,
-  useSealedList,
   useSealedNews,
   useSealedThread,
   useSeenNames,

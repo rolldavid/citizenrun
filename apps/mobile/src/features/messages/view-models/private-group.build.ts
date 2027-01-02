@@ -1,9 +1,11 @@
-import type { UserSummary } from '@citizenrun/shared';
+import type { GroupMember, UserSummary } from '@citizenrun/shared';
 
-import type { GroupQuestion, GroupStand, GroupWaits } from '@/lib/private-groups';
+import type { GroupPeople, GroupQuestion, GroupStand, GroupWaits } from '@/lib/private-groups';
 import { outOf } from '@/lib/private-groups-here';
 import type { GroupOut } from '@/lib/private-groups-here';
+import { accountOf } from '@/lib/private-rooms';
 
+import type { KnownMember } from './group.build';
 import type { GroupChanges, GroupSomebody, RoomQuestion } from './room.types';
 
 // What the client says of a private group, as the screens draw it. No React, no clock, no wording.
@@ -74,6 +76,46 @@ export function declinedAbout(
   account: string,
 ): GroupQuestion | null {
   return declinedIn(stand).find((question) => accountsIn(question).includes(account)) ?? null;
+}
+
+/**
+ * The members of a private group: whom the room names, with the role they have by the keys. Once the room
+ * has named all it tells, whoever is in the group beside them stands there without a name.
+ * `stand`: how the group stands here, for the questions that were answered with no.
+ */
+export function membersByKeys(
+  members: readonly GroupMember[],
+  { people }: GroupPeople,
+  { isWhole, stand }: { isWhole: boolean; stand: GroupStand | GroupWaits | null },
+): KnownMember[] {
+  const askedAbout = (account: string | null): Pick<KnownMember, 'isDeclined' | 'asks'> => {
+    const question = account === null || stand === null ? null : declinedAbout(stand, account);
+    if (question === null || account === null) return {};
+    return { asks: question.key, isDeclined: question.comeIn.includes(account) };
+  };
+  const byAccount = new Map(people.map((one) => [one.account, one] as const));
+  const named = members.map((one): KnownMember => {
+    const account = accountOf(one);
+    const held = account === null ? undefined : byAccount.get(account);
+    if (account !== null) byAccount.delete(account);
+    const about = askedAbout(account);
+    if (held === undefined) return { ...one, ...about };
+    const { role, isLeaving, isJoining } = held;
+    return { ...one, role, isLeaving, isJoining, ...about };
+  });
+  if (!isWhole) return named;
+  const unnamed = [...byAccount.values()].map(
+    ({ account, role, isLeaving, isJoining }): KnownMember => ({
+      ref: account,
+      user: null,
+      role,
+      isLeaving,
+      isJoining,
+      ...askedAbout(account),
+      isUnnamed: true,
+    }),
+  );
+  return [...named, ...unnamed];
 }
 
 /** What a page of a group shows, by how the group stands on this device. */

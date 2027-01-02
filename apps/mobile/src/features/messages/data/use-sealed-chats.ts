@@ -10,24 +10,21 @@ import { useEffect } from 'react';
 
 import type {
   ChatOnScreen,
-  ChatView,
   LineStand,
   OpenChats,
   ThisDevice,
   ThreadView,
 } from '@/lib/protected-chats';
 
+import { KEY, LIST_KEY, LOCAL, refreshSealed } from './sealed-list';
+
 // What the private chats of this device answer, held like any other read. The answers come from the
 // device itself: nothing waits for a connection, and nothing here is stored.
 
 const LINES_PER_PAGE = 50;
 
-/** Whatever is read under it is read again with any news of the chats. */
-export const KEY = 'private-chats';
 const keys = {
-  all: [KEY],
   device: [KEY, 'device'],
-  list: [KEY, 'list'],
   names: (chats: readonly ChatOnScreen[]) => [KEY, 'names', chats],
   // By whom it is with: the chat of two people may go on as another one, and its page stays.
   thread: (chat: ChatOnScreen | null, visit: number) => [
@@ -39,16 +36,9 @@ const keys = {
   ],
 } as const;
 
-export const LOCAL = { networkMode: 'always', retry: false, staleTime: Infinity } as const;
-
-/** Resolves once what is on screen was read again. */
-export function refreshSealed(client: QueryClient): Promise<void> {
-  return client.invalidateQueries({ queryKey: keys.all });
-}
-
 /** Reads again which chats there are; resolves once that is known, or could not be. */
 export function rereadSealedList(client: QueryClient): Promise<void> {
-  return client.invalidateQueries({ queryKey: keys.list });
+  return client.invalidateQueries({ queryKey: LIST_KEY });
 }
 
 /** Reads again whenever something of the chats was stored. */
@@ -68,14 +58,6 @@ export function useSealedDevice({ chats }: OpenChats): UseQueryResult<ThisDevice
     ...LOCAL,
     queryKey: keys.device,
     queryFn: () => chats.device(null),
-  });
-}
-
-export function useSealedList(open: OpenChats | null): UseQueryResult<readonly ChatView[]> {
-  return useQuery<readonly ChatView[]>({
-    ...LOCAL,
-    queryKey: keys.list,
-    queryFn: open === null ? skipToken : () => open.chats.list(null),
   });
 }
 

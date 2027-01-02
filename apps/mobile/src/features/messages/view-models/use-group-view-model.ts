@@ -1,5 +1,5 @@
 import { ApiError } from '@citizenrun/shared';
-import type { ErrorCode, RoomView, UserSummary } from '@citizenrun/shared';
+import type { ErrorCode, GroupMember, RoomView, UserSummary } from '@citizenrun/shared';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -7,14 +7,15 @@ import { useMe } from '@/features/system';
 import { assertRouterPath } from '@/lib/router-path';
 import { userHref } from '@/lib/view-models/user-href';
 
-import type { GroupAct, GroupPeople, GroupStand, GroupWaits } from '@/lib/private-groups';
+import type { GroupAct } from '@/lib/private-groups';
 import { accountOf } from '@/lib/private-rooms';
 import type { ChatOnScreen } from '@/lib/protected-chats';
 
-import type { Chosen } from '../data/private-groups';
+import type { Chosen } from '../data/chosen';
 import { useGroupActions, useMembers, useSentInvitations } from '../data/use-groups';
 
-import { canChange, groupPeople, membersByKeys } from './group.build';
+import { canChange, groupPeople } from './group.build';
+import type { KnownMember } from './group.build';
 import type { GroupEntry, GroupQuestion, GroupStep, GroupViewModel } from './group.types';
 import { nameErrorOf, nameOf, newPeopleADay, refusedName, refusedPeople } from './new-chat.build';
 import type { SheetToast } from './new-chat.types';
@@ -25,9 +26,8 @@ import { usePeopleSearch } from './use-people-search';
 export type GroupByKeys = {
   /** Null while this device is not in it: then nothing of it can be changed here. */
   chat: ChatOnScreen | null;
-  people: GroupPeople | null;
-  /** How the group stands here: who was not let in can still be let in. */
-  stand: GroupStand | GroupWaits | null;
+  /** Whom the room names, as they stand by the keys. `isWhole`: the room has named all it tells. */
+  membersOf: (listed: readonly GroupMember[], isWhole: boolean) => readonly KnownMember[];
   press: Chosen;
 };
 
@@ -86,16 +86,15 @@ export function useGroupViewModel({
   const chosen = useChosenPeople(search);
   const { data } = members;
   const listed = useMemo(() => data?.pages.flatMap((page) => page.members) ?? [], [data]);
-  const keys = byKeys?.people ?? null;
-  const stand = byKeys?.stand ?? null;
+  const membersOf = byKeys?.membersOf ?? null;
   const isWhole = data !== undefined && !members.hasNextPage;
   const people = useMemo(
     () =>
-      groupPeople(keys === null ? listed : membersByKeys(listed, keys, { isWhole, stand }), {
+      groupPeople(membersOf === null ? listed : membersOf(listed, isWhole), {
         id: viewerId,
         role: canRun ? room.role : 'member',
       }),
-    [canRun, isWhole, keys, listed, room.role, stand, viewerId],
+    [canRun, isWhole, listed, membersOf, room.role, viewerId],
   );
   // The next pages come by themselves: a group is small, and somebody looks for one person in it.
   const { hasNextPage, isFetching, isError, fetchNextPage, refetch } = members;

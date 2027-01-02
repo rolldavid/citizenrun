@@ -17,7 +17,7 @@ import type { RoomViewModel } from '../view-models/room.types';
 import { usePrivateChatsHere } from '../view-models/use-private-chats';
 import { useRoomViewModel } from '../view-models/use-room-view-model';
 
-import { useSealedRoom } from './sealed-screens';
+import { useSealedRoom } from './sealed-room-screen';
 
 /** Leaves the room's screen: back to where it was opened from, or to the list of chats. */
 function back(): void {

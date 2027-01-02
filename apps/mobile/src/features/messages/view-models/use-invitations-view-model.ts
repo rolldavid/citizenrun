@@ -8,9 +8,9 @@ import { chatOfRoom, groupOfChat, useOpenGroups } from '@/lib/private-groups-her
 import { privateInvitation } from '@/lib/private-rooms';
 import { assertRouterPath } from '@/lib/router-path';
 
-import { useChosen } from '../data/private-groups';
+import { useChosen } from '../data/chosen';
+import { useSealedList } from '../data/sealed-list';
 import { useGroupActions, useInvitations } from '../data/use-groups';
-import { useSealedList } from '../data/use-sealed-chats';
 
 import { chatPath } from './chat-paths';
 import type { InvitationEntry, InvitationsViewModel } from './inbox.types';

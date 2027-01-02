@@ -17,9 +17,9 @@ import { ChatsCardRow } from './chats-card';
 import { DetailsSheet } from './details-sheet';
 import { ExportBlock } from './export-block';
 import { FreshSheet } from './fresh-sheet';
-import { loadSealedParts } from './layers';
+import { SaveFileLayer, loadSealedParts } from './layers';
 import { PlacesPage } from './places-page';
-import { KeepChatsDialog, SaveFileDialog } from './questions';
+import { KeepChatsDialog } from './questions';
 import { ScanningSheet } from './scanning-sheet';
 import { StillYoursSheet } from './still-yours-sheet';
 
@@ -562,7 +562,7 @@ describe('the small parts', () => {
   it('asks before a program is saved, by the name it really has', async () => {
     const onConfirm = vi.fn();
     await draw(
-      <SaveFileDialog
+      <SaveFileLayer
         open={true}
         name={'photo\u202Egpj.exe'}
         onCancel={vi.fn()}

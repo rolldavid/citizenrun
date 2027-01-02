@@ -10,10 +10,10 @@ import { assertRouterPath } from '@/lib/router-path';
 import { addressPendingShare, clearPendingShare, rememberRecipient } from '@/lib/share-handoff';
 import type { Href } from '@/lib/view-models/common.types';
 
+import { refreshSealed } from '../data/sealed-list';
 import { fetchConversationLookup } from '../data/use-conversation-lookup';
 import { joinsOpenIn } from '../data/use-chats';
 import { useGroupActions } from '../data/use-groups';
-import { refreshSealed } from '../data/use-sealed-chats';
 
 import { EXPLORE_PATH, chatPath } from './chat-paths';
 import { nameErrorOf, nameOf, pickOutcome, refusedName, refusedPeople } from './new-chat.build';

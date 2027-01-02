@@ -6,10 +6,11 @@ export {
   DetailsLayer,
   FreshLayer,
   PlacesPart,
+  SaveFileLayer,
   StillYoursLayer,
   loadSealedParts,
 } from './components/layers';
-export { KeepChatsDialog, SaveFileDialog } from './components/questions';
+export { KeepChatsDialog } from './components/questions';
 export { KeepCardRow } from './components/keep-card';
 export { EncryptedLayer, LockedChatsLayer, loadUnlockParts } from './components/unlock-layers';
 export { ReportDialog } from './components/report-dialog';

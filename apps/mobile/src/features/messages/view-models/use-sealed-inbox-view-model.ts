@@ -20,10 +20,10 @@ import { useReminder } from '@/lib/use-reminder';
 import { storage } from '@/platform/storage';
 
 import { useGroupNames, useStillLeaving } from '../data/private-groups';
+import { useSealedList } from '../data/sealed-list';
 import {
   useNamesHere,
   useSealedDevice,
-  useSealedList,
   useSealedNews,
   useSeenNames,
 } from '../data/use-sealed-chats';

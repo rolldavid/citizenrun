@@ -1,19 +1,18 @@
 import { ApiError } from '@citizenrun/shared';
 import { skipToken, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { UseQueryResult } from '@tanstack/react-query';
-import { useCallback, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 
-import type { GroupAct, GroupPeople, GroupView } from '@/lib/private-groups';
-import type { ChatsOfGroups, OpenGroups } from '@/lib/private-groups-here';
+import type { GroupPeople, GroupView } from '@/lib/private-groups';
+import type { OpenGroups } from '@/lib/private-groups-here';
 import { chatOfRoom, groupOfChat } from '@/lib/private-groups-here';
 import type { ChatOnScreen, ChatView } from '@/lib/protected-chats';
 
 import { roomRequests } from './room-requests';
 import { groupKeys } from './use-groups';
-import { KEY, LOCAL, refreshSealed } from './use-sealed-chats';
+import { KEY, LOCAL } from './sealed-list';
 
-// What this device answers of a private group, and the order in which something of one is changed: the
-// device hears of a press first, then the room, and then the device how that went.
+// What this device answers of a private group, and what it asks of the room by itself.
 
 /** So often a page that is open has the device look at who is in the room. */
 const LOOK_AGAIN_MS = 30_000;
@@ -89,54 +88,6 @@ export function useGroupPeople(
     queryKey: [KEY, 'people', chat?.chat ?? null],
     queryFn: chat === null ? skipToken : () => chats.peopleOfGroup({ chat }),
   });
-}
-
-/** Whether the server has answered, and with a no. Where that is not known, nothing is said of it. */
-function isRefused(error: unknown): boolean {
-  return error instanceof ApiError && error.status < 500;
-}
-
-/** The choice of a press, and then what it asks of the room. */
-export async function chosen<Answer>(
-  chats: ChatsOfGroups,
-  choice: GroupAct,
-  ask: () => Promise<Answer>,
-): Promise<Answer> {
-  const { act } = await chats.act(choice);
-  const tell = async (isTaken: boolean): Promise<void> => {
-    // It counts for a day without that.
-    await chats.acted({ act, isTaken }).catch(() => undefined);
-  };
-  try {
-    const answer = await ask();
-    await tell(true);
-    return answer;
-  } catch (error) {
-    if (isRefused(error)) await tell(false);
-    throw error;
-  }
-}
-
-export type Chosen = <Answer>(choice: GroupAct, ask: () => Promise<Answer>) => Promise<Answer>;
-
-/**
- * As `chosen`. What is on screen is read again after it, whichever way it went. Where groups are not private
- * it is the request alone.
- */
-export function useChosen(open: OpenGroups | null): Chosen {
-  const client = useQueryClient();
-  const chats = open?.chats ?? null;
-  return useCallback(
-    async (choice, ask) => {
-      if (chats === null) return ask();
-      try {
-        return await chosen(chats, choice, ask);
-      } finally {
-        void refreshSealed(client);
-      }
-    },
-    [chats, client],
-  );
 }
 
 /**

@@ -25,9 +25,9 @@ import { push } from '@/platform/push';
 import { share } from '@/platform/share';
 
 import type { ChatAttachmentKind, RoomMessageView, RoomReply } from '../data/chat-types';
+import { useChosen } from '../data/chosen';
 import {
   leaveInOrder,
-  useChosen,
   useGroupInFront,
   useGroupNames,
   useGroupPeople,
@@ -38,10 +38,9 @@ import {
 import { groupKeys, useGroupActions, useInvitations, useMembers } from '../data/use-groups';
 import { useRoomAccess } from '../data/use-room';
 import { useRoomActions } from '../data/use-room-actions';
+import { refreshSealed, useSealedList } from '../data/sealed-list';
 import {
-  refreshSealed,
   useSealedDevice,
-  useSealedList,
   useSealedNews,
   useSealedThread,
   useSeenNames,
@@ -49,7 +48,7 @@ import {
 
 import type { GroupEntry } from './group.types';
 import { pagedStatus } from './inbox.build';
-import { askedOf, placeOf } from './private-group.build';
+import { askedOf, membersByKeys, placeOf } from './private-group.build';
 import {
   edgeFrom,
   namesIn,
@@ -993,5 +992,10 @@ export function usePrivateRoomViewModel(
   const people = useGroupPeople(open, chat).data ?? null;
   const press = useChosen(open);
   const stand = group?.stand ?? null;
-  return { vm, byKeys: { chat, people, stand, press } };
+  const membersOf = useCallback<GroupByKeys['membersOf']>(
+    (listed, isWhole) =>
+      people === null ? listed : membersByKeys(listed, people, { isWhole, stand }),
+    [people, stand],
+  );
+  return { vm, byKeys: { chat, membersOf, press } };
 }
