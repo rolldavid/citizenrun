@@ -259,6 +259,7 @@ import {
   type ArCertified2026CountyBallot,
 } from './local/arkansas.ts';
 import { okCounties, okCurrent } from '../sources/state-local-rosters/ok.ts';
+import { selectRotatingRevizeDirectoryLeads } from '../sources/county-doc-center-walker.ts';
 import {
   COUNTY_LOCAL_DIRECTORY_KEYS,
   countyLocalDirectories,
@@ -13688,6 +13689,25 @@ async function runRosters(
       ctx.log.info('local.county_directory_audit', {
         state,
         lists: countyDirectoryAudit,
+      });
+    }
+    const revizeDirSlice = selectRotatingRevizeDirectoryLeads({
+      state,
+      today: ctx.today,
+    });
+    if (revizeDirSlice.leads.length > 0) {
+      ctx.log.info('local.discovered_revize_directory_leads', {
+        state,
+        total_eligible: revizeDirSlice.totalEligible,
+        slice_index: revizeDirSlice.sliceIndex,
+        total_slices: revizeDirSlice.totalSlices,
+        leads: revizeDirSlice.leads.map((lead) => ({
+          url: lead.url,
+          host: lead.host,
+          slug: lead.slug,
+          year_hint: lead.yearHint,
+          verified: lead.verified,
+        })),
       });
     }
     const modeledUnitKeys = new Set(input.officeRows.map((o) => o.jurisdiction_key));
