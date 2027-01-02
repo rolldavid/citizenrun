@@ -37,6 +37,11 @@ import {
   readCivicClerkStateRosters,
 } from '../../sources/state-local-rosters/civicclerk-rosters.ts';
 import {
+  DEFAULT_CIVICWEB_MAX_PORTALS,
+  ICOMPASS_CIVICWEB_KEY,
+  readCivicWebStateRosters,
+} from '../../sources/icompass-civicweb.ts';
+import {
   MUNIBIT_DIRECTORY_KEY,
   loadMuniBitSites,
   readMuniBitSite,
@@ -393,6 +398,22 @@ export async function readSharedSystemDirectories(
     if (civicClerkRead !== null) out.push(civicClerkRead);
   }
 
+  if (!skip.has(ICOMPASS_CIVICWEB_KEY)) {
+    const civicWebRead = await readCivicWebStateRosters(
+      ctx,
+      state,
+      units.map((u) => ({
+        source_key: u.source_key,
+        state: u.state,
+        name: u.name,
+        kind: toDirectoryKind(u.kind),
+        website: u.website,
+      })),
+      { maxPortals: DEFAULT_CIVICWEB_MAX_PORTALS },
+    ).catch(() => null);
+    if (civicWebRead !== null) out.push(civicWebRead);
+  }
+
   if (!skip.has(BOARDBOOK_KEY)) {
     const boardBookRead = await readBoardBookStateRosters(
       ctx,
@@ -510,7 +531,12 @@ export async function readSharedSystemDirectories(
   return out;
 }
 
-export { CIVICWEB_ESCRIBE_MEETINGS_KEY, KEYSTONE_AGENDA_KEY, TX_TAX_RATE_HEARING_VOTES_KEY };
+export {
+  CIVICWEB_ESCRIBE_MEETINGS_KEY,
+  ICOMPASS_CIVICWEB_KEY,
+  KEYSTONE_AGENDA_KEY,
+  TX_TAX_RATE_HEARING_VOTES_KEY,
+};
 
 /** Reads CivicWeb, Diligent Community, and eScribe calendars and minutes for matched bodies. */
 export async function readCivicWebEscribeStateMeetings(

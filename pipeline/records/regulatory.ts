@@ -59,7 +59,17 @@ export const RECORD_FAMILIES = ['puc_order', 'ag_opinion', 'ag_release'] as cons
 export type RecordFamily = (typeof RECORD_FAMILIES)[number];
 
 /** How a feed's page is parsed. */
-export type FeedFormat = 'ny_governor_orders' | 'tx_ag_opinions' | 'rss' | 'sd_puc_orders';
+export type FeedFormat =
+  | 'ny_governor_orders'
+  | 'ca_governor_orders'
+  | 'me_governor_orders'
+  | 'al_governor_orders'
+  | 'nv_governor_orders'
+  | 'sc_governor_orders'
+  | 'fl_governor_orders'
+  | 'tx_ag_opinions'
+  | 'rss'
+  | 'sd_puc_orders';
 
 /** One verified feed: a register entry, the office type that acts and how its pages are read. */
 export type RegulatoryFeed = {
@@ -75,6 +85,8 @@ export type RegulatoryFeed = {
   readonly pages: (window: { readonly from: string; readonly today: string }) => readonly string[];
   /** A paged list: the read stops at the first page with nothing in the window. */
   readonly paged: boolean;
+  /** Optional one-hop link extractor for index pages that link individual order pages. */
+  readonly followLinks?: (body: string, pageUrl: string) => readonly string[];
   /** For a release feed: the title words that make a release an enforcement release. */
   readonly include?: RegExp;
 };
@@ -85,6 +97,43 @@ const ENFORCEMENT_TITLE =
   /\b(sues|sued|suing|lawsuit|files suit|settlement|settles|judgment|charges|charged|indict(?:ed|ment)|convict(?:ed|ion)|sentenc(?:ed|ing)|arrest(?:ed|s)?|penalt(?:y|ies)|restitution)\b/iu;
 
 const NY_ORDERS_PAGES = 30;
+const CA_ORDERS_PAGES = 10;
+const AL_ORDERS_PAGES = 15;
+const FL_ORDERS_PAGES = 30;
+
+/** Extracts official Nevada executive order detail links from a year index page. */
+export function parseNvGovernorOrderLinks(html: string, pageUrl: string): string[] {
+  const $ = load(html);
+  const seen = new Set<string>();
+  const out: string[] = [];
+  $('body')
+    .first()
+    .find('a[href]')
+    .each((_, el) => {
+      const href = $(el).attr('href');
+      if (href === undefined) return;
+      let resolved: URL;
+      try {
+        resolved = new URL(href.trim(), pageUrl);
+      } catch {
+        return;
+      }
+      if (resolved.hostname.toLowerCase() !== 'www.gov.nv.gov') return;
+      if (
+        !/\/executive-actions\/executive-orders\/\d{4}-executive-orders\/eo-/iu.test(
+          resolved.pathname,
+        )
+      ) {
+        return;
+      }
+      resolved.protocol = 'https:';
+      resolved.hash = '';
+      if (seen.has(resolved.href)) return;
+      seen.add(resolved.href);
+      out.push(resolved.href);
+    });
+  return out;
+}
 
 /** The feeds this reader knows. Each is registered in `data/sources.yaml` under its id. */
 export const REGULATORY_FEEDS: readonly RegulatoryFeed[] = [
@@ -101,6 +150,91 @@ export const REGULATORY_FEEDS: readonly RegulatoryFeed[] = [
         { length: NY_ORDERS_PAGES },
         (_, page) =>
           `https://www.governor.ny.gov/executiveorders${page === 0 ? '' : `?page=${String(page)}`}`,
+      ),
+  },
+  {
+    id: 'ca-governor-executive-orders',
+    family: 'governor_executive_order',
+    state: 'CA',
+    officeTypeId: GOVERNOR_OFFICE_TYPE,
+    format: 'ca_governor_orders',
+    hosts: ['www.gov.ca.gov'],
+    paged: true,
+    pages: () =>
+      Array.from(
+        { length: CA_ORDERS_PAGES },
+        (_, i) =>
+          `https://www.gov.ca.gov/wp-json/wp/v2/posts?categories=27&per_page=100&_fields=id,date,title,link,content&page=${String(i + 1)}`,
+      ),
+  },
+  {
+    id: 'me-governor-executive-orders',
+    family: 'governor_executive_order',
+    state: 'ME',
+    officeTypeId: GOVERNOR_OFFICE_TYPE,
+    format: 'me_governor_orders',
+    hosts: ['legislature.maine.gov'],
+    paged: false,
+    pages: () => ['https://legislature.maine.gov/lawlib/lldl/execorders/eomaster.html'],
+  },
+  {
+    id: 'al-governor-executive-orders',
+    family: 'governor_executive_order',
+    state: 'AL',
+    officeTypeId: GOVERNOR_OFFICE_TYPE,
+    format: 'al_governor_orders',
+    hosts: ['governor.alabama.gov'],
+    paged: true,
+    pages: () =>
+      Array.from({ length: AL_ORDERS_PAGES }, (_, i) =>
+        i === 0
+          ? 'https://governor.alabama.gov/newsroom/category/executive-orders/'
+          : `https://governor.alabama.gov/newsroom/category/executive-orders/page/${String(i + 1)}/`,
+      ),
+  },
+  {
+    id: 'nv-governor-executive-orders',
+    family: 'governor_executive_order',
+    state: 'NV',
+    officeTypeId: GOVERNOR_OFFICE_TYPE,
+    format: 'nv_governor_orders',
+    hosts: ['www.gov.nv.gov'],
+    paged: false,
+    pages: ({ from, today }) => {
+      const out: string[] = [];
+      const minYear = Math.max(2023, Number(from.slice(0, 4)));
+      for (let year = Number(today.slice(0, 4)); year >= minYear; year -= 1) {
+        out.push(
+          `https://www.gov.nv.gov/executive-actions/executive-orders/${String(year)}-executive-orders/`,
+        );
+      }
+      return out;
+    },
+    followLinks: parseNvGovernorOrderLinks,
+  },
+  {
+    id: 'sc-governor-executive-orders',
+    family: 'governor_executive_order',
+    state: 'SC',
+    officeTypeId: GOVERNOR_OFFICE_TYPE,
+    format: 'sc_governor_orders',
+    hosts: ['governor.sc.gov'],
+    paged: false,
+    pages: () => ['https://governor.sc.gov/executive-branch/executive-orders'],
+  },
+  {
+    id: 'fl-governor-executive-orders',
+    family: 'governor_executive_order',
+    state: 'FL',
+    officeTypeId: GOVERNOR_OFFICE_TYPE,
+    format: 'fl_governor_orders',
+    hosts: ['www.flgov.com'],
+    paged: true,
+    pages: () =>
+      Array.from(
+        { length: FL_ORDERS_PAGES },
+        (_, page) =>
+          `https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All&page=${String(page)}`,
       ),
   },
   {
@@ -145,10 +279,17 @@ export const REGULATORY_FEEDS: readonly RegulatoryFeed[] = [
 
 // --- official hosts ---
 
-/** A government host: a `.gov` name, or a state's `.us` name (`state.tx.us`, `ci.city.st.us`). */
+/** Official state executive domains that do not use `.gov` or `.<st>.us`. */
+const VERIFIED_STATE_EXECUTIVE_HOSTS: ReadonlySet<string> = new Set(['www.flgov.com']);
+
+/** A government host: a `.gov` name, a state's `.us` name (`state.tx.us`, `ci.city.st.us`), or a verified state executive domain. */
 export function isGovernmentHost(host: string): boolean {
   const name = host.toLowerCase();
-  return /^([a-z0-9-]+\.)+gov$/u.test(name) || /^([a-z0-9-]+\.)+[a-z]{2}\.us$/u.test(name);
+  return (
+    /^([a-z0-9-]+\.)+gov$/u.test(name) ||
+    /^([a-z0-9-]+\.)+[a-z]{2}\.us$/u.test(name) ||
+    VERIFIED_STATE_EXECUTIVE_HOSTS.has(name)
+  );
 }
 
 /**
@@ -198,9 +339,60 @@ export function pageText(body: string, format: FeedFormat): string {
     const $ = load(body, { xml: true });
     return cleanSourceText($.root().text());
   }
+  if (format === 'ca_governor_orders') {
+    try {
+      const parsed: unknown = JSON.parse(body);
+      if (Array.isArray(parsed)) {
+        const parts: string[] = [];
+        for (const item of parsed as readonly {
+          readonly date?: unknown;
+          readonly link?: unknown;
+          readonly title?: { readonly rendered?: unknown };
+          readonly content?: { readonly rendered?: unknown };
+        }[]) {
+          if (typeof item.date === 'string') parts.push(item.date);
+          if (typeof item.link === 'string') parts.push(item.link);
+          if (typeof item.title?.rendered === 'string') {
+            parts.push(
+              cleanSourceText(load(`<div>${item.title.rendered}</div>`)('div').first().text()),
+            );
+          }
+          if (typeof item.content?.rendered === 'string') {
+            const $c = load(`<div>${item.content.rendered}</div>`);
+            $c('script, style').remove();
+            parts.push(cleanSourceText($c('div').first().text()));
+            $c('a[href]').each((_, a) => {
+              const href = $c(a).attr('href');
+              if (href !== undefined) parts.push(href);
+            });
+          }
+        }
+        return cleanSourceText(parts.join(' '));
+      }
+    } catch {
+      return '';
+    }
+    return '';
+  }
   const $ = load(body);
   $('script, style, noscript, template').remove();
-  return cleanSourceText($('body').text());
+  const visible = cleanSourceText($('body').first().text());
+  if (format === 'sc_governor_orders') {
+    const pdfNames: string[] = [];
+    $('body')
+      .first()
+      .find('a[href*=".pdf"]')
+      .each((_, a) => {
+        const href = $(a).attr('href') ?? '';
+        try {
+          pdfNames.push(decodeURIComponent(href));
+        } catch {
+          pdfNames.push(href);
+        }
+      });
+    return cleanSourceText(`${visible} ${pdfNames.join(' ')}`);
+  }
+  return visible;
 }
 
 /** True when each value's tight key is in the page text's tight key (PIPE-grounding). */
@@ -265,6 +457,62 @@ export function parseShortDate(text: string, pageYear: number): string | null {
   const year = 2000 + Number(match[3]);
   if (year !== pageYear) return null;
   return isoDate(year, Number(match[1]), Number(match[2]));
+}
+
+/** `1/20/2026` or `12/21/2026` as YYYY-MM-DD; null otherwise. */
+export function parseUsSlashDate(text: string): string | null {
+  const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/u.exec(text.trim());
+  if (match === null) return null;
+  return isoDate(Number(match[3]), Number(match[1]), Number(match[2]));
+}
+
+/** `10.1.2026` (Alabama Governor newsroom format) as YYYY-MM-DD; null otherwise. */
+export function parseDotDate(text: string): string | null {
+  const match = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/u.exec(text.trim());
+  if (match === null) return null;
+  return isoDate(Number(match[3]), Number(match[1]), Number(match[2]));
+}
+
+const NV_YEAR_ONES: Readonly<Record<string, number>> = {
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+  eleven: 11,
+  twelve: 12,
+  thirteen: 13,
+  fourteen: 14,
+  fifteen: 15,
+  sixteen: 16,
+  seventeen: 17,
+  eighteen: 18,
+  nineteen: 19,
+};
+const NV_YEAR_TENS: Readonly<Record<string, number>> = {
+  twenty: 20,
+  thirty: 30,
+};
+
+function parseWrittenYear(raw: string): number | null {
+  const cleaned = raw.trim().toLowerCase();
+  if (/^\d{4}$/u.test(cleaned)) return Number(cleaned);
+  const words = cleaned.replace(/^two\s+thousand(?:\s+and)?\s*/u, '').split(/[\s-]+/u);
+  let total = 0;
+  for (const w of words) {
+    if (w === '' || w === 'and') continue;
+    const t = NV_YEAR_TENS[w];
+    const o = NV_YEAR_ONES[w];
+    if (t !== undefined) total += t;
+    else if (o !== undefined) total += o;
+    else return null;
+  }
+  return total >= 1 && total <= 39 ? 2000 + total : null;
 }
 
 // --- page parsers ---
@@ -503,11 +751,378 @@ function absolute(raw: string, base: string): string {
   }
 }
 
+const CA_ORDER_NUM_RE = /\b(N-\d+-\d{2})\b/gu;
+
+/**
+ * California Governor WordPress REST posts (`categories=27`): keeps posts announcing executive
+ * orders (by title or unambiguous `N-<n>-<yy>` identifier), extracting post date, official post
+ * URL, and first official `www.gov.ca.gov` PDF link.
+ */
+export function parseCaGovernorOrders(jsonText: string, pageUrl: string): ParsedPage {
+  const { bump, done } = counter();
+  const acts: ListedAct[] = [];
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(jsonText);
+  } catch {
+    bump('page_json_invalid');
+    return { acts, skipped: done() };
+  }
+  if (!Array.isArray(parsed)) {
+    bump('page_json_invalid');
+    return { acts, skipped: done() };
+  }
+
+  for (const item of parsed as readonly {
+    readonly id?: unknown;
+    readonly date?: unknown;
+    readonly link?: unknown;
+    readonly title?: { readonly rendered?: unknown };
+    readonly content?: { readonly rendered?: unknown };
+  }[]) {
+    const idNum = typeof item.id === 'number' ? item.id : Number(item.id);
+    const rawDate = typeof item.date === 'string' ? item.date.slice(0, 10) : '';
+    const dateMatch = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(rawDate);
+    const date =
+      dateMatch !== null
+        ? isoDate(Number(dateMatch[1]), Number(dateMatch[2]), Number(dateMatch[3]))
+        : null;
+    const titleHtml = typeof item.title?.rendered === 'string' ? item.title.rendered : '';
+    const contentHtml = typeof item.content?.rendered === 'string' ? item.content.rendered : '';
+    const title = cleanSourceText(load(`<div>${titleHtml}</div>`)('div').first().text());
+    const link = typeof item.link === 'string' ? item.link.trim() : '';
+
+    if (title === '' || link === '') {
+      bump('order_heading_unread');
+      continue;
+    }
+    if (date === null) {
+      bump('order_date_unread');
+      continue;
+    }
+
+    const $content = load(`<div>${contentHtml}</div>`);
+    let pdfUrl: string | null = null;
+    for (const a of $content('a[href]').toArray()) {
+      const href = ($content(a).attr('href') ?? '').trim();
+      if (/\.pdf(?:\?|$)/iu.test(href)) {
+        pdfUrl = absolute(href, pageUrl);
+        break;
+      }
+    }
+
+    const titleNums = [...new Set([...title.matchAll(CA_ORDER_NUM_RE)].map((m) => m[1] ?? ''))];
+    const pdfNums =
+      pdfUrl !== null
+        ? [...new Set([...pdfUrl.matchAll(CA_ORDER_NUM_RE)].map((m) => m[1] ?? ''))]
+        : [];
+    const eoCode =
+      titleNums.length === 1
+        ? (titleNums[0] ?? null)
+        : pdfNums.length === 1
+          ? (pdfNums[0] ?? null)
+          : null;
+
+    if (eoCode === null && !/\bexecutive\s+order\b/iu.test(title)) {
+      bump('post_not_order');
+      continue;
+    }
+    if (!Number.isSafeInteger(idNum) || idNum <= 0) {
+      bump('order_heading_unread');
+      continue;
+    }
+
+    acts.push({
+      number: eoCode ?? `wp-${String(idNum)}`,
+      identifier: eoCode,
+      docket: null,
+      title,
+      actionText: title,
+      dateText: rawDate,
+      date,
+      url: absolute(link, pageUrl),
+      documentUrl: pdfUrl,
+    });
+  }
+  return { acts, skipped: done() };
+}
+
+/**
+ * Maine State Legislature Law & Legislative Digital Library master executive orders table
+ * (`#eotable`): each row lists Governor, order number, `M/D/YYYY` date, and order title.
+ */
+export function parseMeGovernorOrders(html: string, pageUrl: string): ParsedPage {
+  const $ = load(html);
+  const { bump, done } = counter();
+  const acts: ListedAct[] = [];
+  $('body')
+    .first()
+    .find('#eotable tr')
+    .each((_, tr) => {
+      const cells = $(tr).children('td');
+      if (cells.length < 4) return;
+      const noText = cleanSourceText(cells.eq(1).text());
+      const dateText = cleanSourceText(cells.eq(2).text());
+      const title = cleanSourceText(cells.eq(3).text());
+      if (!/^\d+[A-Za-z]?$/u.test(noText) || title === '') {
+        bump('order_heading_unread');
+        return;
+      }
+      const date = parseUsSlashDate(dateText);
+      if (date === null) {
+        bump('order_date_unread');
+        return;
+      }
+      acts.push({
+        number: `${date.slice(0, 4)}-${noText}`,
+        identifier: noText,
+        docket: null,
+        title,
+        actionText: title,
+        dateText,
+        date,
+        url: pageUrl,
+        documentUrl: null,
+      });
+    });
+  return { acts, skipped: done() };
+}
+
+const AL_ORDER_HEADING =
+  /^(Executive\s+Order\s+(?:No\.?\s*)?(\d+[A-Za-z]?))(?:\s*[-–—:]\s*(.+))?$/iu;
+
+/**
+ * Governor of Alabama executive orders newsroom archive: each `<article>` carries `<time>` in
+ * `M.D.YYYY` format, `<h2 class="story-title">` linking the order page, and `<p class="excerpt">`.
+ */
+export function parseAlGovernorOrders(html: string, pageUrl: string): ParsedPage {
+  const $ = load(html);
+  const { bump, done } = counter();
+  const acts: ListedAct[] = [];
+  $('body')
+    .first()
+    .find('article')
+    .each((_, card) => {
+      const link = $(card).find('h2.story-title a[href], .story-title a[href]').first();
+      const heading = cleanSourceText(link.text());
+      const match = AL_ORDER_HEADING.exec(heading);
+      if (match === null) {
+        bump('order_heading_unread');
+        return;
+      }
+      const dateText = cleanSourceText($(card).find('time').first().text());
+      const date = parseDotDate(dateText) ?? parseMonthDate(dateText);
+      if (date === null) {
+        bump('order_date_unread');
+        return;
+      }
+      const excerpts = $(card)
+        .find('p.excerpt')
+        .toArray()
+        .map((p) => cleanSourceText($(p).text()))
+        .filter((t) => t !== '' && !/^link$/iu.test(t));
+      const title = (match[3] ?? '').trim() || excerpts[0] || heading;
+      acts.push({
+        number: match[2] ?? '',
+        identifier: match[1] ?? heading,
+        docket: null,
+        title,
+        actionText: heading,
+        dateText,
+        date,
+        url: absolute(link.attr('href') ?? '', pageUrl),
+        documentUrl: null,
+      });
+    });
+  return { acts, skipped: done() };
+}
+
+const NV_ORDER_TITLE_RE = /\b(EXECUTIVE\s+ORDER\s+(\d{4}-\d+[A-Za-z]?))\b/iu;
+const NV_WITNESS_DATE_RE =
+  /this\s+(\d{1,2})(?:st|nd|rd|th)?\s+day\s+of\s+([A-Za-z]{3,9}),?\s+in\s+the\s+year\s+([A-Za-z0-9 -]+?)(?:\.|,|\s+Scroll|$)/iu;
+
+/**
+ * Governor of Nevada individual executive order page: extracts order number (`2026-005`), title,
+ * and signing date from the order's attestation clause (`this 17th day of September, in the year
+ * two thousand twenty-six`).
+ */
+export function parseNvGovernorOrderPage(html: string, pageUrl: string): ParsedPage {
+  const $ = load(html);
+  const { bump, done } = counter();
+  const root = $('main').length > 0 ? $('main').first() : $('body').first();
+  const clone = load(`<div>${root.html() ?? ''}</div>`);
+  clone('script, style').remove();
+  const text = cleanSourceText(clone('div').first().text());
+
+  const numMatch = NV_ORDER_TITLE_RE.exec(text);
+  if (numMatch === null) {
+    bump('order_heading_unread');
+    return { acts: [], skipped: done() };
+  }
+  const dateMatch = NV_WITNESS_DATE_RE.exec(text);
+  let date: string | null = null;
+  let dateText = '';
+  if (dateMatch !== null) {
+    const month = MONTHS[(dateMatch[2] ?? '').slice(0, 3).toLowerCase()];
+    const year = parseWrittenYear(dateMatch[3] ?? '');
+    if (month !== undefined && year !== null) {
+      date = isoDate(year, month, Number(dateMatch[1]));
+      dateText = cleanSourceText(dateMatch[0].replace(/(?:\.|,|\s+Scroll)$/iu, '').trim());
+    }
+  }
+  if (date === null || dateText === '') {
+    bump('order_date_unread');
+    return { acts: [], skipped: done() };
+  }
+
+  const h1 = cleanSourceText(root.find('h1').first().text());
+  const titleCandidate =
+    cleanSourceText(root.find('h2, h3').first().text()) || h1 || numMatch[1] || '';
+  const title = titleCandidate !== '' ? titleCandidate : (numMatch[1] ?? '');
+
+  return {
+    acts: [
+      {
+        number: numMatch[2] ?? '',
+        identifier: numMatch[1] ?? '',
+        docket: null,
+        title,
+        actionText: numMatch[1] ?? title,
+        dateText,
+        date,
+        url: pageUrl,
+        documentUrl: null,
+      },
+    ],
+    skipped: done(),
+  };
+}
+
+const SC_ORDER_LINK_RE = /^(\d{4}-\d+[A-Za-z]?)\s+Official\s*\(PDF\)$/iu;
+const SC_PDF_DATE_RE = /(20\d{2}-\d{2}-\d{2})\s+(?:e?FILED|FINAL)/iu;
+
+/**
+ * Governor of South Carolina executive orders list: each paragraph lists `<year>-<num> Official
+ * (PDF)`, optional Text Alternative link, and `- <title>`, with the filed date (`YYYY-MM-DD`) in
+ * the official `governor.sc.gov` PDF filename.
+ */
+export function parseScGovernorOrders(html: string, pageUrl: string): ParsedPage {
+  const $ = load(html);
+  const { bump, done } = counter();
+  const acts: ListedAct[] = [];
+  const root = $('.mainContent').length > 0 ? $('.mainContent').first() : $('body').first();
+
+  root.find('p').each((_, p) => {
+    const link = $(p).find('a[href*=".pdf"]').first();
+    if (link.length === 0) return;
+    const linkText = cleanSourceText(link.text());
+    const linkMatch = SC_ORDER_LINK_RE.exec(linkText);
+    if (linkMatch === null) return;
+
+    const href = (link.attr('href') ?? '').trim();
+    const resolved = absolute(href, pageUrl);
+    let decoded = resolved;
+    try {
+      decoded = decodeURIComponent(resolved);
+    } catch {
+      decoded = resolved;
+    }
+    const dateMatch = SC_PDF_DATE_RE.exec(decoded);
+    const dateText = dateMatch?.[1] ?? '';
+    const dm = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(dateText);
+    const date = dm !== null ? isoDate(Number(dm[1]), Number(dm[2]), Number(dm[3])) : null;
+    if (date === null) {
+      bump('order_date_unread');
+      return;
+    }
+
+    const fullP = cleanSourceText($(p).text());
+    const dashIdx = fullP.indexOf(' - ');
+    const title = dashIdx >= 0 ? fullP.slice(dashIdx + 3).trim() : linkText;
+    if (title === '') {
+      bump('order_heading_unread');
+      return;
+    }
+    const num = linkMatch[1] ?? '';
+    acts.push({
+      number: num,
+      identifier: num,
+      docket: null,
+      title,
+      actionText: title,
+      dateText,
+      date,
+      url: resolved,
+      documentUrl: resolved,
+    });
+  });
+  return { acts, skipped: done() };
+}
+
+const FL_ORDER_HEADING_RE = /^#?((?:20)?\d{2}-\d+[A-Za-z]?)\s+(.+)$/su;
+
+/**
+ * Executive Office of the Governor of Florida executive orders table: each Drupal view row carries
+ * an official PDF link (`#2026-268 ...`) and `<time class="datetime">MM/DD/YYYY</time>`.
+ */
+export function parseFlGovernorOrders(html: string, pageUrl: string): ParsedPage {
+  const $ = load(html);
+  const { bump, done } = counter();
+  const acts: ListedAct[] = [];
+  $('body')
+    .first()
+    .find('table tbody tr')
+    .each((_, tr) => {
+      const link = $(tr).find('a.document[href], td.views-field-field-file-upload a[href]').first();
+      if (link.length === 0) return;
+      const heading = cleanSourceText(link.text());
+      const match = FL_ORDER_HEADING_RE.exec(heading);
+      if (match === null) {
+        bump('order_heading_unread');
+        return;
+      }
+      const dateText = cleanSourceText(
+        $(tr).find('td.views-field-field-date time, time.datetime').first().text(),
+      );
+      const date = parseUsSlashDate(dateText);
+      if (date === null) {
+        bump('order_date_unread');
+        return;
+      }
+      const rawNum = match[1] ?? '';
+      const resolved = absolute(link.attr('href') ?? '', pageUrl);
+      acts.push({
+        number: rawNum,
+        identifier: rawNum,
+        docket: null,
+        title: (match[2] ?? '').trim(),
+        actionText: heading,
+        dateText,
+        date,
+        url: resolved,
+        documentUrl: resolved,
+      });
+    });
+  return { acts, skipped: done() };
+}
+
 /** The parser of a feed's format. */
 export function parseFeedPage(feed: RegulatoryFeed, body: string, pageUrl: string): ParsedPage {
   switch (feed.format) {
     case 'ny_governor_orders':
       return parseNyGovernorOrders(body, pageUrl);
+    case 'ca_governor_orders':
+      return parseCaGovernorOrders(body, pageUrl);
+    case 'me_governor_orders':
+      return parseMeGovernorOrders(body, pageUrl);
+    case 'al_governor_orders':
+      return parseAlGovernorOrders(body, pageUrl);
+    case 'nv_governor_orders':
+      return parseNvGovernorOrderPage(body, pageUrl);
+    case 'sc_governor_orders':
+      return parseScGovernorOrders(body, pageUrl);
+    case 'fl_governor_orders':
+      return parseFlGovernorOrders(body, pageUrl);
     case 'tx_ag_opinions':
       return parseTxAgOpinions(body, pageUrl);
     case 'rss':
@@ -656,6 +1271,56 @@ export async function readFeed(
       break;
     }
     const page = { finalUrl: result.finalUrl, body };
+    if (feed.followLinks !== undefined) {
+      if (officialUrl(result.finalUrl, result.finalUrl, feed.hosts) === null) {
+        bump('page_off_host');
+        continue;
+      }
+      const childUrls = feed.followLinks(body, result.finalUrl);
+      let indexInWindow = 0;
+      for (const childUrl of childUrls) {
+        const officialChild = officialUrl(childUrl, result.finalUrl, feed.hosts);
+        if (officialChild === null) {
+          bump('link_off_host');
+          continue;
+        }
+        const childRes = await ctx.fetcher.fetch({
+          url: officialChild,
+          class: 'dataset',
+          maxBytes: PAGE_MAX_BYTES,
+          state: feed.state,
+        });
+        pages += 1;
+        if (childRes.kind === 'error' && childRes.status === 404) {
+          bump('page_not_found');
+          continue;
+        }
+        if (childRes.kind === 'disallowed' || childRes.kind === 'challenge') {
+          bump('host_refused');
+          stop = 'host_refused';
+          break;
+        }
+        const childBody = await bodyOf(ctx, childRes);
+        if (childBody === null || childRes.kind !== 'ok') {
+          bump('page_failed');
+          stop = 'page_failed';
+          break;
+        }
+        const parsed = parseFeedPage(feed, childBody, childRes.finalUrl);
+        const verified = verifyPage(
+          feed,
+          { finalUrl: childRes.finalUrl, body: childBody },
+          parsed,
+          window,
+        );
+        for (const [name, count] of Object.entries(verified.dropped)) bump(name, count);
+        appendAll(acts, verified.acts);
+        indexInWindow += verified.inWindow;
+      }
+      if (stop !== 'done') break;
+      if (feed.paged && indexInWindow === 0) break;
+      continue;
+    }
     const parsed = parseFeedPage(feed, body, result.finalUrl);
     const verified = verifyPage(feed, page, parsed, window);
     for (const [name, count] of Object.entries(verified.dropped)) bump(name, count);

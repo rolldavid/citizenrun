@@ -9,15 +9,26 @@
 //   requiring both place name and state on the page to block cross-body & cross-state contamination,
 // - Text normalization + SHA-256 change-event diffing, and dead-address reporting by state.
 import { createHash } from 'node:crypto';
-import { IsoDateSchema, IsoInstantSchema, StateCodeSchema } from '@citizenrun/shared';
+import {
+  IsoDateSchema,
+  IsoInstantSchema,
+  SafeUrlSchema,
+  StateCodeSchema,
+  looksPersonal,
+} from '@citizenrun/shared';
 import { load } from 'cheerio';
 import { parse as parseCsv } from 'csv-parse/sync';
 import { z } from 'zod';
+import { forbiddenPlatformOfUrl } from '../../crawl/registry-schema.ts';
 import {
   classifySuspiciousDomain,
   classifySuspiciousPage,
   hasGovernmentWord,
 } from '../../crawlers/domain-guard.ts';
+import { bucketKeys } from '../../lib/bucket.ts';
+import type { DataBucket } from '../../lib/bucket.ts';
+import { SweepCheckOutcomeStatusSchema } from '../weekly-sweep-fanout.ts';
+import type { SweepCheckOutcome, SweepFetchReceipt } from '../weekly-sweep-fanout.ts';
 import {
   earlyJanuaryDeferralDate,
   isCountyOfficeOrCourt,
@@ -1167,4 +1178,559 @@ export function planOtherLaneFreeRoutes(
   } = {},
 ): RoutedOtherLanesByDestination {
   return routeOtherLaneUrls(opts);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Sanitized weekly-sweep link extraction & optional bucket persistence
+
+const SWEEP_LINK_RE =
+  /\b(?:roster|directory|officials?|elected\s+officials?|council|commission|supervisors?|trustees?|selectboard|board\s+members?|minutes|agendas?|canvass|election\s+results?|documentcenter|agendacenter|members\.aspx)\b/iu;
+
+const SWEEP_MEETING_HOST_RE =
+  /(?:\.gov|\.us|\.civicweb\.net|\.civicclerk\.com|\.legistar\.com|\.boarddocs\.com|\.primegov\.com|\.escribemeetings\.com)$/iu;
+
+const MAX_DISCOVERED_LINKS_PER_PAGE = 25;
+const MAX_REPORT_RECEIPTS = 1000;
+const MAX_REPORT_OUTCOMES = 2000;
+const MAX_REPORT_LINKS = 2500;
+const MAX_REPORT_COUNTY_FILES = 5000;
+
+export const SanitizedSweepLinkSchema = z.strictObject({
+  url: SafeUrlSchema,
+  label: z.string().min(1).max(200),
+  kind: z.enum(['pdf', 'roster_page', 'meeting_page']),
+});
+export type SanitizedSweepLink = z.infer<typeof SanitizedSweepLinkSchema>;
+
+export const WeeklySweepDiscoveredLinkSchema = z.strictObject({
+  sourceUrl: SafeUrlSchema,
+  linkUrl: SafeUrlSchema,
+  label: z.string().min(1).max(200),
+  kind: z.enum(['pdf', 'roster_page', 'meeting_page']),
+  state: StateCodeSchema,
+  unitKey: z.string().min(1).max(120).nullable(),
+});
+export type WeeklySweepDiscoveredLink = z.infer<typeof WeeklySweepDiscoveredLinkSchema>;
+
+export const WeeklySweepPersistedReceiptSchema = z.strictObject({
+  normalizedFetchUrl: SafeUrlSchema,
+  host: z.string().max(255),
+  checkedAt: IsoInstantSchema,
+  status: z.number().int().min(0).max(999).nullable(),
+  contentSha256: z
+    .string()
+    .regex(/^[0-9a-f]{64}$/u)
+    .nullable(),
+  fetched: z.boolean(),
+  skippedReason: z.enum(['access_refused_host']).nullable(),
+  scopeCount: z.number().int().min(0),
+  checkCount: z.number().int().min(0),
+});
+
+export const WeeklySweepPersistedOutcomeSchema = z.strictObject({
+  normalizedFetchUrl: SafeUrlSchema,
+  scopeId: z.string().min(1).max(200),
+  state: StateCodeSchema,
+  unitKey: z.string().min(1).max(120).nullable(),
+  checkId: z.string().min(1).max(240),
+  status: SweepCheckOutcomeStatusSchema,
+  matched: z.boolean(),
+});
+
+export const WeeklySweepDiscoveredReportSchema = z.strictObject({
+  version: z.literal(1),
+  mode: z.literal('discovered'),
+  day: IsoDateSchema,
+  shard: z
+    .number()
+    .int()
+    .min(0)
+    .max(WEEKLY_SWEEP_SHARD_COUNT - 1),
+  shardCount: z.number().int().min(1).max(WEEKLY_SWEEP_SHARD_COUNT),
+  checkedAt: IsoInstantSchema,
+  states: z.array(StateCodeSchema),
+  counts: z.strictObject({
+    jobs: z.number().int().min(0),
+    scopeLinks: z.number().int().min(0),
+    needsStateId: z.number().int().min(0),
+    splitMultiState: z.number().int().min(0),
+    excluded: z.number().int().min(0),
+    fetched: z.number().int().min(0),
+    verified: z.number().int().min(0),
+    skippedRefused: z.number().int().min(0),
+    discoveredLinks: z.number().int().min(0),
+  }),
+  receipts: z.array(WeeklySweepPersistedReceiptSchema).max(MAX_REPORT_RECEIPTS),
+  outcomes: z.array(WeeklySweepPersistedOutcomeSchema).max(MAX_REPORT_OUTCOMES),
+  discoveredLinks: z.array(WeeklySweepDiscoveredLinkSchema).max(MAX_REPORT_LINKS),
+});
+export type WeeklySweepDiscoveredReport = z.infer<typeof WeeklySweepDiscoveredReportSchema>;
+
+const CountyDocFilePersistedSchema = z.strictObject({
+  url: SafeUrlSchema,
+  label: z.string().min(1).max(240),
+  normalizedName: z.string().max(240),
+  platform: z.enum([
+    'civicplus_document_center',
+    'civicplus_agenda_center',
+    'civicplus_archive_center',
+    'wordpress_uploads',
+    'clerk_page',
+  ]),
+  category: z.enum(['roster_directory', 'oath_of_office', 'canvass_results', 'minutes_agenda']),
+  isUnofficial: z.boolean(),
+  yearHint: z.number().int().min(2000).max(2100).nullable(),
+});
+
+const CountyDocSnapshotPersistedSchema = z.strictObject({
+  state: StateCodeSchema,
+  county: z.string().min(1).max(200),
+  host: z.string().min(1).max(255),
+  walkedOn: IsoDateSchema,
+  pageHash: z.string().regex(/^[0-9a-f]{64}$/u),
+  files: z.array(CountyDocFilePersistedSchema).max(500),
+});
+
+export const CountyDocSnapshotStoreSchema = z.strictObject({
+  version: z.literal(1),
+  updatedAt: IsoInstantSchema,
+  snapshots: z.record(z.string().min(1).max(255), CountyDocSnapshotPersistedSchema),
+});
+export type CountyDocSnapshotStore = z.infer<typeof CountyDocSnapshotStoreSchema>;
+
+export const WeeklySweepCountyDocsReportSchema = z.strictObject({
+  version: z.literal(1),
+  mode: z.literal('county-docs'),
+  day: IsoDateSchema,
+  shard: z
+    .number()
+    .int()
+    .min(0)
+    .max(WEEKLY_SWEEP_SHARD_COUNT - 1),
+  shardCount: z.number().int().min(1).max(WEEKLY_SWEEP_SHARD_COUNT),
+  checkedAt: IsoInstantSchema,
+  states: z.array(StateCodeSchema),
+  counts: z.strictObject({
+    heldSites: z.number().int().min(0),
+    dueSites: z.number().int().min(0),
+    shardSites: z.number().int().min(0),
+    walked: z.number().int().min(0),
+    ok: z.number().int().min(0),
+    refused: z.number().int().min(0),
+    filesFound: z.number().int().min(0),
+    changedSites: z.number().int().min(0),
+  }),
+  outcomes: z.array(
+    z.strictObject({
+      state: StateCodeSchema,
+      county: z.string().min(1).max(200),
+      host: z.string().min(1).max(255),
+      status: z.enum(['ok', 'refused', 'http_error', 'network_error']),
+      filesCount: z.number().int().min(0),
+      changed: z.boolean(),
+      newFilesCount: z.number().int().min(0),
+      excludedAppointed: z.number().int().min(0),
+      excludedBallotArticle: z.number().int().min(0),
+    }),
+  ),
+  discoveredFiles: z
+    .array(
+      CountyDocFilePersistedSchema.extend({
+        state: StateCodeSchema,
+        county: z.string().min(1).max(200),
+        host: z.string().min(1).max(255),
+      }),
+    )
+    .max(MAX_REPORT_COUNTY_FILES),
+});
+export type WeeklySweepCountyDocsReport = z.infer<typeof WeeklySweepCountyDocsReportSchema>;
+
+/**
+ * Extracts sanitized, zero-PII PDF and roster/meeting links from a swept HTML page.
+ * Restricts output to same-origin or official/meeting-platform HTTPS URLs, drops forbidden
+ * platforms and contact links (`mailto:`, `tel:`, personal-data text), and caps count per page.
+ */
+export function extractSanitizedSweepLinks(
+  html: string,
+  pageUrl: string,
+  options: { readonly maxLinks?: number } = {},
+): readonly SanitizedSweepLink[] {
+  if (html.trim() === '') return [];
+  let pageOriginHost = '';
+  try {
+    pageOriginHost = new URL(pageUrl).hostname.toLowerCase().replace(/^www\./u, '');
+  } catch {
+    return [];
+  }
+
+  const maxLinks = Math.max(1, options.maxLinks ?? MAX_DISCOVERED_LINKS_PER_PAGE);
+  const $ = load(html);
+  $('script, style, noscript').remove();
+
+  const seen = new Set<string>();
+  const out: SanitizedSweepLink[] = [];
+
+  $('a[href]').each((_, el) => {
+    if (out.length >= maxLinks) return;
+    const rawHref = ($(el).attr('href') ?? '').trim();
+    if (
+      rawHref === '' ||
+      rawHref.startsWith('#') ||
+      /^(?:mailto|tel|javascript):/iu.test(rawHref)
+    ) {
+      return;
+    }
+    let resolved: URL;
+    try {
+      resolved = new URL(rawHref, pageUrl);
+    } catch {
+      return;
+    }
+    if (resolved.protocol !== 'https:' && resolved.protocol !== 'http:') return;
+    resolved.hash = '';
+    if (resolved.username !== '' || resolved.password !== '') return;
+    if (resolved.protocol === 'http:') resolved.protocol = 'https:';
+    const url = resolved.href;
+    if (!SafeUrlSchema.safeParse(url).success) return;
+    if (url.includes('@') || looksPersonal(url)) return;
+    if (forbiddenPlatformOfUrl(url) !== null) return;
+
+    const linkHost = resolved.hostname.toLowerCase().replace(/^www\./u, '');
+    const sameDomain =
+      pageOriginHost !== '' &&
+      (linkHost === pageOriginHost ||
+        linkHost.endsWith(`.${pageOriginHost}`) ||
+        pageOriginHost.endsWith(`.${linkHost}`));
+    if (!sameDomain && !SWEEP_MEETING_HOST_RE.test(linkHost)) return;
+
+    const rawLabel =
+      $(el).text().replace(/\s+/gu, ' ').trim() ||
+      ($(el).attr('title') ?? '').replace(/\s+/gu, ' ').trim() ||
+      resolved.pathname.split('/').pop() ||
+      linkHost;
+    const label = rawLabel.slice(0, 200).trim();
+    if (label === '' || looksPersonal(label)) return;
+
+    const combined = `${label} ${resolved.pathname}`;
+    const isPdf = /\.pdf(?:\?|$)/iu.test(url);
+    const isRelevant = SWEEP_LINK_RE.test(combined);
+    if (!isPdf && !isRelevant) return;
+    if (seen.has(url)) return;
+    seen.add(url);
+
+    const kind: SanitizedSweepLink['kind'] = isPdf
+      ? 'pdf'
+      : /\b(?:minutes|agendas?|agendacenter|meeting)\b/iu.test(combined)
+        ? 'meeting_page'
+        : 'roster_page';
+    out.push({ url, label, kind });
+  });
+
+  return out;
+}
+
+/** Builds a schema-validated, zero-PII discovered-sweep report ready for bucket persistence or JSON logging. */
+export function buildWeeklySweepDiscoveredReport(input: {
+  readonly day: string;
+  readonly shard: number;
+  readonly shardCount: number;
+  readonly checkedAt: string;
+  readonly jobs: number;
+  readonly scopeLinks: number;
+  readonly needsStateId: number;
+  readonly splitMultiState: number;
+  readonly excluded: number;
+  readonly fetchesExecuted: number;
+  readonly skippedRefusedHosts: number;
+  readonly receipts: readonly SweepFetchReceipt[];
+  readonly outcomes: readonly SweepCheckOutcome[];
+  readonly discoveredLinks: readonly WeeklySweepDiscoveredLink[];
+}): WeeklySweepDiscoveredReport {
+  const states = [...new Set(input.outcomes.map((o) => o.state))].sort();
+  const verified = input.outcomes.filter((o) => o.matched).length;
+  const receipts = input.receipts
+    .filter((r) => SafeUrlSchema.safeParse(r.normalizedFetchUrl).success)
+    .slice(0, MAX_REPORT_RECEIPTS)
+    .map((r) => ({
+      normalizedFetchUrl: r.normalizedFetchUrl,
+      host: r.host,
+      checkedAt: r.checkedAt,
+      status: r.status,
+      contentSha256: r.contentSha256,
+      fetched: r.fetched,
+      skippedReason: r.skippedReason,
+      scopeCount: r.scopeCount,
+      checkCount: r.checkCount,
+    }));
+  const outcomes = input.outcomes
+    .filter((o) => SafeUrlSchema.safeParse(o.normalizedFetchUrl).success)
+    .slice(0, MAX_REPORT_OUTCOMES)
+    .map((o) => ({
+      normalizedFetchUrl: o.normalizedFetchUrl,
+      scopeId: o.scopeId.slice(0, 200),
+      state: o.state,
+      unitKey: o.unitKey,
+      checkId: o.checkId.slice(0, 240),
+      status: o.status,
+      matched: o.matched,
+    }));
+  const discoveredLinks = input.discoveredLinks
+    .filter(
+      (l) =>
+        SafeUrlSchema.safeParse(l.sourceUrl).success &&
+        SafeUrlSchema.safeParse(l.linkUrl).success &&
+        !looksPersonal(l.label),
+    )
+    .slice(0, MAX_REPORT_LINKS);
+
+  return WeeklySweepDiscoveredReportSchema.parse({
+    version: 1,
+    mode: 'discovered',
+    day: input.day,
+    shard: input.shard,
+    shardCount: input.shardCount,
+    checkedAt: input.checkedAt,
+    states,
+    counts: {
+      jobs: input.jobs,
+      scopeLinks: input.scopeLinks,
+      needsStateId: input.needsStateId,
+      splitMultiState: input.splitMultiState,
+      excluded: input.excluded,
+      fetched: input.fetchesExecuted,
+      verified,
+      skippedRefused: input.skippedRefusedHosts,
+      discoveredLinks: discoveredLinks.length,
+    },
+    receipts,
+    outcomes,
+    discoveredLinks,
+  });
+}
+
+/** Builds a schema-validated, zero-PII county-docs report from county document-center walk outcomes. */
+export function buildWeeklySweepCountyDocsReport(input: {
+  readonly day: string;
+  readonly shard: number;
+  readonly shardCount: number;
+  readonly checkedAt: string;
+  readonly heldSites: number;
+  readonly dueSites: number;
+  readonly shardSites: number;
+  readonly outcomes: readonly CountyDocWalkOutcome[];
+}): WeeklySweepCountyDocsReport {
+  const states = [...new Set(input.outcomes.map((o) => o.site.state))].sort();
+  const ok = input.outcomes.filter((o) => o.status === 'ok').length;
+  const refused = input.outcomes.filter((o) => o.status === 'refused').length;
+  const changedSites = input.outcomes.filter((o) => o.diff?.changed === true).length;
+
+  const discoveredFiles: WeeklySweepCountyDocsReport['discoveredFiles'][number][] = [];
+  const summaryOutcomes: WeeklySweepCountyDocsReport['outcomes'][number][] = [];
+
+  for (const outcome of input.outcomes) {
+    const files = outcome.snapshot?.files ?? [];
+    summaryOutcomes.push({
+      state: outcome.site.state,
+      county: outcome.site.county.slice(0, 200),
+      host: outcome.site.host.slice(0, 255),
+      status: outcome.status,
+      filesCount: files.length,
+      changed: outcome.diff?.changed ?? false,
+      newFilesCount: outcome.diff?.newFiles.length ?? 0,
+      excludedAppointed: outcome.excludedAppointed,
+      excludedBallotArticle: outcome.excludedBallotArticle,
+    });
+    for (const file of files) {
+      if (discoveredFiles.length >= MAX_REPORT_COUNTY_FILES) break;
+      if (!SafeUrlSchema.safeParse(file.url).success || looksPersonal(file.label)) continue;
+      discoveredFiles.push({
+        state: outcome.site.state,
+        county: outcome.site.county.slice(0, 200),
+        host: outcome.site.host.slice(0, 255),
+        url: file.url,
+        label: file.label.slice(0, 240),
+        normalizedName: file.normalizedName.slice(0, 240),
+        platform: file.platform,
+        category: file.category,
+        isUnofficial: file.isUnofficial,
+        yearHint: file.yearHint,
+      });
+    }
+  }
+
+  return WeeklySweepCountyDocsReportSchema.parse({
+    version: 1,
+    mode: 'county-docs',
+    day: input.day,
+    shard: input.shard,
+    shardCount: input.shardCount,
+    checkedAt: input.checkedAt,
+    states,
+    counts: {
+      heldSites: input.heldSites,
+      dueSites: input.dueSites,
+      shardSites: input.shardSites,
+      walked: input.outcomes.length,
+      ok,
+      refused,
+      filesFound: discoveredFiles.length,
+      changedSites,
+    },
+    outcomes: summaryOutcomes,
+    discoveredFiles,
+  });
+}
+
+/** Loads previously persisted county document-center snapshots from `bucket`, or returns an empty map. */
+export async function loadCountyDocSnapshotsFromBucket(
+  bucket: DataBucket | null,
+): Promise<Map<string, CountyDocCenterSnapshot>> {
+  const out = new Map<string, CountyDocCenterSnapshot>();
+  if (bucket === null) return out;
+  try {
+    const stored = await bucket.getJson(
+      bucketKeys.weeklySweepCountySnapshots(),
+      CountyDocSnapshotStoreSchema,
+    );
+    if (stored === null) return out;
+    for (const [host, snap] of Object.entries(stored.snapshots)) {
+      out.set(host, snap);
+    }
+  } catch {
+    // Non-blocking: missing or unreadable state starts fresh without failing the sweep.
+  }
+  return out;
+}
+
+/**
+ * Persists a discovered weekly-sweep shard report to `bucket` when credentials are configured and
+ * not in dry-run mode, or gracefully emits a sanitized JSON summary via `logJson` otherwise.
+ */
+export async function persistWeeklySweepDiscoveredReport(input: {
+  readonly bucket: DataBucket | null;
+  readonly report: WeeklySweepDiscoveredReport;
+  readonly logJson?: (line: string) => void;
+}): Promise<{
+  readonly persisted: boolean;
+  readonly reportKey: string | null;
+  readonly latestKey: string | null;
+}> {
+  const validated = WeeklySweepDiscoveredReportSchema.parse(input.report);
+  if (input.bucket !== null && !input.bucket.dryRun) {
+    const reportKey = bucketKeys.weeklySweepReport('discovered', validated.day, validated.shard);
+    const latestKey = bucketKeys.weeklySweepLatest('discovered');
+    await input.bucket.putJson(reportKey, validated, WeeklySweepDiscoveredReportSchema);
+    await input.bucket.putJson(latestKey, validated, WeeklySweepDiscoveredReportSchema);
+    return { persisted: true, reportKey, latestKey };
+  }
+  input.logJson?.(
+    JSON.stringify({
+      event: 'weekly_sweep.summary',
+      mode: validated.mode,
+      day: validated.day,
+      shard: validated.shard,
+      states: validated.states,
+      counts: validated.counts,
+      discoveredLinksSample: validated.discoveredLinks.slice(0, 20),
+    }),
+  );
+  return { persisted: false, reportKey: null, latestKey: null };
+}
+
+/**
+ * Persists a county-docs weekly-sweep shard report and updated county snapshot index to `bucket`
+ * when credentials are configured and not in dry-run mode, falling back to structured JSON logging.
+ */
+export async function persistWeeklySweepCountyDocsReport(input: {
+  readonly bucket: DataBucket | null;
+  readonly report: WeeklySweepCountyDocsReport;
+  readonly outcomes: readonly CountyDocWalkOutcome[];
+  readonly previousSnapshots?: ReadonlyMap<string, CountyDocCenterSnapshot>;
+  readonly logJson?: (line: string) => void;
+}): Promise<{
+  readonly persisted: boolean;
+  readonly reportKey: string | null;
+  readonly latestKey: string | null;
+  readonly snapshotsKey: string | null;
+  readonly totalSnapshots: number;
+}> {
+  const validated = WeeklySweepCountyDocsReportSchema.parse(input.report);
+  const merged = new Map<string, CountyDocCenterSnapshot>(input.previousSnapshots ?? []);
+  for (const outcome of input.outcomes) {
+    if (outcome.status === 'ok' && outcome.snapshot !== null) {
+      const safeFiles = outcome.snapshot.files
+        .filter((f) => SafeUrlSchema.safeParse(f.url).success && !looksPersonal(f.label))
+        .slice(0, 500);
+      merged.set(outcome.site.host, {
+        state: outcome.snapshot.state,
+        county: outcome.snapshot.county.slice(0, 200),
+        host: outcome.snapshot.host.slice(0, 255),
+        walkedOn: outcome.snapshot.walkedOn,
+        pageHash: outcome.snapshot.pageHash,
+        files: safeFiles,
+      });
+    }
+  }
+
+  const sortedSnapshots: Record<string, CountyDocSnapshotStore['snapshots'][string]> = {};
+  for (const host of [...merged.keys()].sort()) {
+    const snap = merged.get(host);
+    if (snap === undefined) continue;
+    sortedSnapshots[host] = {
+      state: snap.state,
+      county: snap.county,
+      host: snap.host,
+      walkedOn: snap.walkedOn,
+      pageHash: snap.pageHash,
+      files: snap.files.map((f) => ({
+        url: f.url,
+        label: f.label.slice(0, 240),
+        normalizedName: f.normalizedName.slice(0, 240),
+        platform: f.platform,
+        category: f.category,
+        isUnofficial: f.isUnofficial,
+        yearHint: f.yearHint,
+      })),
+    };
+  }
+  const store: CountyDocSnapshotStore = {
+    version: 1,
+    updatedAt: validated.checkedAt,
+    snapshots: sortedSnapshots,
+  };
+
+  if (input.bucket !== null && !input.bucket.dryRun) {
+    const reportKey = bucketKeys.weeklySweepReport('county-docs', validated.day, validated.shard);
+    const latestKey = bucketKeys.weeklySweepLatest('county-docs');
+    const snapshotsKey = bucketKeys.weeklySweepCountySnapshots();
+    await input.bucket.putJson(reportKey, validated, WeeklySweepCountyDocsReportSchema);
+    await input.bucket.putJson(latestKey, validated, WeeklySweepCountyDocsReportSchema);
+    await input.bucket.putJson(snapshotsKey, store, CountyDocSnapshotStoreSchema);
+    return {
+      persisted: true,
+      reportKey,
+      latestKey,
+      snapshotsKey,
+      totalSnapshots: merged.size,
+    };
+  }
+
+  input.logJson?.(
+    JSON.stringify({
+      event: 'weekly_sweep.summary',
+      mode: validated.mode,
+      day: validated.day,
+      shard: validated.shard,
+      states: validated.states,
+      counts: validated.counts,
+      discoveredFilesSample: validated.discoveredFiles.slice(0, 20),
+    }),
+  );
+  return {
+    persisted: false,
+    reportKey: null,
+    latestKey: null,
+    snapshotsKey: null,
+    totalSnapshots: merged.size,
+  };
 }
