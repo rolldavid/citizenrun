@@ -31,6 +31,32 @@ export async function needsServerToOpen(account: string): Promise<boolean> {
   }
 }
 
+/**
+ * The number by which the server knows the chats of that person here; null where it knows none of them. Without
+ * a person only the null can be told. Rejects where the browser does not say what it holds.
+ */
+export async function ownStore(account: string | null): Promise<string | null> {
+  const { indexedDB } = globalThis as { indexedDB?: Partial<IDBFactory> & IDBFactory };
+  // Nothing can be kept there.
+  if (indexedDB === undefined) return null;
+  const mayList = typeof indexedDB.databases === 'function';
+  const numbered = mayList
+    ? (await indexedDB.databases()).filter(
+        ({ name = '', version = 0 }) => name.startsWith(STORE_OF) && version >= SEALED_TWICE,
+      )
+    : null;
+  if (numbered?.length === 0) return null;
+  if (account === null) throw new Error('whose');
+  const name = privateStoreName(account);
+  if (numbered?.some((one) => one.name === name) === false) return null;
+  // Only what opens the chats can read it, and no page loads that before there is something to read.
+  const { storeNumber } = await import('@citizenrun/messaging/protected/client');
+  const held = await storeNumber({ factory: indexedDB }, name);
+  // There is one, and it could not be read.
+  if (held === null && numbered !== null) throw new Error('unread');
+  return held?.store ?? null;
+}
+
 /** Chats that an earlier version kept for now alone: their database, one for all accounts. */
 export const SESSION_STORE_NAME = 'private-chats-session';
 

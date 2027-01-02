@@ -4377,7 +4377,7 @@ describe('Midwest county directory profiles (Michigan, Illinois, Minnesota, and 
     expect(rockParsed.rows).toEqual([]);
     expect(rockParsed.diagnostics.refusedPreElectionEdition).toBe(true);
 
-    // 3. Swift County HTML table: Supervisor stays Supervisor (not Chair), expired March 2026 terms dropped.
+    // 3. Swift County HTML table: Supervisor and abbreviated "Super" stay Supervisor (not Chair), expired March 2026 terms dropped.
     const swiftParsed = parseCountyLocalDirectory({
       entry: swift,
       lines: [
@@ -4385,6 +4385,7 @@ describe('Midwest county directory profiles (Michigan, Illinois, Minnesota, and 
         'Title | Name | Term Ends',
         'Chair | Morgan Swift | 3/2028',
         'Supervisor | Quinn River | 3/2027',
+        'Super | Jordan Prairie | 3/2029',
         'Supervisor | Riley Past | 3/2026',
         'Clerk | Taylor Current | 3/2028',
         'Treasurer | Avery Old | 3/2026',
@@ -4397,6 +4398,7 @@ describe('Midwest county directory profiles (Michigan, Illinois, Minnesota, and 
     ).toEqual([
       ['Appleton', 'Town Board Chair', 'Chair', 'Morgan Swift', '2028-03'],
       ['Appleton', 'Supervisor', null, 'Quinn River', '2027-03'],
+      ['Appleton', 'Supervisor', null, 'Jordan Prairie', '2029-03'],
       ['Appleton', 'Clerk', null, 'Taylor Current', '2028-03'],
     ]);
 

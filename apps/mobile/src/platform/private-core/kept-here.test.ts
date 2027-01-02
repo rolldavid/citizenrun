@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import type * as clientPackage from '@citizenrun/messaging/protected/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   dropTabKey,
@@ -7,10 +8,20 @@ import {
   KEYS_DATABASE,
   KEYS_TABLE,
   openOrBeginAnew,
+  ownStore,
   privateStoreName,
   SESSION_STORE_NAME,
   tabKeyName,
 } from './kept-here';
+
+type Numbered = Awaited<ReturnType<typeof clientPackage.storeNumber>>;
+const numbers = vi.hoisted((): { of: () => Promise<Numbered> } => ({
+  of: () => Promise.resolve(null),
+}));
+vi.mock('@citizenrun/messaging/protected/client', async (importActual) => ({
+  ...(await importActual<typeof clientPackage>()),
+  storeNumber: () => numbers.of(),
+}));
 
 const ACCOUNT = 'an-account';
 const [worker = ''] = Object.values<string>(
@@ -161,6 +172,50 @@ it('names whose chats are here, and nobody where the browser does not say', asyn
   expect(await keptAccounts()).toEqual([ACCOUNT]);
   vi.stubGlobal('indexedDB', {});
   expect(await keptAccounts()).toEqual([]);
+});
+
+describe('the number by which the server knows the chats here', () => {
+  const ALL = 3;
+  const holding = (...names: [string, number][]): void => {
+    vi.stubGlobal('indexedDB', {
+      databases: () => Promise.resolve(names.map(([name, version]) => ({ name, version }))),
+    });
+  };
+  beforeEach(() => {
+    numbers.of = () => Promise.resolve({ store: 'the-number', version: 1, passkeys: [] });
+  });
+
+  it('is asked of the chats of that person alone, and only where they have one', async () => {
+    holding([privateStoreName(ACCOUNT), ALL], [KEYS_DATABASE, ALL]);
+    expect(await ownStore(ACCOUNT)).toBe('the-number');
+    // Those of somebody else, and those that were not sealed a second time.
+    expect(await ownStore('somebody-else')).toBeNull();
+    holding([privateStoreName(ACCOUNT), ALL - 1]);
+    expect(await ownStore(ACCOUNT)).toBeNull();
+  });
+
+  it('is none where the browser can keep nothing, or keeps nothing for anybody', async () => {
+    vi.stubGlobal('indexedDB', undefined);
+    expect(await ownStore(ACCOUNT)).toBeNull();
+    holding([KEYS_DATABASE, ALL]);
+    expect(await ownStore(null)).toBeNull();
+  });
+
+  it('is read from the chats themselves where the browser does not list what it holds', async () => {
+    vi.stubGlobal('indexedDB', {});
+    expect(await ownStore(ACCOUNT)).toBe('the-number');
+    numbers.of = () => Promise.resolve(null);
+    expect(await ownStore(ACCOUNT)).toBeNull();
+  });
+
+  it('is never guessed', async () => {
+    holding([privateStoreName(ACCOUNT), ALL]);
+    await expect(ownStore(null)).rejects.toThrow();
+    numbers.of = () => Promise.resolve(null);
+    await expect(ownStore(ACCOUNT)).rejects.toThrow('unread');
+    vi.stubGlobal('indexedDB', { databases: () => Promise.reject(new Error('refused')) });
+    await expect(ownStore(ACCOUNT)).rejects.toThrow('refused');
+  });
 });
 
 it('makes no database where there was none', async () => {

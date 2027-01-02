@@ -2312,6 +2312,84 @@ describe('collection modes (D-1005)', () => {
     });
   });
 
+  it('a browser-marked host re-probes plain HTTP after 1 day on a transient stream, clears on 200, and stays marked on a challenge', async () => {
+    const staleSince = '2026-11-30T00:00:00.000Z';
+    const seedStaleBrowser = async () => {
+      const bucket = createMemoryBucket();
+      await bucket.putJson(
+        bucketKeys.browserHostModes(),
+        {
+          [HOST]: {
+            mode: 'browser',
+            consecutive_challenges: 0,
+            last_result: 'ok',
+            last_checked_at: '2026-11-30T12:00:00.000Z',
+            since: staleSince,
+            strike_basis: 'challenge_page',
+          },
+        },
+        HostModesFileSchema,
+      );
+      return bucket;
+    };
+
+    // Case 1: plain HTTP returns 200 -> clears the stale browser mark and allows subsequent requests.
+    const okBucket = await seedStaleBrowser();
+    const okRun = await modeFetcher({
+      bucket: okBucket,
+      browser: true,
+      isCi: true,
+      clock: new TestClock('2026-12-01T02:37:00.000Z'),
+      handler: site(() => ({
+        status: 200,
+        headers: { 'content-type': 'text/plain' },
+        body: 'ID\tName\n1\tAlex Sample\n',
+      })),
+    });
+    const drain = async (body: AsyncIterable<unknown>): Promise<'done'> => {
+      let count = 0;
+      for await (const chunk of body) {
+        count += chunk instanceof Uint8Array ? chunk.byteLength : 0;
+      }
+      return count >= 0 ? 'done' : 'done';
+    };
+    const firstStream = await okRun.fetcher.stream(
+      { url: PAGE, class: 'adapter', transientStream: true },
+      drain,
+    );
+    expect(firstStream).toMatchObject({ kind: 'streamed', status: 200 });
+    expect((await readHostModes(okBucket))[HOST]).toBeUndefined();
+    const secondStream = await okRun.fetcher.stream(
+      { url: `${PAGE}/second`, class: 'adapter', transientStream: true },
+      drain,
+    );
+    expect(secondStream).toMatchObject({ kind: 'streamed', status: 200 });
+
+    // Case 2: plain HTTP re-probe returns a challenge -> never bypassed, stays marked.
+    const blockedBucket = await seedStaleBrowser();
+    const blockedRun = await modeFetcher({
+      bucket: blockedBucket,
+      browser: false,
+      isCi: true,
+      clock: new TestClock('2026-12-01T02:37:00.000Z'),
+      handler: site(() => ({
+        status: 403,
+        headers: { 'cf-mitigated': 'challenge', 'content-type': 'text/html' },
+        body: '<html><head><title>Just a moment...</title></head><body>Checking browser</body></html>',
+      })),
+    });
+    const challenged = await blockedRun.fetcher.stream(
+      { url: PAGE, class: 'adapter', transientStream: true },
+      () => Promise.resolve('done'),
+    );
+    expect(challenged).toMatchObject({ kind: 'challenge', status: 403 });
+    expect((await readHostModes(blockedBucket))[HOST]).toMatchObject({
+      mode: 'browser',
+      consecutive_challenges: 1,
+      last_result: 'challenge',
+    });
+  });
+
   it('a blocked_from_ci host with effective mode browser is rendered, not queued, and an ok clears its mark', async () => {
     const bucket = createMemoryBucket();
     await bucket.putJson(

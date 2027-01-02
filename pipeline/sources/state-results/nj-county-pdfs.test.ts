@@ -296,4 +296,74 @@ describe('New Jersey official county summary PDF results reader', () => {
       }),
     ).rejects.toThrow('no extractable text');
   });
+
+  it('strips Hunterdon/Sussex sticky page-heading patterns while preserving regional vs town school boards', () => {
+    expect(cleanNjPdfContestTitle('TOWNSHIP COMMITTEE Delaware Township Day Voting Ballots')).toBe(
+      'TOWNSHIP COMMITTEE Delaware Township',
+    );
+    expect(cleanNjPdfContestTitle('BOROUGH COUNCIL Andover Borough Day Voting y')).toBe(
+      'BOROUGH COUNCIL Andover Borough',
+    );
+    expect(
+      cleanNjPdfContestTitle(
+        'Official Election Summary Report TOWNSHIP COMMITTEE Frankford Township Early Voting Mail-In Ballots',
+      ),
+    ).toBe('TOWNSHIP COMMITTEE Frankford Township');
+    expect(cleanNjPdfContestTitle('Day Voting Ballots')).toBe('');
+    expect(cleanNjPdfContestTitle('Day Voting y')).toBe('');
+
+    // Regional school board names stay intact and distinct from town boards.
+    expect(
+      cleanNjPdfContestTitle(
+        'BOARD OF EDUCATION North Hunterdon-Voorhees Regional High School Day Voting Ballots',
+      ),
+    ).toBe('BOARD OF EDUCATION North Hunterdon-Voorhees Regional High School');
+    expect(
+      cleanNjPdfContestTitle('BOARD OF EDUCATION High Point Regional High School Day Voting y'),
+    ).toBe('BOARD OF EDUCATION High Point Regional High School');
+    expect(
+      cleanNjPdfContestTitle(
+        'BOARD OF EDUCATION Delaware Valley Regional High School Election Day Early Voting Mail-In Ballots',
+      ),
+    ).toBe('BOARD OF EDUCATION Delaware Valley Regional High School');
+  });
+
+  it('uses the line preceding Vote For N as the contest title for Camden County even when titles end in ward/district numbers', () => {
+    const camdenLines = [
+      'Official Election Summary Report',
+      'CITY OF CAMDEN COUNCIL WARD 1',
+      'Vote For 1',
+      'Morgan Ellis (D) 1,240 620 40 1,900 72.5%',
+      'Jordan Rivera (R) 500 200 20 720 27.5%',
+      'CITY OF CAMDEN COUNCIL WARD 2',
+      'Vote For 1',
+      'Casey Brooks (D) 1,400 700 50 2,150 80.0%',
+      'Devon Park (R) 350 180 10 540 20.0%',
+      'BOROUGH OF BARRINGTON',
+      'BOARD OF EDUCATION',
+      'Vote For 3',
+      'Robin Chen 800 400 25 1,225 34.0%',
+      'Avery Taylor 790 380 20 1,190 33.0%',
+      'Quinn North 780 370 15 1,165 32.0%',
+    ];
+    const tallies = parseCamdenCanvasserLines(camdenLines, {
+      county: 'Camden County',
+      electionLabel: '2026 General Election',
+    });
+    expect(tallies.map((t) => [t.contestName, t.magnitude, t.candidates.length])).toEqual([
+      ['BOROUGH OF BARRINGTON BOARD OF EDUCATION', 3, 3],
+      ['CITY OF CAMDEN COUNCIL WARD 1', 1, 2],
+      ['CITY OF CAMDEN COUNCIL WARD 2', 1, 2],
+    ]);
+    const ward1 = tallies.find((t) => t.contestName === 'CITY OF CAMDEN COUNCIL WARD 1');
+    const ward2 = tallies.find((t) => t.contestName === 'CITY OF CAMDEN COUNCIL WARD 2');
+    expect(ward1?.candidates.map((c) => [c.name, c.votes])).toEqual([
+      ['Jordan Rivera', 720],
+      ['Morgan Ellis', 1900],
+    ]);
+    expect(ward2?.candidates.map((c) => [c.name, c.votes])).toEqual([
+      ['Casey Brooks', 2150],
+      ['Devon Park', 540],
+    ]);
+  });
 });

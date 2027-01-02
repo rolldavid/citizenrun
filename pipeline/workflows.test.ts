@@ -2979,6 +2979,7 @@ describe('pipeline-results.yml', () => {
       'fail-fast': false,
     });
     expect(job(results, 'results').env).toMatchObject({
+      GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}',
       STATE: '${{ matrix.state }}',
       MODE: '${{ matrix.mode }}',
     });
@@ -3568,6 +3569,7 @@ describe('the history command of pipeline-results.yml (D-1017)', () => {
     expect(job(results, 'history').concurrency).toEqual(job(results, 'results').concurrency);
     expect(job(results, 'history').env).toEqual({
       ...DATA_ENV,
+      GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}',
       STATES: "${{ inputs.states || 'all' }}",
       STATE: '${{ matrix.state }}',
       FROM_YEAR: "${{ inputs.from_year || '2018' }}",

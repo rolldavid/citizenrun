@@ -752,6 +752,12 @@ export function kindFromDate(state: ResultsState, electionDate: string): Electio
     if (electionDate === novDay) return 'general';
     return null;
   }
+  if (state === 'GA') {
+    // O.C.G.A. § 21-2-9(c): municipal general elections on the Tuesday next following the first
+    // Monday in November of odd-numbered years (even-year November is already handled above).
+    if (electionDate === novDay) return 'general';
+    return null;
+  }
   if (state === 'IL') {
     // 10 ILCS 5/2A-1.1(b): odd-year consolidated election on the first Tuesday in April.
     if (!even && electionDate === nthWeekdayOfMonth(year, 4, 2, 1)) return 'general';

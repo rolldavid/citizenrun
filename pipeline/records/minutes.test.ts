@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { bucketKeys } from '../lib/bucket.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import { localFiles } from './__fixtures__/local/zz-local.ts';
+import { stageHarness } from './__fixtures__/local/zz-local-stage.ts';
 import {
   AGREED_TEXT,
   DOCUMENT_URL,
@@ -7,10 +11,20 @@ import {
   item,
 } from './__fixtures__/minutes/zz-minutes.ts';
 import { assembleMinutes } from './minutes-assemble.ts';
+import { minutesBodiesKey, minutesIndexKey, readMinutesIndex } from './minutes-index.ts';
 import type { MinutesBody } from './minutes-index.ts';
 import { linkMinutesName } from './minutes-people.ts';
 import { buildMinutesBodyRows } from './minutes-rows.ts';
-import { bodyHolders } from './minutes.ts';
+import {
+  MINUTES_DEFAULT_BUDGET_MS,
+  MINUTES_STAGE,
+  MinutesCursorSchema,
+  bodyHolders,
+  minutesCursorKey,
+  readMinutesOutput,
+  rotateStatesAfterCursor,
+  runRecordsMinutes,
+} from './minutes.ts';
 import { buildPeopleFacts } from './own-words-people.ts';
 import type { PeopleFacts } from './own-words-people.ts';
 
@@ -375,5 +389,159 @@ describe('bodyHolders with current and former council members', () => {
     expect(unlinkedOut.personMatches).toMatchObject([
       { source_name: 'Fixture Alpha', candidates: [] },
     ]);
+  });
+});
+
+describe('per-state checkpointing, cursor rotation, and soft time budget', () => {
+  it('rotates states to resume immediately after the persisted cursor and wraps cleanly', () => {
+    expect(MINUTES_DEFAULT_BUDGET_MS).toBe(90 * 60 * 1000);
+    expect(rotateStatesAfterCursor(['AL', 'CA', 'NY', 'PA'], null)).toEqual([
+      'AL',
+      'CA',
+      'NY',
+      'PA',
+    ]);
+    expect(rotateStatesAfterCursor(['AL', 'CA', 'NY', 'PA'], 'CA')).toEqual([
+      'NY',
+      'PA',
+      'AL',
+      'CA',
+    ]);
+    expect(rotateStatesAfterCursor(['AL', 'CA', 'NY', 'PA'], 'PA')).toEqual([
+      'AL',
+      'CA',
+      'NY',
+      'PA',
+    ]);
+    expect(rotateStatesAfterCursor(['AL', 'CA', 'NY', 'PA'], 'ZZ')).toEqual([
+      'AL',
+      'CA',
+      'NY',
+      'PA',
+    ]);
+  });
+
+  it('commits each state output, index, and cursor immediately on completion and resumes on the next state after budget stop', async () => {
+    const bucket = createMemoryBucket();
+    const files = localFiles();
+    const makeBodies = (state: string, host: string) => ({
+      version: 1,
+      state,
+      completed_on: '2026-03-01',
+      pass: null,
+      bodies: [
+        {
+          key: `legistar:minutes-fixture-${state.toLowerCase()}-council`,
+          jurisdiction_key: `census:990${String(state.charCodeAt(0))}${String(state.charCodeAt(1))}`,
+          name: `Fixture ${state} City Council`,
+          office_type_ids: ['city-council'],
+          minutes_url: `https://${host}/minutes`,
+          official_hosts: [host],
+          discovered_on: '2026-03-01',
+        },
+      ],
+    });
+    for (const [state, host] of [
+      ['CA', 'ca-fixture.example.test'],
+      ['NY', 'ny-fixture.example.test'],
+      ['WA', 'wa-fixture.example.test'],
+    ] as const) {
+      await bucket.putBytes(
+        minutesBodiesKey(state),
+        Buffer.from(JSON.stringify(makeBodies(state, host)), 'utf8'),
+        'application/json',
+      );
+    }
+
+    // Track exact order of fetch vs checkpoint writes.
+    const events: string[] = [];
+    const trackedBucket = new Proxy(bucket, {
+      get(target, prop, receiver) {
+        const value: unknown = Reflect.get(target, prop, receiver);
+        if ((prop === 'putBytes' || prop === 'putJson') && typeof value === 'function') {
+          return (...args: unknown[]) => {
+            const key = typeof args[0] === 'string' ? args[0] : '';
+            if (key === bucketKeys.stageMeta(MINUTES_STAGE, 'CA')) events.push('commit:CA');
+            if (key === minutesIndexKey('CA')) events.push('index:CA');
+            if (key === bucketKeys.stageMeta(MINUTES_STAGE, 'NY')) events.push('commit:NY');
+            if (key === minutesIndexKey('NY')) events.push('index:NY');
+            if (key === bucketKeys.stageMeta(MINUTES_STAGE, 'WA')) events.push('commit:WA');
+            if (key === minutesIndexKey('WA')) events.push('index:WA');
+            return (value as (...a: unknown[]) => unknown).apply(target, args);
+          };
+        }
+        return typeof value === 'function'
+          ? (value as (...a: unknown[]) => unknown).bind(target)
+          : value;
+      },
+    });
+
+    // Night 1: clock advances 60 min per fetch; 90-min budget commits CA (60m) and NY (120m),
+    // then stops cleanly before WA.
+    let clockMs = 0;
+    const h1 = stageHarness(
+      trackedBucket,
+      (url) => {
+        const code = url.hostname.slice(0, 2).toUpperCase();
+        events.push(`fetch:${code}`);
+        clockMs += 60 * 60 * 1000;
+        return {
+          body: '<html><body><h1>Minutes</h1></body></html>',
+          contentType: 'text/html; charset=utf-8',
+        };
+      },
+      '2026-03-02T16:17:00.000Z',
+    );
+    const run1 = await runRecordsMinutes(h1.ctx, {
+      states: 'all',
+      files,
+      budgetMs: 90 * 60 * 1000,
+      nowMs: () => clockMs,
+    });
+    expect(run1.checks.map((c) => c.name)).toEqual(['minutes_output:CA', 'minutes_output:NY']);
+    // CA committed its stage output and index BEFORE NY even started fetching!
+    expect(events.indexOf('commit:CA')).toBeLessThan(events.indexOf('fetch:NY'));
+    expect(events.indexOf('index:CA')).toBeLessThan(events.indexOf('fetch:NY'));
+    expect(events).not.toContain('fetch:WA');
+    expect(await readMinutesOutput(h1.ctx, 'CA')).not.toBeNull();
+    expect(await readMinutesOutput(h1.ctx, 'NY')).not.toBeNull();
+    expect(await readMinutesOutput(h1.ctx, 'WA')).toBeNull();
+    expect((await readMinutesIndex(bucket, 'CA')).size).toBe(1);
+    expect((await readMinutesIndex(bucket, 'NY')).size).toBe(1);
+    expect(await bucket.getJson(minutesCursorKey(), MinutesCursorSchema)).toEqual({
+      last_state: 'NY',
+      updated_on: '2026-03-02',
+    });
+
+    // Night 2: resumes immediately after NY -> starts on WA first!
+    const night2Order: string[] = [];
+    let clock2Ms = 0;
+    const h2 = stageHarness(
+      bucket,
+      (url) => {
+        if (url.pathname === '/minutes') {
+          night2Order.push(url.hostname.slice(0, 2).toUpperCase());
+        }
+        clock2Ms += 1000;
+        return {
+          body: '<html><body><h1>Minutes</h1></body></html>',
+          contentType: 'text/html; charset=utf-8',
+        };
+      },
+      '2026-06-03T16:17:00.000Z',
+    );
+    const run2 = await runRecordsMinutes(h2.ctx, {
+      states: 'all',
+      files,
+      budgetMs: 90 * 60 * 1000,
+      nowMs: () => clock2Ms,
+    });
+    expect(night2Order).toEqual(['WA', 'CA', 'NY']);
+    expect(run2.checks.map((c) => c.name)).toEqual([
+      'minutes_output:WA',
+      'minutes_output:CA',
+      'minutes_output:NY',
+    ]);
+    expect(await readMinutesOutput(h2.ctx, 'WA')).not.toBeNull();
   });
 });

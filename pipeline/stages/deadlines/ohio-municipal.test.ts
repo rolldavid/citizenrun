@@ -53,8 +53,8 @@ function run(
 }
 
 describe('Ohio municipal ballot type and Franklin County primary schedule', () => {
-  it('keeps the 41 verified partisan Ohio places on the party route across all years', () => {
-    expect(OHIO_PARTISAN_PLACES.size).toBe(41);
+  it('keeps the 49 verified partisan Ohio places on the party route across all years', () => {
+    expect(OHIO_PARTISAN_PLACES.size).toBe(49);
     const reynoldsburg = { jurisdiction_key: 'census:172406', seats: 1 };
     const formerWardTemplate = 'city-council-7-wards';
     const ward = {
@@ -170,6 +170,9 @@ describe('Ohio municipal ballot type and Franklin County primary schedule', () =
         expect(nonpartisan?.where_to_file).toContain('county board of elections');
         expect(nonpartisan?.where_to_file).toContain('3 February');
         expect(nonpartisan?.where_to_file).toContain('4 August');
+        expect(nonpartisan?.where_to_file).toContain(
+          'ask the county board of elections which one applies',
+        );
         expect(general.checks.every((c) => c.passed)).toBe(true);
       }
     }
@@ -268,5 +271,107 @@ describe('Ohio municipal ballot type and Franklin County primary schedule', () =
       });
       expect(general.tracks.find((t) => t.track === 'write_in')?.closes_on).toBe('2027-08-23');
     }
+  });
+
+  it('keeps Warren, Niles, Girard, Hubbard, Lordstown, McDonald, Newton Falls, and Fostoria on Feb 3 primary with Trumbull fees/signatures and Newton Falls charter nonpartisan deadline', () => {
+    // Trumbull County cities: $45 fee; 50-150 signatures citywide, 25-75 by ward; closes 2027-02-03 16:00.
+    for (const unitKey of [
+      'census:172636', // Warren
+      'census:132532', // Niles
+      'census:209100', // Girard
+      'census:194842', // Hubbard
+    ]) {
+      const citywide = run(
+        { jurisdiction_key: unitKey, county_geoid: '39155', template_key: 'city-council-at-large' },
+        false,
+        '2027-05-04',
+      );
+      expect(
+        citywide.tracks.find((t) => t.track === 'party_primary'),
+        unitKey,
+      ).toMatchObject({
+        closes_on: '2027-02-03',
+        closes_time: '16:00',
+        fee_cents: 4500,
+        signatures: 50,
+      });
+
+      const wardTemplate = 'city-council-4-wards';
+      const ward = run(
+        {
+          jurisdiction_key: unitKey,
+          county_geoid: '39155',
+          template_key: wardTemplate,
+          district_key: `parent_fallback:${unitKey}:ward-1`,
+        },
+        false,
+        '2027-05-04',
+      );
+      expect(
+        ward.tracks.find((t) => t.track === 'party_primary'),
+        `${unitKey} ward`,
+      ).toMatchObject({
+        closes_on: '2027-02-03',
+        closes_time: '16:00',
+        fee_cents: 4500,
+        signatures: 25,
+      });
+    }
+
+    // Trumbull County villages: $30 fee; 50-150 signatures; closes 2027-02-03 16:00.
+    for (const unitKey of [
+      'census:110816', // Lordstown village
+      'census:172634', // McDonald village
+      'census:202339', // Newton Falls village
+    ]) {
+      const primary = run(
+        {
+          jurisdiction_key: unitKey,
+          county_geoid: '39155',
+          template_key: 'larger-village-council',
+          population: 3500,
+        },
+        false,
+        '2027-05-04',
+      );
+      expect(
+        primary.tracks.find((t) => t.track === 'party_primary'),
+        unitKey,
+      ).toMatchObject({
+        closes_on: '2027-02-03',
+        closes_time: '16:00',
+        fee_cents: 3000,
+        signatures: 50,
+      });
+    }
+
+    // Newton Falls charter: candidates without a party also file by 2027-02-03 at 16:00.
+    const newtonFallsGeneral = run(
+      {
+        jurisdiction_key: 'census:202339',
+        county_geoid: '39155',
+        template_key: 'larger-village-council',
+        population: 4536,
+      },
+      true,
+      '2027-11-02',
+    );
+    expect(newtonFallsGeneral.tracks.find((t) => t.track === 'independent')).toMatchObject({
+      closes_on: '2027-02-03',
+      closes_time: '16:00',
+      fee_cents: 3000,
+      signatures: 50,
+    });
+
+    // Fostoria (Hancock/Seneca/Wood): confirmed partisan primary closing 2027-02-03 at 16:00.
+    const fostoriaPrimary = run(
+      { jurisdiction_key: 'census:194852', county_geoid: '39063' },
+      false,
+      '2027-05-04',
+    );
+    expect(fostoriaPrimary.tracks.find((t) => t.track === 'party_primary')).toMatchObject({
+      closes_on: '2027-02-03',
+      closes_time: '16:00',
+    });
   });
 });

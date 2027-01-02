@@ -760,8 +760,8 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
   const reset = new Set<string>();
   const probedBrowserLocal = new Set<string>();
 
-  /** In CI, an answer without a challenge resets the host's strikes, once per host and run. */
-  const resetStrikes = async (host: string): Promise<void> => {
+  /** In CI, an answer without a challenge resets the host's strikes (and clears stale marks on plain HTTP 200), once per host and run. */
+  const resetStrikes = async (host: string, via: 'http' | 'browser' = 'http'): Promise<void> => {
     if (!deps.isCi || reset.has(host)) {
       return;
     }
@@ -770,7 +770,8 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     if (
       !struck.has(host) &&
       (known === undefined ||
-        (known.consecutive_challenges === 0 &&
+        (via === 'browser' &&
+          known.consecutive_challenges === 0 &&
           known.mode !== 'browser-local' &&
           !isHostModeProbeDue(known, clock.now())))
     ) {
@@ -779,7 +780,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     reset.add(host);
     struck.delete(host);
     probedBrowserLocal.delete(host);
-    const updated = await recordHostResult(bucket, host, 'ok', isoAt(clock.now()));
+    const updated = await recordHostResult(bucket, host, 'ok', isoAt(clock.now()), { via });
     if (deps.hostModes === undefined) {
       modesLoad = Promise.resolve(updated);
     }
@@ -1964,10 +1965,14 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
   };
 
   /** In CI, lifts a `blocked_from_ci` mark and resets the strikes of a host that answered. */
-  const noteHostOk = async (host: string, status: number): Promise<void> => {
+  const noteHostOk = async (
+    host: string,
+    status: number,
+    via: 'http' | 'browser' = 'browser',
+  ): Promise<void> => {
     const name = host.toLowerCase();
     await liftIfBlocked(name, status);
-    await resetStrikes(name);
+    await resetStrikes(name, via);
   };
 
   /** True when the URL's governing register row is `browser` and records no terms reading. */
@@ -1999,11 +2004,12 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     const registerOnly = modeFromRegisterOnly(req.class, carriesApiKey(host, req.headers ?? {}));
     const recordedModes = registerOnly ? {} : await hostModes();
     const recorded = Object.hasOwn(recordedModes, host) ? recordedModes[host] : undefined;
+    const transient = mode.kind === 'stream' && req.transientStream;
     const allowBrowserLocalProbe =
       recorded !== undefined &&
       !isForbidden(host) &&
       !probedBrowserLocal.has(host) &&
-      (deps.browser === true
+      (deps.browser === true && !transient
         ? isBrowserLocalProbeDue(recorded, clock.now())
         : isHostModeProbeDue(recorded, clock.now()));
     if (allowBrowserLocalProbe) {
@@ -2062,7 +2068,6 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     if (stopped.has(host)) {
       return { kind: 'disallowed', reason: 'blocked_host' };
     }
-    const transient = mode.kind === 'stream' && req.transientStream;
     if (effective.mode === 'browser-local' || effective.mode === 'manual') {
       if (deps.isCi && !transient) {
         await queueForLocalFetch(bucket, host, {
@@ -2108,7 +2113,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
       return result;
     }
     trace.bytes = result.bytes;
-    await noteHostOk(host, result.status);
+    await noteHostOk(host, result.status, 'browser');
     if (mode.kind !== 'stream') {
       return result;
     }
