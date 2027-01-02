@@ -1925,4 +1925,32 @@ describe('a private chat on this device', () => {
     expect(data().messages.status).toBe('end');
     expect(data().messages.items.some(({ enter }) => enter !== null)).toBe(false);
   });
+
+  it('reads the older page it was asked for while it read the newest again', async () => {
+    const lines = Array.from({ length: 60 }, (_, at) =>
+      privateText({ message: `line-${String(at)}`, body: String(at), place: at + 1 }),
+    );
+    const open = privateChats(FIXTURE_USER_ID, { chats: [known], lines });
+    const { data } = await render(open);
+    const answer = open.chats.thread.getMockImplementation();
+    let goOn = (): void => undefined;
+    open.chats.thread.mockImplementationOnce(async (asked) => {
+      await new Promise<void>((resolve) => {
+        goOn = resolve;
+      });
+      return (await answer?.(asked)) ?? null;
+    });
+    await run(() => {
+      open.tell();
+    });
+    await run(() => {
+      data().messages.onEndReached();
+    });
+    expect(data().messages.items).toHaveLength(50);
+    await run(() => {
+      goOn();
+    });
+    await flush();
+    expect(data().messages.items).toHaveLength(60);
+  });
 });

@@ -23,6 +23,13 @@ export type CopyView = {
   isComing: boolean;
   isBehind: boolean;
   isDamaged: boolean;
+  /** It has no more room: what is written now is not in it. */
+  isFull: boolean;
+  /**
+   * Since when something from here waits to go into it, in seconds. Null for the first day, and where it is
+   * full. A tab of the version before, which may hold the chats for this one, leaves it out.
+   */
+  waitsSince?: number | null;
   /** A new passkey goes on the list only after one of those on it was touched: `checkPasskey` comes first. */
   needsTouch: boolean;
 };

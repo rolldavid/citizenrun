@@ -366,6 +366,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://lis.blob.core.windows.net/lisfiles/',
     'https://lldc.mainelegislature.org/Open/',
     'https://logancountyil.gov/images/Reference_and_Yearbook_2025-2026_updated.pdf',
+    'https://login.cfis.sos.state.nm.us/',
     'https://lsc.ohio.gov/',
     'https://ltgov.alaska.gov/information/alaskas-constitution/',
     'https://lycomingcountypa.gov/government/departments/voter_services/index.php',

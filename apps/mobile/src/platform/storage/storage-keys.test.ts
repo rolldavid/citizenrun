@@ -11,7 +11,6 @@ import {
   NUDGE_DISMISS_DAYS,
   ruleFor,
   STORAGE_KEY_FAMILIES,
-  STORAGE_KEY_PATTERNS,
   STORAGE_KEY_RULES,
   WEB_KEY_PREFIX,
 } from './keys';
@@ -39,13 +38,21 @@ describe('storage keys', () => {
   });
 
   it('the key union equals the allowed list', () => {
-    expect([...STORAGE_KEY_PATTERNS].sort()).toEqual([
+    const patterns = [
+      ...Object.keys(STORAGE_KEY_RULES),
+      ...STORAGE_KEY_FAMILIES.map(
+        ({ prefix, suffix }) =>
+          `${prefix}${suffix.test('01890000-0000-7000-8000-000000000001') ? '<uuid>' : '<nudge id>'}`,
+      ),
+    ];
+    expect(patterns.sort()).toEqual([
       'action.pending',
       'appBar.closedAt',
       'draft:message:<uuid>',
       'draft:post',
       'emoji.recent',
       'google.redirect',
+      'logoutAll.again',
       'nudge:dismissed:<nudge id>',
       'passkey.used',
       'privateChats.listSeen',
@@ -78,6 +85,7 @@ describe('storage keys', () => {
       | 'privateChats.places'
       | 'reminders.seen'
       | 'passkey.used'
+      | 'logoutAll.again'
       | 'wayIn.told'
       | 'google.redirect'
       | 'session.epoch'
@@ -281,10 +289,33 @@ describe('storage keys', () => {
       'draft:post',
       'emoji.recent',
       'action.pending',
+      'logoutAll.again',
       'wayIn.told',
       'privateChats.listSeen',
     ]);
     expect(STORAGE_KEY_RULES['action.pending'].scope).toBe('visit');
+  });
+
+  it('a log-out goes on within a minute after it was pressed, and never later', () => {
+    const { scope, isValid, isExpired } = STORAGE_KEY_RULES['logoutAll.again'];
+    expect(scope).toBe('visit');
+    const pressed = { others: true, at: NOW.toISOString() };
+    expect(isValid(pressed)).toBe(true);
+    for (const wrong of [
+      null,
+      { at: pressed.at },
+      { others: 1, at: pressed.at },
+      { others: true },
+    ]) {
+      expect(isValid(wrong)).toBe(false);
+    }
+    const after = (ms: number): Date => new Date(NOW.getTime() + ms);
+    expect([0, 60_000, 60_001, -1].map((ms) => isExpired(pressed, after(ms)))).toEqual([
+      false,
+      false,
+      true,
+      true,
+    ]);
   });
 
   it('which list of devices a browser knew is hashes alone, and outlasts a session', () => {

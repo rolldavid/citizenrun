@@ -1,3 +1,4 @@
+import { BMoneyPersonCycleSchema } from '@citizenrun/shared/kinds';
 import { describe, expect, it } from 'vitest';
 import { loadSources } from '../lib/data-files.ts';
 import type { SourceEntry } from '../lib/data-files.ts';
@@ -55,8 +56,10 @@ import type { StreamAnswer, StreamFetcher } from './lobbying-state/testing.ts';
 import { LobbyDatasetError } from './lobbying-state/types.ts';
 import type { LobbyEmployerYear } from './lobbying-state/types.ts';
 import { assertAdapterRegistry } from './state/adapters.ts';
+import { aggregateCycleFiledReports } from './state/filed-reports.ts';
 import { LOCAL_SCOPE_PATTERN } from './state/local.ts';
 import { contributorHasher } from './state/rows-individuals.ts';
+import { buildStatePersonCycles } from './state/scope.ts';
 import type {
   StateClassifier,
   StateContributionRow,
@@ -1001,6 +1004,108 @@ describe('the Austin adapter', () => {
       ['R20250101100000009', 205_050, 110_000, 95_050],
       ['R20250701100000020', 30_000, 12_500, 112_550],
     ]);
+
+    // End-to-end TX-AUS bundle flow: raised, spent, ending cash, and debts all flow into
+    // BMoneyPersonCycleSchema; COH reports with omitted contrib_total still emit spent + cash;
+    // negative contrib_balance is withheld as null rather than failing schema validation.
+    const extraParsed = parseAustinFiledReports(
+      [
+        // Omitted contrib_total (zero receipts in period) with valid spending and ending cash
+        {
+          report_id: 'R20250701100000050',
+          form_type: 'COH - Candidate /Officeholder Campaign Finance Report',
+          period_from: '2025-07-01T00:00:00.000',
+          period_to: '2025-12-31T00:00:00.000',
+          date_filed: '2026-01-15T00:00:00.000',
+          expend_total: '450.25',
+          contrib_balance: '13367.68',
+          outstand_loan: '0.00',
+        },
+        // Negative ending cash must be withheld as null (never clamped to 0)
+        {
+          report_id: 'R20250701100000051',
+          form_type: 'COH - Candidate /Officeholder Campaign Finance Report',
+          period_from: '2025-07-01T00:00:00.000',
+          period_to: '2025-12-31T00:00:00.000',
+          date_filed: '2026-01-15T00:00:00.000',
+          contrib_total: '100.00',
+          expend_total: '250.00',
+          contrib_balance: '-150.00',
+          outstand_loan: '0.00',
+        },
+      ],
+      (id) => (id === 'R20250701100000050' ? 'filer-zero-contrib' : 'filer-neg-cash'),
+    );
+    expect(extraParsed.reports).toHaveLength(2);
+    expect(extraParsed.reports.find((r) => r.filerId === 'filer-zero-contrib')).toMatchObject({
+      raisedCents: 0,
+      spentCents: 45_025,
+      closingCashCents: 1_336_768,
+    });
+    expect(extraParsed.reports.find((r) => r.filerId === 'filer-neg-cash')).toMatchObject({
+      raisedCents: 10_000,
+      spentCents: 25_000,
+      closingCashCents: null,
+    });
+
+    const allReports = [...(filed ?? []), ...extraParsed.reports];
+    const personKey = 'legistar:socrata-austin:ada-fixture';
+    const filerId = ada?.filerId ?? '';
+    const { personCycles } = buildStatePersonCycles({
+      state: AUS_SCOPE,
+      rule: 'two_year_dated',
+      persons: [
+        {
+          personKey,
+          name: 'Ada Fixture',
+          firstName: 'Ada',
+          lastName: 'Fixture',
+          chamber: null,
+          district: null,
+          officeKey: 'tx-aus-d1',
+          officeTypeId: 'city-council',
+          jurisdictionKey: 'census:176394',
+          localDistrict: '1',
+          role: 'officeholder',
+          electionYear: null,
+          electionKey: null,
+          raceKey: null,
+        },
+      ],
+      links: [
+        {
+          personKey,
+          filerId,
+          cycle: 2026,
+          method: 'state_rule',
+          reviewedOn: '2026-01-01',
+          committeeName: 'Fixture, Ada',
+        },
+      ],
+      termYears: null,
+      totalsOf: () => ({
+        totalCents: 235_050,
+        organisationCents: 30_000,
+        partyCaucusCents: 0,
+        individualCents: 205_050,
+        unclassifiedCents: 0,
+        firstDate: '2025-01-10',
+        lastDate: '2025-12-20',
+        rows: 4,
+      }),
+      partyClassFiled: false,
+      cycleFiguresOf: () => aggregateCycleFiledReports([filerId], window, allReports).figures,
+      now: '2026-02-01T00:00:00.000Z',
+    });
+
+    expect(personCycles).toHaveLength(1);
+    const cycleRow = BMoneyPersonCycleSchema.parse(personCycles[0]);
+    expect(cycleRow.total_receipts_cents).toBe(235_050);
+    expect(cycleRow.total_spent_cents).toBe(122_500);
+    expect(cycleRow.cash_on_hand_cents).toBe(112_550);
+    expect(cycleRow.debts_cents).toBe(5_000);
+    expect(cycleRow.balances_as_of).toBe('2025-12-31');
+    expect(cycleRow.covered_from).toBe('2025-01-01');
   });
 });
 

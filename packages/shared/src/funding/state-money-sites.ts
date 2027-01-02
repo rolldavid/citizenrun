@@ -38,7 +38,7 @@ export const STATE_MONEY_SITES: Readonly<Record<string, string>> = {
   NE: 'https://nadc.nebraska.gov/',
   NH: 'https://www.sos.nh.gov/',
   NJ: 'https://www.njelecefilesearch.com/SearchContributionToEntity',
-  NM: 'https://www.sos.nm.gov/',
+  NM: 'https://login.cfis.sos.state.nm.us/',
   NV: 'https://www.nvsos.gov/sos',
   NY: 'https://publicreporting.elections.ny.gov/CandidateCommitteeDisclosure/CandidateCommitteeDisclosure',
   OH: 'https://www.ohiosos.gov/',

@@ -309,6 +309,17 @@
   statewide: true
   local:
     jurisdictions: all
+- scope: NM
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [login.cfis.sos.state.nm.us, www.sos.nm.gov]
+  totals_as_filed: false
+  state_site_url: https://login.cfis.sos.state.nm.us/
+  itemisation_threshold_cents: 0
+  itemisation_rule_url: https://www.sos.nm.gov/candidate-and-campaigns/how-to-become-a-candidate/campaign-finance-reporting-information/
+  statewide: true
+  auto_link: true
 - scope: NY
   topic_lines_live: false
   window_rule: two_year_dated
