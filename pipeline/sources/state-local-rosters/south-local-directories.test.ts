@@ -877,7 +877,7 @@ describe('Kentucky and Tennessee South directory parsers', () => {
     expect(perryRows.some((r) => r.holder?.full.includes('Officer'))).toBe(false);
   });
 
-  it('disables the three Scott County TN town pages in YAML and rejects Google Sites/building boilerplate while separating Mayor from Aldermen', async () => {
+  it('enables the three Scott County TN town pages in YAML, strips Google Sites chrome and inline phones, preserves Jr suffixes, and attaches Seat #1-#4', async () => {
     const { loadCountyLocalDirectories } = await import('../../lib/data-files.ts');
     const entries = await loadCountyLocalDirectories();
     for (const id of [
@@ -887,20 +887,23 @@ describe('Kentucky and Tennessee South directory parsers', () => {
     ]) {
       const entry = entries.find((e) => e.directory === id);
       expect(entry, id).toBeDefined();
-      expect(entry?.enabled, id).toBe(false);
+      expect(entry?.enabled, id).not.toBe(false);
     }
 
     const noisyHtml = `
+      <nav><ul><li>Mayor Nav Ignored</li><li>Board of Aldermen</li></ul></nav>
       <h2>Town of Oneida</h2>
       <h3>Board of Aldermen</h3>
       <p>Mayor Jordan Example</p>
       <p>Oneida Municipal Building</p>
       <p>Scott Office Building</p>
-      <p>Casey Sample</p>
-      <p>Riley Fiction</p>
-      <p>Google Sites</p>
-      <p>Report abuse</p>
-      <p>Page details</p>
+      <p>Casey Sample 423-555-0102</p>
+      <p>Riley Fiction (423) 555-0103</p>
+      <footer>
+        <p>Google Sites</p>
+        <p>Report abuse</p>
+        <p>Page details</p>
+      </footer>
     `;
     const rows = parseTnScottTownDirectory(
       noisyHtml,
@@ -912,6 +915,38 @@ describe('Kentucky and Tennessee South directory parsers', () => {
       ['Board of Aldermen', 'Casey Sample', null],
       ['Board of Aldermen', 'Riley Fiction', null],
     ]);
-    expect(JSON.stringify(rows)).not.toMatch(/Google Sites|Report abuse|Building/iu);
+    expect(JSON.stringify(rows)).not.toMatch(
+      /Google Sites|Report abuse|Building|Nav Ignored|555-0102|555-0103/iu,
+    );
+
+    const winfieldHtml = `
+      <p>TOWN OF WINFIELD</p>
+      <p>Mayor Avery Sample, Jr</p>
+      <p>Alderman</p>
+      <p>Seat #1</p>
+      <p>Alex Example</p>
+      <p>Seat #2</p>
+      <p>Morgan Fiction</p>
+      <p>Seat #3</p>
+      <p>Taylor Mock</p>
+      <p>Seat #4</p>
+      <p>Robin Test</p>
+      <p>100 Pine Street</p>
+      <p>Winfield, TN 37892</p>
+      <p>(423) 555-0199</p>
+    `;
+    const winfieldRows = parseTnScottTownDirectory(
+      winfieldHtml,
+      makeCtx('tn-scott-town-of-winfield', 'TN', 'Scott'),
+      'Winfield',
+    );
+    expect(winfieldRows.map((r) => [r.officeTitle, r.seat, r.holder?.full, r.role])).toEqual([
+      ['Mayor', null, 'Avery Sample, Jr', 'Mayor'],
+      ['Board of Aldermen', 'Seat 1', 'Alex Example', null],
+      ['Board of Aldermen', 'Seat 2', 'Morgan Fiction', null],
+      ['Board of Aldermen', 'Seat 3', 'Taylor Mock', null],
+      ['Board of Aldermen', 'Seat 4', 'Robin Test', null],
+    ]);
+    expect(JSON.stringify(winfieldRows)).not.toMatch(/100 Pine|37892|555-0199/iu);
   });
 });

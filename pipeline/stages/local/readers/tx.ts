@@ -204,6 +204,12 @@ import {
   TX_CANCELLED_ELECTIONS,
   readTxCancelledElections,
 } from '../../../sources/state-local-rosters/tx-cancelled-elections.ts';
+import {
+  TX_SOS_MIN_TOTAL_ROWS,
+  deriveTxSosUnlistedChairs,
+  type TxSosChairRecord,
+  type TxUnlistedAnalysis,
+} from '../../../sources/state-local-rosters/tx-sos-unlisted.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [TX_DEMOCRATIC_CHAIRS.key, readTexasDemocraticChairs],
@@ -310,3 +316,24 @@ export const GATED_READERS: readonly string[] = [
   TX_STATUTORY,
   TX_DEMOCRATIC_STATE_EXECUTIVE_COMMITTEE.key,
 ];
+
+/**
+ * Evaluates Texas Secretary of State precinct chair export rows against the loaded Texas precinct
+ * map via `deriveTxSosUnlistedChairs`, enforcing the 7,000-row alarm floor, unknown-stays-unknown
+ * guard, map parity hold, name clash hold, and zero-PII contract.
+ */
+export function evaluateTxSosUnlistedPrecinctChairs(input: {
+  readonly stateRows: readonly TxSosChairRecord[];
+  readonly mapPrecinctsByCounty: ReadonlyMap<string, readonly string[]>;
+  readonly asOf: string;
+  readonly minTotalRows?: number;
+  readonly sourceUrl?: string;
+}): TxUnlistedAnalysis {
+  return deriveTxSosUnlistedChairs({
+    stateRows: input.stateRows,
+    mapPrecinctsByCounty: input.mapPrecinctsByCounty,
+    asOf: input.asOf,
+    minTotalRows: input.minTotalRows ?? TX_SOS_MIN_TOTAL_ROWS,
+    ...(input.sourceUrl !== undefined ? { sourceUrl: input.sourceUrl } : {}),
+  });
+}

@@ -5,8 +5,8 @@
   seat_label: District 1
   first: 2025
   every: 4
-  source_url: https://www.cabq.gov/vote/election-information
-  quote: The next election for the Mayor and these Councilors will be on November 4, 2025, during the local election.
+  source_url: https://electionresults.sos.nm.gov/resultsCSV.aspx?text=All&type=STATE&map=CTY&eid=2897
+  quote: CITY OF ALBUQUERQUE COUNCIL DISTRICT 1
   read_on: 2026-12-27
 - state: NM
   unit_key: census:170378
@@ -23,8 +23,8 @@
   seat_label: District 3
   first: 2025
   every: 4
-  source_url: https://www.cabq.gov/vote/election-information
-  quote: The next election for the Mayor and these Councilors will be on November 4, 2025, during the local election.
+  source_url: https://electionresults.sos.nm.gov/resultsCSV.aspx?text=All&type=STATE&map=CTY&eid=2897
+  quote: CITY OF ALBUQUERQUE COUNCIL DISTRICT 3
   read_on: 2026-12-27
 - state: NM
   unit_key: census:170378
@@ -41,8 +41,8 @@
   seat_label: District 5
   first: 2025
   every: 4
-  source_url: https://www.cabq.gov/vote/election-information
-  quote: The next election for the Mayor and these Councilors will be on November 4, 2025, during the local election.
+  source_url: https://electionresults.sos.nm.gov/resultsCSV.aspx?text=All&type=STATE&map=CTY&eid=2897
+  quote: CITY OF ALBUQUERQUE COUNCIL DISTRICT 5
   read_on: 2026-12-27
 - state: NM
   unit_key: census:170378
@@ -59,8 +59,8 @@
   seat_label: District 7
   first: 2025
   every: 4
-  source_url: https://www.cabq.gov/vote/election-information
-  quote: The next election for the Mayor and these Councilors will be on November 4, 2025, during the local election.
+  source_url: https://electionresults.sos.nm.gov/resultsCSV.aspx?text=All&type=STATE&map=CTY&eid=2897
+  quote: CITY OF ALBUQUERQUE COUNCIL DISTRICT 7
   read_on: 2026-12-27
 - state: NM
   unit_key: census:170378
@@ -77,8 +77,8 @@
   seat_label: District 9
   first: 2025
   every: 4
-  source_url: https://www.cabq.gov/vote/election-information
-  quote: The next election for the Mayor and these Councilors will be on November 4, 2025, during the local election.
+  source_url: https://electionresults.sos.nm.gov/resultsCSV.aspx?text=All&type=STATE&map=CTY&eid=2897
+  quote: CITY OF ALBUQUERQUE COUNCIL DISTRICT 9
   read_on: 2026-12-27
 - state: NM
   unit_key: census:208793

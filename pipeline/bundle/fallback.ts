@@ -58,6 +58,7 @@ import {
 import { NATION_KEY, NATION_STATE } from '../stages/national.ts';
 import { emptyRows } from './assemble.ts';
 import type { AssembledRows } from './assemble.ts';
+import { resolveManifestPath } from './promote-artifact.ts';
 import { daysSince } from './incomplete-sources.ts';
 import type { AssetRow } from './inputs.ts';
 import type { LoadStatusResult } from './load-status.ts';
@@ -799,6 +800,16 @@ export type AcceptedEditionResult =
   | { readonly ok: true; readonly edition: AcceptedEdition }
   | { readonly ok: false; readonly reason: string };
 
+function resolveBundleManifestFileKey(manifestKey: string, relPath: string): string | null {
+  let key: string;
+  try {
+    key = resolveManifestPath(manifestKey, relPath);
+  } catch {
+    return null;
+  }
+  return key.startsWith('bundles/') ? key : null;
+}
+
 async function readVerifiedBundleRows<T>(
   bucket: DataBucket,
   version: string,
@@ -809,9 +820,12 @@ async function readVerifiedBundleRows<T>(
 ): Promise<T[] | null> {
   const entries = manifest.files.filter((file) => file.name === name);
   if (entries.length === 0) return [];
+  const manifestKey = bucketKeys.bundleFile(version, MANIFEST_FILE);
   const out: T[] = [];
   for (const entry of entries) {
-    const bytes = await bucket.getBytes(bucketKeys.bundleFile(version, entry.path));
+    const key = resolveBundleManifestFileKey(manifestKey, entry.path);
+    if (key === null) return null;
+    const bytes = await bucket.getBytes(key);
     if (bytes === null || createHash('sha256').update(bytes).digest('hex') !== entry.sha256) {
       return null;
     }
@@ -942,12 +956,10 @@ export async function readAcceptedEdition(
 
   const geometry = new Map<string, readonly BGeometry[]>();
   if (manifest.geometry_version !== null) {
+    const geomManifestKey = bucketKeys.bundleFile(manifest.geometry_version, MANIFEST_FILE);
     let geomManifest: BundleManifest | null;
     try {
-      geomManifest = await ctx.bucket.getJson(
-        bucketKeys.bundleFile(manifest.geometry_version, MANIFEST_FILE),
-        BundleManifestSchema,
-      );
+      geomManifest = await ctx.bucket.getJson(geomManifestKey, BundleManifestSchema);
     } catch {
       return { ok: false, reason: 'accepted_geometry_manifest_unreadable' };
     }
@@ -957,9 +969,11 @@ export async function readAcceptedEdition(
     for (const state of statesNeeded) {
       const entry = geomManifest.files.find((f) => f.name === 'geometry' && f.state === state);
       if (entry === undefined) continue;
-      const bytes = await ctx.bucket.getBytes(
-        bucketKeys.bundleFile(manifest.geometry_version, entry.path),
-      );
+      const key = resolveBundleManifestFileKey(geomManifestKey, entry.path);
+      if (key === null) {
+        return { ok: false, reason: `accepted_geometry_unverified:${state}` };
+      }
+      const bytes = await ctx.bucket.getBytes(key);
       if (bytes === null || createHash('sha256').update(bytes).digest('hex') !== entry.sha256) {
         return { ok: false, reason: `accepted_geometry_unverified:${state}` };
       }

@@ -46,8 +46,15 @@ jobs:
   held-boards:
     if: (github.event.schedule == '23 6 * * *' || inputs.catch_up == '23 6 * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && (inputs.mode == 'all' || inputs.mode == 'discovered'))
     runs-on: ubuntu-24.04
+    environment: staging
     timeout-minutes: 90
     env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
       PIPELINE_HOST_DAILY_CAP: '0'
       STATES: ${{ inputs.states || 'all' }}
       SHARD: ${{ inputs.shard || '' }}
@@ -69,8 +76,15 @@ jobs:
   county-docs:
     if: (github.event.schedule == '23 6 * * *' || inputs.catch_up == '23 6 * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && (inputs.mode == 'all' || inputs.mode == 'county-docs'))
     runs-on: ubuntu-24.04
+    environment: staging
     timeout-minutes: 90
     env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
       PIPELINE_HOST_DAILY_CAP: '0'
       STATES: ${{ inputs.states || 'all' }}
       SHARD: ${{ inputs.shard || '' }}
