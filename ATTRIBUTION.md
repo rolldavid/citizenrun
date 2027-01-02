@@ -233,3 +233,6 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - City of Minneapolis: https://minneapolis.maplight.com/
 - Illinois State Board of Elections: https://www.elections.il.gov/
 - Oakland Public Ethics Commission: https://data.oaklandca.gov/
+- State of Vermont: https://data.vermont.gov/
+- State of Oregon: https://data.oregon.gov/
+- Office of the Comptroller of the Commonwealth of Massachusetts: https://cthru.data.socrata.com/

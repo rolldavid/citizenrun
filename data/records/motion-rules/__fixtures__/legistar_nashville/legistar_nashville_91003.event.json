@@ -1,0 +1,27 @@
+[
+  {
+    "EventId": 7201,
+    "EventGuid": "00000000-0000-4000-8000-000000007201",
+    "EventLastModifiedUtc": "2026-11-10T22:00:00",
+    "EventRowVersion": "AAAAAAFAAAA=",
+    "EventBodyId": 102,
+    "EventBodyName": "Metropolitan Council",
+    "EventDate": "2026-11-10T00:00:00",
+    "EventTime": "5:00 PM",
+    "EventVideoStatus": "Public",
+    "EventAgendaStatusId": 10,
+    "EventAgendaStatusName": "Final",
+    "EventMinutesStatusId": 10,
+    "EventMinutesStatusName": "Final",
+    "EventLocation": null,
+    "EventAgendaFile": null,
+    "EventMinutesFile": null,
+    "EventAgendaLastPublishedUTC": "2026-11-05T18:00:00",
+    "EventMinutesLastPublishedUTC": "2026-11-10T22:00:00",
+    "EventComment": null,
+    "EventVideoPath": null,
+    "EventMedia": null,
+    "EventInSiteURL": "https://nashville.legistar.com/MeetingDetail.aspx?LEGID=7201",
+    "EventItems": []
+  }
+]

@@ -297,3 +297,1517 @@ entries:
     full_time: null
     hours_per_week: null
     note: 'Missouri fire protection district directors may receive up to $100 per meeting (max 2 paid meetings/month, or 4/month in first-class charter counties).'
+
+  # 2027 county officer statutory base salary schedules (HB 1825, effective Aug 28, 2026) matched to 2025 State Tax Commission Table III county assessed valuations.
+  - key: mo-2027-presiding-commissioner-25800
+    office_types: ['county-commission']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^presiding-commissioner$'
+      special_district_functions: null
+      name_pattern: '^Worth County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 2580000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=49.082
+      quote: '2. A county commissioner who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $23,800 51,000,000 to 100,000,000 25,800 100,000,001 to 150,000,000 27,800 150,000,001 to 200,000,000 29,800 200,000,001 to 250,000,000 31,700 250,000,001 to 300,000,000 33,700 300,000,001 to 350,000,000 35,700 350,000,001 to 400,000,000 37,700 400,000,001 to 450,000,000 39,700 450,000,001 to 500,000,000 41,600 500,000,001 to 550,000,000 43,600 550,000,001 to 600,000,000 45,600 600,000,001 to 1,000,000,000 47,600 1,000,000,001 to 5,000,000,000 49,600 5,000,000,001 to 10,000,000,000 51,500 10,000,000,001 or more 53,500 3. In addition to any compensation provided pursuant to subsection 1 of this section, the presiding commissioner of any county not having a charter form of government shall receive two thousand dollars annual salary.'
+      citation: 'RSMo 49.082 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Presiding Commissioner'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 (including $2,000 presiding commissioner increment under RSMo 49.082.3); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-presiding-commissioner-27800
+    office_types: ['county-commission']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^presiding-commissioner$'
+      special_district_functions: null
+      name_pattern: '^(?:Carter|Mercer) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 2780000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=49.082
+      quote: '2. A county commissioner who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $23,800 51,000,000 to 100,000,000 25,800 100,000,001 to 150,000,000 27,800 150,000,001 to 200,000,000 29,800 200,000,001 to 250,000,000 31,700 250,000,001 to 300,000,000 33,700 300,000,001 to 350,000,000 35,700 350,000,001 to 400,000,000 37,700 400,000,001 to 450,000,000 39,700 450,000,001 to 500,000,000 41,600 500,000,001 to 550,000,000 43,600 550,000,001 to 600,000,000 45,600 600,000,001 to 1,000,000,000 47,600 1,000,000,001 to 5,000,000,000 49,600 5,000,000,001 to 10,000,000,000 51,500 10,000,000,001 or more 53,500 3. In addition to any compensation provided pursuant to subsection 1 of this section, the presiding commissioner of any county not having a charter form of government shall receive two thousand dollars annual salary.'
+      citation: 'RSMo 49.082 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Presiding Commissioner'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 (including $2,000 presiding commissioner increment under RSMo 49.082.3); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-presiding-commissioner-29800
+    office_types: ['county-commission']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^presiding-commissioner$'
+      special_district_functions: null
+      name_pattern: '^(?:Gentry|Knox|Oregon|Putnam|Ripley|Schuyler|Scotland|Shannon|Sullivan) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 2980000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=49.082
+      quote: '2. A county commissioner who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $23,800 51,000,000 to 100,000,000 25,800 100,000,001 to 150,000,000 27,800 150,000,001 to 200,000,000 29,800 200,000,001 to 250,000,000 31,700 250,000,001 to 300,000,000 33,700 300,000,001 to 350,000,000 35,700 350,000,001 to 400,000,000 37,700 400,000,001 to 450,000,000 39,700 450,000,001 to 500,000,000 41,600 500,000,001 to 550,000,000 43,600 550,000,001 to 600,000,000 45,600 600,000,001 to 1,000,000,000 47,600 1,000,000,001 to 5,000,000,000 49,600 5,000,000,001 to 10,000,000,000 51,500 10,000,000,001 or more 53,500 3. In addition to any compensation provided pursuant to subsection 1 of this section, the presiding commissioner of any county not having a charter form of government shall receive two thousand dollars annual salary.'
+      citation: 'RSMo 49.082 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Presiding Commissioner'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 (including $2,000 presiding commissioner increment under RSMo 49.082.3); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-presiding-commissioner-31800
+    office_types: ['county-commission']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^presiding-commissioner$'
+      special_district_functions: null
+      name_pattern: '^(?:Bollinger|Clark|Dade|Daviess|Grundy|Harrison|Hickory|Holt|Howard|Lewis|Madison|Maries|Monroe|Ozark|Reynolds|Shelby|St\. Clair|Wayne) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 3180000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=49.082
+      quote: '2. A county commissioner who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $23,800 51,000,000 to 100,000,000 25,800 100,000,001 to 150,000,000 27,800 150,000,001 to 200,000,000 29,800 200,000,001 to 250,000,000 31,700 250,000,001 to 300,000,000 33,700 300,000,001 to 350,000,000 35,700 350,000,001 to 400,000,000 37,700 400,000,001 to 450,000,000 39,700 450,000,001 to 500,000,000 41,600 500,000,001 to 550,000,000 43,600 550,000,001 to 600,000,000 45,600 600,000,001 to 1,000,000,000 47,600 1,000,000,001 to 5,000,000,000 49,600 5,000,000,001 to 10,000,000,000 51,500 10,000,000,001 or more 53,500 3. In addition to any compensation provided pursuant to subsection 1 of this section, the presiding commissioner of any county not having a charter form of government shall receive two thousand dollars annual salary.'
+      citation: 'RSMo 49.082 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Presiding Commissioner'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 (including $2,000 presiding commissioner increment under RSMo 49.082.3); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-presiding-commissioner-33700
+    office_types: ['county-commission']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^presiding-commissioner$'
+      special_district_functions: null
+      name_pattern: '^(?:Atchison|Caldwell|Dent|Douglas|Iron|Linn|Mississippi|Pemiscot) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 3370000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=49.082
+      quote: '2. A county commissioner who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $23,800 51,000,000 to 100,000,000 25,800 100,000,001 to 150,000,000 27,800 150,000,001 to 200,000,000 29,800 200,000,001 to 250,000,000 31,700 250,000,001 to 300,000,000 33,700 300,000,001 to 350,000,000 35,700 350,000,001 to 400,000,000 37,700 400,000,001 to 450,000,000 39,700 450,000,001 to 500,000,000 41,600 500,000,001 to 550,000,000 43,600 550,000,001 to 600,000,000 45,600 600,000,001 to 1,000,000,000 47,600 1,000,000,001 to 5,000,000,000 49,600 5,000,000,001 to 10,000,000,000 51,500 10,000,000,001 or more 53,500 3. In addition to any compensation provided pursuant to subsection 1 of this section, the presiding commissioner of any county not having a charter form of government shall receive two thousand dollars annual salary.'
+      citation: 'RSMo 49.082 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Presiding Commissioner'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 (including $2,000 presiding commissioner increment under RSMo 49.082.3); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-presiding-commissioner-35700
+    office_types: ['county-commission']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^presiding-commissioner$'
+      special_district_functions: null
+      name_pattern: '^(?:Barton|Carroll|Cedar|Chariton|Dallas|DeKalb|Livingston|Moniteau|Wright) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 3570000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=49.082
+      quote: '2. A county commissioner who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $23,800 51,000,000 to 100,000,000 25,800 100,000,001 to 150,000,000 27,800 150,000,001 to 200,000,000 29,800 200,000,001 to 250,000,000 31,700 250,000,001 to 300,000,000 33,700 300,000,001 to 350,000,000 35,700 350,000,001 to 400,000,000 37,700 400,000,001 to 450,000,000 39,700 450,000,001 to 500,000,000 41,600 500,000,001 to 550,000,000 43,600 550,000,001 to 600,000,000 45,600 600,000,001 to 1,000,000,000 47,600 1,000,000,001 to 5,000,000,000 49,600 5,000,000,001 to 10,000,000,000 51,500 10,000,000,001 or more 53,500 3. In addition to any compensation provided pursuant to subsection 1 of this section, the presiding commissioner of any county not having a charter form of government shall receive two thousand dollars annual salary.'
+      citation: 'RSMo 49.082 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Presiding Commissioner'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 (including $2,000 presiding commissioner increment under RSMo 49.082.3); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-presiding-commissioner-37700
+    office_types: ['county-commission']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^presiding-commissioner$'
+      special_district_functions: null
+      name_pattern: '^(?:Bates|Cooper|Dunklin|Gasconade|Macon|McDonald|Montgomery|Osage|Ralls|Texas|Vernon) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 3770000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=49.082
+      quote: '2. A county commissioner who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $23,800 51,000,000 to 100,000,000 25,800 100,000,001 to 150,000,000 27,800 150,000,001 to 200,000,000 29,800 200,000,001 to 250,000,000 31,700 250,000,001 to 300,000,000 33,700 300,000,001 to 350,000,000 35,700 350,000,001 to 400,000,000 37,700 400,000,001 to 450,000,000 39,700 450,000,001 to 500,000,000 41,600 500,000,001 to 550,000,000 43,600 550,000,001 to 600,000,000 45,600 600,000,001 to 1,000,000,000 47,600 1,000,000,001 to 5,000,000,000 49,600 5,000,000,001 to 10,000,000,000 51,500 10,000,000,001 or more 53,500 3. In addition to any compensation provided pursuant to subsection 1 of this section, the presiding commissioner of any county not having a charter form of government shall receive two thousand dollars annual salary.'
+      citation: 'RSMo 49.082 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Presiding Commissioner'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 (including $2,000 presiding commissioner increment under RSMo 49.082.3); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-presiding-commissioner-39700
+    office_types: ['county-commission']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^presiding-commissioner$'
+      special_district_functions: null
+      name_pattern: '^(?:Andrew|Benton|Crawford|Pike|Washington) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 3970000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=49.082
+      quote: '2. A county commissioner who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $23,800 51,000,000 to 100,000,000 25,800 100,000,001 to 150,000,000 27,800 150,000,001 to 200,000,000 29,800 200,000,001 to 250,000,000 31,700 250,000,001 to 300,000,000 33,700 300,000,001 to 350,000,000 35,700 350,000,001 to 400,000,000 37,700 400,000,001 to 450,000,000 39,700 450,000,001 to 500,000,000 41,600 500,000,001 to 550,000,000 43,600 550,000,001 to 600,000,000 45,600 600,000,001 to 1,000,000,000 47,600 1,000,000,001 to 5,000,000,000 49,600 5,000,000,001 to 10,000,000,000 51,500 10,000,000,001 or more 53,500 3. In addition to any compensation provided pursuant to subsection 1 of this section, the presiding commissioner of any county not having a charter form of government shall receive two thousand dollars annual salary.'
+      citation: 'RSMo 49.082 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Presiding Commissioner'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 (including $2,000 presiding commissioner increment under RSMo 49.082.3); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-presiding-commissioner-41700
+    office_types: ['county-commission']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^presiding-commissioner$'
+      special_district_functions: null
+      name_pattern: '^Clinton County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 4170000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=49.082
+      quote: '2. A county commissioner who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $23,800 51,000,000 to 100,000,000 25,800 100,000,001 to 150,000,000 27,800 150,000,001 to 200,000,000 29,800 200,000,001 to 250,000,000 31,700 250,000,001 to 300,000,000 33,700 300,000,001 to 350,000,000 35,700 350,000,001 to 400,000,000 37,700 400,000,001 to 450,000,000 39,700 450,000,001 to 500,000,000 41,600 500,000,001 to 550,000,000 43,600 550,000,001 to 600,000,000 45,600 600,000,001 to 1,000,000,000 47,600 1,000,000,001 to 5,000,000,000 49,600 5,000,000,001 to 10,000,000,000 51,500 10,000,000,001 or more 53,500 3. In addition to any compensation provided pursuant to subsection 1 of this section, the presiding commissioner of any county not having a charter form of government shall receive two thousand dollars annual salary.'
+      citation: 'RSMo 49.082 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Presiding Commissioner'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 (including $2,000 presiding commissioner increment under RSMo 49.082.3); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-presiding-commissioner-43600
+    office_types: ['county-commission']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^presiding-commissioner$'
+      special_district_functions: null
+      name_pattern: '^(?:Nodaway|Polk|Ray) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 4360000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=49.082
+      quote: '2. A county commissioner who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $23,800 51,000,000 to 100,000,000 25,800 100,000,001 to 150,000,000 27,800 150,000,001 to 200,000,000 29,800 200,000,001 to 250,000,000 31,700 250,000,001 to 300,000,000 33,700 300,000,001 to 350,000,000 35,700 350,000,001 to 400,000,000 37,700 400,000,001 to 450,000,000 39,700 450,000,001 to 500,000,000 41,600 500,000,001 to 550,000,000 43,600 550,000,001 to 600,000,000 45,600 600,000,001 to 1,000,000,000 47,600 1,000,000,001 to 5,000,000,000 49,600 5,000,000,001 to 10,000,000,000 51,500 10,000,000,001 or more 53,500 3. In addition to any compensation provided pursuant to subsection 1 of this section, the presiding commissioner of any county not having a charter form of government shall receive two thousand dollars annual salary.'
+      citation: 'RSMo 49.082 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Presiding Commissioner'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 (including $2,000 presiding commissioner increment under RSMo 49.082.3); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-presiding-commissioner-45600
+    office_types: ['county-commission']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^presiding-commissioner$'
+      special_district_functions: null
+      name_pattern: '^(?:Audrain|New Madrid|Perry|Saline) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 4560000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=49.082
+      quote: '2. A county commissioner who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $23,800 51,000,000 to 100,000,000 25,800 100,000,001 to 150,000,000 27,800 150,000,001 to 200,000,000 29,800 200,000,001 to 250,000,000 31,700 250,000,001 to 300,000,000 33,700 300,000,001 to 350,000,000 35,700 350,000,001 to 400,000,000 37,700 400,000,001 to 450,000,000 39,700 450,000,001 to 500,000,000 41,600 500,000,001 to 550,000,000 43,600 550,000,001 to 600,000,000 45,600 600,000,001 to 1,000,000,000 47,600 1,000,000,001 to 5,000,000,000 49,600 5,000,000,001 to 10,000,000,000 51,500 10,000,000,001 or more 53,500 3. In addition to any compensation provided pursuant to subsection 1 of this section, the presiding commissioner of any county not having a charter form of government shall receive two thousand dollars annual salary.'
+      citation: 'RSMo 49.082 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Presiding Commissioner'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 (including $2,000 presiding commissioner increment under RSMo 49.082.3); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-presiding-commissioner-47600
+    office_types: ['county-commission']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^presiding-commissioner$'
+      special_district_functions: null
+      name_pattern: '^(?:Adair|Henry) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 4760000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=49.082
+      quote: '2. A county commissioner who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $23,800 51,000,000 to 100,000,000 25,800 100,000,001 to 150,000,000 27,800 150,000,001 to 200,000,000 29,800 200,000,001 to 250,000,000 31,700 250,000,001 to 300,000,000 33,700 300,000,001 to 350,000,000 35,700 350,000,001 to 400,000,000 37,700 400,000,001 to 450,000,000 39,700 450,000,001 to 500,000,000 41,600 500,000,001 to 550,000,000 43,600 550,000,001 to 600,000,000 45,600 600,000,001 to 1,000,000,000 47,600 1,000,000,001 to 5,000,000,000 49,600 5,000,000,001 to 10,000,000,000 51,500 10,000,000,001 or more 53,500 3. In addition to any compensation provided pursuant to subsection 1 of this section, the presiding commissioner of any county not having a charter form of government shall receive two thousand dollars annual salary.'
+      citation: 'RSMo 49.082 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Presiding Commissioner'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 (including $2,000 presiding commissioner increment under RSMo 49.082.3); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-presiding-commissioner-49600
+    office_types: ['county-commission']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^presiding-commissioner$'
+      special_district_functions: null
+      name_pattern: '^(?:Barry|Butler|Howell|Johnson|Laclede|Lafayette|Lawrence|Marion|Miller|Morgan|Pettis|Phelps|Pulaski|Randolph|Scott|Stoddard|Stone|Warren|Webster) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 4960000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=49.082
+      quote: '2. A county commissioner who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $23,800 51,000,000 to 100,000,000 25,800 100,000,001 to 150,000,000 27,800 150,000,001 to 200,000,000 29,800 200,000,001 to 250,000,000 31,700 250,000,001 to 300,000,000 33,700 300,000,001 to 350,000,000 35,700 350,000,001 to 400,000,000 37,700 400,000,001 to 450,000,000 39,700 450,000,001 to 500,000,000 41,600 500,000,001 to 550,000,000 43,600 550,000,001 to 600,000,000 45,600 600,000,001 to 1,000,000,000 47,600 1,000,000,001 to 5,000,000,000 49,600 5,000,000,001 to 10,000,000,000 51,500 10,000,000,001 or more 53,500 3. In addition to any compensation provided pursuant to subsection 1 of this section, the presiding commissioner of any county not having a charter form of government shall receive two thousand dollars annual salary.'
+      citation: 'RSMo 49.082 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Presiding Commissioner'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 (including $2,000 presiding commissioner increment under RSMo 49.082.3); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-presiding-commissioner-51600
+    office_types: ['county-commission']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^presiding-commissioner$'
+      special_district_functions: null
+      name_pattern: '^(?:Lincoln|Newton|Ste\. Genevieve) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 5160000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=49.082
+      quote: '2. A county commissioner who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $23,800 51,000,000 to 100,000,000 25,800 100,000,001 to 150,000,000 27,800 150,000,001 to 200,000,000 29,800 200,000,001 to 250,000,000 31,700 250,000,001 to 300,000,000 33,700 300,000,001 to 350,000,000 35,700 350,000,001 to 400,000,000 37,700 400,000,001 to 450,000,000 39,700 450,000,001 to 500,000,000 41,600 500,000,001 to 550,000,000 43,600 550,000,001 to 600,000,000 45,600 600,000,001 to 1,000,000,000 47,600 1,000,000,001 to 5,000,000,000 49,600 5,000,000,001 to 10,000,000,000 51,500 10,000,000,001 or more 53,500 3. In addition to any compensation provided pursuant to subsection 1 of this section, the presiding commissioner of any county not having a charter form of government shall receive two thousand dollars annual salary.'
+      citation: 'RSMo 49.082 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Presiding Commissioner'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 (including $2,000 presiding commissioner increment under RSMo 49.082.3); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-recorder-of-deeds-36100
+    office_types: ['county-row-other']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^recorder-of-deeds$'
+      special_district_functions: null
+      name_pattern: '^Worth County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 3610000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=50.334
+      quote: '2. A recorder of deeds who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 50.334 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Recorder of Deeds'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 50.334 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-recorder-of-deeds-39100
+    office_types: ['county-row-other']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^recorder-of-deeds$'
+      special_district_functions: null
+      name_pattern: '^Carter County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 3910000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=50.334
+      quote: '2. A recorder of deeds who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 50.334 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Recorder of Deeds'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 50.334 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-recorder-of-deeds-42100
+    office_types: ['county-row-other']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^recorder-of-deeds$'
+      special_district_functions: null
+      name_pattern: '^(?:Knox|Oregon|Putnam|Ripley|Schuyler|Scotland|Sullivan) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 4210000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=50.334
+      quote: '2. A recorder of deeds who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 50.334 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Recorder of Deeds'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 50.334 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-recorder-of-deeds-45100
+    office_types: ['county-row-other']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^recorder-of-deeds$'
+      special_district_functions: null
+      name_pattern: '^(?:Bollinger|Clark|Dade|Daviess|Hickory|Lewis|Madison|Monroe|Reynolds|Shelby|St\. Clair|Wayne) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 4510000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=50.334
+      quote: '2. A recorder of deeds who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 50.334 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Recorder of Deeds'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 50.334 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-recorder-of-deeds-48100
+    office_types: ['county-row-other']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^recorder-of-deeds$'
+      special_district_functions: null
+      name_pattern: '^(?:Atchison|Caldwell|Dent|Douglas|Iron|Linn|Mississippi|Pemiscot) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 4810000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=50.334
+      quote: '2. A recorder of deeds who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 50.334 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Recorder of Deeds'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 50.334 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-recorder-of-deeds-51100
+    office_types: ['county-row-other']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^recorder-of-deeds$'
+      special_district_functions: null
+      name_pattern: '^(?:Barton|Cedar|Dallas|DeKalb|Livingston|Wright) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 5110000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=50.334
+      quote: '2. A recorder of deeds who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 50.334 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Recorder of Deeds'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 50.334 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-recorder-of-deeds-54100
+    office_types: ['county-row-other']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^recorder-of-deeds$'
+      special_district_functions: null
+      name_pattern: '^(?:Bates|Cooper|Dunklin|Macon|McDonald|Montgomery|Osage|Texas|Vernon) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 5410000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=50.334
+      quote: '2. A recorder of deeds who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 50.334 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Recorder of Deeds'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 50.334 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-recorder-of-deeds-57100
+    office_types: ['county-row-other']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^recorder-of-deeds$'
+      special_district_functions: null
+      name_pattern: '^(?:Andrew|Benton|Crawford|Pike|Washington) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 5710000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=50.334
+      quote: '2. A recorder of deeds who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 50.334 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Recorder of Deeds'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 50.334 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-recorder-of-deeds-63100
+    office_types: ['county-row-other']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^recorder-of-deeds$'
+      special_district_functions: null
+      name_pattern: '^(?:Nodaway|Polk|Ray) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 6310000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=50.334
+      quote: '2. A recorder of deeds who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 50.334 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Recorder of Deeds'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 50.334 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-recorder-of-deeds-66100
+    office_types: ['county-row-other']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^recorder-of-deeds$'
+      special_district_functions: null
+      name_pattern: '^(?:Audrain|New Madrid|Perry|Saline) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 6610000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=50.334
+      quote: '2. A recorder of deeds who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 50.334 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Recorder of Deeds'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 50.334 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-recorder-of-deeds-69100
+    office_types: ['county-row-other']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^recorder-of-deeds$'
+      special_district_functions: null
+      name_pattern: '^(?:Adair|Henry) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 6910000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=50.334
+      quote: '2. A recorder of deeds who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 50.334 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Recorder of Deeds'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 50.334 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-recorder-of-deeds-72100
+    office_types: ['county-row-other']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^recorder-of-deeds$'
+      special_district_functions: null
+      name_pattern: '^(?:Barry|Butler|Howell|Johnson|Laclede|Lafayette|Lawrence|Marion|Miller|Morgan|Pettis|Phelps|Randolph|Scott|Stoddard|Stone|Warren|Webster) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 7210000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=50.334
+      quote: '2. A recorder of deeds who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 50.334 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Recorder of Deeds'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 50.334 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-recorder-of-deeds-75100
+    office_types: ['county-row-other']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^recorder-of-deeds$'
+      special_district_functions: null
+      name_pattern: '^(?:Lincoln|Newton|Ste\. Genevieve) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 7510000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=50.334
+      quote: '2. A recorder of deeds who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 50.334 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Recorder of Deeds'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 50.334 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-county-clerk-36100
+    office_types: ['county-clerk']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^county-clerk$'
+      special_district_functions: null
+      name_pattern: '^Worth County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 3610000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=51.281
+      quote: '2. A county clerk who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 51.281 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Clerk of the County Commission'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 51.281 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-county-clerk-39100
+    office_types: ['county-clerk']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^county-clerk$'
+      special_district_functions: null
+      name_pattern: '^(?:Carter|Mercer) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 3910000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=51.281
+      quote: '2. A county clerk who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 51.281 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Clerk of the County Commission'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 51.281 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-county-clerk-42100
+    office_types: ['county-clerk']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^county-clerk$'
+      special_district_functions: null
+      name_pattern: '^(?:Gentry|Knox|Oregon|Putnam|Ripley|Schuyler|Scotland|Shannon|Sullivan) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 4210000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=51.281
+      quote: '2. A county clerk who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 51.281 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Clerk of the County Commission'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 51.281 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-county-clerk-45100
+    office_types: ['county-clerk']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^county-clerk$'
+      special_district_functions: null
+      name_pattern: '^(?:Bollinger|Clark|Dade|Daviess|Grundy|Harrison|Hickory|Holt|Howard|Lewis|Madison|Maries|Monroe|Ozark|Reynolds|Shelby|St\. Clair|Wayne) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 4510000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=51.281
+      quote: '2. A county clerk who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 51.281 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Clerk of the County Commission'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 51.281 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-county-clerk-48100
+    office_types: ['county-clerk']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^county-clerk$'
+      special_district_functions: null
+      name_pattern: '^(?:Atchison|Caldwell|Dent|Douglas|Iron|Linn|Mississippi|Pemiscot) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 4810000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=51.281
+      quote: '2. A county clerk who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 51.281 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Clerk of the County Commission'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 51.281 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-county-clerk-51100
+    office_types: ['county-clerk']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^county-clerk$'
+      special_district_functions: null
+      name_pattern: '^(?:Barton|Carroll|Cedar|Chariton|Dallas|DeKalb|Livingston|Moniteau|Wright) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 5110000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=51.281
+      quote: '2. A county clerk who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 51.281 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Clerk of the County Commission'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 51.281 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-county-clerk-54100
+    office_types: ['county-clerk']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^county-clerk$'
+      special_district_functions: null
+      name_pattern: '^(?:Bates|Cooper|Dunklin|Gasconade|Macon|McDonald|Montgomery|Osage|Ralls|Texas|Vernon) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 5410000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=51.281
+      quote: '2. A county clerk who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 51.281 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Clerk of the County Commission'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 51.281 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-county-clerk-57100
+    office_types: ['county-clerk']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^county-clerk$'
+      special_district_functions: null
+      name_pattern: '^(?:Andrew|Benton|Crawford|Pike|Washington) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 5710000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=51.281
+      quote: '2. A county clerk who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 51.281 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Clerk of the County Commission'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 51.281 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-county-clerk-60100
+    office_types: ['county-clerk']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^county-clerk$'
+      special_district_functions: null
+      name_pattern: '^Clinton County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 6010000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=51.281
+      quote: '2. A county clerk who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 51.281 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Clerk of the County Commission'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 51.281 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-county-clerk-63100
+    office_types: ['county-clerk']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^county-clerk$'
+      special_district_functions: null
+      name_pattern: '^(?:Nodaway|Polk|Ray) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 6310000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=51.281
+      quote: '2. A county clerk who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 51.281 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Clerk of the County Commission'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 51.281 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-county-clerk-66100
+    office_types: ['county-clerk']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^county-clerk$'
+      special_district_functions: null
+      name_pattern: '^(?:Audrain|New Madrid|Perry|Saline) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 6610000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=51.281
+      quote: '2. A county clerk who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 51.281 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Clerk of the County Commission'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 51.281 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-county-clerk-69100
+    office_types: ['county-clerk']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^county-clerk$'
+      special_district_functions: null
+      name_pattern: '^(?:Adair|Henry) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 6910000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=51.281
+      quote: '2. A county clerk who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 51.281 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Clerk of the County Commission'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 51.281 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-county-clerk-72100
+    office_types: ['county-clerk']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^county-clerk$'
+      special_district_functions: null
+      name_pattern: '^(?:Barry|Butler|Howell|Johnson|Laclede|Lafayette|Lawrence|Marion|Miller|Morgan|Pettis|Phelps|Pulaski|Randolph|Scott|Stoddard|Stone|Warren|Webster) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 7210000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=51.281
+      quote: '2. A county clerk who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 51.281 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Clerk of the County Commission'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 51.281 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-county-clerk-75100
+    office_types: ['county-clerk']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^county-clerk$'
+      special_district_functions: null
+      name_pattern: '^(?:Lincoln|Newton|Ste\. Genevieve) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 7510000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=51.281
+      quote: '2. A county clerk who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 51.281 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Clerk of the County Commission'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 51.281 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-collector-of-revenue-36100
+    office_types: ['county-treasurer']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^collector-[1-4]$'
+      special_district_functions: null
+      name_pattern: '^Worth County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 3610000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=52.269
+      quote: '2. A county collector who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 52.269 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Collector of Revenue'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 52.269 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-collector-of-revenue-39100
+    office_types: ['county-treasurer']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^collector-[1-4]$'
+      special_district_functions: null
+      name_pattern: '^Carter County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 3910000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=52.269
+      quote: '2. A county collector who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 52.269 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Collector of Revenue'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 52.269 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-collector-of-revenue-42100
+    office_types: ['county-treasurer']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^collector-[1-4]$'
+      special_district_functions: null
+      name_pattern: '^(?:Knox|Oregon|Ripley|Schuyler|Scotland|Shannon) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 4210000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=52.269
+      quote: '2. A county collector who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 52.269 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Collector of Revenue'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 52.269 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-collector-of-revenue-45100
+    office_types: ['county-treasurer']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^collector-[1-4]$'
+      special_district_functions: null
+      name_pattern: '^(?:Bollinger|Clark|Dade|Hickory|Holt|Howard|Lewis|Madison|Maries|Monroe|Ozark|Reynolds|Shelby|St\. Clair|Wayne) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 4510000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=52.269
+      quote: '2. A county collector who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 52.269 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Collector of Revenue'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 52.269 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-collector-of-revenue-48100
+    office_types: ['county-treasurer']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^collector-[1-4]$'
+      special_district_functions: null
+      name_pattern: '^(?:Atchison|Dent|Douglas|Iron|Mississippi|Pemiscot) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 4810000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=52.269
+      quote: '2. A county collector who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 52.269 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Collector of Revenue'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 52.269 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-collector-of-revenue-51100
+    office_types: ['county-treasurer']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^collector-[1-4]$'
+      special_district_functions: null
+      name_pattern: '^(?:Cedar|Dallas|Moniteau|Wright) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 5110000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=52.269
+      quote: '2. A county collector who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 52.269 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Collector of Revenue'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 52.269 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-collector-of-revenue-54100
+    office_types: ['county-treasurer']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^collector-[1-4]$'
+      special_district_functions: null
+      name_pattern: '^(?:Cooper|Gasconade|Macon|McDonald|Montgomery|Osage|Ralls) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 5410000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=52.269
+      quote: '2. A county collector who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 52.269 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Collector of Revenue'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 52.269 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-collector-of-revenue-57100
+    office_types: ['county-treasurer']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^collector-[1-4]$'
+      special_district_functions: null
+      name_pattern: '^(?:Andrew|Benton|Crawford|Pike|Washington) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 5710000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=52.269
+      quote: '2. A county collector who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 52.269 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Collector of Revenue'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 52.269 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-collector-of-revenue-60100
+    office_types: ['county-treasurer']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^collector-[1-4]$'
+      special_district_functions: null
+      name_pattern: '^Clinton County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 6010000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=52.269
+      quote: '2. A county collector who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 52.269 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Collector of Revenue'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 52.269 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-collector-of-revenue-63100
+    office_types: ['county-treasurer']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^collector-[1-4]$'
+      special_district_functions: null
+      name_pattern: '^(?:Polk|Ray) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 6310000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=52.269
+      quote: '2. A county collector who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 52.269 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Collector of Revenue'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 52.269 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-collector-of-revenue-66100
+    office_types: ['county-treasurer']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^collector-[1-4]$'
+      special_district_functions: null
+      name_pattern: '^(?:Audrain|New Madrid|Perry|Saline) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 6610000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=52.269
+      quote: '2. A county collector who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 52.269 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Collector of Revenue'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 52.269 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-collector-of-revenue-69100
+    office_types: ['county-treasurer']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^collector-[1-4]$'
+      special_district_functions: null
+      name_pattern: '^Adair County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 6910000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=52.269
+      quote: '2. A county collector who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 52.269 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Collector of Revenue'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 52.269 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-collector-of-revenue-72100
+    office_types: ['county-treasurer']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^collector-[1-4]$'
+      special_district_functions: null
+      name_pattern: '^(?:Barry|Butler|Howell|Johnson|Laclede|Lafayette|Lawrence|Marion|Miller|Morgan|Pettis|Phelps|Pulaski|Randolph|Scott|Stone|Warren|Webster) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 7210000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=52.269
+      quote: '2. A county collector who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 52.269 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Collector of Revenue'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 52.269 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-collector-of-revenue-75100
+    office_types: ['county-treasurer']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^collector-[1-4]$'
+      special_district_functions: null
+      name_pattern: '^(?:Lincoln|Newton|Ste\. Genevieve) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 7510000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=52.269
+      quote: '2. A county collector who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 52.269 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Collector of Revenue'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 52.269 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-county-treasurer-36100
+    office_types: ['county-treasurer']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^treasurer-(?:first-second-class|third-fourth-class-[1-3])$'
+      special_district_functions: null
+      name_pattern: '^Worth County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 3610000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=54.261
+      quote: '3. A county treasurer who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 54.261 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Treasurer'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 54.261 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-county-treasurer-39100
+    office_types: ['county-treasurer']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^treasurer-(?:first-second-class|third-fourth-class-[1-3])$'
+      special_district_functions: null
+      name_pattern: '^Carter County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 3910000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=54.261
+      quote: '3. A county treasurer who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 54.261 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Treasurer'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 54.261 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-county-treasurer-42100
+    office_types: ['county-treasurer']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^treasurer-(?:first-second-class|third-fourth-class-[1-3])$'
+      special_district_functions: null
+      name_pattern: '^(?:Knox|Oregon|Ripley|Schuyler|Scotland|Shannon) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 4210000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=54.261
+      quote: '3. A county treasurer who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 54.261 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Treasurer'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 54.261 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-county-treasurer-45100
+    office_types: ['county-treasurer']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^treasurer-(?:first-second-class|third-fourth-class-[1-3])$'
+      special_district_functions: null
+      name_pattern: '^(?:Bollinger|Clark|Dade|Hickory|Holt|Howard|Lewis|Madison|Maries|Monroe|Ozark|Reynolds|Shelby|St\. Clair|Wayne) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 4510000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=54.261
+      quote: '3. A county treasurer who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 54.261 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Treasurer'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 54.261 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-county-treasurer-48100
+    office_types: ['county-treasurer']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^treasurer-(?:first-second-class|third-fourth-class-[1-3])$'
+      special_district_functions: null
+      name_pattern: '^(?:Atchison|Dent|Douglas|Iron|Mississippi|Pemiscot) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 4810000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=54.261
+      quote: '3. A county treasurer who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 54.261 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Treasurer'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 54.261 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-county-treasurer-51100
+    office_types: ['county-treasurer']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^treasurer-(?:first-second-class|third-fourth-class-[1-3])$'
+      special_district_functions: null
+      name_pattern: '^(?:Cedar|Dallas|Moniteau|Wright) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 5110000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=54.261
+      quote: '3. A county treasurer who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 54.261 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Treasurer'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 54.261 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-county-treasurer-54100
+    office_types: ['county-treasurer']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^treasurer-(?:first-second-class|third-fourth-class-[1-3])$'
+      special_district_functions: null
+      name_pattern: '^(?:Cooper|Gasconade|Macon|McDonald|Montgomery|Osage|Ralls) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 5410000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=54.261
+      quote: '3. A county treasurer who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 54.261 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Treasurer'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 54.261 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-county-treasurer-57100
+    office_types: ['county-treasurer']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^treasurer-(?:first-second-class|third-fourth-class-[1-3])$'
+      special_district_functions: null
+      name_pattern: '^(?:Andrew|Benton|Crawford|Pike|Washington) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 5710000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=54.261
+      quote: '3. A county treasurer who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 54.261 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Treasurer'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 54.261 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-county-treasurer-60100
+    office_types: ['county-treasurer']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^treasurer-(?:first-second-class|third-fourth-class-[1-3])$'
+      special_district_functions: null
+      name_pattern: '^Clinton County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 6010000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=54.261
+      quote: '3. A county treasurer who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 54.261 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Treasurer'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 54.261 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-county-treasurer-63100
+    office_types: ['county-treasurer']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^treasurer-(?:first-second-class|third-fourth-class-[1-3])$'
+      special_district_functions: null
+      name_pattern: '^(?:Polk|Ray) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 6310000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=54.261
+      quote: '3. A county treasurer who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 54.261 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Treasurer'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 54.261 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-county-treasurer-66100
+    office_types: ['county-treasurer']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^treasurer-(?:first-second-class|third-fourth-class-[1-3])$'
+      special_district_functions: null
+      name_pattern: '^(?:Audrain|New Madrid|Perry|Saline) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 6610000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=54.261
+      quote: '3. A county treasurer who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 54.261 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Treasurer'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 54.261 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-county-treasurer-69100
+    office_types: ['county-treasurer']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^treasurer-(?:first-second-class|third-fourth-class-[1-3])$'
+      special_district_functions: null
+      name_pattern: '^Adair County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 6910000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=54.261
+      quote: '3. A county treasurer who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 54.261 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Treasurer'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 54.261 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-county-treasurer-72100
+    office_types: ['county-treasurer']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^treasurer-(?:first-second-class|third-fourth-class-[1-3])$'
+      special_district_functions: null
+      name_pattern: '^(?:Barry|Butler|Howell|Johnson|Laclede|Lafayette|Lawrence|Marion|Miller|Morgan|Pettis|Phelps|Pulaski|Randolph|Scott|Stone|Warren|Webster) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 7210000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=54.261
+      quote: '3. A county treasurer who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 54.261 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Treasurer'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 54.261 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-county-treasurer-75100
+    office_types: ['county-treasurer']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^treasurer-(?:first-second-class|third-fourth-class-[1-3])$'
+      special_district_functions: null
+      name_pattern: '^Ste\. Genevieve County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 7510000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=54.261
+      quote: '3. A county treasurer who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 54.261 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Treasurer'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 54.261 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-county-auditor-66100
+    office_types: ['county-clerk']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^auditor$'
+      special_district_functions: null
+      name_pattern: '^Saline County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 6610000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=55.091
+      quote: '2. A county auditor who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 55.091 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Auditor'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 55.091 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-county-auditor-72100
+    office_types: ['county-clerk']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^auditor$'
+      special_district_functions: null
+      name_pattern: '^(?:Johnson|Lafayette|Pettis) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 7210000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=55.091
+      quote: '2. A county auditor who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 55.091 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Auditor'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 55.091 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'
+  - key: mo-2027-county-auditor-75100
+    office_types: ['county-clerk']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^auditor$'
+      special_district_functions: null
+      name_pattern: '^(?:Lincoln|Newton) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 7510000
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=55.091
+      quote: '2. A county auditor who begins a term after August 28, 2026, shall receive an annual salary computed as set forth in the following schedule. Assessed Valuation Salary Under $51,000,000 $36,100 51,000,000 to 100,000,000 39,100 100,000,001 to 150,000,000 42,100 150,000,001 to 200,000,000 45,100 200,000,001 to 250,000,000 48,100 250,000,001 to 300,000,000 51,100 300,000,001 to 350,000,000 54,100 350,000,001 to 400,000,000 57,100 400,000,001 to 450,000,000 60,100 450,000,001 to 500,000,000 63,100 500,000,001 to 550,000,000 66,100 550,000,001 to 600,000,000 69,100 600,000,001 to 1,000,000,000 72,100 1,000,000,001 to 5,000,000,000 75,100 5,000,000,001 to 10,000,000,000 78,100 10,000,000,001 or more 81,100'
+      citation: 'RSMo 55.091 (effective Aug. 28, 2026; 2025 State Tax Commission Table III), Auditor'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base annual salary for terms beginning after August 28, 2026 under RSMo 55.091 (2025 State Tax Commission Table III assessed valuation); $2,000 depends on annual training and the county salary commission may set higher pay.'

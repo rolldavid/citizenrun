@@ -50,7 +50,7 @@ export type LegistarEvent = {
 // --- the source-neutral model of the local vote sources ---
 
 /** The reader a local item came from; `minutes` is a body's published minutes (D-942 O-Q). */
-export type LocalSource = 'legistar' | 'civicclerk' | 'socrata' | 'minutes';
+export type LocalSource = 'legistar' | 'civicclerk' | 'socrata' | 'chicago-elms' | 'minutes';
 
 /** One decided agenda item: an action on a matter at a meeting, as the source writes it. */
 export type LocalItem = {

@@ -45,3 +45,144 @@ entries:
     full_time: null
     hours_per_week: null
     note: 'The January 1, 2029 adjustment depends on state employee increases. Verify the new rate separately.'
+  - key: nv-clark-county-commissioners
+    office_types: ['county-commission']
+    applies_to:
+      jurisdiction_kind: county
+      special_district_functions: null
+      name_pattern: '^Clark County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 12100000
+      period: year
+      source_url: https://www.leg.state.nv.us/NRS/NRS-245.html
+      quote: '6. Except as otherwise provided in this section, the annual salary for county commissioners commencing on July 1 of Fiscal Year 2025-2026 is: (a) For Clark County, $121,000;'
+      citation: 'NRS 245.043(6)(a) (as amended 2025)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY 2025-2026 statutory annual base salary for Clark County commissioners; NRS 245.043(6) authorizes 3% annual increases for FY 2026-2027 through FY 2030-2031 subject to available county financial resources.'
+  - key: nv-washoe-county-commissioners
+    office_types: ['county-commission']
+    applies_to:
+      jurisdiction_kind: county
+      special_district_functions: null
+      name_pattern: '^Washoe County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 11600000
+      period: year
+      source_url: https://www.leg.state.nv.us/NRS/NRS-245.html
+      quote: '(b) For Washoe County, $116,000;'
+      citation: 'NRS 245.043(6)(b) (as amended 2025)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY 2025-2026 statutory annual base salary for Washoe County commissioners; NRS 245.043(6) authorizes 3% annual increases for FY 2026-2027 through FY 2030-2031 subject to available county financial resources.'
+  - key: nv-class-3-county-commissioners
+    office_types: ['county-commission']
+    applies_to:
+      jurisdiction_kind: county
+      special_district_functions: null
+      name_pattern: '^(?:Douglas|Elko|Lyon|Nye|Storey) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 3900000
+      period: year
+      source_url: https://www.leg.state.nv.us/NRS/NRS-245.html
+      quote: '(c) For Lyon County, Carson City, Elko County, Nye County, Douglas County, and Storey County, $39,000;'
+      citation: 'NRS 245.043(6)(c) (as amended 2025)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY 2025-2026 statutory annual base salary for Lyon, Elko, Nye, Douglas, and Storey County commissioners; NRS 245.043(6) authorizes 3% annual increases for FY 2026-2027 through FY 2030-2031.'
+  - key: nv-carson-city-mayor-supervisors
+    office_types: ['mayor', 'city-council']
+    applies_to:
+      jurisdiction_kind: city
+      template_key_pattern: '^carson-city-(?:mayor|board-of-supervisors)$'
+      special_district_functions: null
+      name_pattern: '^Carson City$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 3900000
+      period: year
+      source_url: https://www.leg.state.nv.us/NRS/NRS-245.html
+      quote: '(c) For Lyon County, Carson City, Elko County, Nye County, Douglas County, and Storey County, $39,000;'
+      citation: 'NRS 245.043(1)(b), (6)(c) (as amended 2025)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY 2025-2026 statutory annual base salary for the Mayor and Board of Supervisors of Carson City (included in county commissioner schedule under NRS 245.043(1)(b)); 3% annual increases authorized through FY 2030-2031.'
+  - key: nv-class-4-county-commissioners
+    office_types: ['county-commission']
+    applies_to:
+      jurisdiction_kind: county
+      special_district_functions: null
+      name_pattern: '^(?:Churchill|Humboldt) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 3600000
+      period: year
+      source_url: https://www.leg.state.nv.us/NRS/NRS-245.html
+      quote: '(d) For Churchill County and Humboldt County, $36,000;'
+      citation: 'NRS 245.043(6)(d) (as amended 2025)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY 2025-2026 statutory annual base salary for Churchill and Humboldt County commissioners; NRS 245.043(6) authorizes 3% annual increases for FY 2026-2027 through FY 2030-2031.'
+  - key: nv-class-5-county-commissioners
+    office_types: ['county-commission']
+    applies_to:
+      jurisdiction_kind: county
+      special_district_functions: null
+      name_pattern: '^(?:Pershing|White Pine) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 3300000
+      period: year
+      source_url: https://www.leg.state.nv.us/NRS/NRS-245.html
+      quote: '(e) For White Pine County and Pershing County, $33,000; and'
+      citation: 'NRS 245.043(6)(e) (as amended 2025)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY 2025-2026 statutory annual base salary for White Pine and Pershing County commissioners; NRS 245.043(6) authorizes 3% annual increases for FY 2026-2027 through FY 2030-2031.'
+  - key: nv-class-6-county-commissioners
+    office_types: ['county-commission']
+    applies_to:
+      jurisdiction_kind: county
+      special_district_functions: null
+      name_pattern: '^(?:Esmeralda|Eureka|Lander|Lincoln|Mineral) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 3000000
+      period: year
+      source_url: https://www.leg.state.nv.us/NRS/NRS-245.html
+      quote: '(f) For Lander County, Mineral County, Lincoln County, Eureka County and Esmeralda County, $30,000.'
+      citation: 'NRS 245.043(6)(f) (as amended 2025)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY 2025-2026 statutory annual base salary for Lander, Mineral, Lincoln, Eureka, and Esmeralda County commissioners; NRS 245.043(6) authorizes 3% annual increases for FY 2026-2027 through FY 2030-2031.'

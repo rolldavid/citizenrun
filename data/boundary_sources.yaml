@@ -1,4 +1,125 @@
 # Ward and council-district boundary layers from outside TIGER/Line, each with its licence.
+- key: ak-matanuska-susitna-borough-assembly-districts
+  county_geoid: '02170'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://maps.matsugov.us/map/rest/services/OpenData/Administrative_AssemblyDistricts/FeatureServer/0/query?where=1%3D1&outFields=DISTNUM&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Matanuska-Susitna Borough GIS
+  licence_text: Published by the Matanuska-Susitna Borough on its public ArcGIS open data server (maps.matsugov.us, OpenData/Administrative_AssemblyDistricts).
+  retrieved_on: 2027-01-02
+  label_field: DISTNUM
+  label_prefix: 'District '
+  format: geojson
+- key: ak-matanuska-susitna-borough-school-board-districts
+  school_geoid: '0200510'
+  voters: district
+  office_types:
+    - school-board
+  url: https://maps.matsugov.us/map/rest/services/OpenData/Administrative_AssemblyDistricts/FeatureServer/0/query?where=1%3D1&outFields=DISTNUM&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Matanuska-Susitna Borough GIS
+  licence_text: Published by the Matanuska-Susitna Borough on its public ArcGIS open data server (maps.matsugov.us, OpenData/Administrative_AssemblyDistricts; Matanuska-Susitna Borough School Board members are elected from the same seven assembly districts).
+  retrieved_on: 2027-01-02
+  label_field: DISTNUM
+  label_prefix: 'District '
+  format: geojson
+- key: al-birmingham-council-districts
+  place_geoid: '0107000'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services2.arcgis.com/Z4oonA9tfgNvnlIk/arcgis/rest/services/Adopted_Birmingham_City_Council_Districts/FeatureServer/0/query?where=1%3D1&outFields=District&returnGeometry=true&outSR=4326&f=geojson
+  publisher: City of Birmingham GIS
+  licence_text: Published by the City of Birmingham as public open data (Adopted_Birmingham_City_Council_Districts).
+  retrieved_on: 2027-01-02
+  label_field: District
+  label_prefix: 'District '
+  format: geojson
+- key: al-citronelle-council-districts
+  place_geoid: '0115064'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services2.arcgis.com/dJHAcAx6kccDBtM6/arcgis/rest/services/Political_Boundaries_of_Mobile_County/FeatureServer/5/query?where=1%3D1&outFields=CD&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Mobile County GIS
+  licence_text: Published by Mobile County GIS as public open data (Political_Boundaries_of_Mobile_County layer 5, Citronelle City Council).
+  retrieved_on: 2027-01-02
+  label_field: CD
+  label_prefix: 'District '
+  format: geojson
+- key: al-mobile-council-districts
+  place_geoid: '0150000'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services2.arcgis.com/dJHAcAx6kccDBtM6/arcgis/rest/services/Political_Boundaries_of_Mobile_County/FeatureServer/7/query?where=1%3D1&outFields=name_distr&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Mobile County GIS / City of Mobile
+  licence_text: Published by Mobile County GIS as public open data (Political_Boundaries_of_Mobile_County layer 7, Mobile City Council).
+  retrieved_on: 2027-01-02
+  label_field: name_distr
+  format: geojson
+- key: al-mobile-county-commission-districts
+  county_geoid: '01097'
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services2.arcgis.com/dJHAcAx6kccDBtM6/arcgis/rest/services/Political_Boundaries_of_Mobile_County/FeatureServer/8/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Mobile County GIS
+  licence_text: Published by Mobile County GIS as public open data (Political_Boundaries_of_Mobile_County layer 8, Mobile County Commission District).
+  retrieved_on: 2027-01-02
+  label_field: DISTRICT
+  label_prefix: 'District '
+  format: geojson
+- key: al-mobile-county-school-board-districts
+  school_geoid: '0102370'
+  voters: district
+  office_types:
+    - school-board
+  url: https://services2.arcgis.com/dJHAcAx6kccDBtM6/arcgis/rest/services/Political_Boundaries_of_Mobile_County/FeatureServer/6/query?where=DISTRICT+IN+%281%2C2%2C3%2C4%2C5%29&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Mobile County GIS
+  licence_text: Published by Mobile County GIS as public open data (Political_Boundaries_of_Mobile_County layer 6, Mobile County School Board districts 1-5).
+  retrieved_on: 2027-01-02
+  label_field: DISTRICT
+  label_prefix: 'District '
+  format: geojson
+- key: al-prichard-council-districts
+  place_geoid: '0162496'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services2.arcgis.com/dJHAcAx6kccDBtM6/arcgis/rest/services/Political_Boundaries_of_Mobile_County/FeatureServer/2/query?where=1%3D1&outFields=District&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Mobile County GIS
+  licence_text: Published by Mobile County GIS as public open data (Political_Boundaries_of_Mobile_County layer 2, Prichard City Council Wards).
+  retrieved_on: 2027-01-02
+  label_field: District
+  label_prefix: 'District '
+  format: geojson
+- key: al-spanish-fort-council-districts
+  place_geoid: '0171976'
+  dissolve_field: DISTRICT
+  voters: district
+  office_types:
+    - city-council
+  url: https://services6.arcgis.com/4wCxHefFBgp9pROw/arcgis/rest/services/Council_Districts_Map___City_of_Spanish_Fort_WFL1/FeatureServer/1/query?where=DISTRICT+IN+%28%271%27%2C%272%27%2C%273%27%2C%274%27%2C%275%27%29&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
+  publisher: City of Spanish Fort
+  licence_text: Published by the City of Spanish Fort as public open data (Council_Districts_Map___City_of_Spanish_Fort_WFL1 layer 1, Spanish Fort Voting Districts 2025).
+  retrieved_on: 2027-01-02
+  label_field: DISTRICT
+  label_prefix: 'District '
+  format: geojson
+- key: al-state-board-of-education-mobile-districts
+  state_geoid: '01'
+  voters: district
+  office_types:
+    - state-education-board
+  url: https://services2.arcgis.com/dJHAcAx6kccDBtM6/arcgis/rest/services/Political_Boundaries_of_Mobile_County/FeatureServer/9/query?where=1%3D1&outFields=NAME&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Mobile County GIS
+  licence_text: Published by Mobile County GIS as public open data (Political_Boundaries_of_Mobile_County layer 9, Alabama State Board of Education Districts 1 and 5).
+  retrieved_on: 2027-01-02
+  label_field: NAME
+  label_extract: last_integer
+  label_prefix: 'District '
+  format: geojson
 - key: ar-county-quorum-court-districts
   state_fips: '05'
   unit_field: GEOID
@@ -1926,6 +2047,64 @@
   label_field: COUNCIL_DIST
   label_prefix: 'District '
   format: geojson
+- key: nd-county-commission-districts
+  state_fips: '38'
+  unit_field: CountyName
+  unit_map:
+    Barnes: '38003'
+    Benson: '38005'
+    Bottineau: '38009'
+    Burke: '38013'
+    Foster: '38031'
+    Griggs: '38039'
+    LaMoure: '38045'
+    McHenry: '38049'
+    Pembina: '38067'
+    Pierce: '38069'
+    Renville: '38075'
+    Sioux: '38085'
+    Steele: '38091'
+    Traill: '38097'
+    Williams: '38105'
+  dissolve_field: Commissioner1
+  voters: district
+  office_types:
+    - county-commission
+  url: https://services1.arcgis.com/GOcSXpzwBHyk2nog/arcgis/rest/services/NDGISHUB_Voter_Precincts/FeatureServer/0/query?where=Commissioner1+IS+NOT+NULL+AND+Commissioner1+%3C%3E+%27%27+AND+Commissioner1+%3C%3E+%27Districts+At-Large%27+AND+Commissioner2+IS+NULL&outFields=CountyName%2CCommissioner1&returnGeometry=true&outSR=4326&f=geojson
+  publisher: North Dakota Secretary of State / ND GIS Hub
+  licence_text: Published by the North Dakota Secretary of State Elections division through the North Dakota GIS Hub as public open data (NDGISHUB_Voter_Precincts, dissolved by CountyName and Commissioner1).
+  retrieved_on: 2027-01-02
+  label_field: Commissioner1
+  label_extract: last_integer
+  label_prefix: 'District '
+  paginate: true
+  format: geojson
+- key: nd-municipal-wards
+  state_fips: '38'
+  unit_field: CityDistrict
+  unit_map:
+    Beulah: '3806660'
+    Carrington: '3812340'
+    Grafton: '3831820'
+    Grand Forks: '3832060'
+    Hazen: '3836780'
+    Larimore: '3845020'
+    Park River: '3860900'
+    Rugby: '3868860'
+    Wahpeton: '3882660'
+    Watford City: '3883860'
+  dissolve_field: Ward
+  voters: district
+  office_types:
+    - city-council
+  url: https://services1.arcgis.com/GOcSXpzwBHyk2nog/arcgis/rest/services/NDGISHUB_Voter_Precincts/FeatureServer/0/query?where=Ward+IS+NOT+NULL+AND+Ward+%3C%3E+%27%27+AND+CityDistrict+IN+%28%27Beulah%27%2C%27Carrington%27%2C%27Grafton%27%2C%27Grand+Forks%27%2C%27Hazen%27%2C%27Larimore%27%2C%27Park+River%27%2C%27Rugby%27%2C%27Wahpeton%27%2C%27Watford+City%27%29&outFields=CityDistrict%2CWard&returnGeometry=true&outSR=4326&f=geojson
+  publisher: North Dakota Secretary of State / ND GIS Hub
+  licence_text: Published by the North Dakota Secretary of State Elections division through the North Dakota GIS Hub as public open data (NDGISHUB_Voter_Precincts, dissolved by CityDistrict and Ward).
+  retrieved_on: 2027-01-02
+  label_field: Ward
+  label_extract: last_integer
+  label_prefix: 'Ward '
+  format: geojson
 - key: ne-board-of-regents-districts
   state_geoid: '31'
   voters: district
@@ -2679,6 +2858,17 @@
   label_extract: last_integer
   label_prefix: 'District '
   format: geojson
+- key: sd-sioux-falls-council-districts
+  place_geoid: '4659020'
+  voters: district
+  office_types:
+    - city-council
+  url: https://gis.siouxfalls.gov/arcgis/rest/services/Data/Community/MapServer/5/query?where=1%3D1&outFields=name&returnGeometry=true&outSR=4326&f=geojson
+  publisher: City of Sioux Falls GIS
+  licence_text: Published by the City of Sioux Falls on its public ArcGIS server (gis.siouxfalls.gov, Data/Community layer 5, Council Districts).
+  retrieved_on: 2027-01-02
+  label_field: name
+  format: geojson
 - key: tn-county-commission-districts
   state_fips: '47'
   unit_field: COUNTY
@@ -3254,6 +3444,41 @@
   label_field: District
   label_prefix: 'District '
   format: geojson
+- key: vt-burlington-council-districts
+  place_geoid: '5010675'
+  dissolve_field: LCLDIST
+  voters: district
+  office_types:
+    - city-council
+  url: https://services1.arcgis.com/BkFxaEFNwHqX3tAw/arcgis/rest/services/FS_VCGI_VT_Municipal_Voting_Districts_SP_v1/FeatureServer/0/query?where=TOWNGEOID%3D%275000710675%27+AND+LCLDIST+IS+NOT+NULL&outFields=LCLDIST&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Vermont Center for Geographic Information (VCGI)
+  licence_text: Published by the Vermont Center for Geographic Information (VCGI) as public open data (FS_VCGI_VT_Municipal_Voting_Districts_SP_v1, dissolved by LCLDIST for Burlington city council districts).
+  retrieved_on: 2027-01-02
+  label_field: LCLDIST
+  label_map:
+    Central: Central District
+    East: East District
+    North: North District
+    South: South District
+  format: geojson
+- key: vt-municipal-wards
+  state_fips: '50'
+  unit_field: TOWNGEOID
+  unit_map:
+    '5000710675': '5010675'
+    '5001161675': '5061675'
+    '5002161225': '5061225'
+    '5002303175': '5003175'
+    '5002346000': '5046000'
+  voters: district
+  office_types:
+    - city-council
+  url: https://services1.arcgis.com/BkFxaEFNwHqX3tAw/arcgis/rest/services/FS_VCGI_VT_Municipal_Voting_Districts_SP_v1/FeatureServer/0/query?where=HASWARDS%3D%27Yes%27+AND+TOWNGEOID+IN+%28%275000710675%27%2C%275001161675%27%2C%275002161225%27%2C%275002303175%27%2C%275002346000%27%29&outFields=TOWNGEOID%2CWARD&returnGeometry=true&outSR=4326&f=geojson
+  publisher: Vermont Center for Geographic Information (VCGI)
+  licence_text: Published by the Vermont Center for Geographic Information (VCGI) as public open data (FS_VCGI_VT_Municipal_Voting_Districts_SP_v1, municipal voting wards).
+  retrieved_on: 2027-01-02
+  label_field: WARD
+  format: geojson
 - key: wa-spokane-council-districts
   place_geoid: '5367000'
   url: https://services.arcgis.com/3PDwyTturHqnGCu0/arcgis/rest/services/City_Council/FeatureServer/2/query?where=1%3D1&outFields=*&f=geojson
@@ -3468,6 +3693,20 @@
   label_extract: last_integer
   label_prefix: 'District '
   skip_invalid_features: true
+  paginate: true
+  format: geojson
+- key: wv-county-magisterial-districts
+  state_fips: '54'
+  unit_field: GEOID
+  unit_prefix_length: 5
+  voters: whole_unit
+  office_types:
+    - county-commission
+  url: https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Places_CouSub_ConCity_SubMCD/MapServer/1/query?where=STATE%3D%2754%27+AND+LSADC+IN+%28%2727%27%2C%2728%27%29&outFields=GEOID%2CNAME&returnGeometry=true&outSR=4326&f=geojson
+  publisher: U.S. Census Bureau
+  licence_text: Copyright protection is not available for any work of the United States Government (Title 17 U.S.C., Section 105).
+  retrieved_on: 2027-01-02
+  label_field: NAME
   paginate: true
   format: geojson
 - key: wy-casper-wards

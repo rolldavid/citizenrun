@@ -90292,6 +90292,383 @@
   cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
   notes: 'Watches Limington town notice and linked 2027 candidate list or warrant while keeping the combined Selectperson/Assessor/Board of Overseers contest intact.'
+- id: socrata-pay-datavermontgov-jgqy-2smf
+  kind: dataset
+  name: 'State of Vermont Employee Salaries'
+  publisher: 'State of Vermont Agency of Administration'
+  url: https://data.vermont.gov/resource/jgqy-2smf.json
+  terms_url: https://data.vermont.gov/
+  terms_read_on: 2027-01-02
+  basis: 'Published by the State of Vermont on its official open data portal; SoQL requests select strictly job_title, salary, and data_as_of filtered to elected statewide constitutional officer titles so no employee name is ever requested.'
+  licence_spdx: null
+  attribution: 'State of Vermont'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: VT
+  hosts: [data.vermont.gov]
+  fetch_class: api
+  fields: [job_title, salary, data_as_of]
+  notes: 'Queries strictly job_title, salary, and data_as_of for elected Vermont statewide officers (Governor, Lieutenant Governor, Secretary of State, Treasurer, Auditor of Accounts, Attorney General); name column is never selected.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-dataoregongov-4cmg-5yp4
+  kind: dataset
+  name: 'State of Oregon Salaries of State Agencies - Multi-Year Report'
+  publisher: 'State of Oregon Department of Administrative Services'
+  url: https://data.oregon.gov/resource/4cmg-5yp4.json
+  terms_url: https://data.oregon.gov/
+  terms_read_on: 2027-01-02
+  basis: 'Published by the State of Oregon on its official open data portal (Public Domain U.S. Government); the dataset contains no employee name column, and SoQL requests select strictly classification, annual_salary, and fiscal_year filtered to elected statewide executive, legislative, and judicial classifications.'
+  licence_spdx: null
+  attribution: 'State of Oregon'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: OR
+  hosts: [data.oregon.gov]
+  fetch_class: api
+  fields: [classification, annual_salary, fiscal_year]
+  notes: 'Queries strictly classification, annual_salary, and fiscal_year for elected Oregon constitutional officers, legislators, and state judges.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-cthrudatasocratacom-9ttk-7vz6
+  kind: dataset
+  name: 'Commonwealth of Massachusetts CTHRU Statewide Payroll'
+  publisher: 'Office of the Comptroller of the Commonwealth of Massachusetts'
+  url: https://cthru.data.socrata.com/resource/9ttk-7vz6.json
+  terms_url: https://cthru.mass.gov/
+  terms_read_on: 2027-01-02
+  basis: 'Published by the Office of the Comptroller of the Commonwealth of Massachusetts through CTHRU open data; SoQL requests select strictly position_title, annual_rate, and year filtered to elected statewide executive and legislative titles so no employee name or id is ever requested.'
+  licence_spdx: null
+  attribution: 'Office of the Comptroller of the Commonwealth of Massachusetts'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: MA
+  hosts: [cthru.data.socrata.com]
+  fetch_class: api
+  fields: [position_title, annual_rate, year]
+  notes: 'Queries strictly position_title, annual_rate, and year for elected Massachusetts constitutional officers and legislators; name columns are never requested.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-datacityofnewyorkus-k397-673e
+  kind: crawl_host
+  name: 'City of New York Citywide Payroll Data (Fiscal Year)'
+  publisher: 'City of New York Office of Payroll Administration'
+  url: https://data.cityofnewyork.us/resource/k397-673e.json
+  terms_url: https://opendata.cityofnewyork.us/overview/#termsofuse
+  terms_read_on: 2027-01-02
+  basis: 'Published by the City of New York on NYC Open Data; SoQL requests select strictly title_description, base_salary, and fiscal_year filtered to elected citywide and council titles so no employee name is ever requested.'
+  licence_spdx: null
+  attribution: 'City of New York'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: NY
+  hosts: [data.cityofnewyork.us]
+  fetch_class: api
+  fields: [title_description, base_salary, fiscal_year]
+  notes: 'Queries strictly title_description, base_salary, and fiscal_year for Mayor, Comptroller, Public Advocate, and Council Member; name columns are never requested.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: ak-matsu-gis
+  kind: crawl_host
+  name: 'Matanuska-Susitna Borough Open Data GIS Server'
+  publisher: 'Matanuska-Susitna Borough'
+  url: https://maps.matsugov.us/map/rest/services/OpenData/Administrative_AssemblyDistricts/FeatureServer/0
+  terms_url: https://maps.matsugov.us/
+  terms_read_on: 2027-01-02
+  basis: 'Public ArcGIS FeatureServer published by Matanuska-Susitna Borough GIS providing official Assembly and School Board district boundaries.'
+  licence_spdx: null
+  attribution: 'Matanuska-Susitna Borough GIS'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: AK
+  hosts: [maps.matsugov.us]
+  fetch_class: api
+  notes: 'Provides GeoJSON assembly and school board district boundaries for Matanuska-Susitna Borough, Alaska.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: sd-sioux-falls-gis
+  kind: crawl_host
+  name: 'City of Sioux Falls GIS Server'
+  publisher: 'City of Sioux Falls'
+  url: https://gis.siouxfalls.gov/arcgis/rest/services/Data/Community/MapServer/5
+  terms_url: https://gis.siouxfalls.gov/
+  terms_read_on: 2027-01-02
+  basis: 'Public ArcGIS MapServer published by the City of Sioux Falls providing official City Council district boundaries.'
+  licence_spdx: null
+  attribution: 'City of Sioux Falls GIS'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: SD
+  hosts: [gis.siouxfalls.gov]
+  fetch_class: api
+  notes: 'Provides GeoJSON city council district boundaries for the City of Sioux Falls, South Dakota.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: ar-governor-executive-orders
+  kind: dataset
+  name: Governor of Arkansas, executive orders WordPress feed
+  publisher: Office of the Governor of Arkansas
+  url: https://governor.arkansas.gov/wp-json/wp/v2/executive_orders?per_page=100
+  terms_url: https://portal.arkansas.gov/policy/
+  terms_read_on: 2027-01-02
+  basis: 'Official public WordPress REST API custom post type of executive orders published by the Office of the Governor of Arkansas.'
+  licence_spdx: null
+  attribution: 'Office of the Governor of Arkansas, governor.arkansas.gov'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: AR
+  hosts: [governor.arkansas.gov]
+  notes: 'Read newest first by records-executive for scope AR. Robots on governor.arkansas.gov allow all paths.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+
+- id: hi-governor-executive-orders
+  kind: dataset
+  name: Governor of Hawaii, executive orders WordPress feed
+  publisher: Office of the Governor of Hawaii
+  url: https://governor.hawaii.gov/wp-json/wp/v2/posts?categories=13&per_page=100
+  terms_url: https://portal.ehawaii.gov/page/terms-of-use/
+  terms_read_on: 2027-01-02
+  basis: 'Official public WordPress REST API Executive Orders category feed published by the Office of the Governor of Hawaii.'
+  licence_spdx: null
+  attribution: 'Office of the Governor of Hawaii, governor.hawaii.gov'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: HI
+  hosts: [governor.hawaii.gov]
+  notes: 'Read newest first by records-executive for scope HI. Robots on governor.hawaii.gov allow /wp-json/wp/v2/posts.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+
+- id: ut-governor-executive-orders
+  kind: dataset
+  name: Governor of Utah, executive orders WordPress feed
+  publisher: Office of the Governor of Utah
+  url: https://governor.utah.gov/wp-json/wp/v2/posts?per_page=100&search=Executive+Order
+  terms_url: https://www.utah.gov/disclaimer.html
+  terms_read_on: 2027-01-02
+  basis: 'Official public WordPress REST API executive order announcements and PDFs published by the Office of the Governor of Utah.'
+  licence_spdx: null
+  attribution: 'Office of the Governor of Utah, governor.utah.gov'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: UT
+  hosts: [governor.utah.gov]
+  notes: 'Read newest first by records-executive for scope UT. Robots on governor.utah.gov disallow only /wp-admin/.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+
+- id: az-governor-executive-orders
+  kind: dataset
+  name: Governor of Arizona, executive orders list
+  publisher: Office of the Governor of Arizona
+  url: https://azgovernor.gov/executive-orders
+  terms_url: https://az.gov/policies
+  terms_read_on: 2027-01-02
+  basis: 'Official public paginated executive orders listing published by the Office of the Governor of Arizona.'
+  licence_spdx: null
+  attribution: 'Office of the Governor of Arizona, azgovernor.gov'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: AZ
+  hosts: [azgovernor.gov]
+  notes: 'Read newest first by records-executive for scope AZ. Robots on azgovernor.gov allow /executive-orders.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+
+- id: md-governor-executive-orders
+  kind: dataset
+  name: Governor of Maryland, executive orders list
+  publisher: Office of the Governor of Maryland
+  url: https://governor.maryland.gov/official-actions/executive-orders
+  terms_url: https://www.maryland.gov/pages/terms.aspx
+  terms_read_on: 2027-01-02
+  basis: 'Official public paginated executive orders archive published by the Office of the Governor of Maryland.'
+  licence_spdx: null
+  attribution: 'Office of the Governor of Maryland, governor.maryland.gov'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: MD
+  hosts: [governor.maryland.gov]
+  notes: 'Read newest first by records-executive for scope MD. Robots on governor.maryland.gov allow /official-actions/executive-orders.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+
+- id: mo-governor-executive-orders
+  kind: dataset
+  name: Governor of Missouri, executive orders list
+  publisher: Office of the Governor of Missouri
+  url: https://governor.mo.gov/actions/executive-orders
+  terms_url: https://www.mo.gov/privacy-policy/
+  terms_read_on: 2027-01-02
+  basis: 'Official public paginated executive orders listing published by the Office of the Governor of Missouri linking official Missouri Secretary of State order pages.'
+  licence_spdx: null
+  attribution: 'Office of the Governor of Missouri, governor.mo.gov'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: MO
+  hosts: [governor.mo.gov, www.sos.mo.gov]
+  notes: 'Read newest first by records-executive for scope MO. Robots on governor.mo.gov allow /actions/executive-orders; order links reference www.sos.mo.gov.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+
+- id: id-governor-executive-orders
+  kind: dataset
+  name: Governor of Idaho, executive orders media feed
+  publisher: Office of the Governor of Idaho
+  url: https://gov.idaho.gov/wp-json/wp/v2/media?search=eo-&per_page=100
+  terms_url: https://www.idaho.gov/about-idaho/privacy-policy/
+  terms_read_on: 2027-01-02
+  basis: 'Official public WordPress media index of signed executive order PDFs published by the Office of the Governor of Idaho.'
+  licence_spdx: null
+  attribution: 'Office of the Governor of Idaho, gov.idaho.gov'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: ID
+  hosts: [gov.idaho.gov]
+  notes: 'Read newest first by records-executive for scope ID. Robots on gov.idaho.gov disallow only /wp-admin/.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+
+- id: wv-governor-executive-orders
+  kind: dataset
+  name: Governor of West Virginia, executive orders list
+  publisher: Office of the Governor of West Virginia
+  url: https://governor.wv.gov/executive-orders
+  terms_url: https://www.wv.gov/Pages/privacy.aspx
+  terms_read_on: 2027-01-02
+  basis: 'Official public executive orders listing published by the Office of the Governor of West Virginia linking official West Virginia Secretary of State executive journal PDFs.'
+  licence_spdx: null
+  attribution: 'Office of the Governor of West Virginia, governor.wv.gov'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: WV
+  hosts: [governor.wv.gov, apps.sos.wv.gov]
+  notes: 'Read by records-executive for scope WV. Robots on governor.wv.gov allow /executive-orders and robots on apps.sos.wv.gov allow /adlaw/executivejournal/readpdf.aspx.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+
+- id: ak-governor-executive-orders
+  kind: dataset
+  name: Governor of Alaska, administrative orders WordPress feed
+  publisher: Office of the Governor of Alaska
+  url: https://gov.alaska.gov/wp-json/wp/v2/admin-orders?per_page=100
+  terms_url: https://alaska.gov/privacy.html
+  terms_read_on: 2027-01-02
+  basis: 'Official public WordPress REST API administrative orders feed published by the Office of the Governor of Alaska.'
+  licence_spdx: null
+  attribution: 'Office of the Governor of Alaska, gov.alaska.gov'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: AK
+  hosts: [gov.alaska.gov]
+  notes: 'Read newest first by records-executive for scope AK. Robots on gov.alaska.gov allow all paths.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+
+- id: vt-governor-executive-orders
+  kind: dataset
+  name: Governor of Vermont, executive orders list
+  publisher: Office of the Governor of Vermont
+  url: https://governor.vermont.gov/document-types/executive-orders
+  terms_url: https://www.vermont.gov/policies/accessibility
+  terms_read_on: 2027-01-02
+  basis: 'Official public paginated executive orders listing published by the Office of the Governor of Vermont.'
+  licence_spdx: null
+  attribution: 'Office of the Governor of Vermont, governor.vermont.gov'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: VT
+  hosts: [governor.vermont.gov]
+  notes: 'Read newest first by records-executive for scope VT. Robots on governor.vermont.gov allow /document-types/executive-orders.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+
+- id: nj-governor-executive-orders
+  kind: dataset
+  name: Governor of New Jersey, executive orders archive
+  publisher: Office of the Governor of New Jersey
+  url: https://www.nj.gov/infobank/eo/057sherrill/approved/eo_archive.shtml
+  terms_url: https://www.nj.gov/nj/legal.html
+  terms_read_on: 2027-01-02
+  basis: 'Official public executive orders archive tables and PDFs maintained by the State of New Jersey on nj.gov.'
+  licence_spdx: null
+  attribution: 'State of New Jersey, nj.gov'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: NJ
+  hosts: [www.nj.gov]
+  notes: 'Read by records-executive for scope NJ across both the 2026 Sherrill archive and the 2018-2026 Murphy archive. Robots on www.nj.gov allow /infobank/eo/.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+
+- id: ct-governor-executive-orders
+  kind: dataset
+  name: Governor of Connecticut, executive orders list
+  publisher: Office of the Governor of Connecticut
+  url: https://portal.ct.gov/governor/governors-actions/executive-orders
+  terms_url: https://portal.ct.gov/policies/state-privacy-policy
+  terms_read_on: 2027-01-02
+  basis: 'Official public executive orders listing and signed PDFs published by the Office of the Governor of Connecticut.'
+  licence_spdx: null
+  attribution: 'Office of the Governor of Connecticut, portal.ct.gov'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: CT
+  hosts: [portal.ct.gov]
+  notes: 'Read by records-executive for scope CT. Robots on portal.ct.gov allow /governor/governors-actions/executive-orders.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+
+- id: chicago-elms
+  kind: dataset
+  name: Chicago City Council ELMS legislative roll-call voting record
+  publisher: Office of the City Clerk of Chicago
+  url: https://api.chicityclerkelms.chicago.gov/matter
+  terms_url: https://www.chicago.gov/city/en/narr/foia/data_disclaimer.html
+  terms_read_on: 2027-01-02
+  basis: 'Official public legislative management API published by the Office of the City Clerk of Chicago providing City Council matter histories and alderperson roll-call votes.'
+  licence_spdx: null
+  attribution: 'Office of the City Clerk of Chicago'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: IL
+  hosts: [api.chicityclerkelms.chicago.gov, chicityclerkelms.chicago.gov]
+  notes: 'Verified 2027-01-02: /robots.txt on api.chicityclerkelms.chicago.gov returns 404 (no disallows). Pages /matter newest-first without date filters and fetches /matter/{matterId} for actions[].votes[] with voterName, vote, and personId.'
+  fetch_class: api
+  credit: false
+  cadence: weekly
+  schedule: { none: 'Read by the local records stage, whose workflow is not yet in place.' }
 - id: pa-butler-local-directory
   kind: crawl_host
   name: 'Butler County 2026 Legislative and Elected Officials Reference Guide'

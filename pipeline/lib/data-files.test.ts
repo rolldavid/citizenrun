@@ -3050,6 +3050,9 @@ describe('the state, local and lobbying reference files', () => {
       'phoenix',
       'oakland',
       'sanantonio',
+      'chicago-elms',
+      'columbus',
+      'nashville',
     ]);
     expect(records.priorOffice).toEqual([]);
     expect(records.localSalience?.length).toBe(4);
@@ -5502,7 +5505,7 @@ describe('data/non-census-units.yaml', () => {
     expect(byKey.get('ri-district-municipalities-council-districts')?.unit_map?.['Coventry']).toBe(
       '4400318640',
     );
-    expect(sources.filter((entry) => entry.state_geoid !== undefined)).toHaveLength(11);
+    expect(sources.filter((entry) => entry.state_geoid !== undefined)).toHaveLength(12);
 
     const wholeUnits = await loadWholeUnitDistricts();
     expect(wholeUnits.filter((row) => row.state === 'KY')).toHaveLength(13);

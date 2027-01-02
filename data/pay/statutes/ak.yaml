@@ -15,6 +15,13 @@ entries:
       population_max: null
     pay: null
     pay_max: null
+    pay_min:
+      amount_cents: 1376700
+      period: month
+      annual_floor_cents: 16520400
+      source_url: https://www.akleg.gov/basis/statutes.asp?media=print&secStart=22.05.140&secEnd=22.05.140
+      quote: '(a) Except as provided in (d) of this section, the monthly base salary of the chief justice is $13,808, and for each other justice, the monthly base salary is $13,767.'
+      citation: AS 22.05.140(a)
     benefits: null
     full_time:
       value: true
@@ -22,7 +29,7 @@ entries:
       quote: A supreme court justice while holding office may not practice law, nor engage in the conduct of any other profession, vocation, or business for profit or compensation, which conduct would interfere with the performance of the judicial duties of the justice, nor may a justice hold office in a political party, or hold any other office or position of profit under the United States, the state, or its political subdivisions.
       citation: AS 22.05.130
     hours_per_week: null
-    note: Supreme Court justices may not practice law or engage in interfering outside employment under AS 22.05.130.
+    note: Statutory monthly base salary floor ($13,767/month; Chief Justice $13,808/month) subject to statutory Step E Range 28 COLA increases under AS 22.05.140(d) and geographic differentials under AS 22.05.140(c). Supreme Court justices may not practice law under AS 22.05.130.
   - key: ak-court-of-appeals-full-time
     office_types:
       - state-appellate-judge
@@ -35,6 +42,13 @@ entries:
       population_max: null
     pay: null
     pay_max: null
+    pay_min:
+      amount_cents: 1300700
+      period: month
+      annual_floor_cents: 15608400
+      source_url: https://www.akleg.gov/basis/statutes.asp?media=print&secStart=22.07.090&secEnd=22.07.090
+      quote: '(a) Except as provided in (c) of this section, the monthly base salary of a judge of the court of appeals is $13,007.'
+      citation: AS 22.07.090(a)
     benefits: null
     full_time:
       value: true
@@ -42,4 +56,4 @@ entries:
       quote: A judge of the court of appeals while holding office may not practice law, or engage in the conduct of any other profession, vocation, or business for profit or compensation, which conduct would interfere with the performance of the judicial duties of the judge, nor may a judge hold office in a political party, or hold any other office or position of profit under the United States, the state, or its political subdivisions.
       citation: AS 22.07.080
     hours_per_week: null
-    note: Court of Appeals judges may not practice law or engage in interfering outside employment under AS 22.07.080.
+    note: Statutory monthly base salary floor ($13,007/month) subject to statutory Step E Range 28 COLA increases under AS 22.07.090(c). Court of Appeals judges may not practice law under AS 22.07.080.
