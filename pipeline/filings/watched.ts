@@ -40,6 +40,7 @@ import {
 } from '../sources/measures/discovered-ballot-measures.ts';
 import { discoveredFilingWatchUrls } from '../sources/other-lane-registry.ts';
 import type { OtherLaneUrlEntry } from '../lib/held-discoveries.ts';
+import { FilingFormatError } from './types.ts';
 import type { ParseContext } from './types.ts';
 import {
   FilingOfficeEntrySchema,
@@ -933,9 +934,26 @@ export async function routeChangedCandidateListPage(input: {
     bodyText = input.currentBody;
   } else {
     const head = new TextDecoder('latin1').decode(input.currentBody.subarray(0, 16)).trimStart();
-    bodyText = head.startsWith('%PDF-')
-      ? await extractCandidatePdfText(input.currentBody)
-      : new TextDecoder('utf-8').decode(input.currentBody);
+    if (head.startsWith('%PDF-')) {
+      try {
+        bodyText = await extractCandidatePdfText(input.currentBody);
+      } catch (err) {
+        if (err instanceof FilingFormatError || err instanceof Error) {
+          return {
+            routed: true,
+            sectionChanged: true,
+            sectionSha256: null,
+            accepted: [],
+            rejectedContests: [],
+            explicitNoCandidateContests: [],
+            needsReaderAlarm: true,
+          };
+        }
+        throw err;
+      }
+    } else {
+      bodyText = new TextDecoder('utf-8').decode(input.currentBody);
+    }
   }
 
   const diff = compareCandidateListSections(input.previousBody ?? null, bodyText);

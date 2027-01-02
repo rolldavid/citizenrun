@@ -3882,7 +3882,14 @@ export function parseVerityCumulativeLines(
 // Pennsylvania Township & Borough Ballot Winners from Electionware Summaries
 // ---------------------------------------------------------------------------
 
-export type PaMunicipalRole = 'supervisor' | 'auditor' | 'tax_collector' | 'council' | 'mayor';
+export type PaMunicipalRole =
+  | 'supervisor'
+  | 'commissioner'
+  | 'auditor'
+  | 'tax_collector'
+  | 'council'
+  | 'mayor'
+  | 'school_director';
 
 export type PaMunicipalContest = {
   readonly countyGeoid: string;
@@ -3903,7 +3910,14 @@ export type PaMunicipalWinner = {
   readonly countyGeoid: string;
   readonly countyName: string;
   readonly role: PaMunicipalRole;
-  readonly officeTitle: 'Supervisor' | 'Auditor' | 'Tax Collector' | 'Council' | 'Mayor';
+  readonly officeTitle:
+    | 'Supervisor'
+    | 'Commissioner'
+    | 'Auditor'
+    | 'Tax Collector'
+    | 'Council'
+    | 'Mayor'
+    | 'School Director';
   readonly bodyName: string | null;
   readonly rawMunicipality: string;
   readonly muniKind: 'B' | 'T' | 'C' | null;
@@ -3925,30 +3939,40 @@ export type PaHeldMunicipalSeat = {
 };
 
 const NON_MUNICIPAL_CONTEST_RE =
-  /\b(?:judge\s+of\s+elections?|inspectors?\s+of\s+elections?|primary|committee|constable|school\s+director|school\s+board|common\s+pleas|superior\s+court|commonwealth\s+court|supreme\s+court|magisterial|retention|referendum|question|prothonotary|register\s+of\s+wills|recorder\s+of\s+deeds|clerk\s+of\s+courts|sheriff|district\s+attorney|coroner|jury\s+commissioner|county\s+(?:commissioner|auditor|treasurer|controller|executive|council))\b/iu;
+  /\b(?:judge\s+of\s+elections?|inspectors?\s+of\s+elections?|primary|committee|constable|common\s+pleas|superior\s+court|commonwealth\s+court|supreme\s+court|magisterial|retention|referendum|question|prothonotary|register\s+of\s+wills|recorder\s+of\s+deeds|clerk\s+of\s+courts|sheriff|district\s+attorney|coroner|jury\s+commissioner|county\s+(?:commissioner|auditor|treasurer|controller|executive|council))\b/iu;
 
 const MUNICIPAL_ROLE_SPECS: readonly {
   readonly role: PaMunicipalRole;
   readonly pattern: RegExp;
 }[] = [
+  {
+    role: 'school_director',
+    pattern:
+      /\b(?:school\s+directors?(?:\s+at[- ]large)?|board\s+of\s+school\s+directors?|school\s+board(?:\s+directors?)?)\b/iu,
+  },
   { role: 'tax_collector', pattern: /\b(?:(?:borough|township|city)\s+)?tax\s+collector\b/iu },
   {
     role: 'supervisor',
     pattern: /\b(?:(?:township|board\s+of)\s+)?supervisors?\b/iu,
   },
+  {
+    role: 'commissioner',
+    pattern: /\b(?:(?:township|twp\.?|board\s+of)\s+)?commissioners?\b/iu,
+  },
   { role: 'auditor', pattern: /\b(?:(?:township|borough|city)\s+)?auditors?\b/iu },
   {
     role: 'council',
     pattern:
-      /\b(?:(?:borough|city|town)\s+council(?:\s+members?)?|members?\s+of\s+(?:borough\s+|city\s+|town\s+)?council|council\s*(?:members?|man|woman|men|women|persons?)|council)\b/iu,
+      /\b(?:(?:borough|city|town)\s+council(?:\s+(?:president|members?))?|members?\s+of\s+(?:borough\s+|city\s+|town\s+)?council|council\s*(?:president|members?|man|woman|men|women|persons?)|council)\b/iu,
   },
   { role: 'mayor', pattern: /\b(?:(?:borough|city|town)\s+)?mayor\b/iu },
 ];
 
 /**
- * Extracts municipal office role (`supervisor` | `auditor` | `tax_collector` | `council` | `mayor`),
- * municipality name, printed municipality kind (`B`/`T`/`C`/null), vote-for seat count, and term
- * length from an ES&S Electionware contest heading.
+ * Extracts municipal or school office role (`supervisor` | `commissioner` | `auditor` |
+ * `tax_collector` | `council` | `mayor` | `school_director`), municipality or school district
+ * name, printed municipality kind (`B`/`T`/`C`/null), vote-for seat count, and term length from
+ * an ES&S Electionware contest heading.
  */
 export function parseMunicipalContestHeading(rawTitle: string): {
   readonly role: PaMunicipalRole;
@@ -3968,7 +3992,7 @@ export function parseMunicipalContestHeading(rawTitle: string): {
 
   const text = cleanedRaw
     .replace(/\s*\(?\s*Vote\s+For\s+\d+\s*\)?\s*/giu, ' ')
-    .replace(/\s*\(?\s*[246]\s*[-]?\s*(?:year|yr\.?)(?:\s+term)?\s*\)?\s*/giu, ' ')
+    .replace(/\s*[-–—]?\s*\(?\s*[246]\s*[-]?\s*(?:year|yr\.?)(?:\s+term)?\s*\)?\s*/giu, ' ')
     .replace(/\s*\(?\s*(?:unexpired|full|regular)\s+term\s*\)?\s*/giu, ' ')
     .replace(/\s*--\s*vote\s+one\s*$/giu, '')
     .replace(/\s*-\s*vote\s+for\s+one\s*$/giu, '')
@@ -3987,7 +4011,16 @@ export function parseMunicipalContestHeading(rawTitle: string): {
   }
   if (matchedRole === null || roleMatch === null) return null;
 
-  const before = text
+  // Guard township commissioners against any bare county-level commissioner heading.
+  if (
+    matchedRole === 'commissioner' &&
+    /\bcounty\b/iu.test(cleanedRaw) &&
+    !/\b(?:township|twp\.?|ward)\b/iu.test(cleanedRaw)
+  ) {
+    return null;
+  }
+
+  let before = text
     .slice(0, roleMatch.index)
     .replace(/[\s,:-]+$/u, '')
     .trim();
@@ -3997,30 +4030,53 @@ export function parseMunicipalContestHeading(rawTitle: string): {
     .replace(/^[\s,:-]+/u, '')
     .trim();
 
-  // Drop trailing ward/district labels on council contests so they join to the borough/city unit.
-  after = after
-    .replace(/\b(?:ward|wd\.?|district|dist\.?|precinct|pct\.?)\s+[A-Za-z0-9-]+\b/giu, '')
-    .replace(/^[\s,:-]+|[\s,:-]+$/gu, '')
-    .trim();
+  // Strip ward, district, region, precinct, and at-large qualifiers WITHOUT stripping real
+  // municipality names such as "Ward Township" (Tioga County).
+  const stripSubdivisionQualifiers = (value: string): string =>
+    value
+      .replace(
+        /\b(?:ward|wd\.?|district|dist\.?|region|reg\.?|precinct|pct\.?)\s+(?:#?\d+(?:-\d+)?|(?:one|two|three|four|five|six|seven|eight|nine|ten)\b|(?:ix|iv|v?i{1,3})\b|[a-z](?=\s|$))/giu,
+        '',
+      )
+      .replace(
+        /\b(?:\d+(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth)\s+(?:ward|district|region)\b/giu,
+        '',
+      )
+      .replace(/\bat[- ]large\b/giu, '')
+      .replace(/^[\s,:–—-]+|[\s,:–—-]+$/gu, '')
+      .replace(/\s+/gu, ' ')
+      .trim();
 
-  const rawMunicipality = [before, after]
+  before = stripSubdivisionQualifiers(before);
+  after = stripSubdivisionQualifiers(after);
+
+  let rawMunicipality = [before, after]
     .filter((p) => p !== '')
     .join(' ')
-    .replace(/\b(?:ward|wd\.?)\s+\d+\b/giu, '')
     .replace(/\s+/gu, ' ')
     .trim();
 
+  if (matchedRole === 'school_director') {
+    // Strip a trailing standalone single-letter region marker (e.g. "COMMODORE PERRY A" -> "COMMODORE PERRY").
+    rawMunicipality = rawMunicipality.replace(/\s+[A-C]$/u, '').trim();
+    // Collapse repeated district wording emitted by counties that print region twice.
+    rawMunicipality = rawMunicipality.replace(/[-–—\s]+$/u, '').trim();
+  }
+
   if (rawMunicipality === '' || /^\d+$/u.test(rawMunicipality)) return null;
-  // Reject bare kind words with no actual municipality name.
+  // Reject bare kind words with no actual municipality or district name.
   const stripped = rawMunicipality
-    .replace(/\b(?:BOR(?:O(?:UGH)?)?|TWP|TWSP|TOWNSHIP|CITY|TOWN)\.?\b/giu, '')
+    .replace(
+      /\b(?:BOR(?:O(?:UGH)?)?|TWP|TWSP|TOWNSHIP|CITY|TOWN|SCHOOL|DISTRICT|SD|AREA|REGION|AT|LARGE)\.?\b/giu,
+      '',
+    )
     .trim();
   if (stripped === '') return null;
 
   return {
     role: matchedRole,
     rawMunicipality,
-    muniKind,
+    muniKind: matchedRole === 'school_director' ? null : muniKind,
     seats,
     termYears,
   };
@@ -4081,7 +4137,7 @@ export function parseElectionwareMunicipalLines(
     /^(?:Summary Results Report|Election Summary|OFFICIAL RESULTS|UNOFFICIAL RESULTS|CERTIFIED RESULTS|STATISTICS|Statistics|Precincts Reporting|TOTAL\b|Provisional|Absentee|Mail|Election Day|Overvotes|Undervotes|Contest Totals|Total Votes Cast|Page \d+|Run Date|Report Generated|MUNICIPAL|GENERAL ELECTION|General\s+November|November \d|4 November)/iu;
 
   for (let i = 0; i < lines.length; i += 1) {
-    const line = words(lines[i] ?? '');
+    let line = words(lines[i] ?? '');
     if (line === '') continue;
 
     // A precinct-board contest ends any open municipal contest.
@@ -4112,9 +4168,9 @@ export function parseElectionwareMunicipalLines(
     const nextLine = words(lines[i + 1] ?? '');
     if (
       current !== null &&
-      /^Vote\s+For\s+\d+$/iu.test(nextLine) &&
+      /^\(?Vote\s+For\s+\d+\)?$/iu.test(nextLine) &&
       !NOISE_HEADER.test(line) &&
-      !/^Vote\s+For\s+\d+$/iu.test(line)
+      !/^\(?Vote\s+For\s+\d+\)?$/iu.test(line)
     ) {
       flush();
       continue;
@@ -4122,7 +4178,7 @@ export function parseElectionwareMunicipalLines(
 
     if (current === null) continue;
 
-    const voteForLine = /^Vote\s+For\s+(\d+)$/iu.exec(line);
+    const voteForLine = /^\(?Vote\s+For\s+(\d+)\)?$/iu.exec(line);
     if (voteForLine?.[1] !== undefined) {
       const n = Number(voteForLine[1]);
       if (n >= 1 && n <= 16) current.seats = n;
@@ -4142,6 +4198,41 @@ export function parseElectionwareMunicipalLines(
     if (notAssigned?.[1] !== undefined) {
       current.notAssigned = Math.max(current.notAssigned, parseVoteInt(notAssigned[1]));
       continue;
+    }
+
+    // Join wrapped write-in names so continuation lines never parse as ballot candidates.
+    if (
+      /^(?:(?:DEM|REP|Dem|Rep|D\/R|R\/D|DEM\/REP|REP\/DEM|Dem\/Rep|Rep\/Dem|LIB|Lib|LBR|GRN|IND|NON)\s+)?Write[- ]?In\s*:/iu.test(
+        line,
+      )
+    ) {
+      let joined = '';
+      let k = i + 1;
+      while (k < lines.length && k <= i + 3) {
+        const more = words(lines[k] ?? '');
+        if (
+          !/^[A-Za-z][A-Za-z'’.,\-\s()]*$/u.test(more) ||
+          NOISE_HEADER.test(more) ||
+          /^(?:Write|Not Assigned|Total|Contest|JUDGE|INSPECTOR|REP\b|DEM\b)/iu.test(more) ||
+          parseBoardContestHeading(more) !== null ||
+          parseMunicipalContestHeading(more) !== null ||
+          /^\(?Vote\s+For/iu.test(words(lines[k + 1] ?? ''))
+        ) {
+          break;
+        }
+        joined += ` ${more}`;
+        k += 1;
+      }
+      if (joined !== '') {
+        const parts =
+          /^((?:(?:DEM|REP|Dem|Rep|D\/R|R\/D|DEM\/REP|REP\/DEM|Dem\/Rep|Rep\/Dem|LIB|Lib|LBR|GRN|IND|NON)\s+)?Write[- ]?In\s*:)\s*(.*?)\s*((?:[\d,]+)(?:\s+[\d,.%]+)*)$/iu.exec(
+            line,
+          );
+        if (parts?.[1] !== undefined && parts[2] !== undefined && parts[3] !== undefined) {
+          line = `${parts[1]} ${parts[2]}${joined} ${parts[3]}`;
+          i = k - 1;
+        }
+      }
     }
 
     const wiNamed =
@@ -4187,12 +4278,21 @@ export function parseElectionwareMunicipalLines(
 }
 
 function municipalOfficeSpec(role: PaMunicipalRole): {
-  readonly officeTitle: 'Supervisor' | 'Auditor' | 'Tax Collector' | 'Council' | 'Mayor';
+  readonly officeTitle:
+    | 'Supervisor'
+    | 'Commissioner'
+    | 'Auditor'
+    | 'Tax Collector'
+    | 'Council'
+    | 'Mayor'
+    | 'School Director';
   readonly bodyName: string | null;
 } {
   switch (role) {
     case 'supervisor':
       return { officeTitle: 'Supervisor', bodyName: 'Board of Supervisors' };
+    case 'commissioner':
+      return { officeTitle: 'Commissioner', bodyName: 'Board of Commissioners' };
     case 'auditor':
       return { officeTitle: 'Auditor', bodyName: null };
     case 'tax_collector':
@@ -4201,6 +4301,8 @@ function municipalOfficeSpec(role: PaMunicipalRole): {
       return { officeTitle: 'Council', bodyName: 'Council' };
     case 'mayor':
       return { officeTitle: 'Mayor', bodyName: null };
+    case 'school_director':
+      return { officeTitle: 'School Director', bodyName: 'Board of School Directors' };
   }
 }
 
@@ -4347,7 +4449,7 @@ export function resolvePaMunicipalContests(contests: readonly PaMunicipalContest
   return { winners, held };
 }
 
-/** Converts resolved PA municipal ballot winners into zero-PII `DirectoryRow` records. */
+/** Converts resolved PA municipal and school ballot winners into zero-PII `DirectoryRow` records. */
 export function municipalWinnersToDirectoryRows(
   winners: readonly PaMunicipalWinner[],
   directory: string,
@@ -4356,12 +4458,15 @@ export function municipalWinnersToDirectoryRows(
   const raw: DirectoryRow[] = [];
   for (const w of winners) {
     const unitKind =
-      w.muniKind === 'T' || w.role === 'supervisor'
-        ? 'township'
-        : w.muniKind === 'B'
-          ? 'borough'
-          : 'city';
-    const seatHint = w.muniKind !== null ? `~${w.muniKind}` : '~?';
+      w.role === 'school_director'
+        ? 'school_district'
+        : w.muniKind === 'T' || w.role === 'supervisor' || w.role === 'commissioner'
+          ? 'township'
+          : w.muniKind === 'B'
+            ? 'borough'
+            : 'city';
+    const seatHint =
+      w.role === 'school_director' ? '~S' : w.muniKind !== null ? `~${w.muniKind}` : '~?';
     const quoteParts = [
       `${w.countyName} County`,
       w.rawMunicipality,

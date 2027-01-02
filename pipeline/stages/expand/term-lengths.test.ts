@@ -2,6 +2,8 @@ import { ncRules } from '@citizenrun/rules/states/nc';
 import { BOfficeSchema } from '@citizenrun/shared';
 import type { BOffice } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { certifiedOf } from '../../sources/state-results/index.ts';
+import { archivedCertificationOf } from '../s07-results.ts';
 import { OfficeRefRowSchema } from '../shared/office-ref.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { buildElections } from './elections.ts';
@@ -110,13 +112,22 @@ describe('verified local term lengths (NC)', () => {
       expect(data.byUnitType.get(`${unitKey}|mayor`), unitKey).toBeUndefined();
     }
 
-    // No mayor entry carries a schedule or cycle before mayor offices exist.
+    // Verified municipal mayor entries carry official NC SBE schedules and cycles;
+    // parity-transition municipalities (Mesic, Morehead City) stay intentionally unscheduled.
+    let scheduledMayors = 0;
     for (const entry of data.byUnitType.values()) {
-      if (entry.officeTypeId === 'mayor') {
-        expect(entry.schedule, entry.unitKey).toBeUndefined();
-        expect(entry.cycleFirst, entry.unitKey).toBeUndefined();
+      if (entry.officeTypeId !== 'mayor') continue;
+      if (entry.schedule !== undefined) {
+        scheduledMayors += 1;
+        expect(entry.trackSet, entry.unitKey).toBe('nc_municipal');
+        expect(entry.cycleFirst, entry.unitKey).toBe(entry.asOf);
+        expect(entry.cycleEvery, entry.unitKey).toBe(entry.termYears);
+        expect(entry.validFrom, entry.unitKey).toMatch(/^\d{4}-\d{2}-\d{2}$/u);
       }
     }
+    expect(scheduledMayors).toBeGreaterThanOrEqual(495);
+    expect(data.byUnitType.get('census:131757|mayor')?.schedule).toBeUndefined(); // Mesic transition
+    expect(data.byUnitType.get('census:208951|mayor')?.schedule).toBeUndefined(); // Morehead City transition
 
     // Offices that changed term length reflect the newest regular row.
     expect(data.byUnitType.get('census:110108|city-council')?.termYears).toBe(4); // Salisbury (2 -> 4 in 2025)
@@ -433,5 +444,112 @@ terms:
     expect(() =>
       parseVerifiedTermLengthsFile(missingTrackSet, 'NC', 'test-missing-track-set.yaml'),
     ).toThrow(/track_set/u);
+  });
+
+  it('certifies scheduled NC mayors from data/term-lengths/nc.yaml via N.C.G.S. § 163-182.5 statutory canvass dates', async () => {
+    const data = await loadVerifiedTermLengths('NC');
+    const sampleMayors = [
+      ['nc-sparta-mayor', 'census:110035', 'Sparta Mayor'],
+      ['nc-cary-mayor', 'census:131775', 'Cary Mayor'],
+      ['nc-kernersville-mayor', 'census:171192', 'Kernersville Mayor'],
+    ] as const;
+
+    const offices = sampleMayors.map(([slug, unitKey, title]) =>
+      ncOffice({
+        source_key: slug,
+        slug,
+        jurisdiction_key: unitKey,
+        district_key: `tiger:place:${unitKey}`,
+        office_type_id: 'mayor',
+        title,
+        seats: 1,
+        body_size: 1,
+      }),
+    );
+    const refs = sampleMayors.map(([slug, unitKey]) =>
+      ncRef({
+        slug,
+        identity: `${unitKey}|mayor|tiger:place:${unitKey}`,
+        office_type_id: 'mayor',
+        jurisdiction_key: unitKey,
+        district_key: `tiger:place:${unitKey}`,
+        seats: 1,
+        body_size: 1,
+      }),
+    );
+
+    const applied = applyVerifiedTermLengths({
+      data,
+      offices,
+      officeRefs: refs,
+      checkedAt: '2027-01-02T00:00:00.000Z',
+    });
+    expect(applied.scheduled).toBe(3);
+
+    const archivedCert = archivedCertificationOf('NC', applied.officeRefs, ncRules);
+    // County canvass is +10 days under N.C.G.S. § 163-182.5(b); runoff first election is +7 days.
+    expect(
+      archivedCert({
+        officeSlug: 'nc-sparta-mayor',
+        date: '2025-11-04',
+        kind: 'general',
+        party: null,
+      }),
+    ).toBe('2025-11-14');
+    expect(
+      archivedCert({
+        officeSlug: 'nc-cary-mayor',
+        date: '2023-10-10',
+        kind: 'general',
+        party: null,
+      }),
+    ).toBe('2023-10-17');
+    expect(
+      archivedCert({
+        officeSlug: 'nc-kernersville-mayor',
+        date: '2025-11-04',
+        kind: 'general',
+        party: null,
+      }),
+    ).toBe('2025-11-14');
+
+    // Certified after statutory canvass day; held before canvass day.
+    expect(
+      certifiedOf({
+        today: '2027-01-02',
+        contest: {
+          officeSlug: 'nc-sparta-mayor',
+          seatKey: null,
+          kind: 'general',
+          party: null,
+          electionKey: null,
+        },
+        date: '2025-11-04',
+        fetchedAt: '2025-11-15T12:00:00.000Z',
+        certifiedStated: false,
+        certification: new Map(),
+        archivedCertification: archivedCert,
+        state: 'NC',
+      }),
+    ).toBe(true);
+
+    expect(
+      certifiedOf({
+        today: '2027-01-02',
+        contest: {
+          officeSlug: 'nc-sparta-mayor',
+          seatKey: null,
+          kind: 'general',
+          party: null,
+          electionKey: null,
+        },
+        date: '2025-11-04',
+        fetchedAt: '2025-11-14T12:00:00.000Z',
+        certifiedStated: false,
+        certification: new Map(),
+        archivedCertification: archivedCert,
+        state: 'NC',
+      }),
+    ).toBe(false);
   });
 });
