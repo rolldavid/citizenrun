@@ -16,9 +16,9 @@ openstates:
       start: 2027-01-04
       end: 2027-04-30
 own_source:
-  host: bearbeta.legmt.gov
-  listing_url: 'https://bearbeta.legmt.gov/bills/v1/votes/findByBillId?billId=1'
+  host: api.legmt.gov
+  listing_url: 'https://api.legmt.gov/legislators/v1/sessions'
   format: json
-  parser: null
-  reason: "no parser yet: the API gives each bill's floor votes by bill id, with every member's vote and the reading the vote was taken on, and its bill search gives the bill ids"
+  parser: mt-api
+  reason: null
 chambers: [mt-house, mt-senate]
