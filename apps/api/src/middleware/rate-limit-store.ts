@@ -52,14 +52,19 @@ export function emailCodeKey(emailHash: string): string {
   return `em:${emailHash}:code:1h`;
 }
 
-/** The per-email key of the codes a marked device asks for: `em:<hash>:marked_code:1h` (D-1242). */
+/** The key of the codes one marked device asks for: `em:<hash>:marked_code_<device>:1h` (D-1242). */
+export function deviceCodeKey(emailHash: string, device: string): string {
+  return `em:${emailHash}:marked_code_${device}:1h`;
+}
+
+/** The per-email key of the codes of all its marked devices: `em:<hash>:marked_code:1h` (D-1242). */
 export function markedCodeKey(emailHash: string): string {
   return `em:${emailHash}:marked_code:1h`;
 }
 
-/** A count that limits nothing and only costs what the others cost: `em:<hash>:idle_code:1h` (D-1242). */
-export function idleCodeKey(emailHash: string): string {
-  return `em:${emailHash}:idle_code:1h`;
+/** A count that limits nothing and only costs what another costs: `em:<hash>:idle_code_<n>:1h` (D-1242). */
+export function idleCodeKey(emailHash: string, place: 1 | 2 | 3): string {
+  return `em:${emailHash}:idle_code_${String(place)}:1h`;
 }
 
 /** The per-email key of the emails a day from the part kept for accounts: `em:<hash>:kept_code:1d`. */

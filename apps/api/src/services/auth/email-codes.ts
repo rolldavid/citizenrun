@@ -10,6 +10,7 @@ import type { Tx } from '@citizenrun/db';
 import {
   ApiError,
   EMAIL_CODES_PER_EMAIL_PER_HOUR,
+  EMAIL_CODES_PER_MARKED_EMAIL_PER_HOUR,
   EMAIL_CODES_PER_SPAM_EMAIL_PER_DAY,
   EMAIL_CODE_MAX_ATTEMPTS,
   EMAIL_CODE_RESEND_MIN_MS,
@@ -42,11 +43,12 @@ import { and, eq, gt, isNull, lte, ne, sql } from 'drizzle-orm';
 import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
-import { hasMark } from '../../middleware/device-marks.ts';
+import { markedDevice } from '../../middleware/device-marks.ts';
 import { parseAdminEmails } from '../../middleware/gates.ts';
 import type { AdminEmails } from '../../middleware/gates.ts';
 import {
   countWindow,
+  deviceCodeKey,
   emailCodeKey,
   idleCodeKey,
   keptCodeKey,
@@ -181,13 +183,19 @@ export async function startEmailSignIn(
   if (codesKey !== null) {
     sends = await count(codesKey);
   } else {
-    // A device that proved the address of an account has three of its own, and then those of everybody
-    // (D-1242). Every request counts twice, so that its time tells nothing of a mark.
-    const isKnown = hasMark(keyRing, email, input.marks) && user !== undefined;
-    const apart = await count(isKnown ? markedCodeKey(emailHash) : idleCodeKey(emailHash));
-    const isApart = isKnown && apart <= EMAIL_CODES_PER_EMAIL_PER_HOUR;
-    const open = await count(isApart ? idleCodeKey(emailHash) : emailCodeKey(emailHash));
-    sends = isApart ? apart : open;
+    // A device that proved the address of an account has three of its own, all of them together ten, and
+    // then those of everybody (D-1242). Every request counts three times, so that its time tells nothing of
+    // a mark.
+    const known = markedDevice(keyRing, { email, marks: input.marks, now });
+    const device = user === undefined ? null : known;
+    const own = await count(
+      device === null ? idleCodeKey(emailHash, 1) : deviceCodeKey(emailHash, device),
+    );
+    const hasOwn = device !== null && own <= EMAIL_CODES_PER_EMAIL_PER_HOUR;
+    const ofAll = await count(hasOwn ? markedCodeKey(emailHash) : idleCodeKey(emailHash, 2));
+    const isApart = hasOwn && ofAll <= EMAIL_CODES_PER_MARKED_EMAIL_PER_HOUR;
+    const open = await count(isApart ? idleCodeKey(emailHash, 3) : emailCodeKey(emailHash));
+    sends = isApart ? own : open;
   }
   if (sends > EMAIL_CODES_PER_EMAIL_PER_HOUR) {
     throw new ApiError('rate_limited', { retryAfterSeconds: retryAfterSeconds('1h', now) });
