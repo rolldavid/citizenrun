@@ -82,6 +82,7 @@ import type {
   ProtectedReportTaken,
   ProtectedResetBody,
   ProtectedStartBody,
+  ProtectedStoreEndBody,
   ProtectedStoreOpenBody,
   ProtectedStorePart,
   ProtectedStorePartBody,
@@ -4469,6 +4470,85 @@ export const useGiveStorePart = <TError = ErrorType<ErrorEnvelope>, TContext = u
   TContext
 > => {
   return useMutation(getGiveStorePartMutationOptions(options), queryClient);
+};
+export const getEndStoreAskerUrl = (id: string) => {
+  return `/v1/protected-stores/${id}/end`;
+};
+
+export const endStoreAsker = async (
+  id: string,
+  protectedStoreEndBody: ProtectedStoreEndBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getEndStoreAskerUrl(id), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(protectedStoreEndBody),
+  });
+};
+
+export const getEndStoreAskerMutationKey = () => ['endStoreAsker'] as const;
+
+export const getEndStoreAskerMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof endStoreAsker>>,
+    TError,
+    EndStoreAskerMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof endStoreAsker>>,
+  TError,
+  EndStoreAskerMutationVariables,
+  TContext
+> => {
+  const mutationKey = getEndStoreAskerMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof endStoreAsker>>,
+    EndStoreAskerMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return endStoreAsker(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type EndStoreAskerMutationResult = NonNullable<Awaited<ReturnType<typeof endStoreAsker>>>;
+export type EndStoreAskerMutationBody = ProtectedStoreEndBody;
+export type EndStoreAskerMutationError = ErrorType<ErrorEnvelope>;
+export type EndStoreAskerMutationVariables = { id: string; data: ProtectedStoreEndBody };
+
+export const useEndStoreAsker = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof endStoreAsker>>,
+      TError,
+      EndStoreAskerMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof endStoreAsker>>,
+  TError,
+  EndStoreAskerMutationVariables,
+  TContext
+> => {
+  return useMutation(getEndStoreAskerMutationOptions(options), queryClient);
 };
 export const getOpenStoreUrl = (id: string) => {
   return `/v1/protected-stores/${id}/open`;

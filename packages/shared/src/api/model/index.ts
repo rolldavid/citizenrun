@@ -886,6 +886,7 @@ export * from './protectedResetBody.ts';
 export * from './protectedResetBodyCopy.ts';
 export * from './protectedResetBodyCopyKeysItem.ts';
 export * from './protectedStartBody.ts';
+export * from './protectedStoreEndBody.ts';
 export * from './protectedStoreOpenBody.ts';
 export * from './protectedStorePart.ts';
 export * from './protectedStorePartBody.ts';

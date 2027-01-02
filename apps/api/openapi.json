@@ -22580,6 +22580,19 @@
         ],
         "additionalProperties": false
       },
+      "ProtectedStoreEndBody": {
+        "type": "object",
+        "properties": {
+          "session": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "session"
+        ],
+        "additionalProperties": false
+      },
       "ProtectedStoreOpenBody": {
         "type": "object",
         "properties": {
@@ -54661,6 +54674,146 @@
           },
           "403": {
             "description": "One of: onboarding_incomplete, origin_rejected, account_suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "One of: payload_too_large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "One of: upgrade_required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "One of: rate_limited.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "One of: protected_paused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/protected-stores/{id}/end": {
+      "post": {
+        "operationId": "endStoreAsker",
+        "tags": [
+          "protected-chats"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "protected.stores",
+          "bodyLimitBytes": 1024
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "upgrade_required",
+          "rate_limited",
+          "protected_paused",
+          "origin_rejected",
+          "account_suspended",
+          "payload_too_large",
+          "not_found",
+          "device_not_active"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProtectedStoreEndBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "That session is logged out, and the browser stays closed."
+          },
+          "400": {
+            "description": "One of: invalid_request, client_header_required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "One of: unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "One of: onboarding_incomplete, origin_rejected, account_suspended, device_not_active.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "One of: not_found.",
             "content": {
               "application/json": {
                 "schema": {

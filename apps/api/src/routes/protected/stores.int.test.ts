@@ -21,6 +21,9 @@ const DAY = 86_400_000;
 const CHAT_STORE_KEYS = [1, 2]
   .map((version) => `${String(version)}:${Buffer.alloc(32, version).toString('base64')}`)
   .join();
+/** What a browser hears that was closed: nobody is there to say yes, or another device is. */
+const CLOSED = { state: 'aside' };
+const MAY_ASK = { state: 'aside', canBeLetIn: true };
 let testApp: TestApp;
 
 beforeEach(async () => {
@@ -54,6 +57,9 @@ const sessionOf = async ({ auth }: TestPhone): Promise<string> => {
 /** The yes of `phone`, for the session of `asker`. */
 const saysYes = async (phone: TestPhone, store: string, asker: TestPhone) =>
   phone.post(`/protected-stores/${store}/open`, { session: await sessionOf(asker) });
+/** The no of `phone`, which ends the session of `asker`. */
+const saysNo = async (phone: TestPhone, store: string, asker: TestPhone) =>
+  phone.post(`/protected-stores/${store}/end`, { session: await sessionOf(asker) });
 /** The device of `phone` signs in again and is the one it was. */
 const comesBack = async (phone: TestPhone): Promise<TestPhone> => {
   const back = await phone.another();
@@ -239,7 +245,7 @@ describe('what the part hangs on', () => {
     expect(answers[1]).toEqual(answers[0]);
     expect(await asks(ben, hers)).not.toEqual(part);
     // Hers is aside as before.
-    expect(await asks(await ann.another(), hers)).toEqual({ state: 'aside' });
+    expect(await asks(await ann.another(), hers)).toEqual(CLOSED);
   });
 });
 
@@ -260,18 +266,18 @@ describe('"Log out everywhere"', () => {
 
     // Somebody with the mailbox signs in there, and gets nothing by that.
     const thief = await ann.another();
-    expect(await asks(thief, there)).toEqual({ state: 'aside' });
+    expect(await asks(thief, there)).toEqual(CLOSED);
     expect(await waiting(thief)).toEqual([]);
     await refused(await saysYes(thief, there, thief), 'device_not_active');
 
     const back = await comesBack(ann);
     const mine = await ann.another();
-    expect(await asks(mine, there)).toEqual({ state: 'aside' });
+    expect(await asks(mine, there)).toEqual(MAY_ASK);
     expect(await waiting(back)).toEqual([there, there]);
     await back.took(await saysYes(back, there, mine));
     // The yes was for the one that was named, and the other one gets nothing by it.
     expect(await asks(mine, there)).toEqual(before);
-    expect(await asks(thief, there)).toEqual({ state: 'aside' });
+    expect(await asks(thief, there)).toEqual(MAY_ASK);
     expect(await waiting(back)).toEqual([there]);
     await refused(await saysYes(back, there, mine), 'not_found');
   });
@@ -289,7 +295,7 @@ describe('"Log out everywhere"', () => {
     const asked = await testApp.request.post('/v1/protected-stores/part', {
       ...{ auth: laptop.auth, body, headers: { 'User-Agent': firefox } },
     });
-    expect(await asked.json()).toEqual({ state: 'aside' });
+    expect(await asked.json()).toEqual(MAY_ASK);
     await asks(other, store);
     testApp.deps.clock.advance(1_000);
     await asks(back, store);
@@ -341,7 +347,7 @@ describe('"Log out everywhere"', () => {
     const thief = await ann.another();
     const entry = thief.entry({ identity: hashOfText(some()) });
     await thief.took(await thief.post('/chat-devices/reset', { entry }));
-    expect(await asks(thief, store)).toEqual({ state: 'aside' });
+    expect(await asks(thief, store)).toEqual(CLOSED);
     expect(await waiting(thief)).toEqual([]);
     await refused(await saysYes(thief, store, thief), 'not_found');
     testApp.deps.clock.advance(30 * DAY + 60_000);
@@ -364,6 +370,90 @@ describe('"Log out everywhere"', () => {
     });
     expect((await answer)?.status).toBe(401);
     expect(await rowOf(store)).toBeUndefined();
+  });
+});
+
+describe('a browser that was closed from elsewhere', () => {
+  /** Ann on her phone, which is signed in again, and a browser of hers that asks for its part in vain. */
+  async function closed() {
+    const ann = await TestPhone.ready(testApp);
+    const store = randomUUID();
+    await asks(await ann.another(), store);
+    await signsOutEverywhere(ann);
+    const [back, browser] = [await comesBack(ann), await ann.another()];
+    const first = await asks(browser, store);
+    return { back, browser, store, first, device: ann.device };
+  }
+
+  it('hears that another device can let it in, as long as one is signed in', async () => {
+    const { back, browser, store, first } = await closed();
+    expect(first).toEqual(MAY_ASK);
+    // The phone itself is no other device.
+    expect(await asks(back, store)).toEqual(CLOSED);
+    // Its session has run out, and nobody has taken it away yet.
+    const ended = testApp.deps.clock.now();
+    const session = eq(sessions.id, await sessionOf(back));
+    const [row] = await getTestDb().select().from(sessions).where(session);
+    await getTestDb().update(sessions).set({ expiresAt: ended }).where(session);
+    expect(await asks(browser, store)).toEqual(CLOSED);
+    const expiresAt = row?.expiresAt ?? ended;
+    await getTestDb().update(sessions).set({ expiresAt }).where(session);
+    expect(await asks(browser, store)).toEqual(MAY_ASK);
+    expect((await back.post('/auth/logout', {})).status).toBe(204);
+    expect(await asks(browser, store)).toEqual(CLOSED);
+  });
+
+  it('is not sent to itself, where it stands on the list as a device', async () => {
+    const { browser, store, device } = await closed();
+    await getTestDb().update(chatStores).set({ deviceId: device }).where(eq(chatStores.id, store));
+    expect(await asks(browser, store)).toEqual(CLOSED);
+  });
+
+  it('is logged out by a no, and stays closed for the days it had', async () => {
+    const { back, browser, store } = await closed();
+    const other = await back.another();
+    await asks(other, store);
+    const aside = await rowOf(store);
+    testApp.deps.clock.advance(10 * DAY);
+    expect((await saysNo(back, store, browser)).status).toBe(204);
+    const gone = await browser.get('/me');
+    expect(gone.status).toBe(401);
+    // Only that one: the other one still waits, and the phone is where it was.
+    expect((await questions(back)).map(({ session }) => session)).toEqual([await sessionOf(other)]);
+    expect((await rowOf(store))?.asideAt).toEqual(aside?.asideAt);
+    expect(await asks(await back.another(), store)).toEqual(MAY_ASK);
+    testApp.deps.clock.advance(20 * DAY + 60_000);
+    expect(await asks(other, store)).toEqual({ state: 'over' });
+  });
+
+  it('is logged out by nobody else, and no session is that does not wait', async () => {
+    const { back, browser, store } = await closed();
+    const thief = await back.another();
+    await asks(thief, store);
+    await refused(await saysNo(thief, store, browser), 'device_not_active');
+    const ben = await TestPhone.ready(testApp);
+    await refused(await saysNo(ben, store, browser), 'not_found');
+    await refused(await saysNo(back, store, ben), 'not_found');
+    await refused(await saysNo(back, store, await back.another()), 'not_found');
+    await refused(await saysNo(back, randomUUID(), browser), 'not_found');
+    // Nor its own, nor one that was let in.
+    await asks(back, store);
+    await refused(await saysNo(back, store, back), 'not_found');
+    await back.took(await saysYes(back, store, browser));
+    await refused(await saysNo(back, store, browser), 'not_found');
+    for (const one of [back, browser, thief, ben]) {
+      expect((await one.get('/me')).status).toBe(200);
+    }
+    // It names the session, and nothing else.
+    await refused(await back.post(`/protected-stores/${store}/end`, {}), 'invalid_request');
+  });
+
+  it('gets a yes or a no where both come at once, and never both', async () => {
+    const { back, browser, store } = await closed();
+    const both = await Promise.all([saysYes(back, store, browser), saysNo(back, store, browser)]);
+    expect(both.map(({ status }) => status).sort()).toEqual([204, 404]);
+    const isIn = (await browser.get('/me')).status === 200;
+    expect(isIn).toBe(both[0].status === 204);
   });
 });
 
@@ -532,7 +622,7 @@ describe('a browser that a yes let in', () => {
     await signsOutEverywhere(ann, randomUUID());
     const phone = await comesBack(ann);
     const browser = await ann.another();
-    expect(await asks(browser, store)).toEqual({ state: 'aside' });
+    expect(await asks(browser, store)).toEqual(MAY_ASK);
     expect((await saysYes(phone, store, browser)).status).toBe(204);
     expect(await asks(browser, store)).toMatchObject({ state: 'open' });
     return browser;
@@ -555,7 +645,7 @@ describe('a browser that a yes let in', () => {
     const before = (await setAside()).length;
     await signsOutEverywhere(browser);
     expect(await asks(await ann.another(), store)).toMatchObject({ state: 'open' });
-    expect(await asks(await ann.another(), other)).toEqual({ state: 'aside' });
+    expect(await asks(await ann.another(), other)).toEqual(CLOSED);
     const logged = (await setAside()).slice(before);
     expect(JSON.stringify(logged)).not.toContain(store);
     expect(JSON.stringify(logged)).toContain(other);
@@ -566,7 +656,7 @@ describe('a browser that a yes let in', () => {
     const store = randomUUID();
     const next = await signsInOver(await letIn(ann, store), ann);
     expect(await asks(next, store)).toMatchObject({ state: 'open' });
-    expect(await asks(await ann.another(), store)).toEqual({ state: 'aside' });
+    expect(await asks(await ann.another(), store)).toEqual(MAY_ASK);
   });
 
   it('is closed with the session that took the place of its own, before its page has asked again', async () => {
@@ -578,7 +668,7 @@ describe('a browser that a yes let in', () => {
     await testApp.deps.db.transaction((tx) =>
       endSessions(tx, { sessionId }, { isClosed: true, enqueue: enqueueOf(testApp.deps) }),
     );
-    expect(await asks(await ann.another(), store)).toEqual({ state: 'aside' });
+    expect(await asks(await ann.another(), store)).toEqual(MAY_ASK);
   });
 
   it('is open to the next sign-in of its person after somebody else signed in over that session', async () => {
@@ -604,7 +694,7 @@ describe('a browser that a yes let in', () => {
     await testApp.deps.db.transaction((tx) =>
       endSessions(tx, { sessionId }, { isClosed: true, enqueue: enqueueOf(testApp.deps) }),
     );
-    expect(await asks(await ann.another(), store)).toEqual({ state: 'aside' });
+    expect(await asks(await ann.another(), store)).toEqual(MAY_ASK);
   });
 });
 
@@ -617,7 +707,7 @@ describe('"Log out everywhere" of a page that names no store', () => {
     await signsOutEverywhere(ann);
     expect(await setAside()).toMatchObject([{ stores: [other] }]);
     expect(await asks(await ann.another(), mine)).toMatchObject({ state: 'open' });
-    expect(await asks(await ann.another(), other)).toEqual({ state: 'aside' });
+    expect(await asks(await ann.another(), other)).toEqual(CLOSED);
   });
 
   it('keeps it too after a sign-in over its session, before the page has asked again', async () => {
@@ -703,7 +793,7 @@ describe('what a stranger used up', () => {
       expect(await asks(back, randomUUID())).toMatchObject({ state: 'open' });
     }
     const browser = await ann.another();
-    expect(await asks(browser, store)).toEqual({ state: 'aside' });
+    expect(await asks(browser, store)).toEqual(MAY_ASK);
     expect(await waiting(back)).toEqual([store]);
   });
 });
@@ -720,7 +810,7 @@ describe('the end of one session', () => {
       endSessions(tx, { sessionId }, { isClosed: true, enqueue: enqueueOf(testApp.deps) }),
     );
     expect(await setAside()).toMatchObject([{ stores: [theirs] }]);
-    expect(await asks(await ann.another(), theirs)).toEqual({ state: 'aside' });
+    expect(await asks(await ann.another(), theirs)).toEqual(MAY_ASK);
     expect(await asks(ann, mine)).toMatchObject({ state: 'open' });
   });
 
