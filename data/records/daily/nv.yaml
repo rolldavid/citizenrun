@@ -23,6 +23,6 @@ own_source:
   host: www.leg.state.nv.us
   listing_url: 'https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bills'
   format: html
-  parser: null
-  reason: "no parser yet: the session's bill list (its rows from HomeBill/BillsTab, 50 a page) links each bill's page, whose votes tab lists the final-passage votes, each linking the list of every member's vote"
+  parser: nv-votes
+  reason: null
 chambers: [nv-house, nv-senate]

@@ -17,8 +17,8 @@ openstates:
       end: 2027-03-30
 own_source:
   host: apps.legislature.ky.gov
-  listing_url: 'https://apps.legislature.ky.gov/record/26RS/record.html'
+  listing_url: 'https://apps.legislature.ky.gov/record/27RS/record.html'
   format: pdf
-  parser: null
-  reason: "no parser yet: the session record links each chamber's daily proceedings and each measure's page, and a measure's roll calls in both chambers are one PDF vote history with every member's vote"
+  parser: ky-votes
+  reason: null
 chambers: [ky-house, ky-senate]

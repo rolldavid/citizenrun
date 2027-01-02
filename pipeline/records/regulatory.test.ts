@@ -18,13 +18,22 @@ import {
   isGovernmentHost,
   officialUrl,
   pageText,
+  parseAlGovernorOrders,
+  parseCaGovernorOrders,
+  parseDotDate,
+  parseFlGovernorOrders,
+  parseMeGovernorOrders,
   parseMonthDate,
+  parseNvGovernorOrderLinks,
+  parseNvGovernorOrderPage,
   parseNyGovernorOrders,
   parseRssDate,
   parseRssReleases,
+  parseScGovernorOrders,
   parseSdPucOrders,
   parseShortDate,
   parseTxAgOpinions,
+  parseUsSlashDate,
   readFeed,
   readRegulatoryFeeds,
   verifyPage,
@@ -218,6 +227,7 @@ describe('official hosts', () => {
     expect(isGovernmentHost('www.governor.ny.gov')).toBe(true);
     expect(isGovernmentHost('puc.sd.gov')).toBe(true);
     expect(isGovernmentHost('www.co.fixture.md.us')).toBe(true);
+    expect(isGovernmentHost('www.flgov.com')).toBe(true);
     expect(isGovernmentHost('governor.ny.gov.example.com')).toBe(false);
     expect(isGovernmentHost('example.com')).toBe(false);
     expect(isGovernmentHost('gov')).toBe(false);
@@ -808,5 +818,169 @@ describe("county executives' vetoes", () => {
       ],
     ]);
     expect(output.report.dropped).toEqual(read.dropped);
+  });
+});
+
+describe('expanded governor executive order feeds', () => {
+  it('parses and verifies California WP JSON executive orders and skips proclamations', () => {
+    const caFeed = feed('ca-governor-executive-orders');
+    const url = caFeed.pages(WINDOW)[0] ?? '';
+    const json = JSON.stringify([
+      {
+        id: 9001,
+        date: '2026-09-18T08:00:00',
+        title: { rendered: 'Governor Issues Executive Order on Synthetic Grid Standards' },
+        link: 'https://www.gov.ca.gov/2026/09/18/synthetic-grid-eo/',
+        content: {
+          rendered:
+            '<p>Text <a href="https://www.gov.ca.gov/wp-content/uploads/2026/09/FINAL-N-9-26-EO.pdf">PDF</a></p>',
+        },
+      },
+      {
+        id: 9002,
+        date: '2026-09-10T08:00:00',
+        title: { rendered: 'Governor Proclaims Synthetic Awareness Week' },
+        link: 'https://www.gov.ca.gov/2026/09/10/synthetic-proclamation/',
+        content: { rendered: '<p>Proclamation text</p>' },
+      },
+    ]);
+    const parsed = parseCaGovernorOrders(json, url);
+    expect(parsed.skipped).toEqual({ post_not_order: 1 });
+    const verified = verifyPage(caFeed, { finalUrl: url, body: json }, parsed, WINDOW);
+    expect(verified.acts).toHaveLength(1);
+    expect(verified.acts[0]).toMatchObject({
+      number: 'N-9-26',
+      identifier: 'N-9-26',
+      date: '2026-09-18',
+      url: 'https://www.gov.ca.gov/2026/09/18/synthetic-grid-eo/',
+      documentUrl: 'https://www.gov.ca.gov/wp-content/uploads/2026/09/FINAL-N-9-26-EO.pdf',
+    });
+  });
+
+  it('parses and verifies Maine, Alabama, South Carolina, and Florida executive order pages', () => {
+    expect(parseUsSlashDate('1/20/2026')).toBe('2026-01-20');
+    expect(parseDotDate('10.1.2026')).toBe('2026-10-01');
+
+    const meFeed = feed('me-governor-executive-orders');
+    const meUrl = meFeed.pages(WINDOW)[0] ?? '';
+    const meHtml = `<html><body><table id="eotable">
+      <tr><th>Governor</th><th>No.</th><th>Date</th><th>Title</th></tr>
+      <tr><td>Fixture</td><td>4</td><td>1/20/2026</td><td><a href="https://lldc.mainelegislature.org/eo.pdf">An Order Establishing a Synthetic Commission</a></td></tr>
+      <tr><td>Fixture</td><td>5</td><td>&nbsp;</td><td>Undated Synthetic Order</td></tr>
+    </table></body></html>`;
+    const meVer = verifyPage(
+      meFeed,
+      { finalUrl: meUrl, body: meHtml },
+      parseMeGovernorOrders(meHtml, meUrl),
+      WINDOW,
+    );
+    expect(meVer.acts).toHaveLength(1);
+    expect(meVer.acts[0]).toMatchObject({
+      number: '2026-4',
+      identifier: '4',
+      date: '2026-01-20',
+      url: meUrl,
+      documentUrl: null,
+    });
+    expect(meVer.dropped).toEqual({ order_date_unread: 1 });
+
+    const alFeed = feed('al-governor-executive-orders');
+    const alUrl = alFeed.pages(WINDOW)[0] ?? '';
+    const alHtml = `<html><body><article>
+      <time>10.1.2026</time>
+      <h2 class="story-title"><a href="https://governor.alabama.gov/newsroom/2026/10/executive-order-746/">Executive Order 746</a></h2>
+      <p class="excerpt">Rescinding Synthetic Directives</p>
+      <p class="excerpt">Link</p>
+    </article></body></html>`;
+    const alVer = verifyPage(
+      alFeed,
+      { finalUrl: alUrl, body: alHtml },
+      parseAlGovernorOrders(alHtml, alUrl),
+      WINDOW,
+    );
+    expect(alVer.acts).toHaveLength(1);
+    expect(alVer.acts[0]).toMatchObject({
+      number: '746',
+      identifier: 'Executive Order 746',
+      title: 'Rescinding Synthetic Directives',
+      date: '2026-10-01',
+    });
+
+    const scFeed = feed('sc-governor-executive-orders');
+    const scUrl = scFeed.pages(WINDOW)[0] ?? '';
+    const scHtml = `<html><body><div class="mainContent">
+      <p><a href="https://governor.sc.gov/sites/governor/files/Documents/Executive-Orders/2026-12-22%20FILED%20Executive%20Order%20No.%202026-34.pdf">2026-34 Official (PDF)</a> - Appointing Synthetic County Treasurer</p>
+      <p><a href="https://governor.sc.gov/sites/governor/files/Documents/FILED%20Executive%20Order%20No.%202026-31.pdf">2026-31 Official (PDF)</a> - Undated Synthetic Order</p>
+    </div></body></html>`;
+    const scVer = verifyPage(
+      scFeed,
+      { finalUrl: scUrl, body: scHtml },
+      parseScGovernorOrders(scHtml, scUrl),
+      WINDOW,
+    );
+    expect(scVer.acts).toHaveLength(1);
+    expect(scVer.acts[0]).toMatchObject({
+      number: '2026-34',
+      date: '2026-12-22',
+      title: 'Appointing Synthetic County Treasurer',
+    });
+    expect(scVer.dropped).toEqual({ order_date_unread: 1 });
+
+    const flFeed = feed('fl-governor-executive-orders');
+    const flUrl = flFeed.pages(WINDOW)[0] ?? '';
+    const flHtml = `<html><body><table><tbody>
+      <tr>
+        <td class="views-field-field-file-upload"><a class="document" href="/eog/sites/default/files/executive-orders/2026/EO%2026-268.pdf">#2026-268 extends Synthetic Emergency Management Order</a></td>
+        <td class="views-field-field-date"><time class="datetime">12/21/2026</time></td>
+      </tr>
+    </tbody></table></body></html>`;
+    const flVer = verifyPage(
+      flFeed,
+      { finalUrl: flUrl, body: flHtml },
+      parseFlGovernorOrders(flHtml, flUrl),
+      WINDOW,
+    );
+    expect(flVer.acts).toHaveLength(1);
+    expect(flVer.acts[0]).toMatchObject({
+      number: '2026-268',
+      date: '2026-12-21',
+      url: 'https://www.flgov.com/eog/sites/default/files/executive-orders/2026/EO%2026-268.pdf',
+    });
+  });
+
+  it('follows Nevada year index links to detail pages and extracts grounded signing dates', async () => {
+    const nvFeed = feed('nv-governor-executive-orders');
+    const indexUrl =
+      'https://www.gov.nv.gov/executive-actions/executive-orders/2026-executive-orders/';
+    const detailUrl = `${indexUrl}eo-2026-005/`;
+    const indexHtml = `<html><body>
+      <a href="/executive-actions/executive-orders/2026-executive-orders/eo-2026-005/">Order Establishing Synthetic Standards</a>
+      <a href="https://mirror.example.com/eo-2026-006/">Off-Host Link</a>
+    </body></html>`;
+    const detailHtml = `<html><body><main>
+      <h1>Executive Order 2026-005</h1>
+      <h2>Order Establishing Synthetic Data Standards</h2>
+      <p>IN WITNESS WHEREOF, I have hereunto set my hand at Carson City, this 17th day of September, in the year two thousand twenty-six.</p>
+    </main></body></html>`;
+
+    expect(parseNvGovernorOrderLinks(indexHtml, indexUrl)).toEqual([detailUrl]);
+    expect(parseNvGovernorOrderPage(detailHtml, detailUrl).acts[0]).toMatchObject({
+      number: '2026-005',
+      date: '2026-09-17',
+    });
+
+    const { ctx } = harness((u) => {
+      if (u.href === indexUrl) return { body: indexHtml, contentType: HTML };
+      if (u.href === detailUrl) return { body: detailHtml, contentType: HTML };
+      return { kind: 'error', status: 404, reason: 'http_status' };
+    });
+    const read = await readFeed(ctx, nvFeed, { sources: await sources(), from: '2026-01-01' });
+    expect(read.stop).toBe('done');
+    expect(read.acts).toHaveLength(1);
+    expect(read.acts[0]).toMatchObject({
+      number: '2026-005',
+      date: '2026-09-17',
+      url: detailUrl,
+    });
   });
 });

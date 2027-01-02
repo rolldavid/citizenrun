@@ -38,13 +38,20 @@ import {
   wiBienniumYear,
   wvSessionType,
 } from './readers.ts';
+import { DE_ROLLCALL_LIST_URL } from './de-votes.ts';
+import { iaFloorVotesTableUrl } from './ia-votes.ts';
 import { idLegislationListUrl } from './id-votes.ts';
+import { kyChamberBillsUrl } from './ky-votes.ts';
+import { MD_INDEX_TABLE_URL } from './md-votes.ts';
+import { MN_HOUSE_VOTES_URL } from './mn-votes.ts';
+import { msAllMeasuresUrl } from './ms-votes.ts';
 import { MT_SESSIONS_URL } from './mt-api.ts';
 import { ndAssemblyRollCallsUrl } from './nd-rollcalls.ts';
 import { neSummarySheetUrl } from './ne-votes.ts';
 import { nhBulkFileUrl } from './nh-rollcalls.ts';
 import { njVotesZipUrl } from './nj-votes.ts';
 import { nmVotesDirectoryUrl } from './nm-votes.ts';
+import { nvBillsTabUrl } from './nv-votes.ts';
 import { DC_COUNCIL_SEARCH_URL } from './dc-council.ts';
 import { ohLegislatorsUrl } from './oh-lis.ts';
 import { orMeasureVotesUrl } from './or-odata.ts';
@@ -144,8 +151,8 @@ function emptyMethod() {
 }
 
 describe('daily native roll-call readers & incoming January 2027 legislators wiring', () => {
-  it('registers all 25 native parsers in DAILY_PARSER_IDS, NATIVE_READERS, and data/records/daily/', () => {
-    expect(NATIVE_PARSER_IDS).toHaveLength(25);
+  it('registers all 32 native parsers in DAILY_PARSER_IDS, NATIVE_READERS, and data/records/daily/', () => {
+    expect(NATIVE_PARSER_IDS).toHaveLength(32);
     const dailyFiles = loadDailyFiles(repoRoot());
     for (const id of NATIVE_PARSER_IDS) {
       expect(DAILY_PARSER_IDS as readonly string[]).toContain(id);
@@ -545,6 +552,13 @@ describe('daily native roll-call readers & incoming January 2027 legislators wir
       ['sc-votes', 'SC', SC_SESSIONS_URL, '2027-01-15'],
       ['wv-votes', 'WV', wvVotesListingUrl(2027, 'RS'), '2027-01-15'],
       ['nm-votes', 'NM', nmVotesDirectoryUrl('27 Regular'), '2027-01-25'],
+      ['ms-votes', 'MS', msAllMeasuresUrl('2027'), '2027-01-15'],
+      ['ky-votes', 'KY', kyChamberBillsUrl('27RS', 'house'), '2027-01-15'],
+      ['ia-votes', 'IA', iaFloorVotesTableUrl('H'), '2027-01-15'],
+      ['de-votes', 'DE', DE_ROLLCALL_LIST_URL, '2027-01-15'],
+      ['mn-votes', 'MN', MN_HOUSE_VOTES_URL, '2027-01-15'],
+      ['md-votes', 'MD', MD_INDEX_TABLE_URL, '2027-01-15'],
+      ['nv-votes', 'NV', nvBillsTabUrl('84th2027', 1), '2027-02-15'],
     ] as const) {
       const h = fakeContext({ today, replies: {} });
       const daily = dailyFiles.get(state);
