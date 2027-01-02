@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { expectNoPersonalData } from '../../../testing/filings.ts';
 import {
   HI_HONOLULU_2027_ELECTION_DATE,
   HI_HONOLULU_2027_RUN_URL,
@@ -140,6 +141,7 @@ describe('hi-honolulu-2027 filing adapter', () => {
         'filed',
       ],
     ]);
+    expectNoPersonalData(result.rows, ['bad@example.org', '808-555-0100', '123 Kalakaua Ave']);
   });
 
   it('returns zero rows cleanly on the pre-publication run page and parses HTML tables when posted', () => {

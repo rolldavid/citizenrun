@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { expectNoPersonalData } from '../../../testing/filings.ts';
 import {
   ME_LIMINGTON_2027_SOURCE_ID,
   ME_LIMINGTON_2027_URL,
@@ -51,6 +52,7 @@ describe('me-town-filings-2027 adapters', () => {
       <main>
         <p>Annual Town Meeting will be held on March 6, 2027.</p>
         <a href="/files/2027-town-meeting-warrant.pdf">2027 Annual Town Meeting Warrant</a>
+          <p>Contact: jordan@example.test, 42 Pine Rd, 207-555-0199</p>
         <table>
           <tr><th>Office</th><th>Term</th><th>Candidate</th></tr>
           <tr><td>Selectperson/Assessor/Board of Overseers</td><td>3-year term</td><td>Jordan Sample</td></tr>
@@ -89,5 +91,6 @@ describe('me-town-filings-2027 adapters', () => {
       ['Morgan Example', 'Planning Board (3-Year Term)', 'Limington', '2027-03-06'],
       ['Casey Fiction', 'Davis Memorial Library Trustee (5-Year Term)', 'Limington', '2027-03-06'],
     ]);
+    expectNoPersonalData(result.rows, ['jordan@example.test', '42 Pine Rd', '207-555-0199']);
   });
 });
