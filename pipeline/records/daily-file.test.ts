@@ -114,11 +114,17 @@ describe('data/records/daily/', () => {
       NC: 'nc-votes',
       ND: 'nd-rollcalls',
       NH: 'nh-rollcalls',
+      NJ: 'nj-votes',
       NY: 'ny-openleg',
+      OH: 'oh-lis',
+      OR: 'or-odata',
       PA: 'pa-rollcalls',
+      SD: 'sd-api',
       TX: 'tx-journal',
       VA: 'va-lis',
       WA: 'wa-lws',
+      WI: 'wi-votes',
+      WY: 'wy-odata',
     };
     for (const [state, file] of files) {
       const expected = expectedParser[state] ?? null;

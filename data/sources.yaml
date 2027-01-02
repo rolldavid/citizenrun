@@ -89045,6 +89045,119 @@
   schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
   credit: false
 
+- id: oh-lis-legislation
+  kind: crawl_host
+  name: Ohio General Assembly Legislation API roll calls
+  publisher: Ohio Legislative Information System
+  url: https://search-prod.lis.state.oh.us/api/v2/general_assembly_137/legislation/
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official keyless public JSON API published by the Ohio Legislative Information System providing legislation listings, legislators, and action-level House and Senate roll-call votes.'
+  licence_spdx: null
+  attribution: Ohio General Assembly, Legislative Information System
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: OH
+  hosts: [search-prod.lis.state.oh.us]
+  fetch_class: api
+  notes: 'Read by the native roll-call parser oh-lis. Reads legislators/ for LPID lookup, legislation/ for measure slugs, and legislation/<bill>/actions/ for floor and committee roll-call yeas and nays.'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
+
+- id: or-odata-votes
+  kind: crawl_host
+  name: Oregon Legislature OData MeasureVotes API
+  publisher: Oregon State Legislature
+  url: https://api.oregonlegislature.gov/odata/odataservice.svc/MeasureVotes
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official keyless public OData JSON service published by the Oregon State Legislature returning House and Senate floor roll-call member votes.'
+  licence_spdx: null
+  attribution: Oregon State Legislature
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: OR
+  hosts: [api.oregonlegislature.gov]
+  fetch_class: api
+  notes: 'Read by the native roll-call parser or-odata. Queries MeasureVotes filtered by SessionKey and ActionDate in JSON format and groups member votes by MeasureHistoryId.'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
+
+- id: nj-leg-votes
+  kind: crawl_host
+  name: New Jersey Legislature bulk roll-call vote downloads
+  publisher: New Jersey Legislature Office of Legislative Services
+  url: https://pub.njleg.state.nj.us/votes/
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official public bulk vote downloads published daily by the New Jersey Legislature as zipped comma-delimited text files per chamber and year (A<year>.zip, S<year>.zip).'
+  licence_spdx: null
+  attribution: New Jersey Legislature
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: NJ
+  hosts: [pub.njleg.state.nj.us]
+  fetch_class: dataset
+  notes: 'Read by the native roll-call parser nj-votes. Downloads Assembly and Senate yearly ZIP archives and parses comma-delimited member vote records grouped by bill, date, and action.'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
+
+- id: wi-leg-votes
+  kind: crawl_host
+  name: Wisconsin Legislature floor roll-call pages
+  publisher: Wisconsin State Legislature
+  url: https://docs.legis.wisconsin.gov/2027/related/votes
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official public roll-call index and per-vote HTML pages published by the Wisconsin State Legislature for the State Assembly and State Senate.'
+  licence_spdx: null
+  attribution: Wisconsin State Legislature
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: WI
+  hosts: [docs.legis.wisconsin.gov]
+  fetch_class: adapter
+  notes: 'Read by the native roll-call parser wi-votes. Reads Assembly and Senate vote index pages and individual roll-call HTML pages with stated tallies, member votes, and dates.'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
+
+- id: sd-leg-votes
+  kind: crawl_host
+  name: South Dakota Legislature JSON API roll calls
+  publisher: South Dakota Legislative Research Council
+  url: https://sdlegislature.gov/api/Bills/Session/174
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official keyless public JSON API published by the South Dakota Legislative Research Council exposing sessions, session bills, bill action logs, and per-member roll-call votes.'
+  licence_spdx: null
+  attribution: South Dakota Legislative Research Council
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: SD
+  hosts: [sdlegislature.gov]
+  fetch_class: api
+  notes: 'Read by the native roll-call parser sd-api. Maps active sessions via /api/Sessions, reads /api/Bills/Session/<id> and /api/Bills/ActionLog/<billId>, and retrieves member votes from /api/Votes/<voteId>.'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
+
+- id: wy-odata-votes
+  kind: crawl_host
+  name: Wyoming Legislature OData and LSO bill roll calls
+  publisher: Wyoming Legislative Service Office
+  url: https://api.wyoleg.gov/v1/odata/BillInformations?$filter=Year%20eq%202027
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official keyless public OData and LSO bill-reference JSON services published by the Wyoming Legislative Service Office providing floor and committee roll-call votes.'
+  licence_spdx: null
+  attribution: Wyoming Legislature, Legislative Service Office
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: WY
+  hosts: [api.wyoleg.gov, web.wyoleg.gov]
+  fetch_class: api
+  notes: 'Read by the native roll-call parser wy-odata. Lists recently active bills via OData BillInformations, reads per-bill rollCalls from the LSO BillInformation service, and links official wyoleg.gov bill URLs.'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
 - id: in-gateway-100r
   kind: adapter
   name: 'Indiana Gateway Form 100R Township Elected Officials'

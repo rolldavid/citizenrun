@@ -23,13 +23,11 @@ const LOADER_EXPORT_RE =
 const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
   // Standalone top-level / sub-package source modules awaiting live runner or target registration
   'sources/acs-demographics.ts': 'offline demographics enrichment loader',
-  'sources/civicplus-meetings.ts': 'CivicPlus RSS calendar parser awaiting meetings runner',
   'sources/fec-raw/redact.ts': 'test/redaction helper used by testing/money-redact.ts',
   'sources/federal-url-discovery.ts': 'federal SAM/EPA URL discovery helper',
   'sources/foia-generic.ts': 'generic FOIA YAML mapping parser',
   'sources/ipeds-hd.ts': 'NCES IPEDS directory loader for college board matching',
   'sources/legislature-start-years.ts': 'legislature member start-year lookup helper',
-  'sources/municode-peak.ts': 'Municode/Granicus Peak meeting platform reader',
   'sources/openelections.ts': 'OpenElections archive reader helper',
   'sources/openstates-dump/testing-dump.ts': 'test fixture builder for OpenStates dumps',
   'sources/registration/nc-vip.ts':
