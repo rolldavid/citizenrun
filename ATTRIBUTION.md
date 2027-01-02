@@ -191,6 +191,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Georgia Department of Community Affairs: https://dca.georgia.gov/
 - U.S. Census Bureau: https://www2.census.gov/
 - Open Data Works (https://opendataworks.org/data), licensed under CC BY 4.0: https://opendataworks.org/
+- Office of the Election Comptroller of Puerto Rico: https://serviciosenlinea.oce.pr.gov/
 - U.S. Department of Housing and Urban Development: https://services.arcgis.com/
 - U.S. Geological Survey, The National Map: https://carto.nationalmap.gov/
 - Institute of Museum and Library Services: https://www.imls.gov/
@@ -226,3 +227,5 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - City of Albuquerque Office of the City Clerk: https://campaignfinance.cabq.gov/
 - City of Aurora: https://campaignfinance.auroragov.org/
 - City of Minneapolis: https://minneapolis.maplight.com/
+- Illinois State Board of Elections: https://www.elections.il.gov/
+- Oakland Public Ethics Commission: https://data.oaklandca.gov/

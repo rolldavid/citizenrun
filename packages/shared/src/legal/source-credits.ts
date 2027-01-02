@@ -185,6 +185,7 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'Georgia Department of Community Affairs', url: 'https://dca.georgia.gov/' },
   { name: 'U.S. Census Bureau', url: 'https://www2.census.gov/' },
   { name: 'Open Data Works (https://opendataworks.org/data), licensed under CC BY 4.0', url: 'https://opendataworks.org/' },
+  { name: 'Office of the Election Comptroller of Puerto Rico', url: 'https://serviciosenlinea.oce.pr.gov/' },
   { name: 'U.S. Department of Housing and Urban Development', url: 'https://services.arcgis.com/' },
   { name: 'U.S. Geological Survey, The National Map', url: 'https://carto.nationalmap.gov/' },
   { name: 'Institute of Museum and Library Services', url: 'https://www.imls.gov/' },
@@ -220,4 +221,6 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'City of Albuquerque Office of the City Clerk', url: 'https://campaignfinance.cabq.gov/' },
   { name: 'City of Aurora', url: 'https://campaignfinance.auroragov.org/' },
   { name: 'City of Minneapolis', url: 'https://minneapolis.maplight.com/' },
+  { name: 'Illinois State Board of Elections', url: 'https://www.elections.il.gov/' },
+  { name: 'Oakland Public Ethics Commission', url: 'https://data.oaklandca.gov/' },
 ] as const;
