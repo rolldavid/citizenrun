@@ -87,7 +87,7 @@ export const DerivedSidecarSchema = z.strictObject({
   sha256: Hex64Schema,
   contentType: z.string().min(1).max(200),
   description: z.string().min(1).max(300),
-  inputs: z.array(DerivedInputSchema).min(1).max(20),
+  inputs: z.array(DerivedInputSchema).min(1).max(60),
   tool: z.strictObject({
     commit: z.string().regex(/^[0-9a-f]{40}$/),
     paths: z.array(RepoPathSchema).min(1).max(10),
