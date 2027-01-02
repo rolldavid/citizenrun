@@ -89368,3 +89368,256 @@
   notes: 'Read by the native roll-call parser nm-votes. Reads session votes directory listings and parses positioned House and Senate PDF roll-call sheets with stated tally verification.'
   cadence: daily
   schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
+
+- id: ms-leg-votes
+  kind: crawl_host
+  name: Mississippi Legislature XML measure histories and roll-call PDFs
+  publisher: Mississippi Legislature
+  url: https://billstatus.ls.state.ms.us/2027/pdf/all_measures/allmsrs.xml
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official public XML bill status listings, per-measure history XMLs, and House and Senate Clerk roll-call vote PDFs published by the Mississippi Legislature.'
+  licence_spdx: null
+  attribution: Mississippi Legislature
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: MS
+  hosts: [billstatus.ls.state.ms.us]
+  fetch_class: adapter
+  notes: 'Read by the native roll-call parser ms-votes. Reads session allmsrs.xml, measure history XMLs for vote dates and PDF paths, and official House and Senate Clerk vote PDFs with stated tally verification.'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
+
+- id: ky-leg-votes
+  kind: crawl_host
+  name: Kentucky General Assembly consolidated vote history PDFs
+  publisher: Kentucky Legislative Research Commission
+  url: https://apps.legislature.ky.gov/record/27RS/record.html
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official public session bill listings and consolidated per-bill House and Senate vote history PDFs published by the Kentucky Legislative Research Commission.'
+  licence_spdx: null
+  attribution: Kentucky Legislative Research Commission
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: KY
+  hosts: [apps.legislature.ky.gov]
+  fetch_class: adapter
+  notes: 'Read by the native roll-call parser ky-votes. Reads house_bills.html and senate_bills.html and parses consolidated per-bill vote_history.pdf sheets across both chambers with stated tally verification.'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
+
+- id: ia-leg-votes
+  kind: crawl_host
+  name: Iowa Legislature floor roll-call vote PDFs
+  publisher: Iowa General Assembly
+  url: https://www.legis.iowa.gov/legislation/findLegislation/floorVotes?chamberID=H
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official public House and Senate floor-vote listings and roll-call PDF sheets published by the Iowa General Assembly.'
+  licence_spdx: null
+  attribution: Iowa General Assembly
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: IA
+  hosts: [www.legis.iowa.gov]
+  fetch_class: adapter
+  notes: 'Read by the native roll-call parser ia-votes. Reads floorVotes listing fragments allowed by robots.txt and parses House and Senate roll-call PDFs with party hints and stated tally verification.'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
+
+- id: de-leg-votes
+  kind: crawl_host
+  name: Delaware General Assembly JSON roll calls
+  publisher: Delaware General Assembly
+  url: https://legis.delaware.gov/json/RollCall/GetAllRollCallsByChamberId
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official keyless public JSON roll-call listing and per-vote detail endpoints published by the Delaware General Assembly.'
+  licence_spdx: null
+  attribution: Delaware General Assembly
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: DE
+  hosts: [legis.delaware.gov]
+  fetch_class: api
+  notes: 'Read by the native roll-call parser de-votes. Queries GetAllRollCallsByChamberId and GetRollCallVoteByRollCallId for House and Senate member-level votes with stated tally verification.'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
+
+- id: mn-leg-votes
+  kind: crawl_host
+  name: Minnesota Legislature House roll-call pages and Senate journals
+  publisher: Minnesota Legislature
+  url: https://www.house.mn.gov/Votes
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official public Minnesota House recorded floor-vote HTML pages and Minnesota Senate daily journal PDFs listing every recorded roll-call vote.'
+  licence_spdx: null
+  attribution: Minnesota Legislature
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: MN
+  hosts: [www.house.mn.gov, www.mnsenate.gov]
+  fetch_class: adapter
+  notes: 'Read by the native roll-call parser mn-votes. Reads House /Votes, GetVoteSummary, and /Votes/Details pages along with Senate daily journal PDFs from www.mnsenate.gov/journals/journal_list.html.'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
+
+- id: md-leg-votes
+  kind: crawl_host
+  name: Maryland General Assembly Floor Actions roll-call PDFs
+  publisher: Maryland General Assembly
+  url: https://mgaleg.maryland.gov/mgawebsite/FloorActions/Index/house
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official public House of Delegates and Senate daily proceedings listings and individual roll-call PDF sheets published by the Maryland General Assembly.'
+  licence_spdx: null
+  attribution: Maryland General Assembly
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: MD
+  hosts: [mgaleg.maryland.gov]
+  fetch_class: adapter
+  notes: 'Read by the native roll-call parser md-votes. Queries FloorActions/GetFloorActionIndexTable, daily proceedings pages, and individual House and Senate roll-call PDFs with stated tally verification.'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
+
+- id: nv-leg-votes
+  kind: crawl_host
+  name: Nevada Legislature NELIS recorded floor votes
+  publisher: Nevada Legislative Counsel Bureau
+  url: https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bills
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official public NELIS bill listings, Votes tab summaries, and per-vote member breakdown pages published by the Nevada Legislature.'
+  licence_spdx: null
+  attribution: Nevada Legislature
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: NV
+  hosts: [www.leg.state.nv.us]
+  fetch_class: adapter
+  notes: 'Read by the native roll-call parser nv-votes. Reads NELIS HomeBill/BillsTab, Bill/FillSelectedBillTab, Bill/GetBillVotes, and Bill/GetBillVoteMembers with stated tally verification.'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
+
+- id: ca-governor-executive-orders
+  kind: dataset
+  name: Governor of California, executive orders WordPress feed
+  publisher: Office of the Governor of California
+  url: https://www.gov.ca.gov/wp-json/wp/v2/posts?categories=27&per_page=100
+  terms_url: https://www.gov.ca.gov/conditions-of-use/
+  terms_read_on: 2027-01-02
+  basis: 'Official public WordPress REST API posts published by the Office of the Governor of California announcing executive orders and linking official signed PDFs.'
+  licence_spdx: null
+  attribution: 'Office of the Governor of California, gov.ca.gov'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: CA
+  hosts: [www.gov.ca.gov]
+  notes: 'Read newest first by records-executive for scope CA. Robots on www.gov.ca.gov disallow only /wp-admin/; /wp-json/wp/v2/posts is allowed.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+
+- id: me-governor-executive-orders
+  kind: dataset
+  name: Governor of Maine, executive orders master list
+  publisher: Maine State Law and Legislative Reference Library
+  url: https://legislature.maine.gov/lawlib/lldl/execorders/eomaster.html
+  terms_url: https://legislature.maine.gov/disclaimer.htm
+  terms_read_on: 2027-01-02
+  basis: 'Official public master index of Maine Governors executive orders maintained by the Maine State Law and Legislative Reference Library.'
+  licence_spdx: null
+  attribution: 'Maine State Law and Legislative Reference Library, legislature.maine.gov'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: ME
+  hosts: [legislature.maine.gov]
+  notes: 'Read by records-executive for scope ME. Robots on legislature.maine.gov allow /lawlib/lldl/execorders/eomaster.html.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+
+- id: al-governor-executive-orders
+  kind: dataset
+  name: Governor of Alabama, executive orders archive
+  publisher: Office of the Governor of Alabama
+  url: https://governor.alabama.gov/newsroom/category/executive-orders/
+  terms_url: https://governor.alabama.gov/accessibility-statement/
+  terms_read_on: 2027-01-02
+  basis: 'Official public archive of executive orders published by the Office of the Governor of Alabama.'
+  licence_spdx: null
+  attribution: 'Office of the Governor of Alabama, governor.alabama.gov'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: AL
+  hosts: [governor.alabama.gov]
+  notes: 'Read newest first by records-executive for scope AL. Robots on governor.alabama.gov allow all paths.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+
+- id: nv-governor-executive-orders
+  kind: dataset
+  name: Governor of Nevada, executive orders archive
+  publisher: Office of the Governor of Nevada
+  url: https://www.gov.nv.gov/executive-actions/executive-orders/2026-executive-orders/
+  terms_url: https://www.nv.gov/privacy-policy
+  terms_read_on: 2027-01-02
+  basis: 'Official public annual executive order index and detail pages published by the Office of the Governor of Nevada.'
+  licence_spdx: null
+  attribution: 'Office of the Governor of Nevada, gov.nv.gov'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: NV
+  hosts: [www.gov.nv.gov]
+  notes: 'Read by records-executive for scope NV. Robots on www.gov.nv.gov allow all paths; index pages link official detail pages carrying each order signing date.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+
+- id: sc-governor-executive-orders
+  kind: dataset
+  name: Governor of South Carolina, executive orders list
+  publisher: Office of the Governor of South Carolina
+  url: https://governor.sc.gov/executive-branch/executive-orders
+  terms_url: https://sc.gov/privacy-and-security-policy
+  terms_read_on: 2027-01-02
+  basis: 'Official public executive orders listing and filed PDF documents published by the Office of the Governor of South Carolina.'
+  licence_spdx: null
+  attribution: 'Office of the Governor of South Carolina, governor.sc.gov'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: SC
+  hosts: [governor.sc.gov]
+  notes: 'Read by records-executive for scope SC. Robots on governor.sc.gov allow /executive-branch/executive-orders; filed dates are read from official governor.sc.gov PDF filenames.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+
+- id: fl-governor-executive-orders
+  kind: dataset
+  name: Governor of Florida, executive orders list
+  publisher: Executive Office of the Governor of Florida
+  url: https://www.flgov.com/eog/news/executive-orders?field_eo_category_value=1&field_date_value=All
+  terms_url: https://dos.fl.gov/copyright/
+  terms_read_on: 2027-01-02
+  basis: 'Official public executive orders listing and PDF documents published by the Executive Office of the Governor of Florida.'
+  licence_spdx: null
+  attribution: 'Executive Office of the Governor of Florida, flgov.com'
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: FL
+  hosts: [www.flgov.com]
+  notes: 'Read newest first by records-executive for scope FL. Robots on www.flgov.com allow /; each table row carries the order number, title, signing date, and official PDF link.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
