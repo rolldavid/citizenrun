@@ -793,6 +793,7 @@ export const SOURCE_HOSTS: ReadonlySet<string> = new Set([
   'data.nj.gov',
   'data.norfolk.gov',
   'data.ny.gov',
+  'data.oaklandca.gov',
   'data.ohiosos.gov',
   'data.openstates.org',
   'data.oregon.gov',

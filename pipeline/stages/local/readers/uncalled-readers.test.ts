@@ -60,7 +60,6 @@ const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
   'sources/states/ny-boe-capture.ts': 'standalone state capture CLI script',
   'sources/states/ny-nyccfb-capture.ts': 'standalone state capture CLI script',
   'sources/states/pa-dos-capture.ts': 'standalone state capture CLI script',
-  'sources/states/pr-oce.ts': 'PR OCE gifts parser awaiting finance stage hook',
   'sources/states/tx-tec-capture.ts': 'standalone state capture CLI script',
   'sources/states/ut-ltgov-capture.ts': 'standalone state capture CLI script',
   'sources/states/va-elect-capture.ts': 'standalone state capture CLI script',
