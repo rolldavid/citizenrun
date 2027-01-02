@@ -29,8 +29,8 @@ openstates:
       end: 2027-03-20
 own_source:
   host: www.nmlegis.gov
-  listing_url: 'https://www.nmlegis.gov/Sessions/26%20Regular/votes/'
+  listing_url: 'https://www.nmlegis.gov/Sessions/27%20Regular/votes/'
   format: pdf
-  parser: null
-  reason: "no parser yet: the session's votes folder lists one roll-call sheet per measure and chamber (HB0001HVOTE.PDF, HB0001SVOTE.PDF) with every member's mark, and the Senate's floor-amendment sheets beside them; each session has its own folder"
+  parser: nm-votes
+  reason: null
 chambers: [nm-house, nm-senate]

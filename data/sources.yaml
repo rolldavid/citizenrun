@@ -89216,3 +89216,155 @@
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     { name: 'Tennessee County Election Commission certified canvass reports', every_days: 730 }
+
+- id: mt-leg-api
+  kind: crawl_host
+  name: Montana Legislature REST API roll calls
+  publisher: Montana Legislative Services Division
+  url: https://api.legmt.gov/legislators/v1/sessions
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official keyless public JSON API published by the Montana Legislative Services Division providing sessions, legislators, paginated bill search, and per-bill House and Senate roll-call votes.'
+  licence_spdx: null
+  attribution: Montana Legislature, Legislative Services Division
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: MT
+  hosts: [api.legmt.gov]
+  fetch_class: api
+  notes: 'Read by the native roll-call parser mt-api. Robots on api.legmt.gov set Crawl-delay: 10 with no Disallow paths; reader filters paginated bill search results to measures with recorded votes on or after the daily cursor before fetching votes/findByBillId and drops member contact fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
+
+- id: ri-leg-votes
+  kind: crawl_host
+  name: Rhode Island General Assembly floor roll-call reports
+  publisher: Rhode Island General Assembly
+  url: https://votes.rilegislature.gov/Votes/House
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official public House and Senate session-day vote listings and individual HTML roll-call vote reports published by the Rhode Island General Assembly.'
+  licence_spdx: null
+  attribution: Rhode Island General Assembly
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: RI
+  hosts: [votes.rilegislature.gov]
+  fetch_class: adapter
+  notes: 'Read by the native roll-call parser ri-votes. Reads House and Senate session-day index pages, daily vote lists, and individual vote reports with stated tallies and member votes.'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
+
+- id: vt-leg-rollcalls
+  kind: crawl_host
+  name: Vermont General Assembly JSON roll calls
+  publisher: Vermont General Assembly
+  url: https://legislature.vermont.gov/bill/loadBillsIntroduced/2028
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official keyless public bill status pages and JSON roll-call endpoints published by the Vermont General Assembly for House and Senate floor votes.'
+  licence_spdx: null
+  attribution: Vermont General Assembly
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: VT
+  hosts: [legislature.vermont.gov]
+  fetch_class: api
+  notes: 'Read by the native roll-call parser vt-json. Reads bill/loadBillsIntroduced, bill status pages for numeric bill IDs with non-zero roll calls, bill/loadBillRollCalls, and bill/loadBillRollCallDetails.'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
+
+- id: ne-leg-votes
+  kind: crawl_host
+  name: Nebraska Legislature recorded vote pages
+  publisher: Nebraska Legislature
+  url: https://nebraskalegislature.gov/calendar/calendar.php
+  terms_url: https://nebraskalegislature.gov/contact/disclaimer.php
+  terms_read_on: 2027-01-02
+  basis: 'Official public daily summary sheets and per-vote HTML pages published by the Nebraska Unicameral Legislature listing stage, motion, stated totals, and every senator vote.'
+  licence_spdx: null
+  attribution: Nebraska Legislature
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: NE
+  hosts: [nebraskalegislature.gov]
+  fetch_class: adapter
+  notes: 'Read by the native roll-call parser ne-votes. Reads allowed daily summary sheets (/calendar/summary.php), bill vote lists (/bills/view_all_votes.php), and individual vote pages (/bills/view_votes.php).'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
+
+- id: id-leg-votes
+  kind: crawl_host
+  name: Idaho Legislature bill status floor roll calls
+  publisher: Idaho State Legislature
+  url: https://legislature.idaho.gov/sessioninfo/2027/legislation/
+  terms_url: https://legislature.idaho.gov/site-disclaimer/
+  terms_read_on: 2027-01-02
+  basis: 'Official public session bill listings and bill status HTML pages published by the Idaho State Legislature containing House and Senate floor roll-call tallies and member votes.'
+  licence_spdx: null
+  attribution: Idaho State Legislature
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: ID
+  hosts: [legislature.idaho.gov]
+  fetch_class: adapter
+  notes: 'Read by the native roll-call parser id-votes. Reads sessioninfo/<year>/legislation/ and individual bill status pages with chamber transitions, stated Y-N-A tallies, and member vote lists.'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
+
+- id: sc-leg-votes
+  kind: crawl_host
+  name: South Carolina General Assembly REST API roll calls
+  publisher: South Carolina Legislature
+  url: https://rest.scstatehouse.gov/sessions
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official keyless public JSON REST service published by the South Carolina General Assembly returning House and Senate chamber roll calls with stated STATS totals and member votes.'
+  licence_spdx: null
+  attribution: South Carolina Legislature
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: SC
+  hosts: [rest.scstatehouse.gov]
+  fetch_class: api
+  notes: 'Read by the native roll-call parser sc-votes. Maps active biennia via /sessions, fetches bulk chamber votes from /vote/<session>/house and /vote/<session>/senate, and links official scstatehouse.gov vote history URLs.'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
+
+- id: wv-leg-votes
+  kind: crawl_host
+  name: West Virginia Legislature Clerk roll-call PDF sheets
+  publisher: West Virginia Legislature
+  url: https://www.wvlegislature.gov/Bill_Status/votes.cfm?year=2027&sessiontype=RS&btype=bill
+  terms_url: https://www.wvlegislature.gov/termsofuse.cfm
+  terms_read_on: 2027-01-02
+  basis: 'Official public roll-call listing and Clerk PDF roll-call sheets published by the West Virginia Legislature for the House of Delegates and Senate.'
+  licence_spdx: null
+  attribution: West Virginia Legislature
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: WV
+  hosts: [www.wvlegislature.gov]
+  fetch_class: adapter
+  notes: 'Read by the native roll-call parser wv-votes. Reads Bill_Status/votes.cfm sorted newest first and parses official Senate and House of Delegates Clerk PDF sheets with stated tally verification.'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
+
+- id: nm-leg-votes
+  kind: crawl_host
+  name: New Mexico Legislature session roll-call PDF sheets
+  publisher: New Mexico Legislature
+  url: https://www.nmlegis.gov/Sessions/27%20Regular/votes/
+  terms_url: null
+  terms_read_on: 2027-01-02
+  basis: 'Official public session votes directory and Clerk PDF roll-call sheets published by the New Mexico Legislature for the House of Representatives and State Senate.'
+  licence_spdx: null
+  attribution: New Mexico Legislature
+  robots_checked_on: 2027-01-02
+  ci_status: unknown
+  state: NM
+  hosts: [www.nmlegis.gov]
+  fetch_class: adapter
+  notes: 'Read by the native roll-call parser nm-votes. Reads session votes directory listings and parses positioned House and Senate PDF roll-call sheets with stated tally verification.'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }

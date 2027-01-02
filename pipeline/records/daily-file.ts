@@ -51,6 +51,14 @@ export const DAILY_PARSER_IDS = [
   'wi-votes',
   'sd-api',
   'wy-odata',
+  'mt-api',
+  'ri-votes',
+  'vt-json',
+  'ne-votes',
+  'id-votes',
+  'sc-votes',
+  'wv-votes',
+  'nm-votes',
 ] as const;
 export type DailyParserId = (typeof DAILY_PARSER_IDS)[number];
 

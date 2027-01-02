@@ -34,18 +34,28 @@ import {
   runNativeReader,
   txJournalSessionParts,
   vaLisSessionCode,
+  vtBienniumEndYear,
   wiBienniumYear,
+  wvSessionType,
 } from './readers.ts';
+import { idLegislationListUrl } from './id-votes.ts';
+import { MT_SESSIONS_URL } from './mt-api.ts';
 import { ndAssemblyRollCallsUrl } from './nd-rollcalls.ts';
+import { neSummarySheetUrl } from './ne-votes.ts';
 import { nhBulkFileUrl } from './nh-rollcalls.ts';
 import { njVotesZipUrl } from './nj-votes.ts';
+import { nmVotesDirectoryUrl } from './nm-votes.ts';
 import { DC_COUNCIL_SEARCH_URL } from './dc-council.ts';
 import { ohLegislatorsUrl } from './oh-lis.ts';
 import { orMeasureVotesUrl } from './or-odata.ts';
 import { votesFeedUrl } from './pa-rollcalls.ts';
+import { riChamberYearUrl } from './ri-votes.ts';
+import { SC_SESSIONS_URL } from './sc-votes.ts';
 import { SD_SESSIONS_URL } from './sd-api.ts';
 import { vaFileUrl } from './va-lis.ts';
+import { vtBillsIntroducedUrl } from './vt-json.ts';
 import { wiChamberVotesUrl } from './wi-votes.ts';
+import { wvVotesListingUrl } from './wv-votes.ts';
 import { wyBillInformationsUrl } from './wy-odata.ts';
 import { pubinfoUrl } from './ca-pubinfo.ts';
 import { houseJournalUrl as txHouseJournalUrl } from './tx-journal.ts';
@@ -134,8 +144,8 @@ function emptyMethod() {
 }
 
 describe('daily native roll-call readers & incoming January 2027 legislators wiring', () => {
-  it('registers all 17 native parsers in DAILY_PARSER_IDS, NATIVE_READERS, and data/records/daily/', () => {
-    expect(NATIVE_PARSER_IDS).toHaveLength(17);
+  it('registers all 25 native parsers in DAILY_PARSER_IDS, NATIVE_READERS, and data/records/daily/', () => {
+    expect(NATIVE_PARSER_IDS).toHaveLength(25);
     const dailyFiles = loadDailyFiles(repoRoot());
     for (const id of NATIVE_PARSER_IDS) {
       expect(DAILY_PARSER_IDS as readonly string[]).toContain(id);
@@ -154,6 +164,10 @@ describe('daily native roll-call readers & incoming January 2027 legislators wir
     expect(moJournalFolder('2026S1')).toBe('bills262');
     expect(wiBienniumYear('2027')).toBe(2027);
     expect(wiBienniumYear('2026S1')).toBe(2025);
+    expect(vtBienniumEndYear('2027-2028')).toBe(2028);
+    expect(vtBienniumEndYear('2025-2026')).toBe(2026);
+    expect(wvSessionType('2027')).toBe('RS');
+    expect(wvSessionType('2026S1')).toBe('1X');
   });
 
   it('maps body-keyed chambers cleanly in chamberOrgIdsOf and exposes all 9 incoming member states', () => {
@@ -263,6 +277,7 @@ describe('daily native roll-call readers & incoming January 2027 legislators wir
     const outcome = await runOpenstatesDaily(ctx, emptyMethod(), 'MT', {
       dailyFiles,
       bodies: loadRecordsBodies(dataDir()) ?? [],
+      ownSiteContext: () => Promise.resolve(null),
       handover: () =>
         Promise.resolve({
           roster: [
@@ -522,6 +537,14 @@ describe('daily native roll-call readers & incoming January 2027 legislators wir
       ['wi-votes', 'WI', wiChamberVotesUrl(2027, 'assembly'), '2027-01-15'],
       ['sd-api', 'SD', SD_SESSIONS_URL, '2027-01-15'],
       ['wy-odata', 'WY', wyBillInformationsUrl(2027), '2027-01-15'],
+      ['mt-api', 'MT', MT_SESSIONS_URL, '2027-01-15'],
+      ['ri-votes', 'RI', riChamberYearUrl('House', 2027), '2027-01-15'],
+      ['vt-json', 'VT', vtBillsIntroducedUrl(2028), '2027-01-15'],
+      ['ne-votes', 'NE', neSummarySheetUrl('2027-01-15'), '2027-01-15'],
+      ['id-votes', 'ID', idLegislationListUrl(2027), '2027-01-15'],
+      ['sc-votes', 'SC', SC_SESSIONS_URL, '2027-01-15'],
+      ['wv-votes', 'WV', wvVotesListingUrl(2027, 'RS'), '2027-01-15'],
+      ['nm-votes', 'NM', nmVotesDirectoryUrl('27 Regular'), '2027-01-25'],
     ] as const) {
       const h = fakeContext({ today, replies: {} });
       const daily = dailyFiles.get(state);
@@ -533,6 +556,7 @@ describe('daily native roll-call readers & incoming January 2027 legislators wir
             [`${state.toLowerCase()}-house`]: 'org-h',
             [`${state.toLowerCase()}-senate`]: 'org-s',
             'dc-legislature': 'org-dc',
+            'ne-legislature': 'org-ne',
           },
           sessions: daily.openstates.sessions.map((s) => ({
             id: s.id,

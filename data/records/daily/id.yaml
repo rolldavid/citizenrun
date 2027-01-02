@@ -16,8 +16,8 @@ openstates:
       end: 2027-04-02
 own_source:
   host: legislature.idaho.gov
-  listing_url: 'https://legislature.idaho.gov/sessioninfo/2026/legislation/'
+  listing_url: 'https://legislature.idaho.gov/sessioninfo/2027/legislation/'
   format: html
-  parser: null
-  reason: "no parser yet: the session's bill listing links one status page per bill, which records each floor roll call of both chambers under the day's date with its tally and the members voting aye, nay and absent or excused"
+  parser: id-votes
+  reason: null
 chambers: [id-house, id-senate]
