@@ -364,6 +364,7 @@ export const inboxSealArrivingFirst = ready({
 });
 export const inboxSealStartsOver = withSeal(sealedFixtures.over.startsOver);
 export const inboxSealMissing = withSeal(sealedFixtures.over.missing);
+export const inboxSealNotBackedUp = withSeal(sealedFixtures.over.notBackedUp);
 export const inboxFresh = withSeal(sealedFixtures.asking(sealedFixtures.fresh.asked));
 export const inboxFreshBusy = withSeal(sealedFixtures.asking(sealedFixtures.fresh.busy));
 export const inboxFreshBroken = withSeal(sealedFixtures.asking(sealedFixtures.fresh.broken));

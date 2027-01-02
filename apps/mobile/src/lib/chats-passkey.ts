@@ -53,9 +53,10 @@ export type PasskeyStanding = {
   keys: OwnKeys | null;
   /**
    * What the chats that came back lack: 'isBehind' the newest texts, 'isDamaged' what nobody can read.
-   * A copy that nothing is known against, and that nobody has confirmed yet, is neither.
+   * A copy that nothing is known against, and that nobody has confirmed yet, is neither. 'isWaiting': something
+   * from here has not got into the copy for more than a day, or there is no room for it.
    */
-  copy: { isBehind: boolean; isDamaged: boolean } | null;
+  copy: { isBehind: boolean; isDamaged: boolean; isWaiting: boolean } | null;
 };
 
 /**
