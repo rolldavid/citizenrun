@@ -239,7 +239,6 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - State of Vermont: https://data.vermont.gov/
 - State of Oregon: https://data.oregon.gov/
 - Office of the Comptroller of the Commonwealth of Massachusetts: https://cthru.data.socrata.com/
-- City of New York: https://data.cityofnewyork.us/
 
 ## Sources
 
@@ -414,7 +413,6 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Oakland Public Ethics Commission](https://data.oaklandca.gov/)
 - [State of Oregon](https://data.oregon.gov/)
 - [Office of the Comptroller of the Commonwealth of Massachusetts](https://cthru.data.socrata.com/)
-- [City of New York](https://data.cityofnewyork.us/)
 
 ## Government websites
 

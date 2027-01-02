@@ -226,5 +226,4 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'State of Vermont', url: 'https://data.vermont.gov/' },
   { name: 'State of Oregon', url: 'https://data.oregon.gov/' },
   { name: 'Office of the Comptroller of the Commonwealth of Massachusetts', url: 'https://cthru.data.socrata.com/' },
-  { name: 'City of New York', url: 'https://data.cityofnewyork.us/' },
 ] as const;

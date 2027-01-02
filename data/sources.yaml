@@ -90221,7 +90221,7 @@
   schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
 
 - id: socrata-pay-datacityofnewyorkus-k397-673e
-  kind: dataset
+  kind: crawl_host
   name: 'City of New York Citywide Payroll Data (Fiscal Year)'
   publisher: 'City of New York Office of Payroll Administration'
   url: https://data.cityofnewyork.us/resource/k397-673e.json
