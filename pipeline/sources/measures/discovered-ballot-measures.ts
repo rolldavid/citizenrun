@@ -233,7 +233,7 @@ export function extractDiscoveredBallotMeasureSources(
 
     const unitKey = canonicalDiscoveredUnitKey(row);
     out.push({
-      state: parsedState.data,
+      state: parsedState.data as StateCode,
       url: row.url,
       host: lowerHost,
       isPdf: row.isPdf,

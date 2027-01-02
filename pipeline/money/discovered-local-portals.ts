@@ -237,10 +237,10 @@ export function classifyLocalFinancePortalPlatform(input: {
 
 export type CuratedScopeSummary = {
   readonly scope: string;
-  readonly official_hosts?: readonly string[] | undefined;
-  readonly state_site_url?: string | undefined;
-  readonly itemisation_rule_url?: string | undefined;
-  readonly local?: { readonly jurisdictions: 'all' | readonly string[] } | undefined;
+  readonly official_hosts?: readonly string[] | null | undefined;
+  readonly state_site_url?: string | null | undefined;
+  readonly itemisation_rule_url?: string | null | undefined;
+  readonly local?: { readonly jurisdictions: 'all' | readonly string[] } | null | undefined;
 };
 
 /**
@@ -261,8 +261,8 @@ export function buildCuratedFinanceCoverageIndex(input: {
       hosts.set(bare, label);
     }
   };
-  const addUrl = (rawUrl: string | undefined, label: string) => {
-    if (rawUrl === undefined) return;
+  const addUrl = (rawUrl: string | null | undefined, label: string) => {
+    if (rawUrl === undefined || rawUrl === null) return;
     const key = canonicalUrlKey(rawUrl);
     if (key !== null && !urls.has(key)) {
       urls.set(key, label);
@@ -366,7 +366,7 @@ export function extractDiscoveredLocalFinancePortals(
     });
 
     out.push({
-      state: parsedState.data,
+      state: parsedState.data as StateCode,
       lane: row.lane,
       platform,
       format: row.isPdf ? 'pdf' : 'html',

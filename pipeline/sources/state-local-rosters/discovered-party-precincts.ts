@@ -221,7 +221,7 @@ export function extractDiscoveredPartyPrecinctSources(
 
     const unitKey = canonicalDiscoveredUnitKey(row);
     out.push({
-      state: parsedState.data,
+      state: parsedState.data as StateCode,
       bucket: 'party_precinct',
       url: row.url,
       host: lowerHost,
@@ -252,7 +252,7 @@ export function extractDiscoveredPartyPrecinctSources(
     if (!parsedState.success) continue;
 
     out.push({
-      state: parsedState.data,
+      state: parsedState.data as StateCode,
       bucket: 'bulk_party_pamphlet',
       url: row.url,
       host: lowerHost,
@@ -889,7 +889,15 @@ export async function readDiscoveredPartyPrecincts(
   });
 
   if (targets.length === 0) {
-    return { kind: 'empty', directory: DISCOVERED_PARTY_PRECINCTS_KEY };
+    return {
+      kind: 'ok',
+      directory: DISCOVERED_PARTY_PRECINCTS_KEY,
+      rows: [],
+      counts: countsOf([], 0, 0, 0),
+      refused: [],
+      failed: [],
+      unreadLines: [],
+    };
   }
 
   const allRecords: DiscoveredPartyPrecinctRecord[] = [];
@@ -967,16 +975,25 @@ export async function readDiscoveredPartyPrecincts(
         kind: 'refused',
         directory: DISCOVERED_PARTY_PRECINCTS_KEY,
         url: refused[0] ?? targets[0]?.url ?? '',
+        status: null,
       };
     }
-    return { kind: 'empty', directory: DISCOVERED_PARTY_PRECINCTS_KEY };
+    return {
+      kind: 'ok',
+      directory: DISCOVERED_PARTY_PRECINCTS_KEY,
+      rows: [],
+      counts: countsOf([], documents, totalDroppedContact, 0),
+      refused,
+      failed,
+      unreadLines: [],
+    };
   }
 
   return {
     kind: 'ok',
     directory: DISCOVERED_PARTY_PRECINCTS_KEY,
     rows: converted.rows,
-    counts: countsOf(converted.rows, documents, totalDroppedContact, []),
+    counts: countsOf(converted.rows, documents, totalDroppedContact, 0),
     refused,
     failed,
     unreadLines: [],

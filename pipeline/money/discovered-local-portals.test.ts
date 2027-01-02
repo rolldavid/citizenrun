@@ -135,13 +135,8 @@ describe('discovered official local campaign finance & ethics portals index', ()
       scopes: [
         {
           scope: 'TX-AUS',
-          topic_lines_live: false,
-          window_rule: 'two_year_dated',
-          topics_matched_on: null,
           official_hosts: ['datahub.austintexas.gov'],
-          totals_as_filed: false,
           state_site_url: 'https://datahub.austintexas.gov/campaign-finance',
-          itemisation_threshold_cents: 11000,
           itemisation_rule_url: 'https://www.austintexas.gov/department/campaign-finance-reports',
         },
       ],
