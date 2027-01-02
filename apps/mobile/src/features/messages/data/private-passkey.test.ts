@@ -413,6 +413,36 @@ describe('taking something off the list', () => {
       expect(made.way.now().keys?.leaving).toEqual(['other']);
     });
 
+    it('says that it waits also where the list is read again meanwhile', async () => {
+      const made = await passkeyOf(stranger(600));
+      holdTheHour(made);
+      made.window.open.mockResolvedValueOnce({ kind: 'closed' });
+      const { devices } = made.chats;
+      const answer = devices.getMockImplementation();
+      // The chats tell of the change while the press reads what became of it, and that answer comes later.
+      devices.mockImplementationOnce(() => {
+        devices.mockImplementationOnce(async () => {
+          await new Promise((resolve) => setTimeout(resolve, 5));
+          return answer?.() ?? [];
+        });
+        void made.way.read();
+        return answer?.() ?? Promise.resolve([]);
+      });
+      await expect(made.way.remove(['other'])).resolves.toBe('waits');
+    });
+
+    it('fails where the touch for what waits comes to nothing', async () => {
+      const made = await passkeyOf(stranger(600));
+      holdTheHour(made);
+      made.window.open.mockResolvedValueOnce({ kind: 'closed' });
+      await expect(made.way.remove(['other'])).resolves.toBe('waits');
+      made.chats.removeDevice.mockClear();
+      made.window.open.mockRejectedValueOnce(new Error('offline'));
+      await expect(made.way.remove(['other'])).rejects.toThrow('offline');
+      expect(made.chats.removeDevice).not.toHaveBeenCalled();
+      expect(made.way.now().keys?.hurried).toEqual(['other']);
+    });
+
     it('takes off at once what waits for the hour, each time a touch is given for it', async () => {
       const made = await passkeyOf(stranger(600));
       holdTheHour(made);

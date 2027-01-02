@@ -64,7 +64,8 @@ async function picture(page: Page, name: string): Promise<void> {
   await test.info().attach(name, { body: await page.screenshot(), contentType: 'image/png' });
 }
 
-async function listedPlaces(page: Page): Promise<number> {
+/** How often the list of a person's devices has changed: each change stays on it. */
+async function listChanges(page: Page): Promise<number> {
   const headers = await apiHeaders(page);
   const answer = await page.request.get(operationPath('listChatDevices'), { headers });
   if (!answer.ok()) return 0;
@@ -109,7 +110,7 @@ async function somebody(browser: Browser, name: string, isKept = true): Promise<
     )
     .toBe(true);
   await page.goto('/settings');
-  await expect.poll(() => listedPlaces(page), { timeout: OPENED_MS }).toBe(1);
+  await expect.poll(() => listChanges(page), { timeout: OPENED_MS }).toBe(1);
   return { handle, email, context, page };
 }
 
@@ -138,9 +139,9 @@ function keepOutput(): void {
   prototype.getClientExtensionResults = function keep(this: PublicKeyCredential) {
     const results = read.call(this);
     const first = results.prf?.results?.first;
-    if (first instanceof ArrayBuffer) {
-      sessionStorage.setItem('output', JSON.stringify([...new Uint8Array(first)]));
-    }
+    const bytes = first instanceof ArrayBuffer ? [...new Uint8Array(first)] : [];
+    // The app wipes what it has read, and may look at the same answer once more.
+    if (bytes.some((byte) => byte !== 0)) sessionStorage.setItem('output', JSON.stringify(bytes));
     return results;
   };
 }
@@ -153,6 +154,16 @@ function giveOutput(output: readonly number[]): void {
     // The copy in the second browser has no secret of its own, and some password managers give none at all.
     if (sessionStorage.getItem('givesNone') !== null) return read.call(this);
     return { ...read.call(this), prf: { results: { first: new Uint8Array(output).buffer } } };
+  };
+}
+
+/** The person closes the system's window the next time it opens, and no other time. */
+function closeTheNextWindow(): void {
+  const { credentials } = navigator;
+  const open = credentials.get.bind(credentials);
+  credentials.get = () => {
+    credentials.get = open;
+    return Promise.reject(new DOMException('closed', 'NotAllowedError'));
   };
 }
 
@@ -179,6 +190,24 @@ async function withCode(page: Page, email: string): Promise<void> {
   await page.getByTestId(auth.emailContinue).click();
   await page.getByTestId(auth.codeField).fill(await readCode(page.request, email));
   await expect(page).toHaveURL((url) => url.pathname === '/chats', { timeout: OPENED_MS });
+}
+
+/**
+ * The first browser counts on from what the second one used. A passkey that is shared counts nothing, and
+ * the one of this browser does: the server takes none that has fallen behind.
+ */
+async function countOn(page: Page, { client, authenticatorId }: Passkeys): Promise<void> {
+  const output = await page.evaluate(() => sessionStorage.getItem('output'));
+  const { credentials } = await client.send('WebAuthn.getCredentials', { authenticatorId });
+  for (const credential of credentials) {
+    const { credentialId, signCount } = credential;
+    await client.send('WebAuthn.removeCredential', { authenticatorId, credentialId });
+    await client.send('WebAuthn.addCredential', {
+      authenticatorId,
+      credential: { ...credential, signCount: signCount + 10 },
+    });
+  }
+  await page.evaluate(giveOutput, JSON.parse(output ?? '[]') as number[]);
 }
 
 async function countOf({ client, authenticatorId }: Passkeys): Promise<number> {
@@ -442,23 +471,23 @@ test.describe('once the server lets a passkey keep private chats', () => {
       await expect(page).toHaveURL((url) => url.pathname === '/chats', { timeout: OPENED_MS });
       await seen(page, sealed.stillDone).click({ timeout: OPENED_MS });
       await expect(seen(page, messages.row)).toHaveCount(1);
-      expect(await listedPlaces(ann.page)).toBe(2);
+      // This browser, the passkey, and the browser that it opened.
+      expect(await listChanges(ann.page)).toBe(3);
     });
-    const { client, authenticatorId } = passkeys;
     await test.step('the first one says No, and the touch is not given', async () => {
       await ann.page.goto('/chats');
-      await client.send('WebAuthn.setUserVerified', { authenticatorId, isUserVerified: false });
+      await ann.page.evaluate(closeTheNextWindow);
       await seen(ann.page, sealed.cardNo).click({ timeout: LIVE_MS });
       await seen(ann.page, sealed.removeConfirm).click();
       await expect(seen(ann.page, sealed.cardLeaving)).toBeVisible({ timeout: OPENED_MS });
       await picture(ann.page, 'being-removed');
-      expect(await listedPlaces(ann.page)).toBe(2);
+      expect(await listChanges(ann.page)).toBe(3);
     });
     await test.step('one press and a touch take it off', async () => {
-      await client.send('WebAuthn.setUserVerified', { authenticatorId, isUserVerified: true });
+      await countOn(ann.page, passkeys);
       await seen(ann.page, sealed.cardNow).click();
       await expect(seen(ann.page, sealed.cardLeaving)).toHaveCount(0, { timeout: OPENED_MS });
-      await expect.poll(() => listedPlaces(ann.page), { timeout: LIVE_MS }).toBe(1);
+      await expect.poll(() => listChanges(ann.page), { timeout: LIVE_MS }).toBe(4);
       await picture(ann.page, 'removed');
       await expect(seen(page, messages.row)).toHaveCount(0, { timeout: LIVE_MS });
     });
@@ -573,7 +602,7 @@ test.describe('once the server lets a passkey keep private chats', () => {
       expect(
         sent.filter((path) => path.startsWith(`${operationPath('listChatDevices')}/`)),
       ).toEqual([]);
-      expect(await listedPlaces(ann.page)).toBe(1);
+      expect(await listChanges(ann.page)).toBe(1);
     });
     await Promise.all([ann.context.close(), other.close()]);
   });
