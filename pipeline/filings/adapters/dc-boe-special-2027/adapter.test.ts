@@ -39,6 +39,7 @@ const SPECIAL_CONTEXT = {
       officeTypeId: 'state-senate',
       districtKey: 'tiger:sldu:11004',
       title: 'Council of the District of Columbia, Ward 4',
+      seats: 1,
       placeholder: false,
     },
   ],
